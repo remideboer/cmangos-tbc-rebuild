@@ -2234,6 +2234,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
       En meldt world.log geen verloren opslag
 
+  Regel: Een crash kost hooguit anderhalve minuut
+
+    @TC-6.400 @handmatig
+    Scenario: Voortgang van speler en companion overleeft een crash
+      Gegeven twee eigen personages van hetzelfde account, het ene als companion bij het andere
+      En ik heb een vijand gedood, buit opgepakt en daarna twee minuten gewacht
+      Als het proces van de worldserver hard wordt gestopt en opnieuw gestart
+      Dan hebben beide personages na het inloggen hun XP, geld en voorwerpen nog
+      En staat er geen voorwerp dubbel
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

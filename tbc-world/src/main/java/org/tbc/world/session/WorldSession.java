@@ -190,7 +190,7 @@ public final class WorldSession {
         }
         if (player.online && player.nextSaveMs > 0) {
             if (diff >= player.nextSaveMs) {
-                world.characters.save(player);
+                org.tbc.world.companion.CompanionSaves.party(world, player);
                 player.nextSaveMs = world.config.saveIntervalMs();
             } else {
                 player.nextSaveMs -= diff;

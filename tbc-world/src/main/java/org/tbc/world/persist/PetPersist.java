@@ -7,6 +7,8 @@ import org.tbc.world.entity.Player;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 /** character_pet: the pet of a hunter or a warlock. CMaNGOS Pet::SavePetToDB / LoadPetFromDB. */
 final class PetPersist {
@@ -16,6 +18,9 @@ final class PetPersist {
     private static final int ACT_DISABLED = 0x81;
     /** Character numbers stay below this bit. */
     private static final int DEMON_SHIFT = 24;
+
+    /** What {@link SavedRows} remembers it by: both tables together. */
+    private static final String PART = "character_pet";
 
     private PetPersist() {
     }
@@ -48,11 +53,20 @@ final class PetPersist {
         }
     }
 
-    static void write(Connection c, Player p) throws Exception {
+    static void write(Connection c, Player p, SavedRows saved) throws Exception {
         if (p == null) {
             return;
         }
         int owner = Guid.low(p.guid);
+        places(c, p);
+        List<List<Object>> pets = new ArrayList<>();
+        List<List<Object>> spells = new ArrayList<>();
+        rows(p, owner, pets, spells);
+        List<Object> now = List.of(pets, spells);
+        if (now.equals(saved.take(owner, PART))) {
+            saved.remember(owner, PART, now);
+            return;
+        }
         PreparedStatement forget = c.prepareStatement(
                 "DELETE FROM pet_spell WHERE guid = ? OR guid IN (SELECT id FROM character_pet WHERE owner = ?)");
         forget.setInt(1, owner);
@@ -61,30 +75,34 @@ final class PetPersist {
         PreparedStatement del = c.prepareStatement("DELETE FROM character_pet WHERE owner = ?");
         del.setInt(1, owner);
         del.executeUpdate();
+        insert(c, pets, spells);
+        saved.remember(owner, PART, now);
+    }
+
+    private static void rows(Player p, int owner, List<List<Object>> pets, List<List<Object>> spells) {
         // The number of its owner: no other character has it, also after a restart. The other demons count on from there.
         Pet own = p.ownPet();
         if (ownsPet(p)) {
-            insert(c, owner, owner, own, stands(p) ? CURRENT : NOT_IN_SLOT);
+            add(pets, spells, owner, owner, own, stands(p) ? CURRENT : NOT_IN_SLOT);
         }
         if (p.clazz == Player.CLASS_HUNTER) {
             for (int i = 0; i < p.stabled.length; i++) {
                 if (p.stabled[i] != null) {
-                    insert(c, owner | i + 1 << DEMON_SHIFT, owner, p.stabled[i], i + 1);
+                    add(pets, spells, owner | i + 1 << DEMON_SHIFT, owner, p.stabled[i], i + 1);
                 }
             }
-            places(c, p);
         }
         int others = 0;
         for (Pet demon : p.demons.values()) {
             if (p.clazz == Player.CLASS_WARLOCK && (own == null || demon.entry != own.entry)) {
-                insert(c, owner | ++others << DEMON_SHIFT, owner, demon, NOT_IN_SLOT);
+                add(pets, spells, owner | ++others << DEMON_SHIFT, owner, demon, NOT_IN_SLOT);
             }
         }
     }
 
     /** After the characters row was written anew; without a place in the stable the default (0) is right. */
     private static void places(Connection c, Player p) throws Exception {
-        if (p.stableSlots == 0) {
+        if (p.clazz != Player.CLASS_HUNTER || p.stableSlots == 0) {
             return;
         }
         try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET stable_slots = ? WHERE guid = ?")) {
@@ -94,43 +112,43 @@ final class PetPersist {
         }
     }
 
-    private static void insert(Connection c, int id, int owner, Pet pet, int slot) throws Exception {
+    /** Without the time of saving, which alone is no reason to write. */
+    private static void add(List<List<Object>> pets, List<List<Object>> spells, int id, int owner, Pet pet, int slot) {
+        pets.add(List.of(id, pet.entry, owner, 0, 0, pet.petType, Math.max(1, pet.level), pet.experience,
+                pet.reactState, pet.loyaltyPoints, pet.loyalty, pet.loyaltyXp, pet.trainingPoints,
+                pet.name == null ? "" : pet.name, pet.canRename ? 0 : 1, slot,
+                pet.alive ? Math.max(1, pet.savedHealth) : 0, pet.savedPower, pet.happiness,
+                pet.unlearnCost, pet.unlearnSec, bar(pet), ""));
+        for (int spell : pet.spells) {
+            spells.add(List.of(id, spell, state(pet, spell)));
+        }
+    }
+
+    private static void insert(Connection c, List<List<Object>> pets, List<List<Object>> spells) throws Exception {
         PreparedStatement ins = c.prepareStatement(
                 "INSERT INTO character_pet (id, entry, owner, modelid, CreatedBySpell, PetType, level, exp, "
                         + "Reactstate, loyaltypoints, loyalty, xpForNextLoyalty, trainpoint, name, renamed, slot, "
-                        + "curhealth, curmana, curhappiness, savetime, resettalents_cost, resettalents_time, "
-                        + "abdata, teachspelldata) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-        ins.setInt(1, id);
-        ins.setInt(2, pet.entry);
-        ins.setInt(3, owner);
-        ins.setInt(4, 0);
-        ins.setInt(5, 0);
-        ins.setInt(6, pet.petType);
-        ins.setInt(7, Math.max(1, pet.level));
-        ins.setInt(8, pet.experience);
-        ins.setInt(9, pet.reactState);
-        ins.setInt(10, pet.loyaltyPoints);
-        ins.setInt(11, pet.loyalty);
-        ins.setInt(12, pet.loyaltyXp);
-        ins.setInt(13, pet.trainingPoints);
-        ins.setString(14, pet.name == null ? "" : pet.name);
-        ins.setInt(15, pet.canRename ? 0 : 1);
-        ins.setInt(16, slot);
-        ins.setInt(17, pet.alive ? Math.max(1, pet.savedHealth) : 0);
-        ins.setInt(18, pet.savedPower);
-        ins.setInt(19, pet.happiness);
-        ins.setLong(20, System.currentTimeMillis() / 1000L);
-        ins.setInt(21, pet.unlearnCost);
-        ins.setLong(22, pet.unlearnSec);
-        ins.setString(23, bar(pet));
-        ins.setString(24, "");
-        ins.executeUpdate();
+                        + "curhealth, curmana, curhappiness, resettalents_cost, resettalents_time, "
+                        + "abdata, teachspelldata, savetime) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+        for (List<Object> pet : pets) {
+            fill(ins, pet);
+            ins.setLong(pet.size() + 1, System.currentTimeMillis() / 1000L);
+            ins.executeUpdate();
+        }
+        if (spells.isEmpty()) {
+            return;
+        }
         PreparedStatement knows = c.prepareStatement("INSERT INTO pet_spell (guid, spell, active) VALUES (?,?,?)");
-        for (int spell : pet.spells) {
-            knows.setInt(1, id);
-            knows.setInt(2, spell);
-            knows.setInt(3, state(pet, spell));
-            knows.executeUpdate();
+        for (List<Object> spell : spells) {
+            fill(knows, spell);
+            knows.addBatch();
+        }
+        knows.executeBatch();
+    }
+
+    private static void fill(PreparedStatement ps, List<Object> row) throws Exception {
+        for (int i = 0; i < row.size(); i++) {
+            ps.setObject(i + 1, row.get(i));
         }
     }
 

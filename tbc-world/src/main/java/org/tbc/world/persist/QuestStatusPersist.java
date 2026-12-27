@@ -3,6 +3,8 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
@@ -10,50 +12,39 @@ import org.tbc.world.entity.Player;
 /** character_queststatus rows: quest log slots and rewarded quests (CMaNGOS Player::_SaveQuestStatus / _LoadQuestStatus). Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
 final class QuestStatusPersist {
 
+    /** Of creatures and objects, and of items, per quest. */
+    private static final int COUNTS = 4;
+    private static final SavedRows.Table QUESTS =
+            SavedRows.Table.of("character_queststatus", 1, "quest", "status", "rewarded", "explored", "timer",
+                    "mobcount1", "mobcount2", "mobcount3", "mobcount4",
+                    "itemcount1", "itemcount2", "itemcount3", "itemcount4");
+
     private QuestStatusPersist() {
     }
-    static void write(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_queststatus WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_queststatus (guid, quest, status, rewarded, explored, timer, "
-                        + "mobcount1, mobcount2, mobcount3, mobcount4, itemcount1, itemcount2, itemcount3, itemcount4) "
-                        + "VALUES (?,?,?,?,?,0,?,?,?,?,?,?,?,?)");
+
+    static void write(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
         for (int slot = 0; slot < p.questLogId.length; slot++) {
             int quest = p.questLogId[slot];
             if (quest == 0) {
                 continue;
             }
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, quest);
-            ins.setInt(3, dbQuestStatus(p.questLogState[slot]));
-            ins.setInt(4, 0);
-            ins.setInt(5, p.questLogEvent[slot] ? 1 : 0);
-            ins.setInt(6, p.questLogCounts[slot][0]);
-            ins.setInt(7, p.questLogCounts[slot][1]);
-            ins.setInt(8, p.questLogCounts[slot][2]);
-            ins.setInt(9, p.questLogCounts[slot][3]);
-            ins.setInt(10, p.questLogItemCount[slot][0]);
-            ins.setInt(11, p.questLogItemCount[slot][1]);
-            ins.setInt(12, p.questLogItemCount[slot][2]);
-            ins.setInt(13, p.questLogItemCount[slot][3]);
-            ins.addBatch();
+            List<Object> row = new ArrayList<>(List.of(quest, dbQuestStatus(p.questLogState[slot]), 0,
+                    p.questLogEvent[slot] ? 1 : 0, 0));
+            for (int i = 0; i < COUNTS; i++) {
+                row.add(p.questLogCounts[slot][i]);
+            }
+            for (int i = 0; i < COUNTS; i++) {
+                row.add(p.questLogItemCount[slot][i]);
+            }
+            rows.add(row);
         }
         for (int quest : p.rewardedQuests) {
-            if (questInLog(p, quest)) {
-                continue;
+            if (!questInLog(p, quest)) {
+                rows.add(List.of(quest, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0));
             }
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, quest);
-            ins.setInt(3, 1);
-            ins.setInt(4, 1);
-            for (int i = 5; i <= 13; i++) {
-                ins.setInt(i, 0);
-            }
-            ins.addBatch();
         }
-        ins.executeBatch();
+        saved.write(c, QUESTS, Guid.low(p.guid), rows);
     }
 
     static void load(Connection c, Player p) throws Exception {

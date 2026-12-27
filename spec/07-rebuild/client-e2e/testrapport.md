@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 293 | 172 | 1 | 0 | 2 | 118 |
-| **Totaal** | 474 | 278 | 1 | 0 | 4 | 191 |
+| Overig werk zonder eigen testpersonage | 294 | 172 | 1 | 0 | 2 | 119 |
+| **Totaal** | 475 | 278 | 1 | 0 | 4 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1068,6 +1068,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 1de728d | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets |
+
+**Een crash kost hooguit anderhalve minuut**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.400 | Voortgang van speler en companion overleeft een crash | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

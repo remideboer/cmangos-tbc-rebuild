@@ -7,7 +7,8 @@ LogsDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbclogs"
 WorldServerPort = 8085
 BindIP = "0.0.0.0"
 PlayerLimit = 100
-PlayerSave.Interval = 900000
+# Milliseconds between two saves of an online character and its companions. CMaNGOS: 900000.
+PlayerSave.Interval = 60000
 MaxOverspeedPings = 2
 ListenRange.Say = 25
 ListenRange.Yell = 300

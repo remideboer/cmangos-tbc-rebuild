@@ -17,6 +17,9 @@ Actors: A-SYSTEM (world tick, session, Master startup). The 8606 client never se
 - Full graph save is transactional per character (CMaNGOS `CharacterDatabase.BeginTransaction` / `CommitTransaction`). Inventory-queue errors abort **inventory writes only**; the rest of the transaction still commits.
 - What changes hands (trade, mail, auction) is one transaction with both sides, as in `HandleAcceptTradeOpcode` and `MailDraft::SendMailTo`: a crash leaves it with one owner, never with none or two.
 - The world tick does not wait for these writes. They run on one writer thread, in the order in which they were handed over (`CharacterSaveWriter`; CMaNGOS: async transactions on the delay thread).
+- Deliberate deviation: the periodic save runs every minute, not every 15, so that a crash costs at most a minute and a half. It takes the player and the companions that are out in one transaction, because they share loot, money and quest items.
+- To make that cheap, a save writes only the rows that changed since the last one, in batches (`SavedRows`, in place of the dirty flags and `uState` of CMaNGOS). It compares with what was last committed. The `characters` row is always written, auras when their time left differs. The first save after a load writes everything, and so does the next one after a failed transaction.
+- Whoever adds a write to `item_instance` or `character_inventory` outside `InventoryPersist` must call `SavedRows.forgetItem`; otherwise a later save can take the old row for granted.
 - Periodic save is silent. Logout handshake is [logout.md](../03-protocol/packets/logout.md).
 
 ## Domain types and state
@@ -33,7 +36,7 @@ Config (`mangosd.conf`):
 
 | Key | Default | Meaning |
 |-----|---------|---------|
-| `PlayerSave.Interval` | `900000` (15 min) | Periodic save interval, milliseconds. |
+| `PlayerSave.Interval` | `60000` (1 min); CMaNGOS `900000` | Periodic save interval, milliseconds. |
 | `PlayerSave.Stats.MinLevel` | `0` | `0` = do not write `character_stats`. `1+` = save cached stats at that level. |
 | `PlayerSave.Stats.SaveOnlyOnLogout` | `1` | If `1`, `_SaveStats` only on logout (still outside the main txn). |
 

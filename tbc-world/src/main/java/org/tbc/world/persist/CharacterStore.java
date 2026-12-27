@@ -339,6 +339,7 @@ public final class CharacterStore {
         if (live != null && live.guildLeader) {
             return false;
         }
+        saveWriter.distrust(g);
         if (chars != null) {
             saveWriter.flush(g);
             try (Connection c = chars.get()) {
@@ -378,6 +379,7 @@ public final class CharacterStore {
         if (live != null) {
             return live.accountId == accountId ? live : null;
         }
+        saveWriter.distrust(g); // someone may have edited the database meanwhile
         Player snap = memory.get(g);
         if (snap != null) {
             if (snap.accountId != accountId) {
@@ -492,7 +494,7 @@ public final class CharacterStore {
         } else {
             inWorld.remove(g);
         }
-        saveWriter.submit(c -> CharacterWritePersist.writeOnline(c, g, on), g);
+        saveWriter.submit((c, saved) -> CharacterWritePersist.writeOnline(c, g, on), g);
     }
 
     public long nextItemGuid() {

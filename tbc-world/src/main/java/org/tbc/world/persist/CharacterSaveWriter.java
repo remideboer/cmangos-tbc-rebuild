@@ -22,14 +22,15 @@ import java.util.Map;
  *
  * <p>A character that is saved again before its turn is written once: the older save is dropped and the newer one
  * joins the end of the queue, so that it never overtakes a mail or an auction that was handed over earlier.
+ * Of a character only the rows that changed since its last save are written, see {@link SavedRows}.
  */
 final class CharacterSaveWriter {
     private static final Logger log = LoggerFactory.getLogger(CharacterSaveWriter.class);
     private static final int ATTEMPTS = 2;
 
-    /** One or more statements on the connection of the transaction. */
+    /** One or more statements on the connection of the transaction. {@code saved} must stay true to the tables. */
     interface Write {
-        void run(Connection c) throws Exception;
+        void run(Connection c, SavedRows saved) throws Exception;
     }
 
     /** What one transaction writes. */
@@ -47,6 +48,7 @@ final class CharacterSaveWriter {
     }
 
     private final DbPool chars;
+    private final SavedRows saved = new SavedRows();
     /** Guards {@link #queue}, {@link #saves}, {@link #handedOver}, {@link #written} and {@link #running}. */
     private final Object lock = new Object();
     private final Deque<Job> queue = new ArrayDeque<>();
@@ -76,12 +78,17 @@ final class CharacterSaveWriter {
 
     /** Queue a save of character {@code guidLow}. */
     void submit(int guidLow, Player copy) {
-        add(guidLow, c -> CharacterSavePersist.writeAll(c, copy), guidLow);
+        add(guidLow, (c, saved) -> CharacterSavePersist.writeAll(c, copy, saved), guidLow);
     }
 
     /** Queue another write that changes rows or mail of character {@code guidLow} (0 = of nobody in particular). */
     void submit(Write write, int guidLow) {
         add(new Object(), write, guidLow);
+    }
+
+    /** The next save of this character writes all of it: its rows may have been changed by someone else. */
+    void distrust(int guidLow) {
+        saved.distrust(guidLow);
     }
 
     /** Everything that {@code work} hands over on this thread goes into one transaction. */
@@ -235,10 +242,11 @@ final class CharacterSaveWriter {
             c.setAutoCommit(false);
             try {
                 for (Write write : job.writes.values()) {
-                    write.run(c);
+                    write.run(c, saved);
                 }
                 c.commit();
             } catch (Exception e) {
+                saved.clear(); // first, for the rollback can fail too
                 c.rollback();
                 throw e;
             } finally {

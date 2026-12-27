@@ -4,6 +4,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Guid;
@@ -20,20 +22,19 @@ final class AuraPersist {
     /** Bit of effIndexMask above those of the three effects: basepoints0-2 hold what the aura was worth. */
     private static final int AMOUNTS_KEPT = 0x80;
 
+    private static final SavedRows.Table AURAS =
+            SavedRows.Table.of("character_aura", 0, "caster_guid", "item_guid", "spell", "stackcount", "remaincharges",
+                    "basepoints0", "basepoints1", "basepoints2", "periodictime0", "periodictime1", "periodictime2",
+                    "maxduration", "remaintime", "effIndexMask");
+
     private AuraPersist() {
     }
     /**
-     * Player::_SaveAuras — DELETE-all then INSERT. Skip passive Battle Stance 2457 and expired
+     * Player::_SaveAuras — DELETE-all then INSERT, also here: the time left differs every save. Skip passive Battle Stance 2457 and expired
      * timed holders. remaintime/maxduration are milliseconds; permanent uses remaintime −1.
      */
-    static void write(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_aura WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_aura (guid, caster_guid, item_guid, spell, stackcount, remaincharges, "
-                        + "basepoints0, basepoints1, basepoints2, periodictime0, periodictime1, periodictime2, "
-                        + "maxduration, remaintime, effIndexMask) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+    static void write(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
         long nowMs = System.currentTimeMillis();
         for (Unit.Aura a : p.auras) {
             if (a.spellId() <= 0 || a.spellId() == SpellEngine.SPELL_BATTLE_STANCE) {
@@ -51,28 +52,17 @@ final class AuraPersist {
                 remaintime = (int) Math.min(Integer.MAX_VALUE, left);
             }
             long caster = a.casterGuid() != 0 ? a.casterGuid() : p.guid;
-            ins.setInt(1, Guid.low(p.guid));
-            // character_aura.caster_guid is BIGINT UNSIGNED. A creature/pet guid has the high bit set.
-            ins.setString(2, Long.toUnsignedString(caster));
-            ins.setInt(3, 0);
-            ins.setInt(4, a.spellId());
-            ins.setInt(5, Math.max(1, a.stacks()));
             Unit.Charges left = p.charges.get(a.spellId());
-            ins.setInt(6, left != null && left.expireAtMs() == a.expireAtMs() ? left.count() : 0);
+            int charges = left != null && left.expireAtMs() == a.expireAtMs() ? left.count() : 0;
             AppliedAuras.Saved worth = p.worthOf(a);
-            for (int i = 0; i < EFFECTS; i++) {
-                ins.setInt(7 + i, worth == null ? 0 : worth.values()[i]);
-            }
-            ins.setInt(10, a.amplitudeMs());
-            ins.setInt(11, 0);
-            ins.setInt(12, 0);
-            ins.setInt(13, a.durationMs());
-            ins.setInt(14, remaintime);
+            int[] amounts = worth == null ? new int[EFFECTS] : worth.values();
+            // character_aura.caster_guid is BIGINT UNSIGNED. A creature/pet guid has the high bit set.
             // Rows from before the amounts were kept have mask 1 and no amounts.
-            ins.setInt(15, worth == null ? 1 : worth.mask() | AMOUNTS_KEPT);
-            ins.addBatch();
+            rows.add(List.of(Long.toUnsignedString(caster), 0, a.spellId(), Math.max(1, a.stacks()), charges,
+                    amounts[0], amounts[1], amounts[2], a.amplitudeMs(), 0, 0, a.durationMs(), remaintime,
+                    worth == null ? 1 : worth.mask() | AMOUNTS_KEPT));
         }
-        ins.executeBatch();
+        saved.write(c, AURAS, Guid.low(p.guid), rows);
     }
 
     /**

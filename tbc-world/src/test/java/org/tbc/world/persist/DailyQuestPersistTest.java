@@ -23,6 +23,8 @@ class DailyQuestPersistTest {
                 + ";MODE=MySQL", "sa", "");
     }
 
+    private final SavedRows saved = new SavedRows();
+
     private static Player player() {
         Player p = new Player();
         p.guid = 12;
@@ -33,14 +35,14 @@ class DailyQuestPersistTest {
     void doneTodayStaysDoneAndYesterdayDoesNotCount() throws Exception {
         try (Connection c = database(); Statement st = c.createStatement()) {
             Player p = player();
-            DailyQuestPersist.write(c, p);
+            DailyQuestPersist.write(c, p, saved);
             assertThrows(SQLException.class, () -> st.executeQuery("SELECT 1 FROM character_daily_quest"), "no table yet");
             Player fresh = player();
             DailyQuestPersist.load(c, fresh);
             assertEquals(Set.of(), fresh.dailyQuestDone);
 
             p.dailyQuestDone.add(DAILY);
-            DailyQuestPersist.write(c, p);
+            DailyQuestPersist.write(c, p, saved);
             DailyQuestPersist.load(c, fresh);
             assertEquals(Set.of(DAILY), fresh.dailyQuestDone);
 
@@ -48,7 +50,7 @@ class DailyQuestPersistTest {
             Player nextDay = player();
             DailyQuestPersist.load(c, nextDay);
             assertEquals(Set.of(), nextDay.dailyQuestDone);
-            DailyQuestPersist.write(c, nextDay);
+            DailyQuestPersist.write(c, nextDay, saved);
             assertEquals(false, st.executeQuery("SELECT 1 FROM character_daily_quest").next());
         }
     }

@@ -33,7 +33,7 @@ class SpellPersistTest {
             p.spells.clear();
             p.spells.addAll(List.of(6603, 78));
 
-            SpellPersist.writeSpells(c, p);
+            SpellPersist.writeSpells(c, p, new SavedRows());
             Player loaded = new Player();
             loaded.guid = 3;
             loaded.spells.add(1);
@@ -62,7 +62,7 @@ class SpellPersistTest {
             p.guid = 9;
             p.learnSkill(44, 5, 75, 0);
 
-            SpellPersist.writeSkills(c, p);
+            SpellPersist.writeSkills(c, p, new SavedRows());
             Player loaded = new Player();
             loaded.guid = 9;
 

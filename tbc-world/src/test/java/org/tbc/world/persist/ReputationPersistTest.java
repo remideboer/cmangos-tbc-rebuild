@@ -31,7 +31,7 @@ class ReputationPersistTest {
             Player p = alliance();
             p.reputations.applyCrossFactionNeutral(p.team);
             p.modifyReputation(ReputationMgr.FACTION_SILVERMOON, 250);
-            ReputationPersist.write(c, p);
+            ReputationPersist.write(c, p, new SavedRows());
             try (Statement st = c.createStatement()) {
                 st.execute("INSERT INTO character_reputation (guid, faction, standing, flags) VALUES (9083, 9999, 10, 1)");
             }
@@ -85,7 +85,7 @@ class ReputationPersistTest {
             }
             Player p = alliance();
             p.reputations.seedCreateDefaults(p.team);
-            ReputationPersist.write(c, p);
+            ReputationPersist.write(c, p, new SavedRows());
             Player loaded = alliance();
             assertTrue(ReputationPersist.load(c, loaded));
             assertFalse(loaded.reputations.occupied(ReputationMgr.LIST_SILVERMOON));

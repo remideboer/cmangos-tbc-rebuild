@@ -95,12 +95,13 @@ public final class AuctionPersist implements AuctionRegistry.Store {
             return;
         }
         Item copy = PlayerPersist.copyItem(a.item());
-        writer.submit(c -> write(c, a, copy), Guid.low(a.owner()));
+        writer.submit((c, saved) -> write(c, a, copy, saved), Guid.low(a.owner()));
     }
 
-    private static void write(Connection c, Auction a, Item copy) throws Exception {
+    private static void write(Connection c, Auction a, Item copy, SavedRows saved) throws Exception {
         int item = Guid.low(a.itemGuid());
         update(c, "DELETE FROM auction WHERE id = ?", a.id());
+        saved.forgetItem(item);
         update(c, "DELETE FROM item_instance WHERE guid = ?", item);
         InventoryPersist.writeItemInstance(c, FOR_SALE, copy);
         try (PreparedStatement ps = c.prepareStatement("INSERT INTO auction (id, houseid, itemguid, item_template, "
@@ -126,7 +127,7 @@ public final class AuctionPersist implements AuctionRegistry.Store {
     /** Only the listing: its item is in the post by now. */
     @Override
     public void delete(int id) {
-        writer.submit(c -> update(c, "DELETE FROM auction WHERE id = ?", id), 0);
+        writer.submit((c, saved) -> update(c, "DELETE FROM auction WHERE id = ?", id), 0);
     }
 
     private static void update(Connection c, String sql, int id) throws Exception {

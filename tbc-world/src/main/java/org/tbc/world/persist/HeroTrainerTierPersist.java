@@ -9,34 +9,31 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Trainer tiers a Hero bought (`character_hero_trainer_tier`, custom). The table appears with the first purchase. */
 final class HeroTrainerTierPersist {
+    private static final SavedRows.Table TIERS =
+            SavedRows.Table.of("character_hero_trainer_tier", 1, "class", "tier");
+
     private HeroTrainerTierPersist() {}
 
-    static void write(Connection c, Player p) throws SQLException {
+    static void write(Connection c, Player p, SavedRows saved) throws SQLException {
+        int guid = Guid.low(p.guid);
         Map<Integer, Integer> tiers = p.heroTrainerTiers.all();
-        if (tiers.isEmpty() && (!ClasslessCharacterPolicy.isClassless(p) || !hasTable(c))) {
-            return;
-        }
-        // Also without tiers: a new Hero can get the guid of a deleted one.
-        ensureTable(c);
-        try (PreparedStatement del = c.prepareStatement("DELETE FROM character_hero_trainer_tier WHERE guid = ?")) {
-            del.setInt(1, Guid.low(p.guid));
-            del.executeUpdate();
-        }
-        try (PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_hero_trainer_tier (guid, class, tier) VALUES (?, ?, ?)")) {
-            for (Map.Entry<Integer, Integer> e : tiers.entrySet()) {
-                ins.setInt(1, Guid.low(p.guid));
-                ins.setInt(2, e.getKey());
-                ins.setInt(3, e.getValue());
-                ins.addBatch();
+        if (!saved.knows(guid, TIERS.name())) {
+            if (tiers.isEmpty() && (!ClasslessCharacterPolicy.isClassless(p) || !hasTable(c))) {
+                return;
             }
-            ins.executeBatch();
+            // Also without tiers: a new Hero can get the guid of a deleted one.
+            ensureTable(c);
         }
+        List<List<Object>> rows = new ArrayList<>();
+        tiers.forEach((clazz, tier) -> rows.add(List.of(clazz, tier)));
+        saved.write(c, TIERS, guid, rows);
     }
 
     static void load(Connection c, Player p) throws SQLException {

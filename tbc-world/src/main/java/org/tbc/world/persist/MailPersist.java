@@ -17,7 +17,7 @@ final class MailPersist {
 
     private MailPersist() {}
 
-    static void write(Connection c, Mail m) throws Exception {
+    static void write(Connection c, Mail m, SavedRows saved) throws Exception {
         update(c, "DELETE FROM mail WHERE id = ?", m.id);
         update(c, "DELETE FROM item_instance WHERE owner_guid = 0 AND guid IN "
                 + "(SELECT item_guid FROM mail_items WHERE mail_id = ?)", m.id);
@@ -53,6 +53,7 @@ final class MailPersist {
         ins.setInt(14, m.checked);
         ins.executeUpdate();
         for (Item it : m.items) {
+            saved.forgetItem(Guid.low(it.guid));
             update(c, "DELETE FROM item_instance WHERE guid = ?", Guid.low(it.guid));
             InventoryPersist.writeItemInstance(c, IN_THE_POST, it);
             PreparedStatement mi = c.prepareStatement(

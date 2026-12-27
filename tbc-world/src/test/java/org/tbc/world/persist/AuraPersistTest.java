@@ -37,7 +37,7 @@ class AuraPersistTest {
             p.charges.put(1243, new Unit.Charges(0, 7));
             p.applied.remember(1243, new AppliedAuras.Saved(2, 5, 40, 0, -7));
 
-            AuraPersist.write(c, p);
+            AuraPersist.write(c, p, new SavedRows());
             Player loaded = new Player();
             loaded.guid = 5;
             AuraPersist.load(c, loaded);

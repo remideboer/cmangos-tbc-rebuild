@@ -163,7 +163,7 @@ final class CharacterSocialMail {
             ids.add(m.id);
         }
         Mail copy = m.copy(PlayerPersist::copyItem);
-        writer.submit(c -> MailPersist.write(c, copy), m.receiver);
+        writer.submit((c, saved) -> MailPersist.write(c, copy, saved), m.receiver);
     }
 
     Mail mail(int id) {

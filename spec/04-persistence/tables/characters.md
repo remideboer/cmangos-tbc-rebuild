@@ -27,7 +27,7 @@ Then child writes in the same `CharacterDatabase` transaction (see persistence d
 
 Crash leftover `online = 1` is expected. World start runs `Master::clearOnlineAccounts` (`UPDATE characters SET online = 0 WHERE online <> 0`). No duplicate row: same PK.
 
-Position on save: current map/xyz/o unless teleporting, then the teleport dest. Relog-after-2-min tests this logout write, not the 15 min periodic interval (`PlayerSave.Interval` default `900000`).
+Position on save: current map/xyz/o unless teleporting, then the teleport dest. Relog-after-2-min tests this logout write, not the periodic interval (`PlayerSave.Interval`, here `60000`; CMaNGOS `900000`).
 
 `character_stats` is optional display cache (`PlayerSave.Stats.*`), written **outside** the main transaction. Pets after commit. Homebind and account-data blobs are not in `SaveToDB`.
 

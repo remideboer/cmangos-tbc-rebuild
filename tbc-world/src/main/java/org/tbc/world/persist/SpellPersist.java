@@ -3,37 +3,37 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
 /** character_spell, character_skills and character_spell_cooldown rows (CMaNGOS Player::_SaveSpells / _SaveSkills / _SaveSpellCooldowns and their loaders). Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
 final class SpellPersist {
 
+    private static final SavedRows.Table SPELLS =
+            SavedRows.Table.of("character_spell", 1, "spell", "active", "disabled");
+    private static final SavedRows.Table SKILLS =
+            SavedRows.Table.of("character_skills", 1, "skill", "`value`", "`max`");
+    private static final SavedRows.Table COOLDOWNS =
+            SavedRows.Table.of("character_spell_cooldown", 1, "SpellId", "SpellExpireTime", "Category",
+                    "CategoryExpireTime", "ItemId");
+
     private SpellPersist() {
     }
-    static void writeSpells(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_spell WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_spell (guid, spell, active, disabled) VALUES (?,?,1,0)");
+
+    static void writeSpells(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
         for (int spell : p.spells) {
-            if (spell <= 0) {
-                continue;
+            if (spell > 0) {
+                rows.add(List.of(spell, 1, 0));
             }
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, spell);
-            ins.addBatch();
         }
-        ins.executeBatch();
+        saved.write(c, SPELLS, Guid.low(p.guid), rows);
     }
 
-    static void writeSkills(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_skills WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_skills (guid, skill, `value`, `max`) VALUES (?,?,?,?)");
+    static void writeSkills(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
         for (int slot = 0; slot < 127; slot++) {
             int base = org.tbc.world.net.wow8606.UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
             int skill = p.getInt(base) & 0xFFFF;
@@ -41,13 +41,9 @@ final class SpellPersist {
                 continue;
             }
             int packed = p.getInt(base + 1);
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, skill);
-            ins.setInt(3, packed & 0xFFFF);
-            ins.setInt(4, (packed >>> 16) & 0xFFFF);
-            ins.addBatch();
+            rows.add(List.of(skill, packed & 0xFFFF, (packed >>> 16) & 0xFFFF));
         }
-        ins.executeBatch();
+        saved.write(c, SKILLS, Guid.low(p.guid), rows);
     }
 
     /** @return true if at least one spell row was loaded (replaces create defaults). */
@@ -56,7 +52,7 @@ final class SpellPersist {
                 "SELECT spell FROM character_spell WHERE guid = ? AND disabled = 0");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
-        java.util.ArrayList<Integer> loaded = new java.util.ArrayList<>();
+        List<Integer> loaded = new ArrayList<>();
         while (rs.next()) {
             loaded.add(rs.getInt(1));
         }
@@ -101,23 +97,13 @@ final class SpellPersist {
         }
     }
 
-    /** Player::_SaveSpellCooldowns — DELETE-all then INSERT; expire as unix seconds. */
-    static void writeSpellCooldowns(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_spell_cooldown WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_spell_cooldown (guid, SpellId, SpellExpireTime, Category, CategoryExpireTime, ItemId) VALUES (?,?,?,?,?,?)");
-        long nowMs = System.currentTimeMillis();
-        for (var row : p.cooldowns.unexpiredRows(nowMs)) {
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, row.spellId());
-            ins.setLong(3, row.spellExpireMs() / 1000L);
-            ins.setInt(4, row.category());
-            ins.setLong(5, row.categoryExpireMs() / 1000L);
-            ins.setInt(6, row.itemId());
-            ins.addBatch();
+    /** Player::_SaveSpellCooldowns; expire as unix seconds. */
+    static void writeSpellCooldowns(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
+        for (var row : p.cooldowns.unexpiredRows(System.currentTimeMillis())) {
+            rows.add(List.of(row.spellId(), row.spellExpireMs() / 1000L, row.category(),
+                    row.categoryExpireMs() / 1000L, row.itemId()));
         }
-        ins.executeBatch();
+        saved.write(c, COOLDOWNS, Guid.low(p.guid), rows);
     }
 }

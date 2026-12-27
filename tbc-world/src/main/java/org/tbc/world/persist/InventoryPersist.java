@@ -3,8 +3,15 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.sql.Statement;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -17,6 +24,10 @@ final class InventoryPersist {
     private static final int ENCHANT_FIELDS = Item.ENCHANT_FIELDS;
     /** Place of the temporary enchant, slot 1. */
     private static final int TEMP_ENCHANT = ENCHANT_FIELDS;
+
+    private static final String INSERT_INSTANCE = "INSERT INTO item_instance (guid,owner_guid,itemEntry,creatorGuid,"
+            + "giftCreatorGuid,count,duration,charges,flags,enchantments,randomPropertyId,durability,itemTextId) "
+            + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
     private InventoryPersist() {
     }
@@ -119,26 +130,48 @@ final class InventoryPersist {
         }
     }
 
-    static void write(Connection c, Player p) throws Exception {
-        PreparedStatement delInv = c.prepareStatement("DELETE FROM character_inventory WHERE guid = ?");
-        delInv.setInt(1, Guid.low(p.guid));
-        delInv.executeUpdate();
-        PreparedStatement delInst = c.prepareStatement("DELETE FROM item_instance WHERE owner_guid = ?");
-        delInst.setInt(1, Guid.low(p.guid));
-        delInst.executeUpdate();
-        takeOver(c, p);
+    static void write(Connection c, Player p, SavedRows saved) throws Exception {
+        int owner = Guid.low(p.guid);
+        Set<Integer> before = saved.bags(owner);
+        Map<Integer, Item> now = new LinkedHashMap<>();
         for (Item it : p.items.values()) {
-            if (!writeItemInstance(c, Guid.low(p.guid), it)) {
-                continue;
+            now.put(Guid.low(it.guid), it);
+        }
+        if (before == null) {
+            saved.forgetBags(owner);
+            update(c, "DELETE FROM character_inventory WHERE guid = " + owner);
+            update(c, "DELETE FROM item_instance WHERE owner_guid = " + owner);
+        } else {
+            leave(c, owner, before.stream().filter(item -> !now.containsKey(item)).toList(), saved);
+        }
+        long nowMs = System.currentTimeMillis();
+        Map<Integer, SavedRows.ItemRow> changed = new LinkedHashMap<>();
+        now.forEach((guid, it) -> {
+            SavedRows.ItemRow row = new SavedRows.ItemRow(owner, instance(owner, it, nowMs),
+                    List.of(owner, it.bag, it.slot, guid, it.entry));
+            if (!row.equals(saved.item(guid))) {
+                changed.put(guid, row);
             }
-            PreparedStatement inv = c.prepareStatement(
-                    "INSERT INTO character_inventory (guid, bag, slot, item, item_template) VALUES (?,?,?,?,?)");
-            inv.setInt(1, Guid.low(p.guid));
-            inv.setInt(2, it.bag);
-            inv.setInt(3, it.slot);
-            inv.setInt(4, Guid.low(it.guid));
-            inv.setInt(5, it.entry);
-            inv.executeUpdate();
+        });
+        if (!changed.isEmpty()) {
+            takeOver(c, changed.keySet());
+            insert(c, owner, now, changed);
+            changed.forEach(saved::rememberItem);
+        }
+        saved.rememberBags(owner, now.keySet());
+    }
+
+    /** These are no longer with this character. The rows of a new owner stay. */
+    private static void leave(Connection c, int owner, Collection<Integer> items, SavedRows saved) throws SQLException {
+        if (items.isEmpty()) {
+            return;
+        }
+        update(c, "DELETE FROM character_inventory WHERE guid = " + owner + " AND item IN (" + list(items) + ")");
+        update(c, "DELETE FROM item_instance WHERE owner_guid = " + owner + " AND guid IN (" + list(items) + ")");
+        for (int item : items) {
+            if (saved.item(item) != null && saved.item(item).owner() == owner) {
+                saved.forgetItem(item);
+            }
         }
     }
 
@@ -146,36 +179,61 @@ final class InventoryPersist {
      * An item that came from someone else may still have a row with that owner. Whoever is saved last with the item
      * has it; without this the insert would fail on the key of that row, and the item would be gone.
      */
-    private static void takeOver(Connection c, Player p) throws Exception {
-        if (p.items.isEmpty()) {
-            return;
+    private static void takeOver(Connection c, Collection<Integer> items) throws SQLException {
+        update(c, "DELETE FROM character_inventory WHERE item IN (" + list(items) + ")");
+        update(c, "DELETE FROM item_instance WHERE guid IN (" + list(items) + ")");
+    }
+
+    private static void insert(Connection c, int owner, Map<Integer, Item> held,
+                               Map<Integer, SavedRows.ItemRow> rows) throws SQLException {
+        Savepoint before = c.setSavepoint();
+        try {
+            batch(c, INSERT_INSTANCE, rows.values().stream().map(SavedRows.ItemRow::instance).toList());
+        } catch (SQLException e) {
+            // An older table, or one bad item: the others must not suffer.
+            c.rollback(before);
+            rows.keySet().removeIf(item -> !writeItemInstance(c, owner, held.get(item)));
         }
-        String guids = p.items.values().stream().map(it -> String.valueOf(Guid.low(it.guid)))
-                .collect(Collectors.joining(","));
-        try (Statement st = c.createStatement()) {
-            st.executeUpdate("DELETE FROM character_inventory WHERE item IN (" + guids + ")");
-            st.executeUpdate("DELETE FROM item_instance WHERE guid IN (" + guids + ")");
+        batch(c, "INSERT INTO character_inventory (guid, bag, slot, item, item_template) VALUES (?,?,?,?,?)",
+                rows.values().stream().map(SavedRows.ItemRow::place).toList());
+    }
+
+    private static void batch(Connection c, String sql, List<List<Object>> rows) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement(sql)) {
+            for (List<Object> row : rows) {
+                fill(ps, row);
+                ps.addBatch();
+            }
+            ps.executeBatch();
         }
     }
 
+    private static void fill(PreparedStatement ps, List<Object> row) throws SQLException {
+        for (int i = 0; i < row.size(); i++) {
+            ps.setObject(i + 1, row.get(i));
+        }
+    }
+
+    private static String list(Collection<Integer> items) {
+        return items.stream().map(String::valueOf).collect(Collectors.joining(","));
+    }
+
+    private static void update(Connection c, String sql) throws SQLException {
+        try (Statement st = c.createStatement()) {
+            st.executeUpdate(sql);
+        }
+    }
+
+    /** The values of {@link #INSERT_INSTANCE}. */
+    private static List<Object> instance(int owner, Item it, long nowMs) {
+        String charges = Arrays.stream(it.charges).mapToObj(String::valueOf).collect(Collectors.joining(" "));
+        return List.of(Guid.low(it.guid), owner, it.entry, 0, 0, Math.max(1, it.count), 0, charges,
+                it.soulbound ? 1 : 0, enchants(it, nowMs), it.randomProperty, it.durability, 0);
+    }
+
     static boolean writeItemInstance(Connection c, int owner, Item it) {
-        try (PreparedStatement ii = c.prepareStatement(
-                "INSERT INTO item_instance (guid,owner_guid,itemEntry,creatorGuid,giftCreatorGuid,count,duration,charges,flags,enchantments,randomPropertyId,durability,itemTextId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
-            int i = 1;
-            ii.setInt(i++, Guid.low(it.guid));
-            ii.setInt(i++, owner);
-            ii.setInt(i++, it.entry);
-            ii.setInt(i++, 0);
-            ii.setInt(i++, 0);
-            ii.setInt(i++, Math.max(1, it.count));
-            ii.setInt(i++, 0);
-            ii.setString(i++, Arrays.stream(it.charges).mapToObj(String::valueOf)
-                    .collect(Collectors.joining(" ")));
-            ii.setInt(i++, it.soulbound ? 1 : 0);
-            ii.setString(i++, enchants(it, System.currentTimeMillis()));
-            ii.setInt(i++, it.randomProperty);
-            ii.setInt(i++, it.durability);
-            ii.setInt(i++, 0);
+        try (PreparedStatement ii = c.prepareStatement(INSERT_INSTANCE)) {
+            fill(ii, instance(owner, it, System.currentTimeMillis()));
             ii.executeUpdate();
             return true;
         } catch (Exception e) {

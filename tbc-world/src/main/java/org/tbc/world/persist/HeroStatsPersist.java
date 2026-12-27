@@ -1,5 +1,6 @@
 package org.tbc.world.persist;
 
+import org.tbc.world.classless.HeroStatAllocation;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
@@ -9,31 +10,27 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
 
 /** Classless hero-stat SQL load/save (`character_hero_stats`). */
 final class HeroStatsPersist {
+    private static final SavedRows.Table STATS =
+            SavedRows.Table.of("character_hero_stats", 0, "unspent", "str", "agi", "sta", "inte", "spi", "reset_count");
+
     private HeroStatsPersist() {}
 
-    static void write(Connection c, Player p) throws Exception {
+    static void write(Connection c, Player p, SavedRows saved) throws Exception {
         if (!org.tbc.world.classless.ClasslessCharacterPolicy.isClassless(p)) {
             return;
         }
-        ensureTable(c);
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_hero_stats WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_hero_stats (guid, unspent, str, agi, sta, inte, spi, reset_count) "
-                        + "VALUES (?,?,?,?,?,?,?,?)");
-        ins.setInt(1, Guid.low(p.guid));
-        ins.setInt(2, p.heroStats.unspent());
-        ins.setInt(3, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.STR));
-        ins.setInt(4, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.AGI));
-        ins.setInt(5, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.STA));
-        ins.setInt(6, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.INTELLECT));
-        ins.setInt(7, p.heroStats.spent(org.tbc.world.classless.HeroStatAllocation.SPI));
-        ins.setInt(8, p.heroStats.resetCount());
-        ins.executeUpdate();
+        int guid = Guid.low(p.guid);
+        if (!saved.knows(guid, STATS.name())) {
+            ensureTable(c);
+        }
+        saved.write(c, STATS, guid, List.of(List.of(p.heroStats.unspent(),
+                p.heroStats.spent(HeroStatAllocation.STR), p.heroStats.spent(HeroStatAllocation.AGI),
+                p.heroStats.spent(HeroStatAllocation.STA), p.heroStats.spent(HeroStatAllocation.INTELLECT),
+                p.heroStats.spent(HeroStatAllocation.SPI), p.heroStats.resetCount())));
     }
 
     /** CREATE and ALTER TABLE commit the open transaction in MySQL, so only when something is really missing. */

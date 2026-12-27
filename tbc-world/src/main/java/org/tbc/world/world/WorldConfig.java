@@ -13,10 +13,12 @@ public record WorldConfig(String motd, int realmId, int instantLogout, int maxOv
                           boolean debugMcpEnable, int debugMcpPort) {
     private static final String DEFAULT_MOTD = "Welcome to the 8606 rebuild.";
     public static final int DEFAULT_DEBUG_MCP_PORT = 18765;
+    /** CMaNGOS has 15 minutes. A save only writes what changed, so a crash need not cost more than a minute. */
+    public static final int DEFAULT_SAVE_INTERVAL_MS = 60_000;
 
     /** Defaults used by {@link World#inMemory()} and when a key is absent from the conf. */
     public static WorldConfig inMemory() {
-        return new WorldConfig(DEFAULT_MOTD, 1, 3, 2, 25, 300, 900_000, false, false, true, true, false,
+        return new WorldConfig(DEFAULT_MOTD, 1, 3, 2, 25, 300, DEFAULT_SAVE_INTERVAL_MS, false, false, true, true, false,
                 DEFAULT_DEBUG_MCP_PORT);
     }
 
@@ -28,7 +30,7 @@ public record WorldConfig(String motd, int realmId, int instantLogout, int maxOv
                 conf.getInt("MaxOverspeedPings", 2),
                 25,
                 300,
-                conf.getInt("PlayerSave.Interval", 900_000),
+                conf.getInt("PlayerSave.Interval", DEFAULT_SAVE_INTERVAL_MS),
                 conf.getBool("LogInboundOpcodes", false),
                 conf.getBool("LogOutboundPackets", false),
                 conf.getBool("CrossFactionNeutral", true),

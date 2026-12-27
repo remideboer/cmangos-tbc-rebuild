@@ -3,6 +3,8 @@ package org.tbc.world.persist;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 import org.tbc.world.CrossFaction;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ReputationGains;
@@ -11,23 +13,18 @@ import org.tbc.world.entity.Player;
 
 /** character_reputation rows: faction id, wire standing, flags. */
 public final class ReputationPersist {
+    private static final SavedRows.Table REPUTATION =
+            SavedRows.Table.of("character_reputation", 1, "faction", "standing", "flags");
+
     private ReputationPersist() {
     }
 
-    public static void write(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_reputation WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_reputation (guid, faction, standing, flags) VALUES (?,?,?,?)");
+    static void write(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
         for (int[] row : p.reputations.rows()) {
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, row[0]);
-            ins.setInt(3, row[1]);
-            ins.setInt(4, row[2]);
-            ins.addBatch();
+            rows.add(List.of(row[0], row[1], row[2]));
         }
-        ins.executeBatch();
+        saved.write(c, REPUTATION, Guid.low(p.guid), rows);
     }
 
     /** @return true when at least one faction row was loaded */

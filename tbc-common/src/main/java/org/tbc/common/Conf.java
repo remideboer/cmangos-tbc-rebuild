@@ -69,7 +69,7 @@ public final class Conf {
 
         public String jdbcUrl() {
             return "jdbc:mysql://" + host + ":" + port + "/" + database
-                    + "?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8";
+                    + "?useSSL=false&allowPublicKeyRetrieval=true&characterEncoding=utf8&rewriteBatchedStatements=true";
         }
     }
 }

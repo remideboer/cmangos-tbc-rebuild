@@ -71,7 +71,7 @@ class PetPersistTest {
     }
 
     private Pet saveAndLoad(Player p) throws Exception {
-        PetPersist.write(db, p);
+        PetPersist.write(db, p, new SavedRows());
         Player again = owner((int) p.guid, p.clazz);
         PetPersist.load(db, again);
         return again.pet;
@@ -109,8 +109,8 @@ class PetPersistTest {
         Pet imp = pet(p, IMP, Pet.SUMMON_PET);
         imp.learnSpell(FIRE_SHIELD);
         p.demons.put(IMP, imp);
-        PetPersist.write(db, p);
-        PetPersist.write(db, p);
+        PetPersist.write(db, p, new SavedRows());
+        PetPersist.write(db, p, new SavedRows());
         Player again = owner(7, Player.CLASS_WARLOCK);
         PetPersist.load(db, again);
         assertEquals(IMP, again.pet.entry);
@@ -119,7 +119,7 @@ class PetPersistTest {
         assertEquals(List.of(TORMENT), again.demons.get(VOIDWALKER).spells);
 
         p.pet = null;
-        PetPersist.write(db, p);
+        PetPersist.write(db, p, new SavedRows());
         again = owner(7, Player.CLASS_WARLOCK);
         PetPersist.load(db, again);
         assertNull(again.pet, "dismissed, but not forgotten");
@@ -174,8 +174,8 @@ class PetPersistTest {
         p.stableSlots = 2;
         p.stabled[1] = pet(owner(9, Player.CLASS_HUNTER), TIGER + 1, Pet.HUNTER_PET);
         p.stabled[1].learnSpell(FIREBOLT);
-        PetPersist.write(db, p);
-        PetPersist.write(db, p);
+        PetPersist.write(db, p, new SavedRows());
+        PetPersist.write(db, p, new SavedRows());
         Player again = owner(7, Player.CLASS_HUNTER);
         PetPersist.load(db, again);
         assertEquals(TIGER, again.pet.entry);

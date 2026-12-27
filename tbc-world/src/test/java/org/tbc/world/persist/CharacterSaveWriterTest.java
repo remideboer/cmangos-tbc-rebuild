@@ -109,11 +109,11 @@ class CharacterSaveWriterTest {
             CharacterSaveWriter writer = CharacterSaveWriter.forPool(chars);
             CountDownLatch busy = new CountDownLatch(1);
             int guid = org.tbc.world.entity.Guid.low(p.guid);
-            writer.submit(c -> busy.await(), 0);
+            writer.submit((c, saved) -> busy.await(), 0);
             p.money = 5001;
             store.save(p);
             AtomicInteger seen = new AtomicInteger();
-            writer.submit(c -> seen.set(money(c, guid)), 0);
+            writer.submit((c, saved) -> seen.set(money(c, guid)), 0);
             p.money = 5002;
             store.save(p);
             assertTrue(writer.backlog() <= 3, "one save of this character waits, not two");

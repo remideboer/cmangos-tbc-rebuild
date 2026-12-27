@@ -36,7 +36,7 @@ class QuestStatusPersistTest {
             p.questLogItemCount[3][0] = 2;
             p.rewardedQuests.add(Content.QUEST_A_THREAT_WITHIN);
 
-            QuestStatusPersist.write(c, p);
+            QuestStatusPersist.write(c, p, new SavedRows());
             Player loaded = new Player();
             loaded.guid = 77;
             QuestStatusPersist.load(c, loaded);

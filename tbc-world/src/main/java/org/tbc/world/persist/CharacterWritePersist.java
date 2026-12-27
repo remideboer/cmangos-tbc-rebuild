@@ -6,9 +6,14 @@ import org.tbc.world.entity.Player;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
 
 /** SQL writes for the characters row, action bars, and classless hero stats. */
 final class CharacterWritePersist {
+    private static final SavedRows.Table ACTIONS =
+            SavedRows.Table.of("character_action", 1, "button", "action", "type");
+
     private CharacterWritePersist() {}
 
     static void writeCharactersRow(Connection c, Player p) throws Exception {
@@ -76,24 +81,15 @@ final class CharacterWritePersist {
         }
     }
 
-    static void writeActions(Connection c, Player p) throws Exception {
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_action WHERE guid = ?");
-        del.setInt(1, Guid.low(p.guid));
-        del.executeUpdate();
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_action (guid, button, action, type) VALUES (?,?,?,?)");
+    static void writeActions(Connection c, Player p, SavedRows saved) throws Exception {
+        List<List<Object>> rows = new ArrayList<>();
         for (int button = 0; button < 132; button++) {
             int packed = p.actionButtons[button];
-            if (packed == 0) {
-                continue;
+            if (packed != 0) {
+                rows.add(List.of(button, packed & 0xFFFFFF, (packed >>> 24) & 0xFF));
             }
-            ins.setInt(1, Guid.low(p.guid));
-            ins.setInt(2, button);
-            ins.setInt(3, packed & 0xFFFFFF);
-            ins.setInt(4, (packed >>> 24) & 0xFF);
-            ins.addBatch();
         }
-        ins.executeBatch();
+        saved.write(c, ACTIONS, Guid.low(p.guid), rows);
     }
 
     static int loadActions(Connection c, Player p) throws Exception {

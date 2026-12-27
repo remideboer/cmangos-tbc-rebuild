@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * TP-SL34-900 to 907: what changes hands is saved with both sides at once, so that a restart never loses or doubles
+ * TP-SL34-900 to 907, 911: what changes hands is saved with both sides at once, so that a restart never loses or doubles
  * it, and the world does not wait for the database.
  */
 class SavedTogetherTest {
@@ -304,5 +304,28 @@ class SavedTogetherTest {
 
         assertTrue(has(load(2, to), sword));
         assertFalse(has(load(1, from), sword));
+    }
+
+    /** TP-SL34-911: the server is killed; what a player and a companion got more than 90 seconds ago is still there. */
+    @Test
+    void progressWhenServerIsKilledShouldBeAtMostAMinuteOld() {
+        long ownerGuid = create(1, "Owner").guid;
+        long altGuid = create(1, "Alt").guid;
+        WowClientDouble c = enter(1, ownerGuid);
+        Player owner = c.session().player();
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        Player alt = CompanionService.companionAt(owner, 0).snapshot();
+        owner.setMoney(5555);
+        owner.spells.add(1234);
+        alt.setMoney(6666);
+        c.session().tick(world, 90_000); // the first save comes after half a minute to a minute and a half
+        owner.setMoney(7777);
+        c.session().tick(world, 60_000);
+
+        start();
+
+        assertEquals(7777, load(1, ownerGuid).money);
+        assertTrue(load(1, ownerGuid).spells.contains(1234));
+        assertEquals(6666, load(1, altGuid).money);
     }
 }

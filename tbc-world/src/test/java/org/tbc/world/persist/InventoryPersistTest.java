@@ -47,7 +47,7 @@ class InventoryPersistTest {
             it.randomProperty = -36;
             p.items.put(501, it);
 
-            InventoryPersist.write(c, p);
+            InventoryPersist.write(c, p, new SavedRows());
             Player loaded = new Player();
             loaded.guid = 11;
             InventoryPersist.load(c, loaded);

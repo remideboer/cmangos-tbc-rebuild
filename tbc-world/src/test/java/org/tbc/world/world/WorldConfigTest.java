@@ -23,7 +23,7 @@ class WorldConfigTest {
         assertEquals(2, c.maxOverspeedPings());
         assertEquals(25.0, c.sayRange());
         assertEquals(300.0, c.yellRange());
-        assertEquals(900_000, c.saveIntervalMs());
+        assertEquals(60_000, c.saveIntervalMs());
         assertFalse(c.inboundOpcodeTrace());
         assertFalse(c.outboundOpcodeTrace());
         assertTrue(c.crossFactionNeutral());
@@ -47,7 +47,7 @@ class WorldConfigTest {
                 "RealmID = 7",
                 "InstantLogout = 1",
                 "MaxOverspeedPings = 0",
-                "PlayerSave.Interval = 60000",
+                "PlayerSave.Interval = 30000",
                 "LogInboundOpcodes = 1",
                 "LogOutboundPackets = 1",
                 "CrossFactionNeutral = 0",
@@ -59,7 +59,7 @@ class WorldConfigTest {
         assertEquals(7, c.realmId());
         assertEquals(1, c.instantLogout());
         assertEquals(0, c.maxOverspeedPings());
-        assertEquals(60_000, c.saveIntervalMs());
+        assertEquals(30_000, c.saveIntervalMs());
         assertTrue(c.inboundOpcodeTrace());
         assertTrue(c.outboundOpcodeTrace());
         assertFalse(c.crossFactionNeutral());

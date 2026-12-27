@@ -16,6 +16,26 @@ public final class CompanionSaves {
     private CompanionSaves() {
     }
 
+    /**
+     * The periodic save: a player and the companions that are out, in one transaction. They share loot, money and
+     * quest items, so after a crash all of them must stand at the same moment.
+     */
+    public static void party(World world, Player owner) {
+        world.characters.together(() -> {
+            world.characters.save(owner);
+            if (owner.companions == null) {
+                return;
+            }
+            for (Companion c : owner.companions) {
+                if (c != null && c.snapshot() != null) {
+                    c.snapshot().companionSavePending = false;
+                    c.snapshot().nextCompanionSaveMs = world.nowMs() + MIN_INTERVAL_MS;
+                    world.characters.save(c.snapshot());
+                }
+            }
+        });
+    }
+
     /** @return the snapshot saved this tick, or null. */
     public static Player flush(World world, Player owner, long nowMs) {
         if (owner == null || owner.companions == null || world == null) {

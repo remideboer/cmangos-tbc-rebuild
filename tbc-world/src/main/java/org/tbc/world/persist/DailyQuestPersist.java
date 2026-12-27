@@ -6,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.tbc.world.content.QuestDay;
 import org.tbc.world.entity.Guid;
@@ -16,10 +18,14 @@ import org.tbc.world.entity.Player;
  * was off at the reset does not keep them closed. The table appears with the first daily quest.
  */
 final class DailyQuestPersist {
+    private static final SavedRows.Table DONE =
+            SavedRows.Table.of("character_daily_quest", 1, "quest", "quest_day");
+
     private DailyQuestPersist() {}
 
-    static void write(Connection c, Player p) throws SQLException {
-        if (!hasTable(c)) {
+    static void write(Connection c, Player p, SavedRows saved) throws SQLException {
+        int guid = Guid.low(p.guid);
+        if (!saved.knows(guid, DONE.name()) && !hasTable(c)) {
             if (p.dailyQuestDone.isEmpty()) {
                 return;
             }
@@ -29,20 +35,12 @@ final class DailyQuestPersist {
                         + "quest_day INT NOT NULL, PRIMARY KEY (guid, quest))");
             }
         }
-        try (PreparedStatement del = c.prepareStatement("DELETE FROM character_daily_quest WHERE guid = ?")) {
-            del.setInt(1, Guid.low(p.guid));
-            del.executeUpdate();
+        long today = today();
+        List<List<Object>> rows = new ArrayList<>();
+        for (int quest : p.dailyQuestDone) {
+            rows.add(List.of(quest, today));
         }
-        try (PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_daily_quest (guid, quest, quest_day) VALUES (?, ?, ?)")) {
-            for (int quest : p.dailyQuestDone) {
-                ins.setInt(1, Guid.low(p.guid));
-                ins.setInt(2, quest);
-                ins.setLong(3, today());
-                ins.addBatch();
-            }
-            ins.executeBatch();
-        }
+        saved.write(c, DONE, guid, rows);
     }
 
     static void load(Connection c, Player p) throws SQLException {
