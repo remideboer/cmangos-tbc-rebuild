@@ -186,6 +186,7 @@ public final class SpawnCommands {
         c.inCombat = false;
         c.victim = 0;
         c.setHealth(0);
+        org.tbc.world.world.Allies.left(world, map, c);
     }
 
     private static GameObject named(GameMap map, Step step, Entity source) {

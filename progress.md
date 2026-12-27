@@ -232,6 +232,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Travel donkey:** every character rides from level 1 without training, 30% faster (`TravelDonkey.Enable`, on by default, checkbox in the launcher; `docs/features/travel-donkey.md`). Needs the client patch with spell 60002. Not tested in the client yet.
 - **Full bags (D-62):** a Soul Shard, conjuring, a healthstone and recipes say that the bags are full. Not tested in the client yet.
 - **Talk and group with the other team** (TP-SL34-836 to 839, TC-6.397 to 6.399): with `CrossFactionNeutral` on, say, yell and party chat are readable for both teams, and they can invite each other to a group and a channel; group members are friends. Rules: `spec/05-domain/neutral-mode.md`. JUnit only; not yet seen in the client.
+- **Enemies help each other (S-13):** `creature_linking`, the flags of spawn groups and the friend within 5 yards. Pulls get harder. Not tested in the client yet.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-005`; every start applies the own changes in `content/spells` and `content/world`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

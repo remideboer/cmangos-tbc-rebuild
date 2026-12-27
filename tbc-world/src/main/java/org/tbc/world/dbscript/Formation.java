@@ -98,8 +98,7 @@ public final class Formation {
                 || map.nearbyPlayers(leader, GameMap.VISIBILITY).isEmpty()) {
             return;
         }
-        boolean walks = leader.motion.walkingSpeed() > 0f;
-        float[] at = walks ? leader.motion.ahead(WALK_SECONDS) : new float[] {leader.x, leader.y, leader.z, heading};
+        float[] at = soon(leader, heading);
         heading = at[3];
         int place = 0;
         for (Creature c : members) {
@@ -110,10 +109,16 @@ public final class Formation {
             if (!c.alive()) {
                 c.post = null;
             } else if (!c.inCombat && !c.evading && !c.staysBehind && c.motion.type() != MotionMaster.HOME) {
-                follow(world, map, c, spot(place, members.size() - 1), at);
+                keepUp(world, map, c, leader, spot(place, members.size() - 1), at);
                 c.post = new Creature.Post(c.x, c.y, c.z, c.o);
             }
         }
+    }
+
+    /** Where {@code leader} is when the next walk ends; a standing one keeps its last {@code heading}. */
+    static float[] soon(Creature leader, float heading) {
+        return leader.motion.walkingSpeed() > 0f ? leader.motion.ahead(WALK_SECONDS)
+                : new float[] {leader.x, leader.y, leader.z, heading};
     }
 
     /** The leader fell or is back: the first one alive goes on along the path. */
@@ -165,7 +170,11 @@ public final class Formation {
         };
     }
 
-    private void follow(World world, GameMap map, Creature c, double[] spot, float[] at) {
+    /**
+     * One second of walking to the place beside {@code leader}: {@code spot} is an angle to its heading and yards,
+     * {@code at} where it is a moment from now and its heading.
+     */
+    static void keepUp(World world, GameMap map, Creature c, Creature leader, double[] spot, float[] at) {
         float x = at[0] + (float) (Math.cos(at[3] + spot[0]) * spot[1]);
         float y = at[1] + (float) (Math.sin(at[3] + spot[0]) * spot[1]);
         double left = Math.hypot(x - c.x, y - c.y);

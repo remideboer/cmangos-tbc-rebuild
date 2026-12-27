@@ -2103,6 +2103,14 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-841` — The Settings tab of the launcher has a checkbox for holidays, on by default. (**p0_junit** `LauncherFrameTest`)
 - [x] `TP-SL34-842` — Drain Soul with full bags gives no shard and says that the bags are full. (**p0_junit** `BagRoomTest`)
 - [x] `TP-SL34-843` — Without room a spell that makes something does not start, keeps mana and materials and says why, as for a second unique item; a healthstone says it too. (**p0_junit** `BagRoomTest`)
+- [x] `TP-SL34-845` — An idle friend within 5 yards of the pulled enemy joins two seconds after the pull; one further away does not. (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-846` — `creature_template.CallForHelp` reaches further; another faction stays out, and a creature with extra flag 0x800 does not call. (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-847` — Later in the fight whoever stands next to it joins as well, but a stunned creature gets no help. (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-848` — A spawn group with flag 1 fights together at any distance; with flag 2 its fallen are back when the last one is home, but not a member that the group holds back. (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-849` — A guard brings its master and the master its other guards (`creature_linking` flags 1 and 2). (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-850` — Followers die, leave or come back when their master dies, goes home or respawns. (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-851` — A guard respawns only while its master lives, a replacement only when it is dead. (**p0_junit** `AlliesTest`)
+- [x] `TP-SL34-852` — A bodyguard walks with its master at the place it has beside it, and leaves when the body of the master is gone. (**p0_junit** `AlliesTest`)
 - [x] `TP-SL34-920` — The own beast stays and keeps the pet bar and `UNIT_FIELD_SUMMON` when a companion comes and goes. (**p0_junit** `OwnPetBesideCompanionTest`, as all to 932)
 - [x] `TP-SL34-921` — Without an own pet the first companion has the bar; Call Pet and Dismiss Pet hand it over and back.
 - [x] `TP-SL34-922` — A hunter tames a beast with a companion along.

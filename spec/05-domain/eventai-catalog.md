@@ -172,6 +172,17 @@ Life of a row: aggro rows and in-combat timers start again with every fight, all
 - RECEIVE_EMOTE takes the id of `EmotesText.dbc`, action EMOTE that of `Emotes.dbc`. A player's text emote is seen and answered within 25 yards.
 - UPDATE_TEMPLATE keeps the fight and the health percentage, and goes on with the rows of the new entry. Look, mount, stand state and emote state of the script end with the respawn.
 
+### Enemies that belong together
+
+`world/Allies`, `content/CreatureLinks` and `dbscript/Followings`; sources `CreatureLinkingMgr`, `CreatureGroup::TriggerLinkingEvent`, `Unit::TriggerAggroLinkingEvent` and `UnitAI::CheckForHelp`.
+
+- Two seconds into a fight, when the attacked creature is still alive: its spawn group (flag 1) and its linked creatures join at any distance, and so do the friends that stood within `CallForHelp` yards (5 without a value) in line of sight at the pull and whose faction responds to calls. After that, every second, an idle friend within 5 yards that would attack the enemy on sight. In a dungeon the faction does not matter.
+- No help for a creature that is stunned, confused or fleeing, nor from or for extra flag 0x800. Critters, creatures with a master, passive ones and extra flag 0x2 never come.
+- Spawn group flag 2: the fallen respawn once a survivor is home or back, after their body is gone. Flag 4: all go home together.
+- `creature_linking` (spawn) wins from `creature_linking_template` (entry, `search_range` between the spawns). Flags: 0x1 joins the master, 0x2 brings the master, 0x4 and 0x8 respawn on evade, 0x10 leaves, 0x20 dies and 0x40 respawns on the death of the master, 0x80 respawns and 0x100 leaves when the master comes back, 0x200 walks along, 0x400 and 0x800 respawn only with a living or a dead master, 0x1000 leaves and 0x4000 goes home on evade, 0x2000 leaves with the body.
+- Choice: CMaNGOS stores whether a creature has called before and then asks only creatures that had, so a normal pull never calls. The rebuild lets the pulled creature call, and those that were called stay silent.
+- Not built: a boss fight that is under way does not hold back a respawn (0x400), linked spawn groups, and following a master that is summoned later.
+
 ### Movement
 
 - SET_WALK (0 = run, 1 = walk) counts for paths; the values for the chase (2, 3) do not occur. SET_IMMOBILIZED_STATE holds the creature in place while it fights on; the client gets no root packet for it.

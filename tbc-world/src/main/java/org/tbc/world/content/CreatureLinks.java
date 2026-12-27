@@ -27,9 +27,11 @@ public final class CreatureLinks {
     public static final int RESPAWN_ON_DEATH = 0x0040;
     public static final int RESPAWN_ON_RESPAWN = 0x0080;
     public static final int DESPAWN_ON_RESPAWN = 0x0100;
+    public static final int FOLLOWS = 0x0200;
     public static final int ONLY_WITH_LIVING_MASTER = 0x0400;
     public static final int ONLY_WITH_DEAD_MASTER = 0x0800;
     public static final int DESPAWN_ON_EVADE = 0x1000;
+    public static final int DESPAWN_ON_DESPAWN = 0x2000;
     public static final int EVADE_ON_EVADE = 0x4000;
 
     private static final Logger log = LoggerFactory.getLogger(CreatureLinks.class);

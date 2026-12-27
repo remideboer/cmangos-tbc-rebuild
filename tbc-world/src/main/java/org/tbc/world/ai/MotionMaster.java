@@ -337,7 +337,7 @@ public final class MotionMaster {
         float length = horizontalLength(route);
         float travel = routeTravelled + walkingSpeed() * seconds;
         float[] at = pointAlongHorizontal(route, Math.min(length, travel));
-        float o = heading(route, Math.min(length, travel));
+        float o = heading(route, Math.max(0f, Math.min(length - 0.1f, travel)));
         if (travel > length && type == WAYPOINT && !wpOnce && wpPath.get(wpIndex).waitMs() == 0) {
             WaypointNode next = wpPath.get((wpIndex + 1) % wpPath.size());
             double left = Math.hypot(next.x() - at[0], next.y() - at[1]);

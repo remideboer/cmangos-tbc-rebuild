@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 302 | 179 | 2 | 0 | 5 | 116 |
-| **Totaal** | 483 | 285 | 2 | 0 | 7 | 189 |
+| Overig werk zonder eigen testpersonage | 304 | 179 | 2 | 0 | 5 | 118 |
+| **Totaal** | 485 | 285 | 2 | 0 | 7 | 191 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1066,6 +1066,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.397 | Praten en roepen met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: zeggen en roepen komen aan beide kanten woord voor woord aan, ook in de tekstballon | De eerste keer meldde de controle een gemiste cast, terwijl hier niemand een spell doet |
 | TC-6.398 | Een groep met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: de uitnodiging komt aan, beide staan in elkaars groepsvenster en lezen elkaars groepsberichten |  |
 | TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ✅ pass | d4e508f | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  |
+| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.404 | Een patrouille loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

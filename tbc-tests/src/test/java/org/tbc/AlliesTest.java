@@ -1,6 +1,7 @@
 package org.tbc;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.world.ai.WaypointNode;
 import org.tbc.world.content.CreatureLinks;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.Spawn;
@@ -24,6 +25,7 @@ class AlliesTest extends NpcScriptFixture {
     private static final int RESPAWN_SECS = 300;
     private static final int AFTER_CALL = 2_300;
     private static final int FAR = 45;
+    private static final int FRIENDLY = 35;
 
     /** TP-SL34-845: a friend beside the enemy joins two seconds after the pull; one further away does not. */
     @Test
@@ -180,6 +182,29 @@ class AlliesTest extends NpcScriptFixture {
         due(master);
         run(500);
         assertTrue(guard.alive());
+    }
+
+    /** TP-SL34-852: a bodyguard walks beside its master, stays out there after a fight and leaves with it. */
+    @Test
+    void aBodyguardWalksWithItsMaster() {
+        Creature master = spawn(FIRST, FRIENDLY, 10);
+        Creature guard = spawn(FIRST + 1, FRIENDLY, 13);
+        link(guard, master, CreatureLinks.FOLLOWS | CreatureLinks.DESPAWN_ON_DESPAWN);
+        run(3_000);
+        assertEquals(p.x + 13, guard.x, 0.1, "nobody walks yet");
+        client.clear();
+        master.motion.moveWaypointOnce(List.of(new WaypointNode(p.x + 10, p.y + 1, p.z, 100f, 0, 0),
+                new WaypointNode(p.x + 10, p.y + 30, p.z, 100f, 60_000, 0)));
+        run(18_000);
+        assertEquals(p.y + 30, master.y, 0.5);
+        assertEquals(3, guard.distance2d(master), 1, "it keeps its distance");
+        assertTrue(guard.y < master.y - 2, "and its place behind the master, who looked west before and north now: "
+                + guard.y);
+        assertTrue(packets(Opcodes.SMSG_MONSTER_MOVE).size() > 5);
+        kill(master);
+        master.corpseExpireAtMs = world.nowMs();
+        run(300);
+        assertTrue(guard.corpseRemoved);
     }
 
     private void due(Creature c) {

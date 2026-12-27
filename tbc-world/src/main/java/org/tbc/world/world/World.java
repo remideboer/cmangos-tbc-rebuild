@@ -666,12 +666,12 @@ public final class World implements Runnable {
     private void destroyCreatureObject(GameMap m, Creature c) {
         WowBuffer d = new WowBuffer(8);
         d.putU64(c.guid);
-        byte[] pkt = d.array();
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
             if (pl.session != null) {
-                pl.session.destroyObject(c.guid, pkt);
+                pl.session.destroyObject(c.guid, d.array());
             }
         }
+        Allies.left(this, m, c);
     }
 
     /** After respawn from DEAD — CREATE_OBJECT for nearby (was destroyed on corpse expire). */

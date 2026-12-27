@@ -5,6 +5,7 @@ import org.tbc.world.content.CreatureLinks;
 import org.tbc.world.content.CreatureLinks.Link;
 import org.tbc.world.content.SpawnGroupRotation;
 import org.tbc.world.content.SpawnGroups;
+import org.tbc.world.dbscript.Followings;
 import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.HelpCall;
@@ -69,6 +70,9 @@ public final class Allies {
         HelpCall call = c.helpCall;
         if (!c.inCombat || !c.alive()) {
             call.fightOver();
+            if (call.leader != null) {
+                Followings.tick(world, map, c);
+            }
             return;
         }
         if (c.practiceTarget || c.playerControlledPet || c.masterGuid() != 0) {
@@ -242,6 +246,19 @@ public final class Allies {
             leave(world, map, slave);
         }
         home(world, map, c);
+        SpawnGroups.Group group = c.spawnId == 0 ? null : world.objectMgr.spawnGroups.creatureGroup(c.spawnId);
+        if (group == null || group.formation == null) {
+            c.helpCall.leader = masterThat(world, map, c, CreatureLinks.FOLLOWS);
+        }
+    }
+
+    /** Its body is gone, or a script took it away. */
+    public static void left(World world, GameMap map, Creature c) {
+        for (Creature slave : slaves(world, map, c, CreatureLinks.DESPAWN_ON_DESPAWN)) {
+            if (!slave.corpseRemoved) {
+                SpawnCommands.despawn(world, map, slave);
+            }
+        }
     }
 
     static void died(World world, GameMap map, Creature c) {

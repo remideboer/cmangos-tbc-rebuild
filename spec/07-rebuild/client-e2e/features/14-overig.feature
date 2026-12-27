@@ -2255,6 +2255,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als "Commoner" Flash Heal op "Orcspeaker" doet
       Dan stijgt de health van "Orcspeaker" met het bedrag dat het gevechtslog bij Flash Heal noemt
 
+    @TC-6.403 @handmatig
+    Scenario: Vijanden die bij elkaar horen vallen samen aan
+      Gegeven "Packhunter" op tester24 staat in Arathi Highlands ten westen van vijf trollen van Witherbark
+      Als ik één van de vijf aanval
+      Dan vallen de andere vier mij na ongeveer twee seconden ook aan
+      En als ik ver genoeg wegren, lopen ze samen terug
+
+    @TC-6.404 @handmatig
+    Scenario: Een patrouille loopt samen
+      Gegeven "Packhunter" kijkt vanaf een afstand naar de vijf trollen van Witherbark
+      Als de Witherbark Shadowcaster aan de ronde begint
+      Dan lopen de andere vier mee en houden ze hun plaats naast de leider
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

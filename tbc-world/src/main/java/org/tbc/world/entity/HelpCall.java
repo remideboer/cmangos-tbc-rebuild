@@ -12,6 +12,10 @@ public final class HelpCall {
     public List<Creature> heard = List.of();
     public boolean called;
     public long nextLookMs;
+    /** The one it walks behind (creature_linking), the way that one last went, and when it walks on. */
+    public Creature leader;
+    public float leaderHeading = Float.NaN;
+    public long nextWalkMs;
 
     public void fightOver() {
         sinceMs = 0;
