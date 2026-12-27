@@ -98,7 +98,7 @@ characters:
     at: {map: 0, x: 95.0, y: -469.6, z: 142.9, o: 2.62}
     zone: 36
     spells: [20711]                                       # Spirit of Redemption, a talent
-    bar: [9472]                                           # Flash Heal
+    bar: [9472, 596]                                      # Flash Heal, Prayer of Healing
 
   # Tirisfal, 14 yards from a Scarlet Warrior (29900) with nobody within 40 yards.
   - name: Gravebite

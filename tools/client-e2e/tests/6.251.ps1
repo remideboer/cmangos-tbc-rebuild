@@ -4,14 +4,15 @@ $enemy = 'Hulking Mountain Lion'
     Account = 'tester28'; Character = 'Redeemer'; NeedsCommit = '8900e962'
     Seconds = 210
     Patience = 5 # the lion stays near: no logout, the client is closed
-    Helpers = @{ F7 = '/cast [target=player] Flash Heal'; F9 = "/target $enemy" }
+    Helpers = @{ F9 = "/target $enemy" }
     Watch = @{ life = $true; log = $true; cast = $true; auras = $true; control = $true; position = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no lion' } }
         @{ Keys = @('W:500'); Every = 1300; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 40; setup = 'the lion did not attack' } }
         @{ Keys = @(); Observe = @{ name = 'spirit'; cond = 'buff'; who = 'player'; spell = 'Spirit of Redemption'; seconds = 90 } }
         @{ Keys = @(); Observe = @{ name = 'look'; cond = 'wait'; wait = 1; seconds = 3 } }
-        @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'heal'; cond = 'cast'; spell = 'Flash Heal'; seconds = 8 } }
+        # A heal for the group: nobody can select a spirit, so the client refuses Flash Heal on it.
+        @{ Keys = @('2'); Every = 600000; Observe = @{ name = 'heal'; cond = 'cast'; spell = 'Prayer of Healing'; seconds = 8 } }
         @{ Keys = @('W:1000'); Every = 600000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @(); Observe = @{ name = 'dead'; cond = 'dead'; seconds = 20 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
@@ -32,7 +33,7 @@ $enemy = 'Hulking Mountain Lion'
         Check 'The lion leaves it alone' $(if ($after.Count) { $false } elseif ($dead) { $true }) "$($after.Count) blows after it"
         if ($heal) {
             $mana = Held 'life' ($heal.To + 0.6)
-            Check 'Flash Heal costs no mana' $(if ($heal.Met) { [int] $mana.F.mana -ge [int] $whole.F.mana } else { $false }) $(if ($heal.Met) { "$($mana.F.mana) mana after it" } else { (Lines 'error' | ForEach-Object Text | Select-Object -Unique) -join ', ' })
+            Check 'Prayer of Healing costs no mana' $(if ($heal.Met) { [int] $mana.F.mana -ge [int] $whole.F.mana } else { $false }) $(if ($heal.Met) { "$($mana.F.mana) mana after it" } else { (Lines 'error' | ForEach-Object Text | Select-Object -Unique) -join ', ' })
         }
         if ($walk) {
             $from = Held 'position' $walk.From; $to = Held 'position' $walk.To

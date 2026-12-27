@@ -1200,7 +1200,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als de leeuw de dodelijke klap geeft
       Dan staat Spirit of Redemption bij mijn buffs, heb ik volle health en mana en kan ik niet lopen
       En laat de leeuw mij met rust
-      En kost Flash Heal geen mana
+      En kost Prayer of Healing geen mana
       En ben ik na 15 seconden dood en kan ik mijn geest vrijlaten
 
     @TC-6.252 @handmatig

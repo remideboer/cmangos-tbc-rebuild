@@ -361,6 +361,25 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
 
+### After round twenty-four, 27 December on bf2d6761, with `Scripts.Enable = 1`
+
+Passed: `2.6d`, `6.233`, `6.249`, `6.262`, `6.275`, `6.277`, `6.278`, `6.301`, `6.440`, `6.441`, and after a repair of the check `6.412` and
+`6.413`. `6.414` passed at once with two clients.
+
+Failed on the server: `2.9` (D-74), `6.238` (D-75) and `6.348` (D-70).
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.412`, `6.413` | The judge counted an error that the client shows at every login | Only errors during the ritual count; the same records pass |
+| `6.294` | The extra blow of Windfury has the name of the totem, and a Searing Totem leaves a neutral dummy alone | Spell 8516 does not count; the shot stays open until the enemy fights back |
+| `6.251` | The client refuses Flash Heal on a spirit, which nobody can select | Prayer of Healing on key 2 |
+| `6.348` | The step waited for hits of a watched spell, not for white blows | It waits for a white blow; done again |
+| `6.261` | The client did not use the carrier, neither by name nor by its place in the bag | The record says whether it is in the bag; the cause is not known |
+| `6.187` | Lookout slid down a slope and never came near the Lurker | Needs another place to start |
+| `6.406` | Travel Donkey ends after 30 seconds (D-71) | Again when that is repaired |
+
+`6.251` and `6.406` need a new start of the world.
+
 ### After round twenty-three, 27 December on 98cf7b6e
 
 Passed: `2.11`, `3.8`, `6.26`, `6.27`, `6.223`, `6.403`, `6.407`, `6.408`, `6.409`, `6.423`, `6.426`, `6.433` and `6.434`. No fault of the server was found.

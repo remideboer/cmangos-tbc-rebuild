@@ -4,8 +4,8 @@
     Seconds = 100
     Patience = 30
     Casts = $false # an item: CMSG_USE_ITEM
-    Helpers = @{ F5 = '/use Cat Carrier (Bombay)'; F9 = "/target Bombay" }
-    Watch = @{ cast = $true; who = $true; near = $true; position = $true }
+    Helpers = @{ F5 = '/use item:8485'; F9 = "/target Bombay" }
+    Watch = @{ bag = @(8485); cast = $true; who = $true; near = $true; position = $true }
     Steps = @(
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'load'; cond = 'wait'; wait = 17; seconds = 21 } }
         @{ Keys = @('F5'); Every = 6000; Observe = @{ name = 'call'; cond = 'cast'; spell = 'Summon Bombay'; seconds = 15; setup = 'the carrier did not work' } }

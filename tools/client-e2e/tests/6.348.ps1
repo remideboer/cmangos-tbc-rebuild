@@ -9,7 +9,7 @@ $enemy = 'Theramore Combat Dummy'
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no dummy in range' } }
-        @{ Keys = @('F8'); Every = 2500; Observe = @{ name = 'fight'; cond = 'hits'; count = 2; seconds = 25; setup = 'no fight with the dummy' } }
+        @{ Keys = @('F8'); Every = 2500; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'Medic'; seconds = 25; setup = 'no fight with the dummy' } }
         @{ Keys = @('F4'); Every = 900; Observe = @{ name = 'companion'; cond = 'unit'; who = 'target'; unit = 'Captain'; seconds = 10; setup = 'companion could not be selected' } }
         @{ Keys = @('5'); Every = 2500; Observe = @{ name = 'dead'; cond = 'dead'; seconds = 15 } }
         @{ Keys = @(); Observe = @{ name = 'after'; cond = 'wait'; wait = 8; seconds = 10 } }

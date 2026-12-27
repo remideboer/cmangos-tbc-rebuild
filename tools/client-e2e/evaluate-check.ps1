@@ -3870,11 +3870,14 @@ $test = '6.294'
 $totem = { param($at, $name) "$at|caster|success;spell=$name;id=1" }
 $bolts = @(0..5 | ForEach-Object { "$(30 + 3 * $_).00|helper|SPELL_DAMAGE;spell=Attack;by=Searing Totem IV;to=Theramore Combat Dummy;amount=30" })
 $frame = @('0.00|ready|Captain', '0.10|buffs|names=Battle Shout', '24.50|buffs|names=Battle Shout/Stoneskin') + (Met 'skin' 18 24.5) + (Met 'stand' 24.6 59.6) + '59.70|done|hits=0'
+$frame += '25.00|ally|SWING_DAMAGE;spell=Attack;by=Theramore Combat Dummy;to=Rager;amount=30;crit=0'
 $good = $frame + $bolts + (& $totem '24.00' 'Stoneskin Totem') + (& $totem '26.00' 'Searing Totem') + (& $totem '28.00' 'Healing Stream Totem') + (& $totem '30.00' 'Windfury Totem')
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'each element' (Verdict (Without $good '*Windfury*')) 'no totem of the air'
 ExpectFail 'no new ones' (Verdict ($good + (& $totem '40.00' 'Searing Totem'))) 'a second one while the first stands'
+Expect 'PASS' (Verdict ($good + '40.00|caster|success;spell=Windfury Totem;id=8516')) 'the extra blow of Windfury has the name of the totem'
 ExpectFail 'shoots' (Verdict (Without $good '*helper*')) 'a totem that does nothing'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '*helper*') '*|ally|*')) 'a totem leaves a neutral creature alone that fights nobody'
 ExpectFail 'I get Stoneskin' (Verdict (@('0.00|ready|Captain', '0.10|buffs|names=Battle Shout') + (Late 'skin' 18 63) + '63.10|done|hits=0')) 'no buff'
 
 $test = '6.301'
@@ -3923,6 +3926,8 @@ foreach ($pair in @('6.412', 'Ritualist', 'Ritual of Souls'), @('6.413', 'Tablem
     ExpectFail 'long before' (Verdict ($begin + $bar + (Met 'ritual' 18.2 19) + (Late 'done' 19.1 39.1) + '39.20|done|hits=0')) 'nobody helps'
     ExpectFail 'long before' (Verdict ($good -replace 'ends=7900', 'ends=2200')) 'the bar ran empty by itself'
     ExpectFail 'broke it off' (Verdict ($good + "21.90|cast|interrupted;spell=$($pair[2])")) 'interrupted'
+    ExpectFail 'broke it off' (Verdict ($good + '21.90|error|Interrupted')) 'an error in the ritual'
+    Expect 'PASS' (Verdict ($good + '0.03|error|This system is currently disabled.')) 'what the client says at every login'
     Expect 'INCONCLUSIVE' (Verdict (Without $good '15.00|chat*')) 'one companion'
     ExpectSetup 'not summoned' (Verdict (@("0.00|ready|$($pair[1])") + (Late 'first' 0.1 30.1) + '30.10|setup|Acolyte was not summoned' + '30.20|done|hits=0')) 'no companion'
 }

@@ -6,7 +6,7 @@ $enemy = 'Theramore Combat Dummy'
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Casts = $false
     Helpers = @{ F2 = '/say .companion summon Rager'; F8 = '/petattack'; F9 = '/targetenemy' }
-    Watch = @{ log = $true; chat = $true; auras = $true; caster = 'Rager'; helpers = @('Searing Totem'); enemy = $enemy }
+    Watch = @{ log = $true; chat = $true; auras = $true; caster = 'Rager'; ally = 'Rager'; helpers = @('Searing Totem'); enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no dummy in range' } }
@@ -20,12 +20,15 @@ $enemy = 'Theramore Combat Dummy'
         Check 'I get Stoneskin' $skin.Met "$((Held 'buffs' $skin.To).F.names)"
         if (!$stand) { return }
         $wanted = 'Stoneskin Totem', 'Searing Totem', 'Healing Stream Totem', 'Windfury Totem'
-        $counts = @($wanted | ForEach-Object { @(Lines 'caster' "success;spell=$_;").Count })
+        # 8516 is the extra blow that Windfury Totem gives.
+        $counts = @($wanted | ForEach-Object { @(Lines 'caster' "success;spell=$_;" | Where-Object { $_.F.id -ne 8516 }).Count })
         $seen = (0..3 | ForEach-Object { "$($counts[$_])x $($wanted[$_])" }) -join ', '
         Check 'One totem of each element' (!@($counts | Where-Object { $_ -lt 1 }).Count) $seen
         # They stand for 45 seconds or longer.
         Check 'and no new ones while they stand' $(if (@($counts | Where-Object { $_ }).Count) { !@($counts | Where-Object { $_ -gt 1 }).Count }) $seen
         $bolts = @(Lines 'helper' 'SPELL_DAMAGE').Count
-        Check 'Searing Totem shoots at the enemy' ($bolts -ge 3) "$bolts bolts"
+        # TotemAI: a neutral creature is only an enemy when it attacks.
+        $fights = @(Lines 'log' "by=$($definition.Watch.enemy)").Count + @(Lines 'ally' "by=$($definition.Watch.enemy)").Count
+        Check 'Searing Totem shoots at the enemy' $(if ($bolts -ge 3) { $true } elseif ($fights) { $false }) $(if ($bolts -or $fights) { "$bolts bolts" } else { 'the enemy attacks nobody' })
     }
 }

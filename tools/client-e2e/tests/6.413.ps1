@@ -24,8 +24,8 @@
         $bar = Last @(Lines 'bars' 'channel=1' | Where-Object { $_.At -le $done.To })
         $lasted = $done.To - $ritual.To; $left = $(if ($bar) { [int] $bar.F.ends / 100 - $done.To })
         Check 'Two companions end it long before the bar is empty' $(if (!$done.Met) { $false } elseif ($bar) { $lasted -ge 1.5 -and $lasted -le 8 -and $left -ge 5 }) $(if ($done.Met) { '{0:0.0} s, with {1:0.0} s left' -f $lasted, $left } else { 'the bar runs on' })
-        # A step or an error ends a ritual too.
-        $stopped = @(Lines 'cast' 'interrupted') + @(Lines 'error')
+        # A step or an error ends a ritual too. What the client says at the login is not about it.
+        $stopped = @(Lines 'cast' 'interrupted') + @(Lines 'error' | Where-Object { $_.At -ge $ritual.From -and $_.At -le $done.To })
         Check 'and nothing broke it off' (!$stopped.Count) $(($stopped | ForEach-Object Text) -join ', ')
     }
 }
