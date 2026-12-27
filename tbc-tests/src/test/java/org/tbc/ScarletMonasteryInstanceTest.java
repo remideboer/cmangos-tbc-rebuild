@@ -502,7 +502,9 @@ class ScarletMonasteryInstanceTest {
                 new WaypointNode(1148.5f, 1399f, Z, Float.NaN, 60_000, 0)));
         world.objectMgr.dbScriptStore.add(new DbScriptStore.Step(DbScriptStore.RELAY, 9001, 0, 10, HIGHLORD, 60_000, 1,
                 0, 0, 8, 0, 0, 0, 0, 0f, 1065f, 1399f, Z, 0f, 0f, 0));
+        npc(60, MONK, SCARLET, "", 1175f, 1440f, Z);
         enter(CATHEDRAL);
+        kill(one(MONK));
         carryAshbringer();
         client.areaTrigger(world, CHAPEL_TRIGGER);
         draw(ASHBRINGER);
@@ -513,8 +515,16 @@ class ScarletMonasteryInstanceTest {
         ticks(45_000);
         assertTrue(client.sawCreateObject(highlord.guid));
         assertEquals(1148.5f, highlord.x, 1f);
-        ticks(75_000);
+        ticks(17_000);
+        assertEquals(1, all(HIGHLORD).size(), "his last words come 61 s after his call");
+        ticks(15_000);
         assertTrue(all(HIGHLORD).isEmpty());
+        for (int i = 0; i < 6_000 && !one(MONK).alive(); i++) {
+            ticks(1_000);
+        }
+        ticks(100);
+        assertTrue(one(MONK).alive());
+        assertEquals(FRIENDLY, one(MONK).faction, "who comes back after the scene kneels too");
     }
 
     /** TP-SL10-064 */

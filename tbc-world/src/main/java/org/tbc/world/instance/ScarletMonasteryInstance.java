@@ -29,6 +29,7 @@ final class ScarletMonasteryInstance extends InstanceScript {
     static final int NPC_VISHAS = 3983;
     static final int NPC_VORREL = 3981;
     static final int NPC_TRAINEE = 6575;
+    static final int NPC_HIGHLORD = 16440;
     static final int GO_WHITEMANE_DOOR = 104600;
     static final int GO_CHAPEL_DOOR = 104591;
     static final int TRIGGER_CATHEDRAL = 4089;
@@ -36,6 +37,8 @@ final class ScarletMonasteryInstance extends InstanceScript {
     private static final int PULSE_EVERY_MS = 5_000;
     private static final float PULSE_YARDS = 15f;
     private static final int RELAY_ASHBRINGER = 9001;
+    /** The minute of his relay ends on the way to his last words, which come 26 s after a walk of 35 s. */
+    private static final int HIGHLORD_LIFE_MS = 75_000;
     private static final int GUIDS = 1_890_000;
     private static final int FACTION_FRIENDLY = 35;
     /** Everyone who kneels for the Ashbringer. */
@@ -59,7 +62,7 @@ final class ScarletMonasteryInstance extends InstanceScript {
     /** SURVIVOR: a wipe after one of the two had died for good. */
     private enum Scene { NOT_STARTED, FALLEN, SURVIVOR }
 
-    private enum Sword { AWAY, CARRIED, SEEN }
+    private enum Sword { AWAY, CARRIED, SEEN, ANSWERED }
 
     private Scene scene = Scene.NOT_STARTED;
     private Sword sword = Sword.AWAY;
@@ -103,7 +106,7 @@ final class ScarletMonasteryInstance extends InstanceScript {
         if (scene == Scene.SURVIVOR && (c.entry == NPC_MOGRAINE || c.entry == NPC_WHITEMANE)) {
             NpcEvents.signal(c, "alone", null);
         }
-        if (sword == Sword.CARRIED) {
+        if (sword != Sword.AWAY) {
             befriend(c);
         }
     }
@@ -171,6 +174,7 @@ final class ScarletMonasteryInstance extends InstanceScript {
     @Override
     protected void update(int diffMs) {
         showTheSword(diffMs);
+        letTheHighlordFinish();
         if (scene == Scene.FALLEN) {
             watchForWipe();
         }
@@ -243,6 +247,14 @@ final class ScarletMonasteryInstance extends InstanceScript {
                 DbScripts.start(world, map, DbScriptStore.RELAY, RELAY_ASHBRINGER, mograine, p);
                 return;
             }
+        }
+    }
+
+    private void letTheHighlordFinish() {
+        Creature highlord = sword == Sword.SEEN ? living(map, NPC_HIGHLORD) : null;
+        if (highlord != null) {
+            sword = Sword.ANSWERED;
+            map.scriptStage.summoned(highlord, HIGHLORD_LIFE_MS);
         }
     }
 

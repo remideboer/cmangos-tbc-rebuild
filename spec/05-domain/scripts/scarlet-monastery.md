@@ -61,11 +61,13 @@ No other spell and no swing while the bubble is up.
 - Dominate Mind needs a second enemy. A player alone would otherwise end the fight by it, because a charmed unit leaves the threat list.
 - Scarlet Resurrection is cast again when something stops it.
 - Whoever cannot cast now, because of another cast or the range, tries again after 0.5 s.
+- Highlord Mograine (16440) stays 75 s. The 60 s of relay 9001 end just before "You are forgiven...", 26 s after a walk of 35 s.
 - The pulse of the Ashbringer is a check of the dungeon script: the rebuild does not tick the second aura of a spell on a player.
 
 ## Not covered
 
 - The Headless Horseman (Hallow's End only).
+- CMaNGOS refuses Dominate Mind on a player far above its spell value (`SPELL_FAILED_HIGHLEVEL`). The rebuild has no such check; a level 70 resists the spell anyway.
 - Encounter bits are not saved to `instance.data`.
 
 ## Tests

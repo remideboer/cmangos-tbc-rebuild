@@ -1,6 +1,7 @@
 # Client tests of the Scarlet Monastery (test list, step 9). See docs/test-account.md.
 # Level 70 with a level 35 weapon: strong enough to do it alone, slow enough to see the scenes. At level 70 the Scarlets
-# notice nobody beyond 5 yards, but they do help each other. Each of the characters inside starts in its own copy.
+# notice nobody beyond 5 yards, but they do help each other. A level 70 also resists every spell of the bosses, so Bookworm
+# and Heretic have a lower level, with the armor of level 70 to live long enough. Each of the characters inside starts in its own copy.
 account: tester27
 characters:
   - name: Pilgrim
@@ -24,31 +25,43 @@ characters:
     at: {map: 189, x: 1953.0, y: -431.6, z: 6.3, o: 0.0}
     zone: 796
     spells: [199]
-    items: [13045]
+    items: [13045, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985]
     bar: [6603, 20154, 20271, 10329, 10308, 1020, 10310]
 
-  # In the last hall of the library, 17 yards from Doan.
+  # In the last hall of the library, 16 yards from Doan and away from the monks at the entrance. He is level 35.
   - name: Bookworm
     tests: "9.5, 9.6"
     race: human
     class: paladin
-    level: 70
-    at: {map: 189, x: 165.0, y: -428.7, z: 18.6, o: 3.14}
+    level: 40
+    at: {map: 189, x: 132.0, y: -429.5, z: 18.8, o: 0.0}
     zone: 796
     spells: [199]
-    items: [13045]
-    bar: [6603, 20154, 20271, 10329, 10308, 1020, 10310]
+    items: [13045, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
+    bar: [6603, 20290, 20271, 1042, 5589, 642, 2800]
 
-  # In the chapel, 14 yards from Mograine.
+  # In the chapel behind the pillars, 19 yards from Mograine (level 40), where nobody notices it. More than forty Scarlets join him.
   - name: Heretic
-    tests: "9.7 - 9.12"
+    tests: "9.7 - 9.9, 9.11, 9.12"
+    race: human
+    class: paladin
+    level: 42
+    at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
+    zone: 796
+    spells: [199, 202]
+    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
+    bar: [6603, 20291, 20271, 3472, 5589, 642, 2800]
+
+  # At the same place, for the whole fight alone: the sword of level 70 ends it before the Scarlets win.
+  - name: Avenger
+    tests: "9.10"
     race: human
     class: paladin
     level: 70
-    at: {map: 189, x: 1140.0, y: 1399.0, z: 30.5, o: 0.0}
+    at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
     zone: 796
-    spells: [199]
-    items: [13045]
+    spells: [199, 202]
+    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
     bar: [6603, 20154, 20271, 10329, 10308, 1020, 10310]
 
   # In the garden before the chapel door, 60 yards from it, with the sword in hand.
@@ -60,7 +73,7 @@ characters:
     at: {map: 189, x: 1010.0, y: 1399.3, z: 27.5, o: 0.0}
     zone: 796
     spells: [201, 202]                                       # One-Handed Swords, Two-Handed Swords
-    items: [22691]                                           # Corrupted Ashbringer
+    items: [22691, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985]  # Corrupted Ashbringer
     bar: [6603, 10329, 1020]
 
   # Comes as a companion (.companion Postulant): Polymorph and Dominate Mind need a second enemy.
@@ -72,4 +85,4 @@ characters:
     at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
     zone: 85
     spells: [199]
-    items: [13045]
+    items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
