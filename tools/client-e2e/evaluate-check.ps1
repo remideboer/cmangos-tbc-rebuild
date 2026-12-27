@@ -2790,6 +2790,29 @@ ExpectFail 'beside Outfitter' (Verdict ($good + '21.00|portrait|shown=0;name=Cat
 ExpectFail 'Outfitter is gone' (Verdict ($good + '26.00|portrait|shown=0;name=none;drawn=0;bar=0')) 'the pet goes too'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'name=Cat', 'name=none')) 'no pet'
 
+# --- 6.430 and 6.431 the travel donkey and a horse
+# A way aside in steps of a tenth of a second, at so many yards a second.
+function Way([double] $from, [double] $speed, [double] $seconds = 1.2) { @(0..[int]($seconds * 10) | ForEach-Object { ('{0:0.00}|position|x=424000;y={1:0}' -f ($from + $_ / 10), (656000 + $_ / 10 * $speed / 2314.58 * 1e6)).Replace(',', '.') }) }
+$test = '6.430'
+function Ride([double] $donkey, [double] $after = 7) {
+    @('0.00|ready|Donkeyrider', '0.10|known|names=Travel Donkey', '0.10|buffs|names=') + (Met 'load' 0.1 16.1) + (Way 16.4 7) + (Met 'walk' 16.2 18.7) + '22.00|buffs|names=Travel Donkey' + (Met 'mount' 18.8 22) + (Way 22.3 $donkey 1.1) + (Met 'ride' 22.1 24.6) +
+        '25.00|buffs|names=' + (Met 'down' 24.7 25) + (Way 25.4 $after) + (Met 'walk again' 25.1 27.6) + '27.70|done|hits=0'
+}
+Expect 'PASS' (Verdict (Ride 9.1)) 'good record'
+ExpectFail '30 percent' (Verdict (Ride 7)) 'no faster'
+ExpectFail '30 percent' (Verdict (Ride 11.2)) 'as fast as a horse'
+ExpectFail 'as before' (Verdict (Ride 9.1 9.1)) 'the speed stays'
+ExpectFail 'spellbook' (Verdict ((Ride 9.1) -replace 'known\|names=Travel Donkey', 'known|names=')) 'not in the book'
+ExpectFail 'gives the donkey' (Verdict (@('0.00|ready|Donkeyrider', '0.10|known|names=Travel Donkey') + (Met 'load' 0.1 16.1) + (Met 'walk' 16.2 18.7) + (Late 'mount' 18.8 38.8) + '38.90|done|hits=0')) 'no donkey'
+$test = '6.431'
+function Both([double] $donkey, [double] $horse) {
+    @('0.00|ready|Horserider', '0.10|buffs|names=') + (Met 'load' 0.1 16.1) + (Way 16.4 7) + (Met 'walk' 16.2 18.7) + '22.00|buffs|names=Travel Donkey' + (Met 'mount' 18.8 22) + (Way 22.3 $donkey 1.1) + (Met 'donkey' 22.1 24.6) +
+        '25.00|buffs|names=' + (Met 'down' 24.7 25) + '29.00|buffs|names=Brown Horse' + (Met 'saddle' 25.1 29) + (Way 29.3 $horse 0.9) + (Met 'horse' 29.1 31.6) + '32.00|buffs|names=' + (Met 'end' 31.7 32) + '32.10|done|hits=0'
+}
+Expect 'PASS' (Verdict (Both 9.1 11.2)) 'good record'
+ExpectFail '60 percent' (Verdict (Both 9.1 9.1)) 'the horse as slow as the donkey'
+ExpectFail '30 percent' (Verdict (Both 11.2 11.2)) 'the donkey as fast as the horse'
+
 # --- two clients: the second folder and the meeting
 . (Join-Path $PSScriptRoot 'two-clients.ps1')
 $yard = Join-Path ([IO.Path]::GetTempPath()) "client-e2e-$PID"; $one = "$yard\client"; $two = "$yard\client-2"; $meet = "$yard\meet"

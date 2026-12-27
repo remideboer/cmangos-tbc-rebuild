@@ -1097,8 +1097,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.430 | Op level 1 op een ezel rijden | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.431 | Een gewoon paard blijft sneller | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.430 | Op level 1 op een ezel rijden | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.431 | Een gewoon paard blijft sneller | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten

@@ -2310,7 +2310,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Iedereen rijdt vanaf level 1 op een ezel, zonder training
 
-    @TC-6.430 @handmatig
+    @TC-6.430 @auto
     Scenario: Op level 1 op een ezel rijden
       Gegeven "Donkeyrider" op tester23 is level 1 en staat buiten in Goldshire
       Als ik op Travel Donkey op de actiebalk klik en 3 seconden stilsta
@@ -2320,7 +2320,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik "/dismount" typ
       Dan sta ik weer op de grond en loop ik zo snel als eerst
 
-    @TC-6.431 @handmatig
+    @TC-6.431 @auto
     Scenario: Een gewoon paard blijft sneller
       Gegeven "Horserider" op tester23 is level 30 en heeft een Brown Horse Bridle in de tas
       Als ik eerst op de ezel rijd en daarna op het paard
