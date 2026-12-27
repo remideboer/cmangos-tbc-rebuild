@@ -3,7 +3,7 @@ account: tester20
 characters:
   # Ironforge, the Commons, where Greatfather Winter sits during the Feast of Winter Veil.
   - name: Feastgoer
-    tests: "6.394, 6.396"
+    tests: "6.394, 6.396, 6.401"
     race: human
     class: warrior
     level: 70

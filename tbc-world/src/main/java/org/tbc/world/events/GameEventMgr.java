@@ -1,5 +1,6 @@
 package org.tbc.world.events;
 
+import org.tbc.common.Conf;
 import org.tbc.common.DbPool;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestDay;
@@ -34,6 +35,12 @@ public final class GameEventMgr {
     private static final int CHECK_MS = 60_000;
     /** The staging area on Quel'Danas: the only phase of the island that the server knows. */
     private static final int QUEL_DANAS_PHASE_1 = 301;
+    public static final String HOLIDAYS = "Holidays.Enable";
+    /**
+     * Midsummer, Winter Veil and its presents, New Year's Eve, Lunar Festival, Love is in the Air, Children's Week,
+     * Harvest Festival, Hallow's End, Brewfest, Noblegarden and Pirates' Day. What is linked to one goes with it.
+     */
+    private static final Set<Integer> YEARLY_HOLIDAYS = Set.of(1, 2, 6, 7, 8, 9, 10, 11, 12, 26, 28, 44);
 
     private final Set<Integer> active = new HashSet<>();
     private final EventTables tables = new EventTables();
@@ -43,6 +50,16 @@ public final class GameEventMgr {
     /** One event of each group, for this day. */
     private List<Integer> today = List.of();
     private long day = Long.MIN_VALUE;
+
+    private boolean holidays = true;
+
+    /** Without holidays only {@code .holiday start} brings one. */
+    public void configure(Conf conf) {
+        if (conf != null) {
+            holidays = conf.getBool(HOLIDAYS, true);
+            log.info("Setting: {} is {}", HOLIDAYS, holidays ? "on" : "off");
+        }
+    }
 
     public void load(DbPool worldDb) {
         if (worldDb == null) {
@@ -172,7 +189,7 @@ public final class GameEventMgr {
                 continue;
             }
             if (row.linkedTo() == 0) {
-                turn(world, row.event(), EventCalendar.runs(row, now));
+                turn(world, row.event(), allowed(row.event()) && EventCalendar.runs(row, now));
             } else {
                 linked.add(row);
             }
@@ -201,6 +218,10 @@ public final class GameEventMgr {
         turn(world, event, on);
         byHand.put(event, on);
         return name(event) + (on ? " runs" : " is over") + " until the server starts again.";
+    }
+
+    private boolean allowed(int event) {
+        return holidays || !YEARLY_HOLIDAYS.contains(event);
     }
 
     private String name(int event) {

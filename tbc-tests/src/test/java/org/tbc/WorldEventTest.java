@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.common.Conf;
 import org.tbc.common.DbPool;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.Spawn;
@@ -33,6 +34,9 @@ class WorldEventTest extends NpcScriptFixture {
     private static final int ABSENT_GUID = 7_003;
     private static final int HAT = 99_201;
     private static final int FESTIVE_MODEL = 15_732;
+
+    private static final int WINTER_VEIL = 2;
+    private int event = HOLIDAY;
 
     private void creature(int entry, int model) {
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Actor " + entry, model, 35, 1000, 1, 0, "", "", 0));
@@ -61,18 +65,18 @@ class WorldEventTest extends NpcScriptFixture {
             map.add(world.objectMgr.spawnCreature(s, world.scripts));
         }
         map.spawnsPlaced = true;
-        world.objectMgr.eventCreatures.put(HOLIDAY, new ArrayList<>(List.of(spawn(GUEST_GUID, GUEST, 6))));
-        world.objectMgr.eventCreatures.put(-HOLIDAY, new ArrayList<>(List.of(absent)));
+        world.objectMgr.eventCreatures.put(event, new ArrayList<>(List.of(spawn(GUEST_GUID, GUEST, 6))));
+        world.objectMgr.eventCreatures.put(-event, new ArrayList<>(List.of(absent)));
         DbPool db = new DbPool("jdbc:h2:mem:" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL;DB_CLOSE_DELAY=-1",
                 "sa", "", "events");
         try (Connection c = db.get(); Statement st = c.createStatement()) {
             st.execute("CREATE TABLE game_event (entry INT, schedule_type INT, occurence INT, length INT, linkedTo INT, EventGroup INT, description VARCHAR(50))");
             st.execute("CREATE TABLE game_event_time (entry INT, start_time DATETIME, end_time DATETIME)");
             st.execute("CREATE TABLE game_event_creature_data (event INT, guid INT, entry_id INT, modelid INT, equipment_id INT, spell_start INT)");
-            st.execute("INSERT INTO game_event VALUES (" + HOLIDAY + ", 1, 2880, 1440, 0, 0, 'Feast'), (903, 1, 60, 60, " + HOLIDAY + ", 0, 'Fire')");
-            st.execute("INSERT INTO game_event_time VALUES (" + HOLIDAY + ", CURRENT_DATE, DATEADD(YEAR, 5, CURRENT_DATE)), "
-                    + "(903, CURRENT_DATE, DATEADD(YEAR, 5, CURRENT_DATE))");
-            st.execute("INSERT INTO game_event_creature_data VALUES (" + HOLIDAY + ", " + GUARD_GUID + ", " + look + ")");
+            st.execute("INSERT INTO game_event VALUES (" + event + ", 1, 2880, 1440, 0, 0, 'Feast'), (903, 1, 60, 60, " + event + ", 0, 'Fire'), (904, 1, 2880, 1440, 0, 0, 'Faire')");
+            st.execute("INSERT INTO game_event_time VALUES (" + event + ", CURRENT_DATE, DATEADD(YEAR, 5, CURRENT_DATE)), "
+                    + "(903, CURRENT_DATE, DATEADD(YEAR, 5, CURRENT_DATE)), (904, CURRENT_DATE, DATEADD(YEAR, 5, CURRENT_DATE))");
+            st.execute("INSERT INTO game_event_creature_data VALUES (" + event + ", " + GUARD_GUID + ", " + look + ")");
         }
         world.events.load(db);
         db.close();
@@ -130,6 +134,41 @@ class WorldEventTest extends NpcScriptFixture {
         p.gmLevel = 0;
         assertTrue(answer(".holiday stop " + HOLIDAY).contains("access"));
         assertTrue(world.events.isActive(HOLIDAY));
+    }
+
+    /** TP-SL34-840: without holidays Winter Veil stays away, with what is linked to it; other events go on. */
+    @Test
+    void holidaysCanBeSwitchedOff() throws Exception {
+        event = WINTER_VEIL;
+        world.events.configure(settings("Holidays.Enable = 0"));
+        holiday("0, 0, 0, 0");
+        run(61_000);
+        assertFalse(world.events.isActive(WINTER_VEIL));
+        assertFalse(world.events.isActive(903));
+        assertFalse(client.session().hasSeen(guid(GUEST_GUID)));
+        assertTrue(world.events.isActive(904), "not a holiday");
+        client.say(world, ".holiday start " + WINTER_VEIL);
+        run(61_000);
+        assertTrue(client.session().hasSeen(guid(GUEST_GUID)), "by hand it still comes");
+    }
+
+    /** TP-SL34-840: without the setting they are on. */
+    @Test
+    void holidaysAreOnByDefault() throws Exception {
+        event = WINTER_VEIL;
+        world.events.configure(settings(""));
+        holiday("0, 0, 0, 0");
+        run(61_000);
+        assertTrue(world.events.isActive(WINTER_VEIL));
+        assertTrue(client.session().hasSeen(guid(GUEST_GUID)));
+    }
+
+    private static Conf settings(String line) throws java.io.IOException {
+        java.nio.file.Path file = java.nio.file.Files.createTempFile("holidays", ".conf");
+        java.nio.file.Files.writeString(file, line + "\n");
+        Conf conf = Conf.load(file, null);
+        java.nio.file.Files.delete(file);
+        return conf;
     }
 
     private String answer(String command) {

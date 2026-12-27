@@ -53,6 +53,7 @@ public final class LauncherFrame extends JFrame {
     private final JButton clientPathBtn = new JButton("Client path…");
     private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
     private final JCheckBox hunterBeastControl = new JCheckBox("Hunter beast-control spells");
+    private final JCheckBox holidays = new JCheckBox("Holidays such as Winter Veil and Hallow's End (next world start)");
     private final JCheckBox freeEquipment = new JCheckBox("Everyone wears everything, with proficiency (next world start)");
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
     private final RealmlistPanel realmlist;
@@ -137,13 +138,16 @@ public final class LauncherFrame extends JFrame {
         crossFaction.addActionListener(e -> saveCrossFaction());
         hunterBeastControl.setSelected(HunterBeastControlConf.read(service.home()));
         hunterBeastControl.addActionListener(e -> saveHunterBeastControl());
-        freeEquipment.setSelected(FreeEquipmentConf.read(service.home()));
-        freeEquipment.addActionListener(e -> saveFreeEquipment());
+        freeEquipment.setSelected(WorldSwitch.FREE_EQUIPMENT.read(service.home()));
+        freeEquipment.addActionListener(e -> save(WorldSwitch.FREE_EQUIPMENT, freeEquipment, "equipment"));
+        holidays.setSelected(WorldSwitch.HOLIDAYS.read(service.home()));
+        holidays.addActionListener(e -> save(WorldSwitch.HOLIDAYS, holidays, "holiday"));
         debugMcp.setSelected(DebugMcpConf.read(service.home()));
         debugMcp.addActionListener(e -> saveDebugMcp());
         settings.add(crossFaction);
         settings.add(hunterBeastControl);
         settings.add(freeEquipment);
+        settings.add(holidays);
         settings.add(debugMcp);
         JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
         mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
@@ -245,6 +249,10 @@ public final class LauncherFrame extends JFrame {
         return hunterBeastControl;
     }
 
+    JCheckBox holidaysBox() {
+        return holidays;
+    }
+
     JCheckBox freeEquipmentBox() {
         return freeEquipment;
     }
@@ -281,11 +289,11 @@ public final class LauncherFrame extends JFrame {
         }
     }
 
-    private void saveFreeEquipment() {
+    private void save(WorldSwitch setting, JCheckBox box, String name) {
         try {
-            FreeEquipmentConf.write(service.home(), freeEquipment.isSelected());
+            setting.write(service.home(), box.isSelected());
         } catch (java.io.IOException e) {
-            status.setText("Could not save the equipment setting.");
+            status.setText("Could not save the " + name + " setting.");
         }
     }
 

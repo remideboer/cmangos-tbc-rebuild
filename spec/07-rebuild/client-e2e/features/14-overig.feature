@@ -2178,6 +2178,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik ".holiday list" typ
       Dan zie ik de nummers en namen van wat vandaag loopt, waaronder het bier van de maand
 
+    @TC-6.401 @handmatig
+    Scenario: Feestdagen uitzetten
+      Gegeven het vinkje voor feestdagen op het tabblad Settings van de launcher staat uit
+      En de server is daarna opnieuw gestart
+      Als ik met "Feastgoer" op tester20 inlog en ".holiday list" typ
+      Dan staat er geen jaarlijks feest in de lijst en is Greatfather Winter er niet
+      Als ik het vinkje aanzet en de server tussen 15 december en 2 januari opnieuw start
+      Dan is Greatfather Winter er weer
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

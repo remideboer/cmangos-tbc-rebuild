@@ -43,6 +43,7 @@ Sleep: if tick duration &lt; 50 ms, sleep the remainder (`WORLD_SLEEP_CONST`).
 - `game_event_creature` and `game_event_gameobject`: a positive event brings the row, a negative one takes it away for as long as the event runs. `game_event_creature_data`: another entry, model, weapons, or an aura.
 - A row with `linkedTo` runs only with that event. Of a group (`EventGroup`) one runs each day (`events/DailyEvents`).
 - `.holiday list | start id | stop id`: by hand, until the server starts again. Administrators and test accounts.
+- `Holidays.Enable = 0` keeps the yearly holidays away (`docs/features/holidays-setting.md`).
 - Not built: event mail, vendor lists of an event, the spell at the end, arena seasons, scripts of holidays, the phases of Quel'Danas after the first.
 
 ## Persistence

@@ -8,35 +8,33 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** {@code FreeEquipment.Enable} in the world conf the launcher already prefers. Default off. */
-public final class FreeEquipmentConf {
-    public static final String KEY = "FreeEquipment.Enable";
+/** A setting of the world that is on or off, in the world conf the launcher already prefers. Read at world start. */
+record WorldSwitch(String key, boolean byDefault) {
+    static final WorldSwitch FREE_EQUIPMENT = new WorldSwitch("FreeEquipment.Enable", false);
+    static final WorldSwitch HOLIDAYS = new WorldSwitch("Holidays.Enable", true);
 
-    private FreeEquipmentConf() {
-    }
-
-    public static Path file(Path home) {
+    private static Path file(Path home) {
         return home.resolve(ServerProcessService.LOCAL_MANGOSD);
     }
 
-    public static boolean read(Path home) {
+    boolean read(Path home) {
         try {
-            return Conf.load(file(home), null).getBool(KEY, false);
+            return Conf.load(file(home), null).getBool(key, byDefault);
         } catch (IOException e) {
-            return false;
+            return byDefault;
         }
     }
 
-    public static void write(Path home, boolean on) throws IOException {
+    void write(Path home, boolean on) throws IOException {
         Path file = file(home);
         Files.createDirectories(file.getParent());
         List<String> lines = Files.exists(file) ? new ArrayList<>(Files.readAllLines(file)) : new ArrayList<>();
-        String row = KEY + " = " + (on ? "1" : "0");
+        String row = key + " = " + (on ? "1" : "0");
         boolean found = false;
         for (int i = 0; i < lines.size(); i++) {
             String trimmed = lines.get(i).trim();
             int eq = trimmed.indexOf('=');
-            if (eq > 0 && KEY.equals(trimmed.substring(0, eq).trim())) {
+            if (eq > 0 && key.equals(trimmed.substring(0, eq).trim())) {
                 lines.set(i, row);
                 found = true;
             }

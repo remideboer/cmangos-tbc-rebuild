@@ -2091,6 +2091,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-833` — A holiday brings its creatures and objects, takes away those that are off, and puts everything back; what is linked to it runs along. (**p0_junit** `WorldEventTest`)
 - [x] `TP-SL34-834` — Creatures that are there anyway wear a hat, look different or are somebody else for as long as the holiday lasts. (**p0_junit** `WorldEventTest`)
 - [x] `TP-SL34-835` — `.holiday list`, `.holiday start id` and `.holiday stop id` for administrators and test accounts, until the server starts again. (**p0_junit** `WorldEventTest`)
+- [x] `TP-SL34-840` — With `Holidays.Enable = 0` the yearly holidays stay away; the Darkmoon Faire and other events go on, and `.holiday start` still works. (**p0_junit** `WorldEventTest`)
+- [x] `TP-SL34-841` — The Settings tab of the launcher has a checkbox for holidays, on by default. (**p0_junit** `LauncherFrameTest`)
 
 ## Slice 35
 

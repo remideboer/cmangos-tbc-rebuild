@@ -334,6 +334,27 @@ class LauncherFrameTest {
         }
     }
 
+    /** TP-SL34-841 */
+    @Test
+    void holidaysBoxShouldDefaultOnAndWriteTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> assertTrue(frame.holidaysBox().isSelected()));
+            onEdt(() -> frame.holidaysBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf")).contains("Holidays.Enable = 0"));
+        } finally {
+            onEdt(frame::dispose);
+        }
+        LauncherFrame next = constructFrame();
+        try {
+            onEdt(() -> assertFalse(next.holidaysBox().isSelected(), "remembered the next time"));
+            onEdt(() -> next.holidaysBox().doClick());
+            assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf")).contains("Holidays.Enable = 1"));
+        } finally {
+            onEdt(next::dispose);
+        }
+    }
+
     @Test
     void debugMcpBoxShouldDefaultOffAndWriteTheWorldConf() throws Exception {
         LauncherFrame frame = constructFrame();
@@ -430,6 +451,7 @@ class LauncherFrameTest {
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.crossFactionBox()));
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.hunterBeastControlBox()));
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.freeEquipmentBox()));
+                assertTrue(isUnder(tabs.getComponentAt(1), frame.holidaysBox()));
                 assertTrue(isUnder(tabs.getComponentAt(1), frame.debugMcpBox()));
                 assertFalse(isUnder(tabs.getComponentAt(0), frame.crossFactionBox()));
             });
