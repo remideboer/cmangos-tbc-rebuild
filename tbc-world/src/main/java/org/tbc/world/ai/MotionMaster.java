@@ -388,6 +388,11 @@ public final class MotionMaster {
         return wpLastReached;
     }
 
+    /** The point of the path it is under way to, counted from 1; 0 while it stands. */
+    public int walkingTo() {
+        return type == WAYPOINT && hasDest ? wpIndex + 1 : 0;
+    }
+
     /** CMaNGOS MovePath: walk the path one time and stand still at the end. */
     public void moveWaypointOnce(List<WaypointNode> path) {
         restartPath();

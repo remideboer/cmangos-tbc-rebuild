@@ -1,6 +1,8 @@
 package org.tbc.world.content;
 
 
+import org.tbc.world.escort.Escorts;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -136,8 +138,9 @@ final class QuestLoader {
                 + "ReqSpellCast2, ReqSpellCast3, ReqSpellCast4 FROM quest_template";
         try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
+                int flags = Escorts.decides(rs.getInt(1)) ? rs.getInt(3) | QuestExtras.EXPLORE : rs.getInt(3);
                 m.questExtras.put(rs.getInt(1), new QuestExtras(
-                        rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5), rs.getInt(6),
+                        rs.getInt(2), flags, rs.getInt(4), rs.getInt(5), rs.getInt(6),
                         rs.getFloat(7), rs.getFloat(8), rs.getInt(9), rs.getInt(10), rs.getInt(11), rs.getInt(12),
                         java.util.List.of(rs.getInt(13), rs.getInt(14), rs.getInt(15))));
             }

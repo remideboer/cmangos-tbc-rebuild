@@ -29,7 +29,6 @@ public final class QuestTickService {
                     continue;
                 }
                 content.failExpired(p, nowMs, p.session::send);
-                content.tickEscort(p, m, p.session::send);
             }
         }
     }

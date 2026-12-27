@@ -1,0 +1,608 @@
+package org.tbc.world.escort;
+
+import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.ai.WaypointNode;
+import org.tbc.world.combat.Relations;
+import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.dbscript.Doors;
+import org.tbc.world.dbscript.MoveCommands;
+import org.tbc.world.dbscript.ObjectActions;
+import org.tbc.world.dbscript.SpawnCommands;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.GameObject;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.ReputationMgr;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.map.SurfaceQuery;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.GameObjectUse;
+import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.CreatureCasts;
+import org.tbc.world.world.World;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * One NPC on its way with a player (CMaNGOS npc_escortAI). The quest fails when the NPC dies, or when nobody of the
+ * group is near it any more.
+ */
+public final class Escort {
+    /** MAX_PLAYER_DISTANCE. */
+    static final double MAX_PLAYER_DISTANCE = 66;
+    static final int START_DELAY_MS = 2_500;
+    private static final double FOLLOW_YARDS = 4;
+    private static final int CHECK_MS = 1_000;
+    /** IsAtGroupRewardDistance. */
+    private static final double GROUP_CREDIT_RANGE = 74;
+    /** An ambusher that lost its prey leaves after this time. */
+    static final int AMBUSH_LIFE_MS = 60_000;
+    /** CreatureTypeFlags::CAN_ASSIST. */
+    private static final int TYPE_FLAG_CAN_ASSIST = 0x1000;
+
+    private static final class Later {
+        int leftMs;
+        final EscortPlan.Step then;
+        final boolean always;
+
+        Later(int leftMs, EscortPlan.Step then, boolean always) {
+            this.leftMs = leftMs;
+            this.then = then;
+            this.always = always;
+        }
+    }
+
+    final World world;
+    final GameMap map;
+    public final Creature npc;
+    final EscortPlan plan;
+    private final long leader;
+    private final List<WaypointNode> way;
+    private final List<Later> laters = new ArrayList<>();
+    private final List<Creature> ambushers = new ArrayList<>();
+    private final List<Creature> followers = new ArrayList<>();
+    private EscortPlan.Step ambushOver = EscortPlan.NOTHING;
+    private int reached;
+    private int leftFor;
+    private int checkMs = CHECK_MS;
+    private boolean paused;
+    private boolean fighting;
+    private boolean leaving;
+    private boolean over;
+    private boolean hurt;
+    private final int[] spellMs;
+    /** For the steps of a plan that count something. */
+    int count;
+
+    Escort(World world, GameMap map, Creature npc, Player leader, EscortPlan plan, List<WaypointNode> way) {
+        this.world = world;
+        this.map = map;
+        this.npc = npc;
+        this.plan = plan;
+        this.leader = leader.guid;
+        this.way = way;
+        spellMs = new int[plan.spells.size()];
+    }
+
+    void begin() {
+        npc.npcFlags = 0;
+        npc.setInt(UpdateFields.UNIT_NPC_FLAGS, 0);
+        if (plan.faction != 0) {
+            faction(plan.faction);
+        }
+        npc.setInt(UpdateFields.UNIT_FIELD_FLAGS, npc.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~plan.exposed);
+        show(UpdateFields.UNIT_NPC_FLAGS, UpdateFields.UNIT_FIELD_FLAGS);
+        plan.start.run(this);
+        after(START_DELAY_MS, e -> {
+            npc.applyStandState(Unit.UNIT_STAND_STATE_STAND);
+            show(UpdateFields.UNIT_FIELD_BYTES_1);
+            npc.motion.moveWaypointOnce(way);
+            npc.motion.running(plan.runs);
+            npc.scriptedMotion(MotionMaster.WAYPOINT, 0, way);
+            npc.nextUpdateMs = 0;
+        });
+    }
+
+    /** @return false when it is over */
+    boolean tick(int diff) {
+        if (!npc.alive() || !map.creatures.containsKey(npc.guid)) {
+            if (!leaving) {
+                fail();
+            }
+            return false;
+        }
+        if (npc.inCombat && !fighting) {
+            plan.aggro.run(this);
+            for (int i = 0; i < spellMs.length; i++) {
+                spellMs[i] = plan.spells.get(i).firstMs();
+            }
+        }
+        if (fighting && !npc.inCombat) {
+            plan.calm.run(this);
+        }
+        fighting = npc.inCombat;
+        if (fighting) {
+            fight(diff);
+        }
+        ambushEnds();
+        timers(diff);
+        if (!fighting) {
+            follow();
+        }
+        checkMs -= diff;
+        if (checkMs <= 0 && !over && !leaving) {
+            checkMs = CHECK_MS;
+            if (!fighting && !paused && !accompanied()) {
+                fail();
+                despawn(0);
+            } else {
+                assist();
+            }
+            followers.forEach(this::keepUp);
+        }
+        return !over;
+    }
+
+    private void fight(int diff) {
+        if (!hurt && healthPct() <= plan.hurtPct) {
+            hurt = true;
+            plan.hurt.run(this);
+            return;
+        }
+        for (int i = 0; i < spellMs.length; i++) {
+            EscortPlan.Spell s = plan.spells.get(i);
+            spellMs[i] -= diff;
+            Unit at = s.onSelf() ? npc : foe();
+            if (spellMs[i] <= 0 && at != null && healthPct() <= s.belowPct() && !npc.busyCasting()) {
+                cast(at, s.id());
+                spellMs[i] = s.againMs();
+            }
+        }
+    }
+
+    private void ambushEnds() {
+        if (!ambushers.isEmpty() && ambushers.stream().noneMatch(c -> c.alive() && map.creatures.containsKey(c.guid))) {
+            ambushers.clear();
+            EscortPlan.Step then = ambushOver;
+            ambushOver = EscortPlan.NOTHING;
+            then.run(this);
+        }
+    }
+
+    private void timers(int diff) {
+        for (Later l : List.copyOf(laters)) {
+            if (fighting && !l.always) {
+                continue;
+            }
+            l.leftMs -= diff;
+            if (l.leftMs <= 0) {
+                laters.remove(l);
+                l.then.run(this);
+            }
+        }
+    }
+
+    private void follow() {
+        while (reached < npc.motion.lastReachedWaypoint() && !over) {
+            reached++;
+            plan.reached(reached).run(this);
+            if (reached == way.size()) {
+                plan.last.run(this);
+                npc.scriptedMotion(MotionMaster.IDLE, 0, List.of());
+                after(way.get(reached - 1).waitMs(), e -> finish());
+            }
+        }
+        int next = npc.motion.walkingTo();
+        if (next > leftFor && !over) {
+            leftFor = next;
+            plan.leaving(next).run(this);
+        }
+    }
+
+    /** The last point: what is still to be told comes first. */
+    private void finish() {
+        if (over || leaving) {
+            return;
+        }
+        if (paused || !laters.isEmpty()) {
+            after(CHECK_MS, e -> finish());
+            return;
+        }
+        despawn(0);
+    }
+
+    private boolean accompanied() {
+        return group().stream().anyMatch(p -> npc.distance2d(p) <= MAX_PLAYER_DISTANCE);
+    }
+
+    /** AssistPlayerInCombat. */
+    private void assist() {
+        CreatureTemplate t = world.objectMgr.creature(npc.entry);
+        if (fighting || t == null || (t.typeFlags() & TYPE_FLAG_CAN_ASSIST) == 0) {
+            return;
+        }
+        map.nearbyCreatures(npc, MAX_PLAYER_DISTANCE).stream()
+                .filter(c -> c != npc && c.inCombat && troublesPlayers(c) && Relations.canAttackNow(npc, c, world.factions))
+                .filter(c -> world.surfaces().lineOfSight().canEngage(npc, c))
+                .min(Comparator.comparingDouble(npc::distance2d)).ifPresent(c -> world.engage(npc, c));
+    }
+
+    /** It is after a player, or after somebody who fights for one. */
+    private boolean troublesPlayers(Creature foe) {
+        Unit prey = world.unitByGuid(map, foe.victim);
+        return prey != null && prey.holder() != null;
+    }
+
+    private List<Player> group() {
+        Player p = player();
+        if (p == null) {
+            return List.of();
+        }
+        return p.group == null ? List.of(p)
+                : p.group.members.stream().filter(m -> map.players.containsKey(m.guid)).toList();
+    }
+
+    /** GetPlayerForEscort; null when the player is gone from the map. */
+    public Player player() {
+        return map.players.get(leader);
+    }
+
+    // What a step can do
+
+    /** The quest is done for the player and for the group nearby. */
+    void complete() {
+        for (Player p : group()) {
+            if (p.guid == leader || npc.distance2d(p) <= GROUP_CREDIT_RANGE) {
+                world.content.questEvent(p, map, plan.quest, true, Broadcaster.sink(p));
+            }
+        }
+    }
+
+    void fail() {
+        for (Player p : group()) {
+            for (int slot = 0; slot < p.questLogId.length; slot++) {
+                if (p.questLogId[slot] == plan.quest && p.questLogState[slot] == 0) {
+                    world.content.questEvent(p, map, plan.quest, false, Broadcaster.sink(p));
+                }
+            }
+        }
+    }
+
+    /** A line to everyone; below zero is script_texts, above it broadcast_text. */
+    void say(int text) {
+        speak(npc, null, text);
+    }
+
+    /** Draws from {@code outOf}; a draw past the last line is silence. */
+    void sayOneOf(int outOf, int... texts) {
+        int i = random(outOf);
+        if (i < texts.length) {
+            speak(npc, foe(), texts[i]);
+        }
+    }
+
+    private int healthPct() {
+        return (int) (100L * npc.health() / Math.max(1, npc.maxHealth()));
+    }
+
+    int random(int bound) {
+        return world.objectMgr.dbScriptData.random.applyAsInt(bound);
+    }
+
+    /** What it fights; null out of a fight. */
+    Unit foe() {
+        return npc.inCombat ? world.unitByGuid(map, npc.victim) : null;
+    }
+
+    int foeEntry() {
+        return foe() instanceof Creature c ? c.entry : 0;
+    }
+
+    /** A line to the player. */
+    void tell(int text) {
+        speak(npc, player(), text);
+    }
+
+    void speak(Creature who, Unit to, int text) {
+        if (who != null) {
+            acts().say(who, to, text);
+        }
+    }
+
+    /** Someone else says something to the NPC. */
+    void answer(int entry, double range, int text) {
+        speak(nearest(entry, range), npc, text);
+    }
+
+    Creature nearest(int entry, double range) {
+        return map.nearbyCreatures(npc, range).stream().filter(c -> c != npc && c.entry == entry && c.alive())
+                .min(Comparator.comparingDouble(npc::distance2d)).orElse(null);
+    }
+
+    /** Somebody appears and does nothing yet. */
+    Creature summon(int entry, float x, float y, float z, float o, int lifeMs) {
+        Creature c = SpawnCommands.summon(world, map, entry, x, y, z, o, lifeMs);
+        if (c != null) {
+            c.setGuid(UpdateFields.UNIT_FIELD_CREATEDBY, npc.guid);
+        }
+        return c;
+    }
+
+    /** Somebody appears and goes for the NPC. */
+    Creature ambush(int entry, float x, float y, float z, float o) {
+        Creature c = summon(entry, x, y, z, o, AMBUSH_LIFE_MS);
+        if (c != null) {
+            ambushers.add(c);
+            world.engage(c, npc);
+        }
+        return c;
+    }
+
+    /** The same, but it goes for the player. */
+    Creature ambushPlayer(int entry, float x, float y, float z, float o) {
+        Creature c = summon(entry, x, y, z, o, AMBUSH_LIFE_MS);
+        if (c != null) {
+            ambushers.add(c);
+            if (player() == null) {
+                world.engage(c, npc);
+            } else {
+                world.engage(c, player());
+            }
+        }
+        return c;
+    }
+
+    /** Ambush at {@code away} yards from the NPC, on the ground there; the angle is that of the map. */
+    Creature ambushNear(int entry, double away, double angle) {
+        float x = (float) (npc.x + away * Math.cos(angle));
+        float y = (float) (npc.y + away * Math.sin(angle));
+        return ambush(entry, x, y, ground(x, y, npc.z), (float) (angle + Math.PI));
+    }
+
+    /** Ambush somewhere within {@code radius} of a place. */
+    Creature ambushAround(int entry, float x, float y, float z, int radius) {
+        double angle = random(6284) / 1000.0;
+        double away = radius * random(1001) / 1000.0;
+        float ax = (float) (x + away * Math.cos(angle));
+        float ay = (float) (y + away * Math.sin(angle));
+        return ambush(entry, ax, ay, ground(ax, ay, z), 0);
+    }
+
+    private float ground(float x, float y, float z) {
+        return SurfaceQuery.resolveOrHint(world.surfaces().query(map.mapId, x, y, z, npc.inhabitType), z);
+    }
+
+    /** Somebody appears beside the NPC. */
+    Creature join(int entry, int lifeMs) {
+        float x = npc.x + 2;
+        return summon(entry, x, npc.y, ground(x, npc.y, npc.z), npc.o, lifeMs);
+    }
+
+    /** When everyone of the ambush is dead or gone. */
+    void whenAmbushOver(EscortPlan.Step then) {
+        ambushOver = then;
+    }
+
+    /** When nobody of this kind is left around here. */
+    void whenGone(int entry, EscortPlan.Step then) {
+        after(CHECK_MS, e -> {
+            if (nearest(entry, GROUP_CREDIT_RANGE) == null) {
+                then.run(e);
+            } else {
+                whenGone(entry, then);
+            }
+        });
+    }
+
+    /** Everyone of these kinds that came for the talk turns on the NPC. */
+    void turnHostile(int faction, int... entries) {
+        for (int entry : entries) {
+            for (Creature c : map.nearbyCreatures(npc, GROUP_CREDIT_RANGE)) {
+                if (c.entry == entry && c.alive() && c.temporarySummon) {
+                    c.setFaction(faction);
+                    acts().show(c, UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+                    ambushers.add(c);
+                    world.engage(c, npc);
+                }
+            }
+        }
+    }
+
+    /** Somebody who already stands there loses its protection and fights the NPC. */
+    void provoke(int entry, double range) {
+        Creature c = nearest(entry, range);
+        if (c != null) {
+            c.setInt(UpdateFields.UNIT_FIELD_FLAGS,
+                    c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~EscortPlan.IMMUNE_TO_ALL);
+            acts().show(c, UpdateFields.UNIT_FIELD_FLAGS);
+            ambushers.add(c);
+            world.engage(c, npc);
+        }
+    }
+
+    void attackPlayer() {
+        if (player() != null) {
+            world.engage(npc, player());
+        }
+    }
+
+    void stopFighting() {
+        world.enterEvadeMode(map, npc, acts());
+    }
+
+    /** Everyone of this kind walks along from here. */
+    void bring(int entry, double range) {
+        map.nearbyCreatures(npc, range).stream().filter(c -> c.entry == entry && c.alive()).forEach(followers::add);
+    }
+
+    private void keepUp(Creature c) {
+        double away = npc.distance2d(c);
+        if (c.alive() && !c.inCombat && away > FOLLOW_YARDS) {
+            double angle = Math.atan2(c.y - npc.y, c.x - npc.x);
+            walk(c, (float) (npc.x + 2 * Math.cos(angle)), (float) (npc.y + 2 * Math.sin(angle)), npc.z);
+        }
+    }
+
+    void walk(Creature c, float x, float y, float z) {
+        c.motion.movePoint(x, y, z, Float.NaN, npc.motion.scriptSpeed());
+        c.nextUpdateMs = 0;
+    }
+
+    /** It is a quest giver again where it stands now. */
+    void offerQuests() {
+        CreatureTemplate t = world.objectMgr.creature(npc.entry);
+        npc.npcFlags = t == null ? 0 : t.npcFlags();
+        npc.setInt(UpdateFields.UNIT_NPC_FLAGS, npc.npcFlags);
+        show(UpdateFields.UNIT_NPC_FLAGS);
+    }
+
+    boolean alliance() {
+        return player() != null && player().team == ReputationMgr.TEAM_ALLIANCE;
+    }
+
+    void dropAura(int spell) {
+        acts().removeAura(npc, spell);
+    }
+
+    void castBy(Creature who, Unit target, int spell) {
+        if (who != null && target != null) {
+            acts().tryCast(who, target, spell);
+        }
+    }
+
+    /** NPCs and monsters leave it alone. */
+    void immuneToNpcs(boolean immune) {
+        flag(Unit.UNIT_FLAG_IMMUNE_TO_NPC, immune);
+    }
+
+    void flag(int flag, boolean on) {
+        int now = npc.getInt(UpdateFields.UNIT_FIELD_FLAGS);
+        npc.setInt(UpdateFields.UNIT_FIELD_FLAGS, on ? now | flag : now & ~flag);
+        show(UpdateFields.UNIT_FIELD_FLAGS);
+    }
+
+    /** Relay script of the world database. */
+    void relay(int id) {
+        acts().relay(npc, npc, id);
+    }
+
+    /** SetEscortPaused. */
+    void pause() {
+        paused = true;
+        MoveCommands.pause(map, npc, true);
+    }
+
+    void goOn() {
+        paused = false;
+        MoveCommands.pause(map, npc, false);
+        npc.nextUpdateMs = 0;
+    }
+
+    void run(boolean run) {
+        npc.motion.running(run);
+    }
+
+    /** Counts while the NPC is not in a fight. */
+    void after(int ms, EscortPlan.Step then) {
+        laters.add(new Later(ms, then, false));
+    }
+
+    /** Counts in a fight too. */
+    void afterAll(int ms, EscortPlan.Step then) {
+        laters.add(new Later(ms, then, true));
+    }
+
+    void faction(int id) {
+        npc.setFaction(id);
+        npc.scriptedFaction = true;
+        show(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+    }
+
+    void stand(int state) {
+        npc.applyStandState(state);
+        show(UpdateFields.UNIT_FIELD_BYTES_1);
+    }
+
+    void emote(int emote) {
+        acts().emote(npc, emote);
+    }
+
+    void cast(Unit target, int spell) {
+        acts().tryCast(npc, target, spell);
+    }
+
+    void face(float o) {
+        MoveCommands.face(map, npc, o);
+    }
+
+    void facePlayer() {
+        Player p = player();
+        if (p != null) {
+            face((float) Math.atan2(p.y - npc.y, p.x - npc.x));
+        }
+    }
+
+    void face(Creature who) {
+        if (who != null) {
+            face((float) Math.atan2(who.y - npc.y, who.x - npc.x));
+        }
+    }
+
+    /** SetGoState on the nearest object of its kind. */
+    void door(int entry, double range, boolean open) {
+        GameObject go = object(entry, range);
+        if (go != null) {
+            Doors.set(map, go, open ? GameObjectUse.STATE_ACTIVE : GameObjectUse.STATE_READY);
+        }
+    }
+
+    /** Players can use the nearest object of its kind, or not any more. */
+    void unlock(int entry, double range, boolean usable) {
+        GameObject go = object(entry, range);
+        if (go != null) {
+            ObjectActions.flag(map, go, GameObjectUse.GO_FLAG_NO_INTERACT, !usable);
+        }
+    }
+
+    void faceObject(int entry, double range) {
+        GameObject go = object(entry, range);
+        if (go != null) {
+            face((float) Math.atan2(go.y - npc.y, go.x - npc.x));
+        }
+    }
+
+    private GameObject object(int entry, double range) {
+        return map.gameObjects.values().stream()
+                .filter(o -> o.entry == entry && o.spawned && npc.distance2d(o) <= range)
+                .min(Comparator.comparingDouble(npc::distance2d)).orElse(null);
+    }
+
+    /** ForcedDespawn: the escort is over, and the NPC comes back at its own place. */
+    void despawn(int ms) {
+        followers.forEach(c -> SpawnCommands.forcedDespawn(world, map, c, ms));
+        followers.clear();
+        leaving = true;
+        SpawnCommands.forcedDespawn(world, map, npc, ms);
+        if (plan.backAtOnce && ms == 0) {
+            npc.respawnAtMs = world.nowMs();
+        }
+        over = ms == 0;
+    }
+
+    /** End: it stays where it is and nobody can fail any more. */
+    void end() {
+        npc.scriptedMotion(MotionMaster.IDLE, 0, List.of());
+        npc.motion.moveIdle();
+        over = true;
+    }
+
+    void show(int... fields) {
+        acts().show(npc, fields);
+    }
+
+    private CreatureCasts acts() {
+        return new CreatureCasts(world, map);
+    }
+}

@@ -128,7 +128,7 @@ public final class WaypointStore {
         return ids;
     }
 
-    private static int read(Connection conn, String sql, Map<Integer, List<WaypointNode>> into) {
+    private int read(Connection conn, String sql, Map<Integer, List<WaypointNode>> into) {
         Map<Integer, TreeMap<Integer, WaypointNode>> paths = new HashMap<>();
         Set<Integer> invalid = new HashSet<>();
         int points = 0;
@@ -155,8 +155,23 @@ public final class WaypointStore {
                 log.debug("waypoint path {} has point 0, skipped", e.getKey());
                 continue;
             }
-            into.put(e.getKey(), Collections.unmodifiableList(new ArrayList<>(e.getValue().values())));
+            into.put(e.getKey(), Collections.unmodifiableList(
+                    into == shared ? numbered(e.getValue()) : new ArrayList<>(e.getValue().values())));
         }
         return points;
+    }
+
+    /** Scripts name points by number, and some paths leave a number out: there the creature is where it was. */
+    static List<WaypointNode> numbered(TreeMap<Integer, WaypointNode> points) {
+        List<WaypointNode> path = new ArrayList<>();
+        boolean sparse = points.lastKey() - points.firstKey() >= 2 * points.size();
+        for (Map.Entry<Integer, WaypointNode> e : points.entrySet()) {
+            while (!sparse && !path.isEmpty() && path.size() < e.getKey() - points.firstKey()) {
+                WaypointNode last = path.get(path.size() - 1);
+                path.add(new WaypointNode(last.x(), last.y(), last.z(), Float.NaN, 0, 0));
+            }
+            path.add(e.getValue());
+        }
+        return path;
     }
 }

@@ -110,4 +110,19 @@ class CrossFactionReactionTest {
         guard.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 12);
         return guard;
     }
+
+    @Test
+    void reactionWhenAnEscortedNpcOfTheOtherTeamHasNoEnemiesShouldBeNeutral() {
+        Factions factions = Factions.seeded();
+        int hordeEscortee = 775;
+        factions.add(new FactionTemplate(new FactionTemplate.Identity(hordeEscortee, 40, 8),
+                new FactionTemplate.GroupMasks(FactionTemplate.GROUP_PLAYER | FactionTemplate.GROUP_HORDE,
+                        FactionTemplate.GROUP_HORDE, 0),
+                new FactionTemplate.FactionLists(new int[4], new int[4])));
+        Creature npc = new Creature();
+        npc.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, hordeEscortee);
+        assertEquals(FactionTemplate.REP_NEUTRAL, factions.reaction(alliance(), npc));
+        CrossFaction.setEnabled(false);
+        assertEquals(FactionTemplate.REP_HOSTILE, factions.reaction(alliance(), npc));
+    }
 }

@@ -140,6 +140,11 @@ public final class DbScriptData {
         read(conn, "broadcast_text", "SELECT Id, Text, Text1, ChatTypeID, LanguageID, SoundEntriesID1, EmoteID1 "
                 + "FROM broadcast_text", rs -> put(new BroadcastText(rs.getInt(1), nz(rs.getString(2)),
                 nz(rs.getString(3)), rs.getInt(4), rs.getInt(5), rs.getInt(6), rs.getInt(7))));
+        // The older scripts name their lines by these ids, all below zero.
+        read(conn, "script_texts", "SELECT s.entry, s.content_default, COALESCE(b.Text1, ''), s.type, s.language, "
+                + "s.sound, s.emote FROM script_texts s LEFT JOIN broadcast_text b ON b.Id = s.broadcast_text_id",
+                rs -> put(new BroadcastText(rs.getInt(1), nz(rs.getString(2)), nz(rs.getString(3)), rs.getInt(4),
+                        rs.getInt(5), rs.getInt(6), rs.getInt(7))));
         read(conn, "conditions", "SELECT condition_entry, type, value1, value2, value3, value4, flags FROM conditions",
                 rs -> put(new Condition(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5),
                         rs.getInt(6), rs.getInt(7))));

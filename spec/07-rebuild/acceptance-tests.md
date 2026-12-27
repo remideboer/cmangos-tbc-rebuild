@@ -2045,6 +2045,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-795` — D-56: a campfire takes the least of its damage, never a critical hit, and tells the client with `SMSG_ENVIRONMENTALDAMAGELOG` type 5 besides the spell log; it hurts players only. (**p0_junit** `WorldTrapTest`)
 - [x] `TP-SL34-796` — D-57: every spell of a creature, totem or trap names its target in `SMSG_SPELL_GO`, on a hit and on a miss, and the Grounding Totem when that takes it; without it the client launches no missile and logs no miss. (**p0_junit** `NpcSpellMissTest`, `TotemTest`, `WorldTrapTest`)
 - [x] `TP-SL34-797` — A test character with `untrained: true` knows only the weapons of its creation, and War Caster can be listed although the server has no data of it. Custom, test accounts only. (**p0_junit** `TestAccountTest`)
+- [x] `TP-SL34-798` — escort quests: accepting makes the NPC talk, lose its NPC flags and walk its way after 2.5 seconds; the quest is done at the point of its script, and the NPC leaves and comes back with its flags. (**p0_junit** `EscortQuestTest`)
+- [x] `TP-SL34-799` — ambushes: the attackers go for the NPC, it stands and fights, and it walks on when the player has killed them; Muglash waits for the brazier and for each wave. (**p0_junit** `EscortQuestTest`)
+- [x] `TP-SL34-800` — an escort quest fails when the NPC dies or when nobody of the group is within 66 yards; somebody of the group who stays keeps it going and gets the credit. (**p0_junit** `EscortQuestTest`)
+- [x] `TP-SL34-801` — an escort of the other team does not attack the player it walks with (`CrossFactionNeutral`). (**p0_junit** `EscortQuestTest`, `CrossFactionReactionTest`)
+- [x] `TP-SL34-802` — a quest with an escort waits for its NPC, also when `SpecialFlags` does not say so; a prisoner takes the way of its own cage; Mok'Morokk gives up at 30 percent. (**p0_junit** `QuestLoaderTest`, `EscortQuestTest`)
 
 ## Slice 35
 

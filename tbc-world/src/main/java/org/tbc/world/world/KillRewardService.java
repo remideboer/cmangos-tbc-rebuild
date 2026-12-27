@@ -49,6 +49,7 @@ public final class KillRewardService {
         }
         sendCorpseValues(m, c);
         DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, c.entry, c, p);
+        EvadeService.hatersMoveOn(world, m, c, new CreatureCasts(world, m));
         if (p.mapId == 30 && world.av.onGeneralKilled(c.entry)) {
             byte[] log = world.av.endedPvpLogPayload();
             for (Player pl : m.players()) {

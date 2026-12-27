@@ -314,8 +314,7 @@ final class QuestGiver {
         if (extra == null) {
             return true;
         }
-        boolean event = extra.reqSpell1() > 0 && q.reqCreatureOrGOId(0) == 0 || extra.exploreOrEvent()
-                || q.type() == QUEST_TYPE_ESCORT;
+        boolean event = extra.reqSpell1() > 0 && q.reqCreatureOrGOId(0) == 0 || extra.exploreOrEvent();
         return !event || happened(p, slot, q);
     }
 
@@ -378,9 +377,6 @@ final class QuestGiver {
         if (need > 0 && !ItemStore.hasRoomForNewItem(p, mgr.items, taken.srcItemId(), need)) {
             send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, encodeEquipErr(50));
             return;
-        }
-        if (c != null && taken.type() == QUEST_TYPE_ESCORT) {
-            c.followTarget = p.guid;
         }
         addAcceptedQuest(p, taken, nextItemGuid, send);
         send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
@@ -1142,26 +1138,6 @@ final class QuestGiver {
             if (q != null && q.reqCreatureOrGOId(0) == 0) {
                 eventHappened(p, map, slot, q, send);
             }
-        }
-    }
-
-    public void tickEscort(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
-        for (int slot = 0; slot < p.questLogId.length; slot++) {
-            int questId = p.questLogId[slot];
-            if (questId == 0 || p.questLogState[slot] == QUEST_STATE_COMPLETE) {
-                continue;
-            }
-            QuestTemplate q = mgr.quest(questId);
-            QuestExtras extra = mgr.questExtras.get(questId);
-            if (q == null || q.type() != QUEST_TYPE_ESCORT || extra == null) {
-                continue;
-            }
-            double dx = p.x - extra.pointX();
-            double dy = p.y - extra.pointY();
-            if (dx * dx + dy * dy > 25) {
-                continue;
-            }
-            eventHappened(p, map, slot, q, send);
         }
     }
 

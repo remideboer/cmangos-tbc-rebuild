@@ -6,6 +6,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Player;
+import org.tbc.world.escort.Escorts;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.world.World;
 
@@ -33,6 +34,9 @@ public final class TalkScripts {
         Entity source = npc != null ? npc : map.gameObjects.get(giver);
         DbScripts.start(world, map, accept ? DbScriptStore.QUEST_START : DbScriptStore.QUEST_END,
                 accept ? data.questStartScript(quest) : data.questEndScript(quest), source, p);
+        if (accept) {
+            Escorts.accepted(world, map, npc, p, quest);
+        }
     }
 
     /** gossip_menu_option.action_script_id, after the option itself answered. */

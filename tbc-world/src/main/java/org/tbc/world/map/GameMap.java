@@ -39,6 +39,7 @@ public final class GameMap {
     }
     public final DbScriptEngine dbScripts = new DbScriptEngine();
     public final org.tbc.world.dbscript.ScriptStage scriptStage = new org.tbc.world.dbscript.ScriptStage();
+    public final org.tbc.world.escort.Escorts escorts = new org.tbc.world.escort.Escorts();
     /** WorldStateVariableManager: numbers that scripts set and conditions read. */
     public final Map<Integer, Integer> worldVariables = new ConcurrentHashMap<>();
     /** Spawn groups whose world state condition does not hold: their members stay away. */

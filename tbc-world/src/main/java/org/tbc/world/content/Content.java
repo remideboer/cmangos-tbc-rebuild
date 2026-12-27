@@ -80,7 +80,6 @@ public final class Content {
     public static final int EQUIP_ERR_NOT_ENOUGH_MONEY = 29;
     public static final int QUEST_STATE_COMPLETE = 0x1;
     public static final int QUEST_STATE_FAIL = 0x2;
-    public static final int QUEST_TYPE_ESCORT = 84;
     /** QuestDef.h MAX_QUEST_LOG_SIZE. */
     public static final int MAX_QUEST_LOG_SIZE = 25;
     /** QuestDef.h dialog marks: floating ? uses REWARD; gossip turn-in row uses REWARD_REP. */
@@ -373,10 +372,6 @@ public final class Content {
 
     public void spellCastCredit(Player p, GameMap m, Entity on, int spell, boolean own, BiConsumer<Integer, byte[]> send) {
         quests.spellCastCredit(p, m, on, spell, own, send);
-    }
-
-    public void tickEscort(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
-        quests.tickEscort(p, map, send);
     }
 
     public void failExpired(Player p, long nowMs, BiConsumer<Integer, byte[]> send) {

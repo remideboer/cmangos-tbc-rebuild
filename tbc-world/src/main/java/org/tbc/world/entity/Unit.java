@@ -83,6 +83,7 @@ public class Unit extends Entity {
     public static final int UNIT_STAND_STATE_STAND = 0;
     public static final int UNIT_STAND_STATE_SIT = 1;
     public static final int UNIT_STAND_STATE_SLEEP = 3;
+    public static final int UNIT_STAND_STATE_DEAD = 7;
     public static final int UNIT_STAND_STATE_KNEEL = 8;
     /** UNIT_FIELD_BYTES_1 byte 3 — ghosts (BuildPlayerRepop). */
     public static final int UNIT_BYTE1_FLAG_ALWAYS_STAND = 0x01;

@@ -50,7 +50,8 @@ public final class Doors {
         }
     }
 
-    static void set(GameMap map, GameObject go, int state) {
+    /** GameObject::SetGoState. */
+    public static void set(GameMap map, GameObject go, int state) {
         go.state = state;
         go.flags = state == GameObjectUse.STATE_READY ? go.flags & ~GameObjectUse.GO_FLAG_IN_USE
                 : go.flags | GameObjectUse.GO_FLAG_IN_USE;

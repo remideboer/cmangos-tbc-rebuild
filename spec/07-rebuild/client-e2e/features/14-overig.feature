@@ -1964,6 +1964,32 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan zie ik de Frostbolt van de wizard naar mij toe vliegen
       En staat een geresiste Frostbolt met de naam van de wizard in het gevechtslog
 
+  Regel: Bij een escortequest loopt de NPC met mij mee
+
+    @TC-6.370 @handmatig
+    Scenario: De escorte mislukt als ik wegblijf
+      Gegeven "Chaperone" op tester18 staat bij The Defias Traitor op Sentinel Hill
+      Als ik The Defias Brotherhood aanneem en blijf staan terwijl de verrader wegrent
+      Dan meldt het scherm binnen een minuut dat de quest is mislukt
+      En staat de verrader kort daarna weer op zijn plek
+
+    @TC-6.371 @handmatig
+    Scenario: De verrader brengt mij naar Moonbrook
+      Gegeven "Chaperone" op tester18 heeft de mislukte quest uit het questlog gehaald
+      Als ik The Defias Brotherhood opnieuw aanneem en met de verrader meeren
+      Dan praat de verrader tegen mij en rent hij naar Moonbrook
+      En rent hij na elk gevecht verder
+      En is de quest voltooid als hij zegt waar de Defias zich verbergen
+
+    @TC-6.372 @handmatig
+    Scenario: Kaya loopt met mij mee en wordt overvallen
+      Gegeven "Kayaguard" op tester18 is een mens en staat bij Kaya Flathoof in Stonetalon
+      Als ik Protect Kaya aanneem en met Kaya meeloop
+      Dan valt Kaya mij niet aan
+      En springen onderweg drie Grimtotem tevoorschijn die Kaya aanvallen
+      En loopt Kaya verder als zij dood zijn
+      En is de quest voltooid bij Camp Aparaje
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

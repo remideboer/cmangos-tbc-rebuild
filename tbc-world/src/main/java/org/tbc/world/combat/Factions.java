@@ -138,9 +138,12 @@ public final class Factions {
     }
 
     private static boolean opposes(FactionTemplate npc, Player player) {
-        int bit = player.team == ReputationMgr.TEAM_ALLIANCE
-                ? FactionTemplate.GROUP_ALLIANCE : FactionTemplate.GROUP_HORDE;
-        return (npc.enemyGroupMask & bit) != 0;
+        boolean alliance = player.team == ReputationMgr.TEAM_ALLIANCE;
+        int own = alliance ? FactionTemplate.GROUP_ALLIANCE : FactionTemplate.GROUP_HORDE;
+        int other = alliance ? FactionTemplate.GROUP_HORDE : FactionTemplate.GROUP_ALLIANCE;
+        // An escorted NPC belongs to a team and has no enemies itself: only the template of the player sees one.
+        boolean ofTheOther = (npc.factionGroupMask & (other | FactionTemplate.GROUP_MONSTER)) == other;
+        return (npc.enemyGroupMask & own) != 0 || ofTheOther;
     }
 
     public boolean isHostile(Unit a, Unit b) {

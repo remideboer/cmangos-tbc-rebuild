@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 261 | 160 | 1 | 0 | 3 | 97 |
-| **Totaal** | 442 | 266 | 1 | 0 | 5 | 170 |
+| Overig werk zonder eigen testpersonage | 264 | 160 | 1 | 0 | 3 | 100 |
+| **Totaal** | 445 | 266 | 1 | 0 | 5 | 173 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1016,6 +1016,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.365 | Gevechtslog bij een kampvuur | automatisch | ✅ pass | 39c59e2 | Vier keer precies 10 | D-56 is weg |
 | TC-6.366 | De Hallowed Wand verkleedt een groepslid | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.367 | Projectielen van vijanden en totems | automatisch | ✅ pass | c0c1821 | Vijf geweerde Frostbolts staan als Resist in het gevechtslog | FreeEquipment aan. |
+
+**Bij een escortequest loopt de NPC met mij mee**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.370 | De escorte mislukt als ik wegblijf | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.371 | De verrader brengt mij naar Moonbrook | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.372 | Kaya loopt met mij mee en wordt overvallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

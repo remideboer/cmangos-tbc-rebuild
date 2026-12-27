@@ -9,7 +9,7 @@ import org.tbc.world.world.World;
 import org.tbc.world.world.WorldTraps;
 
 /** What a spell does with an object: Spell::EffectActivateObject by GameObjectActions, for everyone who sees it. */
-final class ObjectActions {
+public final class ObjectActions {
     private static final int ANIMATE_FIRST = 1;
     private static final int ANIMATE_LAST = 4;
     private static final int DISTURB = 5;
@@ -59,7 +59,7 @@ final class ObjectActions {
         }
     }
 
-    private static void flag(GameMap map, GameObject go, int flag, boolean on) {
+    public static void flag(GameMap map, GameObject go, int flag, boolean on) {
         go.flags = on ? go.flags | flag : go.flags & ~flag;
         ScriptSpace.sendFields(map, go, UpdateFields.GAMEOBJECT_FLAGS);
     }

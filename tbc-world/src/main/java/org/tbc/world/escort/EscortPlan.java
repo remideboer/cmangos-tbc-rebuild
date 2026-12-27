@@ -1,0 +1,180 @@
+package org.tbc.world.escort;
+
+import org.tbc.world.ai.WaypointNode;
+import org.tbc.world.ai.WaypointStore;
+import org.tbc.world.entity.Unit;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * What an NPC does after its quest was accepted: the way it goes, and the steps at the points of that way. Points count
+ * from 1, as in script_waypoint and waypoint_path.
+ */
+public final class EscortPlan {
+    /** One moment of the story. */
+    @FunctionalInterface
+    public interface Step {
+        void run(Escort e);
+    }
+
+    static final Step NOTHING = e -> { };
+    static final int IMMUNE_TO_NPC = Unit.UNIT_FLAG_IMMUNE_TO_NPC;
+    static final int IMMUNE_TO_ALL = Unit.UNIT_FLAG_IMMUNE_TO_NPC | Unit.UNIT_FLAG_IMMUNE_TO_PLAYER;
+
+    final int quest;
+    private int sharedPath;
+    boolean runs;
+    boolean backAtOnce;
+    int faction;
+    /** Unit flags the NPC loses for the time of the escort. */
+    int exposed;
+    Step start = NOTHING;
+    private final Map<Integer, Step> reached = new HashMap<>();
+    private final Map<Integer, Step> leaving = new HashMap<>();
+    Step aggro = NOTHING;
+    int hurtPct;
+    Step hurt = NOTHING;
+    /** The fight ended without its death. */
+    Step calm = NOTHING;
+    Step last = NOTHING;
+    boolean nearStart;
+    int usedObject;
+    Step used = NOTHING;
+    final List<Spell> spells = new ArrayList<>();
+    private int firstPoint = 1;
+    private int lastPoint = Integer.MAX_VALUE;
+
+    /** A spell of its fights. {@code belowPct}: only when it has less health than this. */
+    record Spell(int id, int firstMs, int againMs, boolean onSelf, int belowPct) {
+    }
+
+    private EscortPlan(int quest) {
+        this.quest = quest;
+    }
+
+    static EscortPlan escort(int quest) {
+        return new EscortPlan(quest);
+    }
+
+    /** waypoint_path id; without it the way is that of the NPC in script_waypoint. */
+    EscortPlan path(int id) {
+        sharedPath = id;
+        return this;
+    }
+
+    /** Only these points of the way; they count from 1 again. */
+    EscortPlan part(int from, int to) {
+        firstPoint = from;
+        lastPoint = to;
+        return this;
+    }
+
+    EscortPlan running() {
+        runs = true;
+        return this;
+    }
+
+    /** Back at its place right after the last point, not after its respawn time. */
+    EscortPlan backAtOnce() {
+        backAtOnce = true;
+        return this;
+    }
+
+    /** Creature::SetFactionTemporary, and the immunities it drops. */
+    EscortPlan faction(int id, int exposed) {
+        faction = id;
+        this.exposed = exposed;
+        return this;
+    }
+
+    EscortPlan start(Step step) {
+        start = step;
+        return this;
+    }
+
+    /** WaypointReached. */
+    EscortPlan at(int point, Step step) {
+        reached.put(point, step);
+        return this;
+    }
+
+    /** WaypointStart: it sets off for this point. */
+    EscortPlan towards(int point, Step step) {
+        leaving.put(point, step);
+        return this;
+    }
+
+    /** One of these when it gets into a fight. */
+    EscortPlan battleCry(int... texts) {
+        return aggro(e -> e.sayOneOf(texts.length, texts));
+    }
+
+    /** It gets into a fight. */
+    EscortPlan aggro(Step step) {
+        aggro = step;
+        return this;
+    }
+
+    /** The first time a fight brings it to this share of its health. */
+    EscortPlan hurt(int pct, Step step) {
+        hurtPct = pct;
+        hurt = step;
+        return this;
+    }
+
+    EscortPlan calm(Step step) {
+        calm = step;
+        return this;
+    }
+
+    /** At the last point, however many there are. */
+    EscortPlan last(Step step) {
+        last = step;
+        return this;
+    }
+
+    /** Only when the NPC stands at the first point of this way: it can start at several places. */
+    EscortPlan nearStart() {
+        nearStart = true;
+        return this;
+    }
+
+    /** A player uses an object of this kind near the NPC. */
+    EscortPlan used(int object, Step step) {
+        usedObject = object;
+        used = step;
+        return this;
+    }
+
+    /** At what it fights, first after {@code firstMs} and then every {@code againMs}. */
+    EscortPlan casts(int spell, int firstMs, int againMs) {
+        spells.add(new Spell(spell, firstMs, againMs, false, 100));
+        return this;
+    }
+
+    EscortPlan castsOnSelf(int spell, int firstMs, int againMs) {
+        spells.add(new Spell(spell, firstMs, againMs, true, 100));
+        return this;
+    }
+
+    EscortPlan healsSelf(int spell, int belowPct, int againMs) {
+        spells.add(new Spell(spell, 0, againMs, true, belowPct));
+        return this;
+    }
+
+    List<WaypointNode> way(WaypointStore store, int entry) {
+        List<WaypointNode> way = sharedPath == 0 ? store.escortPath(entry) : store.sharedPath(sharedPath);
+        return way.size() < firstPoint ? List.of() : way.subList(firstPoint - 1, Math.min(lastPoint, way.size()));
+    }
+
+    Step reached(int point) {
+        return reached.getOrDefault(point, NOTHING);
+    }
+
+    Step leaving(int point) {
+        return leaving.getOrDefault(point, NOTHING);
+    }
+}

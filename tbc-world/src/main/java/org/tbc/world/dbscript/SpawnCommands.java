@@ -1,7 +1,6 @@
 package org.tbc.world.dbscript;
 
 import org.tbc.world.ai.DbScriptStore.Step;
-import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
@@ -78,13 +77,10 @@ public final class SpawnCommands {
 
     /** SummonCreature: TIMED_OOC_OR_DEAD_DESPAWN, or DEAD_DESPAWN when the step has no time. */
     private static void summon(World world, GameMap map, Step step) {
-        CreatureTemplate t = world.objectMgr.creature(step.datalong());
-        if (t == null) {
+        Creature c = create(world, map, step.datalong(), step.x(), step.y(), step.z(), step.o());
+        if (c == null) {
             return;
         }
-        Creature c = world.objectMgr.spawnCreature(step.datalong(), map.mapId, step.x(), step.y(), step.z(), step.o(),
-                world.scripts);
-        c.temporarySummon = true;
         if (step.dataint2() != 0) {
             c.setFaction(step.dataint2());
         }
@@ -98,8 +94,30 @@ public final class SpawnCommands {
             c.movementType = org.tbc.world.ai.MotionMaster.WAYPOINT;
             c.startOocMotion();
         }
+        appear(world, map, c, step.datalong2());
+    }
+
+    /** Somebody appears for {@code lifeMs} out of combat, or until it dies with 0. @return null without a template */
+    public static Creature summon(World world, GameMap map, int entry, float x, float y, float z, float o, int lifeMs) {
+        Creature c = create(world, map, entry, x, y, z, o);
+        if (c != null) {
+            appear(world, map, c, lifeMs);
+        }
+        return c;
+    }
+
+    private static Creature create(World world, GameMap map, int entry, float x, float y, float z, float o) {
+        if (world.objectMgr.creature(entry) == null) {
+            return null;
+        }
+        Creature c = world.objectMgr.spawnCreature(entry, map.mapId, x, y, z, o, world.scripts);
+        c.temporarySummon = true;
+        return c;
+    }
+
+    private static void appear(World world, GameMap map, Creature c, int lifeMs) {
         map.add(c);
-        map.scriptStage.summoned(c, step.datalong2());
+        map.scriptStage.summoned(c, lifeMs);
         ScriptSpace.reveal(map, c, world.nowMs());
     }
 

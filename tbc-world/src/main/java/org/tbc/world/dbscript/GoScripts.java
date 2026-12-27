@@ -7,6 +7,7 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.escort.Escorts;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SummonedObjects;
@@ -49,6 +50,9 @@ public final class GoScripts {
             map.instance.onUse(user, go);
         }
         go.touchedBy = user.guid;
+        if (user instanceof Player) {
+            Escorts.used(map, go);
+        }
         DbScripts.start(world, map, DbScriptStore.GAMEOBJECT_TEMPLATE, go.entry, user, go);
         if (Doors.opens(go)) {
             Doors.use(world, map, go, false);

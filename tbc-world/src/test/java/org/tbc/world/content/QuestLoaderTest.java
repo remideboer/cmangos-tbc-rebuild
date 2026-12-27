@@ -70,4 +70,29 @@ class QuestLoaderTest {
             assertTrue(m.questGivers.isEmpty());
         }
     }
+
+    @Test
+    void loadWhenAnEscortHasNoFlagShouldStillWaitForItsNpc() throws Exception {
+        int willix = 1144;
+        int ordinary = 783;
+        String url = "jdbc:h2:mem:quest_loader_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "quest-loader-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE quest_template (entry INT, ReqSpellCast1 INT, SpecialFlags INT, QuestFlags INT, "
+                        + "LimitTime INT, PointMapId INT, PointX FLOAT, PointY FLOAT, RequiredMinRepFaction INT, "
+                        + "RequiredMinRepValue INT, RewRepFaction1 INT, RewRepValue1 INT, ReqSpellCast2 INT, "
+                        + "ReqSpellCast3 INT, ReqSpellCast4 INT)");
+                for (int quest : new int[] {willix, ordinary}) {
+                    st.execute("INSERT INTO quest_template VALUES (" + quest + ",0,0,0,0,0,0,0,0,0,0,0,0,0,0)");
+                }
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                QuestLoader.load(m, c);
+            }
+            assertTrue(m.questExtras.get(willix).exploreOrEvent());
+            assertFalse(m.questExtras.get(ordinary).exploreOrEvent());
+        }
+    }
 }

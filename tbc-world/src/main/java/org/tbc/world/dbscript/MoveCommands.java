@@ -53,7 +53,7 @@ public final class MoveCommands {
             case ScriptCommand.MOVE_TO -> moveTo(world, map, step, c, target);
             case ScriptCommand.MOVEMENT -> movement(world, map, step, c, target);
             case ScriptCommand.SET_RUN -> c.motion.running(step.datalong() != 0);
-            case ScriptCommand.PAUSE_WAYPOINTS -> sendMove(map, c, c.motion.pauseWaypoints(c, step.datalong() != 0));
+            case ScriptCommand.PAUSE_WAYPOINTS -> pause(map, c, step.datalong() != 0);
             case ScriptCommand.SET_FACING -> {
                 if (target != null) {
                     face(map, c, step.datalong() != 0 ? c.homeO() : angle(c, target));
@@ -236,6 +236,11 @@ public final class MoveCommands {
         at.write(b, true, c.guid, (int) world.nowMs());
         ScriptSpace.send(map, c, GameMap.VISIBILITY, Opcodes.MSG_MOVE_TELEPORT, b.array());
         goOn(world, map, c);
+    }
+
+    /** PauseWaypoints and UnpauseWaypoints; the client sees it stop. */
+    public static void pause(GameMap map, Creature c, boolean pause) {
+        sendMove(map, c, c.motion.pauseWaypoints(c, pause));
     }
 
     private static void sendMove(GameMap map, Creature c, byte[] packet) {

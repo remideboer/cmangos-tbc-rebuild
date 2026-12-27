@@ -1,0 +1,25 @@
+# Quests in which an NPC walks with the player. Login tester18, same password as tester.
+account: tester18
+characters:
+  # Sentinel Hill in Westfall. The traitor runs to Moonbrook, past Defias of level 14 to 18.
+  - name: Chaperone
+    tests: "6.370, 6.371"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 467, distance: 3}                         # The Defias Traitor
+    zone: 40
+    questsRewarded: [142]                                 # The Defias Brotherhood, the part before
+    items: [28767]                                        # The Decapitator
+    bar: [6603]                                           # Attack
+
+  # Camp Aparaje in the Stonetalon Mountains: a quest of the Horde, taken by a human.
+  - name: Kayaguard
+    tests: "6.372"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 11856, distance: 3}                       # Kaya Flathoof
+    zone: 406
+    items: [28767]
+    bar: [6603]

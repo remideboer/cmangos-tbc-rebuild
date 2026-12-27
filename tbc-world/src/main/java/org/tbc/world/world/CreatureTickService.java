@@ -175,6 +175,7 @@ public final class CreatureTickService {
             m.instance.tick(diff);
         }
         DbScripts.process(world, m, diff);
+        m.escorts.tick(diff);
         org.tbc.world.spell.Gathering.tickRespawn(world, m);
         WorldTraps.update(world, m);
     }

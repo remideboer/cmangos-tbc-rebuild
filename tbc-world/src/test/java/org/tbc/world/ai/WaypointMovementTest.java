@@ -217,4 +217,18 @@ class WaypointMovementTest {
             c.motion.update(c, stepMs);
         }
     }
+
+    @Test
+    void sharedPathWhenAPointIsLeftOutShouldKeepTheNumbersOfTheOthers() {
+        java.util.TreeMap<Integer, WaypointNode> rows = new java.util.TreeMap<>();
+        for (int point : new int[] {1, 2, 4}) {
+            rows.put(point, new WaypointNode(point * 10, 0, 0, Float.NaN, 500, point));
+        }
+        List<WaypointNode> path = WaypointStore.numbered(rows);
+        assertEquals(4, path.size());
+        assertEquals(20, path.get(2).x(), "it stays where it was");
+        assertEquals(0, path.get(2).waitMs());
+        assertEquals(0, path.get(2).scriptId(), "and does not do the same again");
+        assertEquals(40, path.get(3).x());
+    }
 }
