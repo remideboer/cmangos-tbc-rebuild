@@ -10,7 +10,7 @@ import java.util.function.IntUnaryOperator;
 /**
  * spawn_group / spawn_group_spawn / spawn_group_entry (cMaNGOS SpawnGroupEntry): at most {@code maxCount}
  * members of a group are up at the same time. Not modelled: WorldState conditions, squads,
- * linked groups, group flags (aggro / respawn together), member Chance.
+ * linked groups, member Chance.
  */
 public final class SpawnGroups {
     public static final int TYPE_CREATURE = 0;
@@ -134,6 +134,8 @@ public final class SpawnGroups {
         }
     }
 
+    /** Creatures that follow another one into a fight, home or out of the world. */
+    public final CreatureLinks links = new CreatureLinks();
     private final Map<Integer, Group> groups = new HashMap<>();
     /** creature rows with id = 0 (resolved row) and their creature_spawn_entry list, for the respawn re-roll. */
     private final Map<Integer, Spawn> randomCreatureRows = new HashMap<>();

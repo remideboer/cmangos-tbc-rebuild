@@ -40,6 +40,7 @@ public final class CreatureTickService {
             return;
         }
         CrowdControl.tick(world, m, c);
+        Allies.tick(world, m, c);
         Guardians.tick(world, m, c);
         NpcBearing.tick(world, m, c);
         LineOfSight los = world.surfaces().lineOfSight();
@@ -151,6 +152,7 @@ public final class CreatureTickService {
             if (c.motion.homeArrived(c)) {
                 world.combat.finishEvade(c, sink);
                 c.startOocMotion();
+                Allies.home(world, m, c);
             }
         }
         if (helpless || c.busyCasting()) {

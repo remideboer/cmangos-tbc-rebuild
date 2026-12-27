@@ -41,6 +41,7 @@ final class SpawnLoader {
             log.debug("game_event_creature load skipped: {}", e.getMessage());
         }
         l.resolveRandomEntries(c);
+        m.spawnGroups.links.load(c);
         try {
             l.loadEventGameObjects(c);
         } catch (Exception e) {

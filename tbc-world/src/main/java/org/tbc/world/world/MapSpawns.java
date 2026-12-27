@@ -28,6 +28,7 @@ final class MapSpawns {
         SpawnGroupRotation.place(dest, objectMgr.spawnGroups, objectMgr::gameObject);
         world.events.place(world, dest);
         org.tbc.world.dbscript.Formation.assemble(objectMgr, dest);
+        Allies.placed(world, dest);
         TickMetrics.end("mapSpawns", metric);
     }
 }

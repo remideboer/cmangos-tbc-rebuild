@@ -39,7 +39,7 @@ public final class CreatureLifecycle {
             combat.removeCorpse(c);
             destroyObject.accept(m, c);
         }
-        if (c.respawnAtMs > 0 && nowMs >= c.respawnAtMs
+        if (c.respawnAtMs > 0 && nowMs >= c.respawnAtMs && Allies.maySpawn(objectMgr.spawnGroups.links, m, c, nowMs)
                 && org.tbc.world.content.SpawnGroupRotation.respawnHere(m, c, objectMgr.spawnGroups, nowMs)) {
             boolean wasRemoved = c.corpseRemoved;
             if (wasRemoved) {
@@ -52,6 +52,7 @@ public final class CreatureLifecycle {
             combat.respawn(c);
             objectMgr.changeEntry(c, c.spawnEntry, scripts);
             c.gossipMenu = 0;
+            c.helpCall = null;
             org.tbc.world.content.CreatureTemplateFields.reapplyOnRespawn(objectMgr, c);
             objectMgr.models.addons.pose(c);
             c.addonRenew = c.addon != null || !c.spawnCasts.isEmpty();

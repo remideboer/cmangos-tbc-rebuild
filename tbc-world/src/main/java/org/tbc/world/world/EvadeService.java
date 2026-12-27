@@ -38,6 +38,7 @@ public final class EvadeService {
         if (!c.evading) {
             c.startOocMotion();
         }
+        Allies.evaded(world, m, c);
     }
 
     /**
@@ -108,6 +109,7 @@ public final class EvadeService {
                 hater.threatManager.forget(dead.guid);
             }
         }
+        Allies.died(world, m, dead);
     }
 
     /** The most hated one that still lives here; the dead and the departed leave the list on the way. */

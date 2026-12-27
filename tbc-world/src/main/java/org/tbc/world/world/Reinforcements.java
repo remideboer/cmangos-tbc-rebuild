@@ -53,7 +53,7 @@ final class Reinforcements {
     }
 
     /** CreatureAI::OnCallForHelp. */
-    private static boolean answers(World world, Creature friend) {
+    static boolean answers(World world, Creature friend) {
         FactionTemplate faction = world.factions.template(friend);
         return faction == null || (faction.factionFlags & (RESPONDS | RUNS_AWAY)) == RESPONDS;
     }

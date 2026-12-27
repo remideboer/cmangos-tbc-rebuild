@@ -166,7 +166,8 @@ public final class SpawnCommands {
         return true;
     }
 
-    static void despawn(World world, GameMap map, Creature c) {
+    /** Creature::ForcedDespawn at once: it leaves the map and comes back with its own timer. */
+    public static void despawn(World world, GameMap map, Creature c) {
         if (map.scriptStage.isSummon(c)) {
             map.scriptStage.unsummon(map, c);
             return;
