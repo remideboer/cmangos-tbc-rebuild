@@ -9,9 +9,10 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.ArmedTrap;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.Drains;
+import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.PetSpells;
+import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.SummonedObjects;
@@ -206,8 +207,12 @@ public final class WorldTraps {
     private static void cast(World world, GameMap map, ArmedTrap trap, GameObjectTemplate kind, Unit user, SpellInfo sp) {
         Unit caster = BY_THE_TRAP.contains(sp.effect()) || world.spells.rules.area.covers(sp.id())
                 ? body(trap, kind, user.level) : user;
-        CreatureCasts.triggered(world, map, caster, user, sp.effect() == SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE
-                ? Drains.asDamage(sp) : sp);
+        // Fire hurts players only, and by itself: the spell is for the eye.
+        List<AreaTargets.Hit> burnt = sp.effect() != SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE ? List.of()
+                : world.spells.rules.area.of(world.spells, map, caster, user, sp, SpellCastTargets.unit(user.guid));
+        CreatureCasts.triggered(world, map, caster, user, sp);
+        burnt.stream().filter(hit -> !hit.silent()).map(AreaTargets.Hit::unit).filter(Player.class::isInstance)
+                .forEach(p -> EnvironmentalDamage.burn(world, (Player) p, trap.host.guid, sp));
     }
 
     /** One of the database comes back; what a spell laid down does not. */

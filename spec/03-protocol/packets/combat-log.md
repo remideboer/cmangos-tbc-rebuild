@@ -236,6 +236,8 @@ Per-effect target payloads vary (`SpellEffects.cpp`). Slice 7 may omit this opco
 | absorbed | uint32 | |
 | resisted | int32 | |
 
+Fire (5) is a campfire or another trap with effect 7 (`Spell::EffectEnvironmentalDMG`): `SMSG_SPELLNONMELEEDAMAGELOG` goes out first, and this one repeats the damage that was left, with 0 absorbed and 0 resisted. Always the least of the damage of the spell, no critical hit, and only for players.
+
 A fall hurts from 14.57 yards by `0.018 × (yards − Safe Fall) − 0.2426` of the full health; Feather Fall, hover, flight, transports and physical immunity take it away. Drowning and exhaustion cost a fifth of the full health plus up to a point per level. Lava costs 605 to 610, less fire absorption. A deadly fall wears the gear by 10 %; the others, and a fall out of the world (z below −500, full health), do not.
 
 ## Source

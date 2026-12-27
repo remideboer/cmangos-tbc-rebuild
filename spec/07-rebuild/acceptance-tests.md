@@ -2033,6 +2033,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-791` — D-53: height counts for the reach of a player and of whatever a player controls, not for a creature; an auto attack out of that reach gives `SMSG_ATTACKSWING_NOTINRANGE`. (**p0_junit** `SlopeReachTest`, `CombatTest`)
 - [x] `TP-SL34-792` — D-53: an enemy or pet runs to half its reach and only follows again beyond three quarters of it, a companion to 85% of its reach, all measured with height, so the player can hit back on a slope. (**p0_junit** `MotionMasterTest`; replayed on the real terrain of Elwynn)
 - [x] `TP-SL34-793` — D-54: a missed or resisted spell is only on the miss list of `SMSG_SPELL_GO`, also for an extra target and a scripted hit; `SMSG_SPELLLOGMISS` is left to damage shields. (**p0_junit** `NpcSpellMissTest`, `MeleeAbilityTest`, `SpellEngineTest`, `CompanionAreaTest`)
+- [x] `TP-SL34-794` — D-55: a new totem takes the button of the client (`SMSG_TOTEM_CREATED`) before the old one of that element goes (`SMSG_DESTROY_OBJECT`), so the client does not clear the button with `CMSG_TOTEM_DESTROYED`. (**p0_junit** `TotemTest`)
+- [x] `TP-SL34-795` — D-56: a campfire takes the least of its damage, never a critical hit, and tells the client with `SMSG_ENVIRONMENTALDAMAGELOG` type 5 besides the spell log; it hurts players only. (**p0_junit** `WorldTrapTest`)
 
 ## Slice 35
 

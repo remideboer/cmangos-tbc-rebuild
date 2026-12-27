@@ -1944,6 +1944,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En raakt Sunder Armor zonder de melding Out of range
       En blijft de vijand staan zolang ik niet echt wegloop
 
+    @TC-6.365 @handmatig
+    Scenario: Gevechtslog bij een kampvuur
+      Gegeven "Sunderer" op tester16 staat midden in een brandend kampvuur
+      Als ik daar tien seconden blijf staan
+      Dan toont de client elke drie seconden schade door vuur
+      En is die schade steeds even groot en nooit kritiek
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

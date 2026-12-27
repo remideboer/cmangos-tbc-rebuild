@@ -160,6 +160,24 @@ class WorldTrapTest extends NpcScriptFixture {
         assertEquals(2, burns());
     }
 
+    /** TP-SL34-795 (D-56): Spell::EffectEnvironmentalDMG, the least of the damage and never a critical hit. */
+    @Test
+    void theClientShowsWhatACampfireDoes() {
+        world.spells.putTemplate(FLAMES, SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE, 0, 4, 0, BURN, BURN + 60, 100f, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        stands(trap(FLAMES, DIAMETER, 0, 3, 0, GameObjectTemplate.TRIGGER_FOES, false), 0);
+        run(31_000);
+        assertTrue(burns() >= 10);
+        assertEquals(burns(), packets(Opcodes.SMSG_ENVIRONMENTALDAMAGELOG).size());
+        for (byte[] packet : packets(Opcodes.SMSG_ENVIRONMENTALDAMAGELOG)) {
+            WowBuffer log = new WowBuffer(packet);
+            assertEquals(p.guid, log.getU64());
+            assertEquals(5, log.getU8(), "fire");
+            assertEquals(BURN, log.getU32());
+        }
+        assertTrue(p.health() < FULL);
+    }
+
     private int burns() {
         return packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size();
     }

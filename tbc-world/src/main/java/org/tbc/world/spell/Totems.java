@@ -86,9 +86,7 @@ public final class Totems {
             return false;
         }
         int slot = element - 1;
-        if (!ward) {
-            dismiss(e, caster, slot);
-        }
+        List<Standing> old = ward ? List.of() : of(caster, slot);
         Creature body = body(e, caster, owner, sp, element);
         int duration = Math.max(0, sp.durationMs());
         standing.add(new Standing(body, caster, map, slot, nowMs + duration));
@@ -99,6 +97,8 @@ public final class Totems {
             Broadcaster.toPlayer(p, Opcodes.SMSG_TOTEM_CREATED,
                     SpellMiscPackets.encodeTotemCreated(slot, body.guid, duration, sp.id()));
         }
+        // Not any sooner: the client answers the loss of a totem that still has its button by clearing that button.
+        old.forEach(it -> vanish(e, it));
         for (int spell : spellsOf(sp.misc())) {
             calls(e, map, owner, body, spell, nowMs);
             wear(e, body, spell, nowMs);
@@ -219,9 +219,13 @@ public final class Totems {
         return standing.stream().filter(it -> it.map == map).map(Standing::body).toList();
     }
 
-    /** The player clicked it away, or a new one of the same element takes its place. */
+    private List<Standing> of(Unit owner, int slot) {
+        return standing.stream().filter(it -> it.owner == owner && it.slot == slot).toList();
+    }
+
+    /** The player clicked it away. */
     public boolean dismiss(SpellEngine e, Unit owner, int slot) {
-        List<Standing> gone = standing.stream().filter(it -> it.owner == owner && it.slot == slot).toList();
+        List<Standing> gone = of(owner, slot);
         gone.forEach(it -> vanish(e, it));
         return !gone.isEmpty();
     }

@@ -8,7 +8,9 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
+import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SchoolAbsorbs;
+import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /** Player::EnvironmentalDamage: hurt by the world itself, by nobody. */
 final class EnvironmentalDamage {
@@ -17,6 +19,7 @@ final class EnvironmentalDamage {
     static final int DROWNING = 1;
     static final int FALL = 2;
     static final int LAVA = 3;
+    static final int BURNT = 5;
     private static final int FIRE = 0x4;
 
     private EnvironmentalDamage() {
@@ -24,12 +27,30 @@ final class EnvironmentalDamage {
 
     /** Only lava has a school: fire shields take it, and who is immune to fire feels nothing. */
     static void deal(World world, Player p, int type, int amount) {
-        if (!p.alive() || p.gmMode || type == LAVA && p.isImmuneToDamage(FIRE)) {
+        deal(world, p, type, amount, type == LAVA, null);
+    }
+
+    /**
+     * Spell::EffectEnvironmentalDMG: the flames of a campfire. The spell of the fire has its own log, and the client
+     * shows what the player took by the other one. No dice, no critical hit.
+     */
+    static void burn(World world, Player p, long fire, SpellInfo sp) {
+        deal(world, p, BURNT, sp.minDmg(), true, (damage, absorbed, resisted) -> Broadcaster.nearbyAndSelf(
+                world.map(p.mapId, p.instanceId), p, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
+                MeleeAbility.encodeDamageLog(p.guid, fire, sp, damage, absorbed, resisted, false)));
+    }
+
+    private interface SpellLog {
+        void write(int damage, int absorbed, int resisted);
+    }
+
+    private static void deal(World world, Player p, int type, int amount, boolean hot, SpellLog spell) {
+        if (!p.alive() || p.gmMode || hot && p.isImmuneToDamage(FIRE)) {
             return;
         }
-        int resisted = type == LAVA ? Resistance.resisted(Resistance.percent(null, p, FIRE, false), amount,
+        int resisted = hot ? Resistance.resisted(Resistance.percent(null, p, FIRE, false), amount,
                 1 - world.spells.missRoll.getAsDouble(), true) : 0;
-        int absorbed = type == LAVA ? SchoolAbsorbs.consume(p, FIRE, amount - resisted) : 0;
+        int absorbed = hot ? SchoolAbsorbs.consume(p, FIRE, amount - resisted) : 0;
         int damage = amount - resisted - absorbed;
         if (type != LAVA && damage >= p.health()) {
             damage -= SpiritOfRedemption.spared(p, damage);
@@ -38,7 +59,12 @@ final class EnvironmentalDamage {
         if (!p.isStanding()) {
             p.stand();
         }
-        log(map, p, type, damage, absorbed, resisted);
+        if (spell == null) {
+            log(map, p, type, damage, absorbed, resisted);
+        } else {
+            spell.write(damage, absorbed, resisted);
+            log(map, p, type, damage, 0, 0);
+        }
         p.setHealth(p.health() - damage);
         var health = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
         Broadcaster.nearbyAndSelf(map, p, GameMap.VISIBILITY, health.opcode(), health.payload());

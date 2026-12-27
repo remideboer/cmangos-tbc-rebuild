@@ -166,6 +166,31 @@ class TotemTest extends NpcScriptFixture {
         assertEquals(stream.guid, p.totems[2]);
     }
 
+    /**
+     * TP-SL34-794 (D-55): the client keeps a totem per button, and answers the loss of the one there with
+     * CMSG_TOTEM_DESTROYED. So it has to know of the new one first.
+     */
+    @Test
+    void theClientDoesNotClearTheButtonOfANewTotem() {
+        Creature skin = drop(STONESKIN);
+        client.clear();
+        Creature bind = drop(EARTHBIND);
+        long button = skin.guid;
+        for (int i = 0; i < client.opcodes.size(); i++) {
+            byte[] payload = client.payloads.get(i);
+            if (client.opcodes.get(i) == Opcodes.SMSG_TOTEM_CREATED) {
+                button = WowClientDouble.u64le(payload, 1);
+            } else if (client.opcodes.get(i) == Opcodes.SMSG_DESTROY_OBJECT) {
+                assertEquals(skin.guid, WowClientDouble.u64le(payload, 0));
+                assertTrue(button != skin.guid, "the button still showed the old totem");
+            }
+        }
+        assertEquals(bind.guid, button);
+        assertTrue(client.saw(Opcodes.SMSG_DESTROY_OBJECT));
+        run(1_000);
+        assertTrue(map.creatures.containsKey(bind.guid));
+    }
+
     @Test
     void theGroupGetsTheAuraWhileTheTotemStandsNear() {
         Player ally = friend();
