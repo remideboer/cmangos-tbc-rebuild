@@ -56,7 +56,7 @@ class ClientScenarioTest {
     private static final int LOWEST_PERCENT = 10;
     /** Longer than a slow heal with the delay of some blows. */
     private static final int HEAL_SECONDS = 5;
-    private static final int LONGEST_ROUND_SECONDS = 3600;
+    private static final int LONGEST_ROUND_SECONDS = 4500;
     private static final float SAME_PLACE = 3f;
     /** A script attacks its enemy within this time; who walks by later does not matter. */
     private static final int HELP_SECONDS = 30;
@@ -168,7 +168,7 @@ class ClientScenarioTest {
         List<ClientScenario> round = rows.stream().filter(ClientScenario::inRound)
                 .sorted(Comparator.comparingInt(r -> Integer.parseInt(r.round()))).toList();
         return Stream.of(
-                DynamicTest.dynamicTest("takes at most an hour", () -> assertTrue(
+                DynamicTest.dynamicTest("takes at most an hour and a quarter", () -> assertTrue(
                         round.stream().mapToInt(ClientScenario::seconds).sum() <= LONGEST_ROUND_SECONDS, "too long")),
                 DynamicTest.dynamicTest("starts every character at its place", () -> assertEquals(List.of(), movedAway(round))),
                 DynamicTest.dynamicTest("has an enemy left for every test", () -> {

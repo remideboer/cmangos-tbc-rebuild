@@ -110,11 +110,12 @@ Functionaliteit: Spells van rogue, mage, hunter en druid
 
   Regel: Racial spells hebben effect
 
-    @TC-2.9 @handmatig
+    @TC-2.9 @auto
     Scenario: Cannibalize
-      Gegeven personage "Coldsnap" is gewond en staat bij het lijk van een Scarlet Warrior
+      Gegeven "Gravebite" op tester28 heeft een Scarlet Warrior gedood en zichzelf met Life Tap ver onder volle health gebracht
       Als ik Cannibalize gebruik
-      Dan stijgt mijn health zolang de spell loopt
+      Dan loopt er een balk
+      En stijgt mijn health elke 2 seconden, samen met ongeveer een derde
 
     @TC-O.6 @handmatig @companion
     Scenario: Een companion gebruikt Gift of the Naaru

@@ -1,0 +1,16 @@
+# A warlock for the talents of the demons. Login tester26, same password as tester.
+account: tester26
+characters:
+  # Demonist of pets.yaml, with a talent more: three demons in a row cost more mana than that one has.
+  - name: Linker
+    tests: "6.238"
+    race: human
+    class: warlock
+    level: 36
+    # Stranglethorn Vale, 26 yards from a Young Stranglethorn Tiger (level 30 to 31).
+    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    zone: 33
+    items: [{id: 6265, count: 5}]                         # Soul Shard
+    # Talents: Master Demonologist, Demonic Knowledge, Soul Link, Master Summoner.
+    spells: [23825, 35693, 19028, 18710]
+    bar: [688, 697, 5784, 19028]                          # Imp, Voidwalker, Felsteed, Soul Link

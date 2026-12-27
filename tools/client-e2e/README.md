@@ -706,7 +706,7 @@ line there after a run.
 ## Two clients
 
 `run-two-clients.ps1 -Test 6.397` runs `tests\6.397-a.ps1` and `tests\6.397-b.ps1` at the same time. Each part is an ordinary test with a login, a
-character, steps and a judgement of its own, and each has its own row in `scenarios.csv`. No test uses it yet, and it never ran with real clients.
+character, steps and a judgement of its own, and each has its own row in `scenarios.csv`.
 
 - The second client has a folder of its own beside the first, with `-2` behind the name. It is made at the first run: own programs, `WTF`, `Interface`,
   `Screenshots`, `Errors`, `Logs` and `Cache`, and a link to `Data`, so a client patch counts for both. Settings and add-ons are copied anew each time.
@@ -769,14 +769,15 @@ does not spoil the test.
 
 ## The cases that never ran
 
-189 of the 483 cases have no result yet. The table is of 456 cases and does not have the later ones. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+204 of the 513 cases have no result yet: 20 with a script and 184 by hand. The table is of 456 cases and does not have the later ones. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| New, no script yet | 44 | `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.257`, `6.260-263`, `6.267-279`, `6.286`, `6.289`, `6.293-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.345`, `6.348`, `6.349`, `6.359` |
-| Possible, no script yet | 24 | `2.9`, `3.3`, `5.2`, `5.5`, `5.7`, `6.6`, `6.31`, `6.34`, `6.38`, `6.54`, `6.175`, `6.176`, `6.199`, `6.356`, `7.5`, `7.7-9`, `6.1a`, `6.1c`, `2.6d`, `O.8`, `O.6`, `O.9` |
+| Script written for round 24 | 19 | `2.6d`, `2.9`, `6.187`, `6.233`, `6.238`, `6.251`, `6.261`, `6.262`, `6.275`, `6.277`, `6.278`, `6.294`, `6.301`, `6.348`, `6.412-414`, `6.440`, `6.441` |
+| New, no script yet | 33 | `6.229`, `6.237`, `6.247`, `6.252`, `6.257`, `6.260`, `6.263`, `6.267-274`, `6.276`, `6.279`, `6.286`, `6.289`, `6.293`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.345`, `6.349`, `6.359` |
+| Possible, no script yet | 22 | `3.3`, `5.2`, `5.5`, `5.7`, `6.6`, `6.31`, `6.34`, `6.38`, `6.54`, `6.175`, `6.176`, `6.199`, `6.356`, `7.5`, `7.7-9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 53 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `6.308`, `6.325`, `6.326`, `6.366`, `6.370-375`, `7.2-4`, `6.13b` |
-| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `6.357`, `7.6`, `7.15`, `2.11b`, `A.1`, `A.2`, `O.1`, `O.2`, `O.3`, `O.4`, `O.10` |
+| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 23 | `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.346`, `6.357`, `7.6`, `7.15`, `2.11b`, `A.1`, `A.2`, `O.1`, `O.2`, `O.3`, `O.4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 19 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.109`, `6.194`, `6.207`, `6.210`, `6.353`, `6.354`, `6.359`, `6.376`, `7.13`, `7.14`, `6.46b`, `6.55b` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |
 
@@ -785,7 +786,7 @@ The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, sp
 (`control`), the number on the icon of a buff (`charges`), the other hand (`off`), and the pet (`pet`, `petbar`: its name, health, level,
 spells, casts, and whether it is within about 10 yards), and records the window with loot, a fall, lava and drowning (`env`), and what of a blow was resisted. A helper key takes
 the loot (`LootSlot`), sets gems or uses one item on another (`/cast Pick Lock` and `/use`).
-Most cases that are left ask for a character or a place of their own; `6.6`, `2.9` and `6.31` have the notes below.
+Most cases that are left ask for a character or a place of their own; `6.6` and `6.31` have the notes below.
 
 Some scripts show a part of their case, which stands in `NotProven`: `6.127` not the 30 seconds with less of the set, `6.185` not the horse
 in the sea, `6.40` not that the general salutes back, `6.91` not Fire Blast with one ring, `6.93` not a restart of the server.
@@ -815,10 +816,12 @@ to talk to somebody or to open an object either. That needs the mouse itself, or
 - `6.67`: Blizzard and Flamestrike need a click on the ground. `6.72` and `6.73`: a click on the portal and on the innkeeper.
 - `6.108`: a click on the smith. `6.109`: another setting and a restart. `6.104`: Blink against a wall. `6.111`: Skullforge Reaver.
 - `6.75`: it needs a restart of the server in the middle. `6.90` to `6.93`: no script yet.
+- `6.257` Force of Nature: a click on the ground.
+- `6.412b` and `6.413b`: the add-on cannot see a Soulwell or a table, and a click on it needs the mouse. The scripts of `6.412` and `6.413`
+  prove that two companions take part by themselves and that the ritual ends long before its bar is empty. `6.414` proves the whole ritual.
+- `6.440` and `6.441` need `Scripts.Enable = 1` in the configuration of the world.
 - Mouse clicks in the world, sound, and everything in `NotProven` of a test.
 
-- `2.9` Cannibalize: the humanoid near the undead character hardly hurts a level 70, and at a low level the ordinary recovery is
-  about as large as the heal. It needs a stronger enemy and a character for it.
 - `6.6` Kill Command: the bear strikes for 32 to 41 every 2 seconds and taming takes 20; the hunter of level 10 does not live that long.
 - `6.31` Debuffs at death: to rise again the character has to talk to the spirit healer or walk to its corpse.
 - `6.51` and `6.52` sleeping lionesses, and `7.15` the look of a sheep: the client tells an add-on nothing of a pose or a model.

@@ -235,6 +235,12 @@ do
     fire("CHAT_MSG_SAY", hello.text, "Orcspeaker", "Orcish"); tick(1)
     assert(has("met|hello") and has("talk|kind=say;from=Orcspeaker;language=Orcish;text=Well met. How are you?"))
     fire("PARTY_INVITE_REQUEST", "Commoner"); assert(has("talk|kind=invite;from=Commoner"))
+    function GetSummonConfirmSummoner() return "Ritualist" end
+    function GetSummonConfirmAreaName() return "Theramore Isle" end
+    local asked = { name = "asked", cond = "talk", say = "summon", from = "Ritualist", seconds = 9 }
+    run(plan({ asked }, {})); tick(1); fire("CONFIRM_SUMMON"); tick(1); assert(not has("met|asked") and not has("talk|"))
+    run(plan({ asked }, { talk = true })); tick(1); assert(not has("met|asked"))
+    fire("CONFIRM_SUMMON"); tick(1); assert(has("met|asked") and has("talk|kind=summon;from=Ritualist;text=Theramore Isle"))
 end
 
 -- A pet of the own, and not the companion that the client calls the pet.
@@ -637,6 +643,17 @@ combo, combat = 4, true; tick(2); assert(not has("met|five")); combo = 5; tick(2
 combat = false; tick(10); combat = true; tick(2); combat = false; tick(10); assert(not has("met|calm")); tick(8); assert(has("met|calm"))
 tick(2); assert(not has("met|falls")); unit.pet.dead = true; tick(2); assert(has("met|falls"))
 unit.pet, unit.targettarget, combo = nil, nil, 0
+
+-- 6.406: blows that landed. 6.275 and 6.278: what the spells of a companion do later. 6.233: its buffs.
+run(plan({ { name = "two", cond = "blows", by = "Bear", count = 2, seconds = 9 }, { name = "tick", cond = "ally", kind = "SPELL_PERIODIC_DAMAGE", by = "by=Helper", seconds = 9 } },
+    { ally = "Helper", allyPeriodic = true, log = true, petBuffs = true }))
+do
+    local function struck(kind, by, ...) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, kind, "E", by, 0, "P", UnitName("player"), 0, ...); tick(2) end
+    struck("SWING_DAMAGE", "Bear", 9, 1, 0, 0, 0, nil); struck("SWING_MISSED", "Bear", "DODGE"); struck("SWING_DAMAGE", "Wolf", 9, 1, 0, 0, 0, nil)
+    assert(not has("met|two"), "a miss and a wolf do not count"); struck("SWING_DAMAGE", "Bear", 9, 1, 0, 0, 0, nil); tick(12); assert(has("met|two"))
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SPELL_PERIODIC_DAMAGE", "H", "Helper", 0, "E", "Bear", 0, 12654, "Ignite", 4, 70, 4, 0, 0, 0, nil); tick(2)
+    assert(has("met|tick") and has("ally|SPELL_PERIODIC_DAMAGE;spell=Ignite;by=Helper;to=Bear;amount=70") and has("petbuffs|names="))
+end
 
 -- 6.204 to 6.214: the bar, the cast and the distance of a pet, whose name nobody knows before; the other hand; the number on an icon.
 local petbar

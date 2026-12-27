@@ -660,13 +660,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een sluipende vijand is pas van dichtbij te zien
 
-    @TC-6.187 @handmatig
+    @TC-6.187 @auto
     Scenario: Verscholen vijanden in Ashenvale
       Gegeven "Lookout" op tester13 staat in Ashenvale, ruim 30 yard van een Wildthorn Lurker
-      Dan is er geen Wildthorn Lurker te zien
+      Dan is er geen Wildthorn Lurker te selecteren
       Als ik rechtdoor loop
       Dan verschijnt hij pas vlak voor me, of op het moment dat hij aanvalt
-      En is hij na de eerste klap niet meer doorzichtig
+      En slaat hij mij
+
+    @TC-6.187b @handmatig
+    Scenario: Een verscholen vijand die aanvalt is niet meer doorzichtig
+      Gegeven een Wildthorn Lurker heeft "Lookout" op tester13 een klap gegeven
+      Dan is hij niet meer doorzichtig
 
   Regel: Wat ver weg is komt terug zoals het dan is
 
@@ -1047,11 +1052,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een paladin met Seed of Corruption laat sterven voor de debuff is ontploft
       Dan ontploft de debuff op dat moment
 
-    @TC-6.233 @handmatig
+    @TC-6.233 @auto @companion
     Scenario: Unleashed Rage werkt voor de hele groep
-      Gegeven "Totemic" op tester15 heeft een companion opgeroepen en vecht tegen een tijger
+      Gegeven "Rager" op tester28 heeft "Captain" als companion bij zich en slaat op een oefenpop
       Als ik een kritieke klap uitdeel
-      Dan staat Unleashed Rage tien seconden bij mijn buffs
+      Dan staat Unleashed Rage bij mijn buffs, tot tien seconden na de laatste kritieke klap
       En staat dezelfde buff bij de companion
 
     @TC-6.234 @auto
@@ -1086,14 +1091,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Intimidation gebruik en de tijger laat aanvallen
       Dan is de vijand na de eerstvolgende gewone klap van de tijger drie seconden verdoofd
 
-    @TC-6.238 @handmatig
+    @TC-6.238 @auto
     Scenario: Soul Link en de talenten van een demon
+      Gegeven "Linker" op tester26 heeft een voidwalker opgeroepen
+      Als ik Soul Link gebruik en een tijger mij slaat
+      Dan staat Soul Link bij mijn buffs
+      En verliest de voidwalker een vijfde van de schade
+      Als ik daarna een imp oproep
+      Dan is Soul Link weg en Master Demonologist niet
+
+    @TC-6.238b @handmatig
+    Scenario: Master Demonologist en Demonic Knowledge verschillen per demon
       Gegeven "Demonist" op tester15 heeft een voidwalker opgeroepen
       Dan staan Master Demonologist en Demonic Knowledge bij mijn buffs en bij die van de voidwalker
-      Als ik Soul Link gebruik en een tijger mij slaat
-      Dan verliest de voidwalker een vijfde van de schade
       Als ik daarna een imp oproep
-      Dan is Soul Link weg en heeft Master Demonologist een ander effect
+      Dan heeft Master Demonologist een ander effect
 
     @TC-6.239 @auto
     Scenario: Shadowform maakt schaduwspells sterker
@@ -1182,12 +1194,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Life Tap gebruik
       Dan krijgen de imp en ik evenveel mana
 
-    @TC-6.251 @handmatig
+    @TC-6.251 @auto
     Scenario: Spirit of Redemption na een dodelijke klap
-      Gegeven "Embracer" op tester15 vecht met een tijger zonder zichzelf te genezen
-      Als de tijger de dodelijke klap geeft
-      Dan verander ik in een engel met volle health en mana die niet kan lopen
-      En laat de tijger mij met rust
+      Gegeven "Redeemer" op tester28 vecht met een Hulking Mountain Lion zonder zichzelf te genezen
+      Als de leeuw de dodelijke klap geeft
+      Dan staat Spirit of Redemption bij mijn buffs, heb ik volle health en mana en kan ik niet lopen
+      En laat de leeuw mij met rust
       En kost Flash Heal geen mana
       En ben ik na 15 seconden dood en kan ik mijn geest vrijlaten
 
@@ -1254,20 +1266,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verschijnt daar een Infernal die ik als pet kan sturen
       En is de Infernal Stone weg
 
-    @TC-6.261 @handmatig
+    @TC-6.261 @auto
     Scenario: Een klein huisdier volgt en gaat weer weg
-      Gegeven "Igniter" op tester15 leert de Cat Carrier (Bombay) in de rugzak
-      Als ik de kat oproep en ga lopen
+      Gegeven "Igniter" op tester15 heeft de Cat Carrier (Bombay) in de rugzak
+      Als ik de Cat Carrier gebruik en ga lopen
       Dan loopt de kat achter mij aan
-      En verdwijnt de kat als ik de spell nog een keer gebruik
+      En verdwijnt de kat als ik de Cat Carrier nog een keer gebruik
 
-    @TC-6.262 @handmatig
+    @TC-6.262 @auto
     Scenario: Vallen van de hunter gaan af
-      Gegeven "Tamer" op tester15 heeft Freezing Trap neergelegd tussen zichzelf en een tijger
-      Als de tijger op mij af komt
-      Dan zit de tijger bij de val vast in een blok ijs
-      En verdwijnt een oude val als ik een nieuwe neerleg
-      En verbrandt of vertraagt de tijger bij Immolation, Explosive en Frost Trap
+      Gegeven "Tamer" op tester15 vecht met een Young Stranglethorn Tiger
+      Als ik Freezing Trap neerleg waar de tijger staat
+      Dan zit de tijger vast in ijs en slaat hij niet
+      Als ik een halve minuut later Immolation Trap neerleg
+      Dan verbrandt de tijger, meer dan een keer
+
+    @TC-6.262b @handmatig
+    Scenario: Een nieuwe val vervangt de oude
+      Gegeven "Tamer" op tester15 heeft een val neergelegd die nog niet is afgegaan
+      Als ik een andere val neerleg
+      Dan verdwijnt de oude val
+      En vertraagt Frost Trap de tijger en raakt Explosive Trap hem
 
     @TC-6.263 @handmatig
     Scenario: Spirit Bond geneest hunter en pet
@@ -1354,12 +1373,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een companion oproep en daarna weer wegstuur
       Dan is de eigen pet de hele tijd gebleven, met dezelfde naam, trouw en vaardigheden
 
-    @TC-6.275 @handmatig
+    @TC-6.275 @auto @companion
     Scenario: De talenten van een companion werken mee
-      Gegeven "Outfitter" op tester15 roept "Igniter" op als companion
-      Als wij samen een Young Stranglethorn Tiger aanvallen tot Igniter een kritieke vuurtreffer maakt
-      Dan krijgt de tijger de debuff Ignite en verliest hij daar gezondheid aan
-      En krijg ik XP en buit als hij daaraan sterft
+      Gegeven "Captain" op tester28 heeft "Pyrene" als companion bij zich
+      Als Pyrene op een oefenpop een kritieke vuurtreffer maakt
+      Dan krijgt de oefenpop de debuff Ignite en verliest hij daar gezondheid aan
+
+    @TC-6.275b @handmatig @companion
+    Scenario: Een vijand sterft aan Ignite van een companion
+      Gegeven "Captain" op tester28 heeft "Pyrene" als companion bij zich
+      Als een vijand sterft aan Ignite van Pyrene
+      Dan krijg ik XP en buit
 
     @TC-6.276 @handmatig
     Scenario: Judgement of Light geneest ook de companion
@@ -1367,16 +1391,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met Seal of Light een vijand beoordeel en Execute hem slaat
       Dan stijgt de gezondheid van Execute regelmatig bij een treffer
 
-    @TC-6.277 @handmatig
+    @TC-6.277 @auto @companion
     Scenario: Een priester zet Vampiric Embrace niet op zichzelf
-      Gegeven "Outfitter" op tester15 roept "Embracer" op als companion
-      Als wij een halve minuut stilstaan en daarna een tijger aanvallen
-      Dan staat Vampiric Embrace niet als buff op Embracer of op mij
+      Gegeven "Captain" op tester28 heeft "Umbral" als companion bij zich
+      Als wij een halve minuut stilstaan en daarna een oefenpop aanvallen
+      Dan staat Vampiric Embrace niet als buff op Umbral of op mij
 
-    @TC-6.278 @handmatig
+    @TC-6.278 @auto @companion
     Scenario: Een priester laat zijn schade over tijd tikken
-      Gegeven "Outfitter" op tester15 heeft "Embracer" als companion bij zich
-      Als wij een halve minuut tegen een Young Stranglethorn Tiger vechten
+      Gegeven "Captain" op tester28 heeft "Umbral" als companion bij zich
+      Als wij drie kwart minuut een oefenpop aanvallen
       Dan staat Shadow Word: Pain in het gevechtslog met tikken en wordt hij pas vernieuwd als hij is afgelopen
 
     @TC-6.279 @handmatig
@@ -1485,14 +1509,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan slaat het model afwisselend met de rechter- en de linkerhand
       En staan er gewone slagen van beide wapens in het gevechtslog
 
-    @TC-6.294 @handmatig
+    @TC-6.294 @auto @companion
     Scenario: Een shaman als companion zet totems neer
-      Gegeven "Reaper" op tester15 roept "Totemic" op als companion
-      En Searing Totem en Stoneskin Totem staan op de balk van Totemic met autocast aan
-      Als wij een vijand aanvallen
-      Dan zet Totemic van elk element een totem neer
+      Gegeven "Captain" op tester28 heeft "Rager" als companion bij zich
+      En vier totems, een van elk element, staan op de balk van Rager
+      Als wij een oefenpop aanvallen
+      Dan zet Rager van elk element een totem neer
       En krijg ik de buff Stoneskin
       En komen er geen nieuwe totems bij zolang deze er staan
+      En schiet Searing Totem op de vijand
 
     @TC-6.295 @handmatig
     Scenario: Een hunter als companion legt een val
@@ -1545,13 +1570,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft de client draaien
       En komt er geen nieuw bestand bij in de map Errors van de client
 
-    @TC-6.301 @handmatig
-    Scenario: Een genezende companion helpt eerst wie in gevaar is
-      Gegeven "Execute" op tester roept "Holyshock" op als companion met de rol Healer
-      En Holy Shock staat op zijn balk met autocast aan
+    @TC-6.301 @auto @companion
+    Scenario: Een genezende companion helpt wie in gevaar is
+      Gegeven "Bleeder" op tester28 heeft "Medic" als companion en met Life Tap minder dan 40 procent health
+      Als ik op een oefenpop vecht en Medic de rol Healer geef
+      Dan geneest Medic mij met Holy Shock
+      En stijgt mijn health
+
+    @TC-6.301b @handmatig @companion
+    Scenario: Een genezende companion die zelf licht gewond is helpt eerst wie in gevaar is
+      Gegeven "Medic" op tester28 is als companion met de rol Healer zelf licht gewond
       Als mijn health in een gevecht onder 40 procent zakt
-      Dan geneest Holyshock eerst mij, ook als hij zelf licht gewond is
-      En staat Holy Shock als heal in het gevechtslog
+      Dan geneest Medic eerst mij
 
     @TC-6.302 @handmatig
     Scenario: Een genezende companion kiest een groepsheal als wij beiden gewond zijn
@@ -1856,12 +1886,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt de buff Holy Energy op
       En als ik daarna het sieraad gebruik, krijg ik 100 health per stapel terug en is de buff weg
 
-    @TC-6.348 @handmatig @companion
+    @TC-6.348 @auto @companion
     Scenario: Divine Intervention beëindigt het gevecht van de paladin
-      Gegeven "Infiltrator" op tester16 roept "Trancer" op als companion en vecht met een vijand
+      Gegeven "Medic" op tester28 heeft "Captain" als companion bij zich en slaat op een oefenpop
       Als ik Divine Intervention op de companion gebruik
-      Dan ga ik dood en kan ik mijn geest vrijlaten, met een aflopende timer
-      En slaat mijn personage niet meer en keert de vijand zich niet meer tegen mij
+      Dan ga ik dood en kan ik mijn geest vrijlaten
+      En staat Divine Intervention bij de buffs van de companion
+      En slaat mijn personage niet meer en is het uit het gevecht
 
     @TC-6.349 @handmatig
     Scenario: Curse of Doom laat soms een Doomguard binnen
@@ -2294,13 +2325,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.406 @auto
     Scenario: Een vijand slaat een ruiter van de ezel
       Gegeven "Bolter" op tester24 staat in Hillsbrad Foothills op 18 meter van een eenzame Starving Mountain Lion en is op Travel Donkey geklommen
-      Als ik de leeuw naar mij toe laat komen en hem een paar keer van voren laat slaan
-      Dan blijf ik op de ezel zitten
+      Als ik de leeuw naar mij toe laat komen en hem minstens 20 keer van voren laat raken
+      Dan krijg ik Dazed geen enkele keer en blijf ik op de ezel zitten
       Als ik langs de leeuw rijd en met mijn rug naar hem toe blijf staan
       Dan val ik binnen ongeveer een halve minuut van de ezel, met het debuff-icoon Dazed
-      En loop ik 4 seconden half zo snel
-      Als ik daarna met mijn gezicht naar de leeuw sta
-      Dan krijg ik Dazed niet meer
+
+    @TC-6.406b @handmatig
+    Scenario: Dazed maakt langzaam
+      Gegeven een vijand heeft "Bolter" op tester24 van de ezel geslagen
+      Dan loop ik 4 seconden half zo snel
 
   Regel: Een companion heeft wat aan zijn gear
 
@@ -2326,29 +2359,40 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Companions helpen bij een ritueel
 
-    @TC-6.412 @handmatig
+    @TC-6.412 @auto @companion
     Scenario: Ritual of Souls met twee companions
       Gegeven "Ritualist" op tester26 staat in Theramore met "Acolyte" en "Chanter" als companions
       Als ik Ritual of Souls gebruik en stil blijf staan
-      Dan verschijnt er een portaal en gaan beide companions na elkaar meedoen
-      En staat er na enkele seconden een Soulwell en is het portaal weg
+      Dan loopt er een balk
+      En doen beide companions vanzelf mee, zodat de balk na enkele seconden stopt en niet pas als hij leeg is
+
+    @TC-6.412b @handmatig @companion
+    Scenario: De Soulwell geeft een healthstone
+      Gegeven "Ritualist" op tester26 heeft met "Acolyte" en "Chanter" Ritual of Souls gedaan
+      Dan staat er een Soulwell en is het portaal weg
       Als ik op de Soulwell klik
       Dan krijg ik een Master Healthstone, en bij een tweede klik geen tweede
 
-    @TC-6.413 @handmatig
+    @TC-6.413 @auto @companion
     Scenario: Ritual of Refreshment met twee companions
       Gegeven "Tablemage" op tester26 staat in Theramore met "Acolyte" en "Chanter" als companions
       Als ik Ritual of Refreshment gebruik en stil blijf staan
-      Dan staat er na enkele seconden een tafel
+      Dan loopt er een balk
+      En doen beide companions vanzelf mee, zodat de balk na enkele seconden stopt en niet pas als hij leeg is
+
+    @TC-6.413b @handmatig @companion
+    Scenario: De tafel geeft biscuits
+      Gegeven "Tablemage" op tester26 heeft met "Acolyte" en "Chanter" Ritual of Refreshment gedaan
+      Dan staat er een tafel
       En geeft een klik op de tafel twintig Conjured Manna Biscuits
 
-    @TC-6.414 @handmatig
+    @TC-6.414 @auto @companion
     Scenario: Ritual of Summoning haalt een vriend op
       Gegeven "Ritualist" op tester26 staat in Theramore met "Acolyte" en "Chanter" als companions
-      En een tweede speler in mijn groep staat ergens anders in de wereld
-      Als ik die speler selecteer, Ritual of Summoning gebruik en stil blijf staan
-      Dan krijgt die speler de vraag of hij opgeroepen wil worden
-      En staat hij na Accept bij mij
+      En "Commoner" op tester21 zit in mijn groep en staat in Goldshire, in een tweede client
+      Als ik Commoner selecteer, Ritual of Summoning gebruik en stil blijf staan
+      Dan krijgt Commoner de vraag of hij opgeroepen wil worden
+      En is hij na Accept in Theramore
 
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 

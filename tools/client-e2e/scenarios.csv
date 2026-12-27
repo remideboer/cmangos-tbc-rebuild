@@ -260,7 +260,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.431;;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002
 6.390;;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
-6.406;2;Bolter;;Starving Mountain Lion;25;12;meet;50;240;;;;;yes;
+6.406;2;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
 6.425;;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
 6.423;;Midcaller;;Hulking Mountain Lion;26;12;none;60;230;688*1/7641*3;;;yes;yes;With Onlooker as companion
 6.403;;Packhunter;;Witherbark Troll/Witherbark Headhunter/Witherbark Shadowcaster;;;none;20;180;;;;;yes;Once per start of the world: the five trolls run past, and do not come back
@@ -275,3 +275,23 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.409-on;;Firstbow;;;;;none;30;50;;;;;;Right before 6.409-off
 6.409-off;;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-on
 6.409;;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-off
+6.440;3;Scripted;;Makasgar;14;12;none;60;70;;;;;;Needs Scripts.Enable = 1
+6.441;4;Scripted;;Makasgar;14;12;leave;60;200;;;;yes;yes;Needs Scripts.Enable = 1. After 6.440
+6.251;5;Redeemer;;Hulking Mountain Lion;30;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world
+6.301;6;Bleeder;;Theramore Combat Dummy;16;12;none;60;190;27222*5/27209*2;;;;;With Medic as companion, before 6.348
+6.262;7;Tamer;;Young Stranglethorn Tiger;34;12;none;60;230;1499*1/14303*1;;;;yes;
+6.275;8;Captain;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Pyrene as companion
+6.294;9;Captain;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Rager as companion
+6.233;10;Rager;;Theramore Combat Dummy;8;12;none;60;210;;;;;;With Captain as companion
+6.278;11;Captain;;Theramore Combat Dummy;8;12;none;60;170;;;;;;With Umbral as companion
+6.277;12;Captain;;Theramore Combat Dummy;8;12;none;60;150;;;;;;With Umbral as companion
+2.6d;13;Shocker;;Hulking Mountain Lion;26;12;none;60;200;20473*1;;;;yes;With Bruised as companion, who fights the lion
+2.9;14;Gravebite;;Scarlet Warrior;22;12;leave;60;200;27222*5/27209*1/20577*1;;;yes;yes;
+6.187;15;Lookout;;Wildthorn Lurker;42;12;none;60;130;;;;;yes;Walks up to it
+6.261;16;Igniter;;;;;none;60;100;;8485*1;;;yes;
+6.238;17;Linker;;Young Stranglethorn Tiger;45;12;none;60;290;697*2/688*1/19028*2;6265*3;;;yes;
+6.412;18;Ritualist;;;;;none;60;130;29893*1;;;;;With Acolyte and Chanter as companions. A person clicks the Soulwell
+6.413;19;Tablemage;;;;;none;60;130;43987*1;;;;;With Acolyte and Chanter as companions. A person clicks the table
+6.414-a;20;Ritualist;;;;;none;60;420;698*1;;;;;Two clients: run-two-clients.ps1 -Test 6.414
+6.414-b;;Commoner;;;;;none;1;290;;;;;yes;Two clients
+6.348;21;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world

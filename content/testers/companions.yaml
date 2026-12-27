@@ -1,0 +1,111 @@
+# Companions that do what a player of their class does, and four fights that end badly. Login tester28, same password as tester.
+account: tester28
+characters:
+  # Theramore: the dummies strike nobody and nobody else joins.
+  - name: Captain
+    tests: "6.275, 6.277, 6.278, 6.294, companion of 6.233 and 6.348"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 4}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [197]                                         # Two-Handed Axes
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603]                                           # Attack
+
+  # Companion of 6.275. Talents: Ignite, and for critical fire spells Critical Mass, Incineration, Pyromaniac and Arcane Instability.
+  - name: Pyrene
+    tests: "companion of 6.275"
+    race: human
+    class: mage
+    level: 46
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    spells: [12848, 11368, 18460, 34296, 15060]
+    bar: [8446, 8412]                                     # Scorch, Fire Blast
+
+  # Companion of 6.277 and 6.278: Vampiric Embrace is a talent.
+  - name: Umbral
+    tests: "companion of 6.277 and 6.278"
+    race: human
+    class: priest
+    level: 50
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    spells: [15286]
+    bar: [15286, 10893, 10945]                            # Vampiric Embrace, Shadow Word: Pain, Mind Blast
+
+  - name: Rager
+    tests: "6.233, companion of 6.294"
+    race: tauren
+    class: shaman
+    level: 45
+    near: {npc: 4952, distance: 3}
+    zone: 15
+    # Viking Warhammer; the four totem tools.
+    items: [1721, 5175, 5176, 5177, 5178]
+    spells: [30811]                                       # Unleashed Rage, a talent
+    bar: [6603, 8155, 6364, 6375, 8512]                   # Attack; the totems Stoneskin, Searing, Healing Stream, Windfury
+
+  - name: Medic
+    tests: "6.348, companion of 6.301"
+    race: human
+    class: paladin
+    level: 70
+    near: {npc: 4952, distance: 3}
+    zone: 15
+    items: [18832, {id: 17033, count: 5}]                 # Brutality Blade, Symbol of Divinity
+    spells: [20473]                                       # Holy Shock
+    # Holy Shock, Judgement, Hammer of Justice, Cleanse, Divine Intervention, Attack. A companion takes the first four.
+    bar: [33072, 20271, 10308, 4987, 19752, 6603]
+
+  - name: Bleeder
+    tests: "6.301"
+    race: human
+    class: warlock
+    level: 70
+    near: {npc: 4952, distance: 12}
+    zone: 15
+    bar: [27222, 27209]                                   # Life Tap, Shadow Bolt
+
+  # Alterac Mountains, 20 yards from a Hulking Mountain Lion (16721) that stands alone.
+  - name: Shocker
+    tests: "2.6d"
+    race: human
+    class: paladin
+    level: 40
+    at: {map: 0, x: 461.3, y: -1289.8, z: 69.7, o: 5.76}
+    zone: 36
+    spells: [20473]
+    bar: [20473]                                          # Holy Shock
+
+  # The lion wounds him: no armour.
+  - name: Bruised
+    tests: "companion of 2.6d"
+    race: human
+    class: warrior
+    level: 30
+    at: {map: 0, x: 461.3, y: -1289.8, z: 69.7, o: 5.76}
+    zone: 36
+    bar: [6603]                                           # Attack
+
+  # 31 yards from another lone Hulking Mountain Lion (17377), which kills the priest within a minute.
+  - name: Redeemer
+    tests: "6.251"
+    race: human
+    class: priest
+    level: 30
+    at: {map: 0, x: 95.0, y: -469.6, z: 142.9, o: 2.62}
+    zone: 36
+    spells: [20711]                                       # Spirit of Redemption, a talent
+    bar: [9472]                                           # Flash Heal
+
+  # Tirisfal, 14 yards from a Scarlet Warrior (29900) with nobody within 40 yards.
+  - name: Gravebite
+    tests: "2.9"
+    race: undead
+    class: warlock
+    level: 70
+    at: {map: 0, x: 2480.1, y: 1526.3, z: 33.5, o: 4.19}
+    zone: 85
+    bar: [27222, 27209, 20577]                            # Life Tap, Shadow Bolt, Cannibalize

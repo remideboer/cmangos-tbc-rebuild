@@ -18,11 +18,12 @@ Functionaliteit: Spells en aura's van de paladin
       Als ik de companion selecteer en Holy Shock gebruik
       Dan toont de client het volledige bedrag van de heal en niet 0
 
-    @TC-2.6d @handmatig
+    @TC-2.6d @auto @companion
     Scenario: Holy Shock op een gewonde companion
-      Gegeven personage "Holyshock" heeft een companion met minder dan volle health
+      Gegeven "Shocker" op tester28 heeft "Bruised" als companion bij zich, die een Hulking Mountain Lion aanvalt en gewond raakt
       Als ik de companion selecteer en Holy Shock gebruik
-      Dan stijgt de health van de companion
+      Dan staat de heal in het gevechtslog
+      En stijgt de health van de companion
 
   Regel: Righteous Defense haalt vijanden weg bij een bondgenoot
 

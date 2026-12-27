@@ -21,7 +21,8 @@ characters:
     level: 29
     at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
     zone: 267
-    items: [285, 286, 287, 718, 1852, 1853]               # Scalemail, to live through a minute with the lion
+    # Battleforge mail, a Glimmering Mail Coif and four things with stamina, no shield (a blocked blow dazes nobody), to live through a minute and a half with the lion.
+    items: [6592, 6596, 6590, 6595, 6591, 6594, 6597, 6389, 7731, 2039, 15689, 14763]
     bar: [60002, 6603]                                    # Travel Donkey, Attack
 
   # Summons Sharpeye as companion, 10 yards from a dummy.

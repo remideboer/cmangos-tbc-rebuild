@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 324 | 198 | 1 | 0 | 2 | 123 |
-| **Totaal** | 505 | 304 | 1 | 0 | 4 | 196 |
+| Overig werk zonder eigen testpersonage | 332 | 198 | 1 | 0 | 2 | 131 |
+| **Totaal** | 513 | 304 | 1 | 0 | 4 | 204 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -117,7 +117,7 @@ Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
 |---|---|---|---|---|---|---|
 | TC-2.6a | Holy Shock op jezelf en op een vijand | automatisch | ✅ pass | 923ff86 | 950 heal en 750 schade |  |
 | TC-2.6b | Holy Shock op een companion met volle health | automatisch | ✅ pass | 39505fb | 950 op volle health |  |
-| TC-2.6d | Holy Shock op een gewonde companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.6d | Holy Shock op een gewonde companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Righteous Defense haalt vijanden weg bij een bondgenoot**
 
@@ -258,7 +258,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.9 | Cannibalize | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.9 | Cannibalize | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.6 | Een companion gebruikt Gift of the Naaru | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wie zich verbergt, wordt niet vanzelf aangevallen**
@@ -812,7 +812,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.187 | Verscholen vijanden in Ashenvale | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.187 | Verscholen vijanden in Ashenvale | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.187b | Een verscholen vijand die aanvalt is niet meer doorzichtig | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat ver weg is komt terug zoals het dan is**
 
@@ -889,12 +890,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.230 | Judgement of Light en Wisdom geven iets terug | automatisch | ✅ pass | 5d50b50 | Judgement of Wisdom blijft 36 s en geeft bij 15 van de 17 klappen mana; Judgement of Light neemt de plaats in | De oefenpop was na 10.000 schade verslagen en verloor toen zijn debuffs; dezelfde opname opnieuw beoordeeld |
 | TC-6.231 | Seal of Blood en Seal of Vengeance | automatisch | ✅ pass | 45fbb0e | Seal of Blood bij elke klap, 202 health voor 2051 schade; Holy Vengeance groeit naar vijf; Judgement doet 120 met een en 600 met vijf | D-49 bevestigd in de client. Een kritieke Judgement of Vengeance doet 1,5 keer zoveel, niet 2; dezelfde opname opnieuw beoordeeld. Het log noemt hem Judgement: D-52 |
 | TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | automatisch | ✅ pass | 926e1d1 | Seed of Corruption ontploft na genoeg schade en doet 1132 tot 1260 bij vier paladins |  |
-| TC-6.233 | Unleashed Rage werkt voor de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.233 | Unleashed Rage werkt voor de hele groep | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.234 | Improved Scorch stapelt Fire Vulnerability | automatisch | ✅ pass | 5d50b50 | Fire Vulnerability groeit naar vijf; Fire Blast doet 194 ervoor en 225 erna | De eerste keer werd een Fire Blast weerstaan. Elke Fire Blast doet precies evenveel: D-50 |
 | TC-6.235 | Hunter's Mark maakt schoten sterker | automatisch | ✅ pass | 45fbb0e | Schoten doen gemiddeld 405 zonder en 426 met Hunter's Mark; de markering bleef 29 s, tot de oefenpop verslagen was |  |
 | TC-6.236 | Reflective Shield geeft schade terug | automatisch | ✅ pass | 39c59e2 | Een beet van 15 op het schild kost de tijger 7 |  |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.238 | Soul Link en de talenten van een demon | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.238b | Master Demonologist en Demonic Knowledge verschillen per demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ✅ pass | c9e0407 | Mind Blast doet 355 zonder en 425 met Shadowform |  |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
 | TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ✅ pass | c9e0407 | Tien Fireballs van 16 tot 23, bijna allemaal verschillend | D-50 bevestigd in de client |
@@ -907,7 +909,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
 | TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ❌ fail | 1de728d | Ervaring en 472 mana kwamen; het aantal Soul Shards bleef 5 | FreeEquipment aan. Geen fout in het geven van de shard: de tassen van de warlock waren vol, dus er was geen plek. Het script zet nu eerst een hoed op. Wel ontbreekt de melding dat de tas vol is (D-62) |
 | TC-6.250 | Mana Feed geeft de demon mana | automatisch | ✅ pass | 4914923 | Life Tap geeft de warlock en de imp allebei 231 mana |  |
-| TC-6.251 | Spirit of Redemption na een dodelijke klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.251 | Spirit of Redemption na een dodelijke klap | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.253 | Rampage groeit met kritieke klappen | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
 | TC-6.254 | Met een Soulstone sta ik zelf weer op | automatisch | ✅ pass | 1de728d | Use Soulstone in het venster; na 0,4 s op met 400 health en 700 mana op dezelfde plek | FreeEquipment aan. |
@@ -917,8 +919,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.258 | De Water Elemental vecht mee | automatisch | ✅ pass | 5d50b50 | Waterbolt en Freeze op de balk, tien Waterbolts, na 45,0 s weg |  |
 | TC-6.259 | Fire en Earth Elemental Totem | automatisch | ✅ pass | 39c59e2 | De Greater Earth Elemental geeft de pop 15 klappen, de eerste voor 568 | De Earth Elemental Totem |
 | TC-6.260 | Inferno roept een Infernal | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.261 | Een klein huisdier volgt en gaat weer weg | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.262 | Vallen van de hunter gaan af | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.261 | Een klein huisdier volgt en gaat weer weg | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.262 | Vallen van de hunter gaan af | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.262b | Een nieuwe val vervangt de oude | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.263 | Spirit Bond geneest hunter en pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.264 | Aspect of the Viper en Snake Trap | automatisch | ✅ pass | 926e1d1 | Aspect of the Viper geeft elke 5 seconden 42 of 43 mana |  |
 | TC-6.265 | Touch of Weakness en Shadowguard | automatisch | ✅ pass | 4914923 | Touch of Weakness doet 48 en geeft de vloek; Shadowguard antwoordt drie keer, steeds 5,3 s na elkaar |  |
@@ -931,10 +934,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.272 | De pettrainer laat een pet alles vergeten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.273 | Een pet in de stal zetten en terughalen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.274 | Een companion wist de eigen pet niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.275 | De talenten van een companion werken mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.275 | De talenten van een companion werken mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.275b | Een vijand sterft aan Ignite van een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.276 | Judgement of Light geneest ook de companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.277 | Een priester zet Vampiric Embrace niet op zichzelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.278 | Een priester laat zijn schade over tijd tikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.277 | Een priester zet Vampiric Embrace niet op zichzelf | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.278 | Een priester laat zijn schade over tijd tikken | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.279 | Een klik op de balk van de companion wordt uitgevoerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.280 | Een hunter als companion gebruikt zijn shots | automatisch | ✅ pass | 1de728d | 20 keer Auto Shot en 10 keer Arcane Shot, elke 6 s | FreeEquipment aan. |
 | TC-6.281 | Een rogue als companion spaart combo points | automatisch | ✅ pass | 1de728d | 19 Sinister Strikes en 3 Eviscerates, elke keer na vijf klappen | FreeEquipment aan. |
@@ -950,7 +954,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.291 | Een rogue als companion onderbreekt een spell | automatisch | ✅ pass | 1de728d | Twee keer Kick bij drie spells van de wizard, allebei tijdens het casten; zijn castbalk stopte | FreeEquipment aan. |
 | TC-6.292 | Life Tap van een warlock als companion | automatisch | ✅ pass | 1de728d | Een klik op Life Tap geeft mana (1390 naar 1972) en kost health (100 naar 86 procent); uit zichzelf nooit | FreeEquipment aan. |
 | TC-6.293 | Een rogue als companion slaat met beide wapens | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.294 | Een shaman als companion zet totems neer | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.294 | Een shaman als companion zet totems neer | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.295 | Een hunter als companion legt een val | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.296 | Een shaman als companion betovert het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.297 | Het petvenster met een companion laat de client niet crashen | automatisch | ✅ pass | 5d50b50 | Het portret van Execute wordt 22 en 7 keer getekend; de client blijft draaien | D-46 bevestigd in de client |
@@ -958,7 +962,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.298 | Blizzard van een companion raakt elke vijand in het gebied | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.299 | Prayer of Healing van een companion geneest de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.300 | De client blijft draaien tijdens een lang gevecht | automatisch | ✅ pass | 5d50b50 | De client draait na 1800 s nog; 85 tot 88 klappen in het log per vijf minuten | D-47 niet meer gezien; voor het herstel was hij ook zeldzaam |
-| TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.301 | Een genezende companion helpt wie in gevaar is | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.301b | Een genezende companion die zelf licht gewond is helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
 | TC-6.306 | Sunder Armor kan missen | automatisch | ✅ pass | d4e508f | Een Sunder Armor na 20 keer gepareerd: geen stapel, en 12 rage meer over dan bij een die raak is | Elke keer viel er een eigen klap tegelijk. De controle vergelijkt nu met een Sunder Armor die raak is; dit is dezelfde opname |
@@ -1002,7 +1007,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | automatisch | ✅ pass | 926e1d1 | Vier heals sparen vier ladingen op; het gebruik geneest 400 en haalt ze weg |  |
-| TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
 | TC-6.351 | Een demon van de vijand gehoorzaamt na Enslave Demon | automatisch | ✅ pass | 4914923 | De Lesser Felguard gehoorzaamt, heeft Fire Shield II en Knockdown op de balk en loopt 21 yard mee |  |
@@ -1077,6 +1082,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | 98cf7b6 | Vier klappen van voren gooiden de ruiter niet uit het zadel; de klappen in de rug zijn niet gemeten | De halve draai werd een kwartslag, en na een eigen aanval stond de ruiter naast de ezel. Script aangepast. Vraagt een nieuwe start. D-66: hersteld in `868bfe70` |
+| TC-6.406b | Dazed maakt langzaam | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een companion heeft wat aan zijn gear**
 
@@ -1094,9 +1100,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.412 | Ritual of Souls met twee companions | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.413 | Ritual of Refreshment met twee companions | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.414 | Ritual of Summoning haalt een vriend op | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.412 | Ritual of Souls met twee companions | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.412b | De Soulwell geeft een healthstone | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.413 | Ritual of Refreshment met twee companions | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.413b | De tafel geeft biscuits | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.414 | Ritual of Summoning haalt een vriend op | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

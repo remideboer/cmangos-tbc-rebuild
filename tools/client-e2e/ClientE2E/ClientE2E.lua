@@ -406,6 +406,16 @@ local conditions = {
     damaged = function() return percent("target") > 0 and percent("target") < first end,
     lit = function(s) return percent("target") > 0 and lit(s.button) end,
     hits = function(s) return hits >= s.count end,
+    -- So many blows of an enemy that landed on the player.
+    blows = function(s)
+        local landed = 0
+        for _, entry in ipairs(seen) do
+            if entry.kind == "log" and string.find(entry.text, "SWING_DAMAGE;", 1, true) == 1 and string.find(entry.text, ";by=" .. s.by .. ";to=" .. plan.character .. ";", 1, true) then
+                landed = landed + 1
+            end
+        end
+        return landed >= s.count
+    end,
     -- Whole again after having been damaged.
     full = function(s) return lowest <= s.low and percent("target") >= 99 end,
     log = function(s) return happened("log", s.kind, s.spell, s.by, s.to, s.how) end,
@@ -791,6 +801,7 @@ local function sample(now)
     if watch.armor then
         fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks("player", watch.armor)))
     end
+    if watch.petBuffs then fact("petbuffs", "names=" .. select(2, auras(UnitBuff, "pet"))) end
     if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
     if watch.markStacks then fact("markstacks", "now=" .. stacks("target", watch.markStacks)) end
     if watch.rage then fact("rage", "now=" .. UnitMana("player")) end
@@ -925,9 +936,12 @@ local function combat(kind, source, sourceName, target, targetName, ...)
     -- "pet": the name of the own pet is only known in the game. A list: more than one companion.
     local allies = plan.watch.ally == "pet" and (UnitName("pet") or "") or plan.watch.ally
     for _, ally in ipairs(type(allies) == "table" and allies or { allies }) do
-        if (sourceName == ally or targetName == ally) and (CRITICAL[kind] or string.find(kind, "_MISSED$")) then
+        local ticks = plan.watch.allyPeriodic and kind == "SPELL_PERIODIC_DAMAGE"
+        if (sourceName == ally or targetName == ally) and (CRITICAL[kind] or ticks or string.find(kind, "_MISSED$")) then
             local numbers = ""
-            if CRITICAL[kind] then
+            if ticks then
+                numbers = string.format(";amount=%d", (select(from, ...)))
+            elseif CRITICAL[kind] then
                 local resisted = kind ~= "SPELL_HEAL" and select(from + 2, ...) or 0
                 numbers = string.format(";amount=%d;crit=%d%s", select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...))),
                     resisted > 0 and ";resisted=" .. resisted or "")
@@ -990,6 +1004,7 @@ events:RegisterEvent("CHAT_MSG_SAY")
 events:RegisterEvent("CHAT_MSG_YELL")
 events:RegisterEvent("CHAT_MSG_PARTY")
 events:RegisterEvent("PARTY_INVITE_REQUEST")
+events:RegisterEvent("CONFIRM_SUMMON")
 events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
@@ -1044,6 +1059,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         end
     elseif name == "PARTY_INVITE_REQUEST" then
         if plan.watch.talk then event("talk", "kind=invite;from=" .. tostring((...))) end
+    elseif name == "CONFIRM_SUMMON" then
+        -- The question of a warlock, with the place where one would go.
+        if plan.watch.talk then event("talk", string.format("kind=summon;from=%s;text=%s", tostring(GetSummonConfirmSummoner()), tostring(GetSummonConfirmAreaName()))) end
     elseif name == "CHAT_MSG_MONSTER_SAY" or name == "CHAT_MSG_MONSTER_YELL" then
         local text, by = ...
         if plan.watch.said then
