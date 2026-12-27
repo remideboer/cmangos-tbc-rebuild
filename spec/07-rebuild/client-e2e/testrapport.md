@@ -1103,7 +1103,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.409 | Uitgezette tutorialtips blijven uit | automatisch | ⬜ niet uitgevoerd |  |  | D-67: hersteld in `07295f05` |
 | TC-6.410 | De gekozen reputatie blijft op de ervaringsbalk staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.411 | Heroic blijft gekozen na een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-68: open |
+| TC-6.411 | Heroic blijft gekozen na een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-68: hersteld in `0bc46bfa` |
 
 **Een crash kost hooguit anderhalve minuut**
 
@@ -1211,7 +1211,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | bevestigd in de client |
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
 | D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | hersteld, nog niet bevestigd |
-| D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 |  | open |
+| D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 | 0bc46bfa | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
