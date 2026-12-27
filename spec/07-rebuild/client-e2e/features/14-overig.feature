@@ -1178,9 +1178,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.250 @auto
     Scenario: Mana Feed geeft de demon mana
-      Gegeven "Demonist" op tester15 heeft een voidwalker die mana mist
+      Gegeven "Demonist" op tester15 heeft een imp die met Firebolt mana heeft verbruikt
       Als ik Life Tap gebruik
-      Dan krijgen de voidwalker en ik evenveel mana
+      Dan krijgen de imp en ik evenveel mana
 
     @TC-6.251 @handmatig
     Scenario: Spirit of Redemption na een dodelijke klap
@@ -1778,13 +1778,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan brandt er een kampvuur voor mij en komt er geen melding over een ontbrekend reagens
 
     @TC-6.337 @auto
-    Scenario: Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets
-      Gegeven "Tinkerer" op tester16 heeft Noggenfogger Elixir, Savory Deviate Delight en de Hallowed Wand - Pirate in de tas
+    Scenario: Noggenfogger en Savory Deviate Delight doen iets
+      Gegeven "Tinkerer" op tester16 heeft Noggenfogger Elixir en Savory Deviate Delight in de tas
       Als ik enkele keren van de Noggenfogger Elixir drink
       Dan word ik een skelet, word ik klein of val ik langzaam, per keer een van de drie
       Als ik Savory Deviate Delight eet
       Dan verander ik in een piraat of een ninja
-      En maakt de Hallowed Wand een piraat van mij
 
     @TC-6.338 @auto
     Scenario: De Shrink Ray krimpt meestal het doelwit
@@ -1950,6 +1949,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daar tien seconden blijf staan
       Dan toont de client elke drie seconden schade door vuur
       En is die schade steeds even groot en nooit kritiek
+
+    @TC-6.366 @handmatig
+    Scenario: De Hallowed Wand verkleedt een groepslid
+      Gegeven "Tinkerer" op tester16 heeft de Hallowed Wand - Pirate in de tas en een groepslid naast zich
+      Als ik de toverstaf op het groepslid gebruik
+      Dan verandert het groepslid in een piraat
+      En weigert de client de toverstaf op mijzelf
 
   Regel: Een andere speler verstoort de wereld niet
 

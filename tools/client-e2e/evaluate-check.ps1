@@ -2934,15 +2934,20 @@ ExpectFail 'Every blow' (Verdict ((@((Before $good 18.05) + @($good | Where-Obje
 
 # --- 6.246 Health Funnel, and 6.250 Mana Feed
 $test = '6.246'
-$good = @('0.00|ready|Demonist', '0.10|own|health=1200', '0.10|rage|now=1000', '0.10|petmana|now=0', '0.10|pet|name=none;health=0;max=0') + (Met 'demon' 0.1 23) + '23.00|petmana|now=700' + '23.00|pet|name=Grim;health=100;max=1500' + (Met 'select' 23.1 24) +
+$good = @('0.00|ready|Demonist', '0.10|own|health=1200', '0.10|pet|name=none;health=0;max=0') + (Met 'demon' 0.1 23) + '23.00|pet|name=Grim;health=100;max=1500' + (Met 'select' 23.1 24) +
     '50.00|pet|name=Grim;health=74;max=1500' + (Met 'wounded' 24.1 50) + (Met 'funnel' 50.1 51) + @(1..6 | ForEach-Object { "$(51 + $_).00|own|health=$(1200 - 20 * $_)"; "$(51 + $_).00|log|SPELL_PERIODIC_HEAL;spell=Health Funnel;by=Demonist;to=Grim;amount=60" }) +
-    (Met 'seconds' 51.1 57.1) + (Met 'over' 57.2 61) + '62.00|rage|now=1200' + '62.00|petmana|now=900' + (Met 'tap' 61.1 62) + (Met 'end' 62.1 63.1) + '63.20|done|hits=0'
+    (Met 'seconds' 51.1 57.1) + (Met 'over' 57.2 61) + '61.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'loses health' (Verdict (Without $good '5?.00|own*')) 'it costs nothing'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*PERIODIC_HEAL*')) 'no heal seen while the tiger strikes'
-ExpectFail '6.250' (Verdict (Without $good '*petmana|now=900')) 'nothing for the demon'
-Expect 'INCONCLUSIVE' (Verdict ($good -replace 'petmana\|now=900', 'petmana|now=760')) 'the demon was nearly full'
 ExpectSetup 'was struck' (Verdict ($good + "54.00|log|SWING_DAMAGE;spell=Attack;by=$tiger;to=Demonist;amount=30;crit=0")) 'the tiger came to the warlock'
+$test = '6.250'
+$good = @('0.00|ready|Demonist', '0.10|rage|now=1000', '0.10|petmana|now=0') + (Met 'load' 0.1 14.1) + '24.00|petmana|now=900' + (Met 'demon' 14.2 24) + (Met 'learn' 24.1 24.5) + (Met 'select' 24.6 25) + '30.00|petmana|now=700' + '36.00|petmana|now=500' + (Met 'spend' 25.1 38.1) +
+    '39.00|rage|now=1230' + '39.00|petmana|now=733' + (Met 'tap' 38.2 39) + (Met 'end' 39.1 40.1) + '40.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'as much mana' (Verdict (Without $good '*petmana|now=733')) 'nothing for the imp'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'petmana\|now=500', 'petmana|now=850' -replace 'petmana\|now=733', 'petmana|now=900')) 'the imp was nearly full'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'petmana\|now=500', 'petmana|now=890' -replace 'petmana\|now=733', 'petmana|now=890')) 'the imp was full'
 
 # --- 6.249 Drain Soul
 $test = '6.249'
@@ -3025,6 +3030,7 @@ $good = @('0.00|ready|Thornguard') + (Met 'select' 0.1 13) + "17.00|log|SWING_DA
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'A block hurts' (Verdict (Without $good '*spell=Holy Shield*')) 'nothing happens'
 ExpectFail 'only a block' (Verdict ($good + "45.00|$holy")) 'with an own blow'
+Expect 'PASS' (Verdict ($good + "45.00|$holy" + '45.00|log|SPELL_MISSED;spell=Talbuk Strike;by=Talbuk Thorngrazer;to=Thornguard;how=BLOCK')) 'the shield stops a special blow'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '*spell=Holy Shield*') '3?.00|*')) 'too few blocks'
 
 # --- 6.351 Enslave Demon, and 6.355 Mind Control
@@ -3041,12 +3047,14 @@ ExpectFail 'walks along' (Verdict ($good + '27.00|petnear|ten=0')) 'it stays beh
 ExpectFail 'does not strike' (Verdict ($good + "24.00|$guard")) 'it goes on fighting'
 ExpectFail 'leaves the bar' (Verdict ((Before (Without $good '29.00|petbar*') 28.45) + (Late 'dismiss' 28.5 43.5) + '43.60|done|hits=0')) 'it cannot be sent away'
 ExpectFail 'turns on' (Verdict ((Before $good 29.05) + (Late 'revenge' 29.1 49.1) + '49.20|done|hits=0')) 'it forgives'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 29.05) + '30.80|enemy|health=0;dead=1' + (Late 'revenge' 29.1 49.1) + '49.20|done|hits=0')) 'another one killed it first'
 $test = '6.355'
 $cold = 'log|SPELL_DAMAGE;spell=Frostbolt;by=Defias Rogue Wizard;to=Mindbender;amount=20;crit=0;school=16'
 $wire = 'CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD CMSG_CAST_SPELL SMSG_CLIENT_CONTROL_UPDATE CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD'
 $good = @('0.00|ready|Mindbender', '0.10|petbar|level=0;names=', '0.10|position|x=500000;y=500000') + (Met 'select' 0.1 13) + '17.00|cast|succeeded;spell=Mind Control' + '17.10|petbar|level=9;names=PET_ACTION_ATTACK/Frostbolt' + (Met 'control' 13.1 17.2) + (Met 'rest' 17.3 19.3) + (Met 'lead' 19.4 24.4) +
     '25.00|petbar|level=0;names=' + (Met 'stop' 24.5 25) + "28.00|$cold" + (Met 'revenge' 25.1 28) + '29.00|position|x=501200;y=500000' + (Met 'own' 28.1 31.1) + '31.20|done|hits=0'
 Expect 'PASS' (Verdict $good -packets $wire) 'good record'
+Expect 'PASS' (Verdict $good -packets 'CMSG_CAST_SPELL CMSG_FAR_SIGHT CMSG_MOVE_NOT_ACTIVE_MOVER CMSG_SET_ACTIVE_MOVER MSG_MOVE_START_FORWARD') 'the list of the server skipped its own packet'
 ExpectFail 'obeys' (Verdict ((Before (Without $good '17.10*') 17.05) + (Late 'control' 13.1 53.1) + '53.20|done|hits=0') -packets $wire) 'nothing happens'
 ExpectSetup 'never went off' (Verdict ((Before $good 13.05) + (Late 'control' 13.1 53.1) + '53.20|done|hits=0') -packets $wire) 'no cast'
 ExpectFail 'Frostbolt on the bar' (Verdict ($good -replace 'PET_ACTION_ATTACK/', '') -packets $wire) 'no attack'
@@ -3059,12 +3067,11 @@ ExpectFail 'priest again' (Verdict (Without $good '29.00|position*') -packets $w
 
 # --- 6.337, 6.339 and 6.347 toys and trinkets
 $test = '6.337'
-$good = @('0.00|ready|Tinkerer', '0.10|buffs|names=') + '13.00|buffs|names=Noggenfogger Elixir' + (Met 'drink' 0.1 13) + (Met 'more' 13.1 27.1) + '29.00|buffs|names=Noggenfogger Elixir/Flip Out' + (Met 'eat' 27.2 31.2) + '33.00|buffs|names=Pirate Costume' + (Met 'wave' 31.3 36.3) + '36.40|done|hits=0'
+$good = @('0.00|ready|Tinkerer', '0.10|buffs|names=') + '13.00|buffs|names=Noggenfogger Elixir' + (Met 'drink' 0.1 13) + (Met 'more' 13.1 27.1) + '29.00|buffs|names=Noggenfogger Elixir/Flip Out' + (Met 'eat' 27.2 31.2) + '31.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good -replace 'Flip Out', 'Yaaarrrr')) 'a pirate'
 ExpectFail 'Noggenfogger' (Verdict ((Before $good 0.2) + (Late 'drink' 0.1 30.1) + '30.20|done|hits=0')) 'nothing happens'
 ExpectFail 'Deviate Delight' (Verdict ($good -replace '/Flip Out', '')) 'only a meal'
-ExpectFail 'wand' (Verdict (Without $good '33.00|*')) 'the wand does nothing'
 $test = '6.339'
 $axe = "16.00|log|SPELL_DAMAGE;spell=The Decapitator;by=Tinkerer;to=$tiger;amount=530;crit=0"
 $good = @('0.00|ready|Tinkerer', '0.10|marks|names=', '0.10|buffs|names=', '0.10|debuffs|names=') + (Met 'select' 0.1 13) + $axe + (Met 'axe' 13.1 16) + "19.00|log|SWING_MISSED;spell=Attack;by=$tiger;to=Tinkerer;how=DODGE" + (Met 'answer' 16.1 19) +

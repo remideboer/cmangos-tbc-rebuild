@@ -194,7 +194,8 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.226` | The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter gives power | 300 | yes |
 | `6.232` | Seed of Corruption bursts among a group: the curse goes, and everybody near takes shadow damage at once | 90 | yes |
 | `6.236` | Reflective Shield: who strikes a Power Word: Shield gets half of what it took | 230 | yes |
-| `6.246` | Health Funnel heals the demon and costs health every second. 6.250 Mana Feed: Life Tap gives the demon as much mana | 220 | yes |
+| `6.246` | Health Funnel heals the demon and costs health every second | 220 | yes |
+| `6.250` | Mana Feed: Life Tap gives the imp as much mana as the warlock | 130 | yes |
 | `6.249` | A tiger that dies of Drain Soul gives experience, a Soul Shard and, with the talent, 15 percent of the mana | 270 | yes |
 | `6.253` | Rampage comes after a critical blow, and the number on the buff grows with every next one, to 5 at most | 250 | yes |
 | `6.259` | Fire Elemental Totem brings an elemental that fights along | 120 | once in 20 minutes |
@@ -204,7 +205,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.266` | A campfire burns who stands in it, every 3 seconds, and stops when he leaves. 6.365: always the same amount | 90 | yes |
 | `6.287` | Talbuk Strike throws the paladin back and ends the cast of Holy Light | 300 | yes |
 | `6.288` | Holy Shield hurts the enemy with every block, and never with an own blow | 250 | yes |
-| `6.337` | Noggenfogger, Savory Deviate Delight and the pirate wand each change the player | 100 | yes |
+| `6.337` | Noggenfogger and Savory Deviate Delight each change the player | 100 | yes |
 | `6.339` | The axe that is thrown hurts and starts the fight. Row 6.338: the Shrink Ray makes the tiger small, or now and then something else | 190 | yes |
 | `6.347` | Vial of the Sunwell saves up a little of every heal, and its use lets all of it go | 100 | yes |
 | `6.351` | Enslave Demon: a Lesser Felguard walks along with its spells on the bar. 6.352: sent away, it attacks the warlock | 180 | yes |
@@ -294,9 +295,13 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round seventeen: the numbers in `scenarios.csv`, on a world that has just started. First the repairs of the server: `6.221` (D-55), `6.306`
-(D-53), `6.15` (D-54) and `6.266` (D-56). New are `6.351` and `6.355`. Again, with a better script: `6.236`, `6.246`, `6.249`, `6.226`, `6.259`,
-`6.265`, `6.287`, `6.288`, `6.323` with `6.324` right after it, `6.337` and `6.339`; `6.259-earth` comes last.
+Round eighteen: the numbers in `scenarios.csv`, on a world that has just started. `6.15`, with `6.242`, and `6.355` wait for the repair of D-57.
+The others are repeats of round seventeen, each with an enemy of its own.
+
+An animal that was killed comes back after an hour (a Young Stranglethorn Tiger, a Quillfang Ravager, a Lesser Felguard, a talbuk), so in one
+round it is there once. Around the old place live three tigers, for the Demonist and the Embracer; the Totemic and the Tinkerer now stand 24 yards
+from another one. A client that is closed in a fight leaves its character in the world, where it can die: of two tests of one
+character the fight without a logout comes last.
 
 `walk-up.ps1 -Ahead` is for an animal that walks about 20 to 35 yards ahead. Played against the server without a client it finds the
 tiger 59 of 60 times; turning on the spot found it 4 of 24 times.
@@ -307,6 +312,24 @@ be seen, `6.353` asks for an administrator and `6.354` for an hour.
 `6.341` (a ghost that falls) has no script: it asks for a character of its own, and the two free places on tester16 are for the enslaved
 demon and Mind Control. A place for it: graveyard 1287 in Searing Gorge at -6867.3, -1539.8, 241.8. The ghost arrives there with
 orientation 6.11 and stands 34 yards from an edge of 40 yards high, straight ahead; Magma Elementals of level 46 walk 60 yards away.
+
+### After round seventeen, 27 December on 39c59e2c
+
+Passed: `6.221`, `6.236`, `6.246`, `6.259`, `6.259-earth`, `6.266` with row 6.365, `6.323`, `6.324`, row 6.364 of `6.306`, and after a repair of the check
+and a second look at the same record `6.288` and `6.337`. Seen in the client: D-53, D-55 and D-56 are gone. One new server fault: D-57.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.15`, with `6.242` | Not one Frostbolt in the log: a spell of a creature goes out without its target, so the client makes no missile, and a miss is told only when that missile lands (D-57). D-54 stays unproven | Unchanged |
+| `6.355` | The client does take over the wizard, but the list of the server holds 64 packets. The last check fails on D-57: the wizard casts at the priest and nothing is seen | `PacketsKeep`: the runner collects the packets during the test |
+| `6.351` | A rock after 6 yards, and another demon killed the felguard | Walks to the free side; inconclusive when another one kills it |
+| `6.306` | 18 casts without a miss, and the own blows killed the ravager | No own blows |
+| `6.250` | A voidwalker spends almost no mana, and an imp with Firebolt rank 1 neither | A test of its own; the imp learns rank 4 |
+| `6.287` | The talbuk walked aside; the second time `6.288` had killed the nearest one | Judgement brings it; first in the round |
+| `6.288` | A blocked Talbuk Strike or Gore counted as no block | Counts every blow of the talbuk |
+| `6.337` | The wand works on a party member only: Spell.dbc 24717 excludes the caster, and the client refuses it | Without the wand, which has a case of its own (`6.366`) |
+| `6.226`, `6.249`, `6.339` | The tigers had been killed by earlier tests | See the order above |
+| `6.265` | The priest had died after `6.236` | Before any fight of the Embracer |
 
 ### After round sixteen, 27 December on 926e1d10
 
@@ -553,14 +576,13 @@ does not spoil the test.
 
 ## The cases that never ran
 
-176 of the 432 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+172 of the 433 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 5 | `6.351`, `6.352`, `6.355`, `6.364`, `6.365` |
 | New, no script yet | 59 | `6.222-225`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.320`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
 | Possible, no script yet | 24 | `6.356`, `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
-| By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
+| By hand: a mouse click on somebody, an object, a corpse or the ground | 47 | `6.366`, `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `6.357`, `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
 | By hand: a restart, another setting, or a wait or a road too long for a round | 17 | `6.353`, `6.354`, `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.46b`, `6.55b`, `6.109`, `6.194`, `6.207`, `6.210`, `7.13`, `7.14` |
 | Refused by the check before a round: another enemy joins | 1 | `6.13a` |

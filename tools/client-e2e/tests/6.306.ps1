@@ -11,7 +11,8 @@ $enemy = 'Quillfang Ravager'
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 30; clear = 'F9'; setup = 'no ravager' } }
         @{ Keys = @('W:400', 'F7'); Every = 700; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; by = 'by=Sunderer'; seconds = 40; setup = 'no blow on the ravager' } }
-        @{ Keys = @('F6', 'F7', 'F6', 'F5', 'F6', 'F4'); Every = 700; Observe = @{ name = 'avoided'; cond = 'log'; kind = 'SPELL_MISSED'; spell = 'spell=Sunder Armor'; by = 'by=Sunderer'; seconds = 140 } }
+        # Without own blows the ravager lives longer. The rage comes from its bites and from Bloodrage.
+        @{ Keys = @('F6', 'F8', 'F6', 'F5', 'F8', 'F4'); Every = 700; Observe = @{ name = 'avoided'; cond = 'log'; kind = 'SPELL_MISSED'; spell = 'spell=Sunder Armor'; by = 'by=Sunderer'; seconds = 140 } }
         @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'end'; cond = 'wait'; wait = 1.5; seconds = 3 } }
     )
     NotProven = 'How often it happens'

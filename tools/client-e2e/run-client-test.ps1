@@ -166,9 +166,15 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
                 if ($null -ne $p.missOnVictim) { $script:aim += "hitBonus=$($p.hitBonus) missOnVictim=$([math]::Round($p.missOnVictim, 4))" }
             }
         }
+        # A fight fills the list of the server within seconds. PacketsKeep joins the looks, so that a long order of packets can be seen.
+        if ($definition.PacketsKeep -and ((Get-Date) - $asked).TotalSeconds -ge 1.5) {
+            $asked = Get-Date
+            $rows = @((Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":64}" | ConvertFrom-Json).packets | ForEach-Object { "$($_.dir) $($_.name) $($_.len)" })
+            $script:packets += (@(NewPackets $script:rows $rows) -join "`n") + "`n"; $script:rows = $rows
+        }
         # Only the last 200 packets are kept by the server, so look now and then.
         $until = if ($definition.PacketsUntil) { $definition.PacketsUntil } else { 'CMSG_CAST_SPELL' }
-        if (((Get-Date) - $asked).TotalSeconds -ge 1.5 -and $script:packets -notmatch $until) {
+        if (!$definition.PacketsKeep -and ((Get-Date) - $asked).TotalSeconds -ge 1.5 -and $script:packets -notmatch $until) {
             $script:packets = Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":200}"; $asked = Get-Date
         }
         Start-Sleep -Milliseconds 100

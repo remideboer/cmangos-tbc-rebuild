@@ -194,8 +194,8 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.316;;Lifetap;;Theramore Combat Dummy;8;12;none;60;85;27215*1/30912*1;;;;;
 6.317;;Shifter;;Theramore Combat Dummy;20;12;none;60;200;26982*1/18562*1/768*1;;;;;Also judges 6.318
 6.321;;Commander;;Theramore Combat Dummy;8;12;none;60;420;20375*4/20271*10;;;;;Last of the paladin: it spends the mana
-6.323;16;Privateer;;Bloodsail Swashbuckler;30;12;meet;60;150;;;;yes;yes;Also gives the numbers for 6.324
-6.324;17;Privateer;any;;;;none;20;45;;;;;;Right after 6.323
+6.323;;Privateer;;Bloodsail Swashbuckler;30;12;meet;60;150;;;;yes;yes;Also gives the numbers for 6.324
+6.324;;Privateer;any;;;;none;20;45;;;;;;Right after 6.323
 6.327;;Igniter;;Theramore Combat Dummy;20;12;none;60;420;8446*10;6149*5;;;;Three of the five potions
 6.330;;Blinker;;Theramore Combat Dummy;25;12;none;60;80;30451*4;;;;;
 6.336;;Caller;;;;;none;60;90;;;;;;
@@ -203,22 +203,23 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.343;;Infiltrator;;;;;none;60;60;;;;;;
 6.344;;Medium;;;;;none;60;90;;13544*1;;;;
 6.350;;Commander;;Theramore Combat Dummy;8;12;none;60;400;20375*2/31801*3/31892*2/20271*3;;;;;
-6.221;1;Totemic;;;;;none;1;80;8155*1/6364*1/6375*1/8512*1/2484*1;;;;;
-6.226;15;Totemic;any;Young Stranglethorn Tiger;45;12;meet;60;300;8232*1/8027*1/10399*1;;;;yes;
+6.221;;Totemic;;;;;none;1;80;8155*1/6364*1/6375*1/8512*1/2484*1;;;;;
+6.226;9;Totemic;any;Young Stranglethorn Tiger;45;12;meet;60;300;8232*1/8027*1/10399*1;;;;yes;
 6.232;;Seeder;;Scarlet Paladin;30;12;leave;25;90;27243*2/27209*2;;;;;
-6.236;8;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;17*1/10893*1;;;;yes;
-6.246;9;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;220;697*1/3700*1;6265*1;;;;The voidwalker fights. Also judges 6.250
-6.249;18;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;270;6217*1/8288*4;;;yes;yes;
+6.236;;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;17*1/10893*1;;;;yes;
+6.246;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;220;697*1/3700*1;6265*1;;;;The voidwalker fights
+6.250;7;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;130;688*1;;;;;The imp shoots at the tiger
+6.249;8;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;270;6217*1/8288*4;;;yes;yes;
 6.253;;Outfitter;any;Young Stranglethorn Tiger;45;12;meet;60;250;;;;;yes;
-6.259;5;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2894*1;;;;;Once in 20 minutes
-6.259-earth;19;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2062*1;;;;;Two minutes or more after 6.259, once in 20 minutes
+6.259;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2894*1;;;;;Once in 20 minutes
+6.259-earth;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2062*1;;;;;Two minutes or more after 6.259, once in 20 minutes
 6.264;;Longshot;;Theramore Combat Dummy;35;12;none;60;200;34074*1/27019*8;28056*20;;;;
-6.265;10;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;19265*1/19310*1/10945*1;;;;yes;
-6.266;4;Wardbreaker;;;;;none;60;90;;;;;yes;Also judges 6.365
-6.287;11;Thornguard;;Talbuk Thorngrazer;45;12;meet;60;300;27136*3;;;;yes;
-6.288;14;Thornguard;any;Talbuk Thorngrazer;60;12;meet;60;250;27179*4;;;;yes;
-6.337;13;Tinkerer;any;;;;none;1;100;;8529*5/6657*1/20397*1;;;;
-6.339;12;Tinkerer;;Young Stranglethorn Tiger;45;12;leave;40;190;;;;;yes;Also judges 6.338
+6.265;6;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;19265*1/19310*1/10945*1;;;;yes;
+6.266;;Wardbreaker;;;;;none;60;90;;;;;yes;Also judges 6.365
+6.287;1;Thornguard;;Talbuk Thorngrazer;45;12;meet;60;300;27136*3;;;;yes;
+6.288;;Thornguard;any;Talbuk Thorngrazer;60;12;meet;60;250;27179*4;;;;yes;
+6.337;;Tinkerer;any;;;;none;1;100;;8529*5/6657*1;;;;
+6.339;10;Tinkerer;;Young Stranglethorn Tiger;45;12;leave;40;190;;;;;yes;Also judges 6.338
 6.347;;Trancer;;Defias Bandit;;12;none;60;100;139*4;;;;;
-6.351;6;Enslaver;;Lesser Felguard;30;12;none;60;180;1098*4;6265*4;;;yes;Also judges 6.352
-6.355;7;Mindbender;;Defias Rogue Wizard;30;12;none;60;230;605*4;;;;yes;Another wizard may join
+6.351;4;Enslaver;;Lesser Felguard;30;12;none;60;180;1098*4;6265*4;;;yes;Also judges 6.352
+6.355;5;Mindbender;;Defias Rogue Wizard;30;12;none;60;230;605*4;;;;yes;Another wizard may join

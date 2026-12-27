@@ -5,7 +5,8 @@ $enemy = 'Defias Rogue Wizard'
     Seconds = 230
     Patience = 5 # the wizard attacks at the end: no logout, the client is closed
     # The client names the wizard as its mover, and the next walking is that of the wizard.
-    PacketsUntil = '(?s)CMSG_CAST_SPELL.*SMSG_CLIENT_CONTROL_UPDATE.*CMSG_SET_ACTIVE_MOVER.*MSG_MOVE_START_FORWARD'
+    PacketsKeep = $true
+    PacketsUntil = '(?s)CMSG_CAST_SPELL.*CMSG_SET_ACTIVE_MOVER.*MSG_MOVE_START_FORWARD'
     Helpers = @{ F9 = "/target $enemy"; F5 = '/stopcasting' }
     Watch = @{ log = $true; cast = $true; own = $true; pet = $true; petbar = $true; bars = $true; position = $true; enemy = $enemy; plates = $true }
     Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
@@ -35,8 +36,8 @@ $enemy = 'Defias Rogue Wizard'
         if ($lead) {
             $was = Held 'position' $lead.From; $is = Held 'position' $lead.To
             Check 'The keys do not move the priest' ($was.Text -eq $is.Text) "$($was.Text) to $($is.Text)"
-            $taken = $Packets -match '(?s)CMSG_CAST_SPELL.*SMSG_CLIENT_CONTROL_UPDATE.*CMSG_SET_ACTIVE_MOVER'
-            Check 'The client takes over the wizard' $taken 'CMSG_SET_ACTIVE_MOVER after SMSG_CLIENT_CONTROL_UPDATE'
+            $taken = $Packets -match '(?s)CMSG_CAST_SPELL.*CMSG_SET_ACTIVE_MOVER'
+            Check 'The client takes over the wizard' $taken 'CMSG_SET_ACTIVE_MOVER after the cast'
             if ($taken) { Check 'and walks with it' ($Packets -match $definition.PacketsUntil) 'MSG_MOVE_START_FORWARD after that' }
         }
         if ($stop) { Check 'The control stops' ($stop.Met -and !"$((Held 'petbar' ($stop.To + 0.3)).F.names)") $(if ($stop.Met) { '{0:0.0} s' -f ($stop.To - $stop.From) } else { 'it stays' }) }

@@ -451,3 +451,34 @@ TC-6.249;2026-12-27;926e1d1;automatisch;1;inconclusive;Curse of Agony ging niet 
 TC-6.323;2026-12-27;926e1d1;automatisch;1;inconclusive;De piraat vluchtte met 5% health en kwam van achteren terug;"De warrior draait niet mee. Hij is nu level 50 en heeft Mortal Strike; nog een keer";20261227-023931-6.323-1
 TC-6.324;2026-12-27;926e1d1;automatisch;1;inconclusive;De warrior was dood bij het inloggen;"Gevolg van TC-6.323; samen nog een keer";20261227-024308-6.324-1
 TC-6.315;2026-12-27;926e1d1;automatisch;1;pass;Rupture duurt 8,0 s met een punt en 16,0 s met vijf (85 en 137 per tik). Envenom licht op met Deadly Poison, doet 1920 en haalt het gif weg;Het script zocht Deadly Poison, maar de debuff heet Deadly Poison VII. Dezelfde opname opnieuw beoordeeld;20261227-024425-6.315-1
+TC-6.221;2026-12-27;39c59e2;automatisch;1;pass;"Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook";D-55 is weg;20261227-034420-6.221-1
+TC-6.306;2026-12-27;39c59e2;automatisch;1;inconclusive;"Geen misser bij 18 keer Sunder Armor; toen was de ravager dood";"Een op de tien wordt ontweken. Het script slaat nu niet meer zelf; nog een keer";20261227-034634-6.306-1
+TC-6.364;2026-12-27;39c59e2;automatisch;1;pass;"Bij 18 keer Sunder Armor op de helling nooit ""Out of range""";D-53 is weg;20261227-034634-6.306-1
+TC-6.15;2026-12-27;39c59e2;automatisch;1;fail;Geen Frostbolt in het gevechtslog, terwijl de mana van de wizard van 100 naar 8% ging. De speler verloor geen health: elke bolt is geweerd, zonder een woord;D-57;20261227-035104-6.15-1
+TC-6.242;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen Frostbolt raakte;"Gevolg van D-57 en van veel weerstand; nog een keer";20261227-035104-6.15-1
+TC-6.266;2026-12-27;39c59e2;automatisch;1;pass;"Vier keer 10 vuurschade, steeds 3 s na elkaar; buiten het vuur niets";D-56 is weg;20261227-035320-6.266-1
+TC-6.365;2026-12-27;39c59e2;automatisch;1;pass;Vier keer precies 10;D-56 is weg;20261227-035320-6.266-1
+TC-6.259;2026-12-27;39c59e2;automatisch;1;pass;De Greater Fire Elemental doet 27 treffers op de pop, onder meer Fire Nova voor 1634;De Fire Elemental Totem;20261227-035626-6.259-1
+TC-6.259;2026-12-27;39c59e2;automatisch;1;pass;De Greater Earth Elemental geeft de pop 15 klappen, de eerste voor 568;De Earth Elemental Totem;20261227-044605-6.259-earth-1
+TC-6.351;2026-12-27;39c59e2;automatisch;1;inconclusive;De Lesser Felguard gehoorzaamt en heeft Fire Shield en Knockdown op de balk. Na 6 yard stond de warlock tegen een wand;"Het script loopt nu de vrije kant op; nog een keer";20261227-035853-6.351-1
+TC-6.352;2026-12-27;39c59e2;automatisch;1;inconclusive;Weggestuurd is de balk na 0,4 s leeg. Een Succubus Minion doodde de felguard voor hij iets kon doen;Dezelfde opname opnieuw beoordeeld. Nog een keer;20261227-035853-6.351-1
+TC-6.351;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen felguard in de buurt;De gedode felguard komt pas na een uur terug;20261227-043411-6.351-1
+TC-6.355;2026-12-27;39c59e2;automatisch;1;inconclusive;De wizard gehoorzaamt, de priest staat stil en na de controle raakt een Frostbolt de priest. De pakketten van de client waren al uit de lijst van de server;Het script bewaart nu alle pakketten;20261227-040152-6.355-1
+TC-6.355;2026-12-27;39c59e2;automatisch;1;fail;De client neemt de wizard over (CMSG_SET_ACTIVE_MOVER) en loopt ermee, en de priest staat stil. Na de controle is geen aanval op de priest te zien, terwijl de wizard wel Frostbolt op hem doet;D-57. Dezelfde opname opnieuw beoordeeld;20261227-043652-6.355-1
+TC-6.236;2026-12-27;39c59e2;automatisch;1;pass;Een beet van 15 op het schild kost de tijger 7;;20261227-040513-6.236-1
+TC-6.246;2026-12-27;39c59e2;automatisch;1;pass;Zes keer 24 health van de warlock, en 64 per seconde voor de voidwalker;Dezelfde opname opnieuw beoordeeld: TC-6.250 heeft nu een eigen test;20261227-040748-6.246-1
+TC-6.250;2026-12-27;39c59e2;automatisch;1;inconclusive;Life Tap gaf de warlock 230 mana. De voidwalker was vol;Dezelfde opname opnieuw beoordeeld. Een voidwalker verbruikt bijna niets;20261227-040748-6.246-1
+TC-6.250;2026-12-27;39c59e2;automatisch;1;inconclusive;De imp schoot, maar Firebolt rang 1 kost maar 10 mana;"De imp leert nu eerst rang 4; nog een keer";20261227-042433-6.250-1
+TC-6.265;2026-12-27;39c59e2;automatisch;1;inconclusive;De priest was dood bij het inloggen;Hij stond na TC-6.236 nog in gevecht. Nu voor TC-6.236 of na een nieuwe start;20261227-041046-6.265-1
+TC-6.287;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen klap op de talbuk: hij liep opzij;Judgement haalt hem nu dichterbij;20261227-041247-6.287-1
+TC-6.339;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen tijger in de buurt;Een gedode tijger komt pas na een uur terug en er lopen er maar drie. Nog een keer na een nieuwe start;20261227-041736-6.339-1
+TC-6.338;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen tijger in de buurt;Een gedode tijger komt pas na een uur terug en er lopen er maar drie. Nog een keer na een nieuwe start;20261227-041736-6.339-1
+TC-6.249;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen tijger in de buurt;Een gedode tijger komt pas na een uur terug en er lopen er maar drie. Nog een keer na een nieuwe start;20261227-042052-6.249-1
+TC-6.226;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen tijger in de buurt;Een gedode tijger komt pas na een uur terug en er lopen er maar drie. Nog een keer na een nieuwe start;20261227-043054-6.226-1
+TC-6.323;2026-12-27;39c59e2;automatisch;1;pass;De piraat sterft en het venster met reputatie toont de nieuwe standen;;20261227-042712-6.323-1
+TC-6.324;2026-12-27;39c59e2;automatisch;1;pass;Na opnieuw inloggen zijn alle vijf de standen gelijk;;20261227-042918-6.324-1
+TC-6.306;2026-12-27;39c59e2;automatisch;1;inconclusive;Geen ravager in de buurt;Een gedode ravager komt pas na een uur terug;20261227-044029-6.306-1
+TC-6.288;2026-12-27;39c59e2;automatisch;1;pass;"15 keer geblokt en 13 keer 161 schade van Holy Shield; nooit zonder block";Het script telde een geblokte Talbuk Strike en Gore eerst niet mee. Dezelfde opname opnieuw beoordeeld;20261227-044249-6.288-1
+TC-6.337;2026-12-27;39c59e2;automatisch;1;pass;Vier flessen Noggenfogger geven elk een effect en Savory Deviate Delight geeft Yaaarrrr;Dezelfde opname opnieuw beoordeeld: de toverstaf werkt volgens Spell.dbc alleen op een groepslid en staat nu in TC-6.366;20261227-041543-6.337-1
+TC-6.337;2026-12-27;39c59e2;automatisch;1;pass;"Net zo; op de schermafdrukken een klein skelet en een piraat";Dezelfde opname opnieuw beoordeeld: de toverstaf werkt volgens Spell.dbc alleen op een groepslid en staat nu in TC-6.366;20261227-044832-6.337-1
+TC-6.287;2026-12-27;39c59e2;automatisch;1;inconclusive;De talbuk was een minuut lang nooit binnen 20 yard;TC-6.288 had de dichtstbijzijnde net gedood. In de volgende ronde als eerste;20261227-045029-6.287-1

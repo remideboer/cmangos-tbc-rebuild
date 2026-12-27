@@ -30,7 +30,7 @@ characters:
     race: gnome
     class: warrior
     level: 70
-    at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
+    at: {map: 0, x: -11654.8, y: -135.8, z: 18.3, o: 4.45}
     zone: 33
     skills: {202: 375}                                    # Engineering: the Shrink Ray asks for 205
     items:

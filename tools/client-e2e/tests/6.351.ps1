@@ -9,8 +9,9 @@ $enemy = 'Lesser Felguard'
     Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
         # The spell takes 3 seconds, and it can be resisted.
         @{ Keys = @('1'); Every = 4500; Observe = @{ name = 'enslave'; cond = 'petspell'; spell = 'Knockdown'; seconds = 40 } }
-        @{ Keys = @('A:1000'); Every = 60000; Observe = @{ name = 'around'; cond = 'wait'; wait = 2; seconds = 4 } }
-        @{ Keys = @('W:3000'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 9; seconds = 11 } }
+        # To the right of the felguard the ground is free. Behind the start there is a wall, and on the left stands a succubus.
+        @{ Keys = @('D:350'); Every = 60000; Observe = @{ name = 'around'; cond = 'wait'; wait = 2; seconds = 4 } }
+        @{ Keys = @('W:3000'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 6; seconds = 8 } }
         @{ Keys = @('F5'); Every = 3000; Observe = @{ name = 'dismiss'; cond = 'pet'; on = $false; seconds = 15 } }
         @{ Keys = @(); Observe = @{ name = 'revenge'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; to = 'to=Enslaver'; seconds = 20 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1; seconds = 3 } }
@@ -41,6 +42,10 @@ $enemy = 'Lesser Felguard'
             Check 'and does not strike the warlock' (!$blows) "$blows blows"
         }
         if ($dismiss) { Check '6.352 Sent away, it leaves the bar' ($dismiss.Met -and !"$((Held 'petbar' ($dismiss.To + 0.3)).F.names)") $(if ($dismiss.Met) { '{0:0.0} s' -f ($dismiss.To - $dismiss.From) } else { 'it stays' }) }
-        if ($dismiss -and $dismiss.Met -and $revenge) { Check '6.352 and turns on the warlock' $revenge.Met $(if ($revenge.Met) { '{0:0.0} s later' -f ($revenge.To - $dismiss.To) } else { 'never' }) }
+        if ($dismiss -and $dismiss.Met -and $revenge) {
+            # A felguard that another creature kills cannot turn on anyone.
+            $killed = !$revenge.Met -and @(Lines 'enemy' 'dead=1' | Where-Object { $_.At -gt $dismiss.To -and $_.At -le $revenge.To }).Count
+            Check '6.352 and turns on the warlock' $(if (!$killed) { $revenge.Met }) $(if ($revenge.Met) { '{0:0.0} s later' -f ($revenge.To - $dismiss.To) } elseif ($killed) { 'killed by another one' } else { 'never' })
+        }
     }
 }
