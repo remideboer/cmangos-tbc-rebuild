@@ -2209,6 +2209,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-942` — The donkey is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-943` — With `TravelDonkey.Enable = 0` spell, button and ride are gone after the next login and a cast does nothing; with 1 the spell is back once. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-944` — Who logs out on the donkey rides on after the login. (**p0_junit** `TravelDonkeyTest`; not client-tested)
+- [x] `TP-SL34-945` — No clock ends a ride: ten minutes on Travel Donkey **60002**, again after a login, and on a mount with DurationIndex 21. (**p0_junit** `TravelDonkeyTest`, `MountTest`; not client-tested)
+- [x] `TP-SL34-946` — Custom: a companion gets on the mount display of its owner and off it with `SMSG_DISMOUNT`, together with the owner. (**p0_junit** `CompanionRidingTest`, as 947 to 949; not client-tested)
+- [x] `TP-SL34-947` — It is still beside its owner after a ride at 9.1 yards a second.
+- [x] `TP-SL34-948` — It fights on foot while the owner stays mounted, and rides again after the fight.
+- [x] `TP-SL34-949` — On Stay and in an animal form it does not sit on a mount.
 - [x] `TP-SL34-950` — Custom: with the Hearthstone to an inn on the same map every living companion arrives with its owner, also one on Stay out of sight; the client gets `SMSG_DESTROY_OBJECT` for the old place and a create for the new one. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 - [x] `TP-SL34-951` — To another continent they are the same companions, with health and role as before; nothing about them goes out during the loading screen, and after `MSG_MOVE_WORLDPORT_ACK` the client has them and `SMSG_PET_SPELLS`. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 - [x] `TP-SL34-952` — At the inn they follow again. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)

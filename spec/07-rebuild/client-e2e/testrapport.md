@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 341 | 210 | 0 | 2 | 6 | 123 |
+| Overig werk zonder eigen testpersonage | 344 | 210 | 0 | 2 | 6 | 126 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 537 | 317 | 0 | 3 | 8 | 209 |
+| **Totaal** | 540 | 317 | 0 | 3 | 8 | 212 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1167,6 +1167,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.451 | De ezel blijft tot ik zelf afstijg | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.452 | Een companion rijdt mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.453 | Een companion vecht te voet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 

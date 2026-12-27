@@ -250,6 +250,13 @@ public final class CompanionBehavior {
             }
             world.spells.rules.rituals.letGo(body);
         }
+        boolean free = !body.inCombat && !companion.isCasting() && companion.requestedSpellId() == 0
+                && body.channelUntilMs == 0 && owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW
+                && (!CompanionRiding.rides(owner) || assistTarget(world, owner) == 0);
+        if (CompanionRiding.update(world, owner, companion, body, free)) {
+            followOwner(world, owner, body, diff);
+            return;
+        }
         // Positive EFFECT_HEAL autocast (self → owner → party and other companions) before hostile victim work.
         if (companion.isCasting()) {
             SpellEngine.SpellInfo pendingSp = world.spells.info(companion.pendingSpellId());
@@ -1742,12 +1749,13 @@ public final class CompanionBehavior {
         if (walkMode) {
             return UpdateBuilder.WALK;
         }
+        float run = CompanionRiding.rides(owner) ? CompanionRiding.speed(owner) : UpdateBuilder.RUN;
         if (distanceToGoal > FOLLOW_REPATH_RANGE) {
-            return UpdateBuilder.RUN;
+            return run;
         }
         boolean moving = (flags & (MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_BACKWARD
                 | MovementInfo.MOVEFLAG_STRAFE_LEFT | MovementInfo.MOVEFLAG_STRAFE_RIGHT)) != 0;
-        return moving ? UpdateBuilder.RUN : UpdateBuilder.WALK;
+        return moving ? run : UpdateBuilder.WALK;
     }
 
     static void broadcastMove(World world, Player owner, Creature body, byte[] spline) {

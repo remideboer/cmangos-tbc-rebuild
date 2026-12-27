@@ -2568,6 +2568,32 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het vinkje weer aanzet en de worldserver opnieuw start
       Dan staat Travel Donkey weer in het spreukenboek
 
+    @TC-6.451 @handmatig
+    Scenario: De ezel blijft tot ik zelf afstijg
+      Gegeven "Donkeyrider" op tester23 staat buiten in Goldshire
+      Als ik op Travel Donkey klik en daarna 2 minuten niets doe
+      Dan zit ik nog op de ezel
+      Als ik daarna 2 minuten rondrijd
+      Dan zit ik nog op de ezel
+      Als ik "/dismount" typ
+      Dan sta ik op de grond
+
+    @TC-6.452 @handmatig
+    Scenario: Een companion rijdt mee
+      Gegeven "Donkeyrider" op tester23 heeft "Horserider" als companion bij zich
+      Als ik op Travel Donkey klik en 3 seconden stilsta
+      Dan zit ook de companion op een ezel
+      En blijft hij bij me als ik 20 seconden rijd
+      Als ik "/dismount" typ
+      Dan staat ook de companion op de grond
+
+    @TC-6.453 @handmatig
+    Scenario: Een companion vecht te voet
+      Gegeven ik rijd als "Donkeyrider" op de ezel met "Horserider" als companion
+      Als een vijand ons aanvalt
+      Dan stijgt de companion af en vecht hij, terwijl ik blijf zitten
+      En zit hij na het gevecht weer op een ezel
+
   Regel: Companions reizen mee met de Hearthstone van hun baas
 
     @TC-6.433 @auto

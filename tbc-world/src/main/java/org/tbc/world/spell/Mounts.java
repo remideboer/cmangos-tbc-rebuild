@@ -98,7 +98,12 @@ public final class Mounts {
         if (onFootOnly.contains(p.mapId)) {
             return SPELL_FAILED_NO_MOUNTS_ALLOWED;
         }
-        return RIDES_IN.contains(p.shapeshiftForm()) ? -1 : SPELL_FAILED_NOT_SHAPESHIFT;
+        return ridesIn(p.shapeshiftForm()) ? -1 : SPELL_FAILED_NOT_SHAPESHIFT;
+    }
+
+    /** A bear or another animal does not sit on a horse; a stance, stealth and Shadowform do not matter. */
+    public static boolean ridesIn(int form) {
+        return RIDES_IN.contains(form);
     }
 
     /** SpellMgr::GetSpellAllowedInLocationError: the continent of Outland, or a game master. */
@@ -169,7 +174,7 @@ public final class Mounts {
     }
 
     /** Unit::Unmount of a rider: SMSG_DISMOUNT (packed guid) for everyone who sees it. */
-    void left(SpellEngine e, Unit rider) {
+    public void left(SpellEngine e, Unit rider) {
         GameMap map = e.rules.scripts.mapOf(rider);
         if (map != null) {
             WowBuffer b = new WowBuffer(9);
