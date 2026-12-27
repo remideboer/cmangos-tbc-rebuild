@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.CompanionTravel;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.content.TaxiNode;
@@ -179,6 +180,7 @@ public final class TaxiFlight {
         if (p.x != before[0] || p.y != before[1] || !p.alive()) {
             // Someone else moved the player: no flight any more.
             end(world, p);
+            CompanionTravel.land(world, p);
             return;
         }
         ride.elapsedMs += diff;
@@ -194,6 +196,7 @@ public final class TaxiFlight {
             if (to != null) {
                 world.teleport(p, to.mapId(), to.x(), to.y(), to.z(), p.o);
             }
+            CompanionTravel.land(world, p);
             return;
         }
         ride.revealInMs -= diff;
@@ -230,6 +233,7 @@ public final class TaxiFlight {
             p.relocate(to.x(), to.y(), to.z(), p.o);
             world.map(p.mapId, p.instanceId).reindex(p, ox, oy);
         }
+        CompanionTravel.land(world, p);
     }
 
     private static void show(World world, Player p) {

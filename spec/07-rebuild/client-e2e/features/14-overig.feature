@@ -2594,6 +2594,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan stijgt de companion af en vecht hij, terwijl ik blijf zitten
       En zit hij na het gevecht weer op een ezel
 
+    @TC-6.454 @handmatig
+    Scenario: Companions zijn mee na een flight path
+      Gegeven "Hearther" op tester25 staat in Sentinel Hill met "Voyager" als companion
+      Als ik bij Thor, de flight master, naar Stormwind vlieg
+      Dan staat de companion bij de landing naast mij
+      En volgt hij mij als ik wegloop
+
+    @TC-6.455 @handmatig
+    Scenario: Uitloggen tijdens een flight path
+      Gegeven ik vlieg als "Hearther" van Stormwind naar Sentinel Hill met "Voyager" als companion
+      Als ik onderweg uitlog en daarna inlog met "Voyager"
+      Dan staat "Voyager" bij de flight master van Sentinel Hill
+
   Regel: Companions reizen mee met de Hearthstone van hun baas
 
     @TC-6.433 @auto

@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 344 | 210 | 0 | 2 | 6 | 126 |
+| Overig werk zonder eigen testpersonage | 346 | 210 | 0 | 2 | 6 | 128 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 540 | 317 | 0 | 3 | 8 | 212 |
+| **Totaal** | 542 | 317 | 0 | 3 | 8 | 214 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1170,6 +1170,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.451 | De ezel blijft tot ik zelf afstijg | handmatig | ⬜ niet uitgevoerd |  |  | D-71: hersteld in `95622bc9` |
 | TC-6.452 | Een companion rijdt mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.453 | Een companion vecht te voet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.454 | Companions zijn mee na een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.455 | Uitloggen tijdens een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 

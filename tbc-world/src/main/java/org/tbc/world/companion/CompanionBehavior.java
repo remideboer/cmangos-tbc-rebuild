@@ -87,6 +87,10 @@ public final class CompanionBehavior {
         }
         AreaLoot.tick(world, owner, diff);
         CompanionSaves.flush(world, owner, world.nowMs());
+        if (owner.taxiRide != null) {
+            CompanionTravel.board(world, owner);
+            return;
+        }
         for (int slot = 0; slot < owner.companions.length; slot++) {
             Companion companion = owner.companions[slot];
             if (companion != null && companion.pet() != null && companion.pet().alive && !companion.arriving) {

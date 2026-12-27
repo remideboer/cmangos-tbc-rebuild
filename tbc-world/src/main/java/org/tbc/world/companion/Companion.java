@@ -33,7 +33,7 @@ public final class Companion {
     public long noWayUntilMs;
     /** Near-death escape: already launched flee motion. */
     public boolean fleeing;
-    /** Its owner is on the way to the inn and takes it along, so the change of map does not send it home. */
+    /** Off the map: on the way with its owner, to the inn or on a flight path. A change of map does not send it home. */
     boolean leaving;
     /** On the new map, where it waits for the loading screen of its owner. */
     boolean arriving;

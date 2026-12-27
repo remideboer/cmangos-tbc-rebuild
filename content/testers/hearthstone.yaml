@@ -4,7 +4,7 @@
 account: tester25
 characters:
   - name: Hearther
-    tests: "6.433"
+    tests: "6.433, 6.454, 6.455"
     race: human
     class: warrior
     level: 20

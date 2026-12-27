@@ -2265,6 +2265,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-997` — Custom: one player leads a raid of ten with nine companions; ending it, or another player who joins, leaves four.
 - [x] `TP-SL34-998` — Custom: a raid with companions is two parties, and an aura reaches one of them.
 - [x] `TP-SL34-999` — Custom: a saved raid comes back, and goes along with Play.
+- [x] `TP-SL34-1030` — Custom: companions leave the map when their owner takes a flight path, stand beside the owner at the landing and follow again. (**p0_junit** `CompanionFlightTest`, as all to 1035; not client-tested)
+- [x] `TP-SL34-1031` — A flight with a stop in between is one journey for them.
+- [x] `TP-SL34-1032` — Who logs out in the air has the companions saved at the destination.
+- [x] `TP-SL34-1033` — A flight that ends on another map takes them through the loading screen.
+- [x] `TP-SL34-1034` — The dead stay where they lie, and one sent home in the air does not land.
+- [x] `TP-SL34-1035` — An enemy at the start forgets a companion that leaves.
 - [x] `TP-SL34-1000` — In a group every corpse is the turn of the next player near. (**p0_junit** `GroupLootTest`, as all to 1012; not client-tested)
 - [x] `TP-SL34-1001` — What the turn leaves in the corpse is for everyone, and the group reads who got it.
 - [x] `TP-SL34-1002` — The highest need wins a green item and gets it; need goes before greed.

@@ -14,8 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Companions go to the inn with the Hearthstone of their owner, however far away they stand. They keep what they have:
- * health, mana, auras, cooldowns, role and orders. The dead do not travel. See docs/features/companions-hearthstone.md.
+ * Companions go to the inn with the Hearthstone of their owner, and along with a flight path, however far away they stand.
+ * They keep what they have: health, mana, auras, cooldowns, role and orders. The dead do not travel. See
+ * docs/features/companions-hearthstone.md and companions-flight-paths.md.
  */
 public final class CompanionTravel {
     private CompanionTravel() {
@@ -23,24 +24,39 @@ public final class CompanionTravel {
 
     /** The Hearthstone is done: {@code owner} and the living companions leave for the inn of {@code owner}. */
     public static void hearth(World world, Player owner) {
-        List<Companion> along = living(owner);
+        board(world, owner);
+        try {
+            world.teleport(owner, owner.bindMap, owner.bindX, owner.bindY, owner.bindZ, owner.o);
+        } finally {
+            land(world, owner);
+        }
+    }
+
+    /** The living companions leave the map and wait for {@link #land}, where their owner arrives. */
+    static void board(World world, Player owner) {
         GameMap from = world.map(owner.mapId, owner.instanceId);
+        List<Companion> along = living(owner);
         for (Companion c : along) {
             c.leaving = true;
             letGo(world, owner, c);
             CompanionService.takeOffMap(world, owner, c.worldBody());
         }
+        along.forEach(c -> CombatLeaveService.forget(world, from, c.worldBody()));
         if (!along.isEmpty() && owner.trade != null && owner.trade.companionTrade) {
             SocialHandler.cancelCompanionTrade(owner);
         }
-        try {
-            world.teleport(owner, owner.bindMap, owner.bindX, owner.bindY, owner.bindZ, owner.o);
-        } finally {
-            along.forEach(c -> {
+    }
+
+    /** Who left with {@code owner} stands beside {@code owner} again, also after a flight path. */
+    public static void land(World world, Player owner) {
+        if (owner.companions == null) {
+            return;
+        }
+        for (Companion c : owner.companions) {
+            if (c != null && c.leaving) {
                 c.leaving = false;
-                CombatLeaveService.forget(world, from, c.worldBody());
                 place(world, owner, c);
-            });
+            }
         }
     }
 
@@ -61,7 +77,7 @@ public final class CompanionTravel {
     private static List<Companion> living(Player owner) {
         List<Companion> found = new ArrayList<>();
         for (Companion c : owner.companions) {
-            if (c != null && c.pet() != null && c.worldBody() != null && c.worldBody().alive()) {
+            if (c != null && !c.leaving && c.pet() != null && c.worldBody() != null && c.worldBody().alive()) {
                 found.add(c);
             }
         }
