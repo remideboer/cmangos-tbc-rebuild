@@ -8,6 +8,7 @@ import org.tbc.world.world.World;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** Raid convert, ready check, offline leader. Layout: spec/03-protocol/packets/group.md */
 public final class GroupHandler {
@@ -23,6 +24,8 @@ public final class GroupHandler {
                 .register(Opcodes.CMSG_GROUP_SWAP_SUB_GROUP, (s, w, in) -> swapSubGroup(s, in))
                 .register(Opcodes.CMSG_REQUEST_RAID_INFO, (s, w, in) -> requestRaidInfo(s))
                 .register(Opcodes.MSG_RAID_READY_CHECK, (s, w, in) -> readyCheck(s, in))
+                .register(Opcodes.MSG_RAID_READY_CHECK_FINISHED, (s, w, in) -> readyCheckFinished(s))
+                .register(Opcodes.MSG_PARTY_ASSIGNMENT, (s, w, in) -> partyAssignment(s, in))
                 .register(Opcodes.MSG_RAID_TARGET_UPDATE, (s, w, in) -> raidTargetUpdate(s, in))
                 .register(Opcodes.MSG_RANDOM_ROLL, (s, w, in) -> randomRoll(s, in))
                 .register(Opcodes.MSG_MINIMAP_PING, (s, w, in) -> minimapPing(s, in));
@@ -67,43 +70,94 @@ public final class GroupHandler {
         if (chosen == null) {
             return;
         }
-        g.leaderGuid = chosen.guid;
         g.leaderLastOnlineMs = now;
+        lead(g, chosen);
+        sendList(g);
+    }
+
+    /** Group::ChangeLeader, without the list. */
+    static void lead(Group g, Player next) {
+        g.leaderGuid = next.guid;
         WowBuffer data = new WowBuffer(16);
-        data.putCString(chosen.name);
-        byte[] payload = data.array();
-        for (Player m : g.members) {
-            if (m.session != null) {
-                m.session.send(Opcodes.SMSG_GROUP_SET_LEADER, payload);
-                m.session.send(Opcodes.SMSG_GROUP_LIST, g.listFor(m));
-            }
-        }
+        data.putCString(next.name);
+        broadcast(g, Opcodes.SMSG_GROUP_SET_LEADER, data.array());
     }
 
     public static void raidConvert(WorldSession s) {
         Player p = s.player();
-        if (p.group == null || p.group.leaderGuid != p.guid || p.group.members.size() < 2) {
+        if (p.group == null || !p.group.leads(p) || p.group.members.size() < 2) {
             return;
         }
+        SocialHandler.partyResult(s, SocialHandler.PARTY_OP_INVITE, "", SocialHandler.ERR_PARTY_OK);
         p.group.raid = true;
-        for (Player m : p.group.members) {
-            if (m.session != null) {
-                m.session.send(Opcodes.SMSG_GROUP_LIST, p.group.listFor(m));
-            }
-        }
+        sendList(p.group);
     }
 
+    /** HandleRaidReadyCheckOpcode: empty asks everyone, a byte is the answer for who may ask. */
     public static void readyCheck(WorldSession s, WowBuffer in) {
         Player p = s.player();
-        if (in.remaining() != 0 || p.group == null) {
+        Group g = p.group;
+        if (g == null) {
+            return;
+        }
+        if (in.remaining() != 0) {
+            confirm(g, p.guid, in.getU8());
+            return;
+        }
+        if (!g.manages(p)) {
             return;
         }
         WowBuffer req = new WowBuffer(8);
         req.putU64(p.guid);
-        byte[] payload = req.array();
-        for (Player m : p.group.members) {
+        broadcast(g, Opcodes.MSG_RAID_READY_CHECK, req.array());
+        g.members.stream().filter(m -> m.session == null).forEach(m -> confirm(g, m.guid, 0));
+    }
+
+    /** Group::BroadcastReadyCheck. */
+    private static void confirm(Group g, long who, int state) {
+        WowBuffer out = new WowBuffer(9);
+        out.putU64(who);
+        out.putU8(state);
+        for (Player m : g.members) {
+            if (m.session != null && g.manages(m)) {
+                m.session.send(Opcodes.MSG_RAID_READY_CHECK_CONFIRM, out.array());
+            }
+        }
+    }
+
+    static void readyCheckFinished(WorldSession s) {
+        Player p = s.player();
+        if (p.group != null && p.group.manages(p)) {
+            broadcast(p.group, Opcodes.MSG_RAID_READY_CHECK_FINISHED, new byte[0]);
+        }
+    }
+
+    /** HandlePartyAssignmentOpcode: one main tank and one main assist, never the same person. */
+    static void partyAssignment(WorldSession s, WowBuffer in) {
+        Player p = s.player();
+        Group g = p.group;
+        if (g == null || !g.leads(p) || in.remaining() < 10) {
+            return;
+        }
+        int role = in.getU8();
+        boolean apply = in.getU8() != 0;
+        long guid = in.getU64();
+        if (role > 1 || g.members.stream().noneMatch(m -> m.guid == guid)) {
+            return;
+        }
+        int flag = role == 0 ? Group.FLAG_MAIN_TANK : Group.FLAG_MAIN_ASSISTANT;
+        if (apply) {
+            g.members.forEach(m -> g.setFlag(m.guid, flag, false));
+            g.setFlag(guid, Group.FLAG_MAIN_TANK | Group.FLAG_MAIN_ASSISTANT, false);
+        }
+        g.setFlag(guid, flag, apply);
+        sendList(g);
+    }
+
+    static void broadcast(Group g, int opcode, byte[] payload) {
+        for (Player m : g.members) {
             if (m.session != null) {
-                m.session.send(Opcodes.MSG_RAID_READY_CHECK, payload);
+                m.session.send(opcode, payload);
             }
         }
     }
@@ -120,7 +174,7 @@ public final class GroupHandler {
             sendTargetIconList(s, g);
             return;
         }
-        if (!canManageRaid(p, g)) {
+        if (!g.manages(p)) {
             return;
         }
         if (in.remaining() < 8) {
@@ -184,30 +238,23 @@ public final class GroupHandler {
         if (g == null || g.leaderGuid != p.guid) {
             return;
         }
-        int cur = g.flags.getOrDefault(guid, 0);
-        if (flag != 0) {
-            g.flags.put(guid, cur | Group.FLAG_ASSISTANT);
-        } else {
-            g.flags.put(guid, cur & ~Group.FLAG_ASSISTANT);
-        }
+        g.setFlag(guid, Group.FLAG_ASSISTANT, flag != 0);
         sendList(g);
     }
-
-    public static final int MAX_RAID_SUBGROUPS = 8;
 
     public static void changeSubGroup(WorldSession s, WowBuffer in) {
         String name = in.remaining() > 0 ? in.getCString() : "";
         int groupNr = in.remaining() > 0 ? in.getU8() : 0;
-        if (groupNr >= MAX_RAID_SUBGROUPS) {
+        if (groupNr >= Group.RAID_SUBGROUPS) {
             return;
         }
         Player p = s.player();
         Group g = p.group;
-        if (g == null || !canManageRaid(p, g)) {
+        if (g == null || !g.raid || !g.manages(p) || !g.hasRoomIn(groupNr)) {
             return;
         }
         Player t = memberNamed(g, name);
-        if (t == null) {
+        if (t == null || g.subgroupOf(t) == groupNr) {
             return;
         }
         g.subgroups.put(t.guid, groupNr);
@@ -219,7 +266,7 @@ public final class GroupHandler {
         String n2 = in.remaining() > 0 ? in.getCString() : "";
         Player p = s.player();
         Group g = p.group;
-        if (g == null || !g.raid || !canManageRaid(p, g)) {
+        if (g == null || !g.raid || !g.manages(p)) {
             return;
         }
         Player a = memberNamed(g, n1);
@@ -235,11 +282,6 @@ public final class GroupHandler {
         g.subgroups.put(a.guid, s2);
         g.subgroups.put(b.guid, s1);
         sendList(g);
-    }
-
-    static boolean canManageRaid(Player p, Group g) {
-        return g.leaderGuid == p.guid
-                || (g.flags.getOrDefault(p.guid, 0) & Group.FLAG_ASSISTANT) != 0;
     }
 
     static Player memberNamed(Group g, String name) {
@@ -263,10 +305,10 @@ public final class GroupHandler {
         Player p = s.player();
         int min = in.remaining() >= 4 ? in.getU32() : 1;
         int max = in.remaining() >= 4 ? in.getU32() : 100;
-        if (max > 10000) {
-            max = 10000;
+        if (min < 0 || min > max || max > 10000) {
+            return;
         }
-        int roll = min;
+        int roll = ThreadLocalRandom.current().nextInt(min, max + 1);
         WowBuffer out = new WowBuffer(24);
         out.putU32(min);
         out.putU32(max);

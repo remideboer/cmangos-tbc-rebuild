@@ -195,8 +195,10 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("TemporaryPortrait-"));
         assertTrue(lua.contains("handleRoster"));
         assertTrue(lua.contains("ADDON .. \"Roster\""));
-        assertTrue(lua.contains("NUM_COMPANIONS = 4") || lua.contains("NUM_COMPANIONS=4"),
-                "portraits must support four companions");
+        assertTrue(lua.contains("NUM_COMPANIONS = 9"), "portraits must support a raid of ten");
+        assertTrue(lua.contains("\"Slots;\"") && lua.contains("for i = 1, openPlaces do"),
+                "the summon circle only shows for a place that the server has open");
+        assertTrue(lua.contains("Raid;1") && lua.contains("Raid;0"));
         assertTrue(lua.contains("createPortrait"),
                 "each companion is a portrait under the player frame");
     }

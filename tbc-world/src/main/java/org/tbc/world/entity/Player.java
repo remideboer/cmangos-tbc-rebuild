@@ -373,7 +373,10 @@ public final class Player extends Unit {
      * by lineup index on that same V.
      * {@link #companion} always mirrors {@code companions[0]}.
      */
-    public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[4];
+    /** The first four are the party of the player; the others only come along in a {@link #companionRaid}. */
+    public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[9];
+    /** Custom: a raid of ten for one player. Off after a login. See docs/features/companion-raid.md. */
+    public boolean companionRaid;
     /** Place in the left-to-right companion V. Set with {@link #lineupSet}. */
     public int lineupIndex;
     /** When set, follow distance is {@code lineupIndex} relative to the current player on the V. */

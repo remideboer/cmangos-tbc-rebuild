@@ -54,6 +54,8 @@ public final class CompanionPartyAddon {
             center(session, ownerOf(session));
         } else if ("StopAttack".equals(body)) {
             stopAttack(session, world);
+        } else if (body.startsWith("Raid;")) {
+            raid(session, world, body.endsWith(";1"));
         } else if ("SaveParty".equals(body)) {
             saveParty(session, world);
         } else if ("SummonParty".equals(body)) {
@@ -186,6 +188,14 @@ public final class CompanionPartyAddon {
         }
         CompanionService.recenter(owner);
         system(session, "Companions centered on you.");
+    }
+
+    /** Inbound: {@code Raid;1} or {@code Raid;0}. */
+    private static void raid(WorldSession session, World world, boolean on) {
+        Player owner = session.player();
+        if (session.companionPartyAddonEnabled() && world != null && owner != null) {
+            system(session, world.companions.setRaid(world, owner, on));
+        }
     }
 
     private static void saveParty(WorldSession session, World world) {
@@ -403,8 +413,10 @@ public final class CompanionPartyAddon {
         if (owner == null) {
             return;
         }
-        int max = CompanionService.maxSlots();
-        for (int i = 0; i < max; i++) {
+        int max = CompanionService.maxSlots(owner);
+        // An AddOn from before the raid knows four places and passes this by.
+        send(session, "Slots;" + max + ';' + (owner.companionRaid ? 1 : 0));
+        for (int i = 0; i < CompanionService.MAX_SLOTS; i++) {
             Companion c = CompanionService.companionAt(owner, i);
             int wireSlot = i + 1;
             if (c == null || c.pet() == null) {
@@ -447,7 +459,7 @@ public final class CompanionPartyAddon {
         if (owner == null) {
             return;
         }
-        int max = CompanionService.maxSlots();
+        int max = CompanionService.maxSlots(owner);
         for (int i = 0; i < max; i++) {
             Companion c = CompanionService.companionAt(owner, i);
             if (c == null || c.pet() == null) {
@@ -680,7 +692,7 @@ public final class CompanionPartyAddon {
         send(session, "Played;" + session.player().name);
     }
 
-    private static void system(WorldSession session, String msg) {
+    static void system(WorldSession session, String msg) {
         if (session == null || msg == null || msg.isEmpty()) {
             return;
         }

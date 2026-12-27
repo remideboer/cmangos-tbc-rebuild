@@ -356,7 +356,7 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
         run(4_000);
         assertEquals(foe.guid, second.worldBody().victim);
         assertTrue(foe.threatManager.threatOf(second.pet().guid) > 0, "it fights");
-        assertArrayEquals(new Companion[] {null, second, null, null}, p.companions);
+        assertArrayEquals(new Companion[] {null, second, null, null}, java.util.Arrays.copyOf(p.companions, 4));
     }
 
     /** TP-SL34-932 */

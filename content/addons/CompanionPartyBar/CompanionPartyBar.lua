@@ -54,12 +54,16 @@ local CLASS_NAMES = {
 
 local events = CreateFrame("Frame", ADDON .. "Events")
 local bar
-local NUM_COMPANIONS = 4
+local NUM_COMPANIONS = 9
+-- The server says how many places are open ("Slots;<n>;<raid>"): four, or nine in a raid. The second party has its own row.
+local PARTY_COMPANIONS = 4
+local openPlaces = PARTY_COMPANIONS
+local inRaid = false
 local PORTRAIT_SIZE = 28
 local PORTRAIT_GAP = 2
 -- Tooltip order: health, mana, rage, focus, xp. Bars are not drawn.
 local VITAL_ORDER = { "health", "mana", "rage", "focus", "xp" }
-local rows = {} -- [1..4] portraits under PlayerFrame
+local rows = {} -- [1..9] portraits under PlayerFrame
 local rosterFrame
 local rosterCompanionSlot = 1
 local tradeFrame
@@ -450,6 +454,9 @@ local function initCommandMenu()
             hideTradeFrame()
         end
     end, nil)
+    addMenuButton(inRaid and "End raid (four companions)" or "Form raid (nine companions)", function()
+        send(inRaid and "Raid;0" or "Raid;1")
+    end, nil)
     addMenuButton("Save party", function()
         send("SaveParty")
     end, nil)
@@ -688,7 +695,7 @@ local function applyPortrait(row)
 end
 
 local function firstEmptySlot()
-    for i = 1, NUM_COMPANIONS do
+    for i = 1, openPlaces do
         if rows[i] and not rows[i].active then
             return i
         end
@@ -701,8 +708,8 @@ layoutBar = function()
         return
     end
     defaultPosition()
-    local x = 0
-    local shown = 0
+    local step = PORTRAIT_SIZE + PORTRAIT_GAP
+    local places = { 0, 0 }
     local empty = firstEmptySlot()
     for i = 1, NUM_COMPANIONS do
         local row = rows[i]
@@ -710,21 +717,18 @@ layoutBar = function()
             row.button:ClearAllPoints()
             local show = row.active or i == empty
             if show then
-                row.button:SetPoint("LEFT", bar, "LEFT", x, 0)
+                local party = i <= PARTY_COMPANIONS and 1 or 2
+                row.button:SetPoint("TOPLEFT", bar, "TOPLEFT", places[party] * step, -(party - 1) * step)
                 applyPortrait(row)
                 row.button:Show()
-                x = x + PORTRAIT_SIZE + PORTRAIT_GAP
-                shown = shown + 1
+                places[party] = places[party] + 1
             else
                 row.button:Hide()
             end
         end
     end
-    if shown < 1 then
-        shown = 1
-    end
-    bar:SetWidth(shown * (PORTRAIT_SIZE + PORTRAIT_GAP))
-    bar:SetHeight(PORTRAIT_SIZE)
+    bar:SetWidth(math.max(places[1], places[2], 1) * step)
+    bar:SetHeight(places[2] > 0 and step + PORTRAIT_SIZE or PORTRAIT_SIZE)
 end
 
 setRowChrome = function(row, isActive)
@@ -1233,6 +1237,11 @@ local function handleAddonMessage(message)
         ownPetOut = string.sub(message, 8) == "1"
         -- In combat the client refuses this, and it follows when the fight is over.
         applyStockPetBar()
+    elseif string.sub(message, 1, 6) == "Slots;" then
+        local fields = splitState(message)
+        openPlaces = math.min(NUM_COMPANIONS, tonumber(fields[2]) or PARTY_COMPANIONS)
+        inRaid = fields[3] == "1"
+        layoutBar()
     elseif string.sub(message, 1, 7) == "Vitals;" then
         handleVitals(message)
     elseif string.sub(message, 1, 7) == "Threat;" then

@@ -185,6 +185,12 @@ public final class KillRewardService {
     private static void rewardCompanionPair(World world, Player owner, Creature victim) {
         giveXp(owner, XpFormulas.gain(owner, victim), victim, 1.0f);
         applyReputation(owner, victim, 1);
+        companionXp(world, owner, victim);
+        PetExperience.kill(world, owner, victim);
+    }
+
+    /** Companions learn from a kill as their player does, alone or in a group with other players. */
+    private static void companionXp(World world, Player owner, Creature victim) {
         for (var c : owner.companions) {
             if (c == null || c.snapshot() == null) {
                 continue;
@@ -194,7 +200,6 @@ public final class KillRewardService {
                 world.companions.awardXp(world, owner, c, xp);
             }
         }
-        PetExperience.kill(world, owner, victim);
     }
 
     private static void rewardGroupAtKill(World world, Group group, Creature victim, Player tapper) {
@@ -211,6 +216,7 @@ public final class KillRewardService {
             giveXp(m, XpFormulas.gain(m, victim), victim, 1.0f);
             applyReputation(m, victim, tapper.instanceId != 0 ? 1 : 1f / near.size());
             PetExperience.kill(world, m, victim);
+            companionXp(world, m, victim);
         }
     }
 

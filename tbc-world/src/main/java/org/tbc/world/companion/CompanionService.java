@@ -61,6 +61,9 @@ public final class CompanionService {
     public static final String ERR_NO_PARTY = "No saved party.";
     public static final String ERR_PARTY_OUT = "Party is already out.";
     public static final String ERR_PARTY_EMPTY = "No companions to save.";
+    public static final String OK_RAID = "Raid formed: up to nine companions can come along.";
+    public static final String OK_RAID_END = "The raid is over: up to four companions can stay.";
+    public static final String ERR_RAID_GROUP = "In a group with other players each brings up to four companions.";
     public static final String OK_TRADE = "Trading with companion.";
     public static final String ERR_TRADE = "Cannot open companion trade.";
 
@@ -89,8 +92,10 @@ public final class CompanionService {
      */
     public static final float FOLLOW_MIN_SEPARATION =
             2f * FOLLOW_DIST * (float) Math.cos(FOLLOW_V_ANGLE) - 0.01f;
-    /** Max companion slots (two on each flank). */
-    public static final int MAX_SLOTS = 4;
+    /** Companions in the party of the player (two on each flank). */
+    public static final int PARTY_SLOTS = 4;
+    /** Every other character of a full account, in a raid of ten. */
+    public static final int MAX_SLOTS = 9;
     /** Unit.h SHEATH_STATE_MELEE — CMaNGOS Pet::SetSheath so the client draws the weapon. */
     private static final int SHEATH_STATE_MELEE = 1;
 
@@ -144,6 +149,9 @@ public final class CompanionService {
                 return ERR_ROLE;
             }
             return setRole(owner, slot, CompanionRole.parse(parts[3]));
+        }
+        if ("raid".equals(sub)) {
+            return setRaid(world, owner, parts.length < 3 ? !owner.companionRaid : "on".equalsIgnoreCase(parts[2]));
         }
         return ERR_USAGE;
     }
@@ -245,13 +253,13 @@ public final class CompanionService {
         if (owner == null || name == null || name.isBlank()) {
             return ERR_USAGE;
         }
-        if (slot < 0 || slot >= maxSlots()) {
+        if (slot < 0 || slot >= maxSlots(owner)) {
             return ERR_BAD_SLOT;
         }
         if (companionAt(owner, slot) != null) {
             return ERR_ALREADY;
         }
-        if (companionCount(owner) >= maxSlots()) {
+        if (companionCount(owner) >= maxSlots(owner)) {
             return ERR_ALREADY;
         }
         Player listed = findAccountCharacter(world, owner.accountId, name);
@@ -487,6 +495,9 @@ public final class CompanionService {
         if (center != null) {
             order.add(center);
         }
+        if (owner.group == null && order.stream().anyMatch(seat -> seat.slot() >= PARTY_SLOTS)) {
+            owner.companionRaid = true;
+        }
         List<String> summoned = new ArrayList<>();
         for (PartySeat seat : order) {
             if (seat.name().equalsIgnoreCase(owner.name) || namedOut(owner, seat.name())) {
@@ -558,7 +569,7 @@ public final class CompanionService {
         if (owner == null || companionCount(owner) == 0) {
             return ERR_NONE;
         }
-        for (int slot = maxSlots() - 1; slot >= 0; slot--) {
+        for (int slot = MAX_SLOTS - 1; slot >= 0; slot--) {
             if (companionAt(owner, slot) != null) {
                 saveAndClearSlot(world, owner, slot);
             }
@@ -572,7 +583,7 @@ public final class CompanionService {
         if (!CompanionConfig.get().enabled()) {
             return ERR_DISABLED;
         }
-        if (owner == null || slot < 0 || slot >= maxSlots()) {
+        if (owner == null || slot < 0 || slot >= MAX_SLOTS) {
             return ERR_BAD_SLOT;
         }
         if (companionAt(owner, slot) == null) {
@@ -588,7 +599,7 @@ public final class CompanionService {
         if (owner == null || companionCount(owner) == 0) {
             return;
         }
-        for (int slot = maxSlots() - 1; slot >= 0; slot--) {
+        for (int slot = MAX_SLOTS - 1; slot >= 0; slot--) {
             Companion c = companionAt(owner, slot);
             if (c != null && !c.leaving) {
                 saveAndClearSlot(world, owner, slot);
@@ -596,8 +607,44 @@ public final class CompanionService {
         }
     }
 
-    public static int maxSlots() {
-        return Math.min(MAX_SLOTS, Math.max(1, CompanionConfig.get().maxCompanions()));
+    public static int maxSlots(Player owner) {
+        return owner != null && owner.companionRaid ? MAX_SLOTS
+                : Math.min(PARTY_SLOTS, CompanionConfig.get().maxCompanions());
+    }
+
+    /** Custom, docs/features/companion-raid.md: a player alone may lead a raid of ten. Whoever has no place after it goes home. */
+    public String setRaid(World world, Player owner, boolean on) {
+        if (!CompanionConfig.get().enabled()) {
+            return ERR_DISABLED;
+        }
+        if (on && owner.group != null) {
+            return ERR_RAID_GROUP;
+        }
+        owner.companionRaid = on;
+        for (int slot = MAX_SLOTS - 1; slot >= maxSlots(owner); slot--) {
+            saveAndClearSlot(world, owner, slot);
+        }
+        CompanionPartyAddon.pushState(owner.session);
+        CompanionPartyAddon.pushRoster(owner.session, world);
+        return on ? OK_RAID : OK_RAID_END;
+    }
+
+    /** Other players join: the raid with companions makes place for a group of players. */
+    public void joinedGroup(World world, Player owner) {
+        if (owner.companionRaid) {
+            setRaid(world, owner, false);
+            CompanionPartyAddon.system(owner.session, ERR_RAID_GROUP);
+        }
+    }
+
+    /** The companions from the fifth on are the second party of the raid. */
+    public static boolean inSecondParty(Player owner, Unit unit) {
+        for (int slot = PARTY_SLOTS; slot < MAX_SLOTS; slot++) {
+            if (owner.companions[slot] != null && owner.companions[slot].worldBody() == unit) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static Companion companionAt(Player owner, int slot) {
@@ -624,7 +671,7 @@ public final class CompanionService {
         if (owner == null) {
             return -1;
         }
-        int max = maxSlots();
+        int max = maxSlots(owner);
         for (int i = 0; i < max && i < owner.companions.length; i++) {
             if (owner.companions[i] == null) {
                 return i;
@@ -983,7 +1030,7 @@ public final class CompanionService {
     /**
      * Follow offset on a trailing V. The slot distance is the top-down hypotenuse.
      * Slot 0 is one yard left-rear, slot 1 one yard right-rear.
-     * Slots 2 and 3 sit on those same rays at three yards, two yards beyond the inner pair.
+     * Slots 2 and 3 sit on those same rays at three yards, two yards beyond the inner pair, and so on for a raid.
      */
     static float[] followPosition(Player owner, int slot) {
         return followPositionSteps(owner, flankSteps(slot));
@@ -995,6 +1042,11 @@ public final class CompanionService {
             case 1 -> 1;
             case 2 -> -3;
             case 3 -> 3;
+            case 4 -> -5;
+            case 5 -> 5;
+            case 6 -> -7;
+            case 7 -> 7;
+            case 8 -> -9;
             default -> -1;
         };
     }

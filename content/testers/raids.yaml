@@ -1,0 +1,84 @@
+# A raid of ten for one player: Raidlead and nine companions. See docs/features/companion-raid.md and docs/test-account.md.
+account: tester30
+characters:
+  # Theramore, next to a dummy that does not strike back. Devotion Aura shows who is in the party.
+  - name: Raidlead
+    tests: "6.415 to 6.419"
+    race: human
+    class: paladin
+    level: 70
+    near: {npc: 4952, distance: 15}                       # Theramore Combat Dummy
+    spells: [27149]
+    bar: [6603, 27149]                                    # Attack, Devotion Aura
+
+  - name: Raidtank
+    tests: "companion of 6.415 to 6.417"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 16}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidheal
+    tests: "companion of 6.415 to 6.417"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 17}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidmage
+    tests: "companion of 6.415 to 6.417"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidlock
+    tests: "companion of 6.415 to 6.417"
+    race: human
+    class: warlock
+    level: 70
+    near: {npc: 4952, distance: 19}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidrogue
+    tests: "companion of 6.415 to 6.417"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 20}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidshot
+    tests: "companion of 6.415 to 6.417"
+    race: dwarf
+    class: hunter
+    level: 70
+    near: {npc: 4952, distance: 21}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raiddruid
+    tests: "companion of 6.415 to 6.417"
+    race: nightelf
+    class: druid
+    level: 70
+    near: {npc: 4952, distance: 22}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidtotem
+    tests: "companion of 6.415 to 6.417"
+    race: draenei
+    class: shaman
+    level: 70
+    near: {npc: 4952, distance: 23}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Raidpal
+    tests: "companion of 6.415 to 6.417"
+    race: dwarf
+    class: paladin
+    level: 70
+    near: {npc: 4952, distance: 24}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack

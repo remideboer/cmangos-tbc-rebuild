@@ -42,7 +42,7 @@ No build is needed.
 | `questsComplete`, `questsRewarded` | In the log ready to turn in, with the required items; or already done. |
 
 The 8606 character screen shows ten characters, so an account stops at ten. When it is full, start a new file with
-`account: tester2` at the top (up to `tester29`, same password): its characters go on that login. Any other account
+`account: tester2` at the top (up to `tester39`, same password): its characters go on that login. Any other account
 name is refused, because a refresh resets the password. Characters can summon companions of their own account only.
 Put a name you drop under `retired:`
 and the next refresh deletes it.

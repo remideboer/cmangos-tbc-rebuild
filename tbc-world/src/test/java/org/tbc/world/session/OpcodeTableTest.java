@@ -82,7 +82,8 @@ class OpcodeTableTest {
             // GroupHandler
             Opcodes.CMSG_GROUP_RAID_CONVERT, Opcodes.CMSG_GROUP_ASSISTANT_LEADER,
             Opcodes.CMSG_GROUP_CHANGE_SUB_GROUP, Opcodes.CMSG_GROUP_SWAP_SUB_GROUP,
-            Opcodes.CMSG_REQUEST_RAID_INFO, Opcodes.MSG_RAID_READY_CHECK, Opcodes.MSG_RAID_TARGET_UPDATE,
+            Opcodes.CMSG_REQUEST_RAID_INFO, Opcodes.MSG_RAID_READY_CHECK, Opcodes.MSG_RAID_READY_CHECK_FINISHED,
+            Opcodes.MSG_PARTY_ASSIGNMENT, Opcodes.MSG_RAID_TARGET_UPDATE,
             Opcodes.MSG_RANDOM_ROLL, Opcodes.MSG_MINIMAP_PING,
             // GuildHandler
             Opcodes.CMSG_GUILD_INVITE, Opcodes.CMSG_GUILD_ACCEPT, Opcodes.CMSG_GUILD_DECLINE, Opcodes.CMSG_GUILD_INFO,

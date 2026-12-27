@@ -20,6 +20,8 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
+import java.util.List;
+
 /** Slice 9: group, trade, who, friends, mail. Layouts from spec packet files. */
 public final class SocialHandler {
     public static final float TRADE_DISTANCE = 11.11f;
@@ -414,11 +416,11 @@ public final class SocialHandler {
             partyResult(s, PARTY_OP_INVITE, name, ERR_ALREADY_IN_GROUP);
             return;
         }
-        if (p.group != null && p.group.leaderGuid != p.guid) {
+        if (p.group != null && !p.group.manages(p)) {
             partyResult(s, PARTY_OP_INVITE, name, ERR_NOT_LEADER);
             return;
         }
-        if (p.group != null && p.group.members.size() >= Group.MAX_PARTY) {
+        if (p.group != null && p.group.full()) {
             partyResult(s, PARTY_OP_INVITE, name, ERR_GROUP_FULL);
             return;
         }
@@ -439,19 +441,24 @@ public final class SocialHandler {
             return;
         }
         Player p = s.player();
-        if (from.group == null) {
-            from.group = new Group();
-            from.group.leaderGuid = from.guid;
-            from.group.leaderLastOnlineMs = world.nowMs();
-            from.group.difficulty = from.difficulty;
-            from.group.members.add(from);
-        }
-        if (from.group.members.size() >= Group.MAX_PARTY) {
-            partyResult(from.session, PARTY_OP_INVITE, p.name, ERR_GROUP_FULL);
+        if (p.group != null) {
+            partyResult(s, PARTY_OP_INVITE, "", ERR_ALREADY_IN_GROUP);
             return;
         }
-        from.group.members.add(p);
-        p.group = from.group;
+        if (from.group == null) {
+            Group made = new Group();
+            made.leaderGuid = from.guid;
+            made.leaderLastOnlineMs = world.nowMs();
+            made.difficulty = from.difficulty;
+            made.add(from);
+        }
+        if (from.group.full()) {
+            partyResult(s, PARTY_OP_INVITE, "", ERR_GROUP_FULL);
+            return;
+        }
+        from.group.add(p);
+        world.companions.joinedGroup(world, from);
+        world.companions.joinedGroup(world, p);
         InstanceHandler.takeGroupDifficulty(p);
         sendGroupList(from.group);
     }
@@ -537,8 +544,7 @@ public final class SocialHandler {
             partyResult(s, PARTY_OP_LEAVE, "", ERR_NOT_IN_GROUP);
             return false;
         }
-        boolean assistant = (g.flags.getOrDefault(p.guid, 0) & Group.FLAG_ASSISTANT) != 0;
-        if (g.leaderGuid != p.guid && !assistant) {
+        if (!g.manages(p)) {
             partyResult(s, PARTY_OP_LEAVE, "", ERR_NOT_LEADER);
             return false;
         }
@@ -554,44 +560,40 @@ public final class SocialHandler {
         return null;
     }
 
-    /** Group::RemoveMember. Spec sends SMSG_GROUP_UNINVITE on a kick; hideDestroy when the party would drop below 2. */
+    /** Group::RemoveMember on a kick. The spec sends SMSG_GROUP_UNINVITE, also when the party falls apart. */
     private static void removeMember(Group g, Player kicked) {
-        if (g.members.size() > 2) {
-            g.members.remove(kicked);
-            kicked.group = null;
-            if (kicked.session != null) {
-                kicked.session.send(Opcodes.SMSG_GROUP_UNINVITE, new byte[0]);
-                kicked.session.send(Opcodes.SMSG_GROUP_LIST, Group.emptyList());
-            }
-            sendGroupList(g);
-            return;
+        if (kicked.session != null) {
+            kicked.session.send(Opcodes.SMSG_GROUP_UNINVITE, new byte[0]);
         }
-        for (Player m : new java.util.ArrayList<>(g.members)) {
-            m.group = null;
-            if (m.session != null) {
-                if (m == kicked) {
-                    m.session.send(Opcodes.SMSG_GROUP_UNINVITE, new byte[0]);
-                }
-                m.session.send(Opcodes.SMSG_GROUP_LIST, Group.emptyList());
-            }
-        }
-        g.members.clear();
+        takeOut(g, kicked);
     }
 
+    /** HandleGroupDisbandOpcode: only who asks leaves. */
     public static void groupDisband(WorldSession s) {
         Player p = s.player();
         if (p.group == null) {
             return;
         }
-        Group g = p.group;
-        for (Player m : new java.util.ArrayList<>(g.members)) {
-            m.group = null;
+        partyResult(s, PARTY_OP_LEAVE, p.name, ERR_PARTY_OK);
+        if (p.group.members.size() <= 2) {
+            GroupHandler.broadcast(p.group, Opcodes.SMSG_GROUP_DESTROYED, new byte[0]);
+        }
+        takeOut(p.group, p);
+    }
+
+    /** Group::RemoveMember: a party of two ends, and somebody else leads when the leader goes. */
+    static void takeOut(Group g, Player leaver) {
+        for (Player m : g.members.size() > 2 ? List.of(leaver) : List.copyOf(g.members)) {
+            g.remove(m);
             if (m.session != null) {
-                m.session.send(Opcodes.SMSG_GROUP_DESTROYED, new byte[0]);
                 m.session.send(Opcodes.SMSG_GROUP_LIST, Group.emptyList());
             }
         }
-        g.members.clear();
+        if (g.leads(leaver) && !g.members.isEmpty()) {
+            Player next = g.members.stream().filter(m -> m.session != null).findFirst().orElse(g.members.get(0));
+            GroupHandler.lead(g, next);
+        }
+        sendGroupList(g);
     }
 
     /** HandleGroupSetLeaderOpcode — raw guid. Leader only; target online and in this group. */
@@ -609,16 +611,8 @@ public final class SocialHandler {
         if (next == null || next.session == null || next.group != g) {
             return;
         }
-        g.leaderGuid = guid;
         g.leaderLastOnlineMs = world.nowMs();
-        WowBuffer data = new WowBuffer(16);
-        data.putCString(next.name);
-        byte[] payload = data.array();
-        for (Player m : g.members) {
-            if (m.session != null) {
-                m.session.send(Opcodes.SMSG_GROUP_SET_LEADER, payload);
-            }
-        }
+        GroupHandler.lead(g, next);
         sendGroupList(g);
     }
 
@@ -1657,7 +1651,7 @@ public final class SocialHandler {
         p.session.send(pkt.opcode(), pkt.payload());
     }
 
-    private static void partyResult(WorldSession s, int op, String name, int result) {
+    static void partyResult(WorldSession s, int op, String name, int result) {
         WowBuffer b = new WowBuffer(16);
         b.putU32(op);
         b.putCString(name == null ? "" : name);

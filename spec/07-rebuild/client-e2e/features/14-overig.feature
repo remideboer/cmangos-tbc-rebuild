@@ -2394,6 +2394,45 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt Commoner de vraag of hij opgeroepen wil worden
       En is hij na Accept in Theramore
 
+  Regel: Een raid heeft plaats voor meer dan vijf
+
+    @TC-6.415 @handmatig
+    Scenario: Alleen een raid van tien vormen
+      Gegeven "Raidlead" op tester30 staat in Theramore met vier companions
+      Als ik via het rechtermuismenu van een portret Form raid kies
+      En ik nog vijf companions oproep
+      Dan staan er negen portretten in twee rijen
+      En vallen alle negen de oefenpop aan als ik die aanval
+      Als ik End raid kies
+      Dan blijven de vier companions van de eerste rij over
+
+    @TC-6.416 @handmatig
+    Scenario: Een aura bereikt alleen de eigen party
+      Gegeven "Raidlead" op tester30 is in een raid met negen companions
+      Als ik Devotion Aura gebruik
+      Dan hebben de vier companions van de eerste rij de buff
+      En hebben de vijf van de tweede rij hem niet
+
+    @TC-6.417 @handmatig
+    Scenario: Een bewaarde raid komt terug
+      Gegeven "Raidlead" op tester30 is in een raid met negen companions
+      Als ik Save party kies, daarna Dismiss all, en in de lijst Summon party
+      Dan zijn alle negen companions terug
+
+    @TC-6.418 @handmatig
+    Scenario: Een raid met een tweede speler
+      Gegeven "Raidlead" op tester30 zit in een groep met een tweede speler
+      Als ik de groep omzet in een raid
+      Dan kan ik de tweede speler naar groep 2 slepen
+      En ziet de tweede speler mijn bericht met /raid en mijn waarschuwing met /rw
+      En meldt een ready check wie klaar is
+
+    @TC-6.419 @handmatig
+    Scenario: Wie een raid verlaat, vertrekt alleen
+      Gegeven "Raidlead" op tester30 zit in een raid met twee andere spelers
+      Als ik de raid verlaat
+      Dan blijven de andere twee bij elkaar en leidt een van hen de raid
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

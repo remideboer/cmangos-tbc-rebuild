@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
@@ -22,7 +23,7 @@ public final class PartyMembers {
         if (player == null) {
             return unit instanceof Creature c && c.totemOf != null ? List.of(c.totemOf, unit) : List.of(unit);
         }
-        List<Unit> party = raid ? raid(player) : withCompanions(player);
+        List<Unit> party = raid ? raid(player) : ownParty(player, unit);
         for (Unit member : List.copyOf(party)) {
             if (member instanceof Player p && p.controlledPet() != null) {
                 addPartyUnit(party, map.creatures.get(p.controlledPet().guid));
@@ -38,7 +39,9 @@ public final class PartyMembers {
     }
 
     private static List<Unit> raid(Player player) {
-        List<Unit> party = withCompanions(player);
+        List<Unit> party = new ArrayList<>();
+        addPartyUnit(party, player);
+        addCompanionBodies(party, player);
         if (player.group != null) {
             for (Player member : List.copyOf(player.group.members)) {
                 addPartyUnit(party, member);
@@ -48,11 +51,30 @@ public final class PartyMembers {
         return party;
     }
 
+    /** In a raid with companions the fifth and later ones are a party of their own, with their totems. */
+    private static List<Unit> ownParty(Player owner, Unit unit) {
+        Unit member = unit instanceof Creature c && c.totemOf != null ? c.totemOf : unit;
+        if (!CompanionService.inSecondParty(owner, member)) {
+            return withCompanions(owner);
+        }
+        List<Unit> party = new ArrayList<>();
+        for (int slot = CompanionService.PARTY_SLOTS; slot < owner.companions.length; slot++) {
+            if (owner.companions[slot] != null) {
+                addPartyUnit(party, owner.companions[slot].worldBody());
+            }
+        }
+        return party;
+    }
+
     /** The player's own subgroup. */
     static List<Unit> withCompanions(Player owner) {
         ArrayList<Unit> party = new ArrayList<>();
         addPartyUnit(party, owner);
-        addCompanionBodies(party, owner);
+        for (int slot = 0; slot < CompanionService.PARTY_SLOTS; slot++) {
+            if (owner.companions[slot] != null) {
+                addPartyUnit(party, owner.companions[slot].worldBody());
+            }
+        }
         Group group = owner.group;
         if (group == null) {
             return party;

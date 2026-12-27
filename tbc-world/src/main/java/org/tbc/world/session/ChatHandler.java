@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.CrossFaction;
+import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.PlayerNames;
 import org.tbc.world.entity.Unit;
@@ -17,6 +18,11 @@ import org.tbc.world.world.World;
 public final class ChatHandler {
     private static final int LANG_UNIVERSAL = 0;
     private static final int LANG_ADDON = 0xFFFFFFFF;
+
+    private static final int CHAT_PARTY = 0x02;
+    private static final int CHAT_RAID = 0x03;
+    private static final int CHAT_RAID_LEADER = 0x27;
+    private static final int CHAT_RAID_WARNING = 0x28;
 
     private ChatHandler() {}
 
@@ -73,12 +79,27 @@ public final class ChatHandler {
                 s.send(Opcodes.SMSG_MESSAGECHAT,
                         WorldSession.chatPacket(0x09, lang, player.guid, to.guid, msg, 0));
             }
-        } else if (type == 0x02 && player.group != null) {
-            byte[] pkt = WorldSession.chatPacket(type, lang, player.guid, player.guid, msg, 0);
-            for (Player m : player.group.members) {
-                if (m.session != null) {
-                    m.session.send(Opcodes.SMSG_MESSAGECHAT, pkt);
-                }
+        } else if (player.group != null) {
+            groupChat(player, type, WorldSession.chatPacket(type, lang, player.guid, player.guid, msg, 0));
+        }
+    }
+
+    /** Party chat stays in the subgroup; the leader has a color of its own and a warning is for who manages the raid. */
+    private static void groupChat(Player from, int type, byte[] pkt) {
+        Group g = from.group;
+        boolean allowed = switch (type) {
+            case CHAT_PARTY -> true;
+            case CHAT_RAID -> g.raid;
+            case CHAT_RAID_LEADER -> g.raid && g.leads(from);
+            case CHAT_RAID_WARNING -> !g.raid || g.manages(from);
+            default -> false;
+        };
+        if (!allowed) {
+            return;
+        }
+        for (Player m : g.members) {
+            if (m.session != null && (type != CHAT_PARTY || g.subgroupOf(m) == g.subgroupOf(from))) {
+                m.session.send(Opcodes.SMSG_MESSAGECHAT, pkt);
             }
         }
     }

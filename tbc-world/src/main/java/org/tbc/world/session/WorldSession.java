@@ -438,6 +438,7 @@ public final class WorldSession {
         WeatherHandler.sendSnapshot(this, world, p.zoneId);
         maybeExplore(world);
         world.instances.arrived(p);
+        GroupPresence.arrived(world, p);
     }
 
     void maybeExplore(World world) {
@@ -559,6 +560,7 @@ public final class WorldSession {
         status = STATUS_AUTHED;
         world.channels.leaveAll(player.guid);
         player.session = null;
+        GroupPresence.left(player, socketClosed || offline);
         player = null;
         identityTransferSummonFormer = null;
         logoutAt = 0;

@@ -72,7 +72,7 @@ final class PartyAreaAuraUpdate {
      */
     private static void updateCompanion(SpellEngine eng, Creature body, GameMap map) {
         Player owner = PartyMembers.ownerOf(body, map);
-        List<Unit> party = PartyMembers.of(owner == null ? body : owner, false, map);
+        List<Unit> party = PartyMembers.of(body, false, map);
         share(eng, body, map, party);
         if (owner != null) {
             dropOutsideParty(eng, body, owner, map, party);

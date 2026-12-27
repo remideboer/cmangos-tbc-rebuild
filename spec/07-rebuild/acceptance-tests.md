@@ -2242,6 +2242,17 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-987` — A meeting stone works with one companion.
 - [x] `TP-SL34-988` — An altar works with companions, more than once, and starts over when everyone walked away.
 - [x] `TP-SL34-989` — A Soulwell gives each player one healthstone until its charges are gone, a better one with the talent.
+- [x] `TP-SL34-878` — Custom: companions learn from a kill in a group with other players as they do alone. (**p0_junit** `RaidTest`, as all to 999; not client-tested)
+- [x] `TP-SL34-990` — A party stops at five; a raid takes forty players and fills eight parties of five.
+- [x] `TP-SL34-991` — Assistants invite and move people to a party with room; others cannot.
+- [x] `TP-SL34-992` — Who leaves, leaves alone, and somebody else leads; a group of one ends.
+- [x] `TP-SL34-993` — Raid chat, the leader's color and warnings reach the raid; party chat stays in the party.
+- [x] `TP-SL34-994` — A ready check tells the leader who is ready; there is one main tank and one main assist.
+- [x] `TP-SL34-995` — A raid keeps the place of who logs out, a party does not.
+- [x] `TP-SL34-996` — A roll is random within its limits.
+- [x] `TP-SL34-997` — Custom: one player leads a raid of ten with nine companions; ending it, or another player who joins, leaves four.
+- [x] `TP-SL34-998` — Custom: a raid with companions is two parties, and an aura reaches one of them.
+- [x] `TP-SL34-999` — Custom: a saved raid comes back, and goes along with Play.
 
 ## Slice 35
 

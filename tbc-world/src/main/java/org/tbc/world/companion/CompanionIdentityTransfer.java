@@ -51,7 +51,7 @@ public final class CompanionIdentityTransfer {
                 ? c.snapshot().lineupIndex : from.lineupIndex;
         int[] keptFrom = new int[CompanionService.MAX_SLOTS];
         int keptCount = 0;
-        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+        for (int i = 0; i < CompanionService.MAX_SLOTS; i++) {
             if (i != slot && CompanionService.companionAt(from, i) != null) {
                 keptFrom[keptCount++] = i;
             }
@@ -65,8 +65,12 @@ public final class CompanionIdentityTransfer {
         }
         to.lineupIndex = playedLineup;
         to.lineupSet = true;
+        to.companionRaid = from.companionRaid;
         for (int k = 0; k < keptCount; k++) {
             CompanionService.giveCompanion(from, to, keptFrom[k], k);
+        }
+        if (from.group != null) {
+            from.group.replace(from, to);
         }
         StockPets.leaveWorld(world, from);
         world.characters.save(from);
@@ -110,16 +114,16 @@ public final class CompanionIdentityTransfer {
             }
         }
         int slot = 0;
-        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+        for (int i = 0; i < CompanionService.MAX_SLOTS; i++) {
             Companion other = CompanionService.companionAt(owner, i);
             if (other != null && other.snapshot() != null && other.snapshot().lineupSet
                     && other.snapshot().lineupIndex < formerIndex) {
                 slot = i + 1;
             }
         }
-        if (slot >= CompanionService.maxSlots() || CompanionService.companionAt(owner, slot) != null) {
+        if (slot >= CompanionService.maxSlots(owner) || CompanionService.companionAt(owner, slot) != null) {
             int free = -1;
-            for (int i = 0; i < CompanionService.maxSlots(); i++) {
+            for (int i = 0; i < CompanionService.maxSlots(owner); i++) {
                 if (CompanionService.companionAt(owner, i) == null) {
                     free = i;
                     break;
@@ -138,7 +142,7 @@ public final class CompanionIdentityTransfer {
             owner.lineupIndex = 0;
             owner.lineupSet = true;
         }
-        for (int i = 0; i < CompanionService.maxSlots(); i++) {
+        for (int i = 0; i < CompanionService.MAX_SLOTS; i++) {
             Companion c = CompanionService.companionAt(owner, i);
             if (c == null || c.snapshot() == null || c.snapshot().lineupSet) {
                 continue;

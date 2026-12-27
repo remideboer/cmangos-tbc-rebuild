@@ -142,7 +142,7 @@ Cannot uninvite self. Leader/assistant only. Kick sends empty `SMSG_GROUP_UNINVI
 
 ### `CMSG_GROUP_DISBAND` (`0x07B`)
 
-Empty. Leader leaving a 2-player party disbands. `SMSG_GROUP_DESTROYED` (`0x07C`, empty) then empty `SMSG_GROUP_LIST`.
+Empty. The sender leaves; the others stay together and get a new leader when the leader goes (`Group::RemoveMember`). A 2-player party ends. `SMSG_GROUP_DESTROYED` (`0x07C`, empty) then empty `SMSG_GROUP_LIST`.
 
 `CMSG_GROUP_CANCEL` (`0x070`) exists; CMaNGOS handler is unused for the invite path — decline is `CMSG_GROUP_DECLINE`.
 
