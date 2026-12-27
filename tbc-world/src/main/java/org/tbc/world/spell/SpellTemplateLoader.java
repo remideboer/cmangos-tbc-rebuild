@@ -149,14 +149,14 @@ public final class SpellTemplateLoader {
 
     private static final Set<Integer> CASTS_ANOTHER = Set.of(SpellEngine.EFFECT_TRIGGER_SPELL,
             SpellEngine.EFFECT_TRIGGER_MISSILE, SpellEngine.EFFECT_FORCE_CAST, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE,
-            SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, SpellEngine.EFFECT_FEED_PET);
+            SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, SpellEngine.EFFECT_FEED_PET, SpellEngine.EFFECT_LEARN_SPELL);
 
     /** Effects that make an item: conjured water, everything a craftsman makes, the arrow that turns into another. */
     private static final Set<Integer> MAKES_ITEM = Set.of(SpellEngine.EFFECT_CREATE_ITEM,
             SpellEngine.EFFECT_SUMMON_CHANGE_ITEM);
 
     /**
-     * EffectMiscValue. An effect that casts another spell keeps the id of that spell there, and one that makes an item
+     * EffectMiscValue. An effect that casts or teaches another spell keeps the id of that spell there, and one that makes an item
      * the entry of the item, just as the soul shard of Drain Soul.
      */
     static int misc(ResultSet rs, int effect) throws SQLException {

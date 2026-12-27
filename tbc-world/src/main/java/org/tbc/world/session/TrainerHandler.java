@@ -5,6 +5,7 @@ import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.GossipMenuItem;
 import org.tbc.world.content.ProfessionSpells;
+import org.tbc.world.content.SkillRanks;
 import org.tbc.world.content.ReputationPrices;
 import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.TrainerSpell;
@@ -310,6 +311,7 @@ public final class TrainerHandler {
         s.send(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED, ok.array());
         SpellBook.sendLearned(p, world.objectMgr.skillLineAbilities, spell, s::send);
         if (world != null) {
+            SkillRanks.grant(p, world.objectMgr.skillLineAbilities, spell, s::send);
             ProfessionSpells.grantKnown(p, world.objectMgr.skillLineAbilities, s::send);
         }
         if (hero) {

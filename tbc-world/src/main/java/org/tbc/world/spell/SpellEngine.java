@@ -1554,24 +1554,11 @@ public final class SpellEngine {
     public static final float DEVOTION_AURA_RADIUS_YARDS = 30f;
 
 
-    /**
-     * Effect 44 — SPELL_EFFECT_SKILL_STEP. CMaNGOS SetSkillStep(misc, damage).
-     * Apprentice Blacksmith 2020 skill 164 step 1. SkillTiers caps later.
-     */
+    /** Effect 44 — SPELL_EFFECT_SKILL_STEP. CMaNGOS SetSkillStep(misc, damage). */
     public void skillStep(Unit target, int skillId, int step) {
-        if (!(target instanceof Player p)) {
-            return;
+        if (target instanceof Player p) {
+            org.tbc.world.content.SpellTrainedSkills.show(p, org.tbc.world.content.SkillRanks.raise(p, skillId, step));
         }
-        if (skillId <= 0) {
-            return;
-        }
-        if (step <= 0) {
-            return;
-        }
-        if (step > 16) {
-            return;
-        }
-        p.learnSkill(skillId, 1, 1, step);
     }
 
     /** SMSG_LOOT_RESPONSE 0x160: item guid + clientLootType 2. */

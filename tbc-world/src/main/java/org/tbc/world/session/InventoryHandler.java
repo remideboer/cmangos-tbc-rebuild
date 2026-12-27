@@ -19,6 +19,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Learning;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.loot.LootBag;
 import org.tbc.world.spell.Unlocking;
@@ -1103,6 +1104,11 @@ public final class InventoryHandler {
                 world.spells.sendFail(s::send, spellId, SpellEngine.SPELL_FAILED_NOT_READY, castCount);
                 return;
             }
+            int lesson = Learning.recipe(proto, spellId);
+            if (p.spells.contains(lesson)) {
+                world.spells.sendFail(s::send, spellId, Learning.SPELL_FAILED_SPELL_LEARNED, castCount);
+                return;
+            }
             byte[] targets = in.remainingBytes();
             org.tbc.world.map.GameMap map = world.map(p.mapId, p.instanceId);
             var aimedAt = org.tbc.world.spell.SpellCastTargets.read(new WowBuffer(targets), itemGuid);
@@ -1116,6 +1122,7 @@ public final class InventoryHandler {
             world.spells.castFromItem(p, map, world.nowMs(), spellId, castCount,
                     new WowBuffer(targets), s::send, () -> {
                         Unlocking.finished(world, map, p, aimedAt, spellId, s::send);
+                        Learning.teach(world.spells, p, lesson);
                         if (spellId == SpellEngine.HEARTHSTONE) {
                             // NearTeleportTo homebind — MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD (World.teleport).
                             world.teleport(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);

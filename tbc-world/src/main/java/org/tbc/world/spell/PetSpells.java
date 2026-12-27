@@ -138,7 +138,7 @@ public final class PetSpells {
     public void learn(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
         Integer spell = taught.get(sp.id());
         if (spell == null || !(caster instanceof Player owner)) {
-            e.learnSpell(target, sp.misc());
+            Learning.teach(e, target, sp.misc());
             return;
         }
         List<Integer> before = owner.pet == null ? List.of() : List.copyOf(owner.pet.spells);

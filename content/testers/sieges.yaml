@@ -58,3 +58,26 @@ characters:
     near: {npc: 14494, distance: 3}                       # Eris Havenfire
     zone: 139
     bar: [6603, 139, 2061, 988, 596]                      # Attack, Renew, Flash Heal, Dispel Magic, Prayer of Healing
+
+  # Stormwind, the alchemist in the Mage Quarter. Learns the profession from nothing.
+  - name: Brewnovice
+    tests: "6.389"
+    race: human
+    class: mage
+    level: 20
+    near: {npc: 5499, distance: 3}                        # Lilyssia Nightbreeze
+    zone: 1519
+    money: 10000                                          # One gold
+
+  # The same place, with skill 60 of 75: the next rank, and a recipe to read.
+  - name: Brewscholar
+    tests: "6.390"
+    race: human
+    class: mage
+    level: 20
+    near: {npc: 5499, distance: 3}
+    zone: 1519
+    money: 10000                                          # One gold
+    spells: [2259]                                        # Alchemy (Apprentice)
+    skills: {171: 60}
+    items: [2553]                                         # Recipe: Elixir of Minor Agility

@@ -46,6 +46,12 @@ public final class SkillLineAbility {
     /** CMaNGOS ABILITY_LEARNED_ON_GET_PROFESSION_SKILL. */
     public static final int LEARN_ON_GET_PROFESSION = 1;
 
+    /** What a spell with SPELL_EFFECT_SKILL gives: 1 for an apprentice, 5 for a master. */
+    public record Rank(int skill, int step) {}
+
+    /** Spell id to rank (SpellMgr::LoadSpellLearnSkills), from spell_template. */
+    public final Map<Integer, Rank> ranks = new HashMap<>();
+
     private final Map<Integer, List<Entry>> bySpellId = new HashMap<>();
     private final Map<Integer, List<Entry>> bySkillId = new HashMap<>();
 
@@ -123,6 +129,11 @@ public final class SkillLineAbility {
             }
         }
         return spells;
+    }
+
+    /** Every spell that belongs to a skill. */
+    List<Integer> spellsOf(int skillId) {
+        return bySkillId.getOrDefault(skillId, List.of()).stream().map(Entry::spellId).distinct().toList();
     }
 
     /** All rows for a spell (CMaNGOS GetSkillLineAbilityMapBoundsBySpellId). */

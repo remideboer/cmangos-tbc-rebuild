@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 280 | 172 | 1 | 0 | 2 | 105 |
-| **Totaal** | 461 | 278 | 1 | 0 | 4 | 178 |
+| Overig werk zonder eigen testpersonage | 282 | 172 | 1 | 0 | 2 | 107 |
+| **Totaal** | 463 | 278 | 1 | 0 | 4 | 180 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1043,6 +1043,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.386 | Kanati Greycloud wordt aangevallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.387 | Slag om de Barrens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.388 | Boeren op de vlucht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.389 | Een beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.390 | Een hogere rang en een recept | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

@@ -3,6 +3,7 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.content.SpellChainNode;
+import org.tbc.world.spell.SpellEngine;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -45,6 +46,13 @@ final class TrainerLoader {
             l.loadSpellBaseLevels(c);
         } catch (Exception e) {
             log.debug("spell BaseLevel load skipped: {}", e.getMessage());
+        }
+        for (int i = 1; i <= 3; i++) {
+            try {
+                l.loadSkillRanks(c, i);
+            } catch (Exception e) {
+                log.debug("skill ranks load skipped: {}", e.getMessage());
+            }
         }
     }
     /** CMaNGOS ObjectMgr::LoadTrainers — separate entry vs template maps (ids may collide). */
@@ -128,5 +136,16 @@ final class TrainerLoader {
             n++;
         }
         log.info("loaded BaseLevel for {} spells", n);
+    }
+
+    /** The spells Alchemy (Journeyman), Riding (Artisan) and the like: SPELL_EFFECT_SKILL with the skill and the step. */
+    private void loadSkillRanks(Connection c, int effect) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("SELECT Id, EffectMiscValue" + effect + ", EffectBasePoints" + effect
+                + " + 1 FROM spell_template WHERE Effect" + effect + " = " + SpellEngine.EFFECT_SKILL);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.skillLineAbilities.ranks.put(rs.getInt(1), new SkillLineAbility.Rank(rs.getInt(2), rs.getInt(3)));
+            }
+        }
     }
 }

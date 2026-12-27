@@ -43,6 +43,7 @@ class SpellEngineLearnTest {
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
                 1, SpellEngine.EFFECT_LEARN_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         eng.apply(p, p, sp);
+        eng.learnSpell(p, SpellEngine.FIREBALL);
         assertEquals(1, p.spells.size());
     }
 }

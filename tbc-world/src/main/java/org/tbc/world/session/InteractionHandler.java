@@ -41,7 +41,9 @@ public final class InteractionHandler {
         if (player == null || in.remaining() < 4) {
             return;
         }
-        player.unlearnSkill(in.getU32());
+        int skill = in.getU32();
+        org.tbc.world.content.SkillRanks.forget(player, world.objectMgr.skillLineAbilities, skill, s::send);
+        player.unlearnSkill(skill);
     }
 
     /** spell.md CMSG_GET_MIRRORIMAGE_DATA — SMSG_MIRRORIMAGE_DATA (CMaNGOS HandleGetMirrorimageData). */

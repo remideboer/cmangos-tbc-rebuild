@@ -16,7 +16,7 @@ import java.util.List;
  * ABILITY_LEARNED_ON_GET_RACE_OR_CLASS_SKILL, plus Poisons / Lockpicking rows without max_value.
  * SkillRaceClassInfo.dbc is not loaded: the "obtainable" check uses the SkillLineAbility race/class
  * masks instead (classless heroes always pass), and SKILL_FLAG_MAXIMIZED is not applied.
- * The SpellLearnSkill branch (SPELL_EFFECT_SKILL step) stays with the profession paths.
+ * The SpellLearnSkill branch (SPELL_EFFECT_SKILL step) is {@link SkillRanks}.
  */
 public final class SpellTrainedSkills {
     /** DBCEnums.h ABILITY_LEARNED_ON_GET_RACE_OR_CLASS_SKILL. */
@@ -27,7 +27,11 @@ public final class SpellTrainedSkills {
 
     /** {@link #apply}, then VALUES with the new skill words to the player's own client. */
     public static List<Integer> applyAndSend(Player p, SkillLineAbility sla, int spellId) {
-        List<Integer> fields = apply(p, sla, spellId);
+        return show(p, apply(p, sla, spellId));
+    }
+
+    /** Skill fields that changed, to the player's own client. */
+    public static List<Integer> show(Player p, List<Integer> fields) {
         if (!fields.isEmpty() && p.session != null) {
             int[] arr = fields.stream().mapToInt(Integer::intValue).toArray();
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, arr));
@@ -41,6 +45,10 @@ public final class SpellTrainedSkills {
         List<Integer> fields = new ArrayList<>();
         if (p == null || sla == null || spellId <= 0) {
             return fields;
+        }
+        SkillLineAbility.Rank rank = sla.ranks.get(spellId);
+        if (rank != null) {
+            return SkillRanks.raise(p, rank.skill(), rank.step());
         }
         for (SkillLineAbility.Entry e : sla.entriesBySpell(spellId)) {
             int skillId = e.skillId();

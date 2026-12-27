@@ -2114,6 +2114,23 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En is de quest voltooid na vijftig geredde boeren
       En mislukt de quest na vijftien doden
 
+    @TC-6.389 @handmatig
+    Scenario: Een beroep leren
+      Gegeven "Brewnovice" op tester19 staat bij Lilyssia Nightbreeze in Stormwind
+      Als ik Alchemy (Apprentice) koop
+      Dan staat Alchemy in mijn vaardigheden op 1 van 75
+      En ken ik Elixir of Lion's Strength, Minor Healing Potion en Elixir of Minor Defense
+      Als ik uitlog en weer inlog
+      Dan is dat nog zo
+
+    @TC-6.390 @handmatig
+    Scenario: Een hogere rang en een recept
+      Gegeven "Brewscholar" op tester19 heeft Alchemy op 60 van 75
+      Als ik Alchemy (Journeyman) koop
+      Dan staat Alchemy op 60 van 150
+      Als ik Recipe: Elixir of Minor Agility gebruik
+      Dan ken ik Elixir of Minor Agility en is het recept weg
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

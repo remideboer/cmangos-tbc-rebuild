@@ -2072,6 +2072,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-814` — Counterattack!: both sides replace their dead, and Warlord Krom'zar comes after twenty dead Kolkar; the quest itself still asks for the banner. (**p0_junit** `SiegeQuestTest`)
 - [x] `TP-SL34-815` — The Balance of Light and Shadow: five waves of peasants flee past archers; fifty safe completes the quest, fifteen dead fails it. (**p0_junit** `SiegeQuestTest`)
 - [x] `TP-SL34-816` — What others do to a creature during the cast of a player is neither threat of that player nor the start of a fight. (**p0_junit** `DamageDuringCastTest`)
+- [x] `TP-SL34-817` — A trainer who sells Alchemy gives the skill at 1 of 75 and the first recipes; Journeyman makes it 150 and keeps what was practised. (**p0_junit** `LearningTest`)
+- [x] `TP-SL34-818` — A recipe teaches its spell and is used up; one that is already known stays in the bag. (**p0_junit** `LearningTest`)
+- [x] `TP-SL34-819` — A spell that teaches (Artisan First Aid, Bear Form) puts what it teaches in the book, tells the client and raises the cap of the profession. (**p0_junit** `LearningTest`)
+- [x] `TP-SL34-820` — A profession that is unlearned takes its spells along; ranks that were paid for earlier count at the next login; Riding from step 300 in the create table is 75. (**p0_junit** `LearningTest`)
 
 ## Slice 35
 
