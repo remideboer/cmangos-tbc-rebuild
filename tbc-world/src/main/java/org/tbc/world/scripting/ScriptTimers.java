@@ -55,8 +55,13 @@ final class ScriptTimers {
             throw new ScriptFault("an NPC can have " + MAX_TIMERS + " timers");
         }
         List<Timer> more = new ArrayList<>(timers);
-        more.add(timer);
+        // Those that wait for a health go first, so that a heal on a timer cannot lift it over that health just before.
+        more.add(timer.belowPct == ANY_HEALTH ? more.size() : waitingForHealth(), timer);
         timers = more;
+    }
+
+    private int waitingForHealth() {
+        return (int) timers.stream().filter(timer -> timer.belowPct != ANY_HEALTH).count();
     }
 
     void clear() {

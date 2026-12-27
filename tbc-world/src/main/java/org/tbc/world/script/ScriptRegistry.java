@@ -18,6 +18,7 @@ public final class ScriptRegistry {
     private final Map<String, BossScript> factories = new HashMap<>();
     private final Set<String> known = new TreeSet<>();
     private final Set<String> missing = new TreeSet<>();
+    private boolean reported;
 
     public ScriptRegistry() {
         for (String n : ScriptNames.ALL) {
@@ -116,13 +117,25 @@ public final class ScriptRegistry {
             return new BossScript(proto.scriptName, proto.mapId, proto.actions);
         }
         if (!known.contains(name)) {
-            if (missing.add(name)) {
-                log.warn("unknown ScriptName {}, falling back to generic AI", name);
+            if (missing.add(name) && reported) {
+                report(name);
             }
             return null;
         }
         // Known from spec but not a timer-table boss: empty script still resolves.
         return new BossScript(name, 0, List.of());
+    }
+
+    /** Names without any script, once the {@link #host} had its turn: the spawns come before it. */
+    public void reportMissing() {
+        reported = true;
+        missing.forEach(this::report);
+    }
+
+    private void report(String name) {
+        if (!host.scripted(name)) {
+            log.warn("unknown ScriptName {}, falling back to generic AI", name);
+        }
     }
 
     public int size() {

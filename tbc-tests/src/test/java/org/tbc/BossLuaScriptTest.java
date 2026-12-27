@@ -161,6 +161,36 @@ class BossLuaScriptTest extends LuaScriptFixture {
         assertEquals(List.of("%s becomes enraged!", "Try 3"), said(c));
     }
 
+    @Test
+    void phaseShouldGoBeforeAHealThatIsDue() {
+        spell(HEAL, SpellEngine.EFFECT_HEAL, 0, 5_000);
+        script("""
+                creature(60050, { on_aggro = function(self)
+                  self:every(1000, 1000, function() return self:cast(self, 99111) end)
+                  self:when_below(50, function() self:yell("Phase") end)
+                end })""");
+        Creature c = scripted(5);
+        hit(c);
+        run(900);
+        c.setHealth(HEALTH / 2);
+        run(1_000);
+        assertEquals(List.of("Phase"), chat(c));
+    }
+
+    @Test
+    void onlyANameWithoutAnyScriptShouldBeReportedAsUnknown() throws Exception {
+        Files.writeString(bosses.resolve("boss.lua"), "creature('boss_in_a_file', {})");
+        world.scripts.create("boss_in_a_file");
+        world.scripts.create("boss_nowhere");
+        start("Scripts.BossDir = " + bosses + "\n");
+        String log = logged(org.tbc.world.script.ScriptRegistry.class, ch.qos.logback.classic.Level.WARN, () -> {
+            world.scripts.reportMissing();
+            world.scripts.create("boss_later");
+        });
+        assertTrue(log.contains("boss_nowhere") && log.contains("boss_later"), log);
+        assertFalse(log.contains("boss_in_a_file"), log);
+    }
+
     /** TP-SL34-976 */
     @Test
     void bossShouldCallItsGuardsAndHealThemAndSignalThem() {

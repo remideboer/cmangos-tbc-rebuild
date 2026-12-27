@@ -62,6 +62,10 @@ final class ScriptSet {
         return spec == null || spec.off() ? null : spec;
     }
 
+    boolean has(String scriptName) {
+        return specs.containsKey(scriptName);
+    }
+
     boolean owns(ScriptSpec spec) {
         return specs.get(spec.key) == spec;
     }

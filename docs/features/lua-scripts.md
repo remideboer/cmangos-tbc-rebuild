@@ -62,7 +62,7 @@ creature(13157, {                      -- creature_template entry, or a ScriptNa
 | `fight_from(yards, {spells})` | in a fight, from `on_aggro`: it stays at that distance as long as one of these spells works, and walks up to its victim when it is silenced or out of mana |
 | `fight_from(yards, {spells}, {melee_when_close = true})` | the same, and it turns to blows while its victim stands beside it |
 | `at_range()` | whether it now keeps the distance of `fight_from` |
-| `when_below(percent, fn)` | once, as soon as its health is that low; `false` brings `fn` back after half a second |
+| `when_below(percent, fn)` | once, as soon as its health is that low; `false` brings `fn` back after half a second; goes before other timers that are due |
 | `text_emote(text)` | an orange line such as `"%s becomes enraged!"`; `%s` is its name |
 | `casting()` | whether it is busy with a spell; call `stop_casting()` first to let a new cast break off the old one |
 | `in_combat()`, `distance(unit)`, `in_melee(unit)` | |

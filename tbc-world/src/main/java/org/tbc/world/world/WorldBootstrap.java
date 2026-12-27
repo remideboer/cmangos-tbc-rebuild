@@ -191,6 +191,7 @@ public final class WorldBootstrap {
             world.map(565, 0).add(gruul);
         }
         world.scripts.host.start(world, world.conf);
+        world.scripts.reportMissing();
     }
 
     private static PathFinder buildPathFinder(Conf conf, Path dataDir) {

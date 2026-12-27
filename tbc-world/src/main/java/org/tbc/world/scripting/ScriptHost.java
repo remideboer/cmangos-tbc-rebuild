@@ -147,6 +147,11 @@ public final class ScriptHost {
         return spec != null || bosses == null ? spec : bosses.match(c);
     }
 
+    /** Whether a file has a script for this ScriptName. */
+    public boolean scripted(String scriptName) {
+        return own != null && own.has(scriptName) || bosses != null && bosses.has(scriptName);
+    }
+
     /** For every creature that comes into the world or becomes another one, after it got its standard AI. */
     public void bind(Creature c) {
         unbind(c);

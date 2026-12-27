@@ -122,8 +122,11 @@ abstract class LuaScriptFixture extends NpcScriptFixture {
 
     /** What the script host wrote to the log as an error meanwhile. */
     static String logged(Runnable body) {
-        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(
-                org.tbc.world.scripting.ScriptHost.class);
+        return logged(org.tbc.world.scripting.ScriptHost.class, ch.qos.logback.classic.Level.ERROR, body);
+    }
+
+    static String logged(Class<?> from, ch.qos.logback.classic.Level level, Runnable body) {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(from);
         var lines = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
         lines.start();
         logger.addAppender(lines);
@@ -132,7 +135,7 @@ abstract class LuaScriptFixture extends NpcScriptFixture {
         } finally {
             logger.detachAppender(lines);
         }
-        return lines.list.stream().filter(e -> e.getLevel() == ch.qos.logback.classic.Level.ERROR)
+        return lines.list.stream().filter(e -> e.getLevel() == level)
                 .map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
                 .collect(java.util.stream.Collectors.joining("\n"));
     }
