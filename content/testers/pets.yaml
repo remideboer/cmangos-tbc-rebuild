@@ -128,7 +128,7 @@ characters:
     tests: "6.266, 6.267, 6.268"
     race: tauren
     class: shaman
-    level: 44
+    level: 60                                             # the hunters beside the fire kill level 44
     at: {map: 0, x: -11678.6, y: 644.4, z: 49.9, o: 3.4}
     zone: 33
     items: [1721, 5175, 5176, 5177, 5178]                 # Viking Warhammer; the four totem tools the client asks for

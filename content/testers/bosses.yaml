@@ -60,11 +60,11 @@ characters:
     tests: "6.323, 6.324, 6.333"
     race: human
     class: warrior
-    level: 48                                             # a pirate of level 40 still gives all its reputation
+    level: 50                                             # a pirate of level 40 still gives all its reputation
     at: {map: 0, x: -14455.1, y: 98.5, z: 5.9, o: 1.57}   # Bloodsail Swashbuckler; no other pirate within 100 yards
     zone: 33
     # Viscous Hammer; Steel Plate Helm, Ornate Mithril Breastplate, Shoulder and Gloves, Heavy Mithril Pants and Boots:
     # without armor a raider with a mage wins.
     items: [13045, 7922, 7935, 7928, 7927, 7921, 7933]
-    spells: [199]                                         # Two-Handed Maces
+    spells: [199, 21551]                                  # Two-Handed Maces; Mortal Strike, a talent
     bar: [6603]                                           # Attack

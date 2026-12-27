@@ -2,15 +2,15 @@
 $enemy = 'Young Stranglethorn Tiger'
 @{
     Account = 'tester15'; Character = 'Totemic'; NeedsCommit = '6f19d4cb'
-    Seconds = 200
+    Seconds = 300
     Patience = 5 # the tiger can still live: no logout, the client is closed
     Casts = $false # the weapon spells come from helpers, before the record of the packets
     Helpers = @{ F9 = "/target $enemy"; F8 = '/startattack'; F5 = '/cast Windfury Weapon'; F6 = '/cast Flametongue Weapon'; F4 = '/cast Rockbiter Weapon' }
-    Watch = @{ log = $true; cast = $true; own = $true; power = $true; deaths = $true; enemy = $enemy }
+    Watch = @{ log = $true; cast = $true; own = $true; power = $true; deaths = $true; enemy = $enemy; plates = $true }
     Steps = @(
         @{ Keys = @('F5'); Every = 1700; Observe = @{ name = 'wind'; cond = 'cast'; spell = 'Windfury Weapon'; seconds = 30; clear = 'F5'; setup = 'no Windfury Weapon' } }
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 20; clear = 'F9'; setup = 'no tiger' } }
-        @{ Keys = @('W:400', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Totemic'; seconds = 40; setup = 'no blow on the tiger' } }
+    ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
+        @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Totemic'; seconds = 40; setup = 'no blow on the tiger' } }
         @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'twice'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Windfury Attack'; by = 'by=Totemic'; seconds = 60; setup = 'no Windfury Attack in this fight' } }
         @{ Keys = @('F6'); Every = 1700; Observe = @{ name = 'fire'; cond = 'cast'; spell = 'Flametongue Weapon'; seconds = 15; clear = 'F6'; setup = 'no Flametongue Weapon' } }
         @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'burn'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Flametongue Attack'; by = 'by=Totemic'; seconds = 20 } }

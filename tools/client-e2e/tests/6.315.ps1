@@ -7,7 +7,7 @@ $enemy = 'Theramore Combat Dummy'
     # Slot 17 is the off hand; the poison takes 3 seconds. Only a hand with a poison on it asks before it takes another one.
     # F8 comes third: a second F6 would leave the client waiting for an item, and then it selects nobody.
     Helpers = @{ F9 = '/targetenemy'; F8 = '/stopattack'; F6 = '/use Deadly Poison VII'; F5 = "/use 17`n/run if StaticPopup1:IsShown() then StaticPopup1Button1:Click() end" }
-    Watch = @{ log = $true; periodic = $true; cast = $true; combo = $true; marks = $true; markStacks = 'Deadly Poison'; button = 10; enemy = $enemy }
+    Watch = @{ log = $true; periodic = $true; cast = $true; combo = $true; marks = $true; markStacks = 'Deadly Poison VII'; button = 10; enemy = $enemy }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 18 } }
         @{ Keys = @('F6', 'F5', 'F8', 'F8'); Every = 4000; Observe = @{ name = 'poison'; cond = 'wait'; wait = 9; seconds = 12 } }
@@ -26,7 +26,7 @@ $enemy = 'Theramore Combat Dummy'
     NotProven = 'Three and four points', 'What the attack power adds'
     Problem = {
         $doses = Step 'doses'
-        if ($doses -and $doses.Met -and !(Held 'markstacks' $doses.To).F.now) { 'no Deadly Poison on the dummy: is it on the off hand?' }
+        if ($doses -and $doses.Met -and (Held 'marks' $doses.To).F.names -notmatch 'Deadly Poison') { 'no Deadly Poison on the dummy: is it on the off hand?' }
     }
     Judge = {
         $spans = @(Spans 'marks' 'Rupture'); $over = Step 'short over'; $done = Step 'long over'
@@ -46,13 +46,13 @@ $enemy = 'Theramore Combat Dummy'
         if (!$try) { return }
         $hit = First (Lines 'log' 'SPELL_DAMAGE;spell=Envenom', 'by=Shiv')
         $until = if ($hit) { $hit.At - 0.3 } else { $try.To }
-        $doses = (Held 'markstacks' $until).F.now
-        Check 'Envenom lights up with the poison' $(if ($doses -ge 1) { [bool] @(Lines 'button' 'lit=1' | Where-Object At -le $until).Count }) "$doses doses"
-        Check 'and lands' $(if ($hit) { $true } elseif ($doses -ge 1) { $false }) "$($hit.F.amount)"
+        $poison = (Held 'marks' $until).F.names -match 'Deadly Poison'
+        Check 'Envenom lights up with the poison' $(if ($poison) { [bool] @(Lines 'button' 'lit=1' | Where-Object At -le $until).Count }) "$((Held 'marks' $until).F.names)"
+        Check 'and lands' $(if ($hit) { $true } elseif ($poison) { $false }) "$($hit.F.amount)"
         if ($hit -and (Step 'end')) {
-            # The next blow can bring a new dose, so the lowest of the moment after it.
-            $left = (@(Lines 'markstacks' | Where-Object { $_.At -ge $hit.At - 0.2 -and $_.At -le $hit.At + 0.8 } | ForEach-Object { $_.F.now }) + $doses | Measure-Object -Minimum).Minimum
-            Check 'It uses the doses up' ($left -eq 0) "$doses to $left"
+            # The next blow can bring a new dose, so any moment without the poison counts.
+            $after = @(Lines 'marks' | Where-Object { $_.At -ge $hit.At - 0.2 -and $_.At -le $hit.At + 0.8 })
+            Check 'It uses the doses up' ([bool] @($after | Where-Object { $_.F.names -notmatch 'Deadly Poison' }).Count) $(if ($after.Count) { ($after | ForEach-Object { $_.F.names }) -join ' | ' } else { 'the poison stays' })
         }
     }
 }

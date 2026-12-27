@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 250 | 131 | 0 | 0 | 5 | 114 |
-| **Totaal** | 423 | 230 | 1 | 0 | 7 | 185 |
+| Overig werk zonder eigen testpersonage | 250 | 135 | 1 | 0 | 18 | 96 |
+| **Totaal** | 423 | 234 | 2 | 0 | 20 | 167 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -865,21 +865,21 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.219 | Blood Pact en Fire Shield van de imp | automatisch | ✅ pass | 45fbb0e | Blood Pact en Fire Shield komen op de warlock, health 778 naar 968; Blood Pact gaat weg met de imp |  |
 | TC-6.220 | Een aura en een zegening per paladin | automatisch | ✅ pass | 5d50b50 | Retribution Aura en Blessing of Wisdom nemen de plaats in; armor 156, 1017, 156 |  |
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.221 | Vier totems, een per element | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.221 | Vier totems, een per element | automatisch | ❌ fail | 926e1d1 | Vier totems staan, een van elk element. Earthbind Totem neemt de plaats van Stoneskin Totem, maar is meteen weer weg | D-55. D-55: open |
 | TC-6.222 | De aura van een totem hoort bij de plaats | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.224 | Wind en vuur op het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.226 | De shaman betovert zijn hamer | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.226 | De shaman betovert zijn hamer | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
 | TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ✅ pass | 5d50b50 | Elke schaduwtik geeft de priest 16 (van 112) of 13 (van 90) health, en mana | De client schrijft van deze genezing geen regel in het gevechtslog; de test meet nu op de healthbalk; dezelfde opname opnieuw beoordeeld |
 | TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.230 | Judgement of Light en Wisdom geven iets terug | automatisch | ✅ pass | 5d50b50 | Judgement of Wisdom blijft 36 s en geeft bij 15 van de 17 klappen mana; Judgement of Light neemt de plaats in | De oefenpop was na 10.000 schade verslagen en verloor toen zijn debuffs; dezelfde opname opnieuw beoordeeld |
 | TC-6.231 | Seal of Blood en Seal of Vengeance | automatisch | ✅ pass | 45fbb0e | Seal of Blood bij elke klap, 202 health voor 2051 schade; Holy Vengeance groeit naar vijf; Judgement doet 120 met een en 600 met vijf | D-49 bevestigd in de client. Een kritieke Judgement of Vengeance doet 1,5 keer zoveel, niet 2; dezelfde opname opnieuw beoordeeld. Het log noemt hem Judgement: D-52 |
-| TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.232 | Seed of Corruption ontploft tussen een groep vijanden | automatisch | ✅ pass | 926e1d1 | Seed of Corruption ontploft na genoeg schade en doet 1132 tot 1260 bij vier paladins |  |
 | TC-6.233 | Unleashed Rage werkt voor de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.234 | Improved Scorch stapelt Fire Vulnerability | automatisch | ✅ pass | 5d50b50 | Fire Vulnerability groeit naar vijf; Fire Blast doet 194 ervoor en 225 erna | De eerste keer werd een Fire Blast weerstaan. Elke Fire Blast doet precies evenveel: D-50 |
 | TC-6.235 | Hunter's Mark maakt schoten sterker | automatisch | ✅ pass | 45fbb0e | Schoten doen gemiddeld 405 zonder en 426 met Hunter's Mark; de markering bleef 29 s, tot de oefenpop verslagen was |  |
-| TC-6.236 | Reflective Shield geeft schade terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.236 | Reflective Shield geeft schade terug | automatisch | ❔ onbeslist | 926e1d1 | Zes beten op het schild, zes keer 14 tot 16 schade terug | De client noemt geen getal voor een klap die het schild helemaal opvangt. Nu met rang 1, die bij de tweede beet breekt; nog een keer |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.238 | Soul Link en de talenten van een demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ✅ pass | c9e0407 | Mind Blast doet 355 zonder en 425 met Shadowform |  |
@@ -889,27 +889,27 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ✅ pass | 5d50b50 | Cyclone 6,0, 3,0 en 1,5 s, daarna immuun; na 20 s weer 6,1 s | De eerste keer stond Shifter als companion in Moonglade; nu met 6.243-preparation |
 | TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ✅ pass | 5d50b50 | Lifebloom geneest 39 met een en 117 met drie, eindigt met 600 en geneest niet als hij wordt weggeklikt | Voor Moonfire was er deze keer geen mana; dat deel is TC-6.284 en slaagde de vorige keer |
 | TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ✅ pass | 5d50b50 | Twaalf tikken in 24 s: vier van 13, vier van 27 en vier van 41 | De warlock loopt nu mee tijdens het casten |
-| TC-6.246 | Health Funnel kost elke seconde health | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.246 | Health Funnel kost elke seconde health | automatisch | ❔ onbeslist | 926e1d1 | De tijger was dood toen de voidwalker nog 85% health had | Het script wachtte op 75%; nu op 92%. Nog een keer |
 | TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
-| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.250 | Mana Feed geeft de demon mana | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ❔ onbeslist | 926e1d1 | Curse of Agony ging niet af: Out of range | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
+| TC-6.250 | Mana Feed geeft de demon mana | automatisch | ❔ onbeslist | 926e1d1 | De tijger was dood toen de voidwalker nog 85% health had | Het script wachtte op 75%; nu op 92%. Nog een keer |
 | TC-6.251 | Spirit of Redemption na een dodelijke klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.253 | Rampage groeit met kritieke klappen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.253 | Rampage groeit met kritieke klappen | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
 | TC-6.254 | Met een Soulstone sta ik zelf weer op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.255 | Reincarnation kost een Ankh | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.256 | Shadowfiend geeft mana terug | automatisch | ✅ pass | 5d50b50 | Shadowfiend slaat tien keer, geeft 2,5 keer de schade aan mana tot de mana vol is, en is na 15,0 s weg | Het script telde ook klappen toen de mana al vol was; dezelfde opname opnieuw beoordeeld |
 | TC-6.257 | Force of Nature roept drie treants | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.258 | De Water Elemental vecht mee | automatisch | ✅ pass | 5d50b50 | Waterbolt en Freeze op de balk, tien Waterbolts, na 45,0 s weg |  |
-| TC-6.259 | Fire en Earth Elemental Totem | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.259 | Fire en Earth Elemental Totem | automatisch | ❔ onbeslist | 926e1d1 | De Fire Elemental Totem staat, de Earth Elemental Totem niet | De twee totems delen een cooldown van 2 minuten. Nu een eigen test voor elk; nog een keer |
 | TC-6.260 | Inferno roept een Infernal | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.261 | Een klein huisdier volgt en gaat weer weg | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.262 | Vallen van de hunter gaan af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.263 | Spirit Bond geneest hunter en pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.264 | Aspect of the Viper en Snake Trap | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.265 | Touch of Weakness en Shadowguard | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.266 | Een kampvuur brandt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.264 | Aspect of the Viper en Snake Trap | automatisch | ✅ pass | 926e1d1 | Aspect of the Viper geeft elke 5 seconden 42 of 43 mana |  |
+| TC-6.265 | Touch of Weakness en Shadowguard | automatisch | ❔ onbeslist | 926e1d1 | Mind Blast ging niet af: Out of range | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
+| TC-6.266 | Een kampvuur brandt | automatisch | ❔ onbeslist | 926e1d1 | Twee trollen bij het vuur doodden de shaman. Zijn health daalde wel met 15 en 3 seconden later met 10, zonder regel in het log | D-56. Het personage is nu level 60; nog een keer na het herstel. D-56: open |
 | TC-6.267 | De Healing Ward van een Witch Doctor geneest zijn vrienden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.268 | Stoneclaw Totem verdooft wie erop slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.269 | Entrapment houdt vast wie in de val loopt | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -930,8 +930,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.284 | Een druid wisselt rechtstreeks van vorm | automatisch | ✅ pass | 5d50b50 | Van beer naar kat met een toets in 1,2 s; Moonfire kan in kattenvorm en haalt die weg |  |
 | TC-6.285 | Een companion staat stil voor Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.286 | Whirlwind van een vijand raakt wie blijft staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.288 | Holy Shield doet schade bij een blok | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de talbuk | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
+| TC-6.288 | Holy Shield doet schade bij een blok | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de talbuk | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
 | TC-6.289 | Een Warp Stalker springt achter de speler | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.290 | Een warrior als companion maakt een zwakke vijand af met Execute | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.291 | Een rogue als companion onderbreekt een spell | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -956,7 +956,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.311 | Shamanistic Rage geeft mana terug | automatisch | ✅ pass | 45fbb0e | Shamanistic Rage blijft 15,0 s; een van de acht klappen gaf 97 mana |  |
 | TC-6.312 | Een demon heeft een eigen naam | automatisch | ✅ pass | 45fbb0e | De imp heet Bizham, de voidwalker Kragjuk, de imp daarna weer Bizham, ook na opnieuw inloggen | D-48 bevestigd in de client. De eerste keer bewaarde mijn add-on de naam te laat |
 | TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | automatisch | ✅ pass | 45fbb0e | Zes keer een nieuw zegel, en steeds staat alleen het laatste aan; Judgement is die van Seal of Blood | D-49 bevestigd in de client |
-| TC-6.315 | Finishing moves van een rogue groeien met combopunten | automatisch | ❔ onbeslist | c9e0407 | Geen dummy geselecteerd | Mijn script klikte op een vraag die er niet was, en de client wachtte daarna nog op een wapen voor het gif. Hersteld; nog een keer |
+| TC-6.315 | Finishing moves van een rogue groeien met combopunten | automatisch | ✅ pass | 926e1d1 | Rupture duurt 8,0 s met een punt en 16,0 s met vijf (85 en 137 per tik). Envenom licht op met Deadly Poison, doet 1920 en haalt het gif weg | Het script zocht Deadly Poison, maar de debuff heet Deadly Poison VII. Dezelfde opname opnieuw beoordeeld |
 | TC-6.316 | Immolate geeft Conflagrate vrij | automatisch | ✅ pass | c9e0407 | Conflagrate is donker zonder Immolate, licht ermee op, doet 627 schade en haalt Immolate weg |  |
 | TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ✅ pass | c9e0407 | Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg |  |
 | TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ✅ pass | c9e0407 | Ferocious Bite doet 2736 en brengt de energie van 95 naar 0 |  |
@@ -964,8 +964,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ✅ pass | c9e0407 | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
-| TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ❔ onbeslist | c9e0407 | De piraat vluchtte met 11% health, kwam van achteren terug en bleef leven | De warrior draait niet mee. Hij gebruikt nu Hamstring en Execute; nog een keer |
-| TC-6.324 | Reputatie blijft na uitloggen | automatisch | ❔ onbeslist | c9e0407 | De warrior was dood bij het inloggen | Gevolg van TC-6.323; samen nog een keer |
+| TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ❔ onbeslist | 926e1d1 | De piraat vluchtte met 5% health en kwam van achteren terug | De warrior draait niet mee. Hij is nu level 50 en heeft Mortal Strike; nog een keer |
+| TC-6.324 | Reputatie blijft na uitloggen | automatisch | ❔ onbeslist | 926e1d1 | De warrior was dood bij het inloggen | Gevolg van TC-6.323; samen nog een keer |
 | TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ✅ pass | c9e0407 | Drie drankjes geven 845, 768 en 738 mana |  |
@@ -978,9 +978,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.334 | De fakkel van een quest telt op de juiste lijken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.335 | Een plek ontdekken is geen gedode vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.336 | Een kampvuur kost geen hout | automatisch | ✅ pass | c9e0407 | Basic Campfire lukt zonder hout in de tas |  |
-| TC-6.337 | Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.338 | De Shrink Ray krimpt meestal het doelwit | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.339 | Schade van een voorwerp begint het gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.337 | Noggenfogger, Savory Deviate Delight en de piratenstaf doen iets | automatisch | ❔ onbeslist | 926e1d1 | Noggenfogger en Savory Deviate Delight (Flip Out) werken. De toverstaf ging niet af | De staf vraagt een groepslid en de client wachtte op een klik. Het script wijst nu de speler zelf aan; nog een keer |
+| TC-6.338 | De Shrink Ray krimpt meestal het doelwit | automatisch | ❔ onbeslist | 926e1d1 | De bijl ging niet af: Target needs to be in front of you | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
+| TC-6.339 | Schade van een voorwerp begint het gevecht | automatisch | ❔ onbeslist | 926e1d1 | De bijl ging niet af: Target needs to be in front of you | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
 | TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ✅ pass | c9e0407 | De shaman krijgt Sapta Sight |  |
 | TC-6.341 | Een geest krijgt geen valschade | handmatig | ⬜ niet uitgevoerd |  |  | D-51: hersteld in `ce9399c` |
 | TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -988,7 +988,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ✅ pass | c9e0407 | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  |
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | automatisch | ✅ pass | 926e1d1 | Vier heals sparen vier ladingen op; het gebruik geneest 400 en haalt ze weg |  |
 | TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
@@ -1064,6 +1064,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | bevestigd in de client |
 | D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 |  | open |
 | D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 |  | open |
+| D-55 | TC-6.221 | Een nieuwe totem van hetzelfde element verdwijnt meteen weer. Totems.vanish (Totems.java:243) stuurt SMSG_DESTROY_OBJECT van de oude totem voor SMSG_TOTEM_CREATED van de nieuwe. De client antwoordt met CMSG_TOTEM_DESTROYED voor dat vak, en PetHandler.destroyTotem (PetHandler.java:437) ruimt dan de nieuwe op. CMaNGOS haalt de oude pas aan het eind van de tick weg (Totem::UnSummon, AddObjectToRemoveList) | 926e1d1 |  | open |
+| D-56 | TC-6.266 | Een kampvuur doet schade, maar de client toont die niet. WorldTraps.cast (WorldTraps.java:206) maakt er gewone spellschade van, die ook kritiek kan zijn. CMaNGOS stuurt daarnaast SMSG_ENVIRONMENTALDAMAGELOG met type vuur en kent hier geen kritieke schade (Spell::EffectEnvironmentalDMG, SpellEffects.cpp:253) | 926e1d1 |  | open |
 
 ## Uitvoeringen
 
@@ -1500,3 +1502,24 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.343 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | De paladin draagt Dragonmaw Illusion en niemand valt aan |  | 20261227-010333-6.343-1 |
 | TC-6.344 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  | 20261227-010513-6.344-1 |
 | TC-6.321 | 2026-12-27 | c9e0407 | automatisch | 1 | ✅ pass | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  | 20261227-010701-6.321-1 |
+| TC-6.259 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De Fire Elemental Totem staat, de Earth Elemental Totem niet | De twee totems delen een cooldown van 2 minuten. Nu een eigen test voor elk; nog een keer | 20261227-015724-6.259-1 |
+| TC-6.236 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Zes beten op het schild, zes keer 14 tot 16 schade terug | De client noemt geen getal voor een klap die het schild helemaal opvangt. Nu met rang 1, die bij de tweede beet breekt; nog een keer | 20261227-015939-6.236-1 |
+| TC-6.246 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De tijger was dood toen de voidwalker nog 85% health had | Het script wachtte op 75%; nu op 92%. Nog een keer | 20261227-020153-6.246-1 |
+| TC-6.250 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De tijger was dood toen de voidwalker nog 85% health had | Het script wachtte op 75%; nu op 92%. Nog een keer | 20261227-020153-6.246-1 |
+| TC-6.221 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❌ fail | Vier totems staan, een van elk element. Earthbind Totem neemt de plaats van Stoneskin Totem, maar is meteen weer weg | D-55 | 20261227-020525-6.221-1 |
+| TC-6.264 | 2026-12-27 | 926e1d1 | automatisch | 1 | ✅ pass | Aspect of the Viper geeft elke 5 seconden 42 of 43 mana |  | 20261227-020746-6.264-1 |
+| TC-6.265 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Mind Blast ging niet af: Out of range | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-021104-6.265-1 |
+| TC-6.287 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Geen klap op de talbuk | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-021339-6.287-1 |
+| TC-6.266 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Twee trollen bij het vuur doodden de shaman. Zijn health daalde wel met 15 en 3 seconden later met 10, zonder regel in het log | D-56. Het personage is nu level 60; nog een keer na het herstel | 20261227-021620-6.266-1 |
+| TC-6.339 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De bijl ging niet af: Target needs to be in front of you | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-021916-6.339-1 |
+| TC-6.338 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De bijl ging niet af: Target needs to be in front of you | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-021916-6.339-1 |
+| TC-6.337 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Noggenfogger en Savory Deviate Delight (Flip Out) werken. De toverstaf ging niet af | De staf vraagt een groepslid en de client wachtte op een klik. Het script wijst nu de speler zelf aan; nog een keer | 20261227-022142-6.337-1 |
+| TC-6.232 | 2026-12-27 | 926e1d1 | automatisch | 1 | ✅ pass | Seed of Corruption ontploft na genoeg schade en doet 1132 tot 1260 bij vier paladins |  | 20261227-022336-6.232-1 |
+| TC-6.253 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-022552-6.253-1 |
+| TC-6.347 | 2026-12-27 | 926e1d1 | automatisch | 1 | ✅ pass | Vier heals sparen vier ladingen op; het gebruik geneest 400 en haalt ze weg |  | 20261227-022834-6.347-1 |
+| TC-6.288 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Geen klap op de talbuk | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-023112-6.288-1 |
+| TC-6.226 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-023353-6.226-1 |
+| TC-6.249 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | Curse of Agony ging niet af: Out of range | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer | 20261227-023636-6.249-1 |
+| TC-6.323 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De piraat vluchtte met 5% health en kwam van achteren terug | De warrior draait niet mee. Hij is nu level 50 en heeft Mortal Strike; nog een keer | 20261227-023931-6.323-1 |
+| TC-6.324 | 2026-12-27 | 926e1d1 | automatisch | 1 | ❔ onbeslist | De warrior was dood bij het inloggen | Gevolg van TC-6.323; samen nog een keer | 20261227-024308-6.324-1 |
+| TC-6.315 | 2026-12-27 | 926e1d1 | automatisch | 1 | ✅ pass | Rupture duurt 8,0 s met een punt en 16,0 s met vijf (85 en 137 per tik). Envenom licht op met Deadly Poison, doet 1920 en haalt het gif weg | Het script zocht Deadly Poison, maar de debuff heet Deadly Poison VII. Dezelfde opname opnieuw beoordeeld | 20261227-024425-6.315-1 |

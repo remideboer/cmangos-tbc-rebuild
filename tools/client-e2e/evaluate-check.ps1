@@ -2726,19 +2726,19 @@ ExpectSetup 'did not land' (Verdict ((Before $good 13.05) + (Late 'strike' 13.1 
 # --- 6.315 finishing moves of a rogue
 $test = '6.315'
 $dummy = 'to=Theramore Combat Dummy'
-$good = @('0.00|ready|Shiv', '0.10|combo|count=0', '0.10|marks|names=', '0.10|markstacks|now=0', '0.10|button|usable=0;power=0;lit=0') + (Met 'load' 0.1 14.1) + (Met 'poison' 14.2 23) + (Met 'select' 23.1 24) + '25.00|combo|count=1' + (Met 'one' 24.1 25) +
+$good = @('0.00|ready|Shiv', '0.10|combo|count=0', '0.10|marks|names=', '0.10|button|usable=0;power=0;lit=0') + (Met 'load' 0.1 14.1) + (Met 'poison' 14.2 23) + (Met 'select' 23.1 24) + '25.00|combo|count=1' + (Met 'one' 24.1 25) +
     '26.50|marks|names=Rupture' + '26.50|combo|count=0' + (Met 'short' 25.1 26.5) + "28.50|log|SPELL_PERIODIC_DAMAGE;spell=Rupture;by=Shiv;$dummy;amount=70;crit=0" + '34.50|marks|names=' + (Met 'short over' 26.6 34.5) + '55.00|combo|count=5' + (Met 'five' 34.6 55) +
     '56.50|marks|names=Rupture' + '56.50|combo|count=0' + (Met 'long' 55.1 56.5) + "58.50|log|SPELL_PERIODIC_DAMAGE;spell=Rupture;by=Shiv;$dummy;amount=130;crit=0" + '72.50|marks|names=' + (Met 'long over' 56.6 72.5) +
-    '75.00|markstacks|now=1' + '75.00|button|usable=1;power=0;lit=1' + '90.00|markstacks|now=5' + '90.00|combo|count=5' + (Met 'doses' 72.6 90) + "91.00|log|SPELL_DAMAGE;spell=Envenom;by=Shiv;$dummy;amount=900;crit=0" + '91.10|markstacks|now=0' +
+    '75.00|marks|names=Deadly Poison VII' + '75.00|button|usable=1;power=0;lit=1' + '90.00|combo|count=5' + (Met 'doses' 72.6 90) + "91.00|log|SPELL_DAMAGE;spell=Envenom;by=Shiv;$dummy;amount=900;crit=0" + '91.10|marks|names=' +
     (Met 'envenom' 90.1 91) + (Met 'end' 91.1 92) + '92.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'one point lasts' (Verdict ($good -replace '^34.50\|marks', '30.50|marks')) 'only 4 seconds'
 ExpectFail 'with five 16' (Verdict ($good -replace '^72.50\|marks', '64.50|marks')) 'five points last as long as one'
 ExpectFail 'Each tick' (Verdict ($good -replace 'amount=130', 'amount=70')) 'five points do as much as one'
 ExpectFail 'lights up' (Verdict (Without $good '*lit=1')) 'the button stays dark'
-ExpectFail 'doses up' (Verdict (Without $good '91.10|markstacks*')) 'the poison stays'
+ExpectFail 'doses up' (Verdict (Without $good '91.10|marks*')) 'the poison stays'
 ExpectFail 'and lands' (Verdict ((Before $good 90.05) + (Late 'envenom' 90.1 105.1) + (Met 'end' 105.2 106) + '106.10|done|hits=0')) 'Envenom does nothing'
-ExpectSetup 'no Deadly Poison' (Verdict (Without (Without $good '*markstacks|now=1') '*markstacks|now=5')) 'the off hand has no poison'
+ExpectSetup 'no Deadly Poison' (Verdict (Without $good '75.00|marks*')) 'the off hand has no poison'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace '^25.00\|combo\|count=1', '25.00|combo|count=2')) 'two points instead of one'
 
 # --- 6.316 Immolate and Conflagrate
@@ -2924,6 +2924,9 @@ $good = @('0.00|ready|Embracer', '0.10|buffs|names=') + (Met 'select' 0.1 13) + 
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good -replace 'SWING_DAMAGE;(.*);amount=0;crit=0;absorbed=40', 'SWING_MISSED;$1;how=ABSORB;missed=40')) 'the client calls it a miss'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'SWING_DAMAGE;(.*);amount=0;crit=0;absorbed=40', 'SWING_MISSED;$1;how=ABSORB')) 'a miss without a number'
+$breaks = $good -replace '^(2[24].00)\|log\|SWING_DAMAGE;(.*);amount=0;crit=0;absorbed=40', '$1|log|SWING_MISSED;$2;how=ABSORB'
+Expect 'PASS' (Verdict ($breaks -replace '^26.00(.*)amount=0;crit=0;absorbed=40', '26.00$1amount=12;crit=0;absorbed=16' -replace '^26.05(.*)amount=20', '26.05$1amount=8')) 'only the last blow has a number'
+ExpectFail 'half of' (Verdict ($breaks -replace '^26.00(.*)amount=0;crit=0;absorbed=40', '26.00$1amount=12;crit=0;absorbed=16')) 'more goes back than the shield took'
 ExpectFail 'half of' (Verdict ($good -replace 'amount=20', 'amount=40')) 'all of it goes back'
 ExpectFail 'Every blow' (Verdict (Without $good '24.05|*')) 'one blow without an answer'
 ExpectFail 'Every blow' (Verdict ((@((Before $good 18.05) + @($good | Where-Object { $_ -like '2?.00|log*' })) + (Late 'back' 18.1 43.1)) + '43.20|done|hits=0')) 'nothing goes back'
@@ -2963,12 +2966,13 @@ ExpectSetup 'no second' (Verdict ((Before $good 27.05) + (Late 'grow' 27.1 55.1)
 
 # --- 6.259 the elementals of the shaman
 $test = '6.259'
-$good = @('0.00|ready|Chainbolt', '0.10|totems|names=none/none/none/none') + (Met 'select' 0.1 13) + (Met 'two' 13.1 16) + '20.00|helper|SWING_DAMAGE;spell=Attack;by=Greater Fire Elemental;to=Theramore Combat Dummy;amount=300' +
-    '22.00|helper|SWING_DAMAGE;spell=Attack;by=Greater Earth Elemental;to=Theramore Combat Dummy;amount=200' + (Met 'fight' 16.1 41.1) + '41.20|done|hits=0'
+$good = @('0.00|ready|Chainbolt', '0.10|totems|names=none/none/none/none') + (Met 'select' 0.1 13) + (Met 'stands' 13.1 16) + '20.00|helper|SWING_DAMAGE;spell=Attack;by=Greater Fire Elemental;to=Theramore Combat Dummy;amount=300' + (Met 'fight' 16.1 41.1) + '41.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Fire Elemental' (Verdict (Without $good '*Greater Fire*')) 'no fire'
-ExpectFail 'Earth Elemental' (Verdict (Without $good '*Greater Earth*')) 'no earth'
-ExpectSetup 'cooldown' (Verdict ((Before $good 13.05) + (Late 'two' 13.1 28.1) + '28.10|setup|the totems do not stand: is their cooldown over?' + '28.20|done|hits=0')) 'a second time'
+ExpectSetup 'cooldown' (Verdict ((Before $good 13.05) + (Late 'stands' 13.1 28.1) + '28.10|setup|the totem does not stand: is its cooldown over?' + '28.20|done|hits=0')) 'a second time'
+$test = '6.259-earth'
+Expect 'PASS' (Verdict ($good -replace 'Fire Elemental', 'Earth Elemental')) 'good record'
+ExpectFail 'Earth Elemental' (Verdict $good) 'only fire'
 
 # --- 6.264 Aspect of the Viper
 $test = '6.264'
@@ -3036,6 +3040,9 @@ $good = @('0.00|ready|Tinkerer', '0.10|marks|names=', '0.10|buffs|names=', '0.10
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good -replace '21.10\|marks', '21.10|debuffs')) 'the gnome shrinks'
 ExpectFail 'The axe costs' (Verdict ($good -replace 'amount=530', 'amount=5')) 'a scratch'
+$missed = (Before $good 13.05) + (Late 'axe' 13.1 38.1) + '38.20|done|hits=0'
+ExpectFail 'The axe costs' (Verdict ($missed + '15.00|cast|succeeded;spell=The Decapitator')) 'the axe flies and does nothing'
+ExpectSetup 'never left' (Verdict ($missed + '15.00|error|Target needs to be in front of you.')) 'the back to the tiger'
 ExpectFail 'tiger attacks' (Verdict ((Before $good 16.05) + (Late 'answer' 16.1 31.1) + '31.20|done|hits=0')) 'it does not care'
 ExpectFail '6.338' (Verdict (Without $good '21.10|*')) 'the ray does nothing'
 $test = '6.347'

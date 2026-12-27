@@ -9,7 +9,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Steps = @(
         @{ Keys = @('2'); Every = 11500; Observe = @{ name = 'demon'; cond = 'pet'; on = $true; seconds = 45; setup = 'no voidwalker' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 20; clear = 'F9'; setup = 'no tiger' } }
-        @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'wounded'; cond = 'petlow'; at = 75; seconds = 80; setup = 'the voidwalker was not wounded' } }
+        @{ Keys = @('F8'); Every = 1500; Observe = @{ name = 'wounded'; cond = 'petlow'; at = 92; seconds = 80; setup = 'the voidwalker was not wounded' } }
         # Nobody has mana missing without this; the summoning took most of it.
         @{ Keys = @('6'); Every = 11500; Observe = @{ name = 'funnel'; cond = 'channeling'; seconds = 15 } }
         @{ Keys = @(); Observe = @{ name = 'seconds'; cond = 'wait'; wait = 6; seconds = 8 } }

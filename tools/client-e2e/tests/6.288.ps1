@@ -2,13 +2,12 @@
 $enemy = 'Talbuk Thorngrazer'
 @{
     Account = 'tester12'; Character = 'Thornguard'; NeedsCommit = '6f19d4cb'
-    Seconds = 150
+    Seconds = 250
     Patience = 5 # the talbuk stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy"; F8 = '/startattack' }
-    Watch = @{ log = $true; cast = $true; own = $true; enemy = $enemy }
-    Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 30; clear = 'F9'; setup = 'no talbuk' } }
-        @{ Keys = @('W:400', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Thornguard'; seconds = 40; setup = 'no blow on the talbuk' } }
+    Watch = @{ log = $true; cast = $true; own = $true; enemy = $enemy; plates = $true }
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy) + @(
+        @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = 'by=Thornguard'; seconds = 40; setup = 'no blow on the talbuk' } }
         @{ Keys = @('2', 'W:200', 'F8'); Every = 900; Observe = @{ name = 'blocks'; cond = 'wait'; wait = 45; seconds = 47 } }
     )
     NotProven = 'The shield of light'

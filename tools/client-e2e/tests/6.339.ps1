@@ -2,19 +2,22 @@
 $enemy = 'Young Stranglethorn Tiger'
 @{
     Account = 'tester16'; Character = 'Tinkerer'; NeedsCommit = '6f19d4cb'
-    Seconds = 90
+    Seconds = 190
     Patience = 5 # the tiger stays in the fight: no logout, the client is closed
     Casts = $false
     Helpers = @{ F9 = "/target $enemy"; F5 = '/use The Decapitator'; F6 = '/use Gnomish Shrink Ray' }
-    Watch = @{ log = $true; cast = $true; own = $true; auras = $true; marks = $true; combat = $true; enemy = $enemy }
-    Steps = @(
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 30; clear = 'F9'; setup = 'no tiger' } }
+    Watch = @{ log = $true; cast = $true; own = $true; auras = $true; marks = $true; combat = $true; enemy = $enemy; plates = $true }
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
         @{ Keys = @('W:200', 'F5'); Every = 900; Observe = @{ name = 'axe'; cond = 'log'; kind = 'SPELL_DAMAGE'; by = 'by=Tinkerer'; seconds = 25 } }
         @{ Keys = @(); Observe = @{ name = 'answer'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 15 } }
         @{ Keys = @('F6'); Every = 1500; Observe = @{ name = 'ray'; cond = 'cast'; spell = 'Gnomish Shrink Ray'; seconds = 12; setup = 'the ray did not go off' } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
     )
     NotProven = 'The size of the tiger, and how often the ray does something else'
+    Problem = {
+        $refused = @(Lines 'error' | Where-Object { $_.Text -match 'in front of you|Out of range|too far away' }).Count
+        if ((Step 'axe') -and $refused -and !@(Lines 'cast' 'succeeded;spell=The Decapitator').Count) { 'the axe never left the hand: the tiger was not in front or in reach' }
+    }
     Judge = {
         $enemy = $definition.Watch.enemy
         $axe = Step 'axe'

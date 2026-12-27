@@ -4,7 +4,7 @@
     Seconds = 100
     Patience = 30
     Casts = $false
-    Helpers = @{ F5 = '/use Noggenfogger Elixir'; F6 = '/use Savory Deviate Delight'; F7 = '/use Hallowed Wand - Pirate' }
+    Helpers = @{ F5 = '/use Noggenfogger Elixir'; F6 = '/use Savory Deviate Delight'; F7 = '/use [target=player] Hallowed Wand - Pirate' }
     Watch = @{ cast = $true; auras = $true; bag = @(8529, 6657) }
     Steps = @(
         @{ Keys = @('F5'); Every = 4000; Observe = @{ name = 'drink'; cond = 'buff'; who = 'player'; spell = 'Noggenfogger Elixir'; seconds = 30 } }

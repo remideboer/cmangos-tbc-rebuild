@@ -191,20 +191,21 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.344` | The citizens of Caer Darrow only show with the Spectral Essence | 90 | yes |
 | `6.350` | The combat log names each Judgement after its seal | 400 | after its mana |
 | `6.221` | Four totems, one of each element; a second one of earth takes the place of the first | 80 | yes |
-| `6.226` | The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter gives power | 200 | yes |
+| `6.226` | The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter gives power | 300 | yes |
 | `6.232` | Seed of Corruption bursts among a group: the curse goes, and everybody near takes shadow damage at once | 90 | yes |
-| `6.236` | Reflective Shield: who strikes a Power Word: Shield gets half of what it took | 130 | yes |
+| `6.236` | Reflective Shield: who strikes a Power Word: Shield gets half of what it took | 230 | yes |
 | `6.246` | Health Funnel heals the demon and costs health every second. 6.250 Mana Feed: Life Tap gives the demon as much mana | 220 | yes |
-| `6.249` | A tiger that dies of Drain Soul gives experience, a Soul Shard and, with the talent, 15 percent of the mana | 170 | yes |
-| `6.253` | Rampage comes after a critical blow, and the number on the buff grows with every next one, to 5 at most | 150 | yes |
-| `6.259` | Fire and Earth Elemental Totem each bring an elemental that fights along | 120 | once in 20 minutes |
+| `6.249` | A tiger that dies of Drain Soul gives experience, a Soul Shard and, with the talent, 15 percent of the mana | 270 | yes |
+| `6.253` | Rampage comes after a critical blow, and the number on the buff grows with every next one, to 5 at most | 250 | yes |
+| `6.259` | Fire Elemental Totem brings an elemental that fights along | 120 | once in 20 minutes |
+| `6.259-earth` | The same for Earth Elemental Totem | 120 | once in 20 minutes, and 2 minutes after `6.259` |
 | `6.264` | Aspect of the Viper gives mana every 5 seconds, and more the less there is. Without the Snake Trap: a dummy does not walk | 200 | yes |
-| `6.265` | Touch of Weakness answers one blow and is gone; Shadowguard answers three, at most one in 3 seconds | 130 | yes |
+| `6.265` | Touch of Weakness answers one blow and is gone; Shadowguard answers three, at most one in 3 seconds | 230 | yes |
 | `6.266` | A campfire burns who stands in it, every 3 seconds, and stops when he leaves | 90 | yes |
-| `6.287` | Talbuk Strike throws the paladin back and ends the cast of Holy Light | 200 | yes |
-| `6.288` | Holy Shield hurts the enemy with every block, and never with an own blow | 150 | yes |
+| `6.287` | Talbuk Strike throws the paladin back and ends the cast of Holy Light | 300 | yes |
+| `6.288` | Holy Shield hurts the enemy with every block, and never with an own blow | 250 | yes |
 | `6.337` | Noggenfogger, Savory Deviate Delight and the pirate wand each change the player | 100 | yes |
-| `6.339` | The axe that is thrown hurts and starts the fight. Row 6.338: the Shrink Ray makes the tiger small, or now and then something else | 90 | yes |
+| `6.339` | The axe that is thrown hurts and starts the fight. Row 6.338: the Shrink Ray makes the tiger small, or now and then something else | 190 | yes |
 | `6.347` | Vial of the Sunwell saves up a little of every heal, and its use lets all of it go | 100 | yes |
 | `O.7-preparation` | Puts Mark of the Wild on the first button of `Shifter`, for `O.7`; proves nothing by itself | 40 | yes |
 | `O.7` | A companion gives its buff again after the player took it away | 95 | after `O.7-preparation` |
@@ -291,15 +292,30 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round sixteen: the numbers in `scenarios.csv`, on a world that has just started. New are `6.221`, `6.226`, `6.232`, `6.236`, `6.246`,
-`6.249`, `6.253`, `6.259`, `6.264`, `6.265`, `6.266`, `6.287`, `6.288`, `6.337`, `6.339` and `6.347`. `6.246` also judges row 6.250 and
-`6.339` row 6.338. The totems of `6.259` can be used once in 20 minutes.
+Round seventeen: the numbers in `scenarios.csv`, on a world that has just started. Again, after a repair of the script: `6.236`, `6.246`,
+`6.249`, `6.253`, `6.226`, `6.259`, `6.265`, `6.287`, `6.288`, `6.323` with `6.324` right after it, `6.337` and `6.339`. New is
+`6.259-earth`. `6.221` waits for D-55, `6.266` for D-56, `6.306` for D-53 and `6.15` for D-54, or they fail once more.
 
 `6.341` (a ghost that falls) has no script: it asks for a character of its own, and the two free places on tester16 are for the enslaved
 demon and Mind Control. A place for it: graveyard 1287 in Searing Gorge at -6867.3, -1539.8, 241.8. The ghost arrives there with
 orientation 6.11 and stands 34 yards from an edge of 40 yards high, straight ahead; Magma Elementals of level 46 walk 60 yards away.
 
-Again: `6.315`, and `6.323` with `6.324` right after it. `6.306` waits for D-53 and `6.15` for D-54, or both fail once more.
+### After round sixteen, 27 December on 926e1d10
+
+Passed: `6.232`, `6.264`, `6.347`, and after a repair of the check and a second look at the same record `6.315`. Two new server faults: D-55 and D-56.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.226`, `6.249`, `6.253`, `6.265`, `6.287`, `6.288`, `6.339` | The character walked straight ahead, and the tiger or the talbuk had wandered off to a side | `walk-up.ps1`; with `-Turn` for who casts or throws |
+| `6.221` | The new earth totem is gone at once. The client answers the removal of the old one with CMSG_TOTEM_DESTROYED, and the server then takes the new one away (D-55) | Unchanged |
+| `6.266` | Two trolls beside the fire killed the shaman. The fire did take 15 and 10 health, 3 seconds apart, but the client showed no number (D-56) | Level 60 |
+| `6.259` | The two totems share a cooldown of 2 minutes | A test for each |
+| `6.236` | The client gives no number for a blow that a shield takes whole | Rank 1 of the shield, which breaks at the second bite |
+| `6.246` | The tiger was dead before the voidwalker had lost a quarter of its health | Begins at 92% |
+| `6.315` | Looked for "Deadly Poison", but the debuff is called "Deadly Poison VII" | Looks at the names of the debuffs |
+| `6.323` | The pirate ran away at 5% and came back from behind | Level 50 with Mortal Strike |
+| `6.324` | The character had died after `6.323` | Unchanged |
+| `6.337` | The wand asks for a party member, and the client waited for a click | Points at the player itself |
 
 ### After round fifteen, 27 December on c9e04070
 
@@ -529,11 +545,10 @@ does not spoil the test.
 
 ## The cases that never ran
 
-185 of the 423 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+167 of the 423 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| Script ready, waits for its round | 18 | `6.221`, `6.226`, `6.232`, `6.236`, `6.246`, `6.249`, `6.250`, `6.253`, `6.259`, `6.264-266`, `6.287`, `6.288`, `6.337-339`, `6.347` |
 | New, no script yet | 59 | `6.222-225`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.320`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
 | Possible, no script yet | 23 | `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 46 | `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |

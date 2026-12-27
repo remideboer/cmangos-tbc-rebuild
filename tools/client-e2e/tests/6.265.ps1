@@ -2,14 +2,14 @@
 $enemy = 'Young Stranglethorn Tiger'
 @{
     Account = 'tester15'; Character = 'Embracer'; NeedsCommit = '6f19d4cb'
-    Seconds = 130
+    Seconds = 230
     Patience = 5 # the tiger can still live: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy" }
-    Watch = @{ log = $true; cast = $true; own = $true; auras = $true; marks = $true; charges = @('Shadowguard'); enemy = $enemy }
+    Watch = @{ log = $true; cast = $true; own = $true; auras = $true; marks = $true; charges = @('Shadowguard'); enemy = $enemy; plates = $true }
     Steps = @(
         @{ Keys = @('9'); Every = 1700; Observe = @{ name = 'touch'; cond = 'buff'; who = 'player'; spell = 'Touch of Weakness'; seconds = 30; setup = 'no Touch of Weakness' } }
         @{ Keys = @('0'); Every = 1700; Observe = @{ name = 'guard'; cond = 'buff'; who = 'player'; spell = 'Shadowguard'; seconds = 12; setup = 'no Shadowguard' } }
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 20; clear = 'F9'; setup = 'no tiger' } }
+    ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Turn) + @(
         # Mind Blast brings the tiger.
         @{ Keys = @('W:300', '7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'started'; spell = 'Mind Blast'; seconds = 30; setup = 'no Mind Blast' } }
         @{ Keys = @(); Observe = @{ name = 'struck'; cond = 'log'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; seconds = 25; setup = 'the tiger did not strike' } }
