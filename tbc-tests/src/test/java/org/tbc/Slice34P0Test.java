@@ -1,6 +1,7 @@
 package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
+import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -13,6 +14,9 @@ import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -347,6 +351,76 @@ class Slice34P0Test {
         byte[] duration = client.payload(Opcodes.SMSG_UPDATE_AURA_DURATION);
         assertEquals(20578, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_AURA + duration[0]));
         assertEquals(10_000, WowClientDouble.u32le(duration, 1));
+    }
+
+    /** TP-SL34-1013: Cannibalize is a channel of ten seconds with a bar, and it heals until a step or a blow. */
+    @Test
+    void tpSl34CannibalizeIsAChannel() {
+        world.addSession(client.session());
+        Creature c = cannibalize();
+        assertTrue(client.saw(Opcodes.MSG_CHANNEL_START));
+        assertEquals(List.of(20578, 10_000), bar(Opcodes.MSG_CHANNEL_START, 2));
+        assertEquals(20578, client.valuesField(p.guid, UpdateFields.UNIT_CHANNEL_SPELL));
+        assertTrue(client.opcodes.indexOf(Opcodes.SMSG_SPELL_GO) < client.opcodes.indexOf(Opcodes.MSG_CHANNEL_START));
+        ticks(10_500);
+        assertEquals(5, meals());
+        assertCannibalizeOver();
+
+        cannibalize();
+        ticks(2_500);
+        client.heartbeat(world, p.x + 1, p.y, p.z, p.o);
+        ticks(4_000);
+        assertEquals(1, meals(), "a step ends it");
+        assertCannibalizeOver();
+
+        cannibalize();
+        world.spells.putTemplate(99_900, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 1, 1, 30f, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        c.setHealth(10);
+        world.spells.apply(c, p, world.spells.info(99_900), world.nowMs());
+        assertCannibalizeOver();
+    }
+
+    private long meals() {
+        return client.opcodes.stream().filter(op -> op == Opcodes.SMSG_PERIODICAURALOG).count();
+    }
+
+    private Creature cannibalize() {
+        script(20577, DUMMY, 1, 1, 0);
+        world.spells.putTemplate(20578, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2_000, 0, 0);
+        world.spells.rules.noteChannel(20578, 0x40);
+        world.spells.rules.channels.put(20578, 0x3C0E, 1);
+        learn(20577);
+        world.objectMgr.creatures.put(6, new CreatureTemplate(6, "Kobold Vermin", 1, 7, 42, 1, 0, "", "", 0,
+                "", "", 0, 0, 0, 0, 7, 0, 0, 0, 1f, 1f, 0));
+        Creature c = target(100, 100);
+        c.setHealth(0);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
+        p.setHealth(100);
+        world.advanceMs(2_000);
+        client.clear();
+        client.castSpell(world, 20577, 1, p.guid);
+        return c;
+    }
+
+    private void ticks(int ms) {
+        for (int t = 0; t < ms; t += 100) {
+            world.advanceMs(100);
+            world.tick(100);
+        }
+    }
+
+    private void assertCannibalizeOver() {
+        assertEquals(List.of(0), bar(Opcodes.MSG_CHANNEL_UPDATE, 1));
+        assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_CHANNEL_SPELL));
+        assertFalse(p.hasAura(20578));
+    }
+
+    private List<Integer> bar(int opcode, int numbers) {
+        WowBuffer b = new WowBuffer(client.payload(opcode));
+        assertEquals(p.guid, b.getPackedGuid());
+        return IntStream.range(0, numbers).mapToObj(i -> b.getU32()).toList();
     }
 
     /** TP-SL34-017: Readiness clears every other hunter cooldown. */

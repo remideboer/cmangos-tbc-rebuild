@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
@@ -33,6 +34,8 @@ final class Pushback {
         if (victim instanceof Player p && p.alive()) {
             e.castBar.struck(e, p);
             e.rules.channels.struck(e, p);
+        } else if (victim instanceof Creature c && c.representedCharacter != null) {
+            e.rules.channels.struck(c);
         }
     }
 }

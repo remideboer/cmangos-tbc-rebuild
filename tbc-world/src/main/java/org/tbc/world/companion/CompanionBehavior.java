@@ -260,7 +260,6 @@ public final class CompanionBehavior {
                 return;
             }
         } else if (tryStartOrderedAllyCast(world, owner, body) || tryStartAllyHeal(world, owner, body)) {
-            CompanionChannel.stop(world, body);
             return;
         } else if (body.channelUntilMs == 0 && tryStartAllyBuff(world, owner, body)) {
             return;
@@ -290,6 +289,9 @@ public final class CompanionBehavior {
             if (flagged || companion.isCasting()) {
                 // Always clear mid-cast when OOC — flags may already be gone (stopCompanionAttack).
                 leaveCombat(world, owner, body, body.victim != 0 ? body.victim : companion.pendingTargetGuid());
+            }
+            if (CompanionChannel.onItself(body)) {
+                return;
             }
             CompanionEatDrink.outOfCombat(world, owner, companion, body);
             if (CompanionEatDrink.resting(world, body)) {
@@ -1350,6 +1352,7 @@ public final class CompanionBehavior {
 
     private static void startAllyCast(World world, Player owner, Creature body, Unit ally,
             AutoCastChoice choice) {
+        CompanionChannel.stop(world, body);
         Companion companion = owner.companion;
         Player snap = companion.snapshot();
         int spellId = choice.spellId();

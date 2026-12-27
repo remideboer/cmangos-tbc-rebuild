@@ -2051,6 +2051,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-763` — Dreamwalker: Regrowth leaves Blessing of the Claw on the one it heals. (**p0_junit** `EncoreTest`)
 - [x] `TP-SL34-764` — A player who dies by a spell of its own (Divine Intervention) lies down like any other: the fight ends, the release timer runs, the dead strike no blow, and who logs in dead does not die again. (**p0_junit** `OwnDeathTest`)
 - [x] `TP-SL34-879` — A dead player leaves the fight at once, also when a companion fights on; back to life, the fight takes the player back. (**p0_junit** `OwnDeathTest`; not client-tested)
+- [x] `TP-SL34-1013` — Cannibalize is a channel of ten seconds: the bar runs, it heals every two seconds, and a step or a blow ends it. (**p0_junit** `Slice34P0Test`; not client-tested)
+- [x] `TP-SL34-1014` — A companion channels Cannibalize standing still, and a blow ends it. (**p0_junit** `CompanionScriptsTest`; not client-tested)
 - [x] `TP-SL34-765` — Who dies under Curse of Doom, by the curse or otherwise, lets a Doomguard in five times in a hundred; it obeys nobody and turns on the warlock. (**p0_junit** `CurseOfDoomTest`)
 - [x] `TP-SL34-766` — Curse of Doom refuses a player as its target. (**p0_junit** `CurseOfDoomTest`)
 - [x] `TP-SL34-767` — D-52: every damaging judgement casts and logs under its own spell (Righteousness 20187 to 27157, Command, Blood, Vengeance), for a companion too. (**p0_junit** `SealsTest`, `CompanionBuffCastTest`)

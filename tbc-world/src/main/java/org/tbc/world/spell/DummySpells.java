@@ -276,7 +276,7 @@ public final class DummySpells {
         switch (id) {
             case LAST_STAND -> lastStand(e, body, nowMs, wire);
             case SOUL_LINK -> p.controlledPet().soulLinked = true;
-            case CANNIBALIZE -> selfAura(e, body, e.info(CANNIBALIZE_AURA), nowMs, wire);
+            case CANNIBALIZE -> cannibalize(e, body, p, nowMs, wire);
             case SOULSHATTER -> soulshatter(e, body);
             case ENRAGE -> e.rules.enchants.land(e, body, e.effectMap, body, e.info(ScriptedAmounts.ENRAGE_ARMOR), nowMs,
                     wire::toSet);
@@ -366,6 +366,22 @@ public final class DummySpells {
         e.applyAuraEffect(body, body, aura, nowMs);
         AuraSlots.sendApply(body, body, aura.id(), aura.durationMs(), aura.durationMs(), wire::own);
         SpellEngine.sendAuraStatValues(body, aura, wire::own);
+    }
+
+    /** Spell::EffectDummy casts the second spell as any other, and that one is a channel. */
+    private static void cannibalize(SpellEngine e, Unit body, Player p, long nowMs, CastWire wire) {
+        SpellInfo feast = e.info(CANNIBALIZE_AURA);
+        if (body != p) {
+            // CompanionScripts starts the channel of a companion.
+            selfAura(e, body, feast, nowMs, wire);
+        } else if (feast != null) {
+            e.rules.triggered.cast(e, p, p, feast, nowMs);
+        }
+    }
+
+    /** The channel that the script of {@code spell} starts on its caster, 0 for none. */
+    public static int channelOf(int spell) {
+        return spell == CANNIBALIZE ? CANNIBALIZE_AURA : 0;
     }
 
     private static void soulshatter(SpellEngine e, Unit body) {

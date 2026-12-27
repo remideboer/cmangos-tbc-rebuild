@@ -2450,6 +2450,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als wij samen enkele vijanden verslaan
       Dan glinstert elke volgende vijand voor de andere speler
       En krijgen beide spelers de helft van het geld
+    @TC-6.438 @handmatig @companion
+    Scenario: Een companion blijft staan voor Cannibalize
+      Gegeven een ander personage op tester28 heeft "Gravebite" als companion, die niet op volle health is
+      En er ligt een dode humanoid of undead bij de companion
+      Als ik buiten gevecht op Cannibalize op de balk van de companion klik en wegloop
+      Dan blijft de companion tien seconden bij het lijk staan en komt er elke 2 seconden health bij
+      En loopt hij daarna weer mee
 
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 

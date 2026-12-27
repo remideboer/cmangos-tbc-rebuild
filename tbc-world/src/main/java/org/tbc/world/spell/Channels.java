@@ -151,6 +151,14 @@ public final class Channels {
         }
     }
 
+    /** A companion loses only the channels that end at the first blow. */
+    void struck(Creature companion) {
+        if ((interrupts.getOrDefault(companion.castingSpell(), 0) & (BY_DAMAGE | SHORTENED_BY_DAMAGE)) == BY_DAMAGE
+                && companion.channelUntilMs != 0) {
+            companion.castInterrupted = true;
+        }
+    }
+
     /** MSG_CHANNEL_UPDATE packed caster, time left u32; 0 = over. */
     private static byte[] bar(Player caster, int leftMs) {
         WowBuffer b = new WowBuffer(16);

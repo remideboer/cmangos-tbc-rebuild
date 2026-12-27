@@ -43,6 +43,23 @@ public final class CompanionChannel {
         }
     }
 
+    /** Cannibalize. A fight that begins ends it; in a fight it goes on until a blow. */
+    static void startOnItself(World world, Creature body, SpellEngine.SpellInfo spell) {
+        if (spell != null && world.spells.rules.channeled(spell.id())) {
+            NpcChannel.start(world, world.mapOf(body), body, body, spell);
+            body.channelInCombat = body.inCombat;
+        }
+    }
+
+    /** It stands still for a channel on itself, as a player has to. */
+    static boolean onItself(Creature body) {
+        if (body.channelUntilMs == 0 || body.getGuid(UpdateFields.UNIT_FIELD_CHANNEL_OBJECT) != body.guid) {
+            return false;
+        }
+        body.motion.moveIdle();
+        return true;
+    }
+
     /** A kick or a silence ends what it casts or channels. True when its cast bar has to go. */
     static boolean broken(World world, Creature body) {
         int spell = body.castingSpell();
@@ -65,6 +82,9 @@ public final class CompanionChannel {
     static boolean holds(World world, Creature body, Creature prey) {
         if (body.channelUntilMs == 0) {
             return false;
+        }
+        if (onItself(body)) {
+            return true;
         }
         SpellEngine.SpellInfo spell = world.spells.info(body.getInt(UpdateFields.UNIT_CHANNEL_SPELL));
         if (body.getGuid(UpdateFields.UNIT_FIELD_CHANNEL_OBJECT) != prey.guid

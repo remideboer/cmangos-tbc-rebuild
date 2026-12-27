@@ -187,6 +187,7 @@ Goal: a companion does what the spells on its bar promise, and stops a cast when
 | What | Rule |
 |------|------|
 | Spells that only run a script | work as for a player, with the talents, rage and mana of the companion's character and the health of its body: Execute, Holy Shock, Life Tap, Last Stand, Shiv, Cold Snap, Readiness, Preparation, Soulshatter, Righteous Defense, Cannibalize |
+| Cannibalize | a channel of ten seconds, as for a player: the companion stands still for it, and a blow, a new order or a fight that begins ends it |
 | By itself | Execute, and Holy Shock on an enemy; the others only on order, because they cost health or a long cooldown |
 | An enemy at or below 20 percent | the damage role uses Execute or Hammer of Wrath before anything else; the other roles keep their order |
 | An enemy that casts | every role first uses a ready interrupt or silence (Kick, Counterspell, Earth Shock, Silence), else a stun (Hammer of Justice, War Stomp). Only within range, only when the cast can be interrupted, and not when the enemy is immune |

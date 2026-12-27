@@ -34,6 +34,7 @@ final class CompanionScripts {
             CompanionBlows.script(world, owner, body, foe, sp, script);
         } else {
             script.run();
+            CompanionChannel.startOnItself(world, body, world.spells.info(DummySpells.channelOf(sp.id())));
         }
         return true;
     }

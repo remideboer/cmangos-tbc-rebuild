@@ -6,6 +6,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.role.CompanionRole;
+import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -23,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-610 to 621: script spells of a companion, the cast it stops, and the enemy it finishes. */
+/** TP-SL34-610 to 621, 1014: script spells of a companion, the cast it stops, and the enemy it finishes. */
 class CompanionScriptsTest extends NpcScriptFixture {
     private static final int EXECUTE = 25236;
     private static final int EXECUTE_HIT = 20647;
@@ -39,6 +40,8 @@ class CompanionScriptsTest extends NpcScriptFixture {
     private static final int SHIV = 5938;
     private static final int SHIV_HIT = 5940;
     private static final int SOULSHATTER = 29858;
+    private static final int CANNIBALIZE = 20577;
+    private static final int FEAST = 20578;
     private static final int KICK = 70_800;
     private static final int STUN = 70_801;
     private static final int SLOW_BOLT = 70_802;
@@ -244,6 +247,48 @@ class CompanionScriptsTest extends NpcScriptFixture {
         fight(2_000);
         assertEquals(1, casts(body, SOULSHATTER));
         assertTrue(foe.threatManager.threatOf(body) < hated);
+    }
+
+    /** TP-SL34-1014 */
+    @Test
+    void cannibalizeOfACompanionIsAChannelThatABlowEnds() {
+        summon(Player.CLASS_WARLOCK, CANNIBALIZE, 0);
+        put(CANNIBALIZE, DUMMY, 0, 1, SELF, 0);
+        world.spells.putTemplate(FEAST, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2_000, 0, 0);
+        world.spells.rules.noteChannel(FEAST, 0x40);
+        world.spells.rules.channels.put(FEAST, 0x3C0E, SELF);
+        world.objectMgr.creatures.put(foe.entry, humanoid(foe.entry));
+        foe.setHealth(0);
+        p.pet.victim = 0;
+        fight(300);
+        body.setHealth(500);
+        float x = body.x;
+        click(CANNIBALIZE, p.guid);
+        fight(200);
+        assertEquals(FEAST, client.valuesField(body.guid, UpdateFields.UNIT_CHANNEL_SPELL));
+        p.relocate(p.x - 15, p.y, p.z, 0f);
+        fight(9_000);
+        assertEquals(x, body.x, "it stays with its meal");
+        assertEquals(4, packets(Opcodes.SMSG_PERIODICAURALOG).size());
+        fight(1_500);
+        assertEquals(0, client.valuesField(body.guid, UpdateFields.UNIT_CHANNEL_SPELL));
+        assertFalse(body.hasAura(FEAST));
+
+        body.relocate(foe.x - 2, foe.y, foe.z, 0f);
+        click(CANNIBALIZE, p.guid);
+        fight(200);
+        assertTrue(body.hasAura(FEAST));
+        Creature other = npc(MONSTER, 4);
+        world.spells.apply(other, body, world.spells.info(BOLT), world.nowMs());
+        fight(100);
+        assertEquals(0, client.valuesField(body.guid, UpdateFields.UNIT_CHANNEL_SPELL));
+        assertFalse(body.hasAura(FEAST));
+    }
+
+    private static CreatureTemplate humanoid(int entry) {
+        return new CreatureTemplate(entry, "Kobold Vermin", 1, 7, 42, 1, 0, "", "", 0,
+                "", "", 0, 0, 0, 0, 7, 0, 0, 0, 1f, 1f, 0);
     }
 
     /** TP-SL34-619 */
