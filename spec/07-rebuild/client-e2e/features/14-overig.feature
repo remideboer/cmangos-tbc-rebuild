@@ -2211,9 +2211,10 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.399 @handmatig
     Scenario: Een groepslid van de andere factie genezen
-      Gegeven "Commoner" en "Orcspeaker" zitten in één groep en "Orcspeaker" mist health
+      Gegeven "Commoner" en "Orcspeaker" zitten in één groep
+      En "Orcspeaker" doet drie keer Life Tap en mist daardoor ongeveer 420 health
       Als "Commoner" Flash Heal op "Orcspeaker" doet
-      Dan stijgt de health van "Orcspeaker"
+      Dan stijgt de health van "Orcspeaker" met het bedrag dat het gevechtslog bij Flash Heal noemt
 
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 

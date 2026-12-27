@@ -1,11 +1,13 @@
 # Neutral mode: the Horde side. Needs a second client with tester21. Same password as tester.
 account: tester22
 characters:
-  # Goldshire, on the square in front of the inn.
+  # Goldshire, on the square in front of the inn. Life Tap takes 140 health without an enemy; three of them are
+  # more than one Flash Heal of Commoner gives back, also a critical one.
   - name: Orcspeaker
     tests: "6.397, 6.398, 6.399"
     race: orc
-    class: warrior
-    level: 20
+    class: warlock
+    level: 30
     at: {map: 0, x: -9468.0, y: 62.0, z: 56.8, o: 0.0}
     zone: 12
+    bar: [1456]                                           # Life Tap, rank 3
