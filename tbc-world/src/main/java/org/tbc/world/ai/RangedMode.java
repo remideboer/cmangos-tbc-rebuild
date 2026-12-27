@@ -15,7 +15,7 @@ public final class RangedMode {
     /** RangeModeType. */
     public static final int NONE = 0;
     public static final int FULL_CASTER = 1;
-    static final int PROXIMITY = 2;
+    public static final int PROXIMITY = 2;
     static final int NO_MELEE = 3;
     static final int DISTANCER = 4;
     /** A victim must be this far out of reach before the creature shoots again. */
@@ -39,7 +39,7 @@ public final class RangedMode {
     }
 
     /** The mode the creature fights in now: decides over events for one of both modes only. */
-    boolean atRange() {
+    public boolean atRange() {
         return atRange;
     }
 

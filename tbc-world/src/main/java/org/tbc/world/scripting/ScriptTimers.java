@@ -1,5 +1,7 @@
 package org.tbc.world.scripting;
 
+import org.tbc.world.entity.Creature;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -12,6 +14,7 @@ final class ScriptTimers {
     static final int MAX_TIMERS = 50;
     /** A function that returns false could not do its work now, such as a spell out of range. */
     static final int RETRY_MS = 500;
+    private static final int ANY_HEALTH = 100;
 
     private List<Timer> timers = List.of();
 
@@ -20,13 +23,16 @@ final class ScriptTimers {
         final int min;
         final int max;
         final boolean repeats;
+        /** It waits until the NPC has at most this much health, in percent. */
+        final int belowPct;
         int leftMs;
 
-        Timer(Object function, int min, int max, boolean repeats) {
+        Timer(Object function, int min, int max, boolean repeats, int belowPct) {
             this.function = function;
             this.min = min;
             this.max = max;
             this.repeats = repeats;
+            this.belowPct = belowPct;
             this.leftMs = draw();
         }
 
@@ -36,11 +42,20 @@ final class ScriptTimers {
     }
 
     void add(int min, int max, boolean repeats, Object function) {
+        add(new Timer(function, min, max, repeats, ANY_HEALTH));
+    }
+
+    /** Once, as soon as the NPC has at most {@code pct} percent health. */
+    void below(int pct, Object function) {
+        add(new Timer(function, 0, 0, false, pct));
+    }
+
+    private void add(Timer timer) {
         if (timers.size() >= MAX_TIMERS) {
             throw new ScriptFault("an NPC can have " + MAX_TIMERS + " timers");
         }
         List<Timer> more = new ArrayList<>(timers);
-        more.add(new Timer(function, min, max, repeats));
+        more.add(timer);
         timers = more;
     }
 
@@ -48,10 +63,15 @@ final class ScriptTimers {
         timers = List.of();
     }
 
+    /** The clock runs for at least one of them. */
+    boolean running() {
+        return timers.stream().anyMatch(timer -> timer.belowPct == ANY_HEALTH);
+    }
+
     /** {@code run} may add timers or clear them all. */
-    void advance(int diffMs, Function<Object, Object> run) {
+    void advance(int diffMs, Creature c, Function<Object, Object> run) {
         for (Timer timer : List.copyOf(timers)) {
-            if (!timers.contains(timer)) {
+            if (!timers.contains(timer) || 100L * c.health() > (long) timer.belowPct * c.maxHealth()) {
                 continue;
             }
             timer.leftMs -= diffMs;

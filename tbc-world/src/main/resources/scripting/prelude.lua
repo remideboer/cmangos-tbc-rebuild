@@ -1,4 +1,4 @@
--- What every script file sees besides the standard library: creature{}, print, EMOTE and TEXT_EMOTE.
+-- What every script file sees besides the standard library: creature{}, print, EMOTE, TEXT_EMOTE and POSE.
 -- Loaded once per ScriptProgram, before the files. __host, __define and __log come from LuavaProgram.
 local host, define, log = __host, __define, __log
 __host, __define, __log = nil, nil, nil
@@ -70,6 +70,9 @@ EMOTE = { TALK = 1, BOW = 2, WAVE = 3, CHEER = 4, EXCLAMATION = 5, QUESTION = 6,
 -- EmotesText.dbc: what a player typed.
 TEXT_EMOTE = { BOW = 17, CHEER = 21, DANCE = 34, HELLO = 55, KNEEL = 59, LAUGH = 60, RUDE = 77, SALUTE = 78, THANK = 97,
   WAVE = 101 }
+
+-- What an NPC does with its body.
+POSE = { STAND = 0, SIT = 1, SLEEP = 3, DEAD = 7, KNEEL = 8 }
 
 -- Entry points of LuavaProgram; the files run in a table of their own, so they cannot replace these.
 function __environment() return setmetatable({}, { __index = _G, __metatable = false }) end

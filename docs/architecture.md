@@ -42,10 +42,10 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | `entity` | `Unit`, `Player`, `Creature`, `GameObject`, `Item`, `Guid`, update-field storage | no SQL, no packets |
 | `persist` | `CharacterStore` (orchestrates `save`/`load`/`clearOnline`), `PlayerPersist` (snapshot copy), `InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` (one table family each) | SQL lives only here; `load` returns a new `Player`; null `DbPool` = in-memory |
 | `map`, `vmap`, `mmap` | `GameMap`, grids, visibility, graveyards, LoS / pathing | |
-| `instance` | `Instances` (binds, reset, entrances), `InstanceScript` + one class per dungeon, boss AIs with phases | a dungeon script reaches the client through `CreatureCasts` and `Doors`; rules in `spec/05-domain/scripts/` |
+| `instance` | `Instances` (binds, reset, entrances), `InstanceScript` + one class per dungeon, the Java boss AIs; new bosses are Lua | a dungeon script reaches the client through `CreatureCasts` and `Doors`; rules in `spec/05-domain/scripts/` |
 | `routine` | WorldSim routines of humanoid NPCs: a guard post where two guards relieve each other | data in `content/worldsim/posts`; asks `MotionMaster` for ordinary walks; off by default |
 | `ecology` | WorldSim habitats: shared recovery instead of a respawn timer per creature | rules in `HabitatPopulation` (no world), data in `content/worldsim`, SQL in `persist/HabitatPersist`; off by default |
-| `scripting` | NPC scripts from `content/scripts`: `ScriptHost` (load, reload, faults), `NpcApi` (all that a script can do), `ScriptTimers`; `scripting/lua` holds the engine | off by default; only `scripting/lua` imports `org.luava`; events come from `ai/NpcEvents` |
+| `scripting` | NPC scripts from `content/bosses` (always) and `content/scripts` (`Scripts.Enable`): `ScriptHost` (load, reload, faults), `NpcApi` (all that a script can do), `ScriptTimers`; `scripting/lua` holds the engine | only `scripting/lua` imports `org.luava`; events come from `ai/NpcEvents` |
 | `pvp`, `loot`, `ai`, `companion`, `classless`, `profession`, `gm`, `script`, `events` | feature domains | reached from handlers via `World` |
 
 ## Rules that tests enforce
@@ -69,7 +69,8 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterStore.save`/`load`; H2 round-trip test |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |
 | something that happens to an NPC | a method on `ai/NpcEvents`, called from the world | never call `c.eventAi.on...` from outside `ai` |
-| a function for NPC scripts | `scripting/NpcApi` | `docs/features/lua-scripts.md`; `NpcLuaScriptTest` |
+| a function for NPC scripts | `scripting/NpcApi` | `docs/features/lua-scripts.md`; `NpcLuaScriptTest`, `BossLuaScriptTest` |
+| a new boss | a file in `content/bosses/<dungeon>` | not a new Java `UnitAI`; existing bosses stay Java |
 | a tick step | `WorldTicker` | `WorldTickerTest` pins the order |
 | config | `WorldConfig` record (`fromConf`, `inMemory`) | |
 

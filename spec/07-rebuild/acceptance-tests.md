@@ -2185,6 +2185,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-968` — Custom: `.reload scripts` is refused for an ordinary player. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-969` — Custom trial: with `content/script-trials/arugal.lua` every test of Shadowfang Keep passes as with `ArugalAI`. (**p0_junit** `ArugalLuaTest`; not client-tested)
 - [x] `TP-SL34-970` — Custom: `fight_from` keeps a scripted caster at its distance; silenced, or after a reload without the script, it walks up to its victim. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-971` — Custom: a boss script from `content/bosses` runs with `Scripts.Enable = 0`, and `.reload scripts` reports both directories. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-972` — Custom: a script of the owner goes before that of the boss; without it the boss has its own again, and a mistake of the owner does not keep the bosses from loading. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-973` — A boss that is passive lets a player pass; after a signal it runs to its place and fights. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-974` — A boss that would die lies down with 1 health: the player's swing ends, nobody hits it and it does nothing, but the fight goes on; after a spell it gets up, fights on two seconds later and can die. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-975` — `when_below` runs once at the exact percentage and again after half a second when it returned `false`; the text emote reaches the client. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-976` — A boss calls its guards into the fight, signals one and heals the wounded one. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-977` — With `melee_when_close` a caster hits a player beside it and shoots again when that player walks away. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-978` — After an evade a boss that knelt, held back and could not die stands, hits and can die. (**p0_junit** `BossLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-979` — A boss script and the script of its dungeon signal each other, after the running event; timers keep time outside a fight. (**p0_junit** `BossLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-980` — Two companions help a warlock: they channel at the portal one after another, then the Soulwell stands and the portal is gone. (**p0_junit** `RitualTest`, as all to 989; not client-tested)
 - [x] `TP-SL34-981` — One companion is not enough: the portal waits, and closes when the channel ends.
 - [x] `TP-SL34-982` — A step of the caster closes the portal, and the companion stops.

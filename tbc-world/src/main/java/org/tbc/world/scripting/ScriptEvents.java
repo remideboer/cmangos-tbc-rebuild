@@ -10,8 +10,13 @@ public final class ScriptEvents {
     static final String EVADE = "on_evade";
     static final String EMOTE = "on_emote";
     static final String SPELL_HIT = "on_spell_hit";
+    static final String RESET = "on_reset";
+    static final String LAST_STAND = "on_last_stand";
+    static final String ARRIVE = "on_arrive";
+    static final String SIGNAL = "on_signal";
 
-    public static final Set<String> ALL = Set.of(AGGRO, KILL, DEATH, EVADE, EMOTE, SPELL_HIT);
+    public static final Set<String> ALL =
+            Set.of(AGGRO, KILL, DEATH, EVADE, EMOTE, SPELL_HIT, RESET, LAST_STAND, ARRIVE, SIGNAL);
 
     private ScriptEvents() {
     }

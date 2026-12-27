@@ -73,6 +73,9 @@ public final class NpcEvents {
         if (c.eventAi != null) {
             c.eventAi.onReachedHome(c, sink(cast));
         }
+        if (script(c) != null) {
+            script(c).home();
+        }
     }
 
     public static void emote(Creature c, Unit victim, Player from, int textEmote, EventAi.SpellCast cast) {
@@ -123,6 +126,29 @@ public final class NpcEvents {
         if (c.eventAi != null) {
             c.eventAi.onAiEvent(c, type, sender, invoker, cast);
         }
+    }
+
+    public static void respawned(Creature c) {
+        if (script(c) != null) {
+            script(c).respawned();
+        }
+    }
+
+    public static void prepare(Creature c) {
+        if (script(c) != null && c.alive()) {
+            script(c).prepare();
+        }
+    }
+
+    /** A dungeon or another NPC tells the script of {@code c} that something happened. */
+    public static void signal(Creature c, String name, Unit from) {
+        if (script(c) != null && c.alive()) {
+            script(c).signal(name, from);
+        }
+    }
+
+    public static boolean busy(Creature c) {
+        return script(c) != null && script(c).busy();
     }
 
     public static void update(Creature c, int diffMs, EventAi.SpellCast cast) {

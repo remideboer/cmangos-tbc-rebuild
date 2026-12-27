@@ -88,7 +88,7 @@ public final class KillRewardService {
     }
 
     /** Unit::RemoveAllAttackers: whoever swings at the dead one stops, and its client hears so whatever did the killing. */
-    private static void stopAttackers(World world, GameMap m, Creature dead) {
+    static void stopAttackers(World world, GameMap m, Creature dead) {
         for (Player p : m.players()) {
             if (p != null && p.victim == dead.guid) {
                 world.combat.attackStop(p);

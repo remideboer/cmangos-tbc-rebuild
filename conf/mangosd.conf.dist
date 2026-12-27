@@ -67,9 +67,11 @@ MaxHonorPoints = 75000
 #   The client shows it only with the client patch that has spell 60002.
 # TravelDonkey.Enable = 1
 # NPC scripts in Lua from files, without a build (docs/features/lua-scripts.md). 1 = read them at world start and on
-#   .reload scripts (administrators and test accounts); 0 = every NPC behaves as it does without them.
+#   .reload scripts (administrators and test accounts); 0 = your own scripts in Scripts.Dir are not read.
+#   The bosses of the game in Scripts.BossDir always are.
 # Scripts.Enable = 0
 # Scripts.Dir = content/scripts
+# Scripts.BossDir = content/bosses
 # Everyone can wear everything, and training makes it work (docs/features/free-equipment-and-proficiency.md).
 #   Read at world start. The launcher has a checkbox for Enable. A Hero keeps rules of its own.
 #   UntrainedSkill: maximum skill of an untrained weapon; MaxSkillShortfall: points it can be short in the hit tables.

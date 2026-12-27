@@ -1,6 +1,7 @@
 package org.tbc.world.scripting;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.NpcScript;
 import org.tbc.world.ai.RangedMode;
 import org.tbc.world.entity.Creature;
@@ -15,6 +16,7 @@ public final class ScriptedNpc implements NpcScript {
     final Creature creature;
     final ScriptSpec spec;
     final ScriptTimers timers = new ScriptTimers();
+    final ScriptedStance stance = new ScriptedStance();
     private final ScriptHost host;
     private final ScriptProgram program;
     private CreatureCasts casts;
@@ -23,6 +25,10 @@ public final class ScriptedNpc implements NpcScript {
     private Life life = new Life();
     /** The script was loaded in the middle of the fight. */
     private boolean joinsFight;
+    /** Its script does not know yet that it is there for a new fight. */
+    private boolean unprepared = true;
+    /** On its way for {@code move_to}. */
+    private boolean walking;
 
     /** What the script knows as self: a new one, with empty data, for every life. */
     private static final class Life {
@@ -38,7 +44,46 @@ public final class ScriptedNpc implements NpcScript {
     }
 
     @Override
+    public void home() {
+        unprepared = true;
+    }
+
+    @Override
+    public void respawned() {
+        timers.clear();
+        ranged = null;
+        creature.motion.keepDistance(0f);
+        walking = false;
+        stance.forget(creature);
+        life = new Life();
+        unprepared = true;
+    }
+
+    @Override
+    public void prepare() {
+        if (unprepared) {
+            unprepared = false;
+            fire(ScriptEvents.RESET, null);
+        }
+        if (stance.takeLastStand(creature)) {
+            fire(ScriptEvents.LAST_STAND, null);
+        }
+    }
+
+    @Override
+    public void signal(String name, Unit from) {
+        prepare();
+        fire(ScriptEvents.SIGNAL, null, name, ref(from));
+    }
+
+    @Override
+    public boolean busy() {
+        return walking || timers.running();
+    }
+
+    @Override
     public void aggro(Unit enemy, EventAi.SpellCast cast) {
+        prepare();
         joinsFight = false;
         fire(ScriptEvents.AGGRO, cast, ref(enemy));
     }
@@ -81,7 +126,14 @@ public final class ScriptedNpc implements NpcScript {
         if (joinsFight) {
             aggro(host.unit(casts.map(), c.victim), cast);
         }
-        timers.advance(diffMs, function -> host.call(this, () -> program.run(function)));
+        if (walking && creature.motion.type() != MotionMaster.POINT) {
+            walking = false;
+            fire(ScriptEvents.ARRIVE, cast);
+        }
+        if (ranged != null && !stance.away()) {
+            ranged.update(creature, host.unit(casts.map(), c.victim), casts);
+        }
+        timers.advance(diffMs, creature, function -> host.call(this, () -> program.run(function)));
     }
 
     /**
@@ -91,17 +143,35 @@ public final class ScriptedNpc implements NpcScript {
      */
     void stop(Unit victim) {
         timers.clear();
+        walking = false;
+        if (stance.changed()) {
+            reach(null);
+            stance.end(creature, casts);
+        }
         if (ranged != null) {
             ranged.set(creature, victim, RangedMode.NONE, 0);
             ranged = null;
         }
     }
 
-    /** From {@code yards} at most as long as {@code spells} work; without mana or silenced it walks up to its victim. */
-    void fightFrom(Unit victim, int yards, List<Integer> spells) {
+    /**
+     * From {@code yards} at most as long as {@code spells} work; without mana or silenced it walks up to its victim.
+     *
+     * @param close it also turns to blows when its victim stands beside it, until that one walks away
+     */
+    void fightFrom(Unit victim, int yards, List<Integer> spells, boolean close) {
         ranged = new RangedMode();
         spells.forEach(ranged::addMainSpell);
-        ranged.set(creature, victim, RangedMode.FULL_CASTER, yards);
+        ranged.set(creature, victim, close ? RangedMode.PROXIMITY : RangedMode.FULL_CASTER, yards);
+    }
+
+    boolean atRange() {
+        return ranged != null && ranged.atRange();
+    }
+
+    void walkTo(float x, float y, float z) {
+        casts.walkTo(creature, x, y, z);
+        walking = true;
     }
 
     /** @return whether it began to cast */

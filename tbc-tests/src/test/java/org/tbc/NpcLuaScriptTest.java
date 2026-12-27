@@ -1,9 +1,6 @@
 package org.tbc;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.tbc.common.Conf;
-import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
@@ -13,7 +10,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.SpellEngine;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -23,13 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** docs/features/lua-scripts.md: what a player sees of an NPC with a script (TP-SL34-960 to 968). */
-class NpcLuaScriptTest extends NpcScriptFixture {
-    private static final int ENTRY = 60_050;
-    private static final int WAVE = 101;
+class NpcLuaScriptTest extends LuaScriptFixture {
     private static final int EMOTE_WAVE = 3;
-
-    @TempDir
-    Path dir;
 
     /** TP-SL34-960 */
     @Test
@@ -338,23 +329,6 @@ class NpcLuaScriptTest extends NpcScriptFixture {
         assertTrue(command(".reload scripts").contains("0 kinds of NPC"));
     }
 
-    /** What the script host wrote to the log as an error meanwhile. */
-    private static String logged(Runnable body) {
-        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(
-                org.tbc.world.scripting.ScriptHost.class);
-        var lines = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
-        lines.start();
-        logger.addAppender(lines);
-        try {
-            body.run();
-        } finally {
-            logger.detachAppender(lines);
-        }
-        return lines.list.stream().filter(e -> e.getLevel() == ch.qos.logback.classic.Level.ERROR)
-                .map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
-                .collect(java.util.stream.Collectors.joining("\n"));
-    }
-
     /** TP-SL34-970 */
     @Test
     void casterShouldKeepItsDistanceWhileItsSpellWorksAndTheScriptIsThere() {
@@ -406,96 +380,5 @@ class NpcLuaScriptTest extends NpcScriptFixture {
         c.setHealth(1);
         spellKill(c);
         assertEquals(List.of("The spirits... they laughing..."), chat(c));
-    }
-
-    private void script(String source) {
-        write(source);
-        start("Scripts.Enable = 1\nScripts.Dir = " + dir + "\n");
-    }
-
-    private void start(String settings) {
-        try {
-            Path conf = dir.resolve("world.conf");
-            Files.writeString(conf, settings);
-            world.scripts.host.start(world, Conf.load(conf, null));
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
-    }
-
-    private String reload(String source) {
-        write(source);
-        return command(".reload scripts");
-    }
-
-    private String command(String line) {
-        client.clear();
-        client.say(world, line);
-        String answer = new String(client.payload(Opcodes.SMSG_MESSAGECHAT), StandardCharsets.UTF_8);
-        client.clear();
-        return answer;
-    }
-
-    private void wave(Creature c) {
-        WowBuffer b = new WowBuffer(16);
-        b.putU32(WAVE);
-        b.putU32(0);
-        b.putU64(c.guid);
-        client.handle(world, Opcodes.CMSG_TEXT_EMOTE, b.array());
-    }
-
-    private void write(String source) {
-        try {
-            Files.writeString(dir.resolve("one.lua"), source);
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
-        }
-    }
-
-    private Creature scripted(float away) {
-        return scripted(ENTRY, away);
-    }
-
-    private Creature scripted(int entry, float away) {
-        world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Actor", 1, MONSTER, HEALTH, 1, 0,
-                "EventAI", "", 0));
-        Creature c = place(entry, away);
-        c.extraFlags |= Creature.CREATURE_EXTRA_FLAG_NO_AGGRO_ON_SIGHT; // fights only when the test says so
-        return c;
-    }
-
-    private void spellKill(Creature c) {
-        c.setHealth(0);
-        world.onCreatureKilledBySpell(p, c);
-    }
-
-    private boolean heard(Creature c, String line) {
-        return chat(c).contains(line);
-    }
-
-    /** What this creature said and yelled, in order. */
-    private List<String> chat(Creature c) {
-        return packets(Opcodes.SMSG_MESSAGECHAT).stream().filter(b -> b[0] == 0x0C || b[0] == 0x0E)
-                .map(b -> text(b)).toList();
-    }
-
-    /** SMSG_MESSAGECHAT of a monster: type, language, sender, 4 zero bytes, name, target, text, tag. */
-    private static String text(byte[] packet) {
-        WowBuffer b = new WowBuffer(packet);
-        b.getU8();
-        b.getU32();
-        b.getU64();
-        b.getU32();
-        int name = b.getU32();
-        for (int i = 0; i < name; i++) {
-            b.getU8();
-        }
-        b.getU64();
-        int length = b.getU32();
-        byte[] line = new byte[length - 1];
-        for (int i = 0; i < line.length; i++) {
-            line[i] = (byte) b.getU8();
-        }
-        return new String(line, StandardCharsets.UTF_8);
     }
 }

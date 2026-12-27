@@ -43,6 +43,10 @@ public abstract class InstanceScript {
     public void onGossipSelect(Player p, Creature c, int menu) {
     }
 
+    /** The script of {@code from}, a file in content/bosses, says that something happened. NpcEvents.signal goes back. */
+    public void onSignal(Creature from, String name) {
+    }
+
     protected void update(int diffMs) {
     }
 

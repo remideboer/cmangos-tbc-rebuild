@@ -1,13 +1,16 @@
 package org.tbc.world.scripting;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -16,9 +19,13 @@ import java.util.Set;
 public final class NpcApi {
     /** What only the NPC of the script itself has. */
     public static final List<String> NPC_METHODS = List.of("say", "yell", "emote", "cast", "stop_casting", "victim",
-            "random_enemy", "after", "every", "in_combat", "distance", "in_melee", "cast_around", "fight_from");
+            "random_enemy", "after", "every", "in_combat", "distance", "in_melee", "cast_around", "fight_from",
+            "at_range", "when_below", "text_emote", "casting", "remove_aura", "wounded_friend", "join_zone_combat",
+            "call_help", "find", "signal", "signal_dungeon", "face", "pose", "move_to", "passive", "stop_fighting",
+            "play_dead", "fight_on", "cannot_die");
     /** What the NPC has like every other unit. */
-    public static final List<String> UNIT_METHODS = List.of("name", "level", "health_pct", "alive", "is_player");
+    public static final List<String> UNIT_METHODS = List.of("name", "level", "health_pct", "alive", "is_player",
+            "has_aura");
 
     /** Whether two handles name one unit; a script writes ==. */
     public static final String SAME = "same";
@@ -26,11 +33,13 @@ public final class NpcApi {
     /** broadcast_text.ChatTypeID. */
     private static final int CHAT_SAY = 0;
     private static final int CHAT_YELL = 1;
-    /** The client cuts a longer line. */
-    private static final int MAX_TEXT = 255;
+    private static final int CHAT_TEXT_EMOTE = 2;
     /** Farther than any spell reaches. */
     private static final int MAX_YARDS = 100;
+    /** Unit.UNIT_STAND_STATE_*. */
+    private static final int LAST_POSE = Unit.UNIT_STAND_STATE_KNEEL;
     private static final Set<String> ENEMY_OPTIONS = Set.of("except_top", "players");
+    private static final Set<String> RANGE_OPTIONS = Set.of("melee_when_close");
 
     private final World world;
 
@@ -43,18 +52,19 @@ public final class NpcApi {
      * @throws ScriptFault for wrong arguments
      */
     public Object call(Object on, String method, List<Object> args) {
-        Args given = new Args(method, args);
+        ScriptArgs given = new ScriptArgs(method, args);
         if (SAME.equals(method)) {
             return guid(on) == guid(given.at(0));
         }
         if (on instanceof UnitRef ref) {
-            return ofUnit(ref.by().find(ref), method);
+            return ofUnit(ref.by().find(ref), method, given);
         }
         ScriptedNpc npc = (ScriptedNpc) on;
         Creature c = npc.creature;
         return switch (method) {
             case "say" -> speak(npc, given, CHAT_SAY);
             case "yell" -> speak(npc, given, CHAT_YELL);
+            case "text_emote" -> speak(npc, given, CHAT_TEXT_EMOTE);
             case "emote" -> {
                 npc.casts().emote(c, given.whole(0, 0, Integer.MAX_VALUE));
                 yield null;
@@ -74,7 +84,17 @@ public final class NpcApi {
                 int min = given.whole(0, ScriptTimers.MIN_MS, ScriptTimers.MAX_MS);
                 yield timer(npc, min, given.whole(1, min, ScriptTimers.MAX_MS), true, given.function(2));
             }
+            case "when_below" -> {
+                int pct = given.whole(0, 1, 99);
+                Object function = given.function(1);
+                if (c.alive()) {
+                    npc.timers.below(pct, function);
+                }
+                yield null;
+            }
             case "in_combat" -> c.inCombat;
+            case "casting" -> c.busyCasting();
+            case "at_range" -> npc.atRange();
             case "distance" -> {
                 Unit other = given.unit(npc, 0);
                 yield other == null ? null : (double) c.distance2d(other);
@@ -91,18 +111,102 @@ public final class NpcApi {
                 int yards = given.whole(0, 1, MAX_YARDS);
                 List<Integer> spells = given.wholes(1);
                 spells.forEach(spell -> spell(method, spell));
-                npc.fightFrom(world.unitByGuid(npc.casts().map(), c.victim), yards, spells);
+                boolean close = Boolean.TRUE.equals(given.options(2, RANGE_OPTIONS).get("melee_when_close"));
+                npc.fightFrom(world.unitByGuid(npc.casts().map(), c.victim), yards, spells, close);
                 yield null;
             }
-            default -> ofUnit(c, method);
+            default -> onScene(npc, method, given);
         };
+    }
+
+    /** What a boss does besides its spells: its place, its bearing, and the others. */
+    private Object onScene(ScriptedNpc npc, String method, ScriptArgs given) {
+        Creature c = npc.creature;
+        switch (method) {
+            case "wounded_friend" -> {
+                return npc.ref(npc.casts().woundedFriend(c, given.whole(0, 1, MAX_YARDS),
+                        given.whole(1, 1, Integer.MAX_VALUE), false, false));
+            }
+            case "find" -> {
+                return npc.ref(nearest(npc, given.whole(0, 1, Integer.MAX_VALUE)));
+            }
+            case "remove_aura" -> npc.casts().removeAura(c, spell(method, given.whole(0, 1, Integer.MAX_VALUE)));
+            case "join_zone_combat" -> npc.casts().joinZoneCombat(c);
+            case "call_help" -> callHelp(npc, given.whole(0, 1, MAX_YARDS), given.wholes(1));
+            case "signal" -> {
+                Unit to = given.unit(npc, 0);
+                String name = given.text(1);
+                if (to instanceof Creature other) {
+                    NpcEvents.signal(other, name, c);
+                }
+            }
+            case "signal_dungeon" -> {
+                String name = given.text(0);
+                if (npc.casts().map().instance != null) {
+                    npc.casts().map().instance.onSignal(c, name);
+                }
+            }
+            case "face" -> {
+                Unit at = given.unit(npc, 0);
+                if (at != null && at != c) {
+                    npc.casts().face(c, at);
+                }
+            }
+            case "pose" -> npc.stance.pose(c, npc.casts(), given.whole(0, 0, LAST_POSE));
+            case "move_to" -> moveTo(npc, given);
+            case "passive" -> npc.stance.passive(c);
+            case "stop_fighting" -> npc.stance.standAside(c, npc.casts());
+            case "play_dead" ->
+                    npc.stance.playDead(c, npc.casts(), given.has(0) ? given.whole(0, 0, Integer.MAX_VALUE) : 0);
+            case "fight_on" -> npc.stance.fightOn(c, npc.casts());
+            case "cannot_die" -> npc.stance.cannotDie(c, given.yes(0));
+            default -> {
+                return ofUnit(c, method, given);
+            }
+        }
+        return null;
+    }
+
+    private static Creature nearest(ScriptedNpc npc, int entry) {
+        return npc.casts().map().creatures.values().stream()
+                .filter(c -> c.entry == entry && c.alive() && c != npc.creature)
+                .min(Comparator.comparingDouble(npc.creature::distance2d)).orElse(null);
+    }
+
+    private void callHelp(ScriptedNpc npc, int yards, List<Integer> entries) {
+        CreatureCasts act = npc.casts();
+        Unit victim = world.unitByGuid(act.map(), npc.creature.victim);
+        for (Creature friend : List.copyOf(act.map().nearbyCreatures(npc.creature, yards))) {
+            if (friend == npc.creature || !entries.contains(friend.entry) || !friend.alive() || friend.evading) {
+                continue;
+            }
+            act.joinZoneCombat(friend);
+            if (!friend.inCombat && victim != null) {
+                act.attack(friend, victim);
+            }
+        }
+    }
+
+    /** move_to(x, y, z), or move_to(unit, yards): beside the unit, on the side where the NPC is now. */
+    private static void moveTo(ScriptedNpc npc, ScriptArgs given) {
+        Creature c = npc.creature;
+        if (given.at(0) instanceof Number) {
+            npc.walkTo(given.number(0), given.number(1), given.number(2));
+            return;
+        }
+        Unit to = given.unit(npc, 0);
+        float yards = given.has(1) ? given.whole(1, 0, MAX_YARDS) : 0;
+        if (to != null) {
+            double angle = Math.atan2(c.y - to.y, c.x - to.x);
+            npc.walkTo(to.x + yards * (float) Math.cos(angle), to.y + yards * (float) Math.sin(angle), to.z);
+        }
     }
 
     private static long guid(Object handle) {
         return handle instanceof UnitRef ref ? ref.guid() : handle instanceof ScriptedNpc npc ? npc.creature.guid : 0;
     }
 
-    private static Object ofUnit(Unit u, String method) {
+    private Object ofUnit(Unit u, String method, ScriptArgs given) {
         if (u == null) {
             return null;
         }
@@ -112,18 +216,19 @@ public final class NpcApi {
             case "health_pct" -> u.maxHealth() <= 0 ? 0.0 : 100.0 * u.health() / u.maxHealth();
             case "alive" -> u.alive();
             case "is_player" -> u instanceof Player;
+            case "has_aura" -> u.hasAura(spell(method, given.whole(0, 1, Integer.MAX_VALUE)));
             default -> throw new ScriptFault("unknown method " + method);
         };
     }
 
-    private static Object speak(ScriptedNpc npc, Args given, int chatType) {
+    private static Object speak(ScriptedNpc npc, ScriptArgs given, int chatType) {
         String text = given.text(0);
         int sound = given.has(1) ? given.whole(1, 0, Integer.MAX_VALUE) : 0;
         npc.casts().say(npc.creature, null, new BroadcastText(0, text, "", chatType, 0, sound, 0));
         return null;
     }
 
-    private Object cast(ScriptedNpc npc, Args given) {
+    private Object cast(ScriptedNpc npc, ScriptArgs given) {
         Unit target = given.unit(npc, 0);
         int spell = spell("cast", given.whole(1, 1, Integer.MAX_VALUE));
         return target != null && npc.creature.alive() && target.alive()
@@ -137,7 +242,7 @@ public final class NpcApi {
         return id;
     }
 
-    private Unit enemy(ScriptedNpc npc, Args given) {
+    private Unit enemy(ScriptedNpc npc, ScriptArgs given) {
         Map<?, ?> options = given.options(0, ENEMY_OPTIONS);
         boolean below = Boolean.TRUE.equals(options.get("except_top"));
         boolean players = Boolean.TRUE.equals(options.get("players"));
@@ -152,87 +257,5 @@ public final class NpcApi {
             npc.timers.add(min, max, repeats, function);
         }
         return null;
-    }
-
-    /** The arguments of one call, counted from 0. */
-    private record Args(String method, List<Object> values) {
-        Object at(int i) {
-            return i < values.size() ? values.get(i) : null;
-        }
-
-        boolean has(int i) {
-            return at(i) != null;
-        }
-
-        String text(int i) {
-            if (at(i) instanceof String s && !s.isEmpty() && s.length() <= MAX_TEXT) {
-                return s;
-            }
-            throw wrong(i, "a text of 1 to " + MAX_TEXT + " characters");
-        }
-
-        int whole(int i, int min, int max) {
-            Object v = at(i);
-            if (v instanceof Double d && d == Math.rint(d)) {
-                v = d.longValue();
-            }
-            if (v instanceof Long n && n >= min && n <= max) {
-                return n.intValue();
-            }
-            throw wrong(i, max == Integer.MAX_VALUE ? "a whole number from " + min
-                    : "a whole number from " + min + " to " + max);
-        }
-
-        /** A list such as {7588, 7803}, in any order. */
-        List<Integer> wholes(int i) {
-            if (at(i) instanceof Map<?, ?> list && !list.isEmpty() && list.values().stream()
-                    .allMatch(v -> v instanceof Long n && n > 0 && n <= Integer.MAX_VALUE)) {
-                return list.values().stream().map(v -> ((Long) v).intValue()).toList();
-            }
-            throw wrong(i, "a list of spells in braces");
-        }
-
-        Object function(int i) {
-            Object v = at(i);
-            if (v == null || v instanceof String || v instanceof Number || v instanceof Boolean || v instanceof Map
-                    || v instanceof UnitRef || v instanceof ScriptedNpc) {
-                throw wrong(i, "a function");
-            }
-            return v;
-        }
-
-        /** @return null for nil, and for a unit that left the map */
-        Unit unit(ScriptedNpc npc, int i) {
-            Object v = at(i);
-            if (v instanceof ScriptedNpc self) {
-                return self.creature;
-            }
-            if (v instanceof UnitRef ref) {
-                return npc.find(ref);
-            }
-            if (v == null) {
-                return null;
-            }
-            throw wrong(i, "a unit");
-        }
-
-        Map<?, ?> options(int i, Set<String> known) {
-            if (at(i) == null) {
-                return Map.of();
-            }
-            if (!(at(i) instanceof Map<?, ?> options)) {
-                throw wrong(i, "options in braces");
-            }
-            for (Object name : options.keySet()) {
-                if (!known.contains(name)) {
-                    throw new ScriptFault(method + ": unknown option " + name);
-                }
-            }
-            return options;
-        }
-
-        private ScriptFault wrong(int i, String wanted) {
-            return new ScriptFault(method + ": argument " + (i + 1) + " must be " + wanted);
-        }
     }
 }

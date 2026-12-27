@@ -49,7 +49,7 @@ public final class Creature extends Unit {
     public String aiName = "";
     public UnitAI ai;
     public EventAi eventAi;
-    /** From {@code content/scripts}; null for nearly every creature. */
+    /** From {@code content/bosses} or {@code content/scripts}; null for nearly every creature. */
     public NpcScript npcScript;
     public BossScript script;
     public boolean pet;
@@ -129,6 +129,8 @@ public final class Creature extends Unit {
      * {@link #deathPrevented}.
      */
     public boolean unkillable;
+    /** It lies down as if it were dead and nobody goes on hitting it. See PlayDead. */
+    public boolean playsDead;
     /** A dummy to practise on: full health again after a lethal hit or when left alone. */
     public boolean practiceTarget;
     /** Set by a lethal hit on an unkillable creature; a practice target recovers on the next tick. */

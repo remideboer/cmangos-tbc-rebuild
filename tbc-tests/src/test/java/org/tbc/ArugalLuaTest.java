@@ -24,7 +24,7 @@ class ArugalLuaTest extends ShadowfangKeepInstanceTest {
     void prepare(World world) throws Exception {
         this.world = world;
         Path conf = dir.resolve("world.conf");
-        Files.writeString(conf, "Scripts.Enable = 1\nScripts.Dir = " + dir + "\n");
+        Files.writeString(conf, "Scripts.BossDir = " + dir + "\n");
         Files.copy(Path.of("..", "content", "script-trials", "arugal.lua"), dir.resolve("arugal.lua"));
         world.scripts.host.start(world, Conf.load(conf, null));
     }

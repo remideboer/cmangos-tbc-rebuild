@@ -316,6 +316,68 @@ public final class CreatureCasts implements EventAi.SpellCast {
         Broadcaster.nearby(map, c, GameMap.VISIBILITY, Opcodes.SMSG_EMOTE, b.array());
     }
 
+    /** Unit::SetFacingToObject. */
+    public void face(Creature c, Unit at) {
+        MoveCommands.face(map, c, (float) Math.atan2(at.y - c.y, at.x - c.x));
+    }
+
+    public void attack(Creature c, Unit target) {
+        Reinforcements.attack(world, c, target);
+    }
+
+    /** SetInCombatWithZone and AttackClosestEnemy. */
+    public void joinZoneCombat(Creature c) {
+        Reinforcements.zonePulse(world, map, c);
+    }
+
+    /** After a scene: to its victim again. */
+    public void chaseVictim(Creature c) {
+        Unit victim = world.unitByGuid(map, c.victim);
+        if (c.chases() && victim != null) {
+            c.motion.moveChase(victim);
+        }
+    }
+
+    /** It walks no more to its victim and does not hit it, but keeps it: UnitAI::SetCombatMovement and SetMeleeEnabled. */
+    public void standAside(Creature c) {
+        Unit victim = world.unitByGuid(map, c.victim);
+        if (victim != null && c.strikes()) {
+            melee(c, victim, false);
+        }
+        c.combatMovement = false;
+        c.meleeEnabled = false;
+        MoveCommands.halt(world, map, c);
+    }
+
+    public void takePartAgain(Creature c, boolean moves, boolean strikes) {
+        c.combatMovement = moves;
+        c.meleeEnabled = strikes;
+        Unit victim = world.unitByGuid(map, c.victim);
+        if (c.inCombat && victim != null && c.strikes()) {
+            melee(c, victim, true);
+        }
+        chaseVictim(c);
+    }
+
+    public void walkTo(Creature c, float x, float y, float z) {
+        c.motion.movePoint(x, y, z, Float.NaN, UpdateBuilder.RUN);
+        c.nextUpdateMs = 0;
+    }
+
+    /** What it does with its body: Unit.UNIT_STAND_STATE_*. */
+    public void pose(Creature c, int standState) {
+        c.applyStandState(standState);
+        show(c, UpdateFields.UNIT_FIELD_BYTES_1);
+    }
+
+    public void playDead(Creature c, int sound) {
+        PlayDead.lieDown(world, map, c, sound);
+    }
+
+    public void stopPlayingDead(Creature c) {
+        PlayDead.fightOn(world, map, c);
+    }
+
     public GameMap map() {
         return map;
     }

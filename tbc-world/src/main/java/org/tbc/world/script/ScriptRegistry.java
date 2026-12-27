@@ -13,7 +13,7 @@ import java.util.TreeSet;
 /** Slice 30: ScriptName registry filled from spec/05-domain/scripts. Missing names log and fall back. */
 public final class ScriptRegistry {
     private static final Logger log = LoggerFactory.getLogger(ScriptRegistry.class);
-    /** Scripts from {@code content/scripts}; does nothing while they are off. */
+    /** Scripts from {@code content/bosses} and {@code content/scripts}. */
     public final ScriptHost host = new ScriptHost();
     private final Map<String, BossScript> factories = new HashMap<>();
     private final Set<String> known = new TreeSet<>();

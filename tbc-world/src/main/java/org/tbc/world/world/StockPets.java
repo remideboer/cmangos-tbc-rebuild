@@ -138,7 +138,7 @@ public final class StockPets {
         }
         if (next == null || !next.alive() || next.evading || !Relations.canAttack(body, next, world.factions)) {
             next = map.nearbyCreatures(body, HELP_RANGE).stream()
-                    .filter(c -> c.alive() && !c.evading && c.inCombat && (c.victim == body.guid
+                    .filter(c -> c.alive() && !c.evading && !c.playsDead && c.inCombat && (c.victim == body.guid
                             || c.victim == owner.guid && pet.commandState != PetHandler.COMMAND_STAY))
                     .min(Comparator.comparingDouble(body::distance2d)).orElse(null);
         }

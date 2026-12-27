@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
@@ -57,6 +58,7 @@ public final class CreatureLifecycle {
             objectMgr.models.addons.pose(c);
             c.addonRenew = c.addon != null || !c.spawnCasts.isEmpty();
             objectMgr.fireEventAiSpawned(c);
+            NpcEvents.respawned(c);
             if (wasRemoved) {
                 createObject.accept(m, c);
             } else {

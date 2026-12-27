@@ -149,7 +149,8 @@ public final class CompanionBehavior {
 
     private static long attackerNear(GameMap map, Unit around, Player owner) {
         for (Creature creature : map.nearbyCreatures(around, CompanionHealPolicy.HOSTILE_SCAN_YARDS)) {
-            if (creature == null || creature.evading || creature.pet || creature.playerControlledPet) {
+            if (creature == null || creature.evading || creature.playsDead || creature.pet
+                    || creature.playerControlledPet) {
                 continue;
             }
             if (creature.victim != 0 && defends(owner, creature.victim)) {
@@ -300,7 +301,7 @@ public final class CompanionBehavior {
             return;
         }
         Creature prey = world.map(owner.mapId, owner.instanceId).creatures.get(target);
-        if (prey == null || !prey.alive() || prey.evading) {
+        if (prey == null || !prey.alive() || prey.evading || prey.playsDead) {
             leaveCombat(world, owner, body, target);
             if (owner.pet.commandState == PetHandlerBar.COMMAND_FOLLOW) {
                 followOwner(world, owner, body, diff);

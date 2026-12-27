@@ -55,10 +55,11 @@ public final class CreatureTickService {
             c.afterSpawn = java.util.List.of();
             first.forEach(todo -> todo.accept(new CreatureCasts(world, m)));
         }
+        NpcEvents.prepare(c);
         boolean roaming = c.motion.type() == MotionMaster.RANDOM || c.motion.type() == MotionMaster.WAYPOINT
                 || c.motion.type() == MotionMaster.POINT || c.motion.type() == MotionMaster.CONFUSED;
         boolean combatPulse = c.inCombat || c.evading || c.motion.type() == MotionMaster.HOME || roaming
-                || c.casting != null;
+                || c.casting != null || NpcEvents.busy(c);
         if (!combatPulse) {
             if (c.nextUpdateMs > 0) {
                 c.nextUpdateMs -= diff;
