@@ -18,10 +18,10 @@ Laatste resultaat: 2026-12-27.
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
-| XP-progressie en de Hero-trainer | 16 | 3 | 0 | 0 | 0 | 13 |
+| XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 261 | 157 | 0 | 0 | 7 | 97 |
-| **Totaal** | 442 | 257 | 0 | 0 | 9 | 176 |
+| Overig werk zonder eigen testpersonage | 261 | 160 | 1 | 0 | 3 | 97 |
+| **Totaal** | 442 | 266 | 1 | 0 | 5 | 170 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -368,7 +368,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.15 | Een caster houdt afstand | automatisch | ✅ pass | 4914923 | Zeven Frostbolts; de tovenaar houdt afstand tot zijn mana op 8% staat en komt dan slaan | D-57 is weg |
+| TC-6.15 | Een caster houdt afstand | automatisch | ✅ pass | c0c1821 | Zeven Frostbolts; de tovenaar houdt afstand tot zijn mana op 8% staat en komt dan slaan | FreeEquipment aan. |
 | TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ✅ pass | e64441f | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  |
 | TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
 | TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ✅ pass | 024838b | Shield Bash alleen tijdens Fireball, die meteen stopt |  |
@@ -554,14 +554,14 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ✅ pass | c0c1821 | Novice draagt Espadon, Shortsword en Worn Wooden Shield; Two-Handed Swords en Swords staan op 1/5 | FreeEquipment aan. Rood in de tooltip is alleen "Requires Level 16" |
 | TC-6.359 | De weapon master leert elke klasse alles vanaf level 1 | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.361 | Een mage met een schild kan niet casten | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ✅ pass | c0c1821 | Swords groeit naar 5/5 en blijft daar; geen crit in 35 treffers; de critkans gaat van 5% naar 0%; met de boog komt er een Shoot bij | FreeEquipment aan. |
+| TC-6.361 | Een mage met een schild kan niet casten | automatisch | ✅ pass | c0c1821 | Frost Armor mislukt met "You cannot cast with a shield before you learn War Caster." en lukt zonder schild | FreeEquipment aan. De client toont er ook "Must have the proper item equipped" bij |
+| TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ✅ pass | c0c1821 | War Caster staat in het spreukenboek en Frost Armor lukt met het schild | FreeEquipment aan. De naam komt uit de nieuwe clientpatch |
 | TC-6.369 | De class trainer leert War Caster vanaf level 40 | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.362 | Plate kost een mage hit, crit en schade | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.363 | Een companion volgt dezelfde regels | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.362 | Plate kost een mage hit, crit en schade | automatisch | ✅ pass | c0c1821 | Scorch gaat van gemiddeld 61,9 naar 46,4 en de critkans van 2,74% naar 0,55% | FreeEquipment aan. |
+| TC-6.363 | Een companion volgt dezelfde regels | automatisch | ✅ pass | c0c1821 | Fireball van Platemage doet 0,73 van die van Clothmage | FreeEquipment aan. |
 
 ### WorldSim, een levend wolvengebied en een wachtwissel
 
@@ -877,12 +877,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.304 | De imp kent zijn spells nog na opnieuw inloggen | automatisch | ✅ pass | 45fbb0e | Na opnieuw inloggen kent de imp Firebolt rang 4 nog |  |
 | TC-6.219 | Blood Pact en Fire Shield van de imp | automatisch | ✅ pass | 45fbb0e | Blood Pact en Fire Shield komen op de warlock, health 778 naar 968; Blood Pact gaat weg met de imp |  |
 | TC-6.220 | Een aura en een zegening per paladin | automatisch | ✅ pass | 5d50b50 | Retribution Aura en Blessing of Wisdom nemen de plaats in; armor 156, 1017, 156 |  |
-| TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ❔ onbeslist | 4914923 | Alle Frostbolts werden geweerd | Terecht: een paladin van level 32 weert bijna alles van een tovenaar van level 9 of 10. Hij is nu level 16; volgende ronde |
+| TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ✅ pass | c0c1821 | Cleanse haalt Frostbolt binnen 0,2 s weg en Blessing of Might blijft staan | FreeEquipment aan. |
 | TC-6.221 | Vier totems, een per element | automatisch | ✅ pass | 39c59e2 | Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook | D-55 is weg |
 | TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ✅ pass | 4914923 | Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij |  |
 | TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.224 | Wind en vuur op het wapen | automatisch | ✅ pass | 4914923 | Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap |  |
-| TC-6.226 | De shaman betovert zijn hamer | automatisch | ❔ onbeslist | 4914923 | De tijger kwam niet in beeld | TC-6.222 had de sjamaan net weggedraaid. Vraagt een verse start van de wereld; volgende ronde |
+| TC-6.226 | De shaman betovert zijn hamer | automatisch | ❌ fail | c0c1821 | Windfury en Flametongue werken. De attack power bleef 246 na Rockbiter Weapon | FreeEquipment aan. Geen fout van de server: Rockbiter verhoogt de schade van het wapen en niet de attack power. Het script leest nu de schade op het karaktervenster, zoals de testcase vraagt |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
 | TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ✅ pass | 5d50b50 | Elke schaduwtik geeft de priest 16 (van 112) of 13 (van 90) health, en mana | De client schrijft van deze genezing geen regel in het gevechtslog; de test meet nu op de healthbalk; dezelfde opname opnieuw beoordeeld |
 | TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -898,14 +898,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ✅ pass | c9e0407 | Mind Blast doet 355 zonder en 425 met Shadowform |  |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
 | TC-6.241 | Een spell doet wat de tooltip belooft | automatisch | ✅ pass | c9e0407 | Tien Fireballs van 16 tot 23, bijna allemaal verschillend | D-50 bevestigd in de client |
-| TC-6.242 | Een vijand van een laag level tovert zwakker | automatisch | ❔ onbeslist | 4914923 | Een Frostbolt van 23 | Binnen het bereik van 17 tot 26, maar drie zijn nodig. De priest van level 20 weert er te veel en is nu level 16; volgende ronde |
+| TC-6.242 | Een vijand van een laag level tovert zwakker | automatisch | ✅ pass | c0c1821 | Frostbolts van 17, 18 en 21 | FreeEquipment aan. Dezelfde opname opnieuw beoordeeld: de Frostbolt na de eerste klap telt nu ook mee |
 | TC-6.243 | Cyclone houdt een vijand steeds korter vast | automatisch | ✅ pass | 5d50b50 | Cyclone 6,0, 3,0 en 1,5 s, daarna immuun; na 20 s weer 6,1 s | De eerste keer stond Shifter als companion in Moonglade; nu met 6.243-preparation |
 | TC-6.244 | Lifebloom stapelt en geneest aan het einde | automatisch | ✅ pass | 5d50b50 | Lifebloom geneest 39 met een en 117 met drie, eindigt met 600 en geneest niet als hij wordt weggeklikt | Voor Moonfire was er deze keer geen mana; dat deel is TC-6.284 en slaagde de vorige keer |
 | TC-6.245 | Curse of Agony wordt steeds sterker | automatisch | ✅ pass | 5d50b50 | Twaalf tikken in 24 s: vier van 13, vier van 27 en vier van 41 | De warlock loopt nu mee tijdens het casten |
 | TC-6.246 | Health Funnel kost elke seconde health | automatisch | ✅ pass | 39c59e2 | Zes keer 24 health van de warlock, en 64 per seconde voor de voidwalker | Dezelfde opname opnieuw beoordeeld: TC-6.250 heeft nu een eigen test |
 | TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
-| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ❔ onbeslist | 4914923 | De warlock was dood bij het inloggen | Na de eerste poging vocht een gorilla nog met hem. Vraagt een verse start van de wereld; volgende ronde |
+| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ❔ onbeslist | c0c1821 | De warlock ging dood | FreeEquipment aan. Het script drukte elke 3 seconden op Drain Soul en brak zo zijn eigen spell steeds af. Het gebruikt nu eerst Shadow Bolt; nagespeeld zonder client sterft de tijger tijdens Drain Soul. Vraagt een verse start van de wereld |
 | TC-6.250 | Mana Feed geeft de demon mana | automatisch | ✅ pass | 4914923 | Life Tap geeft de warlock en de imp allebei 231 mana |  |
 | TC-6.251 | Spirit of Redemption na een dodelijke klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -943,7 +943,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.284 | Een druid wisselt rechtstreeks van vorm | automatisch | ✅ pass | 5d50b50 | Van beer naar kat met een toets in 1,2 s; Moonfire kan in kattenvorm en haalt die weg |  |
 | TC-6.285 | Een companion staat stil voor Arcane Missiles | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.286 | Whirlwind van een vijand raakt wie blijft staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | automatisch | ❔ onbeslist | 4914923 | De paladin ging dood voor Talbuk Strike kwam | Hij had zijn health van de vorige tests nog niet terug. Vraagt een verse start van de wereld; volgende ronde |
+| TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | automatisch | ✅ pass | c0c1821 | Talbuk Strike gooit de paladin 3,7 yard terug en Holy Light stopt | FreeEquipment aan. |
 | TC-6.288 | Holy Shield doet schade bij een blok | automatisch | ✅ pass | 39c59e2 | 15 keer geblokt en 13 keer 161 schade van Holy Shield; nooit zonder block | Het script telde een geblokte Talbuk Strike en Gore eerst niet mee. Dezelfde opname opnieuw beoordeeld |
 | TC-6.289 | Een Warp Stalker springt achter de speler | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.290 | Een warrior als companion maakt een zwakke vijand af met Execute | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -961,7 +961,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
-| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | 4914923 | De krijger stond niet meer op zijn beginplek en vond de ravager niet | Vraagt een verse start van de wereld; volgende ronde. D-53: hersteld in `a01e5d4` |
+| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | c0c1821 | De krijger ging dood | FreeEquipment aan. Hij had zijn health van de eerste poging nog niet terug. Vraagt een verse start van de wereld. D-53: hersteld in `a01e5d4` |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ✅ pass | c9e0407 | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  |
@@ -1012,10 +1012,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.355 | Als priest een vijand besturen met Mind Control | automatisch | ✅ pass | 4914923 | De client neemt de wizard over en loopt ermee, de priest staat stil, en na de controle valt de wizard aan | D-57 is weg |
 | TC-6.356 | Als hunter door de ogen van het eigen beest lopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.357 | Meekijken met Mind Vision | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.364 | Vechten op een helling | automatisch | ✅ pass | 4914923 | Geen "Out of range" op de helling, bij een Sunder Armor |  |
+| TC-6.364 | Vechten op een helling | automatisch | ✅ pass | c0c1821 | Geen "Out of range" op de helling, bij 17 keer Sunder Armor | FreeEquipment aan. |
 | TC-6.365 | Gevechtslog bij een kampvuur | automatisch | ✅ pass | 39c59e2 | Vier keer precies 10 | D-56 is weg |
 | TC-6.366 | De Hallowed Wand verkleedt een groepslid | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.367 | Projectielen van vijanden en totems | automatisch | ✅ pass | 4914923 | Zes geweerde Frostbolts staan als Resist in het gevechtslog | D-54 en D-57 zijn weg |
+| TC-6.367 | Projectielen van vijanden en totems | automatisch | ✅ pass | c0c1821 | Vijf geweerde Frostbolts staan als Resist in het gevechtslog | FreeEquipment aan. |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -1608,3 +1608,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.339 | 2026-12-27 | 4914923 | automatisch | 1 | ✅ pass | De bijl doet 472 en de tijger valt 1,3 s later aan |  | 20261227-063530-6.339-1 |
 | TC-6.338 | 2026-12-27 | 4914923 | automatisch | 1 | ✅ pass | De ray sloeg terug: de gnoom zelf kreeg Shrink Ray | In de vorige poging kreeg de tijger hem | 20261227-063530-6.339-1 |
 | TC-6.249 | 2026-12-27 | 4914923 | automatisch | 1 | ❔ onbeslist | De warlock was dood bij het inloggen | Na de eerste poging vocht een gorilla nog met hem. Vraagt een verse start van de wereld; volgende ronde | 20261227-070301-6.249-1 |
+| TC-6.358 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Novice draagt Espadon, Shortsword en Worn Wooden Shield; Two-Handed Swords en Swords staan op 1/5 | FreeEquipment aan. Rood in de tooltip is alleen "Requires Level 16" | 20261227-105428-6.358-1 |
+| TC-6.360 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Swords groeit naar 5/5 en blijft daar; geen crit in 35 treffers; de critkans gaat van 5% naar 0%; met de boog komt er een Shoot bij | FreeEquipment aan. | 20261227-105619-6.360-1 |
+| TC-6.361 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Frost Armor mislukt met "You cannot cast with a shield before you learn War Caster." en lukt zonder schild | FreeEquipment aan. De client toont er ook "Must have the proper item equipped" bij | 20261227-105954-6.361-1 |
+| TC-6.368 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | War Caster staat in het spreukenboek en Frost Armor lukt met het schild | FreeEquipment aan. De naam komt uit de nieuwe clientpatch | 20261227-110142-6.368-1 |
+| TC-6.362 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De plaat ging niet aan | FreeEquipment aan. De client vraagt eerst of het item mag binden; het script klikt nu op Okay | 20261227-110314-6.362-1 |
+| TC-6.362 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Scorch gaat van gemiddeld 61,9 naar 46,4 en de critkans van 2,74% naar 0,55% | FreeEquipment aan. | 20261227-113008-6.362-1 |
+| TC-6.363 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Fireball van Platemage doet 0,73 van die van Clothmage | FreeEquipment aan. | 20261227-110627-6.363-1 |
+| TC-6.287 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Talbuk Strike gooit de paladin 3,7 yard terug en Holy Light stopt | FreeEquipment aan. | 20261227-111023-6.287-1 |
+| TC-6.306 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | Sunder Armor miste een keer in 17 pogingen; de rage ging van 15 naar 29, maar er viel tegelijk een eigen klap | FreeEquipment aan. Een eigen klap geeft ook rage. Toeval; volgende ronde nog een keer | 20261227-111301-6.306-1 |
+| TC-6.364 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Geen "Out of range" op de helling, bij 17 keer Sunder Armor | FreeEquipment aan. | 20261227-111301-6.306-1 |
+| TC-6.306 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De krijger ging dood | FreeEquipment aan. Hij had zijn health van de eerste poging nog niet terug. Vraagt een verse start van de wereld | 20261227-113854-6.306-1 |
+| TC-6.15 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De tovenaar gaf na 15 seconden op | FreeEquipment aan. Geen fout van de server: CMaNGOS doet dat ook als het doelwit meer dan 30 yard weg staat. De priest schoot van te ver en loopt nu eerst dichterbij | 20261227-111650-6.15-1 |
+| TC-6.15 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Zeven Frostbolts; de tovenaar houdt afstand tot zijn mana op 8% staat en komt dan slaan | FreeEquipment aan. | 20261227-113634-6.15-1 |
+| TC-6.367 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Vijf geweerde Frostbolts staan als Resist in het gevechtslog | FreeEquipment aan. | 20261227-113634-6.15-1 |
+| TC-6.242 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Frostbolts van 17, 18 en 21 | FreeEquipment aan. Dezelfde opname opnieuw beoordeeld: de Frostbolt na de eerste klap telt nu ook mee | 20261227-113634-6.15-1 |
+| TC-6.225 | 2026-12-27 | c0c1821 | automatisch | 1 | ✅ pass | Cleanse haalt Frostbolt binnen 0,2 s weg en Blessing of Might blijft staan | FreeEquipment aan. | 20261227-112141-6.225-1 |
+| TC-6.226 | 2026-12-27 | c0c1821 | automatisch | 1 | ❌ fail | Windfury en Flametongue werken. De attack power bleef 246 na Rockbiter Weapon | FreeEquipment aan. Geen fout van de server: Rockbiter verhoogt de schade van het wapen en niet de attack power. Het script leest nu de schade op het karaktervenster, zoals de testcase vraagt | 20261227-112455-6.226-1 |
+| TC-6.226 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De tijger kwam niet in beeld | FreeEquipment aan. De vorige poging had hem gedood; hij komt pas na een uur terug. Volgende ronde | 20261227-113320-6.226-1 |
+| TC-6.249 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De warlock ging dood | FreeEquipment aan. Het script drukte elke 3 seconden op Drain Soul en brak zo zijn eigen spell steeds af. Het gebruikt nu eerst Shadow Bolt; nagespeeld zonder client sterft de tijger tijdens Drain Soul. Vraagt een verse start van de wereld | 20261227-112747-6.249-1 |

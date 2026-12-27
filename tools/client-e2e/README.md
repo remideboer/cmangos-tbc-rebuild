@@ -195,7 +195,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.222` | The aura of a totem ends forty yards away, is there again nearby, and goes with the totem | 130 | yes |
 | `6.224` | Windfury Totem now and then gives a second blow, with Flametongue Totem every blow burns | 190 | yes |
 | `6.225` | Cleanse takes the slow of Frostbolt away before its 2 seconds are over, and leaves Blessing of Might | 220 | yes |
-| `6.226` | The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter gives power | 300 | yes |
+| `6.226` | The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter makes it heavier | 300 | yes |
 | `6.232` | Seed of Corruption bursts among a group: the curse goes, and everybody near takes shadow damage at once | 90 | yes |
 | `6.236` | Reflective Shield: who strikes a Power Word: Shield gets half of what it took | 230 | yes |
 | `6.246` | Health Funnel heals the demon and costs health every second | 220 | yes |
@@ -306,9 +306,9 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round nineteen: the numbers in `scenarios.csv`, on a world that has just started. The world has `FreeEquipment.Enable = 1`
-and the client the patch with War Caster; write that with each result. First the six tests of that setting, `6.358` and `6.360` before
-anything else, then the repeats of round eighteen; `6.15` is there for `6.242` only. `6.212` stays out: with the setting on it fails rightly.
+Round twenty: the numbers in `scenarios.csv`, on a world that has just started, are the three that round nineteen left open: `6.306`, `6.226` and `6.249`.
+The world has `FreeEquipment.Enable = 1` and the client the patch with War Caster; write that with each result.
+`6.212` stays out: with the setting on it fails rightly.
 
 A character keeps the place and the view where it stopped, until the world starts again. A repeat in the same round begins there, with the health and
 the mana that were left. That works for who stands still, and seldom for who walks up to an animal.
@@ -327,6 +327,23 @@ be seen, `6.353` asks for an administrator and `6.354` for an hour.
 `6.341` (a ghost that falls) has no script: it asks for a character of its own, and the two free places on tester16 are for the enslaved
 demon and Mind Control. A place for it: graveyard 1287 in Searing Gorge at -6867.3, -1539.8, 241.8. The ghost arrives there with
 orientation 6.11 and stands 34 yards from an edge of 40 yards high, straight ahead; Magma Elementals of level 46 walk 60 yards away.
+
+### After round nineteen, 27 December on c0c18212, with free equipment on
+
+Passed: `6.358`, `6.360`, `6.361`, `6.362`, `6.363`, `6.368`, `6.287`, `6.225`, `6.15` with row 6.367, row 6.364 of `6.306`, and after a repair of the check
+and a second look at the same record `6.242`. No new server fault was seen in the client.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.362` | The client asks whether the plate may bind, and nobody answered | Clicks on Okay; passed in the repeat |
+| `6.15` | The wizard had wandered off, so the priest shot from the edge of its range. An enemy gives up after 15 seconds when its victim is more than 30 yards from where it was last hit; CMaNGOS does the same | A few steps closer first; passed in the repeat |
+| `6.242` | Only Frostbolts before the first blow of the wizard counted, and too few of them hit | Every one that hits counts |
+| `6.226` | Windfury and Flametongue work. The check looked for attack power, but Rockbiter adds to the damage of the weapon | Reads the damage on the character sheet, as the case says. The killed tiger kept the repeat from starting |
+| `6.249` | A press every three seconds broke the channel of Drain Soul off before it did damage, and the warlock died | Shadow Bolt first, and no press during the channel. Played without a client, the tiger dies of the drain |
+| `6.306` | One miss in 17 casts, and an own blow in the same moment hid the rage. In the repeat the warrior began with little health and died | Unchanged; only on a fresh start |
+
+Found while playing `6.249` without a client: the server lets a dead player cast (`CombatHandler.castSpell` has no check), and takes the mana.
+CMaNGOS refuses it with SPELL_FAILED_CASTER_DEAD. Whether the client ever sends such a cast is not known.
 
 ### After round eighteen, 27 December on 49149231
 

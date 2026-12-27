@@ -11,6 +11,8 @@ $enemy = 'Defias Rogue Wizard'
     Watch = @{ log = $true; cast = $true; near = $true; mana = $true; own = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9', 'W:200'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; range = 1; seconds = 40; clear = 'F9'; setup = 'no wizard within 30 yards' } }
+        # From the edge of its range the wizard gives up after fifteen seconds: more than 30 yards from where it was hit.
+        @{ Keys = @('W:700'); Every = 60000; Observe = @{ name = 'closer'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @('F5'); Every = 2700; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SPELL_'; by = 'by=Keepaway'; spell = 'spell=Smite'; seconds = 20; setup = 'Smite did not reach the wizard' } }
         # The priest stays where it is and only heals itself.
         @{ Keys = @('F8', 'F6'); Every = 6000; Observe = @{ name = 'drained'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 200 } }
@@ -28,8 +30,8 @@ $enemy = 'Defias Rogue Wizard'
         # 6.367 The client tells a resisted spell only when its missile lands, so such a line also shows that the missile flew.
         $miss = First @($bolts | Where-Object { $_.Text -match '^SPELL_MISSED' })
         if ($miss) { Check '6.367 A resisted Frostbolt flies and is in the log' $true $miss.Text }
-        # 6.242 One that is resisted in part or a critical one says nothing about the spell.
-        $plain = @($bolts | Where-Object { $_.Text -match '^SPELL_DAMAGE' -and !$_.F.crit } | ForEach-Object { $_.F.amount + $_.F.resisted + $_.F.absorbed })
+        # 6.242 A critical one says nothing about the spell. When the wizard shot does not matter: also after its first blow.
+        $plain = @(Lines 'log' 'spell=Frostbolt', 'by=Defias Rogue Wizard' | Where-Object { $_.Text -match '^SPELL_DAMAGE' -and !$_.F.crit } | ForEach-Object { $_.F.amount + $_.F.resisted + $_.F.absorbed })
         Check '6.242 A Frostbolt does 17 to 26' $(if ($plain.Count -ge 3) { !@($plain | Where-Object { $_ -lt 17 -or $_ -gt 26 }).Count }) ($plain -join ', ')
         $manaAt = { param($at) (Last @(Lines 'mana' | Where-Object At -le $at)).F.percent }
         $close = Last @(Lines 'near' | Where-Object At -le $pull.At)

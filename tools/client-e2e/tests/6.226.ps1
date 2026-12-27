@@ -1,4 +1,4 @@
-# 6.226 The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter gives power.
+# 6.226 The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter makes it heavier.
 $enemy = 'Young Stranglethorn Tiger'
 @{
     Account = 'tester15'; Character = 'Totemic'; NeedsCommit = '6f19d4cb'
@@ -6,7 +6,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Patience = 5 # the tiger can still live: no logout, the client is closed
     Casts = $false # the weapon spells come from helpers, before the record of the packets
     Helpers = @{ F9 = "/target $enemy"; F8 = '/startattack'; F5 = '/cast Windfury Weapon'; F6 = '/cast Flametongue Weapon'; F4 = '/cast Rockbiter Weapon' }
-    Watch = @{ log = $true; cast = $true; own = $true; power = $true; deaths = $true; enemy = $enemy; plates = $true }
+    Watch = @{ log = $true; cast = $true; own = $true; sheet = $true; deaths = $true; enemy = $enemy; plates = $true }
     Steps = @(
         @{ Keys = @('F6'); Every = 1700; Observe = @{ name = 'fire'; cond = 'cast'; spell = 'Flametongue Weapon'; seconds = 30; clear = 'F6'; setup = 'no Flametongue Weapon' } }
     ) + @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
@@ -37,8 +37,9 @@ $enemy = 'Young Stranglethorn Tiger'
             Check 'With Flametongue a blow burns too' $(if ($heat) { $true } elseif ($landed -ge 2) { $false }) $(if ($heat) { $heat.Text } else { "$landed blows without fire" })
         }
         if ($rock -and $end) {
-            $had = Held 'power' $rock.From; $has = Held 'power' $end.To
-            Check 'Rockbiter gives attack power' ($has.F.attack -gt $had.F.attack) "$($had.F.attack) to $($has.F.attack)"
+            # It adds to the damage of the hammer and not to the attack power. Unleashed Rage, which comes and goes, is good for about 4.
+            $had = Held 'sheet' $rock.From; $has = Held 'sheet' $end.To
+            Check 'Rockbiter raises the damage on the character sheet' ($has.F.low -ge $had.F.low + 20) "from $($had.F.low), then $($has.F.low)"
         }
     }
 }

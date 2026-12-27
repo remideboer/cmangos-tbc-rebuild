@@ -4,7 +4,7 @@ $enemy = 'Theramore Combat Dummy'
     Account = 'tester17'; Character = 'Ironmage'; NeedsCommit = 'b028676b'; Setting = 'FreeEquipment.Enable'
     Seconds = 330
     Patience = 40
-    Helpers = @{ F5 = '/equip Imperial Plate Chest'; F6 = '/run PickupInventoryItem(5) PutItemInBackpack()'; F9 = '/targetenemy'; F10 = '/targetenemy' }
+    Helpers = @{ F5 = "/equip Imperial Plate Chest`n/click StaticPopup1Button1"; F6 = '/run PickupInventoryItem(5) PutItemInBackpack()'; F9 = '/targetenemy'; F10 = '/targetenemy' } # the plate binds when equipped
     Watch = @{ log = $true; cast = $true; sheet = $true; bag = @(12422); enemy = $enemy }
     Steps = @(
         # A second run begins with the plate on.

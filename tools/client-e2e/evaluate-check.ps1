@@ -843,6 +843,10 @@ ExpectFail 'keeps its distance' (Verdict ($good -replace '^49.00', '23.00')) 'it
 ExpectFail 'shoots Frostbolts' (Verdict (Without $good '*spell=Frostbolt*')) 'it never shoots'
 ExpectFail 'then walks|Then it walks' (Verdict ($good[0..10] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it stands there without mana'
 ExpectFail '17 to 26' (Verdict ($good -replace 'spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=20', 'spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=52')) '6.242 as strong as from a level 20'
+$late = (Without $good "2?.00|$bolt") + (21, 25, 29 | ForEach-Object { "$_.00|log|SPELL_MISSED;spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;how=RESIST" })
+Expect 'INCONCLUSIVE' (Verdict ($late + "52.00|$bolt" + "54.00|$bolt")) '6.242 two that hit are too few'
+Expect 'PASS' (Verdict ($late + "52.00|$bolt" + "54.00|$bolt" + "56.00|$bolt")) '6.242 those after the first blow count too'
+ExpectFail '17 to 26' (Verdict ($late + "52.00|$bolt" + "54.00|$bolt" + "56.00|$($bolt -replace 'amount=20', 'amount=52')")) '6.242 a strong one after the first blow'
 ExpectFail 'cost mana' (Verdict ((Without $good '*|mana|*') + '14.00|mana|percent=100')) 'the mana stays'
 $flies = '27.00|log|SPELL_MISSED;spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;how=RESIST'
 if (!@((Verdict ($good + $flies)).Checks | Where-Object { $_.Check -like '6.367*' -and $_.Result -eq 'pass' }).Count) { throw '6.15 6.367 : a resisted Frostbolt is in the log' }
@@ -2916,13 +2920,14 @@ $test = '6.226'
 $blow = "log|SWING_DAMAGE;spell=Attack;by=Totemic;to=$tiger;amount=90;crit=0"
 $extra = "log|SPELL_DAMAGE;spell=Windfury Attack;by=Totemic;to=$tiger;amount=120;crit=0"
 $heat = "log|SPELL_DAMAGE;spell=Flametongue Attack;by=Totemic;to=$tiger;amount=20;crit=0;school=4"
-$good = @('0.00|ready|Totemic', '0.10|power|attack=200') + (Met 'fire' 0.1 13) + (Met 'select' 13.1 14) + "18.00|$blow" + (Met 'fight' 14.1 18) + "18.05|$heat" + (Met 'burn' 18.1 18.2) + (Met 'wind' 18.3 20) + "26.00|$blow" + "26.05|$extra" + "26.05|$extra" + (Met 'twice' 20.1 26.1) +
-    (Met 'rock' 30.2 32) + '32.20|power|attack=290' + (Met 'end' 32.1 34.1) + '34.20|done|hits=0'
+$good = @('0.00|ready|Totemic', '0.10|sheet|attack=246;low=80;high=110') + (Met 'fire' 0.1 13) + (Met 'select' 13.1 14) + "18.00|$blow" + (Met 'fight' 14.1 18) + "18.05|$heat" + (Met 'burn' 18.1 18.2) + (Met 'wind' 18.3 20) + "26.00|$blow" + "26.05|$extra" + "26.05|$extra" + (Met 'twice' 20.1 26.1) +
+    (Met 'rock' 30.2 32) + '32.20|sheet|attack=246;low=140;high=170' + (Met 'end' 32.1 34.1) + '34.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'twice more' (Verdict (@($good | Where-Object { $_ -ne "26.05|$extra" }) + "26.05|$extra")) 'only one extra blow'
 Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { $_ -ne "26.05|$extra" }) + "26.05|$extra" + "26.06|death|$tiger")) 'the tiger died of the first'
 ExpectFail 'burns too' (Verdict ((Before (Without $good "18.05|$heat") 18.08) + "21.00|$blow" + "24.00|$blow" + (Late 'burn' 18.1 38.1) + '38.20|done|hits=0')) 'no fire'
-ExpectFail 'attack power' (Verdict (Without $good '*attack=290')) 'Rockbiter does nothing'
+ExpectFail 'raises the damage' (Verdict (Without $good '*low=140*')) 'Rockbiter does nothing'
+ExpectFail 'raises the damage' (Verdict ($good -replace 'attack=246;low=140', 'attack=268;low=84')) 'only Unleashed Rage'
 ExpectSetup 'no Windfury Attack' (Verdict ((Before $good 20.05) + (Late 'twice' 20.1 80.1) + '80.10|setup|no Windfury Attack in this fight' + '80.20|done|hits=0')) 'no luck'
 
 # --- 6.232 Seed of Corruption
