@@ -796,8 +796,7 @@ public final class SpellEngine {
         }
         if (SpellFocusCheck.refuse(caster, map, requiresSpellFocus.getOrDefault(spellId, 0),
                 spellId, castCount, send)
-                || reagents.refuse(caster, spellId, castCount, send,
-                sp.effect == EFFECT_CREATE_ITEM ? sp.misc() : 0, wiring.objectMgr())
+                || reagents.refuse(caster, sp, target, castCount, send, wiring.objectMgr())
                 || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false) || rules.mounts.refuse(this, caster, sp, castCount, send)
                 || rules.petCare.refuse(this, caster, sp, targets, castCount, send)) {
             return false;

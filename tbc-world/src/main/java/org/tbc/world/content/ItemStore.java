@@ -11,6 +11,9 @@ import java.util.function.LongSupplier;
 
 /** CMaNGOS CanStoreNewItem / StoreNewItem — stack then backpack. */
 public final class ItemStore {
+    private static final int EQUIP_ERR_CANT_CARRY_MORE_OF_THIS = 17;
+    public static final int EQUIP_ERR_INVENTORY_FULL = 50;
+
     private final Map<Integer, ItemTemplate> templates;
 
     ItemStore(Map<Integer, ItemTemplate> templates) {
@@ -146,6 +149,17 @@ public final class ItemStore {
     private static boolean inReach(Item it) {
         return it.bag == 0 ? it.slot < Player.BANK_SLOT_ITEM_START
                 : it.bag >= Player.INVENTORY_SLOT_BAG_START && it.bag < Player.INVENTORY_SLOT_BAG_END;
+    }
+
+    /** Why these cannot all be stored: an InventoryResult, 0 when they can. */
+    public static int refusal(Player p, Map<Integer, ItemTemplate> templates, List<QuestPage.Stack> items) {
+        for (QuestPage.Stack s : items) {
+            ItemTemplate t = templates.get(s.item());
+            if (t != null && t.maxCount > 0 && carried(p, s.item()) + s.count() > t.maxCount) {
+                return EQUIP_ERR_CANT_CARRY_MORE_OF_THIS;
+            }
+        }
+        return hasRoomForAll(p, templates, items) ? 0 : EQUIP_ERR_INVENTORY_FULL;
     }
 
     /** All of these at once, each in the room that the others leave. */

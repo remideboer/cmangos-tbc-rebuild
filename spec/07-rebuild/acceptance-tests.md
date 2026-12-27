@@ -2093,6 +2093,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-835` — `.holiday list`, `.holiday start id` and `.holiday stop id` for administrators and test accounts, until the server starts again. (**p0_junit** `WorldEventTest`)
 - [x] `TP-SL34-840` — With `Holidays.Enable = 0` the yearly holidays stay away; the Darkmoon Faire and other events go on, and `.holiday start` still works. (**p0_junit** `WorldEventTest`)
 - [x] `TP-SL34-841` — The Settings tab of the launcher has a checkbox for holidays, on by default. (**p0_junit** `LauncherFrameTest`)
+- [x] `TP-SL34-842` — Drain Soul with full bags gives no shard and says that the bags are full. (**p0_junit** `BagRoomTest`)
+- [x] `TP-SL34-843` — Without room a spell that makes something does not start, keeps mana and materials and says why, as for a second unique item; a healthstone says it too. (**p0_junit** `BagRoomTest`)
 
 ## Slice 35
 

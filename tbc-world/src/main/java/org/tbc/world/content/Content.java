@@ -488,7 +488,7 @@ public final class Content {
         return b.array();
     }
 
-    static byte[] encodeEquipErr(int result) {
+    public static byte[] encodeEquipErr(int result) {
         WowBuffer b = new WowBuffer(18);
         b.putU8(result);
         b.putU64(0);

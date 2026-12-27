@@ -6,6 +6,8 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -65,34 +67,22 @@ public final class SpellReagents {
         return bySpell.getOrDefault(spellId, List.of());
     }
 
-    /** @return true when cast must abort (missing reagent or no bag room for CREATE_ITEM crafts). */
-    boolean refuse(Player p, int spellId, int castCount, BiConsumer<Integer, byte[]> send) {
-        return refuse(p, spellId, castCount, send, 0, null);
-    }
-
-    /**
-     * @param productId CREATE_ITEM EffectItemType / misc; 0 → free-slot-only check
-     * @param mgr catalog for CanStoreNewItem stack-room (null → free-slot-only)
-     */
-    boolean refuse(Player p, int spellId, int castCount, BiConsumer<Integer, byte[]> send,
-                   int productId, org.tbc.world.content.ObjectMgr mgr) {
-        int missing = missing(p, spellId);
+    /** Spell::CheckItems: true when the cast must stop, for a missing reagent or because what it makes has no room. */
+    boolean refuse(Player p, SpellEngine.SpellInfo sp, Unit target, int castCount, BiConsumer<Integer, byte[]> send,
+                   ObjectMgr mgr) {
+        int missing = missing(p, sp.id());
         if (missing != 0) {
-            SpellCastFail.send(send, spellId, SpellEngine.SPELL_FAILED_REAGENTS, castCount, missing);
+            SpellCastFail.send(send, sp.id(), SpellEngine.SPELL_FAILED_REAGENTS, castCount, missing);
             return true;
         }
-        // Only a spell that makes an item needs a free slot; Shadowburn or a blessing does not.
-        if (of(spellId).isEmpty() || p == null || productId <= 0) {
+        int refusal = sp.effect() == SpellEngine.EFFECT_CREATE_ITEM && target instanceof Player maker
+                ? SpellCreateItem.refusal(maker, sp.misc(), SpellCreateItem.amount(sp), mgr) : 0;
+        if (refusal == 0) {
             return false;
         }
-        boolean noRoom = mgr != null
-                ? !org.tbc.world.content.ItemStore.hasRoomForNewItem(p, mgr.items, productId, 1)
-                : p.firstFreeBagSlot() < 0;
-        if (noRoom) {
-            SpellCastFail.send(send, spellId, SpellEngine.SPELL_FAILED_ERROR, castCount);
-            return true;
-        }
-        return false;
+        SpellCreateItem.refused(send, refusal);
+        SpellCastFail.send(send, sp.id(), HunterTame.SPELL_FAILED_DONT_REPORT, castCount);
+        return true;
     }
 
     /** Missing reagent item id, or 0 when all present. */

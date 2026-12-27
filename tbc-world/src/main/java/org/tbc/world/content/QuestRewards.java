@@ -8,8 +8,6 @@ import org.tbc.world.entity.Player;
 
 /** What a quest asks at the end and what it gives. CMaNGOS Player::CanRewardQuest. */
 final class QuestRewards {
-    private static final int EQUIP_ERR_CANT_CARRY_MORE_OF_THIS = 17;
-    private static final int EQUIP_ERR_INVENTORY_FULL = 50;
 
     private final ObjectMgr mgr;
 
@@ -49,14 +47,7 @@ final class QuestRewards {
 
     /** Why the reward cannot be stored: an InventoryResult, 0 when it can. */
     int refusal(Player p, QuestTemplate q, int choice) {
-        List<QuestPage.Stack> given = given(q, choice);
-        for (QuestPage.Stack s : given) {
-            ItemTemplate t = mgr.item(s.item());
-            if (t != null && t.maxCount > 0 && ItemStore.carried(p, s.item()) + s.count() > t.maxCount) {
-                return EQUIP_ERR_CANT_CARRY_MORE_OF_THIS;
-            }
-        }
-        return ItemStore.hasRoomForAll(p, mgr.items, given) ? 0 : EQUIP_ERR_INVENTORY_FULL;
+        return ItemStore.refusal(p, mgr.items, given(q, choice));
     }
 
     /** Items of the quest itself that were handed out on the way: they do not stay behind. */

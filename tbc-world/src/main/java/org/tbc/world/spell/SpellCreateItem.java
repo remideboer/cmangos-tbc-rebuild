@@ -1,7 +1,10 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.content.QuestPage;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.content.StoredItemAnnounce;
 import org.tbc.world.entity.Guid;
@@ -20,6 +23,28 @@ import java.util.function.LongSupplier;
 final class SpellCreateItem {
     private SpellCreateItem() {}
 
+    static int amount(SpellEngine.SpellInfo sp) {
+        return Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
+    }
+
+    /** Why the player cannot store these: an InventoryResult, 0 when it fits. */
+    static int refusal(Player p, int itemId, int count, ObjectMgr mgr) {
+        if (itemId <= 0 || count <= 0) {
+            return 0;
+        }
+        if (mgr == null) {
+            return p.firstFreeBagSlot() < 0 ? ItemStore.EQUIP_ERR_INVENTORY_FULL : 0;
+        }
+        return ItemStore.refusal(p, mgr.items, List.of(new QuestPage.Stack(itemId, count)));
+    }
+
+    /** Player::SendEquipError without an item: the client shows "Inventory is full." or "You can't carry any more". */
+    static void refused(BiConsumer<Integer, byte[]> send, int refusal) {
+        if (send != null && refusal != 0) {
+            send.accept(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE, Content.encodeEquipErr(refusal));
+        }
+    }
+
     static Item create(Unit target, int itemId, int count, long itemGuid, BiConsumer<Integer, byte[]> send,
                        ObjectMgr mgr, LongSupplier nextGuid) {
         if (!(target instanceof Player p) || itemId <= 0 || count <= 0) {
@@ -30,6 +55,7 @@ final class SpellCreateItem {
             if (nextGuid == null && itemGuid == 0) {
                 return null;
             }
+            refused(send, refusal(p, itemId, count, mgr));
             List<StoredItem> stored = mgr.storeNewItem(p, itemId, count, guids);
             if (stored.isEmpty()) {
                 return null;
@@ -43,6 +69,7 @@ final class SpellCreateItem {
         }
         int slot = p.firstFreeBagSlot();
         if (slot < 0) {
+            refused(send, ItemStore.EQUIP_ERR_INVENTORY_FULL);
             return null;
         }
         Item it = new Item(guid, itemId);

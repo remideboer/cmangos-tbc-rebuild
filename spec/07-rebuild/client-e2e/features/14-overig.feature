@@ -2187,6 +2187,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het vinkje aanzet en de server tussen 15 december en 2 januari opnieuw start
       Dan is Greatfather Winter er weer
 
+    @TC-6.402 @handmatig
+    Scenario: Volle tassen geven een melding
+      Gegeven "Fullbagger" op tester20 heeft een rugzak vol Soul Shards
+      Als ik een tijger met Drain Soul dood
+      Dan meldt de client dat mijn tassen vol zijn en krijg ik geen Soul Shard
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
