@@ -15,9 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * TP-SL04-022 — PLAYER_FIELD_BYTES action-bar toggles survive cold SQL load
  * (CMaNGOS characters.actionBars / HandleSetActionBarTogglesOpcode).
+ * TP-SL34-913 — so does the reputation on the experience bar (characters.watchedFaction).
  */
 class CharacterStoreActionBarsTest {
     private static final int TOGGLES = 0x07;
+    private static final int NO_FACTION = -1;
+    private static final int STORMWIND_INDEX = 19;
 
     @Test
     void saveWhenActionBarTogglesSetShouldReloadFromMemory() {
@@ -80,10 +83,17 @@ class CharacterStoreActionBarsTest {
             CharacterStore store = new CharacterStore(chars);
             Player p = store.create(1, "BarsSql", 1, 1, 0, 1, 1, 1, 1, 0, mgr);
             setActionBarToggles(p, TOGGLES);
+            p.watchedFaction = NO_FACTION;
             store.save(p);
             CharacterStore again = new CharacterStore(chars);
             Player loaded = again.load(1, p.guid, mgr);
             assertEquals(TOGGLES, actionBarToggles(loaded));
+            assertEquals(NO_FACTION, loaded.getInt(UpdateFields.PLAYER_FIELD_WATCHED_FACTION_INDEX));
+
+            p.watchedFaction = STORMWIND_INDEX;
+            store.save(p);
+            loaded = new CharacterStore(chars).load(1, p.guid, mgr);
+            assertEquals(STORMWIND_INDEX, loaded.getInt(UpdateFields.PLAYER_FIELD_WATCHED_FACTION_INDEX));
         }
     }
 

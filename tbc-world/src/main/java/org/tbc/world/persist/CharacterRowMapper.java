@@ -34,6 +34,7 @@ final class CharacterRowMapper {
         p.cinematic = rs.getInt("cinematic");
         p.money = col(rs, "money", 0);
         p.xp = col(rs, "xp", 0);
+        p.watchedFaction = (int) col(rs, "watchedFaction", 0L); // unsigned: none is 4294967295
         p.resting = col(rs, "is_logout_resting", 0) != 0;
         p.restBonus = col(rs, "rest_bonus", 0f);
         p.logoutTimeSec = col(rs, "logout_time", 0L);

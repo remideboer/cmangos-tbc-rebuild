@@ -2338,6 +2338,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
       En meldt world.log geen verloren opslag
 
+  Regel: Voorkeuren van de speler blijven bewaard
+
+    @TC-6.409 @auto
+    Scenario: Uitgezette tutorialtips blijven uit
+      Gegeven ik ben ingelogd met een personage
+      Als ik "/run ClearTutorials()" typ, uitlog, de client sluit en opnieuw inlog
+      Dan verschijnt er geen tutorialtip
+      En staat er in world.log geen regel met "saveTutorials"
+
+    @TC-6.410 @handmatig
+    Scenario: De gekozen reputatie blijft op de ervaringsbalk staan
+      Gegeven ik heb met een eigen personage bij een reputatie "Show as Experience Bar" aangevinkt
+      Als ik uitlog, de worldserver herstart en weer inlog
+      Dan staat dezelfde reputatie op de balk
+
   Regel: Een crash kost hooguit anderhalve minuut
 
     @TC-6.400 @handmatig

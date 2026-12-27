@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * CMaNGOS {@code character_tutorial} — account-scoped tut0..tut7 (WorldSession::Load/SaveTutorialsData).
+ * The columns are unsigned: with the highest bit set, the int in memory is negative and MySQL would refuse it.
  */
 final class TutorialPersist {
     private static final Logger log = LoggerFactory.getLogger(TutorialPersist.class);
@@ -51,7 +52,7 @@ final class TutorialPersist {
                 if (rs.next()) {
                     int[] tut = new int[8];
                     for (int i = 0; i < 8; i++) {
-                        tut[i] = rs.getInt(i + 1);
+                        tut[i] = (int) rs.getLong(i + 1);
                     }
                     memory.put(accountId, tut.clone());
                     return tut;
@@ -77,7 +78,7 @@ final class TutorialPersist {
             try (PreparedStatement upd = c.prepareStatement(
                     "UPDATE character_tutorial SET tut0=?,tut1=?,tut2=?,tut3=?,tut4=?,tut5=?,tut6=?,tut7=? WHERE account=?")) {
                 for (int i = 0; i < 8; i++) {
-                    upd.setInt(i + 1, copy[i]);
+                    upd.setLong(i + 1, Integer.toUnsignedLong(copy[i]));
                 }
                 upd.setInt(9, accountId);
                 if (upd.executeUpdate() > 0) {
@@ -88,7 +89,7 @@ final class TutorialPersist {
                     "INSERT INTO character_tutorial (account,tut0,tut1,tut2,tut3,tut4,tut5,tut6,tut7) VALUES (?,?,?,?,?,?,?,?,?)")) {
                 ins.setInt(1, accountId);
                 for (int i = 0; i < 8; i++) {
-                    ins.setInt(i + 2, copy[i]);
+                    ins.setLong(i + 2, Integer.toUnsignedLong(copy[i]));
                 }
                 ins.executeUpdate();
             }

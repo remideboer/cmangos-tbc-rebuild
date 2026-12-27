@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 313 | 189 | 1 | 0 | 8 | 115 |
-| **Totaal** | 494 | 295 | 1 | 0 | 10 | 188 |
+| Overig werk zonder eigen testpersonage | 315 | 189 | 1 | 0 | 8 | 117 |
+| **Totaal** | 496 | 295 | 1 | 0 | 10 | 190 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1097,6 +1097,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 1de728d | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets |
 
+**Voorkeuren van de speler blijven bewaard**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.409 | Uitgezette tutorialtips blijven uit | automatisch | ⬜ niet uitgevoerd |  |  | D-67: open |
+| TC-6.410 | De gekozen reputatie blijft op de ervaringsbalk staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 **Een crash kost hooguit anderhalve minuut**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -1202,6 +1209,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f | ce638bc1 | bevestigd in de client |
 | D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | bevestigd in de client |
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
+| D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f |  | open |
 
 ## Uitvoeringen
 

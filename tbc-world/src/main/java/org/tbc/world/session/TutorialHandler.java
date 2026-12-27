@@ -36,7 +36,7 @@ final class TutorialHandler {
             return;
         }
         int bit = in.getU32();
-        int word = bit / 32;
+        int word = bit >>> 5;
         if (word >= 8) {
             return;
         }

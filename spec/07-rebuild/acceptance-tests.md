@@ -2067,6 +2067,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-909` — a save leaves the rows alone that did not change; the first save after a load writes them all. (**p0_junit** `SavedRowsTest`)
 - [x] `TP-SL34-910` — what a failed save or the post did to the rows is made good by the next save. (**p0_junit** `SavedRowsTest`)
 - [x] `TP-SL34-911` — when the server is killed, the money and spells of a player and the companion from before the last periodic save are still there. (**p0_junit** `SavedTogetherTest`; not client-tested)
+- [x] `TP-SL34-912` — tutorial tip 31, and clearing all tips, are stored: each column takes 32 bits without a sign. (**p0_junit** `CharacterStoreTutorialTest`; not client-tested)
+- [x] `TP-SL34-913` — the reputation that a player shows on the experience bar is still there after a restart. (**p0_junit** `CharacterStoreActionBarsTest`; not client-tested)
 - [x] `TP-SL34-808` — A dead player, released or not, is refused every spell and item and keeps the mana, except for spells marked castable while dead (Use Soulstone, Reincarnation); a waiting Heroic Strike ends at death. (**p0_junit** `DeadCasterTest`)
 - [x] `TP-SL34-809` — Calvin Montague and Dashel Stonefist fight the player and give up instead of dying, even from one blow; the quest is done after their last words, and fails when the player dies. (**p0_junit** `RivalQuestTest`)
 - [x] `TP-SL34-810` — Tapoke Slim Jahn sneaks to the door and talks when he is beaten, or gets away and fails the quest; Private Hendel gives up and is teleported off by Tervosh. (**p0_junit** `RivalQuestTest`)
