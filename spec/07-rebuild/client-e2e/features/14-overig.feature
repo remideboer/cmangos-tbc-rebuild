@@ -2116,7 +2116,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.389 @handmatig
     Scenario: Een beroep leren
-      Gegeven "Brewnovice" op tester19 staat bij Lilyssia Nightbreeze in Stormwind
+      Gegeven "Brewnovice" op tester20 staat bij Lilyssia Nightbreeze in Stormwind
       Als ik Alchemy (Apprentice) koop
       Dan staat Alchemy in mijn vaardigheden op 1 van 75
       En ken ik Elixir of Lion's Strength, Minor Healing Potion en Elixir of Minor Defense
@@ -2125,7 +2125,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.390 @handmatig
     Scenario: Een hogere rang en een recept
-      Gegeven "Brewscholar" op tester19 heeft Alchemy op 60 van 75
+      Gegeven "Brewscholar" op tester20 heeft Alchemy op 60 van 75
       Als ik Alchemy (Journeyman) koop
       Dan staat Alchemy op 60 van 150
       Als ik Recipe: Elixir of Minor Agility gebruik
@@ -2133,7 +2133,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.391 @handmatig
     Scenario: Een quest uit een voorwerp, die bij een kist eindigt
-      Gegeven "Mapfinder" op tester19 staat bij de Captain's Footlocker aan de kust van Westfall
+      Gegeven "Mapfinder" op tester20 staat bij de Captain's Footlocker aan de kust van Westfall
       Als ik Captain Sander's Treasure Map in mijn tas aanklik en de quest aanneem
       Dan staat Captain Sander's Hidden Treasure in mijn questlog en is de kaart weg
       Als ik de Captain's Footlocker aanklik en de quest inlever
@@ -2141,7 +2141,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.392 @handmatig
     Scenario: Stof inleveren, één keer en steeds opnieuw
-      Gegeven "Clothgiver" op tester19 staat bij Clavicus Knavingham in Stormwind
+      Gegeven "Clothgiver" op tester20 staat bij Clavicus Knavingham in Stormwind
       Als ik A Donation of Wool inlever
       Dan zijn 60 Wool Cloth weg en staat de quest niet meer in de lijst
       Als ik Additional Runecloth twee keer inlever
@@ -2149,7 +2149,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.393 @handmatig
     Scenario: Een dagelijkse quest
-      Gegeven "Dailyfisher" op tester19 staat bij Old Man Barlo ten noorden van Shattrath
+      Gegeven "Dailyfisher" op tester20 staat bij Old Man Barlo ten noorden van Shattrath
       Als ik de ene dagelijkse quest die Old Man Barlo vandaag heeft aanneem en meteen inlever
       Dan krijg ik de beloning en verdwijnt het uitroepteken
       Als ik uitlog en weer inlog

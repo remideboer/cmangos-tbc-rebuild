@@ -1,123 +1,57 @@
-# Quests that ask for a spell, an item or a place. Login tester16, same password as tester.
-account: tester16
+# Learning a profession, and handing in quests. Login tester20, same password as tester.
+account: tester20
 characters:
-  # Sunspring Post in Nagrand: the villagers lie on the ground, Murkblood Broken (67 to 69) walk between them.
-  - name: Torcher
-    tests: "6.334"
-    race: human
-    class: paladin
-    level: 70
-    near: {npc: 18240, distance: 6}                       # Sunspring Villager
-    zone: 3518
-    questsActive: [9874]                                  # Stopping the Spread
-    items: [{id: 24560, carried: true}]                   # Torch of Liquid Fire
-    bar: [6603, 27136, 642]                               # Attack, Holy Light, Divine Shield
-
-  # Frostmane Hold in Dun Morogh, among the Frostmane Headhunters (9 and 10).
-  - name: Pathfinder
-    tests: "6.335"
-    race: dwarf
-    class: warrior
-    level: 20
-    near: {npc: 1123, distance: 6}                        # Frostmane Headhunter
-    zone: 1
-    questsActive: [287]                                   # Frostmane Hold
-    bar: [6603, 818]                                      # Attack, Basic Campfire
-
-  # Stranglethorn Vale, 26 yards from a Young Stranglethorn Tiger (level 30 to 31).
-  - name: Tinkerer
-    tests: "6.337 - 6.339"
-    race: gnome
-    class: warrior
-    level: 70
-    at: {map: 0, x: -11654.8, y: -135.8, z: 18.3, o: 4.45}
-    zone: 33
-    skills: {202: 375}                                    # Engineering: the Shrink Ray asks for 205
-    items:
-      - 28767                                             # The Decapitator
-      - 10716                                             # Gnomish Shrink Ray
-      - {id: 8529, count: 10}                             # Noggenfogger Elixir
-      - {id: 6657, count: 10}                             # Savory Deviate Delight
-      - {id: 20397, carried: true}                        # Hallowed Wand - Pirate
-    bar: [6603]                                           # Attack
-
-  # Durotar, at the Shaman Shrine on the hill above the Valley of Trials.
-  - name: Caller
-    tests: "6.336, 6.340, 6.341"
-    race: orc
-    class: shaman
-    level: 20
-    at: {map: 1, x: -880.5, y: -4293.0, z: 72.6, o: 4.0}
-    zone: 14
-    items: [{id: 6635, count: 5}]                         # Earth Sapta
-    spells: [818]                                         # Basic Campfire
-    bar: [6603, 403]                                      # Attack, Lightning Bolt
-
-  # Elwynn Forest, beside a Defias Bandit that is no danger at this level.
-  - name: Trancer
-    tests: "6.342, 6.347"
-    race: human
-    class: priest
-    level: 70
-    near: {npc: 116, distance: 3}                         # Defias Bandit
-    zone: 12
-    items: [28823, 34471]                                 # Eye of Gruul, Vial of the Sunwell
-    bar: [139, 25235]                                     # Renew, Flash Heal
-
-  # Netherwing Ledge, beside Overlord Mor'ghor. Only the disguise keeps the camp friendly.
-  - name: Infiltrator
-    tests: "6.343, 6.348"
-    race: human
-    class: paladin
-    level: 70
-    near: {npc: 23139, distance: 4}                       # Overlord Mor'ghor
-    zone: 3520
-    questsActive: [11013]                                 # In Service of the Illidari
-    items: [{id: 17033, count: 5}]                        # Symbol of Divinity
-    bar: [6603, 642, 19752]                               # Attack, Divine Shield, Divine Intervention
-
-  # Caer Darrow, the island outside Scholomance, among citizens that only the Spectral Essence shows.
-  - name: Medium
-    tests: "6.344 - 6.346"
+  # Stormwind, the alchemist in the Mage Quarter. Learns the profession from nothing.
+  - name: Brewnovice
+    tests: "6.389"
     race: human
     class: mage
-    level: 70
-    near: {npc: 11277, distance: 3}                       # Caer Darrow Citizen
-    zone: 28
-    items:
-      - {id: 13544, carried: true}                       # Spectral Essence
-      - {id: 2594, count: 5}                              # Flagon of Mead
-    bar: [6603, 66]                                       # Attack, Invisibility
+    level: 20
+    near: {npc: 5499, distance: 3}                        # Lilyssia Nightbreeze
+    zone: 1519
+    money: 10000                                          # One gold
 
-  # Hellfire Peninsula, 18 yards from a Quillfang Ravager (62 to 63) that has nobody within 50 yards.
-  - name: Sunderer
-    tests: "6.306"
+  # The same place, with skill 60 of 75: the next rank, and a recipe to read.
+  - name: Brewscholar
+    tests: "6.390"
+    race: human
+    class: mage
+    level: 20
+    near: {npc: 5499, distance: 3}
+    zone: 1519
+    money: 10000                                          # One gold
+    spells: [2259]                                        # Alchemy (Apprentice)
+    skills: {171: 60}
+    items: [2553]                                         # Recipe: Elixir of Minor Agility
+
+  # The coast of Westfall, at the hidden chest: a quest from an item that ends at an object.
+  - name: Mapfinder
+    tests: "6.391"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -10513.2, y: 2109.99, z: 2.9, o: 3.14}  # Captain's Footlocker
+    zone: 40
+    items: [1357]                                         # Captain Sander's Treasure Map
+
+  # Stormwind, the cloth quartermaster of the town: handed in at once, the last one again and again.
+  - name: Clothgiver
+    tests: "6.392"
+    race: human
+    class: warrior
+    level: 60
+    near: {npc: 14722, distance: 3}                       # Clavicus Knavingham
+    zone: 1519
+    questsRewarded: [7795]                                # A Donation of Runecloth
+    items: [{id: 2592, count: 60}, {id: 14047, count: 40}]  # Wool Cloth, Runecloth
+
+  # Terokkar Forest, the lake north of Shattrath: a quest for once a day.
+  - name: Dailyfisher
+    tests: "6.393"
     race: human
     class: warrior
     level: 70
-    at: {map: 530, x: -677.9, y: 4360.5, z: 66.0, o: 0.52}
-    zone: 3483
-    # The armor and shield of Defender, and Mighty Rage Potion: a fight long enough for 20 times Sunder Armor.
-    items: [12584, 28825, 28621, 28518, 28597, 28566, 30031, {id: 13442, count: 5}]
-    bar: [6603, 7386]                                     # Attack, Sunder Armor
-
-  # Ashenvale, beside a Lesser Felguard of level 23 to 24. Rank 1 of Enslave Demon reaches level 38 here.
-  - name: Enslaver
-    tests: "6.351, 6.352"
-    race: human
-    class: warlock
-    level: 36
-    near: {npc: 3772, distance: 12}                       # Lesser Felguard
-    zone: 331
-    items: [{id: 6265, count: 5}]                         # Soul Shard
-    bar: [1098, 6603, 688]                                # Enslave Demon, Attack, Summon Imp
-
-  # The Defias at the hills of eastern Elwynn: a wizard with Frostbolt, and bandits next to it.
-  - name: Mindbender
-    tests: "6.355, 6.357"
-    race: human
-    class: priest
-    level: 40
-    at: {map: 0, x: -9131, y: -1027, z: 72.0, o: 4.0}
-    zone: 12
-    bar: [605, 2096, 6603]                                # Mind Control, Mind Vision, Attack
+    near: {npc: 25580, distance: 3}                       # Old Man Barlo
+    zone: 3519
+    skills: {356: 300}                                    # Fishing
+    items: [34864, 34865, 34868, {id: 34866, count: 10}, 34867]  # what each of the five quests asks
