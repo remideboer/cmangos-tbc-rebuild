@@ -11,7 +11,7 @@ Laatste resultaat: 2026-12-27.
 | Abilities en houdingen van de warrior | 13 | 13 | 0 | 0 | 0 | 0 |
 | Spells en aura's van de paladin | 11 | 11 | 0 | 0 | 0 | 0 |
 | Spells van de priest en de warlock | 10 | 10 | 0 | 0 | 0 | 0 |
-| Spells van rogue, mage, hunter en druid | 26 | 19 | 1 | 0 | 1 | 5 |
+| Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 1 | 1 | 5 |
 | Casts onderbreken, buffs en debuffs | 10 | 8 | 0 | 0 | 0 | 2 |
 | Dreiging (threat) | 8 | 6 | 0 | 0 | 0 | 2 |
 | Gedrag van vijanden en NPC's | 24 | 12 | 0 | 0 | 1 | 11 |
@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 341 | 210 | 2 | 0 | 6 | 123 |
+| Overig werk zonder eigen testpersonage | 341 | 210 | 0 | 2 | 6 | 123 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 537 | 317 | 3 | 0 | 8 | 209 |
+| **Totaal** | 537 | 317 | 0 | 3 | 8 | 209 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -259,7 +259,7 @@ Scenario's: [`05-rogue-mage-hunter-druid.feature`](features/05-rogue-mage-hunter
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.9 | Cannibalize | automatisch | ❌ fail | bf2d676 | De health komt elke 2 s met 7 procent terug, maar er loopt geen balk | D-74. D-74: open |
+| TC-2.9 | Cannibalize | automatisch | 🔁 fail, hersteld, hertest nodig | bf2d676 | De health komt elke 2 s met 7 procent terug, maar er loopt geen balk | D-74. D-74: hersteld in `5f831a71` |
 | TC-O.6 | Een companion gebruikt Gift of the Naaru | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wie zich verbergt, wordt niet vanzelf aangevallen**
@@ -896,7 +896,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.235 | Hunter's Mark maakt schoten sterker | automatisch | ✅ pass | 45fbb0e | Schoten doen gemiddeld 405 zonder en 426 met Hunter's Mark; de markering bleef 29 s, tot de oefenpop verslagen was |  |
 | TC-6.236 | Reflective Shield geeft schade terug | automatisch | ✅ pass | 39c59e2 | Een beet van 15 op het schild kost de tijger 7 |  |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.238 | Soul Link en de talenten van een demon | automatisch | ❌ fail | bf2d676 | De buffs kloppen bij elke demon, maar de voidwalker blijft in beeld op 100 procent terwijl ik 316 schade krijg | D-75. D-75: open |
+| TC-6.238 | Soul Link en de talenten van een demon | automatisch | 🔁 fail, hersteld, hertest nodig | bf2d676 | De buffs kloppen bij elke demon, maar de voidwalker blijft in beeld op 100 procent terwijl ik 316 schade krijg | D-75. D-75: hersteld in `d83862f7` |
 | TC-6.238b | Master Demonologist en Demonic Knowledge verschillen per demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ✅ pass | c9e0407 | Mind Blast doet 355 zonder en 425 met Shadowform |  |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
@@ -1008,7 +1008,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | automatisch | ✅ pass | 926e1d1 | Vier heals sparen vier ladingen op; het gebruik geneest 400 en haalt ze weg |  |
-| TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | automatisch | ❌ fail | bf2d676 | De paladin sterft door Divine Intervention, slaat niet meer en kan de geest vrijlaten, maar blijft in gevecht | Al hersteld op een andere tak (D-70). De eerste poging wachtte op een teller die witte klappen niet telt. D-70: open |
+| TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | automatisch | 🔁 fail, hersteld, hertest nodig | bf2d676 | De paladin sterft door Divine Intervention, slaat niet meer en kan de geest vrijlaten, maar blijft in gevecht | Al hersteld op een andere tak (D-70). De eerste poging wachtte op een teller die witte klappen niet telt. D-70: hersteld in `bffaec17` |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
 | TC-6.351 | Een demon van de vijand gehoorzaamt na Enslave Demon | automatisch | ✅ pass | 4914923 | De Lesser Felguard gehoorzaamt, heeft Fire Shield II en Knockdown op de balk en loopt 21 yard mee |  |
@@ -1302,9 +1302,9 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
 | D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | bevestigd in de client |
 | D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 | 0bc46bfa | hersteld, nog niet bevestigd |
-| D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 |  | open |
-| D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 |  | open |
-| D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 |  | open |
+| D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 | bffaec17 | hersteld, nog niet bevestigd |
+| D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 | 5f831a71 | hersteld, nog niet bevestigd |
+| D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 | d83862f7 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
