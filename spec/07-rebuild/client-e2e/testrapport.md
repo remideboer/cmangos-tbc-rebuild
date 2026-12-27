@@ -14,14 +14,14 @@ Laatste resultaat: 2026-12-27.
 | Spells van rogue, mage, hunter en druid | 26 | 19 | 0 | 0 | 1 | 6 |
 | Casts onderbreken, buffs en debuffs | 10 | 8 | 0 | 0 | 0 | 2 |
 | Dreiging (threat) | 8 | 6 | 0 | 0 | 0 | 2 |
-| Gedrag van vijanden en NPC's | 24 | 11 | 1 | 0 | 1 | 11 |
+| Gedrag van vijanden en NPC's | 24 | 11 | 0 | 1 | 1 | 11 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 4 | 0 | 0 | 0 | 10 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 8 | 3 | 0 | 0 | 0 | 5 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 259 | 135 | 1 | 0 | 18 | 105 |
-| **Totaal** | 432 | 234 | 2 | 0 | 20 | 176 |
+| Overig werk zonder eigen testpersonage | 259 | 135 | 0 | 1 | 18 | 105 |
+| **Totaal** | 432 | 234 | 0 | 2 | 20 | 176 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -368,7 +368,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.15 | Een caster houdt afstand | automatisch | ❌ fail | c9e0407 | Zeven Frostbolts kosten mana, maar maar twee staan in het gevechtslog; daarna komt hij bij 8% mana naar de speler toe | D-54: een geweerde spell komt niet als Resist in het log. De priest is level 20 en de tovenaar 9 of 10, dus hij weert er veel. D-54: open |
+| TC-6.15 | Een caster houdt afstand | automatisch | 🔁 fail, hersteld, hertest nodig | c9e0407 | Zeven Frostbolts kosten mana, maar maar twee staan in het gevechtslog; daarna komt hij bij 8% mana naar de speler toe | D-54: een geweerde spell komt niet als Resist in het log. De priest is level 20 en de tovenaar 9 of 10, dus hij weert er veel. D-54: hersteld in `a01e5d4` |
 | TC-6.17 | Een vijand geneest zijn bondgenoot | automatisch | ✅ pass | e64441f | Geneest de Enforcer met 142 (38% naar 76%), een keer in het gevecht |  |
 | TC-6.41 | Backstab komt alleen van achteren | automatisch | ✅ pass | a4bda20 | 5 klappen van voren zonder Backstab, Backstab 1,3 s na het omdraaien | Opname opnieuw beoordeeld na een scriptfout: na een halve draai staat de vijand weer in beeld |
 | TC-6.42 | Shield Bash wordt bewaard tot de speler cast | automatisch | ✅ pass | 024838b | Shield Bash alleen tijdens Fireball, die meteen stopt |  |
@@ -865,7 +865,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.219 | Blood Pact en Fire Shield van de imp | automatisch | ✅ pass | 45fbb0e | Blood Pact en Fire Shield komen op de warlock, health 778 naar 968; Blood Pact gaat weg met de imp |  |
 | TC-6.220 | Een aura en een zegening per paladin | automatisch | ✅ pass | 5d50b50 | Retribution Aura en Blessing of Wisdom nemen de plaats in; armor 156, 1017, 156 |  |
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.221 | Vier totems, een per element | automatisch | ❌ fail | 926e1d1 | Vier totems staan, een van elk element. Earthbind Totem neemt de plaats van Stoneskin Totem, maar is meteen weer weg | D-55. D-55: open |
+| TC-6.221 | Vier totems, een per element | automatisch | 🔁 fail, hersteld, hertest nodig | 926e1d1 | Vier totems staan, een van elk element. Earthbind Totem neemt de plaats van Stoneskin Totem, maar is meteen weer weg | D-55. D-55: hersteld in `f71f4b2` |
 | TC-6.222 | De aura van een totem hoort bij de plaats | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.224 | Wind en vuur op het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -909,7 +909,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.263 | Spirit Bond geneest hunter en pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.264 | Aspect of the Viper en Snake Trap | automatisch | ✅ pass | 926e1d1 | Aspect of the Viper geeft elke 5 seconden 42 of 43 mana |  |
 | TC-6.265 | Touch of Weakness en Shadowguard | automatisch | ❔ onbeslist | 926e1d1 | Mind Blast ging niet af: Out of range | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
-| TC-6.266 | Een kampvuur brandt | automatisch | ❔ onbeslist | 926e1d1 | Twee trollen bij het vuur doodden de shaman. Zijn health daalde wel met 15 en 3 seconden later met 10, zonder regel in het log | D-56. Het personage is nu level 60; nog een keer na het herstel. D-56: open |
+| TC-6.266 | Een kampvuur brandt | automatisch | ❔ onbeslist | 926e1d1 | Twee trollen bij het vuur doodden de shaman. Zijn health daalde wel met 15 en 3 seconden later met 10, zonder regel in het log | D-56. Het personage is nu level 60; nog een keer na het herstel. D-56: hersteld in `f71f4b2` |
 | TC-6.267 | De Healing Ward van een Witch Doctor geneest zijn vrienden | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.268 | Stoneclaw Totem verdooft wie erop slaat | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.269 | Entrapment houdt vast wie in de val loopt | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -948,7 +948,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
-| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | c9e0407 | Sunder Armor kwam 45 keer niet van de knop met Out of range, terwijl de gewone klappen van de warrior wel raakten | D-53. Waarschijnlijk staat de ravager op de helling net te ver weg voor de client en niet voor de server. D-53: open |
+| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | c9e0407 | Sunder Armor kwam 45 keer niet van de knop met Out of range, terwijl de gewone klappen van de warrior wel raakten | D-53. Waarschijnlijk staat de ravager op de helling net te ver weg voor de client en niet voor de server. D-53: hersteld in `a01e5d4` |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ✅ pass | c9e0407 | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  |
@@ -1071,10 +1071,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | bevestigd in de client |
 | D-51 | TC-6.341 | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 | ce9399c | hersteld, nog niet bevestigd |
 | D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | bevestigd in de client |
-| D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 |  | open |
-| D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 |  | open |
-| D-55 | TC-6.221 | Een nieuwe totem van hetzelfde element verdwijnt meteen weer. Totems.vanish (Totems.java:243) stuurt SMSG_DESTROY_OBJECT van de oude totem voor SMSG_TOTEM_CREATED van de nieuwe. De client antwoordt met CMSG_TOTEM_DESTROYED voor dat vak, en PetHandler.destroyTotem (PetHandler.java:437) ruimt dan de nieuwe op. CMaNGOS haalt de oude pas aan het eind van de tick weg (Totem::UnSummon, AddObjectToRemoveList) | 926e1d1 |  | open |
-| D-56 | TC-6.266 | Een kampvuur doet schade, maar de client toont die niet. WorldTraps.cast (WorldTraps.java:206) maakt er gewone spellschade van, die ook kritiek kan zijn. CMaNGOS stuurt daarnaast SMSG_ENVIRONMENTALDAMAGELOG met type vuur en kent hier geen kritieke schade (Spell::EffectEnvironmentalDMG, SpellEffects.cpp:253) | 926e1d1 |  | open |
+| D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 | a01e5d4 | hersteld, nog niet bevestigd |
+| D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 | a01e5d4 | hersteld, nog niet bevestigd |
+| D-55 | TC-6.221 | Een nieuwe totem van hetzelfde element verdwijnt meteen weer. Totems.vanish (Totems.java:243) stuurt SMSG_DESTROY_OBJECT van de oude totem voor SMSG_TOTEM_CREATED van de nieuwe. De client antwoordt met CMSG_TOTEM_DESTROYED voor dat vak, en PetHandler.destroyTotem (PetHandler.java:437) ruimt dan de nieuwe op. CMaNGOS haalt de oude pas aan het eind van de tick weg (Totem::UnSummon, AddObjectToRemoveList) | 926e1d1 | f71f4b2 | hersteld, nog niet bevestigd |
+| D-56 | TC-6.266 | Een kampvuur doet schade, maar de client toont die niet. WorldTraps.cast (WorldTraps.java:206) maakt er gewone spellschade van, die ook kritiek kan zijn. CMaNGOS stuurt daarnaast SMSG_ENVIRONMENTALDAMAGELOG met type vuur en kent hier geen kritieke schade (Spell::EffectEnvironmentalDMG, SpellEffects.cpp:253) | 926e1d1 | f71f4b2 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
