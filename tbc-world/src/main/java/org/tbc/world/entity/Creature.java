@@ -308,23 +308,35 @@ public final class Creature extends Unit {
 
     @Override
     public int spellBaseDamageBonusDone(int schoolMask) {
-        return totemOf == null ? super.spellBaseDamageBonusDone(schoolMask) : totemOf.spellBaseDamageBonusDone(schoolMask);
+        if (totemOf != null) {
+            return totemOf.spellBaseDamageBonusDone(schoolMask);
+        }
+        // The weapon damage of a companion has the physical part of its gear already.
+        int magic = schoolMask & ~1;
+        return super.spellBaseDamageBonusDone(schoolMask)
+                + (holder() == null || magic == 0 ? 0 : holder().spellBaseDamageBonusDone(magic));
     }
 
     @Override
     public int spellBaseHealingBonusDone(int schoolMask) {
-        return totemOf == null ? super.spellBaseHealingBonusDone(schoolMask) : totemOf.spellBaseHealingBonusDone(schoolMask);
+        if (totemOf != null) {
+            return totemOf.spellBaseHealingBonusDone(schoolMask);
+        }
+        return super.spellBaseHealingBonusDone(schoolMask)
+                + (holder() == null ? 0 : holder().spellBaseHealingBonusDone(schoolMask));
     }
 
     @Override
     public float spellHitChance() {
-        return totemOf == null ? super.spellHitChance() - org.tbc.world.training.FreeEquipment.hitPenalty(holder())
-                : totemOf.spellHitChance();
+        if (totemOf != null) {
+            return totemOf.spellHitChance();
+        }
+        return super.spellHitChance() + (holder() == null ? 0f : holder().spellHitChance());
     }
 
     @Override
     public float weaponHitChance(int attackType) {
-        return super.weaponHitChance(attackType) - org.tbc.world.training.FreeEquipment.hitPenalty(holder());
+        return super.weaponHitChance(attackType) + (holder() == null ? 0f : holder().weaponHitChance(attackType));
     }
 
     @Override

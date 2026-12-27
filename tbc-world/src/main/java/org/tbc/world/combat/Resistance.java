@@ -85,7 +85,8 @@ public final class Resistance {
             }
             int amount = victim.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + school);
             // Spell penetration is a negative number on the attacker, and cannot make anybody vulnerable.
-            int ignored = attacker instanceof Player p ? p.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_RESISTANCE) : 0;
+            Player holder = attacker == null ? null : attacker.holder();
+            int ignored = holder == null ? 0 : holder.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_RESISTANCE);
             int left = Math.max(amount + ignored, Math.min(amount, 0));
             if (lowest == 0 || left < lowest) {
                 lowest = left;

@@ -84,9 +84,9 @@ public final class AbilityTable {
         return MeleeTable.critChance(attacker, victim, offhand);
     }
 
-    /** Chance of a partial block. Only players carry a block value. */
+    /** Chance of a partial block. Only players and companions carry a block value. */
     public static double partialBlockChance(Unit attacker, Unit victim) {
-        return victim instanceof Player && canReact(victim) && Combat.hasInArc(victim, attacker, (float) Math.PI)
+        return victim.holder() != null && canReact(victim) && Combat.hasInArc(victim, attacker, (float) Math.PI)
                 ? MeleeTable.blockChance(attacker, victim) : 0;
     }
 

@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.SheetChances;
 import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
@@ -195,6 +196,7 @@ public final class CompanionBehavior {
         regenerateCompanion(world, owner, companion, body, diff);
         equipHunterAmmo(world, companion);
         CompanionTools.refresh(world, companion.snapshot(), body);
+        SheetChances.ofCompanion(companion.snapshot(), body, world.objectMgr.levelStats);
         companion.snapshot().reactives.update(world.nowMs());
         CompanionCallouts.tick(world, owner, companion, world.nowMs());
         if (body.meleeCooldownMs > 0) {

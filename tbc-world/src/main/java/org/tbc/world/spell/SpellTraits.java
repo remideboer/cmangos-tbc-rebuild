@@ -169,13 +169,15 @@ public final class SpellTraits {
         if (caster instanceof Creature c && c.totemOf != null) {
             return chance(c.totemOf, sp);
         }
-        if (!(caster instanceof Player player)) {
-            return caster.playerControlled() ? (CREATURE_CRIT + schoolCrit(caster, sp)
-                    + (float) SpellMods.crit(caster, sp.id())) * FreeEquipment.crit(caster.holder()) : 0f;
+        Player player = caster.holder();
+        if (player == null) {
+            return caster.playerControlled() ? CREATURE_CRIT + schoolCrit(caster, sp)
+                    + (float) SpellMods.crit(caster, sp.id()) : 0f;
         }
         if (trait.damageClass() == RANGED) {
             return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE)
-                    + (float) SpellMods.crit(player, sp.id()) * FreeEquipment.crit(player, Unit.RANGED_ATTACK);
+                    + ((float) SpellMods.crit(caster, sp.id()) + (caster == player ? 0f : caster.critChanceBonus()))
+                    * FreeEquipment.crit(player, Unit.RANGED_ATTACK);
         }
         float best = 0f;
         for (int school = 0; school < SCHOOLS; school++) {
@@ -183,10 +185,11 @@ public final class SpellTraits {
                 best = Math.max(best, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + school));
             }
         }
-        return best + (float) SpellMods.crit(player, sp.id()) * FreeEquipment.crit(player);
+        return best + ((float) SpellMods.crit(caster, sp.id()) + (caster == player ? 0f : schoolCrit(caster, sp)))
+                * FreeEquipment.crit(player);
     }
 
-    /** Aura 57 on a pet, such as Demonic Tactics. */
+    /** Aura 57 on a pet or companion, such as Demonic Tactics. */
     private static float schoolCrit(Unit caster, SpellEngine.SpellInfo sp) {
         float best = 0f;
         for (int school = 0; school < SCHOOLS; school++) {

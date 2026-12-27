@@ -2122,6 +2122,13 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-860` — Blows alone do not end a ride; a daze throws the rider off the mount, also off the travel donkey. (**p0_junit** `DazeTest`; not client-tested)
 - [x] `TP-SL34-861` — A companion is dazed like a player; other creatures are not. (**p0_junit** `DazeTest`; not client-tested)
 - [x] `TP-SL34-862` — The chance is 20% from level 30, less below it, 0.16% more or less for each point of skill, at most 40%. (**p0_junit** `MeleeTableTest`)
+- [x] `TP-SL34-863` — A companion strikes critically as often as its gear and stats say; the combat log shows it (S-15). (**p0_junit** `CompanionGearTest`; not client-tested)
+- [x] `TP-SL34-864` — Hit rating for weapons and spells and expertise count for a companion. (**p0_junit** `CompanionGearTest`; not client-tested)
+- [x] `TP-SL34-865` — Spell power, healing, spell crit and penetration of the gear count for a companion. (**p0_junit** `CompanionGearTest`, `CompanionSpellCritTest`; not client-tested)
+- [x] `TP-SL34-866` — Haste of the gear speeds up the swings and casts of a companion. (**p0_junit** `CompanionGearTest`; not client-tested)
+- [x] `TP-SL34-867` — A companion dodges, parries and blocks as its character does: no parry without the skill, no block without a shield. (**p0_junit** `CompanionGearTest`, `MeleeTableTest`; not client-tested)
+- [x] `TP-SL34-868` — Agility, intellect and ratings of buffs on a companion count while they last. (**p0_junit** `CompanionGearTest`; not client-tested)
+- [x] `TP-SL34-869` — An enemy keeps its five percent. (**p0_junit** `CompanionGearTest`; not client-tested)
 - [x] `TP-SL34-920` — The own beast stays and keeps the pet bar and `UNIT_FIELD_SUMMON` when a companion comes and goes. (**p0_junit** `OwnPetBesideCompanionTest`, as all to 932)
 - [x] `TP-SL34-921` — Without an own pet the first companion has the bar; Call Pet and Dismiss Pet hand it over and back.
 - [x] `TP-SL34-922` — A hunter tames a beast with a companion along.

@@ -61,6 +61,7 @@ public final class CritRules {
     }
 
     private static float resilience(Unit victim, Blow blow) {
-        return victim instanceof Player p ? p.ratingBonus(blow.rating) : 0f;
+        Player holder = victim.holder();
+        return holder == null ? 0f : holder.ratingBonus(blow.rating);
     }
 }

@@ -18,7 +18,8 @@ public final class Armor {
             return damage;
         }
         // Armor penetration is a negative number on the attacker.
-        int ignored = attacker instanceof Player p ? p.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_PHYSICAL_RESISTANCE) : 0;
+        Player holder = attacker.holder();
+        int ignored = holder == null ? 0 : holder.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_PHYSICAL_RESISTANCE);
         float armor = Math.max(0, victim.getInt(UpdateFields.UNIT_FIELD_RESISTANCES) + ignored);
         float level = attacker.level;
         if (level > 59) {

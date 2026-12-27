@@ -167,7 +167,7 @@ public final class MeleeAbility {
         int blocked = 0;
         if ((rules.attributes() & ATTR_NO_ACTIVE_DEFENSE) == 0
                 && e.missRoll.getAsDouble() < AbilityTable.partialBlockChance(caster, target)) {
-            blocked = Math.min(hit, target.getInt(UpdateFields.PLAYER_SHIELD_BLOCK));
+            blocked = Math.min(hit, target.holder().getInt(UpdateFields.PLAYER_SHIELD_BLOCK));
         }
         int[] absorbed = {0};
         int dealt = DamageRage.taken(caster, target, SchoolAbsorbs.deal(target, sp.school(), hit - blocked,
@@ -289,7 +289,7 @@ public final class MeleeAbility {
         }
         int amount = Math.max(1, Versus.blow(gear, target, true, gear.weaponSeconds(Unit.RANGED_ATTACK, false),
                 (int) gear.ranged.damage(false, e.missRoll.getAsDouble())));
-        boolean crit = rangedCrit(e, gear, target, 0);
+        boolean crit = rangedCrit(e, gear, target, from == gear ? 0 : from.critChanceBonus());
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
         int[] absorbed = {0};
         int dealt = DamageRage.taken(from, target, SchoolAbsorbs.deal(target, 1, Armor.reduce(from, target, amount), a -> absorbed[0] = a));
@@ -376,9 +376,9 @@ public final class MeleeAbility {
     }
 
     private static boolean shotCrits(SpellEngine e, Unit caster, Unit target, double extra) {
-        return caster instanceof Player player ? rangedCrit(e, player, target, extra)
-                : crits(e, (SpellTraits.CREATURE_CRIT + extra)
-                        * FreeEquipment.crit(caster.holder(), Unit.RANGED_ATTACK), caster, target);
+        Player gear = caster.holder();
+        return gear != null ? rangedCrit(e, gear, target, extra + (caster == gear ? 0 : caster.critChanceBonus()))
+                : crits(e, SpellTraits.CREATURE_CRIT + extra, caster, target);
     }
 
     /** One roll of a shot against the ranged crit chance of the sheet. */

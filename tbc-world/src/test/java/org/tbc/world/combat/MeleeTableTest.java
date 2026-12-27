@@ -302,6 +302,25 @@ class MeleeTableTest {
         return c;
     }
 
+    /** TP-SL34-867: a companion has the chances of its character, with the buffs of the body on top. */
+    @Test
+    void aCompanionAvoidsBlowsLikeItsCharacter() {
+        Creature foe = leveled(10);
+        Creature body = leveled(10);
+        body.playerControlledPet = true;
+        body.representedCharacter = new Player();
+        body.adjustDodge(3f);
+        body.adjustParry(3f);
+        assertEquals(0.03, MeleeTable.dodgeChance(foe, body, false), 0.0001);
+        assertEquals(0, MeleeTable.parryChance(foe, body, false), 0.0001);
+        body.representedCharacter.setFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE, 5f);
+        assertEquals(0.08, MeleeTable.parryChance(foe, body, false), 0.0001);
+        body.representedCharacter.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE, 12f);
+        body.adjustCritChance(4f);
+        assertEquals(0.16, MeleeTable.critChance(body, foe, false), 0.0001);
+        assertEquals(0.04, MeleeTable.critChance(body, foe, true), 0.0001);
+    }
+
     /** creature_template.ExtraFlags 0x4 and 0x10. */
     @Test
     void aCreatureThatCannotParryOrBlockDoesNot() {

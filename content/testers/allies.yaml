@@ -22,3 +22,24 @@ characters:
     at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
     zone: 267
     bar: [60002, 6603]                                    # Travel Donkey, Attack
+
+  # Summons Sharpeye as companion, 10 yards from a dummy.
+  - name: Duellist
+    tests: "6.407"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  # Wears 402 crit rating: Cursed Vision of Sargeras, Choker of Endless Nightmares, Midnight Chestguard, Gronn-Stitched Girdle,
+  # Leggings of Murderous Intent, Boots of Utter Darkness, Liar's Tongue Gloves, Band of Ruinous Delight, Unstoppable Aggressor's
+  # Ring, Battlemaster's Cruelty, Tsunami Talisman, Black-Iron Battlecloak; and Latro's Shifting Sword.
+  - name: Sharpeye
+    tests: "companion of 6.407"
+    race: human
+    class: rogue
+    level: 70
+    near: {npc: 4952, distance: 12}                       # Theramore Combat Dummy
+    items: [32235, 32260, 30905, 28828, 29995, 30039, 28776, 34189, 32335, 34163, 30627, 30729, 28189]
+    bar: [6603]                                           # Attack

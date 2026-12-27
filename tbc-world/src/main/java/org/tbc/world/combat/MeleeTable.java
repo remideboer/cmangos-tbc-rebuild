@@ -141,7 +141,8 @@ public final class MeleeTable {
 
     /** GetShieldBlockValue. */
     public static int shieldBlock(Unit victim) {
-        return victim instanceof Player p ? p.getInt(UpdateFields.PLAYER_SHIELD_BLOCK)
+        Player holder = victim.holder();
+        return holder != null ? holder.getInt(UpdateFields.PLAYER_SHIELD_BLOCK)
                 : victim.level / 2 + victim.getInt(UpdateFields.UNIT_FIELD_STAT0) / 20;
     }
 
@@ -259,7 +260,8 @@ public final class MeleeTable {
 
     /** PLAYER_EXPERTISE / 4 percent; offhand uses PLAYER_OFFHAND_EXPERTISE. spec/03-protocol/update-fields.yaml */
     static double minusExpertise(double chance, Unit attacker, boolean offhand) {
-        if (!(attacker instanceof Player p)) {
+        Player p = attacker.holder();
+        if (p == null) {
             return chance;
         }
         int field = offhand ? UpdateFields.PLAYER_OFFHAND_EXPERTISE : UpdateFields.PLAYER_EXPERTISE;
@@ -275,8 +277,13 @@ public final class MeleeTable {
         if (victim instanceof Creature c && (c.totem || (c.extraFlags & denied(playerField)) != 0)) {
             return 0;
         }
-        double pct = victim instanceof Player p ? p.getFloat(playerField) - p.defenseShown
-                : 5.0 + switch (playerField) {
+        Player holder = victim.holder();
+        double pct = holder == null ? 5.0 : holder.getFloat(playerField) - holder.defenseShown;
+        if (holder != null && pct <= 0 && playerField != UpdateFields.PLAYER_DODGE_PERCENTAGE) {
+            // Nobody parries or blocks without the skill or the shield.
+            return 0;
+        }
+        pct += victim == holder ? 0 : switch (playerField) {
                     case UpdateFields.PLAYER_DODGE_PERCENTAGE -> victim.dodgeBonus();
                     case UpdateFields.PLAYER_PARRY_PERCENTAGE -> victim.parryBonus();
                     default -> victim.blockBonus();
@@ -304,11 +311,12 @@ public final class MeleeTable {
         if (FreeEquipment.untrained(holder, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK)) {
             return 0;
         }
-        double pct = attacker instanceof Player
-                ? attacker.getFloat(offhand
-                        ? UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE
-                        : UpdateFields.PLAYER_CRIT_PERCENTAGE)
-                : (5.0 + attacker.critChanceBonus()) * FreeEquipment.crit(holder);
+        double pct = holder == null ? 5.0 : holder.getFloat(offhand
+                ? UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE
+                : UpdateFields.PLAYER_CRIT_PERCENTAGE);
+        if (attacker != holder) {
+            pct += attacker.critChanceBonus() * FreeEquipment.crit(holder);
+        }
         // Vs NPC: GetSkillMaxForLevel (weapon skill does not raise crit). Vs player: weapon skill (PvP max).
         int skill = victim instanceof Creature
                 ? attacker.level * 5
@@ -406,10 +414,10 @@ public final class MeleeTable {
     private static int weaponSkill(Unit attacker, Unit victim, int hand) {
         if (FreeEquipment.untrained(attacker.holder(), hand)) {
             return FreeEquipment.skill(attacker.holder(), hand, attacker.level)
-                    + (attacker instanceof Player player ? skillRatings(player, hand) : 0);
+                    + skillRatings(attacker.holder(), hand);
         }
         if (!(attacker instanceof Player p)) {
-            return attacker.level * 5;
+            return attacker.level * 5 + (attacker.holder() == null ? 0 : skillRatings(attacker.holder(), hand));
         }
         if (p.attackTimes.claws()) {
             return p.level * 5;
@@ -443,7 +451,8 @@ public final class MeleeTable {
      */
     static int defenseSkill(Unit defender, Unit attacker) {
         if (!(defender instanceof Player p)) {
-            return defender.level * 5;
+            return defender.level * 5 + (defender.holder() == null ? 0
+                    : (int) defender.holder().ratingBonus(CombatRatings.CR_DEFENSE_SKILL));
         }
         return skill(p, WeaponSkills.SKILL_DEFENSE, attacker instanceof Player)
                 + (int) p.ratingBonus(CombatRatings.CR_DEFENSE_SKILL);

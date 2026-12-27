@@ -3058,7 +3058,8 @@ public final class AuraEngine {
 
     /** Aura 189 — HandleModRating → ApplyRatingMod for each rating bit in misc. */
     private static void modRating(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player player) || !player.alive()) {
+        Player player = target.holder();
+        if (player == null || !target.alive()) {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;

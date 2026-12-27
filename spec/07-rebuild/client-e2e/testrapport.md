@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 311 | 189 | 1 | 0 | 8 | 113 |
-| **Totaal** | 492 | 295 | 1 | 0 | 10 | 186 |
+| Overig werk zonder eigen testpersonage | 312 | 189 | 1 | 0 | 8 | 114 |
+| **Totaal** | 493 | 295 | 1 | 0 | 10 | 187 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1077,6 +1077,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | 9a4c04b | De krijger reed langs de leeuw en kreeg Dazed op een moment dat hij voor de leeuw moest staan | Dazed komt wel en gooit hem van de muilezel. Het script rijdt nu niet meer voorbij de leeuw; de krijger is dood tot een nieuwe start. D-66: hersteld in `868bfe70` |
+
+**Een companion heeft wat aan zijn gear**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.407 | Een companion met veel crit rating slaat vaak kritiek | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

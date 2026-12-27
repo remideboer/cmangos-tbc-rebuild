@@ -151,6 +151,7 @@ A companion is a character, so its blows follow the rules of a player, and its b
 |------|------|
 | Talents, worn items, weapon enchants, seals | those of the represented character answer the swings, shots, spells and heals of the body |
 | Shields and Judgements | work for the body as for a player; the gifts of Judgement of Light and Wisdom go to the body |
+| Gear and stats | crit, hit, expertise, haste, spell power, healing, penetration, dodge, parry, block, defense and resilience are those of the character, with the buffs of the body on top; see `docs/features/companion-gear.md` |
 | Two weapons | the second one strikes at its own speed, at least 0.2 seconds after the first, with its own damage, enchant and poison and half the rage; both miss 19 percent more often, as for a player. Not in a druid form |
 | Extra attacks | come at once, as for a player |
 | Threat and the kill | threat goes to the body; the kill, XP and loot belong to the owner |

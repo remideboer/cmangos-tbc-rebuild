@@ -2,6 +2,7 @@ package org.tbc.world.combat;
 
 import org.tbc.world.content.CombatRatings;
 import org.tbc.world.content.LevelStats;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -50,12 +51,46 @@ public final class SheetChances {
 
     /** Brings the sheet up to date with level, agility, learned defenses and shield. Cheap when nothing changed. */
     public static void refresh(Player p, LevelStats stats, BiConsumer<Integer, byte[]> send) {
-        float agility = p.getInt(UpdateFields.UNIT_FIELD_STAT1);
+        refresh(p, p, stats, send);
+    }
+
+    /**
+     * The sheet of the character behind a companion, before {@code body} comes and while it is there. The buffs are on the
+     * body: their stats count here, and what their haste rating changes goes to the swings and casts of the body.
+     */
+    public static void ofCompanion(Player snap, Creature body, LevelStats stats) {
+        float[] before = body == null ? null : speeds(snap);
+        refresh(snap, body == null ? snap : body, stats, null);
+        if (body == null) {
+            return;
+        }
+        float[] after = speeds(snap);
+        for (int i = 0; i < before.length; i++) {
+            if (after[i] == before[i]) {
+                continue;
+            }
+            if (i < CRIT_FIELDS) {
+                body.setInt(HASTE_FIELDS[i], Math.max(1, Math.round(body.getInt(HASTE_FIELDS[i]) * after[i] / before[i])));
+            } else {
+                body.setFloat(HASTE_FIELDS[i], body.getFloat(HASTE_FIELDS[i]) * after[i] / before[i]);
+            }
+        }
+    }
+
+    /** Of both hands, the bow and spells. */
+    private static float[] speeds(Player p) {
+        return new float[] {p.attackTimes.factor(Unit.BASE_ATTACK), p.attackTimes.factor(Unit.OFF_ATTACK),
+            p.attackTimes.factor(Unit.RANGED_ATTACK), p.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED)};
+    }
+
+    /** {@code buffed} has the stats of the buffs of {@code p}. */
+    private static void refresh(Player p, Unit buffed, LevelStats stats, BiConsumer<Integer, byte[]> send) {
+        float agility = stat(p, buffed, UpdateFields.UNIT_FIELD_STAT1);
         float ratio = stats.meleeCritPerAgility(p.clazz, p.level);
         float crit = Math.max(0f, 100f * (stats.meleeCritBase(p.clazz) + agility * ratio));
         float melee = crit + p.ratingBonus(CombatRatings.CR_CRIT_MELEE);
         float spell = 100f * (stats.spellCritBase(p.clazz)
-                + p.getInt(UpdateFields.UNIT_FIELD_STAT3) * stats.spellCritPerIntellect(p.clazz, p.level))
+                + stat(p, buffed, UpdateFields.UNIT_FIELD_STAT3) * stats.spellCritPerIntellect(p.clazz, p.level))
                 + p.ratingBonus(CombatRatings.CR_CRIT_SPELL);
         float defense = Math.max(0, MeleeTable.defenseSkill(p, null) - p.level * 5) * PER_DEFENSE;
         int clazz = Math.min(p.clazz, BASE_DODGE.length - 1);
@@ -114,6 +149,10 @@ public final class SheetChances {
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, HASTE_FIELDS));
             send.accept(upd.opcode(), upd.payload());
         }
+    }
+
+    private static int stat(Player p, Unit buffed, int field) {
+        return p.getInt(field) + (buffed == p ? 0 : buffed.getInt(field));
     }
 
     private static boolean carriesShield(Player p) {

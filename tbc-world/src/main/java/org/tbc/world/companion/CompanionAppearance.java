@@ -108,6 +108,7 @@ public final class CompanionAppearance {
         }
         body.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + Unit.OFF_ATTACK,
                 snap.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + Unit.OFF_ATTACK));
+        body.setFloat(UpdateFields.UNIT_MOD_CAST_SPEED, snap.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED));
         body.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, snap.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER));
     }
 

@@ -2300,6 +2300,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna met mijn gezicht naar de leeuw sta
       Dan krijg ik Dazed niet meer
 
+  Regel: Een companion heeft wat aan zijn gear
+
+    @TC-6.407 @handmatig
+    Scenario: Een companion met veel crit rating slaat vaak kritiek
+      Gegeven "Duellist" op tester24 staat in Theramore naast een Theramore Combat Dummy en roept "Sharpeye" op als companion
+      Als ik de pop aanval en Sharpeye minstens twintig keer laat slaan
+      Dan is in het gevechtslogboek ongeveer een derde of meer van de klappen van Sharpeye kritiek
+      En mist Sharpeye zelden
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
