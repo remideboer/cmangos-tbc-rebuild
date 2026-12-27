@@ -30,10 +30,14 @@ public final class CombatLeaveService {
                 }
                 var nearby = m.nearbyCreatures(p, GameMap.VISIBILITY);
                 // Hold while companion tanks — leaveIfStillFighting only after shouldLeaveCombat.
-                if (!combat.shouldLeaveCombat(p, nearby)) {
+                boolean over = combat.shouldLeaveCombat(p, nearby);
+                // Unit::SetDeathState ends with CombatStop. The companions of the dead fight on.
+                if (!over && p.alive()) {
                     continue;
                 }
-                org.tbc.world.companion.CompanionBehavior.leaveIfStillFighting(world, p);
+                if (over) {
+                    org.tbc.world.companion.CompanionBehavior.leaveIfStillFighting(world, p);
+                }
                 long victim = p.victim;
                 combat.stopAttack(p);
                 byte[] stop = victim != 0 ? combat.encodeAttackStop(p.guid, victim, !p.alive()) : null;
