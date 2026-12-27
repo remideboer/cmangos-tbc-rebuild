@@ -9,6 +9,7 @@ param(
     [int] $TickErrors = 0 # ticks that the world broke off during the run
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'facing.ps1')
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
 $text = Get-Content -LiteralPath $Record -Raw
 $checks = New-Object System.Collections.ArrayList
@@ -178,6 +179,11 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     # A test about the spell of an enemy casts nothing itself.
     if ($Packets -and $definition.Casts -ne $false) { Check 'Server received the cast' ($Packets -match 'CMSG_CAST_SPELL') 'recent_packets' }
 }
+# Blows that were lost because the player looked the other way to the end say nothing about the ability. One or two can be chance.
+$away = if ($lines.Count) { WrongWay $lines $definition.Character }
+if ($away -and !$Setup -and $definition.Facing -ne $false -and $away.Since -ge 3 -and $checks.Result -contains 'fail') {
+    $Setup = "the player faced the wrong way: $($away.Since) blows or spells were lost and none arrived after that"
+}
 $verdict = if ($Setup) { 'INCONCLUSIVE' } elseif ($checks.Result -contains 'fail') { 'FAIL' } elseif ($checks.Result -contains 'inconclusive') { 'INCONCLUSIVE' } else { 'PASS' }
-[pscustomobject]@{ Verdict = $verdict; Setup = $Setup; Checks = $checks; NotProven = $definition.NotProven
+[pscustomobject]@{ Verdict = $verdict; Setup = $Setup; Checks = $checks; NotProven = $definition.NotProven; WrongWay = $(if ($away) { $away.All } else { 0 })
     LuaErrors = @($lines | Where-Object Kind -eq 'lua' | ForEach-Object Text) }

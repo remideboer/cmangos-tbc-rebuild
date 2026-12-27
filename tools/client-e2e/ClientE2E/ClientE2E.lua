@@ -633,6 +633,13 @@ local function sample(now)
         for i, item in ipairs(watch.bag) do counts[i] = string.format("i%d=%d", item, GetItemCount(item)) end
         fact("bag", table.concat(counts, ";"))
     end
+    if watch.room then
+        local free = 0
+        for bag = 0, 4 do
+            for slot = 1, GetContainerNumSlots(bag) do if not GetContainerItemLink(bag, slot) then free = free + 1 end end
+        end
+        fact("room", "free=" .. free)
+    end
     -- One skill, or a list: then skill1, skill2 and so on.
     local many = type(watch.skill) == "table"
     for i, name in ipairs(many and watch.skill or { watch.skill }) do

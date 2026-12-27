@@ -8,6 +8,7 @@ $enemy = 'Defias Highwayman'
     Casts = $false
     Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack'; F7 = '/startattack' }
     Watch = @{ log = $true; own = $true; plates = $true; bearing = $true; enemy = $enemy }
+    Facing = $false # it turns away on purpose
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 30; clear = 'F9'; setup = 'no Highwayman' } }
         @{ Keys = @('W:200', 'F8'); Every = 600; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 30; setup = 'the Highwayman did not attack' } }

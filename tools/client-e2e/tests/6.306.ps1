@@ -4,7 +4,7 @@
 $enemy = 'Quillfang Ravager'
 @{
     Account = 'tester16'; Character = 'Sunderer'; NeedsCommit = 'a4fecdb1'
-    Seconds = 290
+    Seconds = 330
     Patience = 5 # the ravager can still live: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy"; F8 = '/stopattack'; F7 = '/startattack'; F6 = '/cast Sunder Armor'; F5 = '/cast Bloodrage'; F4 = '/use Mighty Rage Potion' }
     Watch = @{ log = $true; cast = $true; rage = $true; own = $true; markStacks = 'Sunder Armor'; enemy = $enemy }
@@ -12,6 +12,8 @@ $enemy = 'Quillfang Ravager'
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'unit'; who = 'target'; unit = $enemy; seconds = 30; clear = 'F9'; setup = 'no ravager' } }
         # Strike first: the ravager can already be there, and a step then ends behind its back.
         @{ Keys = @('F7', 'W:400'); Every = 700; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; by = 'by=Sunderer'; seconds = 40; setup = 'no blow on the ravager' } }
+        # The walk can end behind the ravager. A step back brings it in front again: it follows.
+        @{ Keys = @('F6', 'F8', 'F5', 'F4', 'S:300'); Every = 700; Observe = @{ name = 'front'; cond = 'cast'; spell = 'Sunder Armor'; seconds = 45; setup = 'the ravager stays behind the warrior, or there is no rage' } }
         # Without own blows the ravager lives longer. The rage comes from its bites and from Bloodrage.
         @{ Keys = @('F6', 'F8', 'F6', 'F5', 'F8', 'F4'); Every = 700; Observe = @{ name = 'avoided'; cond = 'log'; kind = 'SPELL_MISSED'; spell = 'spell=Sunder Armor'; by = 'by=Sunderer'; seconds = 140 } }
         # Sunder Armor also starts an own blow, whose rage hides what comes back: more than one time is needed.

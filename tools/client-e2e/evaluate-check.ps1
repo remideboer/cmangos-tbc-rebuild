@@ -2655,6 +2655,7 @@ $good = @('0.00|ready|Sunderer', '0.10|markstacks|now=0', '0.10|rage|now=0') + (
     "18.00|$sunder" + '18.10|markstacks|now=1' + '18.10|rage|now=25' + "20.00|$sunder" + "20.00|$missed" + '20.10|rage|now=22' + (Met 'avoided' 16.1 20) + (Met 'end' 20.1 21.6) + '21.70|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'out of range on' (Verdict ($good + '19.00|error|Out of range.')) 'too far up the slope'
+ExpectSetup 'behind' (Verdict ((Before $good 16.05) + '30.00|error|Target needs to be in front of you.' + (Late 'front' 16.1 61.1) + '61.10|setup|the ravager stays behind the warrior' + '61.20|done|hits=0')) 'walked past the ravager'
 ExpectFail 'No stack' (Verdict ($good + '20.20|markstacks|now=2')) 'a stack all the same'
 ExpectFail 'rage comes back' (Verdict ($good -replace 'rage\|now=22', 'rage|now=10')) 'the rage is gone'
 ExpectFail 'now and then' (Verdict ((Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '146.20|done|hits=0')) 'it always lands'
@@ -2663,6 +2664,22 @@ Expect 'INCONCLUSIVE' (Verdict ($good + '20.10|log|SWING_DAMAGE;spell=Attack;by=
 $twice = $good + '20.10|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0' + "25.00|$missed" + '25.10|rage|now=19'
 Expect 'PASS' (Verdict $twice) 'the second time without a blow'
 ExpectFail 'rage comes back' (Verdict ($twice -replace '25.10\|rage\|now=19', '25.10|rage|now=7')) 'the second time the rage is gone'
+
+# --- the wrong way: 6.306 of 27 December walked past its enemy
+$away = @(150, 152, 154 | ForEach-Object { "$_.00|error|You are facing the wrong way!" })
+$fails = (Before $good 16.05) + (18..60 | ForEach-Object { "$_.00|$sunder" }) + (Late 'avoided' 16.1 146.1) + '156.20|done|hits=0'
+Expect 'FAIL' (Verdict $fails) 'it always lands, and it faces the right way'
+ExpectSetup 'faced the wrong way: 3' (Verdict ($fails + $away)) 'lost to the end'
+Expect 'FAIL' (Verdict ($fails + $away[0..1])) 'twice can be chance'
+Expect 'FAIL' (Verdict ($fails + $away + '156.00|log|SWING_DAMAGE;spell=Attack;by=Sunderer;to=Quillfang Ravager;amount=900;crit=0')) 'it turned back and struck again'
+ExpectSetup 'faced the wrong way' (Verdict ($fails + $away + '156.00|log|SWING_DAMAGE;spell=Attack;by=Quillfang Ravager;to=Sunderer;amount=90;crit=0')) 'only the enemy strikes'
+Expect 'PASS' (Verdict ($good + $away)) 'what passed stays passed'
+if ((Verdict ($good + $away)).WrongWay -ne 3) { throw 'the wrong way is not counted' }
+. (Join-Path $PSScriptRoot 'facing.ps1')
+$bad = 'S2C SMSG_ATTACKSWING_BADFACING 0'
+if ((StepsBack 0 @('S2C SMSG_MONSTER_MOVE 40')) -ne 0 -or (StepsBack 0 @($bad)) -ne 3 -or (StepsBack 1 @()) -ne 1 -or (StepsBack 1 @($bad)) -ne 3) { throw 'steps back' }
+if (!(MayTurn @{} @{ Keys = @('F6', 'S:300', 'F9') }) -or (MayTurn @{} @{ Keys = @('A:150', 'F9') }) -or (MayTurn @{ Facing = $false } @{ Keys = @('F6') }) -or (MayTurn @{} $null)) { throw 'may turn' }
+$cases += 3
 
 # --- 6.309 gas in Naxxramas
 $test = '6.309'
@@ -2985,6 +3002,8 @@ ExpectFail 'experience' (Verdict (Without $good '50.10|xp*')) 'no experience'
 ExpectFail 'Soul Shard' (Verdict (Without $good '*i6265=6')) 'no shard'
 ExpectFail 'and mana' (Verdict (Without $good '*now=950')) 'no mana'
 Expect 'INCONCLUSIVE' (Verdict ($good + '49.00|bars|spell=none')) 'it died of the curse'
+Expect 'PASS' (Verdict ($good + '0.10|room|free=0' + '1.00|room|free=1' + '50.20|room|free=0')) 'the shard takes the last place'
+ExpectSetup 'no room' (Verdict ((Without $good '*i6265=6') + '0.10|room|free=0')) 'full bags'
 
 # --- 6.253 Rampage
 $test = '6.253'
@@ -3266,6 +3285,9 @@ ExpectFail '30 percent' (Verdict ($frame + $mangled + (Shreds 4 $weak) + (Shreds
 ExpectFail '30 percent' (Verdict ($frame + $mangled + (Shreds 4 $weak) + (Shreds 57 ($weak | ForEach-Object { [int] ($_ * 1.7) })))) 'far too strong'
 Expect 'INCONCLUSIVE' (Verdict ($frame + $mangled + (Shreds 4 $weak[0..1]) + (Shreds 57 $weak))) 'too few'
 Expect 'PASS' (Verdict ($good + '80.50|log|SPELL_DAMAGE;spell=Shred;by=Shredder;to=Theramore Combat Dummy;amount=1700;crit=1')) 'a critical one'
+Expect 'PASS' (Verdict ($good -replace '(spell=Shred.*)crit=0', '$1crit=1')) 'only critical ones'
+ExpectFail '30 percent' (Verdict (($frame + $mangled + (Shreds 4 $weak) + (Shreds 57 $weak)) -replace '(spell=Shred.*)crit=0', '$1crit=1')) 'a critical Shred stays the same'
+Expect 'INCONCLUSIVE' (Verdict ($frame + $mangled + (Shreds 4 $weak) + ((Shreds 57 ($weak | ForEach-Object { 2 * $_ })) -replace 'crit=0', 'crit=1'))) 'plain ones against critical ones'
 Expect 'PASS' (Verdict ($good + '94.00|marks|names=' + '94.10|log|SPELL_DAMAGE;spell=Shred;by=Shredder;to=Theramore Combat Dummy;amount=790;crit=0' + '95.00|marks|names=Mangle (Cat)')) 'the mark ends in the same moment'
 Expect 'INCONCLUSIVE' (Verdict ($frame + ($mangled -replace 'count=1', 'count=5') + '53.00|combo|count=5' + (Shreds 4 $weak[0..1]))) 'already five points'
 ExpectSetup 'behind the dummy' (Verdict ($frame + '10.00|error|You must be behind your target.')) 'not behind it'
@@ -3292,6 +3314,8 @@ $frame = (Company 'Shiv') + '6.00|enemy|health=95;dead=0' + '40.00|enemy|health=
 $good = $frame + (Met 'execute' 6.1 52) + (Ally 51.9 'Execute' 'Execute' 1200) + '51.95|petmana|now=0' + '53.50|petmana|now=12' + (Met 'end' 52.1 54.1) + '54.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Not before 20' (Verdict ($good -replace 'health=18', 'health=27')) 'too early'
+Expect 'PASS' (Verdict (($good -replace 'health=18', 'health=25') + '51.79|enemy|health=17;dead=0' + '51.95|enemy|health=10;dead=0')) 'a blow of a moment earlier made it weak'
+ExpectFail 'Not before 20' (Verdict (($good -replace 'health=18', 'health=27') + '51.95|enemy|health=10;dead=0')) 'weak only by Execute itself'
 ExpectFail 'rage is gone' (Verdict (Without $good '51.95*')) 'the rage stays'
 Expect 'PASS' (Verdict ((Without $good '51.95*') + '51.70|petmana|now=0')) 'the rage goes a moment earlier'
 ExpectFail 'uses Execute' (Verdict ($frame + (Late 'execute' 6.1 126.1) + '126.20|done|hits=0')) 'never, though the enemy is weak'

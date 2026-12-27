@@ -221,6 +221,15 @@ start(); selected(); unit.target.health = 60; tick(5); unit.target.health = 100;
 ends("dummy back at full health during the fight", 2)
 start(); unit.player.dead = true; tick(2); ends("the character died", 0)
 
+-- The empty places in the bags.
+run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { room = true })); bags = {}; tick(1)
+do
+    local places = 0
+    for bag = 0, 4 do places = places + GetContainerNumSlots(bag) end
+    assert(has("room|free=" .. places))
+    bags = { [1] = { 30, 0 }, [12] = { 7, 0 } }; tick(1); assert(has("room|free=" .. places - 2))
+end
+
 -- What a character has goes along to the next run; the order in the bags does not matter.
 dressed = 12
 run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { kept = true }))

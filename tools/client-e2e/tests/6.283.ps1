@@ -6,6 +6,7 @@ $enemy = 'Theramore Combat Dummy'
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = '/targetenemy' }
     Watch = @{ log = $true; cast = $true; bars = $true; enemy = $enemy }
+    Facing = $false # it turns away on purpose
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
         # Once as it should be, so that the refusal means something.

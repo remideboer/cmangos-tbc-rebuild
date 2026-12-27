@@ -20,7 +20,8 @@ $enemy = 'Theramore Combat Dummy'
         $blow = First (Lines 'ally' 'SPELL_DAMAGE;spell=Execute', 'by=Execute')
         Check 'It uses Execute on a weak enemy' $(if ($blow) { $blow.F.amount -gt 0 } elseif ($low -and $finished.At - $low.At -gt 15) { $false }) "$($blow.F.amount)"
         if (!$blow) { return }
-        $health = (Held 'enemy' ($blow.At - 0.3)).F.health
+        # Execute can come a tenth of a second after the blow that made the enemy weak; its own damage shows only later.
+        $health = (Held 'enemy' ($blow.At - 0.03)).F.health
         Check 'Not before 20 percent' $(if ($null -ne $health) { $health -le 20 }) "$health%"
         $had = (Held 'petmana' ($blow.At - 0.3)).F.now
         $left = @(Lines 'petmana' | Where-Object { $_.At -ge $blow.At - 0.3 -and $_.At -le $blow.At + 0.7 } | ForEach-Object { $_.F.now }) | Measure-Object -Minimum

@@ -317,9 +317,8 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round twenty: the numbers in `scenarios.csv`, on a world that has just started. First the three that round nineteen left open (`6.306`,
-`6.226` and `6.249`), then eleven that never ran: `6.291`, `6.281`, `6.280`, `6.341`, `6.290`, `6.285`, `6.255`, `6.292`, `6.254`, `6.328` and
-`6.377` (five runs; the runner counts in `world.log` what the saves did).
+Round twenty-one: the numbers in `scenarios.csv`, on a world that has just started, are the ones that round twenty left open: `6.306` and `6.249`.
+`6.377` needs `-Runs 5`; the runner counts in `world.log` what the saves did.
 In `6.341`, `6.255` and `6.254` the player has to die. `Watch.life` makes the observer go on after that: it records alive, dead or ghost,
 health and mana, whether the player falls, and the two buttons of the window (`popup`). The conditions are `dead`, `ghost` and `alive`.
 The three stand near a Magma Elemental in Searing Gorge; the first two are dead within ten seconds after the login.
@@ -343,6 +342,25 @@ be seen, `6.353` asks for an administrator and `6.354` for an hour.
 The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the player takes the quest, for that the NPC has to be
 clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
 does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
+
+### After round twenty, 27 December on 1de728d0, with free equipment on
+
+Passed: `6.226`, `6.291`, `6.281`, `6.280`, `6.341`, `6.285`, `6.255`, `6.292`, `6.377` (five runs), and after a repair of the script `6.290`, `6.328` and
+`6.254`. Open: `6.306` and `6.249`, both only on a fresh start. New server fault: D-62.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.306` | The warrior walked past the ravager and stood with his back to it. He died after the client had closed, so the repeat could not start | A step back until Sunder Armor is cast |
+| `6.249` | The bags of the warlock were full, so no Soul Shard came. The killed tiger kept the repeat from starting | Puts a hat on first; full bags are a setup problem (`Watch.room`) |
+| `6.290` | The blow that brought the dummy to 17 percent came 0.15 seconds before Execute; the check read the health of 0.3 seconds before | Reads the health right before Execute; passed in the repeat |
+| `6.254` | The macro asked for Create Soulstone (Minor); the client calls it Create Soulstone | The button on the bar; passed in the repeat |
+| `6.328` | Five combo points before the first Mangle, and three of four blows on a dummy of level 1 are critical (CMaNGOS gives the same) | Mangle first, and critical blows against critical ones |
+
+The rule for the wrong way (`facing.ps1`) holds for every test. When the server sends SMSG_ATTACKSWING_BADFACING the runner taps S three times:
+a dummy stays where it is and another enemy follows, so it comes in front again. A step that steers by itself (A, D, Q or E) is left alone, and so is a
+test with `Facing = $false`, in which the player turns away on purpose. When a test would fail, but the player heard at least three times that it
+faces the wrong way after the last of its own blows and spells that arrived, the verdict is INCONCLUSIVE. The note of a run says how often it was.
+A caster without a weapon swing gets no such packet: then only the verdict and the note help. In the client the three taps were not needed yet.
 
 ### After round nineteen, 27 December on c0c18212, with free equipment on
 
@@ -647,7 +665,7 @@ does not spoil the test.
 
 ## The cases that never ran
 
-178 of the 450 cases have no result yet; 11 of these have a script and wait for round twenty. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+173 of the 456 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|

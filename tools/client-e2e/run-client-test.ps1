@@ -117,6 +117,7 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 . (Join-Path $PSScriptRoot 'navigation.ps1')
 . (Join-Path $PSScriptRoot 'tick-errors.ps1')
 . (Join-Path $PSScriptRoot 'blows.ps1')
+. (Join-Path $PSScriptRoot 'facing.ps1')
 # The refresh at the start of the world says so; such a character can fall out of the world.
 $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
@@ -140,6 +141,7 @@ if (Test-Path -LiteralPath $addon) { throw "$addon already exists. Remove it fir
 # Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
 function PressSteps([IntPtr] $window, $process, [datetime] $began) {
     $current = -1; $next = 0; $due = $null; $deadline = $null; $asked = Get-Date
+    $back = 0; $heard = Get-Date; $facing = $null
     while ($true) {
         if ($process.HasExited) { throw 'The client stopped during the test.' }
         $files = NewFiles $shots $began
@@ -161,6 +163,13 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
             $key = $keys[$next % $keys.Count]; $next++
             if ($key -match ':(\d+)$') { Key $window (KeyCode $key) ([int] $Matches[1]) } else { Key $window (KeyCode $key) }
             $due = (Get-Date).AddMilliseconds($Steps[$current].Every)
+        }
+        # Turn towards the enemy again when the server says that the player faces the wrong way.
+        if ($current -lt $Steps.Count -and (MayTurn $definition $Steps[$current]) -and ($now - $heard).TotalSeconds -ge 1) {
+            $heard = $now
+            $seen = @((Tool 'recent_packets' "{`"name`":`"$CHARACTER`",`"limit`":64}" | ConvertFrom-Json).packets | ForEach-Object { "$($_.dir) $($_.name) $($_.len)" })
+            $back = StepsBack $back @(if ($null -ne $facing) { NewPackets $facing $seen }); $facing = $seen
+            if ($back) { $back--; $script:turned++; Key $window (KeyCode 'S:300') 300 }
         }
         # What the server says about the blows, for a test that counts them.
         if ($definition.Blows -and ((Get-Date) - $script:looked).TotalSeconds -ge 1.5) {
@@ -188,7 +197,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 }
 
 function OneRun([string] $id, [string] $dir) {
-    $script:keys = 0; $script:focused = 0; $script:packets = ''
+    $script:keys = 0; $script:focused = 0; $script:turned = 0; $script:packets = ''
     $script:rows = @(); $script:blows = @(); $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
     $began = Get-Date; $ticks = BrokenTicks
     $saves = if ($definition.Saves) { Saves }
@@ -262,6 +271,7 @@ function OneRun([string] $id, [string] $dir) {
         # A wrong place comes from the runner; for all else the observer knows the reason.
         $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $Test -Record $kept -RunId $id -Packets $script:packets -Setup $setup -TickErrors ([math]::Max(0, (BrokenTicks) - $ticks))
         $verdict = $result.Verdict; $checks = $result.Checks; $setup = $result.Setup; $lua = $result.LuaErrors
+        if ($result.WrongWay) { $note = "$note The player faced the wrong way $($result.WrongWay) times; $($script:turned) steps back.".Trim() }
     }
     if ($crashed) { $verdict = 'FAIL' }
     [pscustomobject]@{ Test = $Test; Run = $id; Verdict = $verdict; Setup = $setup; Build = $build.Text; Problem = $problem; Note = $note; Crashed = $crashed

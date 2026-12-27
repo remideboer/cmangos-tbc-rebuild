@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 275 | 160 | 1 | 0 | 3 | 111 |
-| **Totaal** | 456 | 266 | 1 | 0 | 5 | 184 |
+| Overig werk zonder eigen testpersonage | 275 | 172 | 1 | 0 | 2 | 100 |
+| **Totaal** | 456 | 278 | 1 | 0 | 4 | 173 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -882,7 +882,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ✅ pass | 4914923 | Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij |  |
 | TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.224 | Wind en vuur op het wapen | automatisch | ✅ pass | 4914923 | Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap |  |
-| TC-6.226 | De shaman betovert zijn hamer | automatisch | ❌ fail | c0c1821 | Windfury en Flametongue werken. De attack power bleef 246 na Rockbiter Weapon | FreeEquipment aan. Geen fout van de server: Rockbiter verhoogt de schade van het wapen en niet de attack power. Het script leest nu de schade op het karaktervenster, zoals de testcase vraagt |
+| TC-6.226 | De shaman betovert zijn hamer | automatisch | ✅ pass | 1de728d | Windfury geeft 2 extra klappen, Flametongue brandt voor 41 en Rockbiter brengt de schade op het karaktervenster van 102 naar 169 | FreeEquipment aan. |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
 | TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ✅ pass | 5d50b50 | Elke schaduwtik geeft de priest 16 (van 112) of 13 (van 90) health, en mana | De client schrijft van deze genezing geen regel in het gevechtslog; de test meet nu op de healthbalk; dezelfde opname opnieuw beoordeeld |
 | TC-6.229 | Sweeping Strikes raakt een tweede vijand | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -905,13 +905,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.246 | Health Funnel kost elke seconde health | automatisch | ✅ pass | 39c59e2 | Zes keer 24 health van de warlock, en 64 per seconde voor de voidwalker | Dezelfde opname opnieuw beoordeeld: TC-6.250 heeft nu een eigen test |
 | TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
-| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ❔ onbeslist | c0c1821 | De warlock ging dood | FreeEquipment aan. Het script drukte elke 3 seconden op Drain Soul en brak zo zijn eigen spell steeds af. Het gebruikt nu eerst Shadow Bolt; nagespeeld zonder client sterft de tijger tijdens Drain Soul. Vraagt een verse start van de wereld |
+| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ❌ fail | 1de728d | Ervaring en 472 mana kwamen; het aantal Soul Shards bleef 5 | FreeEquipment aan. Geen fout in het geven van de shard: de tassen van de warlock waren vol, dus er was geen plek. Het script zet nu eerst een hoed op. Wel ontbreekt de melding dat de tas vol is (D-62). D-62: open |
 | TC-6.250 | Mana Feed geeft de demon mana | automatisch | ✅ pass | 4914923 | Life Tap geeft de warlock en de imp allebei 231 mana |  |
 | TC-6.251 | Spirit of Redemption na een dodelijke klap | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.253 | Rampage groeit met kritieke klappen | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
-| TC-6.254 | Met een Soulstone sta ik zelf weer op | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.255 | Reincarnation kost een Ankh | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.254 | Met een Soulstone sta ik zelf weer op | automatisch | ✅ pass | 1de728d | Use Soulstone in het venster; na 0,4 s op met 400 health en 700 mana op dezelfde plek | FreeEquipment aan. |
+| TC-6.255 | Reincarnation kost een Ankh | automatisch | ✅ pass | 1de728d | Reincarnation in het venster; na 0,7 s op met 148 van 740 health op dezelfde plek, en de Ankh is weg | FreeEquipment aan. |
 | TC-6.256 | Shadowfiend geeft mana terug | automatisch | ✅ pass | 5d50b50 | Shadowfiend slaat tien keer, geeft 2,5 keer de schade aan mana tot de mana vol is, en is na 15,0 s weg | Het script telde ook klappen toen de mana al vol was; dezelfde opname opnieuw beoordeeld |
 | TC-6.257 | Force of Nature roept drie treants | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.258 | De Water Elemental vecht mee | automatisch | ✅ pass | 5d50b50 | Waterbolt en Freeze op de balk, tien Waterbolts, na 45,0 s weg |  |
@@ -936,19 +936,19 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.277 | Een priester zet Vampiric Embrace niet op zichzelf | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.278 | Een priester laat zijn schade over tijd tikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.279 | Een klik op de balk van de companion wordt uitgevoerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.280 | Een hunter als companion gebruikt zijn shots | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.281 | Een rogue als companion spaart combo points | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.280 | Een hunter als companion gebruikt zijn shots | automatisch | ✅ pass | 1de728d | 20 keer Auto Shot en 10 keer Arcane Shot, elke 6 s | FreeEquipment aan. |
+| TC-6.281 | Een rogue als companion spaart combo points | automatisch | ✅ pass | 1de728d | 19 Sinister Strikes en 3 Eviscerates, elke keer na vijf klappen | FreeEquipment aan. |
 | TC-6.282 | Een ability in de verkeerde stance wordt geweigerd | automatisch | ✅ pass | 45fbb0e | Charge en Hamstring worden in Defensive Stance geweigerd met Must be in Battle Stance; in Battle Stance werkt Hamstring | De dummy stond eerst te dichtbij voor Charge; de warrior loopt nu eerst achteruit |
 | TC-6.283 | Een spell met de rug naar de vijand mislukt | automatisch | ✅ pass | 5d50b50 | Target needs to be in front of you.; geen schade |  |
 | TC-6.284 | Een druid wisselt rechtstreeks van vorm | automatisch | ✅ pass | 5d50b50 | Van beer naar kat met een toets in 1,2 s; Moonfire kan in kattenvorm en haalt die weg |  |
-| TC-6.285 | Een companion staat stil voor Arcane Missiles | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.285 | Een companion staat stil voor Arcane Missiles | automatisch | ✅ pass | 1de728d | Vijf Arcane Missiles van elk 264 schade, zonder iets ertussen | FreeEquipment aan. |
 | TC-6.286 | Whirlwind van een vijand raakt wie blijft staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.287 | Een talbuk slaat de speler weg en onderbreekt een spell | automatisch | ✅ pass | c0c1821 | Talbuk Strike gooit de paladin 3,7 yard terug en Holy Light stopt | FreeEquipment aan. |
 | TC-6.288 | Holy Shield doet schade bij een blok | automatisch | ✅ pass | 39c59e2 | 15 keer geblokt en 13 keer 161 schade van Holy Shield; nooit zonder block | Het script telde een geblokte Talbuk Strike en Gore eerst niet mee. Dezelfde opname opnieuw beoordeeld |
 | TC-6.289 | Een Warp Stalker springt achter de speler | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.290 | Een warrior als companion maakt een zwakke vijand af met Execute | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.291 | Een rogue als companion onderbreekt een spell | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.292 | Life Tap van een warlock als companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.290 | Een warrior als companion maakt een zwakke vijand af met Execute | automatisch | ✅ pass | 1de728d | Execute bij 17 procent voor 2703 schade; de rage ging van 100 naar 0 | FreeEquipment aan. |
+| TC-6.291 | Een rogue als companion onderbreekt een spell | automatisch | ✅ pass | 1de728d | Twee keer Kick bij drie spells van de wizard, allebei tijdens het casten; zijn castbalk stopte | FreeEquipment aan. |
+| TC-6.292 | Life Tap van een warlock als companion | automatisch | ✅ pass | 1de728d | Een klik op Life Tap geeft mana (1390 naar 1972) en kost health (100 naar 86 procent); uit zichzelf nooit | FreeEquipment aan. |
 | TC-6.293 | Een rogue als companion slaat met beide wapens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.294 | Een shaman als companion zet totems neer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.295 | Een hunter als companion legt een val | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -961,7 +961,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.301 | Een genezende companion helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
-| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | c0c1821 | De krijger ging dood | FreeEquipment aan. Hij had zijn health van de eerste poging nog niet terug. Vraagt een verse start van de wereld. D-53: hersteld in `a01e5d4` |
+| TC-6.306 | Sunder Armor kan missen | automatisch | ❔ onbeslist | 1de728d | De warrior was dood bij het inloggen | FreeEquipment aan. Na de vorige poging vocht de ravager door. Vraagt een verse start van de wereld; volgende ronde. D-53: hersteld in `a01e5d4` |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.308 | Een buff van een gewist talent verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ✅ pass | c9e0407 | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  |
@@ -982,7 +982,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ✅ pass | c9e0407 | Drie drankjes geven 845, 768 en 738 mana |  |
-| TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | automatisch | ✅ pass | 1de728d | Mangle geeft een combo point (0 naar 1); een Shred erna doet gemiddeld 28 procent meer schade | FreeEquipment aan. |
 | TC-6.329 | Devastate legt Sunder Armor aan en Shield Slam rekent met het schild | automatisch | ✅ pass | 45fbb0e | Sunder Armor staat na zes keer Devastate op vijf; Devastate gaat van 158 naar 278 en Shield Slam doet 603 |  |
 | TC-6.330 | Arcane Blast wordt sneller en duurder | automatisch | ✅ pass | c9e0407 | Arcane Blast duurt 2,45, 2,17, 1,80 en 1,49 s en kost 195, 341, 487 en 633 mana | De debuff heeft dezelfde naam, en mijn script telde daardoor elke cast dubbel. Dezelfde opname opnieuw beoordeeld |
 | TC-6.331 | Hemorrhage geeft een combo point | automatisch | ✅ pass | 45fbb0e | Hemorrhage geeft een combo point en laat zijn debuff achter |  |
@@ -995,7 +995,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.338 | De Shrink Ray krimpt meestal het doelwit | automatisch | ✅ pass | 4914923 | De ray sloeg terug: de gnoom zelf kreeg Shrink Ray | In de vorige poging kreeg de tijger hem |
 | TC-6.339 | Schade van een voorwerp begint het gevecht | automatisch | ✅ pass | 4914923 | De bijl doet 472 en de tijger valt 1,3 s later aan |  |
 | TC-6.340 | Een schrijn antwoordt op een drank | automatisch | ✅ pass | c9e0407 | De shaman krijgt Sapta Sight |  |
-| TC-6.341 | Een geest krijgt geen valschade | automatisch | ⬜ niet uitgevoerd |  |  | D-51: hersteld in `ce9399c` |
+| TC-6.341 | Een geest krijgt geen valschade | automatisch | ✅ pass | 1de728d | De geest viel 2,2 s, hield 1 health en liep verder | FreeEquipment aan. Bevestigt D-51 |
 | TC-6.342 | Eye of Gruul maakt de volgende heal goedkoper | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.343 | De vermomming van de Dragonmaw werkt op Netherwing Ledge | automatisch | ✅ pass | c9e0407 | De paladin draagt Dragonmaw Illusion en niemand valt aan |  |
 | TC-6.344 | De doden van Caer Darrow zijn alleen te zien met Spectral Essence | automatisch | ✅ pass | c9e0407 | Zonder het sieraad is er niemand; met het sieraad na 0,3 s wel; 3,1 s na het afdoen is hij weer weg |  |
@@ -1044,7 +1044,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
-| TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 1de728d | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets |
 
 **Een andere speler verstoort de wereld niet**
 
@@ -1113,7 +1113,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-48 | TC-6.312 | Een demon van een warlock heet in de client Unknown, en de client vraagt zijn naam elke seconde opnieuw: SpellEngine.summonPet geeft hem geen naam en QueryHandler.petName (QueryHandler.java:287) stuurt dan een lege. CMaNGOS maakt een naam met GeneratePetName (SpellEffects.cpp:5054) uit pet_name_generation. De testcase (TC-6.312) komt met de reparatie mee | 5d50b50 | 0902929 | bevestigd in de client |
 | D-49 | TC-6.231 | Seal of Vengeance (31801) gaat samen met een ander zegel, en Judgement gebruikt dan het eerste: 31801 ontbreekt in groep 5 van spell_group_spell, waar AuraStacking op let | 5d50b50 | 0902929 | bevestigd in de client |
 | D-50 | TC-6.241 | Schade en genezing van een spell zijn elke keer gelijk: SpellEngine.applySchoolOrWeaponDamage (SpellEngine.java:1034) en SpellBonusScaling.healingAmount (SpellBonusScaling.java:47) nemen het gemiddelde van het bereik. CMaNGOS dobbelt binnen het bereik (Object.cpp:3172) | 5d50b50 | 5086d4c | bevestigd in de client |
-| D-51 | TC-6.341 | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 | ce9399c | hersteld, nog niet bevestigd |
+| D-51 | TC-6.341 | Een geest krijgt valschade en gaat van 1 naar 0 health: EnvironmentalDamage.deal (EnvironmentalDamage.java:27) kijkt alleen of de health boven nul is. CMaNGOS slaat doden over (Player::HandleFall, Player.cpp:21441) | 5d50b50 | ce9399c | bevestigd in de client |
 | D-52 | TC-6.350 | De schade van elke Judgement staat in het gevechtslog als Judgement (20271) en niet als bijvoorbeeld Judgement of Vengeance (31804): SpellCastFinish.java:253 noemt de spell die gebruikt is. CMaNGOS cast de echte Judgement apart (spell_judgement, Paladin.cpp), en die staat dan in het log | 45fbb0e | e2f1c57 | bevestigd in de client |
 | D-53 | TC-6.306 | Een speler kan op een helling slaan terwijl zijn abilities Out of range geven: Combat.canReachWithMeleeAttack (Combat.java:128) meet de afstand zonder hoogte. CMaNGOS telt de hoogte mee voor wie een speler bestuurt (Unit::CanReachWithMeleeAttack, Unit.cpp:821) | c9e0407 | a01e5d4 | hersteld, nog niet bevestigd |
 | D-54 | TC-6.15 | Een gemiste of geweerde spell gaat ook als SMSG_SPELLLOGMISS naar de client (MeleeAbility.publish, MeleeAbility.java:335; ook CreatureCasts.java:447 en SpellCastFinish.java:266). De client leest dat pakket als DAMAGE_SHIELD_MISSED. CMaNGOS stuurt het alleen bij een schild en bij immuun; een gewone misser staat in de lijst van SMSG_SPELL_GO | c9e0407 | a01e5d4 | bevestigd in de client |
@@ -1124,6 +1124,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-59 | nog geen | Prioriteit minor: companions en NPC's zakken of bewegen soms deels door grond en muren. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-60 | nog geen | Prioriteit minor: targeten en line of sight werken soms door muren heen, vooral in grotten. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |
+| D-62 | TC-6.249 | Zijn de tassen vol, dan komt er geen Soul Shard en ook geen melding: SpellCreateItem.create (SpellCreateItem.java) geeft zonder bericht op. CMaNGOS stuurt dan SMSG_INVENTORY_CHANGE_FAILURE met de reden (Aura::HandleChannelDeathItem, SpellAuras.cpp:3593). Gezien in de client: geen foutregel bij de dood van de tijger | 1de728d |  | open |
 
 ## Uitvoeringen
 
@@ -1660,3 +1661,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.226 | 2026-12-27 | c0c1821 | automatisch | 1 | ❌ fail | Windfury en Flametongue werken. De attack power bleef 246 na Rockbiter Weapon | FreeEquipment aan. Geen fout van de server: Rockbiter verhoogt de schade van het wapen en niet de attack power. Het script leest nu de schade op het karaktervenster, zoals de testcase vraagt | 20261227-112455-6.226-1 |
 | TC-6.226 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De tijger kwam niet in beeld | FreeEquipment aan. De vorige poging had hem gedood; hij komt pas na een uur terug. Volgende ronde | 20261227-113320-6.226-1 |
 | TC-6.249 | 2026-12-27 | c0c1821 | automatisch | 1 | ❔ onbeslist | De warlock ging dood | FreeEquipment aan. Het script drukte elke 3 seconden op Drain Soul en brak zo zijn eigen spell steeds af. Het gebruikt nu eerst Shadow Bolt; nagespeeld zonder client sterft de tijger tijdens Drain Soul. Vraagt een verse start van de wereld | 20261227-112747-6.249-1 |
+| TC-6.306 | 2026-12-27 | 1de728d | automatisch | 1 | ❔ onbeslist | De warrior stond met de rug naar de Quillfang Ravager: 71 meldingen over de kijkrichting en geen enkele Sunder Armor | FreeEquipment aan. Gezien door Rémi. Het script liep langs de vijand. Het doet nu een stap achteruit, en de runner doet dat bij elke test als de server verkeerde kijkrichting meldt | 20261227-135736-6.306-1 |
+| TC-6.306 | 2026-12-27 | 1de728d | automatisch | 1 | ❔ onbeslist | De warrior was dood bij het inloggen | FreeEquipment aan. Na de vorige poging vocht de ravager door. Vraagt een verse start van de wereld; volgende ronde | 20261227-144105-6.306-1 |
+| TC-6.226 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Windfury geeft 2 extra klappen, Flametongue brandt voor 41 en Rockbiter brengt de schade op het karaktervenster van 102 naar 169 | FreeEquipment aan. | 20261227-140202-6.226-1 |
+| TC-6.249 | 2026-12-27 | 1de728d | automatisch | 1 | ❌ fail | Ervaring en 472 mana kwamen; het aantal Soul Shards bleef 5 | FreeEquipment aan. Geen fout in het geven van de shard: de tassen van de warlock waren vol, dus er was geen plek. Het script zet nu eerst een hoed op. Wel ontbreekt de melding dat de tas vol is (D-62) | 20261227-140500-6.249-1 |
+| TC-6.249 | 2026-12-27 | 1de728d | automatisch | 1 | ❔ onbeslist | De tijger kwam niet in beeld | FreeEquipment aan. De vorige poging had hem gedood; hij komt pas na een uur terug. Volgende ronde | 20261227-144302-6.249-1 |
+| TC-6.291 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Twee keer Kick bij drie spells van de wizard, allebei tijdens het casten; zijn castbalk stopte | FreeEquipment aan. | 20261227-140708-6.291-1 |
+| TC-6.281 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | 19 Sinister Strikes en 3 Eviscerates, elke keer na vijf klappen | FreeEquipment aan. | 20261227-140849-6.281-1 |
+| TC-6.280 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | 20 keer Auto Shot en 10 keer Arcane Shot, elke 6 s | FreeEquipment aan. | 20261227-141212-6.280-1 |
+| TC-6.341 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | De geest viel 2,2 s, hield 1 health en liep verder | FreeEquipment aan. Bevestigt D-51 | 20261227-141502-6.341-1 |
+| TC-6.290 | 2026-12-27 | 1de728d | automatisch | 1 | ❌ fail | Execute kwam bij 17 procent health, maar de controle las 25 procent | FreeEquipment aan. Geen fout van de server: de klap die de vijand zwak maakte kwam 0,15 s eerder, en de controle keek 0,3 s terug. Met de herstelde controle is dezelfde opname goed | 20261227-141728-6.290-1 |
+| TC-6.290 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Execute bij 17 procent voor 2703 schade; de rage ging van 100 naar 0 | FreeEquipment aan. | 20261227-144644-6.290-1 |
+| TC-6.285 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Vijf Arcane Missiles van elk 264 schade, zonder iets ertussen | FreeEquipment aan. | 20261227-142018-6.285-1 |
+| TC-6.255 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Reincarnation in het venster; na 0,7 s op met 148 van 740 health op dezelfde plek, en de Ankh is weg | FreeEquipment aan. | 20261227-142236-6.255-1 |
+| TC-6.292 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Een klik op Life Tap geeft mana (1390 naar 1972) en kost health (100 naar 86 procent); uit zichzelf nooit | FreeEquipment aan. | 20261227-142437-6.292-1 |
+| TC-6.254 | 2026-12-27 | 1de728d | automatisch | 1 | ❔ onbeslist | Er kwam geen Soulstone | FreeEquipment aan. De spell heet in de client Create Soulstone, zonder (Minor). Het script gebruikt nu de knop op de actiebalk | 20261227-142729-6.254-1 |
+| TC-6.254 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Use Soulstone in het venster; na 0,4 s op met 400 health en 700 mana op dezelfde plek | FreeEquipment aan. | 20261227-144932-6.254-1 |
+| TC-6.328 | 2026-12-27 | 1de728d | automatisch | 1 | ❔ onbeslist | Bij de eerste Mangle stonden er al vijf combo points, en bijna elke Shred was kritiek | FreeEquipment aan. Het script begint nu met Mangle en vergelijkt kritieke klappen met kritieke | 20261227-142933-6.328-1 |
+| TC-6.328 | 2026-12-27 | 1de728d | automatisch | 1 | ✅ pass | Mangle geeft een combo point (0 naar 1); een Shred erna doet gemiddeld 28 procent meer schade | FreeEquipment aan. | 20261227-145215-6.328-1 |
+| TC-6.377 | 2026-12-27 | 1de728d | automatisch | 5 | ✅ pass | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets | 20261227-143343-6.377-1 t/m -5 |

@@ -4,9 +4,11 @@ $enemy = 'Young Stranglethorn Tiger'
     Account = 'tester15'; Character = 'Demonist'; NeedsCommit = '6f19d4cb'
     Seconds = 270
     Patience = 30
-    Helpers = @{ F9 = "/target $enemy"; F7 = '/cast Shadow Bolt'; F6 = '/cast [nochanneling] Drain Soul' }
-    Watch = @{ log = $true; cast = $true; own = $true; rage = $true; bars = $true; xp = $true; deaths = $true; bag = @(6265); enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
+    Helpers = @{ F5 = '/equip First Mate Hat'; F9 = "/target $enemy"; F7 = '/cast Shadow Bolt'; F6 = '/cast [nochanneling] Drain Soul' }
+    Watch = @{ log = $true; cast = $true; own = $true; rage = $true; bars = $true; xp = $true; deaths = $true; bag = @(6265); room = $true; enemy = $enemy; plates = $true }
+    # The bags of this warlock are full. On the head the hat leaves a place for the shard.
+    Steps = @(@{ Keys = @('F5'); Every = 2000; Observe = @{ name = 'room'; cond = 'wait'; wait = 17; seconds = 19 } }) +
+        @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
         @{ Keys = @('W:300', '5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
         # The curse and the drain alone take longer than this warlock lives.
         @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'weaken'; cond = 'low'; at = 35; seconds = 60; setup = 'the tiger kept its health' } }
@@ -15,6 +17,10 @@ $enemy = 'Young Stranglethorn Tiger'
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
     )
     NotProven = 'That the body can be looted'
+    Problem = {
+        $death = First (Lines 'death' $definition.Watch.enemy); $room = if ($death) { Held 'room' ($death.At - 0.5) }
+        if ($room -and $room.F.free -eq 0) { 'no room for a Soul Shard in the bags' }
+    }
     Judge = {
         $enemy = $definition.Watch.enemy
         $death = First (Lines 'death' $enemy); $end = Step 'end'

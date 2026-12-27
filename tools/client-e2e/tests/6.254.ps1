@@ -4,10 +4,10 @@ $enemy = 'Magma Elemental'
     Account = 'tester19'; Character = 'Stonekeeper'; NeedsCommit = '8900e962'
     Seconds = 260
     Patience = 5 # the elemental stays near: no logout, the client is closed
-    Helpers = @{ F5 = '/cast Create Soulstone (Minor)()'; F6 = '/use [target=player] Minor Soulstone'; F8 = '/click StaticPopup1Button2' }
+    Helpers = @{ F6 = '/use [target=player] Minor Soulstone'; F8 = '/click StaticPopup1Button2' }
     Watch = @{ life = $true; log = $true; cast = $true; auras = $true; position = $true; bag = @(5232) }
     Steps = @(
-        @{ Keys = @('F5'); Every = 5000; Observe = @{ name = 'stone'; cond = 'made'; item = 5232; seconds = 20; setup = 'no Soulstone' } }
+        @{ Keys = @('1'); Every = 5000; Observe = @{ name = 'stone'; cond = 'made'; item = 5232; seconds = 20; setup = 'no Soulstone' } }
         @{ Keys = @('F6'); Every = 5000; Observe = @{ name = 'stored'; cond = 'buff'; who = 'player'; spell = 'Soulstone Resurrection'; seconds = 20; setup = 'the Soulstone gives no buff' } }
         @{ Keys = @('W:1000'); Every = 1400; Observe = @{ name = 'fight'; cond = 'log'; by = "by=$enemy"; seconds = 30; setup = 'no fight with the elemental' } }
         @{ Keys = @(); Observe = @{ name = 'dead'; cond = 'dead'; seconds = 90; setup = 'the warlock did not die' } }
