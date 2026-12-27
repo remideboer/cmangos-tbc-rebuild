@@ -9,8 +9,8 @@ $enemy = 'Witherbark Troll'
     # The trolls stand still until a player is within 90 yards. Ten yards ahead they come, and run past some 15 yards away.
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 16; seconds = 19 } }
-        # Then a quarter turn, with the face to their road.
-        @{ Keys = @('W:1600', 'A:500'); Every = 2000; Observe = @{ name = 'wake'; cond = 'wait'; wait = 3; seconds = 5 } }
+        # Then a quarter turn, with the face to their road. After three seconds the turn had not come yet (run 20261227-191303).
+        @{ Keys = @('W:1600', 'A:500'); Every = 2000; Observe = @{ name = 'wake'; cond = 'wait'; wait = 4.5; seconds = 6 } }
         @{ Keys = @('F9'); Every = 400; Observe = @{ name = 'pass by'; cond = 'view'; seconds = 45; setup = 'the trolls did not come by' } }
         # Charge is for 8 to 25 yards.
         @{ Keys = @('F9', '2'); Every = 400; Observe = @{ name = 'pull'; cond = 'cast'; spell = 'Charge'; seconds = 15; setup = 'no Charge' } }

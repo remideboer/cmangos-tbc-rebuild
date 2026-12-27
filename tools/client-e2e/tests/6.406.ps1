@@ -7,8 +7,11 @@ $enemy = 'Starving Mountain Lion'
     Helpers = @{ F9 = "/target $enemy"; F6 = '/startattack' }
     Watch = @{ auras = $true; debuffs = $true; combat = $true; cast = $true; log = $true; deaths = $true; enemy = $enemy; plates = $true }
     Steps = @(@{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }) +
-        @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
-        @{ Keys = @('W:200'); Every = 1200; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 40; setup = 'the lion did not attack' } }
+        @(
+        @{ Keys = @('F9', 'A:150'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = "no $enemy" } }
+        # Towards it until it strikes. One step more on the donkey is past it, and then every blow is one in the back (run 20261227-185548).
+        @{ Keys = @('A:70', 'A:70', 'W:300'); Every = 800; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 60; setup = 'the lion did not attack' } }
+        @{ Keys = @('A:70'); Every = 700; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = 25; setup = 'could not turn to the lion' } }
         # Face to face: no blow dazes.
         @{ Keys = @('F6'); Every = 3000; Observe = @{ name = 'front'; cond = 'wait'; wait = 6; seconds = 8 } }
         # Half a turn.
@@ -18,7 +21,12 @@ $enemy = 'Starving Mountain Lion'
         @{ Keys = @('A:1000'); Every = 600000; Observe = @{ name = 'again'; cond = 'wait'; wait = 9; seconds = 11 } }
     )
     NotProven = 'How often a blow in the back dazes', 'The half speed for four seconds'
-    Problem = { OtherAttacker $definition.Watch.enemy }
+    Problem = {
+        $front = Step 'front'
+        # While it turns to the lion a blow may already land in the back.
+        if ($front -and @(Lines 'log' 'SPELL_AURA_APPLIED;spell=Dazed' | Where-Object { $_.At -lt $front.From }).Count) { return 'dazed before it stood face to face' }
+        OtherAttacker $definition.Watch.enemy
+    }
     Judge = {
         $enemy = $definition.Watch.enemy
         $fight = Step 'fight'; $front = Step 'front'; $back = Step 'back'; $end = Step 'end'

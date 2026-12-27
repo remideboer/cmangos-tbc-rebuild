@@ -2069,7 +2069,7 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     $test = $path.BaseName
     $definition = & $path.FullName
     $plan = & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $test -RunId 'r1'
-    if ($plan -notmatch 'run = "r1"' -or $plan -notmatch 'steps = \{') { throw "$test : unusable plan" }
+    if ($plan -notmatch 'run = "r1"' -or $plan -notmatch 'steps = \{' -or $plan -match '= *,') { throw "$test : unusable plan" }
     if (!$definition.NotProven.Count) { throw "$test : say what it does not prove" }
     # ClientScenarioTest reads that table; it must be about the same script.
     $row = @($scenarios | Where-Object test -eq $test)

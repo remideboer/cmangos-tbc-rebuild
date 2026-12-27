@@ -6,8 +6,9 @@
     Casts = $false
     Watch = @{ cast = $true; rage = $true; pet = $true }
     Steps = @(
-        @{ Keys = @(); Observe = @{ name = 'nobody'; cond = 'pet'; on = $false; seconds = 20; setup = 'the hunter already has a pet' } }
+        # First the loading screen: a picture that is asked for there never comes.
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 16 } }
+        @{ Keys = @(); Observe = @{ name = 'nobody'; cond = 'pet'; on = $false; seconds = 20; setup = 'the hunter already has a pet' } }
         @{ Keys = @('2'); Every = 60000; Observe = @{ name = 'call'; cond = 'wait'; wait = 3; seconds = 5 } }
         # Longer than the cast of ten seconds of before.
         @{ Keys = @('3'); Every = 60000; Observe = @{ name = 'revive'; cond = 'wait'; wait = 12; seconds = 14 } }

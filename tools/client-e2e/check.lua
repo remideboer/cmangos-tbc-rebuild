@@ -34,8 +34,10 @@ function GetComboPoints() return combo end
 local held = {}
 function GetActionCooldown(slot) if buttons[slot] then return now, buttons[slot], held[slot] and 0 or 1 end return cooldown, 0, 1 end
 function GetItemCount(id) return items[id] or 0 end
-function GetPlayerMapPosition() return position[1], position[2] end
-function SetMapToCurrentZone() end
+-- The client gives 0, 0 while its map shows another zone.
+local mapped
+function GetPlayerMapPosition() if mapped ~= GetRealZoneText() then return 0, 0 end return position[1], position[2] end
+function SetMapToCurrentZone() mapped = GetRealZoneText() end
 local swords
 PlayerAttackIcon = { IsVisible = function() return swords end }
 PetFrame = PlayerAttackIcon
@@ -153,6 +155,7 @@ local function run(plan, previous)
     buttons, bags, mine = {}, {}, nil
     talents, loot, gems = { free = 61, 0, 0 }, {}, {}
     dungeon, clock = nil, 7200
+    mapped = GetRealZoneText()
     local window = { bar = 0 }
     local button = { IsVisible = function() end }
     frames = { window = window, tip = {}, StaticPopup1Button1 = button, StaticPopup1Button2 = button, ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end },
@@ -294,6 +297,8 @@ onEvent(nil, "UNIT_SPELLCAST_SUCCEEDED", "target", "Bite")
 for i = 1, 4 do position[2] = 0.5 - i * 0.001; tick() end
 range[4] = 1; tick()
 assert(has("cast|succeeded;spell=Charge") and not has("Bite") and has("position|x=500000;y=498000") and has("melee|near=1"))
+-- 6.433: after the Hearthstone the map is that of the new zone.
+dungeon = "Elwynn Forest"; tick(); assert(not has("position|x=0;y=0"), "the map of the old zone"); dungeon = nil; tick()
 log("SWING_MISSED", "Guard", "Rat", "MISS"); tick()
 assert(not has("met|charge"), "somebody else")
 log("SWING_DAMAGE", "Execute", "Dummy", 700, 1, 0, 0, 0, 1); tick()

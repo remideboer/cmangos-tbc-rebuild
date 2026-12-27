@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 311 | 179 | 1 | 1 | 5 | 125 |
-| **Totaal** | 492 | 285 | 1 | 1 | 7 | 198 |
+| Overig werk zonder eigen testpersonage | 311 | 189 | 1 | 0 | 8 | 113 |
+| **Totaal** | 492 | 295 | 1 | 0 | 10 | 186 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -880,7 +880,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ✅ pass | c0c1821 | Cleanse haalt Frostbolt binnen 0,2 s weg en Blessing of Might blijft staan | FreeEquipment aan. |
 | TC-6.221 | Vier totems, een per element | automatisch | ✅ pass | 39c59e2 | Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook | D-55 is weg |
 | TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ✅ pass | 4914923 | Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij |  |
-| TC-6.223 | Vuurtotems doen schade | automatisch | ❔ onbeslist | d4e508f | Searing Totem schiet elke 2,2 s en Magma Totem brandt elke 2 s; de tijger sterft eraan, maar geeft geen ervaring | Een tijger van 30 is grijs voor een sjamaan van 45, dus dat klopt. De test gebruikt nu Emberhorn van level 37. De tijger raakte de totems 42 keer niet (D-63). D-63: hersteld in `20efa07b` |
+| TC-6.223 | Vuurtotems doen schade | automatisch | ❔ onbeslist | 9a4c04b | De tijger beet de Searing Totem na een schot dood, en later de sjamaan | De sjamaan trekt de tijger nu eerst met Lightning Bolt; nagespeeld zonder client overleeft hij. Vraagt een nieuwe start. D-63: hersteld in `20efa07b` |
 | TC-6.224 | Wind en vuur op het wapen | automatisch | ✅ pass | 4914923 | Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap |  |
 | TC-6.226 | De shaman betovert zijn hamer | automatisch | ✅ pass | 1de728d | Windfury geeft 2 extra klappen, Flametongue brandt voor 41 en Rockbiter brengt de schade op het karaktervenster van 102 naar 169 | FreeEquipment aan. |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
@@ -1044,22 +1044,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.387 | Slag om de Barrens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.388 | Boeren op de vlucht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.389 | Een beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.390 | Een hogere rang en een recept | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.390 | Een hogere rang en een recept | automatisch | ✅ pass | 9a4c04b | Het recept is weg en de client zegt "You have learned how to create a new item: Elixir of Minor Agility." |  |
 | TC-6.391 | Een quest uit een voorwerp, die bij een kist eindigt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.392 | Stof inleveren, één keer en steeds opnieuw | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.393 | Een dagelijkse quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.394 | Winter Veil in Ironforge | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.395 | De Darkmoon Faire bij Goldshire | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.396 | De lijst van lopende feesten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.394 | Winter Veil in Ironforge | automatisch | ✅ pass | 9a4c04b | Greatfather Winter komt en gaat met Winter Veil |  |
+| TC-6.395 | De Darkmoon Faire bij Goldshire | automatisch | ✅ pass | 9a4c04b | Gelvas Grimegate komt en gaat met de Darkmoon Faire |  |
+| TC-6.396 | De lijst van lopende feesten | automatisch | ✅ pass | 9a4c04b | De lijst toont nummers en namen; na het uitzetten staat nummer 2 er niet meer in |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.402 | Volle tassen geven een melding | automatisch | ❔ onbeslist | d4e508f | Fullbagger viel door de wereld en stierf | Fout in de testdata: hij stond 8,5 yard onder de grond. Hersteld. D-62: hersteld in `4f9cc9e` |
-| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | 🔁 fail, hersteld, hertest nodig | d4e508f | "You have too many pets already": met Outfitter erbij kan de jager de tijger niet temmen | D-64. De tweede keer riep het script eerst een oud dier; dat was er niet (D-65). D-64: hersteld in `ce638bc1`. D-65: hersteld in `ce638bc1` |
+| TC-6.402 | Volle tassen geven een melding | automatisch | ✅ pass | 9a4c04b | "Inventory is full.", 13 Soul Shards blijven 13, en de kill geeft ervaring |  |
+| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ✅ pass | 9a4c04b | De Young Stranglethorn Tiger wordt het huisdier naast Outfitter, met venster en balk | D-64 is hersteld |
 | TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ❔ onbeslist | d4e508f | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 |
-| TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.424 | Uitloggen met pet en companion | automatisch | ❔ onbeslist | d4e508f | Er was geen tijger om te tonen | Komt na 6.420, en dat lukt niet door D-64 |
-| TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Venster en balk tonen de imp en daarna de voidwalker; na het wegsturen zijn ze weg en staat Outfitter er nog |  |
+| TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ❔ onbeslist | 9a4c04b | Er kwam geen tijger in beeld | Gebruikt dezelfde tijger als 6.249. Past niet in een ronde met 6.249 |
+| TC-6.424 | Uitloggen met pet en companion | automatisch | ✅ pass | 9a4c04b | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  |
+| TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
+| TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ❔ onbeslist | 9a4c04b | De add-on startte niet | Fout in mijn gereedschap: zonder eigen toetsen schreef write-plan.ps1 een plan dat geen Lua is. Hersteld; kan pas na een nieuwe start, want de jager heeft nu een dier |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
@@ -1068,7 +1068,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.397 | Praten en roepen met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: zeggen en roepen komen aan beide kanten woord voor woord aan, ook in de tekstballon | De eerste keer meldde de controle een gemiste cast, terwijl hier niemand een spell doet |
 | TC-6.398 | Een groep met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: de uitnodiging komt aan, beide staan in elkaars groepsvenster en lezen elkaars groepsberichten |  |
 | TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ✅ pass | d4e508f | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  |
-| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | automatisch | ❔ onbeslist | 9a4c04b | De krijger keek nog niet naar de weg toen de trollen langsliepen | Hij krijgt nu meer tijd om te draaien. Ze komen een keer per start van de wereld langs |
 | TC-6.404 | Een patrouille loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.405 | Verkende gebieden blijven op de kaart staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1076,7 +1076,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ⬜ niet uitgevoerd |  |  | D-66: hersteld in `868bfe70` |
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | 9a4c04b | De krijger reed langs de leeuw en kreeg Dazed op een moment dat hij voor de leeuw moest staan | Dazed komt wel en gooit hem van de muilezel. Het script rijdt nu niet meer voorbij de leeuw; de krijger is dood tot een nieuwe start. D-66: hersteld in `868bfe70` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1108,7 +1108,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,3 en daarna weer 7,1 yard per seconde; de buff heet Travel Donkey en de spell staat in het spreukenboek | De ezel is grijs, maar zijn lading bedekt de ruiter bijna helemaal: alleen de laarzen zijn te zien (foto's van 6.431) |
+| TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1116,9 +1116,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.433 | Hearthstone op hetzelfde continent | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.434 | Hearthstone naar een ander continent | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.435 | Hearthstone terwijl een companion vecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.433 | Hearthstone op hetzelfde continent | automatisch | ❔ onbeslist | 9a4c04b | Porter en Pathmate staan na de Hearthstone binnen tien yard, zonder nieuwe oproep | Hoe ver het personage daarna liep is niet gemeten: de add-on keek nog op de kaart van Westfall. Hersteld |
+| TC-6.434 | Hearthstone naar een ander continent | automatisch | ❔ onbeslist | 9a4c04b | Ook vanaf een ander continent staan Porter en Pathmate na de Hearthstone binnen tien yard | Zelfde meetfout als 6.433 |
+| TC-6.435 | Hearthstone terwijl een companion vecht | automatisch | ✅ pass | 9a4c04b | Uit een gevecht reizen beiden mee en vechten thuis niet verder; Porter blijft staan waar het moet, 17 yard verder is Pathmate er wel |  |
 
 ## Defecten
 
@@ -1185,10 +1185,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-59 | nog geen | Prioriteit minor: companions en NPC's zakken of bewegen soms deels door grond en muren. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-60 | nog geen | Prioriteit minor: targeten en line of sight werken soms door muren heen, vooral in grotten. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |
-| D-62 | TC-6.402 | Zijn de tassen vol, dan komt er geen Soul Shard en ook geen melding: SpellCreateItem.create (SpellCreateItem.java) geeft zonder bericht op. CMaNGOS stuurt dan SMSG_INVENTORY_CHANGE_FAILURE met de reden (Aura::HandleChannelDeathItem, SpellAuras.cpp:3593). Gezien in de client: geen foutregel bij de dood van de tijger | 1de728d | 4f9cc9e | hersteld, nog niet bevestigd |
+| D-62 | TC-6.402 | Zijn de tassen vol, dan komt er geen Soul Shard en ook geen melding: SpellCreateItem.create (SpellCreateItem.java) geeft zonder bericht op. CMaNGOS stuurt dan SMSG_INVENTORY_CHANGE_FAILURE met de reden (Aura::HandleChannelDeathItem, SpellAuras.cpp:3593). Gezien in de client: geen foutregel bij de dood van de tijger | 1de728d | 4f9cc9e | bevestigd in de client |
 | D-63 | TC-6.223 | Een totem ontwijkt, pareert en blokt, en telt bij missen als gewoon wezen (MeleeTable.missChance en skillAvoid). Een tijger van level 30 raakt een totem van level 45 daardoor nooit: 42 keer niets in de client. CMaNGOS zet ontwijken, pareren en blokken voor totems uit (Totem.cpp:64) en geeft de extra kansen niet aan wat een speler bestuurt (Unit.cpp:3431 en 3463). Dat laatste geldt ook voor huisdieren van spelers | d4e508f | 20efa07b | hersteld, nog niet bevestigd |
-| D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f | ce638bc1 | hersteld, nog niet bevestigd |
-| D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | hersteld, nog niet bevestigd |
+| D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f | ce638bc1 | bevestigd in de client |
+| D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | bevestigd in de client |
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
@@ -1761,3 +1761,23 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.424 | 2026-12-27 | d4e508f | automatisch | 2 | ❔ onbeslist | Er was geen tijger om te tonen | Komt na 6.420, en dat lukt niet door D-64 | 20261227-170146-6.424-1 en 20261227-171154-6.424-1 |
 | TC-6.422 | 2026-12-27 | d4e508f | automatisch | 1 | ❔ onbeslist | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 | 20261227-170327-6.422-1 |
 | TC-6.342 | 2026-12-27 | d4e508f | automatisch | 1 | ✅ pass | Healing Trance kwam 14 s na de eerste Renew; Flash Heal kostte daarna 20 mana, 450 minder |  | 20261227-170441-6.342-1 |
+| TC-6.390 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Het recept is weg en de client zegt "You have learned how to create a new item: Elixir of Minor Agility." |  | 20261227-184729-6.390-1 |
+| TC-6.426 | 2026-12-27 | 9a4c04b | automatisch | 2 | ❔ onbeslist | De add-on startte niet | Fout in mijn gereedschap: zonder eigen toetsen schreef write-plan.ps1 een plan dat geen Lua is. Hersteld; kan pas na een nieuwe start, want de jager heeft nu een dier | 20261227-184903-6.426-1 en 20261227-190452-6.426-1 |
+| TC-6.422 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Venster en balk tonen de imp en daarna de voidwalker; na het wegsturen zijn ze weg en staat Outfitter er nog |  | 20261227-185155-6.422-1 |
+| TC-6.430 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar | 20261227-185401-6.430-1 |
+| TC-6.406 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | De krijger reed langs de leeuw en kreeg Dazed op een moment dat hij voor de leeuw moest staan | Dazed komt wel en gooit hem van de muilezel. Het script rijdt nu niet meer voorbij de leeuw; de krijger is dood tot een nieuwe start | 20261227-185548-6.406-1 |
+| TC-6.402 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | "Inventory is full.", 13 Soul Shards blijven 13, en de kill geeft ervaring |  | 20261227-185803-6.402-1 |
+| TC-6.223 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | De tijger beet de Searing Totem na een schot dood, en later de sjamaan | De sjamaan trekt de tijger nu eerst met Lightning Bolt; nagespeeld zonder client overleeft hij. Vraagt een nieuwe start | 20261227-190035-6.223-1 |
+| TC-6.420 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | De Young Stranglethorn Tiger wordt het huisdier naast Outfitter, met venster en balk | D-64 is hersteld | 20261227-190740-6.420-1 |
+| TC-6.424 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  | 20261227-190937-6.424-1 |
+| TC-6.425 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  | 20261227-191118-6.425-1 |
+| TC-6.403 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | De krijger keek nog niet naar de weg toen de trollen langsliepen | Hij krijgt nu meer tijd om te draaien. Ze komen een keer per start van de wereld langs | 20261227-191303-6.403-1 |
+| TC-6.249 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | De tijger stierf 0,2 s na het begin van een tweede Drain Soul, te kort om te beoordelen | Drain Soul begint nu later | 20261227-191521-6.249-1 |
+| TC-6.433 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | Porter en Pathmate staan na de Hearthstone binnen tien yard, zonder nieuwe oproep | Hoe ver het personage daarna liep is niet gemeten: de add-on keek nog op de kaart van Westfall. Hersteld | 20261227-191740-6.433-1 |
+| TC-6.434 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | Ook vanaf een ander continent staan Porter en Pathmate na de Hearthstone binnen tien yard | Zelfde meetfout als 6.433 | 20261227-191939-6.434-1 |
+| TC-6.435 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Uit een gevecht reizen beiden mee en vechten thuis niet verder; Porter blijft staan waar het moet, 17 yard verder is Pathmate er wel |  | 20261227-192139-6.435-1 |
+| TC-6.395 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Gelvas Grimegate komt en gaat met de Darkmoon Faire |  | 20261227-192340-6.395-1 |
+| TC-6.394 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | Greatfather Winter komt en gaat met Winter Veil |  | 20261227-192529-6.394-1 |
+| TC-6.396 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | De lijst toont nummers en namen; na het uitzetten staat nummer 2 er niet meer in |  | 20261227-192529-6.394-1 |
+| TC-6.249 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | Er kwam geen tijger in beeld | De tijger van de eerste poging was dood. Vraagt een nieuwe start | 20261227-192655-6.249-1 |
+| TC-6.423 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | Er kwam geen tijger in beeld | Gebruikt dezelfde tijger als 6.249. Past niet in een ronde met 6.249 | 20261227-192941-6.423-1 |

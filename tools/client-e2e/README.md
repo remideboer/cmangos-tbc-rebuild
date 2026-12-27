@@ -362,6 +362,21 @@ data, also for a script that begins the fight with a spell, and refuses a row th
 before that and are refused now: they need another enemy or character. A creature more than 90 yards from every player stands still, so a patrol
 does not finish its round without somebody near.
 
+### After round twenty-two, 27 December on 9a4c04b7
+
+Passed: `6.390`, `6.394` with `6.396`, `6.395`, `6.402`, `6.420`, `6.422`, `6.424`, `6.425`, `6.430` and `6.435`. Nothing failed. D-64 is gone.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.426` | A script without `Helpers` gave a plan that is no Lua, so the add-on never started | `write-plan.ps1` repaired; `evaluate-check.ps1` refuses such a plan |
+| `6.406` | The rider went past the lion, and every blow landed in the back | One step at a time until the lion strikes, then turn |
+| `6.223` | The tiger bit the totem dead at once | Lightning Bolt first, so that the tiger stays with the shaman |
+| `6.403` | The second key of the first step came too late: the warrior did not look at the road | 4.5 seconds in place of 3 |
+| `6.249` | The tiger died just as one Drain Soul gave way to the next | Drain Soul begins at 27 percent |
+| `6.433`, `6.434` | After the journey the map of the client still showed the old zone, so there was no distance | The add-on asks for the map of the new zone; seen to work in `6.435` |
+
+`6.406`, `6.223`, `6.403`, `6.426`, `6.433` and `6.434` need a new start of the world.
+
 ### After round twenty-one, 27 December on d4e508f3, the first one with two clients
 
 Passed: `6.430`, `6.431`, `6.398`, `6.342`, after a repair of the script `6.397` and `6.399`, and after a repair of the check and a second look at the

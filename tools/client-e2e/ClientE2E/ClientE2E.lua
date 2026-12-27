@@ -126,6 +126,8 @@ local function stacks(unit, wanted)
     return 0
 end
 
+local mapped -- the zone that the map shows
+
 -- Where the target stands: from -0.5 (left edge of the view) to 0.5, nil when its nameplate is not in view.
 -- The plate of the target is the only opaque one of that name.
 local function bearing()
@@ -738,6 +740,8 @@ local function sample(now)
         fact("bearing", at and string.format("at=%.1f", at) or "at=none")
     end
     if watch.position then
+        -- After a journey the map still shows the old zone, and says 0, 0.
+        if mapped ~= GetRealZoneText() then mapped = GetRealZoneText(); SetMapToCurrentZone() end
         local x, y = GetPlayerMapPosition("player")
         fact("position", string.format("x=%.0f;y=%.0f", x * 1000000, y * 1000000))
     end

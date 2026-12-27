@@ -565,3 +565,23 @@ TC-6.420;2026-12-27;d4e508f;automatisch;2;fail;"""You have too many pets already
 TC-6.424;2026-12-27;d4e508f;automatisch;2;inconclusive;Er was geen tijger om te tonen;Komt na 6.420, en dat lukt niet door D-64;20261227-170146-6.424-1 en 20261227-171154-6.424-1
 TC-6.422;2026-12-27;d4e508f;automatisch;1;inconclusive;De warlock was nog dood van 6.249;"Pas na een nieuwe start van de server; voortaan vóór 6.249";20261227-170327-6.422-1
 TC-6.342;2026-12-27;d4e508f;automatisch;1;pass;"Healing Trance kwam 14 s na de eerste Renew; Flash Heal kostte daarna 20 mana, 450 minder";;20261227-170441-6.342-1
+TC-6.390;2026-12-27;9a4c04b;automatisch;1;pass;"Het recept is weg en de client zegt ""You have learned how to create a new item: Elixir of Minor Agility.""";;20261227-184729-6.390-1
+TC-6.426;2026-12-27;9a4c04b;automatisch;2;inconclusive;De add-on startte niet;"Fout in mijn gereedschap: zonder eigen toetsen schreef write-plan.ps1 een plan dat geen Lua is. Hersteld; kan pas na een nieuwe start, want de jager heeft nu een dier";20261227-184903-6.426-1 en 20261227-190452-6.426-1
+TC-6.422;2026-12-27;9a4c04b;automatisch;1;pass;"Venster en balk tonen de imp en daarna de voidwalker; na het wegsturen zijn ze weg en staat Outfitter er nog";;20261227-185155-6.422-1
+TC-6.430;2026-12-27;9a4c04b;automatisch;1;pass;7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna;Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar;20261227-185401-6.430-1
+TC-6.406;2026-12-27;9a4c04b;automatisch;1;inconclusive;De krijger reed langs de leeuw en kreeg Dazed op een moment dat hij voor de leeuw moest staan;"Dazed komt wel en gooit hem van de muilezel. Het script rijdt nu niet meer voorbij de leeuw; de krijger is dood tot een nieuwe start";20261227-185548-6.406-1
+TC-6.402;2026-12-27;9a4c04b;automatisch;1;pass;"""Inventory is full."", 13 Soul Shards blijven 13, en de kill geeft ervaring";;20261227-185803-6.402-1
+TC-6.223;2026-12-27;9a4c04b;automatisch;1;inconclusive;De tijger beet de Searing Totem na een schot dood, en later de sjamaan;"De sjamaan trekt de tijger nu eerst met Lightning Bolt; nagespeeld zonder client overleeft hij. Vraagt een nieuwe start";20261227-190035-6.223-1
+TC-6.420;2026-12-27;9a4c04b;automatisch;1;pass;De Young Stranglethorn Tiger wordt het huisdier naast Outfitter, met venster en balk;D-64 is hersteld;20261227-190740-6.420-1
+TC-6.424;2026-12-27;9a4c04b;automatisch;1;pass;Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is;;20261227-190937-6.424-1
+TC-6.425;2026-12-27;9a4c04b;automatisch;1;pass;"Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan";;20261227-191118-6.425-1
+TC-6.403;2026-12-27;9a4c04b;automatisch;1;inconclusive;De krijger keek nog niet naar de weg toen de trollen langsliepen;Hij krijgt nu meer tijd om te draaien. Ze komen een keer per start van de wereld langs;20261227-191303-6.403-1
+TC-6.249;2026-12-27;9a4c04b;automatisch;1;inconclusive;De tijger stierf 0,2 s na het begin van een tweede Drain Soul, te kort om te beoordelen;Drain Soul begint nu later;20261227-191521-6.249-1
+TC-6.433;2026-12-27;9a4c04b;automatisch;1;inconclusive;Porter en Pathmate staan na de Hearthstone binnen tien yard, zonder nieuwe oproep;Hoe ver het personage daarna liep is niet gemeten: de add-on keek nog op de kaart van Westfall. Hersteld;20261227-191740-6.433-1
+TC-6.434;2026-12-27;9a4c04b;automatisch;1;inconclusive;Ook vanaf een ander continent staan Porter en Pathmate na de Hearthstone binnen tien yard;Zelfde meetfout als 6.433;20261227-191939-6.434-1
+TC-6.435;2026-12-27;9a4c04b;automatisch;1;pass;"Uit een gevecht reizen beiden mee en vechten thuis niet verder; Porter blijft staan waar het moet, 17 yard verder is Pathmate er wel";;20261227-192139-6.435-1
+TC-6.395;2026-12-27;9a4c04b;automatisch;1;pass;Gelvas Grimegate komt en gaat met de Darkmoon Faire;;20261227-192340-6.395-1
+TC-6.394;2026-12-27;9a4c04b;automatisch;1;pass;Greatfather Winter komt en gaat met Winter Veil;;20261227-192529-6.394-1
+TC-6.396;2026-12-27;9a4c04b;automatisch;1;pass;"De lijst toont nummers en namen; na het uitzetten staat nummer 2 er niet meer in";;20261227-192529-6.394-1
+TC-6.249;2026-12-27;9a4c04b;automatisch;1;inconclusive;Er kwam geen tijger in beeld;De tijger van de eerste poging was dood. Vraagt een nieuwe start;20261227-192655-6.249-1
+TC-6.423;2026-12-27;9a4c04b;automatisch;1;inconclusive;Er kwam geen tijger in beeld;Gebruikt dezelfde tijger als 6.249. Past niet in een ronde met 6.249;20261227-192941-6.423-1

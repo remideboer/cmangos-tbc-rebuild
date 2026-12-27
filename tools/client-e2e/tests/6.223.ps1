@@ -4,11 +4,13 @@ $enemy = 'Young Stranglethorn Tiger'
     Account = 'tester20'; Character = 'Emberhorn'; NeedsCommit = '6f19d4cb'
     Seconds = 330
     Patience = 30
-    Helpers = @{ F9 = "/target $enemy" }
+    Helpers = @{ F9 = "/target $enemy"; F7 = '/cast Lightning Bolt' }
     Watch = @{ log = $true; cast = $true; own = $true; totems = $true; xp = $true; deaths = $true; ally = @('Searing Totem III', 'Magma Totem II'); enemy = $enemy; plates = $true }
-    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
+    Steps = @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead -Turn) + @(
+        # Without blows of the shaman the tiger goes for the totem, which dies of one bite, and the shaman does not live long enough (run 20261227-190035).
+        @{ Keys = @('F7'); Every = 700; Observe = @{ name = 'pull'; cond = 'low'; at = 35; seconds = 45; setup = 'the tiger kept its health' } }
         @{ Keys = @('3'); Every = 45000; Observe = @{ name = 'searing'; cond = 'ally'; kind = 'SPELL_'; by = 'by=Searing Totem III'; seconds = 25 } }
-        @{ Keys = @(); Observe = @{ name = 'shoots'; cond = 'wait'; wait = 12; seconds = 14 } }
+        @{ Keys = @(); Observe = @{ name = 'shoots'; cond = 'wait'; wait = 7.5; seconds = 9 } }
         # Fire takes the place of fire. The totem lasts twenty seconds. The shaman does not strike.
         @{ Keys = @('6'); Every = 21500; Observe = @{ name = 'magma'; cond = 'ally'; kind = 'SPELL_'; by = 'by=Magma Totem II'; seconds = 25 } }
         @{ Keys = @('6'); Every = 21500; Observe = @{ name = 'die'; cond = 'death'; unit = $enemy; seconds = 110; setup = 'the tiger did not die' } }

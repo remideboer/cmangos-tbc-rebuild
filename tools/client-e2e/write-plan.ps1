@@ -16,7 +16,7 @@ $definition.Watch.combat = $true
 # A step that waits for a line of the chat or the combat log needs that log; 6.90 forgot it in round eleven.
 foreach ($step in $definition.Steps) { if ($step.Observe.cond -in 'chat', 'log', 'talk') { $definition.Watch[$step.Observe.cond] = $true } }
 $plan = [ordered]@{ run = $RunId; character = $definition.Character; seconds = $definition.Seconds
-    helpers = $definition.Helpers; watch = $definition.Watch }
+    helpers = $(if ($definition.Helpers) { $definition.Helpers } else { @{} }); watch = $definition.Watch }
 if ($definition.Spell) { $plan.spell = $definition.Spell }
 $steps = $definition.Steps | ForEach-Object { "        $(Lua $_.Observe)," }
 (@('ClientE2EPlan = {') + @($plan.Keys | ForEach-Object { "    $_ = $(Lua $plan[$_])," }) + '    steps = {' + $steps + '    },' + '}') -join "`n"

@@ -12,8 +12,8 @@ $enemy = 'Young Stranglethorn Tiger'
         # A bolt while it stands far away: on 27 December the warlock died with the tiger at one percent.
         @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'low'; at = 85; seconds = 30; setup = 'the tiger kept its health' } }
         @{ Keys = @('5'); Every = 900; Observe = @{ name = 'curse'; cond = 'debuff'; who = 'target'; spell = 'Curse of Agony'; seconds = 30; setup = 'no Curse of Agony' } }
-        # The curse and the drain alone take longer than this warlock lives.
-        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'weaken'; cond = 'low'; at = 35; seconds = 60; setup = 'the tiger kept its health' } }
+        # The curse and the drain alone take longer than this warlock lives. One Drain Soul takes 28 percent with the curse (run 20261227-191521).
+        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'weaken'; cond = 'low'; at = 27; seconds = 60; setup = 'the tiger kept its health' } }
         # A second press during the channel breaks it off before it does damage.
         @{ Keys = @('F6'); Every = 1000; Observe = @{ name = 'die'; cond = 'death'; unit = $enemy; seconds = 100; setup = 'the tiger did not die' } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
