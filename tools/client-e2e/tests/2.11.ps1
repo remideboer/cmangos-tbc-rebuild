@@ -21,7 +21,8 @@
     Judge = {
         $casts = @(Lines 'cast' 'spell=Holy Light')
         $heals = @(Lines 'log' 'SPELL_HEAL', 'spell=Holy Light', 'by=Knocked')
-        $kicks = @(Lines 'kick' 'casting=1')
+        # A kick just after a heal that was finished stops nothing, also when the observer still calls it one during a cast.
+        $kicks = @(Lines 'kick' 'casting=1' | Where-Object { $kick = $_; $before = @($casts | Where-Object { $_.At -le $kick.At -and $_.Text -match '^(start|succeeded)' }); !$before.Count -or $before[-1].Text -notlike 'succeeded*' })
         $bars = @(Lines 'bar')
         $errors = @(Lines 'error')
         $landed = 0; $went = 0; $silent = 0

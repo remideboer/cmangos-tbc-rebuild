@@ -71,7 +71,7 @@ characters:
     race: human
     class: warlock
     level: 40
-    at: {map: 0, x: -0.5, y: -417.0, z: 116.8, o: 4.45}
+    at: {map: 0, x: -0.5, y: -417.0, z: 117.2, o: 4.45}
     zone: 36
     spells: [18372]                                       # The talent Improved Drain Soul
     bar: [686, 6217, 8288]                                # Shadow Bolt, Curse of Agony, Drain Soul

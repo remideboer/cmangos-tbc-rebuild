@@ -2294,7 +2294,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.406 @auto
     Scenario: Een vijand slaat een ruiter van de ezel
       Gegeven "Bolter" op tester24 staat in Hillsbrad Foothills op 18 meter van een eenzame Starving Mountain Lion en is op Travel Donkey geklommen
-      Als ik naar de leeuw rijd, mij omdraai en met mijn rug naar hem toe blijf staan
+      Als ik de leeuw naar mij toe laat komen en hem een paar keer van voren laat slaan
+      Dan blijf ik op de ezel zitten
+      Als ik langs de leeuw rijd en met mijn rug naar hem toe blijf staan
       Dan val ik binnen ongeveer een halve minuut van de ezel, met het debuff-icoon Dazed
       En loop ik 4 seconden half zo snel
       Als ik daarna met mijn gezicht naar de leeuw sta
@@ -2305,10 +2307,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.407 @auto
     Scenario: Een companion met veel crit rating slaat vaak kritiek
       Gegeven "Duellist" op tester24 staat in Theramore naast een Theramore Combat Dummy en roept "Sharpeye" op als companion
-      Als ik de pop aanval en Sharpeye minstens veertig keer laat slaan
-      Dan is in het gevechtslogboek vrijwel elke klap van Sharpeye kritiek
+      Als ik de pop aanval en Sharpeye ongeveer honderd keer laat slaan
+      Dan is in het gevechtslogboek ongeveer 93 procent van de klappen van Sharpeye kritiek, en minstens 86 procent
+      # Zonder crit rating zou het 75 procent zijn: 69 door het niveauverschil en 6 door agility.
       En mist Sharpeye zelden
-      En zijn mijn eigen klappen, zonder crit rating, minder vaak kritiek: de pop is level 1, dus ongeveer drie van de vier
+      En zijn mijn eigen klappen, zonder crit rating, minder vaak kritiek: ongeveer 72 procent, want de pop is level 1
 
   Regel: Talenten en zegeningen tellen mee voor een companion
 

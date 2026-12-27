@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 316 | 189 | 1 | 0 | 8 | 118 |
-| **Totaal** | 497 | 295 | 1 | 0 | 10 | 191 |
+| Overig werk zonder eigen testpersonage | 316 | 198 | 1 | 0 | 2 | 115 |
+| **Totaal** | 497 | 304 | 1 | 0 | 4 | 188 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -304,10 +304,10 @@ Scenario's: [`06-onderbreken-en-debuffs.feature`](features/06-onderbreken-en-deb
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.11 | Snap Kick onderbreekt een heal | automatisch | ✅ pass | 9c7e963 | Cast stopt, "Interrupted" in beeld, geen heal | Beoordeeld met de aangepaste verwachting: het woord staat niet op de castbalk |
+| TC-2.11 | Snap Kick onderbreekt een heal | automatisch | ✅ pass | 98cf7b6 | Snap Kick breekt Holy Light af met "Interrupted" in beeld en de heal komt niet | Eerst als fout beoordeeld: een tweede schop kwam 0,2 s na een voltooide heal en telde mee. Controle hersteld, zelfde opname opnieuw beoordeeld |
 | TC-2.11b | Snap Kick gooit de speler omver | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.25 | Kick onderbreekt een vijand | automatisch | ✅ pass | 39505fb | Volgende Frostbolt na 5,4 s | Of de wizard tijdens de cast stilstaat, is niet te meten |
-| TC-6.26 | Pummel blokkeert vuurspells van de speler | automatisch | ✅ pass | 39505fb | Vuurspells 5 s dicht, Fireball weer na 5,1 s |  |
+| TC-6.26 | Pummel blokkeert vuurspells van de speler | automatisch | ✅ pass | 98cf7b6 | Alle vuurspells wachten 5 s na Pummel; Frostbolt werkt meteen weer |  |
 | TC-6.16 | Silence laat een caster vechten met zijn wapen | automatisch | ✅ pass | a4bda20 | Silence duurt 5,0 s, de cast stopt en de wizard loopt naar de speler |  |
 
 **Vijandelijke effecten staan bij de debuffs en eindigen vanzelf**
@@ -386,7 +386,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ✅ pass | 639c921 | 9 s met rust gelaten, slaat 2,7 s na de eerste klap terug |  |
+| TC-6.27 | Een defensieve vijand vecht alleen terug | automatisch | ✅ pass | 98cf7b6 | De Winterfall Runner liet mij 9 s met rust en sloeg 2,8 s na de eerste treffer terug |  |
 | TC-6.13a | De Servant of Allistarj blijft op 1 health | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.13b | De Stone of Binding doodt de Servant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -467,7 +467,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-3.8 | De fasen van Mr. Smite | automatisch | ✅ pass | f3b3ccd | Smite spreekt bij 59 en 31%, verdooft twee keer 10,0 s en loopt weg; speler en companion slaan dan niet |  |
+| TC-3.8 | De fasen van Mr. Smite | automatisch | ✅ pass | 98cf7b6 | Stomp op 65% en 32% health, beide keren 10 s gestund zonder eigen klappen | Met beide Defias Blackguards erbij |
 | TC-3.9 | Mr. Smite met een companion | automatisch | ✅ pass | dfefc3c | Hij loopt na 3,3 en 2,7 s weg en spreekt bij 61% en 32% |  |
 
 **VanCleef krijgt hulp**
@@ -880,7 +880,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ✅ pass | c0c1821 | Cleanse haalt Frostbolt binnen 0,2 s weg en Blessing of Might blijft staan | FreeEquipment aan. |
 | TC-6.221 | Vier totems, een per element | automatisch | ✅ pass | 39c59e2 | Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook | D-55 is weg |
 | TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ✅ pass | 4914923 | Op 22 yard van Stoneskin Totem is de buff weg, dichtbij komt hij terug, en met de totem verdwijnt hij |  |
-| TC-6.223 | Vuurtotems doen schade | automatisch | ❔ onbeslist | 9a4c04b | De tijger beet de Searing Totem na een schot dood, en later de sjamaan | De sjamaan trekt de tijger nu eerst met Lightning Bolt; nagespeeld zonder client overleeft hij. Vraagt een nieuwe start. D-63: hersteld in `20efa07b` |
+| TC-6.223 | Vuurtotems doen schade | automatisch | ✅ pass | 98cf7b6 | Searing Totem schiet elke 2,2 s, Magma Totem brandt elke 2 s en de kill geeft ervaring |  |
 | TC-6.224 | Wind en vuur op het wapen | automatisch | ✅ pass | 4914923 | Met Windfury Totem 5 extra klappen bij 30 klappen; met Flametongue Totem brandt elke klap |  |
 | TC-6.226 | De shaman betovert zijn hamer | automatisch | ✅ pass | 1de728d | Windfury geeft 2 extra klappen, Flametongue brandt voor 41 en Rockbiter brengt de schade op het karaktervenster van 102 naar 169 | FreeEquipment aan. |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
@@ -1056,10 +1056,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ✅ pass | 9a4c04b | De Young Stranglethorn Tiger wordt het huisdier naast Outfitter, met venster en balk | D-64 is hersteld |
 | TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Venster en balk tonen de imp en daarna de voidwalker; na het wegsturen zijn ze weg en staat Outfitter er nog |  |
-| TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ❔ onbeslist | 9a4c04b | Er kwam geen tijger in beeld | Gebruikt dezelfde tijger als 6.249. Past niet in een ronde met 6.249 |
+| TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ✅ pass | 98cf7b6 | De imp kwam in het gevecht, vuurde vijf keer Firebolt en had daarna venster en balk | Eerst als fout beoordeeld: de controle keek niet naar de casts van het huisdier. Hersteld, zelfde opname opnieuw beoordeeld |
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ✅ pass | 9a4c04b | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  |
 | TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
-| TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ❔ onbeslist | 9a4c04b | De add-on startte niet | Fout in mijn gereedschap: zonder eigen toetsen schreef write-plan.ps1 een plan dat geen Lua is. Hersteld; kan pas na een nieuwe start, want de jager heeft nu een dier |
+| TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ✅ pass | 98cf7b6 | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
@@ -1068,7 +1068,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.397 | Praten en roepen met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: zeggen en roepen komen aan beide kanten woord voor woord aan, ook in de tekstballon | De eerste keer meldde de controle een gemiste cast, terwijl hier niemand een spell doet |
 | TC-6.398 | Een groep met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: de uitnodiging komt aan, beide staan in elkaars groepsvenster en lezen elkaars groepsberichten |  |
 | TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ✅ pass | d4e508f | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  |
-| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | automatisch | ❔ onbeslist | 9a4c04b | De krijger keek nog niet naar de weg toen de trollen langsliepen | Hij krijgt nu meer tijd om te draaien. Ze komen een keer per start van de wereld langs |
+| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | automatisch | ✅ pass | 98cf7b6 | Drie Witherbark Trolls, de Headhunter en de Shadowcaster vochten binnen 3,5 s mee |  |
 | TC-6.404 | Een patrouille loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.405 | Verkende gebieden blijven op de kaart staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1076,19 +1076,19 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | 9a4c04b | De krijger reed langs de leeuw en kreeg Dazed op een moment dat hij voor de leeuw moest staan | Dazed komt wel en gooit hem van de muilezel. Het script rijdt nu niet meer voorbij de leeuw; de krijger is dood tot een nieuwe start. D-66: hersteld in `868bfe70` |
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | 98cf7b6 | Vier klappen van voren gooiden de ruiter niet uit het zadel; de klappen in de rug zijn niet gemeten | De halve draai werd een kwartslag, en na een eigen aanval stond de ruiter naast de ezel. Script aangepast. Vraagt een nieuwe start. D-66: hersteld in `868bfe70` |
 
 **Een companion heeft wat aan zijn gear**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.407 | Een companion met veel crit rating slaat vaak kritiek | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.407 | Een companion met veel crit rating slaat vaak kritiek | automatisch | ✅ pass | 98cf7b6 | 98 van 103 klappen van Sharpeye kritiek (verwacht 93 procent), 51 van 76 van de krijger zonder rating; geen missers | Een eerste poging werd afgekeurd op een grens van 95 procent die ik verkeerd had uitgerekend; de grens is nu 86, zonder crit rating zou het 75 procent zijn |
 
 **Talenten en zegeningen tellen mee voor een companion**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | automatisch | ✅ pass | 98cf7b6 | Sturdy heeft als companion dezelfde 5664 health als zelf, en 5804 met Blessing of Kings |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1101,7 +1101,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.409 | Uitgezette tutorialtips blijven uit | automatisch | ⬜ niet uitgevoerd |  |  | D-67: hersteld in `07295f05` |
+| TC-6.409 | Uitgezette tutorialtips blijven uit | automatisch | ✅ pass | 98cf7b6 | Na het uitzetten kwam er in een nieuwe login geen tutorialtip meer; geen fout over saveTutorials in world.log | Met de tips aan kwam er wel een. De eerste drie pogingen begonnen niet door een fout in het testscript |
 | TC-6.410 | De gekozen reputatie blijft op de ervaringsbalk staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.411 | Heroic blijft gekozen na een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-68: hersteld in `0bc46bfa` |
 
@@ -1136,8 +1136,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.433 | Hearthstone op hetzelfde continent | automatisch | ❔ onbeslist | 9a4c04b | Porter en Pathmate staan na de Hearthstone binnen tien yard, zonder nieuwe oproep | Hoe ver het personage daarna liep is niet gemeten: de add-on keek nog op de kaart van Westfall. Hersteld |
-| TC-6.434 | Hearthstone naar een ander continent | automatisch | ❔ onbeslist | 9a4c04b | Ook vanaf een ander continent staan Porter en Pathmate na de Hearthstone binnen tien yard | Zelfde meetfout als 6.433 |
+| TC-6.433 | Hearthstone op hetzelfde continent | automatisch | ✅ pass | 98cf7b6 | Porter en Pathmate staan na de Hearthstone binnen tien yard; Porter blijft staan en Pathmate volgt |  |
+| TC-6.434 | Hearthstone naar een ander continent | automatisch | ✅ pass | 98cf7b6 | Ook vanaf een ander continent reizen beiden mee; Porter blijft staan en Pathmate volgt |  |
 | TC-6.435 | Hearthstone terwijl een companion vecht | automatisch | ✅ pass | 9a4c04b | Uit een gevecht reizen beiden mee en vechten thuis niet verder; Porter blijft staan waar het moet, 17 yard verder is Pathmate er wel |  |
 
 ## Defecten
@@ -1206,11 +1206,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | D-60 | nog geen | Prioriteit minor: targeten en line of sight werken soms door muren heen, vooral in grotten. Gezien door Rémi in vermoedelijk Jasperlode Mine (Elwynn Forest) en de grot met de Vile Familiars in Valley of Trials | onbekend |  | open |
 | D-61 | TC-6.376 | Een ruil met een companion bewaart alleen de companion (SocialHandler.acceptTrade). Het voorwerp staat in item_instance nog op naam van de eigenaar, dus de insert van de companion botst met die rij en wordt zonder melding overgeslagen. Na een crash heeft de eigenaar het voorwerp weer en is het geruilde geld verdubbeld. CMaNGOS bewaart beide kanten in een transactie (HandleAcceptTradeOpcode). Gevonden in de code en nagespeeld in SavedTogetherTest | c0c1821 | 7184e4a | hersteld, nog niet bevestigd |
 | D-62 | TC-6.402 | Zijn de tassen vol, dan komt er geen Soul Shard en ook geen melding: SpellCreateItem.create (SpellCreateItem.java) geeft zonder bericht op. CMaNGOS stuurt dan SMSG_INVENTORY_CHANGE_FAILURE met de reden (Aura::HandleChannelDeathItem, SpellAuras.cpp:3593). Gezien in de client: geen foutregel bij de dood van de tijger | 1de728d | 4f9cc9e | bevestigd in de client |
-| D-63 | TC-6.223 | Een totem ontwijkt, pareert en blokt, en telt bij missen als gewoon wezen (MeleeTable.missChance en skillAvoid). Een tijger van level 30 raakt een totem van level 45 daardoor nooit: 42 keer niets in de client. CMaNGOS zet ontwijken, pareren en blokken voor totems uit (Totem.cpp:64) en geeft de extra kansen niet aan wat een speler bestuurt (Unit.cpp:3431 en 3463). Dat laatste geldt ook voor huisdieren van spelers | d4e508f | 20efa07b | hersteld, nog niet bevestigd |
+| D-63 | TC-6.223 | Een totem ontwijkt, pareert en blokt, en telt bij missen als gewoon wezen (MeleeTable.missChance en skillAvoid). Een tijger van level 30 raakt een totem van level 45 daardoor nooit: 42 keer niets in de client. CMaNGOS zet ontwijken, pareren en blokken voor totems uit (Totem.cpp:64) en geeft de extra kansen niet aan wat een speler bestuurt (Unit.cpp:3431 en 3463). Dat laatste geldt ook voor huisdieren van spelers | d4e508f | 20efa07b | bevestigd in de client |
 | D-64 | TC-6.420 | Met een companion erbij kan een jager niets temmen: "You have too many pets already". De client weigert Tame Beast zelf, zonder bericht aan de server, zolang het laagste bit van PLAYER_FIELD_BYTES aanstaat. CompanionService zet dat bit voor een companion (setControllingPet) | d4e508f | ce638bc1 | bevestigd in de client |
 | D-65 | TC-6.420 | Call Pet en Revive Pet lukken bij een jager zonder dier: de cast slaagt, Revive Pet duurt 10 s en kost de mana, en er gebeurt niets. CMaNGOS weigert met SPELL_FAILED_NO_PET (Spell.cpp:5950 en 5996) | d4e508f | ce638bc1 | bevestigd in de client |
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
-| D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | hersteld, nog niet bevestigd |
+| D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | bevestigd in de client |
 | D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 | 0bc46bfa | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
@@ -1803,3 +1803,17 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.396 | 2026-12-27 | 9a4c04b | automatisch | 1 | ✅ pass | De lijst toont nummers en namen; na het uitzetten staat nummer 2 er niet meer in |  | 20261227-192529-6.394-1 |
 | TC-6.249 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | Er kwam geen tijger in beeld | De tijger van de eerste poging was dood. Vraagt een nieuwe start | 20261227-192655-6.249-1 |
 | TC-6.423 | 2026-12-27 | 9a4c04b | automatisch | 1 | ❔ onbeslist | Er kwam geen tijger in beeld | Gebruikt dezelfde tijger als 6.249. Past niet in een ronde met 6.249 | 20261227-192941-6.423-1 |
+| TC-6.426 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  | 20261227-203620-6.426-1 |
+| TC-2.11 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Snap Kick breekt Holy Light af met "Interrupted" in beeld en de heal komt niet | Eerst als fout beoordeeld: een tweede schop kwam 0,2 s na een voltooide heal en telde mee. Controle hersteld, zelfde opname opnieuw beoordeeld | 20261227-203808-2.11-1 |
+| TC-3.8 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Stomp op 65% en 32% health, beide keren 10 s gestund zonder eigen klappen | Met beide Defias Blackguards erbij | 20261227-204025-3.8-1 |
+| TC-6.26 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Alle vuurspells wachten 5 s na Pummel; Frostbolt werkt meteen weer |  | 20261227-204339-6.26-1 |
+| TC-6.27 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | De Winterfall Runner liet mij 9 s met rust en sloeg 2,8 s na de eerste treffer terug |  | 20261227-204534-6.27-1 |
+| TC-6.223 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Searing Totem schiet elke 2,2 s, Magma Totem brandt elke 2 s en de kill geeft ervaring |  | 20261227-204806-6.223-1 |
+| TC-6.423 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | De imp kwam in het gevecht, vuurde vijf keer Firebolt en had daarna venster en balk | Eerst als fout beoordeeld: de controle keek niet naar de casts van het huisdier. Hersteld, zelfde opname opnieuw beoordeeld | 20261227-205012-6.423-1 |
+| TC-6.403 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Drie Witherbark Trolls, de Headhunter en de Shadowcaster vochten binnen 3,5 s mee |  | 20261227-205223-6.403-1 |
+| TC-6.406 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ❔ onbeslist | Vier klappen van voren gooiden de ruiter niet uit het zadel; de klappen in de rug zijn niet gemeten | De halve draai werd een kwartslag, en na een eigen aanval stond de ruiter naast de ezel. Script aangepast. Vraagt een nieuwe start | 20261227-205426-6.406-1 |
+| TC-6.433 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Porter en Pathmate staan na de Hearthstone binnen tien yard; Porter blijft staan en Pathmate volgt |  | 20261227-205744-6.433-1 |
+| TC-6.434 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Ook vanaf een ander continent reizen beiden mee; Porter blijft staan en Pathmate volgt |  | 20261227-205942-6.434-1 |
+| TC-6.407 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | 98 van 103 klappen van Sharpeye kritiek (verwacht 93 procent), 51 van 76 van de krijger zonder rating; geen missers | Een eerste poging werd afgekeurd op een grens van 95 procent die ik verkeerd had uitgerekend; de grens is nu 86, zonder crit rating zou het 75 procent zijn | 20261227-211433-6.407-1 |
+| TC-6.408 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Sturdy heeft als companion dezelfde 5664 health als zelf, en 5804 met Blessing of Kings |  | 20261227-210643-6.408-1 |
+| TC-6.409 | 2026-12-27 | 98cf7b6 | automatisch | 1 | ✅ pass | Na het uitzetten kwam er in een nieuwe login geen tutorialtip meer; geen fout over saveTutorials in world.log | Met de tips aan kwam er wel een. De eerste drie pogingen begonnen niet door een fout in het testscript | 20261227-211230-6.409-1 |

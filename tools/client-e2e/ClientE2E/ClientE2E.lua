@@ -1061,6 +1061,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         event("cast", CASTS[name] .. ";spell=" .. tostring(spell))
         if CASTS[name] == "start" then
             casting = {}
+        elseif CASTS[name] == "succeeded" then
+            casting = nil
         elseif casting and CASTS[name] ~= "failed" then
             -- "failed" also comes for a second press during the cast.
             casting.ended = casting.ended or GetTime()

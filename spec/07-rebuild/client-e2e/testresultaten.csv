@@ -585,3 +585,17 @@ TC-6.394;2026-12-27;9a4c04b;automatisch;1;pass;Greatfather Winter komt en gaat m
 TC-6.396;2026-12-27;9a4c04b;automatisch;1;pass;"De lijst toont nummers en namen; na het uitzetten staat nummer 2 er niet meer in";;20261227-192529-6.394-1
 TC-6.249;2026-12-27;9a4c04b;automatisch;1;inconclusive;Er kwam geen tijger in beeld;De tijger van de eerste poging was dood. Vraagt een nieuwe start;20261227-192655-6.249-1
 TC-6.423;2026-12-27;9a4c04b;automatisch;1;inconclusive;Er kwam geen tijger in beeld;Gebruikt dezelfde tijger als 6.249. Past niet in een ronde met 6.249;20261227-192941-6.423-1
+TC-6.426;2026-12-27;98cf7b6;automatisch;1;pass;Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik;;20261227-203620-6.426-1
+TC-2.11;2026-12-27;98cf7b6;automatisch;1;pass;"Snap Kick breekt Holy Light af met ""Interrupted"" in beeld en de heal komt niet";Eerst als fout beoordeeld: een tweede schop kwam 0,2 s na een voltooide heal en telde mee. Controle hersteld, zelfde opname opnieuw beoordeeld;20261227-203808-2.11-1
+TC-3.8;2026-12-27;98cf7b6;automatisch;1;pass;Stomp op 65% en 32% health, beide keren 10 s gestund zonder eigen klappen;Met beide Defias Blackguards erbij;20261227-204025-3.8-1
+TC-6.26;2026-12-27;98cf7b6;automatisch;1;pass;"Alle vuurspells wachten 5 s na Pummel; Frostbolt werkt meteen weer";;20261227-204339-6.26-1
+TC-6.27;2026-12-27;98cf7b6;automatisch;1;pass;De Winterfall Runner liet mij 9 s met rust en sloeg 2,8 s na de eerste treffer terug;;20261227-204534-6.27-1
+TC-6.223;2026-12-27;98cf7b6;automatisch;1;pass;Searing Totem schiet elke 2,2 s, Magma Totem brandt elke 2 s en de kill geeft ervaring;;20261227-204806-6.223-1
+TC-6.423;2026-12-27;98cf7b6;automatisch;1;pass;De imp kwam in het gevecht, vuurde vijf keer Firebolt en had daarna venster en balk;Eerst als fout beoordeeld: de controle keek niet naar de casts van het huisdier. Hersteld, zelfde opname opnieuw beoordeeld;20261227-205012-6.423-1
+TC-6.403;2026-12-27;98cf7b6;automatisch;1;pass;Drie Witherbark Trolls, de Headhunter en de Shadowcaster vochten binnen 3,5 s mee;;20261227-205223-6.403-1
+TC-6.406;2026-12-27;98cf7b6;automatisch;1;inconclusive;"Vier klappen van voren gooiden de ruiter niet uit het zadel; de klappen in de rug zijn niet gemeten";De halve draai werd een kwartslag, en na een eigen aanval stond de ruiter naast de ezel. Script aangepast. Vraagt een nieuwe start;20261227-205426-6.406-1
+TC-6.433;2026-12-27;98cf7b6;automatisch;1;pass;"Porter en Pathmate staan na de Hearthstone binnen tien yard; Porter blijft staan en Pathmate volgt";;20261227-205744-6.433-1
+TC-6.434;2026-12-27;98cf7b6;automatisch;1;pass;"Ook vanaf een ander continent reizen beiden mee; Porter blijft staan en Pathmate volgt";;20261227-205942-6.434-1
+TC-6.407;2026-12-27;98cf7b6;automatisch;1;pass;"98 van 103 klappen van Sharpeye kritiek (verwacht 93 procent), 51 van 76 van de krijger zonder rating; geen missers";"Een eerste poging werd afgekeurd op een grens van 95 procent die ik verkeerd had uitgerekend; de grens is nu 86, zonder crit rating zou het 75 procent zijn";20261227-211433-6.407-1
+TC-6.408;2026-12-27;98cf7b6;automatisch;1;pass;Sturdy heeft als companion dezelfde 5664 health als zelf, en 5804 met Blessing of Kings;;20261227-210643-6.408-1
+TC-6.409;2026-12-27;98cf7b6;automatisch;1;pass;"Na het uitzetten kwam er in een nieuwe login geen tutorialtip meer; geen fout over saveTutorials in world.log";Met de tips aan kwam er wel een. De eerste drie pogingen begonnen niet door een fout in het testscript;20261227-211230-6.409-1

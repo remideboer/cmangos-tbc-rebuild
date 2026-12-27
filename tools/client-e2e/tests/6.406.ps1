@@ -1,10 +1,11 @@
-# 6.406 A fight does not end a ride, but a blow in the back can: it dazes, and Dazed throws the rider off. No swing from the saddle.
+# 6.406 A fight does not end a ride, but a blow in the back can: it dazes, and Dazed throws the rider off.
+# The rider does not strike back: with its own attack the player is off the donkey at once (run 20261227-205426).
 $enemy = 'Starving Mountain Lion'
 @{
     Account = 'tester24'; Character = 'Bolter'; NeedsCommit = '868bfe70'
     Seconds = 240
     Patience = 30
-    Helpers = @{ F9 = "/target $enemy"; F6 = '/startattack' }
+    Helpers = @{ F9 = "/target $enemy" }
     Watch = @{ auras = $true; debuffs = $true; combat = $true; cast = $true; log = $true; deaths = $true; enemy = $enemy; plates = $true }
     Steps = @(
         @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }
@@ -15,18 +16,21 @@ $enemy = 'Starving Mountain Lion'
         @{ Keys = @(); Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 15; setup = 'the lion did not attack' } }
         @{ Keys = @('A:70'); Every = 700; Observe = @{ name = 'turn'; cond = 'ahead'; seconds = 25; setup = 'could not turn to the lion' } }
         # Face to face: no blow dazes.
-        @{ Keys = @('F6'); Every = 3000; Observe = @{ name = 'front'; cond = 'wait'; wait = 6; seconds = 8 } }
-        # Half a turn.
-        @{ Keys = @('A:1000'); Every = 600000; Observe = @{ name = 'back'; cond = 'debuff'; who = 'player'; spell = 'Dazed'; seconds = 34 } }
+        @{ Keys = @(); Observe = @{ name = 'front'; cond = 'wait'; wait = 6; seconds = 8 } }
+        # Past the lion, which comes after and strikes in the back. A turn with one long key ended half way (run 20261227-205426).
+        @{ Keys = @('W:1200'); Every = 600000; Observe = @{ name = 'back'; cond = 'debuff'; who = 'player'; spell = 'Dazed'; seconds = 34 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
-        # Face to face again.
-        @{ Keys = @('A:1000'); Every = 600000; Observe = @{ name = 'again'; cond = 'wait'; wait = 9; seconds = 11 } }
+        # Backwards past the lion, so that it stands in front again.
+        @{ Keys = @('S:2000'); Every = 600000; Observe = @{ name = 'again'; cond = 'wait'; wait = 9; seconds = 11 } }
     )
     NotProven = 'How often a blow in the back dazes', 'The half speed for four seconds'
     Problem = {
         $front = Step 'front'
         # While it turns to the lion a blow may already land in the back.
         if ($front -and @(Lines 'log' 'SPELL_AURA_APPLIED;spell=Dazed' | Where-Object { $_.At -lt $front.From }).Count) { return 'dazed before it stood face to face' }
+        $back = Step 'back'
+        # Nobody parries a blow in the back.
+        if ($back -and @(Lines 'log' 'SWING_MISSED', 'how=PARRY', "by=$($definition.Watch.enemy)" | Where-Object { $_.At -gt $back.From + 2 -and $_.At -le $back.To }).Count) { return 'the lion was not behind the rider' }
         OtherAttacker $definition.Watch.enemy
     }
     Judge = {
@@ -37,7 +41,6 @@ $enemy = 'Starving Mountain Lion'
         $landed = { param($from, $to) @(Lines 'log' 'SWING_DAMAGE', "by=$enemy" | Where-Object { $_.At -ge $from -and $_.At -le $to }).Count }
         $blows = & $landed $fight.From $front.To
         Check 'The ride goes on in the fight' $(if ($blows -ge 2) { & $donkey ($front.To - 0.1) }) "$blows blows from the front"
-        Check 'No swing from the saddle' (!@(Lines 'log' 'SWING_', 'by=Bolter' | Where-Object { $_.At -ge $fight.From -and $_.At -le $front.To }).Count) "$(@(Lines 'log' 'SWING_', 'by=Bolter').Count) own swings"
         if (!$back) { return }
         $blows = & $landed ($back.From + 1) $back.To
         # At 15 percent a blow for this level, 15 without a daze happen once in eleven times: do it again before you believe it.

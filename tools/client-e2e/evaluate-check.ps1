@@ -212,6 +212,9 @@ ExpectFail 'on the screen' (Verdict (Without $good '*|error|*')) 'no text on the
 $landed = $good[0..18] + '16.60|log|SPELL_HEAL;spell=Holy Light;by=Knocked;to=Knocked;amount=45;crit=0' + $good[19..20]
 ExpectFail 'does not land' (Verdict $landed) 'the heal landed after the kick'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*SPELL_HEAL*')) 'heals were never seen, so their absence proves nothing'
+# As in run 20261227-203808: a kick 0.2 seconds after a heal that was finished stops nothing.
+Expect 'PASS' (Verdict ($good + '16.00|cast|start;spell=Holy Light' + '18.50|cast|succeeded;spell=Holy Light' + '18.50|cast|stop;spell=Holy Light' + '18.55|log|SPELL_HEAL;spell=Holy Light;by=Knocked;to=Knocked;amount=45;crit=0' + '18.70|kick|casting=1')) 'the second kick came after the cast'
+Expect 'INCONCLUSIVE' (Verdict ($good[0..8] + '12.80|kick|casting=1' + '100.00|timeout|cast' + '100.00|done|hits=0')) 'the only kick came after the cast'
 Expect 'INCONCLUSIVE' (Verdict ($good[0..9] + '14.50|kick|casting=0', '100.00|timeout|cast', '100.00|done|hits=0')) 'no kick during a cast'
 ExpectSetup 'died' (Verdict ($good[0..9] + '40.00|setup|the character died', '40.00|done|hits=0')) 'the character died'
 
@@ -3650,22 +3653,23 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'goes on in the fight' (Verdict ($good + '33.00|buffs|names=')) 'the fight itself ends the ride'
 ExpectFail 'donkey is gone' (Verdict (Without $good '46.10|buffs*')) 'dazed, and still in the saddle'
 ExpectFail 'From the front' (Verdict ($good + '55.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter')) 'dazed from the front'
-ExpectFail 'No swing' (Verdict ($good + '35.00|log|SWING_DAMAGE;spell=Attack;by=Bolter;to=Starving Mountain Lion;amount=30;crit=0')) 'strikes from the saddle'
 $late = $start + (Late 'back' 42.2 112.2) + (Met 'end' 112.3 114.3) + '114.40|done|hits=0'
 ExpectFail 'in the back dazes' (Verdict ($late + @(0..27 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }))) 'never dazed in 28 blows'
 Expect 'INCONCLUSIVE' (Verdict ($late + @(0..9 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }))) 'too few blows'
+# As in run 20261227-205426: a quarter turn, so that the lion stood beside the rider. Nobody parries a blow in the back.
+ExpectSetup 'not behind' (Verdict ($late + @(0..27 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }) + '51.00|log|SWING_MISSED;spell=Attack;by=Starving Mountain Lion;to=Bolter;how=PARRY')) 'a parried blow in the back'
 ExpectSetup 'dazed before' (Verdict ($good + '31.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter')) 'a blow in the back before it stood face to face'
 
 $test = '6.407'
 $sharp = { param($count, $crits) @(0..($count - 1) | ForEach-Object { ('{0:0.00}' -f (21 + 1.4 * $_)).Replace(',', '.') + "|ally|SWING_DAMAGE;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;amount=300;crit=$([int] ($_ -lt $crits))" }) }
 $own = { param($count, $crits) @(0..($count - 1) | ForEach-Object { ('{0:0.00}' -f (21 + 3 * $_)).Replace(',', '.') + "|log|SWING_DAMAGE;spell=Attack;by=Duellist;to=Theramore Combat Dummy;amount=60;crit=$([int] ($_ -lt $crits))" }) }
-$frame = @('0.00|ready|Duellist') + (Met 'summon' 0.1 14) + (Met 'own' 14.1 17) + (Met 'fight' 17.1 20) + (Met 'blows' 20.1 110.1) + '110.20|done|hits=0'
-Expect 'PASS' (Verdict ($frame + (& $sharp 60 60) + (& $own 30 23))) 'good record'
-Expect 'PASS' (Verdict ($frame + (& $sharp 60 58) + (& $own 30 23) + '50.00|ally|SWING_MISSED;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;how=MISS')) 'one miss and two ordinary blows'
-ExpectFail 'Nearly every' (Verdict ($frame + (& $sharp 60 45) + (& $own 30 23))) 'as often as without rating: what every companion had before'
-ExpectFail 'seldom misses' (Verdict ($frame + (& $sharp 60 60) + (& $own 30 23) + @(30..39 | ForEach-Object { "$_.00|ally|SWING_MISSED;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;how=MISS" }))) 'one of seven misses'
-Expect 'INCONCLUSIVE' (Verdict ($frame + (& $sharp 30 30) + (& $own 30 23))) 'too few blows'
-Expect 'INCONCLUSIVE' (Verdict ($frame + (& $sharp 60 60) + (& $own 30 30))) 'everybody strikes critically here'
+$frame = @('0.00|ready|Duellist') + (Met 'summon' 0.1 14) + (Met 'own' 14.1 17) + (Met 'fight' 17.1 20) + (Met 'blows' 20.1 160.1) + '160.20|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (& $sharp 100 93) + (& $own 46 33))) 'good record'
+Expect 'PASS' (Verdict ($frame + (& $sharp 100 86) + (& $own 46 39) + '50.00|ally|SWING_MISSED;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;how=MISS')) 'one miss, and both at the edge of what luck does'
+ExpectFail 'as its rating says' (Verdict ($frame + (& $sharp 100 75) + (& $own 46 33))) 'as often as without rating: what every companion had before'
+ExpectFail 'seldom misses' (Verdict ($frame + (& $sharp 100 93) + (& $own 46 33) + @(30..44 | ForEach-Object { "$_.00|ally|SWING_MISSED;spell=Attack;by=Sharpeye;to=Theramore Combat Dummy;how=MISS" }))) 'one of seven misses'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (& $sharp 69 63) + (& $own 46 33))) 'too few blows'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (& $sharp 100 93) + (& $own 46 43))) 'everybody strikes critically here'
 ExpectSetup 'not summoned' (Verdict (@('0.00|ready|Duellist') + (Late 'summon' 0.1 30.1) + '30.10|setup|companion was not summoned' + '30.20|done|hits=0')) 'no companion'
 
 $test = '6.408-self'
@@ -3706,9 +3710,10 @@ ExpectSetup 'run 6.409-off' (Verdict ($good -replace 'tutorials=1$', 'tutorials=
 
 $test = '6.423'
 $start = @('0.00|ready|Midcaller', '0.10|combat|on=0', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'pull' 30 32) + '32.10|combat|on=1'
-$good = $start + (Met 'imp' 32.2 44) + '46.00|cast|start;spell=Firebolt;by=Pizrik' + '44.10|petbar|level=50;names=PET_ACTION_ATTACK/Firebolt' + (Met 'along' 44.1 54.1) + (Met 'over' 54.2 60) + '60.00|combat|on=0' + '60.20|portrait|shown=1;name=Pizrik;drawn=1;bar=1' + (Met 'end' 60.1 63.1) + '63.20|done|hits=0'
+$good = $start + (Met 'imp' 32.2 44) + '46.00|petcast|spell=Firebolt' + '44.10|petbar|level=50;names=PET_ACTION_ATTACK/Firebolt' + (Met 'along' 44.1 54.1) + (Met 'over' 54.2 60) + '60.00|combat|on=0' + '60.20|portrait|shown=1;name=Pizrik;drawn=1;bar=1' + (Met 'end' 60.1 63.1) + '63.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'fights along' (Verdict (Without $good '*spell=Firebolt*')) 'it looks on'
+ExpectFail 'fights along' (Verdict ((Without $good '*spell=Firebolt*') + '60.10|petcast|spell=Firebolt')) 'only after the fight'
 ExpectFail 'bar and window' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'no bar after the fight'
 ExpectFail 'blocked' (Verdict ($good + '45.00|blocked|by=CompanionPartyBar;call=PetActionBarFrame:Show()')) 'a protected call'
 Expect 'INCONCLUSIVE' (Verdict ($good + '40.00|combat|on=0')) 'the fight was over before the imp came'
@@ -3749,6 +3754,11 @@ foreach ($who in @(@('6.433', 'Hearther', 'told'), @('6.434', 'Voyager', 'stay')
 }
 ExpectFail 'does not fight at home' (Verdict ($good + '45.00|ally|SWING_DAMAGE;spell=Attack;by=Porter;to=Theramore Combat Dummy;amount=30;crit=0') 20 'CMSG_USE_ITEM') 'it fights on'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '35.00*') 20 'CMSG_USE_ITEM') 'the fight was over long before'
+
+# The runner loads these into one scope: of two functions with one name the last one wins (6.409, 27 December).
+$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1'
+$twice = @($loaded | ForEach-Object { Select-String -LiteralPath (Join-Path $PSScriptRoot $_) -Pattern '^function ([\w-]+)' } | ForEach-Object { $_.Matches[0].Groups[1].Value } | Group-Object | Where-Object Count -gt 1)
+if ($twice.Count) { throw "two functions of the runner have one name: $($twice.Name -join ', ')" }
 
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

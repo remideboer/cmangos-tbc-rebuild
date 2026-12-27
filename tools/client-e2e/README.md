@@ -317,7 +317,7 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round twenty-three: the numbers in `scenarios.csv`, on a world that has just started. `6.408-self` comes right before `6.408`, and `6.409-on`,
+Round twenty-four: `6.249` and `6.406`, on a world that has just started. `6.408-self` comes right before `6.408`, and `6.409-on`,
 `6.409-off` and `6.409` follow each other: the second login reads what the first one left.
 `6.377` needs `-Runs 5`; the runner counts in `world.log` what the saves did.
 In `6.341`, `6.255` and `6.254` the player has to die. `Watch.life` makes the observer go on after that: it records alive, dead or ghost,
@@ -348,7 +348,7 @@ does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone
 
 | Test | What | Seconds | Again without a restart |
 |---|---|---|---|
-| `6.407` | The critical strike rating on the gear of a companion counts: nearly every blow of Sharpeye is critical on a dummy of level 1, of the warrior beside it three of four | 200 | yes |
+| `6.407` | The critical strike rating on the gear of a companion counts: 93 percent of the blows of Sharpeye are critical on a dummy of level 1, against 75 without the rating | 250 | yes |
 | `6.408-self`, `6.408` | A companion has the health of its talents, and that of Blessing of Kings | 40, 200 | yes, both |
 | `6.409-on`, `6.409-off`, `6.409` | The tips for new players stay off after a new login. The first two show that a tip does come when they are on | 50, 90, 90 | yes, all three |
 
@@ -360,6 +360,21 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
+### After round twenty-three, 27 December on 98cf7b6e
+
+Passed: `2.11`, `3.8`, `6.26`, `6.27`, `6.223`, `6.403`, `6.407`, `6.408`, `6.409`, `6.423`, `6.426`, `6.433` and `6.434`. No fault of the server was found.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `2.11` | A kick 0.2 seconds after a finished heal counted as one during a cast | The observer forgets a cast that succeeded, and the judge leaves such a kick out; the same record passes |
+| `6.423` | The judge did not read `petcast`, the lines in which the imp casts | It does; the same record passes |
+| `6.407` | The line of 95 percent was a miscalculation: with this gear the chance is 93 | 86 percent in at least 90 blows, and a run of 140 seconds; done again |
+| `6.409` | `Told` was already a function of `two-clients.ps1`, so the script stopped before the client started | Another name, and `evaluate-check.ps1` refuses such a pair; done again |
+| `6.249` | Drainer stood 0.4 yards under the ground, which only the world with its maps can see | z is 117.2 |
+| `6.406` | One long A gave a quarter turn, not half a one; and with its own attack the rider was off the donkey | The rider goes past the lion and does not strike |
+
+`6.249` and `6.406` need a new start of the world.
 
 ### New in round twenty-two
 

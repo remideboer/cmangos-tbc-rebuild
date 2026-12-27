@@ -23,7 +23,12 @@ $enemy = 'Hulking Mountain Lion'
         $imp = Step 'imp'; $along = Step 'along'; $end = Step 'end'
         if (!$imp -or !$imp.Met) { return }
         Check 'The imp comes during the fight' $(if ((Held 'combat' $imp.To).F.on -eq 1) { $true }) "$((Held 'combat' $imp.To).Text)"
-        if ($along) { $bolt = First @(Lines 'cast' 'Firebolt'); if (!$bolt) { $bolt = First @(Lines 'log' 'Firebolt') }; Check 'and fights along' ([bool] $bolt) "$($bolt.Text)" }
+        $over = Step 'over'
+        # It joins when the warlock attacks or is struck, so all of the fight counts.
+        if ($along -and $over) {
+            $bolts = @(Lines 'petcast' 'Firebolt' | Where-Object { $_.At -gt $imp.To -and $_.At -le $over.To }).Count
+            Check 'and fights along' ($bolts -gt 0) "$bolts times Firebolt"
+        }
         if (!$end) { return }
         $window = Held 'portrait' $end.To; $names = "$((Held 'petbar' $end.To).F.names)"
         Check 'After the fight its bar and window are there' ($window.F.shown -eq 1 -and $window.F.bar -eq 1 -and $names -match 'Firebolt') "$($window.Text) $names"
