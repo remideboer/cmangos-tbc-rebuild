@@ -58,12 +58,15 @@ class ClientScenarioTest {
     private static final int HEAL_SECONDS = 5;
     private static final int LONGEST_ROUND_SECONDS = 3600;
     private static final float SAME_PLACE = 3f;
+    /** A script attacks its enemy within this time; who walks by later does not matter. */
+    private static final int HELP_SECONDS = 30;
 
     private List<ClientScenario> rows;
     private Map<String, TestCharacter> roster;
     private String missing;
     private DbPool db;
     private World world;
+    private PullHelpers helpers;
 
     @BeforeAll
     void bootTheLabWorld(@TempDir Path dir) throws Exception {
@@ -82,6 +85,7 @@ class ClientScenarioTest {
         Files.writeString(conf, "TestAccount.Enable = 1\nTestAccount.RosterDir = " + testers + "\nDataDir = " + data
                 + "\nmmap.enabled = 0\n");
         world = new World(Conf.load(conf, null), null, db, null);
+        helpers = new PullHelpers(world, db);
         int id = 7;
         for (String login : TestRoster.read(testers).logins()) {
             world.testAccounts.put(login, new World.Account(id++, login, new byte[40], 0, 1, "Win", "x86"));
@@ -124,6 +128,7 @@ class ClientScenarioTest {
                 refused("a wall in between", "x;;Ogreheal;placed 0 -4780 -4114 309;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;20;60;;;;;;", "something stands between"),
                 refused("a character that dies", "x;;Runaway;;Razormane Water Seeker;16;6;meet;400;400;;;;;;", "dies after"),
                 refused("a second enemy", "x;;Ogreheal;;Mo'grosh Mystic;35;6;leave;60;60;;;;;;", "attacked by [Mo'grosh Enforcer] too"),
+                refused("a friend that comes to help", "x;;Shipmate;36 -26 -792;Mr. Smite;40;1;none;5;60;;;;;;", "[Defias Blackguard] would help"),
                 refused("another start place", "x;;Runaway;1 0 0;;;;none;1;60;;;;;;", "content/testers starts it at"),
                 refused("an empty bag", "x;;Shiv;;;;;none;1;60;;5140*21;;;;", "carries 20 of item 5140, needs 21"),
                 refused("too little mana", "x;;Zealous;;;;;none;1;60;33072*90;;;;;", "mana and has"),
@@ -270,6 +275,7 @@ class ClientScenarioTest {
         /** Whether the enemy could be seen at some moment; behind a wall no spell reaches it. */
         private boolean sight;
         private int lowest = 100;
+        private final Set<String> friends = new TreeSet<>();
 
         Rehearsal(ClientScenario row) {
             this.row = row;
@@ -312,6 +318,10 @@ class ClientScenarioTest {
                         : String.format("%s did not come within %d yards, nearest %.0f", name, row.within(), distance));
             }
             leave();
+            friends.removeAll(row.names());
+            if (!friends.isEmpty()) {
+                problems.add(friends + " would help " + target.name);
+            }
             Set<String> strangers = new TreeSet<>(attackers);
             strangers.removeAll(row.names());
             if (!strangers.isEmpty()) {
@@ -434,6 +444,9 @@ class ClientScenarioTest {
         }
 
         private void watch(int second) {
+            if (target != null && target.alive() && !target.inCombat && second <= HELP_SECONDS) {
+                friends.addAll(helpers.of(map, p.mapId, target));
+            }
             sight |= target != null && p.alive() && world.surfaces().lineOfSight().clear(p, target);
             lowest = Math.min(lowest, p.health() * 100 / Math.max(1, p.maxHealth()));
             if (!p.alive()) {

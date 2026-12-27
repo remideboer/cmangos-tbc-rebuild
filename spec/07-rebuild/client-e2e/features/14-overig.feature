@@ -2123,7 +2123,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog
       Dan is dat nog zo
 
-    @TC-6.390 @handmatig
+    @TC-6.390 @auto
     Scenario: Een hogere rang en een recept
       Gegeven "Brewscholar" op tester20 heeft Alchemy op 60 van 75
       Als ik Alchemy (Journeyman) koop
@@ -2155,7 +2155,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog
       Dan biedt Old Man Barlo vandaag geen dagelijkse quest meer aan
 
-    @TC-6.394 @handmatig
+    @TC-6.394 @auto
     Scenario: Winter Veil in Ironforge
       Gegeven "Feastgoer" op tester20 staat in The Commons in Ironforge
       Als ik ".holiday start 2" typ
@@ -2164,7 +2164,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik ".holiday stop 2" typ
       Dan zijn Greatfather Winter en de versiering weg
 
-    @TC-6.395 @handmatig
+    @TC-6.395 @auto
     Scenario: De Darkmoon Faire bij Goldshire
       Gegeven "Fairgoer" op tester20 staat op het veld naast Goldshire
       Als ik ".holiday start 84" typ
@@ -2172,7 +2172,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik bij Gelvas Grimegate 5 Tickets - Darkmoon Flower inlever
       Dan zijn vijf Darkmoon Faire Prize Tickets weg en heb ik een Darkmoon Flower
 
-    @TC-6.396 @handmatig
+    @TC-6.396 @auto
     Scenario: De lijst van lopende feesten
       Gegeven "Feastgoer" op tester20 is ingelogd
       Als ik ".holiday list" typ
@@ -2217,7 +2217,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de voidwalker met de petbalk wegstuur
       Dan verdwijnen de petbalk en het petvenster, blijft Outfitter staan en crasht de client niet
 
-    @TC-6.423 @handmatig
+    @TC-6.423 @auto
     Scenario: Een demon oproepen midden in een gevecht
       Gegeven "Demonist" vecht met "Outfitter" erbij en heeft geen demon
       Als ik tijdens het gevecht de imp oproep
@@ -2232,14 +2232,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Outfitter oproep en weer wegstuur
       Dan blijven de tijger en zijn petbalk staan
 
-    @TC-6.425 @handmatig
+    @TC-6.425 @auto
     Scenario: Een weggestuurd dier terugroepen met een companion erbij
       Gegeven "Tamer" heeft zijn tijger en "Outfitter" bij zich
       Als ik de tijger met Dismiss Pet wegstuur en daarna Call Pet gebruik
       Dan staat de tijger weer naast mij, met de petbalk en het petvenster
       En is Outfitter er nog
 
-    @TC-6.426 @handmatig
+    @TC-6.426 @auto
     Scenario: Call Pet en Revive Pet zonder dier
       Gegeven "Tamer" heeft geen dier en geen companion bij zich
       Als ik Call Pet en daarna Revive Pet gebruik
@@ -2269,9 +2269,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als "Commoner" Flash Heal op "Orcspeaker" doet
       Dan stijgt de health van "Orcspeaker" met het bedrag dat het gevechtslog bij Flash Heal noemt
 
-    @TC-6.403 @handmatig
+    @TC-6.403 @auto
     Scenario: Vijanden die bij elkaar horen vallen samen aan
-      Gegeven "Packhunter" op tester24 staat in Arathi Highlands ten westen van vijf trollen van Witherbark
+      Gegeven "Packhunter" op tester24 staat in Arathi Highlands naast de weg van vijf trollen van Witherbark
       Als ik één van de vijf aanval
       Dan vallen de andere vier mij na ongeveer twee seconden ook aan
       En als ik ver genoeg wegren, lopen ze samen terug
@@ -2291,7 +2291,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een klap in de rug kan versuffen
 
-    @TC-6.406 @handmatig
+    @TC-6.406 @auto
     Scenario: Een vijand slaat een ruiter van de ezel
       Gegeven "Bolter" op tester24 staat in Hillsbrad Foothills op 18 meter van een eenzame Starving Mountain Lion en is op Travel Donkey geklommen
       Als ik naar de leeuw rijd, mij omdraai en met mijn rug naar hem toe blijf staan

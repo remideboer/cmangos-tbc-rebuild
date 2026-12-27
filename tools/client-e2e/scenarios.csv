@@ -1,6 +1,6 @@
 test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark
 2.1;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
-2.11;;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Only a new start of the world brings a dead Knocked back
+2.11;no;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Other bandits help the one that is attacked, and Knocked dies
 2.4;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;240;;;;;yes;Charge moves it
 2.5-cooldown;;Lifetap;;;;;none;60;100;27222*1;;;;;
 2.5-healthstone;;Lifetap;;;;;none;45;70;;6265*1;;;;
@@ -41,8 +41,8 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.21;;Sapper;0 -9210.5 -1029;Defias Rogue Wizard;30;12;leave;90;190;;;;yes;yes;
 6.22;;Golemite;0 -10206.3 1255.6;Harvest Golem;26;12;strike;60;90;;;647;yes;yes;
 6.25;;Kicker;;Defias Rogue Wizard;20;12;strike;40;140;;;;yes;yes;
-6.26;;Kicked;;Defias Knuckleduster;20;12;leave;60;120;133*4/116*1;;;yes;;
-6.27;;Defensive;1 6824 -2308;Winterfall Runner;10;48;meet 50;100;200;992*2;;;;yes;The Runners walk past once per start of the world
+6.26;no;Kicked;;Defias Knuckleduster;20;12;leave;60;120;133*4/116*1;;;yes;;A Defias Pathstalker helps the Knuckleduster
+6.27;no;Defensive;1 6824 -2308;Winterfall Runner;10;48;meet 50;100;200;992*2;;;;yes;The Runners help each other, and Defensive dies
 6.28;;Chilled;0 -9026.8 -1072.4;Defias Rogue Wizard;35;12;meet 28;60;130;;;;yes;yes;
 6.29;;Sundered;0 -5599.7 -3933.3;Stonesplinter Digger;18;12;meet;120;230;;;19939;yes;yes;
 6.3;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;200;;;;;;
@@ -85,7 +85,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 7.1-again;;Shadowfang;any;;;;none;30;80;;;;;;Inside the instance, right after 7.1
 7.10;;Shadowport;33 -75 2142;Archmage Arugal;45;12;leave;45;140;585*1;;;;yes;
 8.1;;Daredevil;1 -8418.0 1502.0;;;;none;60;205;;;;;yes;Also judges 8.2
-3.8;;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;
+3.8;no;Shipmate;36 -26 -792;Mr. Smite/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;The Blackguards of Mr. Smite fight along
 3.10;;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
 7.11;;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
 6.189;;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
@@ -181,7 +181,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.248;;Igniter;;;;;none;60;90;10138*1/6129*1;;;;;
 6.256;;Innerfocus;;Theramore Combat Dummy;25;12;none;60;130;25368*4/34433*1;;;;;
 6.282;;Execute;;Theramore Combat Dummy;8;12;none;60;190;;;;;;
-6.306;4;Sunderer;;Quillfang Ravager;28;12;meet;90;330;7386*20;;;;yes;Fights an enemy of about the own level. Also judges 6.364
+6.306;;Sunderer;;Quillfang Ravager;28;12;meet;90;330;7386*20;;;;yes;Fights an enemy of about the own level. Also judges 6.364
 6.309;;Gassed;;;;;none;1;70;;;;;;Dies in the gas. Only once after a start of the world
 6.310;;Shackle;;Servant of Allistarj/Shadowsworn Thug/Shadowsworn Cultist/Shadowsworn Adept;20;12;meet;60;130;;;;yes;yes;Whoever joins strikes the warrior as well
 6.311;;Chainbolt;;Theramore Combat Dummy;8;12;none;60;130;25442*4/30823*1;;;;;
@@ -210,7 +210,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.236;;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;17*1/10893*1;;;;yes;
 6.246;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;220;697*1/3700*1;6265*1;;;;The voidwalker fights
 6.250;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;130;688*1;;;;;The imp shoots at the tiger
-6.249;10;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;290;6217*1/7641*4/8288*2;;;yes;yes;
+6.249;12;Demonist;any;Young Stranglethorn Tiger;45;12;leave;60;290;6217*1/7641*4/8288*2;;;yes;yes;
 6.253;;Outfitter;any;Young Stranglethorn Tiger;45;12;meet;60;250;;;;;yes;
 6.259;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2894*1;;;;;Once in 20 minutes
 6.259-earth;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2062*1;;;;;Two minutes or more after 6.259, once in 20 minutes
@@ -244,17 +244,28 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.254;;Stonekeeper;;Magma Elemental;75;0;none;60;260;693*1;6265*1;;;yes;Walks up to its death. Only after a new start of the world
 6.328;;Shredder;;Theramore Combat Dummy;8;12;none;60;200;768*1;;;;;
 6.377;;Defender;;;;;none;1;375;;;;;;Five runs: -Runs 5
-6.397-a;1;Commoner;;;;;none;1;330;;;;;;Two clients: run-two-clients.ps1 -Test 6.397
+6.397-a;;Commoner;;;;;none;1;330;;;;;;Two clients: run-two-clients.ps1 -Test 6.397
 6.397-b;;Orcspeaker;;;;;none;1;200;;;;;;Two clients
-6.398-a;2;Commoner;;;;;none;1;330;;;;;;Two clients
+6.398-a;;Commoner;;;;;none;1;330;;;;;;Two clients
 6.398-b;;Orcspeaker;;;;;none;1;200;;;;;;Two clients
-6.399-a;3;Commoner;;;;;none;1;330;2061*1;;;;;Two clients
+6.399-a;;Commoner;;;;;none;1;330;2061*1;;;;;Two clients
 6.399-b;;Orcspeaker;;;;;none;1;200;1456*3;;;;;Two clients
 6.402;6;Fullbagger;;Young Stranglethorn Tiger;30;12;none;45;270;7641*4;6265*13;;yes;yes;Only after a new start of the world
 6.223;7;Emberhorn;;Young Stranglethorn Tiger;34;12;none;60;330;6364*1;5176*1;;yes;yes;Only after a new start of the world
-6.342;11;Trancer;;Defias Bandit;10;12;none;60;330;;28823*1;;;;The buff is a matter of luck
+6.342;;Trancer;;Defias Bandit;10;12;none;60;330;;28823*1;;;;The buff is a matter of luck
 6.420;8;Tamer;;Young Stranglethorn Tiger;34;12;none;60;210;;;;;yes;With Outfitter as companion
-6.422;5;Demonist;any;;;;none;1;200;;6265*2;;;;With Outfitter as companion
+6.422;3;Demonist;any;;;;none;1;200;;6265*2;;;;With Outfitter as companion
 6.424;9;Tamer;any;;;;none;1;130;;;;;;After 6.420
-6.430;12;Donkeyrider;;;;;none;1;100;;;;;yes;Needs the client patch with spell and display 60002
-6.431;13;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002
+6.430;4;Donkeyrider;;;;;none;1;120;;;;;yes;Needs the client patch with spell and display 60002
+6.431;;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002
+6.390;1;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
+6.426;2;Tamer;;;;;none;1;70;;;;;;Before 6.420
+6.406;5;Bolter;;Starving Mountain Lion;25;12;meet;50;240;;;;;yes;
+6.425;10;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
+6.423;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;230;688*1/7641*2;;;yes;yes;With Outfitter as companion. Not in one round with 6.249: the same tiger
+6.403;11;Packhunter;;Witherbark Troll/Witherbark Headhunter/Witherbark Shadowcaster;;;none;20;180;;;;;yes;Once per start of the world: the five trolls run past, and do not come back
+6.433;13;Hearther;;;;;none;1;210;;6948*1;;;yes;With Porter and Pathmate, the stone works once an hour
+6.434;14;Voyager;;;;;none;1;230;;6948*1;;;yes;With Porter and Pathmate
+6.435;15;Bailer;;Theramore Combat Dummy;14;12;none;20;230;;6948*1;;;yes;With Porter and Pathmate
+6.395;16;Fairgoer;;;;;none;1;90;;;;;;
+6.394;17;Feastgoer;;;;;none;1;130;;;;;;Also judges 6.396

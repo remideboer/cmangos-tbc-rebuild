@@ -1,13 +1,14 @@
 # Enemies that help each other. Login tester24, same password as tester.
 account: tester24
 characters:
-  # Arathi Highlands, 59 yards west of a patrol of five Witherbark trolls (level 30 to 35), next to a Highland Strider.
+  # Arathi Highlands, 15 yards beside the road of a patrol of five Witherbark trolls (level 30 to 35), who stand 95 yards
+  # to the west. They wait until a player is within 90 yards; ten yards ahead they come past, once per start of the world.
   - name: Packhunter
     tests: "6.403 and 6.404"
     race: human
     class: warrior
     level: 46
-    at: {map: 0, x: -1292.0, y: -3530.5, z: 54.1, o: 0.0}
+    at: {map: 0, x: -1135.0, y: -3546.0, z: 51.5, o: 3.14}
     zone: 45
     bar: [6603, 100, 7384, 2458, 355]                     # Attack, Charge, Overpower, Berserker Stance, Taunt
 

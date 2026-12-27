@@ -1,0 +1,43 @@
+# 6.406 A fight does not end a ride, but a blow in the back can: it dazes, and Dazed throws the rider off. No swing from the saddle.
+$enemy = 'Starving Mountain Lion'
+@{
+    Account = 'tester24'; Character = 'Bolter'; NeedsCommit = '868bfe70'
+    Seconds = 240
+    Patience = 30
+    Helpers = @{ F9 = "/target $enemy"; F6 = '/startattack' }
+    Watch = @{ auras = $true; debuffs = $true; combat = $true; cast = $true; log = $true; deaths = $true; enemy = $enemy; plates = $true }
+    Steps = @(@{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }) +
+        @(& (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Ahead) + @(
+        @{ Keys = @('W:200'); Every = 1200; Observe = @{ name = 'fight'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 40; setup = 'the lion did not attack' } }
+        # Face to face: no blow dazes.
+        @{ Keys = @('F6'); Every = 3000; Observe = @{ name = 'front'; cond = 'wait'; wait = 6; seconds = 8 } }
+        # Half a turn.
+        @{ Keys = @('A:1000'); Every = 600000; Observe = @{ name = 'back'; cond = 'debuff'; who = 'player'; spell = 'Dazed'; seconds = 34 } }
+        @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
+        # Face to face again.
+        @{ Keys = @('A:1000'); Every = 600000; Observe = @{ name = 'again'; cond = 'wait'; wait = 9; seconds = 11 } }
+    )
+    NotProven = 'How often a blow in the back dazes', 'The half speed for four seconds'
+    Problem = { OtherAttacker $definition.Watch.enemy }
+    Judge = {
+        $enemy = $definition.Watch.enemy
+        $fight = Step 'fight'; $front = Step 'front'; $back = Step 'back'; $end = Step 'end'
+        if (!$fight -or !$front) { return }
+        $donkey = { param($at) "$((Held 'buffs' $at).F.names)" -match 'Travel Donkey' }
+        $landed = { param($from, $to) @(Lines 'log' 'SWING_DAMAGE', "by=$enemy" | Where-Object { $_.At -ge $from -and $_.At -le $to }).Count }
+        $blows = & $landed $fight.From $front.To
+        Check 'The ride goes on in the fight' $(if ($blows -ge 2) { & $donkey ($front.To - 0.1) }) "$blows blows from the front"
+        Check 'No swing from the saddle' (!@(Lines 'log' 'SWING_', 'by=Bolter' | Where-Object { $_.At -ge $fight.From -and $_.At -le $front.To }).Count) "$(@(Lines 'log' 'SWING_', 'by=Bolter').Count) own swings"
+        if (!$back) { return }
+        $blows = & $landed ($back.From + 1) $back.To
+        # At 15 percent a blow for this level, 15 without a daze happen once in eleven times: do it again before you believe it.
+        Check 'A blow in the back dazes' $(if ($back.Met) { $true } elseif ($blows -ge 15) { $false }) "$blows blows in the back"
+        if ($back.Met -and $end) { Check 'and the donkey is gone' (!(& $donkey $end.To)) "$((Held 'buffs' $end.To).F.names)" }
+        $again = Step 'again'
+        if (!$back.Met -or !$again) { return }
+        # The first two seconds are the turn itself.
+        $dazed = @(Lines 'log' 'SPELL_AURA_APPLIED;spell=Dazed' | Where-Object { $_.At -gt $again.From + 2 -and $_.At -le $again.To }).Count
+        $blows = & $landed ($again.From + 2) $again.To
+        Check 'From the front it does not come back' $(if ($dazed) { $false } elseif ($blows -ge 3) { $true }) "$blows blows, $dazed times dazed"
+    }
+}

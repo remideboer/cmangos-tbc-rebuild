@@ -1,9 +1,9 @@
 # 6.430 At level 1 Travel Donkey gives a donkey that is 30 percent faster than walking, without training.
 @{
     Account = 'tester23'; Character = 'Donkeyrider'; NeedsCommit = 'fb9d4d9b'
-    Seconds = 100
+    Seconds = 120
     Patience = 30
-    Helpers = @{ F5 = '/dismount' }
+    Helpers = @{ F5 = '/dismount'; F6 = '/run MoveViewRightStart(1)'; F7 = '/run MoveViewRightStop()' }
     Watch = @{ auras = $true; position = $true; cast = $true; known = @('Travel Donkey') }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 16; seconds = 19 } }
@@ -12,6 +12,11 @@
         # The spell takes three seconds on one place.
         @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 20 } }
         @{ Keys = @('E:1100'); Every = 60000; Observe = @{ name = 'ride'; cond = 'wait'; wait = 2.5; seconds = 5 } }
+        # The camera goes round, so that the pictures show the rider from the side and from the front.
+        @{ Keys = @('F6'); Every = 60000; Observe = @{ name = 'round 1'; cond = 'wait'; wait = 0.9; seconds = 3 } }
+        @{ Keys = @(); Observe = @{ name = 'round 2'; cond = 'wait'; wait = 0.5; seconds = 3 } }
+        @{ Keys = @(); Observe = @{ name = 'round 3'; cond = 'wait'; wait = 0.5; seconds = 3 } }
+        @{ Keys = @('F7'); Every = 1000; Observe = @{ name = 'round 4'; cond = 'wait'; wait = 1.2; seconds = 3 } }
         @{ Keys = @('F5'); Every = 2500; Observe = @{ name = 'down'; cond = 'faded'; who = 'player'; spell = 'Travel Donkey'; seconds = 10 } }
         @{ Keys = @('Q:1200'); Every = 60000; Observe = @{ name = 'walk again'; cond = 'wait'; wait = 2.5; seconds = 5 } }
     )

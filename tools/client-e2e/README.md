@@ -343,6 +343,25 @@ The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the 
 clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
 does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
 
+### New in round twenty-two
+
+| Test | What | Seconds | Again without a restart |
+|---|---|---|---|
+| `6.390` | A recipe that is read teaches the elixir and is gone. Not the trainer | 60 | no, it uses up the recipe |
+| `6.394`, `6.395` | `.holiday` in the client: Greatfather Winter and the Darkmoon Faire come and go. `6.394` also judges the list of `6.396` | 130, 90 | yes |
+| `6.403` | A pull of one troll brings the other four of its patrol | 180 | no, the patrol passes once per start of the world |
+| `6.406` | A fight does not end a ride; Dazed by a blow in the back does | 240 | yes |
+| `6.423` | An imp called in the middle of a fight beside a companion | 230 | no, not in one round with `6.249` |
+| `6.425`, `6.426` | Dismiss Pet and Call Pet beside a companion; Call Pet and Revive Pet without a beast | 140, 70 | `6.426` before `6.420`, `6.425` after it |
+| `6.433` to `6.435` | Two companions travel along with the Hearthstone: same continent, another one, and out of a fight | 210 to 230 | no, the stone waits an hour |
+
+### Enemies that help each other
+
+Since 4bbb6856 an enemy brings those of its group and its friends within five yards. The check before a round (`PullHelpers`) reads them from the
+data, also for a script that begins the fight with a spell, and refuses a row that does not name them. `2.11`, `3.8`, `6.26` and `6.27` passed
+before that and are refused now: they need another enemy or character. A creature more than 90 yards from every player stands still, so a patrol
+does not finish its round without somebody near.
+
 ### After round twenty-one, 27 December on d4e508f3, the first one with two clients
 
 Passed: `6.430`, `6.431`, `6.398`, `6.342`, after a repair of the script `6.397` and `6.399`, and after a repair of the check and a second look at the

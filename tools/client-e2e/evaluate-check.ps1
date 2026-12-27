@@ -3606,5 +3606,100 @@ ExpectFail 'the same' (Verdict ($good -replace 'all=(.*)x800', 'all=$1x799') 20 
 Expect 'INCONCLUSIVE' (Verdict $good 20 '{}') 'the log was not read'
 ExpectSetup 'does not measure' (Verdict $good 20 ($server -replace 'measured=12', 'measured=0')) 'TickMetrics is off'
 
+# --- Round 22
+$test = '6.390'
+$good = @('0.00|ready|Brewscholar', '0.10|bag|i2553=1') + (Met 'load' 0.1 0.2) + '15.00|chat|You have learned how to create a new item: Elixir of Minor Agility.' + '15.10|bag|i2553=0' + (Met 'read' 0.3 15.2) + (Met 'end' 15.3 17.3) + '17.40|done|hits=0'
+Expect 'PASS' (Verdict $good 20 'CMSG_USE_ITEM') 'good record'
+ExpectFail 'says what' (Verdict (Without $good '*|chat|*') 20 'CMSG_USE_ITEM') 'nothing is learned'
+ExpectFail 'used up' (Verdict (@('0.00|ready|Brewscholar', '0.10|bag|i2553=1') + (Met 'load' 0.1 0.2) + (Late 'read' 0.3 20.3) + '20.40|done|hits=0') 20 'CMSG_USE_ITEM') 'the recipe stays'
+
+$test = '6.394'
+$good = @('0.00|ready|Feastgoer') + (Met 'list' 0.1 13) + '13.00|chat|Running: 2 Feast of Winter Veil, 34 Brew of the Month December' + (Met 'on' 13.2 14) + (Met 'there' 14.1 15) + (Met 'off' 15.1 16) + (Met 'gone' 16.1 23.1) + (Met 'nobody' 23.2 23.3) +
+    '24.00|chat|Running: 34 Brew of the Month December' + (Met 'list again' 23.4 24) + (Met 'on again' 24.1 25) + (Met 'back' 25.1 26) + '26.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'he is gone' (Verdict ((Without $good '*nobody') + (Late 'nobody' 23.2 25.2))) 'he stays'
+ExpectFail 'sits in' (Verdict ((Without $good '*|there') + (Late 'there' 14.1 29.1))) 'he is not there'
+ExpectFail 'comes back' (Verdict ((Without $good '*|back') + (Late 'back' 25.1 40.1))) 'he does not come back'
+ExpectFail 'no longer has number 2' (Verdict ($good -replace 'Running: 34', 'Running: 2 Feast of Winter Veil, 34')) 'the list does not change'
+ExpectSetup 'may not use' (Verdict (@('0.00|ready|Feastgoer', '13.00|chat|You do not have access to that command.') + (Late 'list' 0.1 40.1) + '40.20|done|hits=0')) 'no rights'
+
+$test = '6.395'
+$good = @('0.00|ready|Fairgoer') + (Met 'before' 0.1 17.1) + (Met 'nobody' 17.2 17.3) + (Met 'on' 17.4 18) + (Met 'there' 18.1 19) + (Met 'look' 19.1 23.1) + (Met 'off' 23.2 24) + (Met 'after' 24.1 31.1) + (Met 'empty' 31.2 31.3) + '31.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'comes with' (Verdict ((Without $good '*|there') + (Late 'there' 18.1 33.1))) 'no fair'
+ExpectFail 'goes with' (Verdict ((Without $good '*|empty') + (Late 'empty' 31.2 33.2))) 'the fair stays'
+ExpectSetup 'already there' (Verdict (@('0.00|ready|Fairgoer') + (Met 'before' 0.1 17.1) + (Late 'nobody' 17.2 19.2) + '19.20|setup|the fair was already there' + '19.30|done|hits=0')) 'the first Sunday of the month'
+
+$test = '6.403'
+$blow = { param($at, $by) "$at|log|SWING_DAMAGE;spell=Attack;by=$by;to=Packhunter;amount=40;crit=0" }
+$start = @('0.00|ready|Packhunter') + (Met 'wake' 0.1 13) + (Met 'pass by' 13.1 17) + (Met 'pull' 17.1 20) + '20.50|foe|n=1;guid=0x1' + (& $blow '20.50' 'Witherbark Troll')
+$more = @('23.00|foe|n=2;guid=0x2', '23.50|foe|n=3;guid=0x3', (& $blow '23.00' 'Witherbark Troll'), (& $blow '23.20' 'Witherbark Headhunter'), '24.00|log|SPELL_DAMAGE;spell=Shadow Bolt;by=Witherbark Shadowcaster;to=Packhunter;amount=60;crit=0')
+$rest = (Met 'fight' 20.1 27.1) + (Met 'away' 27.2 55) + '55.10|done|hits=0'
+Expect 'PASS' (Verdict ($start + $more + $rest)) 'good record'
+ExpectFail 'three Witherbark' (Verdict ($start + (Without $more '*|foe|*') + $rest)) 'one troll'
+ExpectFail 'Headhunter' (Verdict ($start + (Without $more '*Headhunter*') + $rest)) 'one stays behind'
+ExpectFail 'within some seconds' (Verdict ($start + ($more -replace '^24\.00', '26.50') + $rest)) 'one comes late'
+ExpectSetup 'before the pull' (Verdict ($start + $more + $rest + (& $blow '16.00' 'Witherbark Troll'))) 'they saw the character'
+
+$test = '6.406'
+$blow = { param($at) "$at|log|SWING_DAMAGE;spell=Attack;by=Starving Mountain Lion;to=Bolter;amount=20;crit=0" }
+$start = @('0.00|ready|Bolter', '0.10|buffs|names=Battle Shout', '15.00|buffs|names=Travel Donkey') + (Met 'mount' 0.1 15) + (Met 'fight' 30 32) + (& $blow '32.00') + (& $blow '34.00') + (& $blow '36.00') + (Met 'front' 32.1 42.1)
+$good = $start + (& $blow '44.00') + (& $blow '46.00') + '46.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter' + '46.10|buffs|names=' + (Met 'back' 42.2 46.1) + (Met 'end' 46.2 48.2) +
+    (& $blow '51.00') + (& $blow '53.00') + (& $blow '55.00') + (Met 'again' 48.3 62.3) + '62.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'goes on in the fight' (Verdict ($good + '33.00|buffs|names=')) 'the fight itself ends the ride'
+ExpectFail 'donkey is gone' (Verdict (Without $good '46.10|buffs*')) 'dazed, and still in the saddle'
+ExpectFail 'From the front' (Verdict ($good + '55.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter')) 'dazed from the front'
+ExpectFail 'No swing' (Verdict ($good + '35.00|log|SWING_DAMAGE;spell=Attack;by=Bolter;to=Starving Mountain Lion;amount=30;crit=0')) 'strikes from the saddle'
+$late = $start + (Late 'back' 42.2 112.2) + (Met 'end' 112.3 114.3) + '114.40|done|hits=0'
+ExpectFail 'in the back dazes' (Verdict ($late + @(0..27 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }))) 'never dazed in 28 blows'
+Expect 'INCONCLUSIVE' (Verdict ($late + @(0..9 | ForEach-Object { & $blow "$(44 + 2 * $_).00" }))) 'too few blows'
+
+$test = '6.423'
+$start = @('0.00|ready|Demonist', '0.10|combat|on=0', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'pull' 30 32) + '32.10|combat|on=1'
+$good = $start + (Met 'imp' 32.2 44) + '46.00|cast|start;spell=Firebolt;by=Pizrik' + '44.10|petbar|level=36;names=PET_ACTION_ATTACK/Firebolt' + (Met 'along' 44.1 54.1) + (Met 'over' 54.2 60) + '60.00|combat|on=0' + '60.20|portrait|shown=1;name=Pizrik;drawn=1;bar=1' + (Met 'end' 60.1 63.1) + '63.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'fights along' (Verdict (Without $good '*spell=Firebolt*')) 'it looks on'
+ExpectFail 'bar and window' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'no bar after the fight'
+ExpectFail 'blocked' (Verdict ($good + '45.00|blocked|by=CompanionPartyBar;call=PetActionBarFrame:Show()')) 'a protected call'
+Expect 'INCONCLUSIVE' (Verdict ($good + '40.00|combat|on=0')) 'the fight was over before the imp came'
+
+$test = '6.425'
+$good = @('0.00|ready|Tamer', '0.10|pet|name=Cat;health=100;max=1100', '0.10|petbar|level=30;names=Attack/Follow', '0.10|portrait|shown=1;name=Cat;drawn=0;bar=1') + (Met 'there' 0.1 16.1) + (Met 'summon' 16.2 18) + (Met 'dismiss' 18.1 24) + '24.10|pet|name=none;health=0;max=0' + '24.10|portrait|shown=0;name=none;drawn=0;bar=0' +
+    (Met 'away' 24.1 27.1) + '28.00|pet|name=Cat;health=100;max=1100' + '28.00|portrait|shown=1;name=Cat;drawn=0;bar=1' + (Met 'call' 27.2 28.1) + (Met 'back' 28.2 31.2) + (Met 'other' 31.3 32) + '32.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'sends it away' (Verdict (Without $good '24.10|pet|*')) 'the tiger stays'
+ExpectFail 'brings it back' (Verdict (@($good | Where-Object { $_ -notmatch 'call|back|other|^28|done' }) + (Late 'call' 27.2 47.2) + '47.30|done|hits=0')) 'it does not come'
+ExpectFail 'window and bar' (Verdict ($good + '30.00|portrait|shown=1;name=Cat;drawn=0;bar=0')) 'no bar'
+ExpectFail 'Outfitter is still' (Verdict ((Without $good '*|other') + (Late 'other' 31.3 41.3))) 'the companion is gone'
+ExpectSetup 'no tiger' (Verdict ($good -replace '^0\.10\|pet\|name=Cat', '0.10|pet|name=none')) 'no pet'
+
+$test = '6.426'
+$good = @('0.00|ready|Tamer', '0.10|pet|name=none;health=0;max=0', '0.10|rage|now=1350') + (Met 'nobody' 0.1 0.2) + (Met 'load' 0.3 14.3) + '14.80|error|You do not have a pet' + (Met 'call' 14.4 17.4) + '17.90|error|You do not have a pet' + (Met 'revive' 17.5 29.5) + '29.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Call Pet says' (Verdict (Without $good '14.80*')) 'silence'
+ExpectFail 'no cast of Revive' (Verdict ($good + '18.00|cast|start;spell=Revive Pet;by=Tamer')) 'the old cast of ten seconds'
+ExpectFail 'No mana' (Verdict ($good + '28.00|rage|now=270')) 'it costs mana'
+ExpectSetup 'already has' (Verdict (@('0.00|ready|Tamer') + (Late 'nobody' 0.1 20.1) + '20.10|setup|the hunter already has a pet' + '20.20|done|hits=0')) 'after 6.420'
+
+# The Hearthstone with two companions. The walk at the end is 15 yards.
+$home1 = (Met 'home' 24 38) + '38.00|inside|on=0;zone=Elwynn Forest' + (Met 'arrive' 38.1 42.1) + '43.00|near|ten=1' + (Met 'porter' 42.2 43) + (Met 'pathmate' 43.1 44) + '40.00|position|x=500000;y=500000'
+$walked = (Met 'walk' 47 52) + '50.00|position|x=500000;y=506500' + '53.00|near|ten=0' + (Met 'left behind' 52.1 55.1) + '55.90|near|ten=1' + (Met 'along' 55.2 56) + (Met 'end' 56.1 57.6) + '57.70|done|hits=0'
+$called = (Met 'first' 0.1 14) + (Met 'second' 14.1 16) + '14.00|chat|Companion summoned: Porter' + '16.00|chat|Companion summoned: Pathmate'
+foreach ($who in @(@('6.433', 'Hearther', 'told'), @('6.434', 'Voyager', 'stay'), @('6.435', 'Bailer', 'stay'))) {
+    $test = $who[0]
+    $good = @("0.00|ready|$($who[1])", '0.10|inside|on=0;zone=Westfall', '0.10|near|ten=0') + $called + (Met $who[2] 44.1 46.6) + $home1 + $walked
+    if ($test -eq '6.435') { $good += (Met 'select' 16.1 17) + (Met 'fight' 17.1 20) + '20.00|ally|SWING_DAMAGE;spell=Attack;by=Porter;to=Theramore Combat Dummy;amount=30;crit=0' + '35.00|ally|SWING_DAMAGE;spell=Attack;by=Porter;to=Theramore Combat Dummy;amount=30;crit=0' }
+    Expect 'PASS' (Verdict $good 20 'CMSG_USE_ITEM') 'good record'
+    ExpectFail 'Pathmate is there' (Verdict ((Without $good '*|pathmate') + (Late 'pathmate' 43.1 53.1)) 20 'CMSG_USE_ITEM') 'one is left behind'
+    ExpectFail 'called again' (Verdict ($good + '40.00|chat|Companion summoned: Porter') 20 'CMSG_USE_ITEM') 'it was called again'
+    ExpectFail 'stays where' (Verdict ($good -replace '^53\.00\|near\|ten=0', '53.00|near|ten=1') 20 'CMSG_USE_ITEM') 'it does not stay'
+    ExpectFail 'Pathmate follows' (Verdict ($good -replace '^55\.90\|near\|ten=1', '55.90|near|ten=0') 20 'CMSG_USE_ITEM') 'it does not follow'
+    Expect 'INCONCLUSIVE' (Verdict ($good -replace 'y=506500', 'y=501000') 20 'CMSG_USE_ITEM') 'a wall in front of the character'
+    ExpectSetup 'not used: No' (Verdict (@($good | Where-Object { [double] $_.Split('|')[0] -lt 24 }) + '26.00|error|No' + (Late 'home' 24 99) + '99.10|done|hits=0') 20 'CMSG_USE_ITEM') 'the stone still waits'
+}
+ExpectFail 'does not fight at home' (Verdict ($good + '45.00|ally|SWING_DAMAGE;spell=Attack;by=Porter;to=Theramore Combat Dummy;amount=30;crit=0') 20 'CMSG_USE_ITEM') 'it fights on'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '35.00*') 20 'CMSG_USE_ITEM') 'the fight was over long before'
+
 Remove-Item -LiteralPath $file
 "ok, $cases cases"

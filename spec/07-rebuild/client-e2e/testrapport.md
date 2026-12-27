@@ -1044,22 +1044,22 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.387 | Slag om de Barrens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.388 | Boeren op de vlucht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.389 | Een beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.390 | Een hogere rang en een recept | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.390 | Een hogere rang en een recept | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.391 | Een quest uit een voorwerp, die bij een kist eindigt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.392 | Stof inleveren, één keer en steeds opnieuw | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.393 | Een dagelijkse quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.394 | Winter Veil in Ironforge | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.395 | De Darkmoon Faire bij Goldshire | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.396 | De lijst van lopende feesten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.394 | Winter Veil in Ironforge | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.395 | De Darkmoon Faire bij Goldshire | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.396 | De lijst van lopende feesten | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.402 | Volle tassen geven een melding | automatisch | ❔ onbeslist | d4e508f | Fullbagger viel door de wereld en stierf | Fout in de testdata: hij stond 8,5 yard onder de grond. Hersteld. D-62: hersteld in `4f9cc9e` |
 | TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | 🔁 fail, hersteld, hertest nodig | d4e508f | "You have too many pets already": met Outfitter erbij kan de jager de tijger niet temmen | D-64. De tweede keer riep het script eerst een oud dier; dat was er niet (D-65). D-64: hersteld in `ce638bc1`. D-65: hersteld in `ce638bc1` |
 | TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ❔ onbeslist | d4e508f | De warlock was nog dood van 6.249 | Pas na een nieuwe start van de server; voortaan vóór 6.249 |
-| TC-6.423 | Een demon oproepen midden in een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ❔ onbeslist | d4e508f | Er was geen tijger om te tonen | Komt na 6.420, en dat lukt niet door D-64 |
-| TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.426 | Call Pet en Revive Pet zonder dier | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
@@ -1068,7 +1068,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.397 | Praten en roepen met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: zeggen en roepen komen aan beide kanten woord voor woord aan, ook in de tekstballon | De eerste keer meldde de controle een gemiste cast, terwijl hier niemand een spell doet |
 | TC-6.398 | Een groep met de andere factie | automatisch | ✅ pass | d4e508f | Twee clients: de uitnodiging komt aan, beide staan in elkaars groepsvenster en lezen elkaars groepsberichten |  |
 | TC-6.399 | Een groepslid van de andere factie genezen | automatisch | ✅ pass | d4e508f | Twee clients: Flash Heal van 207 werkt op de andere factie; de balk in het groepsvenster gaat mee |  |
-| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.403 | Vijanden die bij elkaar horen vallen samen aan | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.404 | Een patrouille loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.405 | Verkende gebieden blijven op de kaart staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1076,7 +1076,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | handmatig | ⬜ niet uitgevoerd |  |  | D-66: hersteld in `868bfe70` |
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ⬜ niet uitgevoerd |  |  | D-66: hersteld in `868bfe70` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
