@@ -34,9 +34,18 @@ An NPC walks with the player who took its quest, talks, meets ambushes, and deci
 - Tervosh's part with Hendel is `creature_movement_template` 4967 with its scripts; the quest is done when his teleport reaches Hendel.
 - Simplified: Slim's friend appears without the spell Call Friends; the council goes for Faerleia at once instead of walking up first.
 
+## Quests in which the NPC holds out
+
+- Bartleby (1640) is a fight as above: at 15 percent he gives up and the quest is done.
+- Triage (6622 Hammerfall, 6624 Theramore): after 10 seconds, and then every 8 to 10 seconds with at most one patient left, there are two or three soldiers in the bunks with 75, 50 or 30 percent of their health. That lasts 43, 30 or 24 seconds. CMaNGOS takes 30 health a second, from health by level; `MinLevelHealth`, which this server uses, would give Theramore twice the time and Hammerfall half. A Triage Bandage saves one. Fifteen saved is enough, the sixth death is one too many.
+- Counterattack! (4021): the banner completes the quest, not the battle, so Regthar keeps talking to everybody and nothing fails. A dead Kolkar is replaced after 10 seconds, a dead defender after 12, or after 1 when more than three others are gone too. After twenty dead Kolkar the warlord comes. The battle ends with his death or after 20 minutes; who still fights then stays a minute.
+- The Balance of Light and Shadow (7622): five waves of 11 to 15 peasants walk from the road to Eris, eight archers shoot at them and now and then two or three footsoldiers come for the player. A wave comes when nobody of the last one is on the way any more. Fifty safe completes the quest, fifteen dead fails it. The group may be 150 yards away.
+- On a way: Kanati (4966) meets three assassins, Belnistrasz (3525) does not fight back during the four and a half minutes of his ritual, and Sha'heen (10218) stops for two ambushes, two nexus terrors and Shadow Lord Xiraxis.
+- Not built: Regthar's gossip option that starts the battle again (give up the quest and take it again), and The Cleaner, who comes for helpers of the priest.
+
 ## Code
 
-`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts`, `Followers` and `Rivals`; 70 quests.
+`escort/EscortPlan` is the story of one quest, `escort/Escort` runs it, `escort/Trail` is the way of a follower, `escort/Escorts` holds those of a map. The plans are in `KalimdorEscorts`, `EasternEscorts`, `OutlandEscorts`, `Followers`, `Rivals`, `Triage`, `Counterattack` and `SafePassage`; 78 quests.
 
 ## Left out
 
@@ -45,4 +54,4 @@ An NPC walks with the player who took its quest, talks, meets ambushes, and deci
 
 ## Acceptance
 
-`TP-SL34-798` to `807` and `809` to `811`, client 6.370 to 6.375 and 6.379 to 6.383.
+`TP-SL34-798` to `807` and `809` to `815`, client 6.370 to 6.375 and 6.379 to 6.388.

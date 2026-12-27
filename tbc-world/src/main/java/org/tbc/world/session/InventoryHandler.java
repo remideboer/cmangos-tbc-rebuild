@@ -1126,7 +1126,8 @@ public final class InventoryHandler {
                                 used == null ? 0 : used.recoveryMs()), world.nowMs());
                         takeCastItem(s, world, it, proto, spellSlot);
                         if (target instanceof Creature struck) {
-                            SpellHits.struck(world, map, p, struck, before, spellId);
+                            SpellHits.struck(world, map, p, struck,
+                                    world.spells.rules.healthBefore(struck, before), spellId);
                         } else {
                             SpellHits.landed(world, map, p, target, spellId);
                         }

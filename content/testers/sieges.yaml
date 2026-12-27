@@ -1,0 +1,60 @@
+# Quests in which the NPC stays and others come to it. Login tester19, same password as tester.
+account: tester19
+characters:
+  # The keep of Theramore. The doctor gives the bandage; the bunks are in the same room.
+  - name: Fieldmedic
+    tests: "6.384"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 12939, distance: 3}                       # Doctor Gustaf VanHowzen
+    zone: 15
+    skills: {129: 225}                                    # First Aid
+    items: [28767]                                        # The Decapitator
+    bar: [6603]                                           # Attack
+
+  # Stormwind.
+  - name: Barbrawler
+    tests: "6.385"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 6090, distance: 3}                        # Bartleby
+    zone: 1519
+    questsRewarded: [1639]                                # Bartleby the Drunk
+    items: [28767]
+    bar: [6603]
+
+  # Whitereach Post in Thousand Needles: a quest of the Horde, taken by a human.
+  - name: Whitereach
+    tests: "6.386"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 10638, distance: 3}                       # Kanati Greycloud
+    zone: 400
+    questsRewarded: [4881]
+    items: [28767]
+    bar: [6603]
+
+  # The Barrens. The Kolkar are 100 yards to the west of Regthar.
+  - name: Bannerhunter
+    tests: "6.387"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 3389, distance: 3}                        # Regthar Deathgate
+    zone: 17
+    questsRewarded: [852]
+    items: [28767]
+    bar: [6603]
+
+  # Eastern Plaguelands. Peasants come from the north-east; heal them on their way to Eris.
+  - name: Lightkeeper
+    tests: "6.388"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 14494, distance: 3}                       # Eris Havenfire
+    zone: 139
+    bar: [6603, 139, 2061, 988, 596]                      # Attack, Renew, Flash Heal, Dispel Magic, Prayer of Healing

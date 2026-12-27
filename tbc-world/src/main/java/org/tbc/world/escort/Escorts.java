@@ -43,7 +43,7 @@ public final class Escorts {
 
     /** Is it the NPC that decides whether this quest is done? Some rows of quest_template do not say so. */
     public static boolean decides(int quest) {
-        return !EscortBook.of(quest).isEmpty();
+        return EscortBook.of(quest).stream().anyMatch(plan -> !plan.aside);
     }
 
     /** How an NPC waits for somebody to take its quest, where the database does not say so. */
@@ -71,11 +71,14 @@ public final class Escorts {
         }
     }
 
-    /** A spell reached this NPC: the one it waits for? */
+    /** A spell reached this NPC: the one it, or whoever called it, waits for? */
     public static void hit(GameMap map, Creature npc, int spell) {
         Escort e = map.escorts.running.get(npc.guid);
         if (e != null && e.plan.hitBySpell == spell) {
             e.plan.hit.run(e);
+        }
+        if (npc.temporarySummon) {
+            List.copyOf(map.escorts.running.values()).forEach(x -> x.hitCompany(npc, spell));
         }
     }
 

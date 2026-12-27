@@ -21,7 +21,8 @@ final class KalimdorEscorts {
         return List.of(shredder(), gilthares(), therylune(), volcorByForce(), volcorByStealth(), volcorByForceOld(),
                 volcorByStealthOld(), remtravel(), remtravelOld(), kaya(), feero(), ruul(), torek(), muglash(),
                 dalinda(), melizza(), stinky(1222), stinky(1270), ogron(), morokk(), oox17(), oox22(), ame(), arei(),
-                arkonarin(), ranshalla(), lakota(), paoka(), magwin(), legoso());
+                arkonarin(), ranshalla(), lakota(), paoka(), magwin(), legoso(), kanati(),
+                belnistrasz());
     }
 
     // The Barrens
@@ -942,5 +943,98 @@ final class KalimdorEscorts {
             x.complete();
             x.despawn(60_000);
         });
+    }
+
+    // Thousand Needles
+
+    private static EscortPlan kanati() {
+        int galakAssassin = 10720;
+        return escort(4966).path(10638).backAtOnce().faction(EscortFactions.HORDE_NEUTRAL_ACTIVE, 0)
+                .at(1, e -> {
+                    e.immuneToNpcs(false);
+                    e.say(6149);
+                    for (int i = 0; i < 3; i++) {
+                        e.ambush(galakAssassin, -4867.388f, -1357.354f, -48.226f, 0);
+                    }
+                })
+                .at(2, e -> {
+                    e.immuneToNpcs(true);
+                    e.complete();
+                });
+    }
+
+    // Razorfen Downs
+
+    /** How long after the last step of the ritual the next one comes; what they are is in {@link #ritual}. */
+    private static final int[] RITUAL_MS = {1_000, 1_000, 39_000, 20_000, 20_000, 40_000, 40_000, 20_000, 40_000,
+        20_000, 3_000};
+    private static final float[][] IDOL_ROOM = {{2582.79f, 954.392f, 52.4821f}, {2569.42f, 956.380f, 52.2732f},
+        {2570.62f, 942.393f, 53.7433f}};
+    private static final int IDOL_SHUTDOWN = 12774;
+
+    private static EscortPlan belnistrasz() {
+        int fireball = 9053;
+        int frostNova = 11831;
+        return escort(3525).running().faction(EscortFactions.NEUTRAL_ACTIVE, 0)
+                .start(e -> e.tell(-1129005))
+                .at(24, e -> {
+                    e.say(-1129006);
+                    e.pause();
+                    e.busy(true);
+                    e.afterAll(RITUAL_MS[0], KalimdorEscorts::ritual);
+                })
+                .casts(fireball, 1_000, 2_500)
+                .casts(frostNova, 6_000, 12_500);
+    }
+
+    private static void ritual(Escort e) {
+        switch (e.count) {
+            case 0 -> e.cast(e.npc, IDOL_SHUTDOWN);
+            case 1, 2, 4, 6 -> idolRoom(e, false);
+            case 3 -> e.say(-1129009);
+            case 5 -> {
+                idolRoom(e, false);
+                e.say(-1129010);
+            }
+            case 7 -> e.say(-1129011);
+            case 8 -> idolRoom(e, true);
+            case 9 -> e.say(-1129012);
+            default -> {
+                ritualDone(e);
+                return;
+            }
+        }
+        e.count++;
+        e.afterAll(RITUAL_MS[e.count], KalimdorEscorts::ritual);
+    }
+
+    private static void idolRoom(Escort e, boolean last) {
+        int plaguemaw = 7356;
+        int[] quilboars = {7333, 7333, 7329, 7335};
+        float[] at = IDOL_ROOM[e.random(IDOL_ROOM.length)];
+        if (last) {
+            e.ambushNearest(plaguemaw, at[0], at[1], at[2], 0);
+            return;
+        }
+        for (int boar : quilboars) {
+            float[] beside = e.spotAround(at, 2);
+            e.ambushNearest(boar, beside[0], beside[1], beside[2], 0);
+        }
+    }
+
+    private static void ritualDone(Escort e) {
+        int brazier = 152097;
+        int roomShake = 12816;
+        int hour = 3_600;
+        e.complete();
+        e.appear(brazier, 10, hour);
+        e.stopCasting();
+        e.dropAura(IDOL_SHUTDOWN);
+        e.busy(false);
+        e.cast(e.npc, roomShake);
+        for (int fire : new int[] {151951, 151952, 151973}) {
+            e.vanish(fire, 40);
+        }
+        e.goOn();
     }
 }

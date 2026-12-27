@@ -40,6 +40,10 @@ public final class EscortPlan {
     int performer;
     /** At {@code hurtPct} it gives up; until then nothing kills it, and a fight that ends otherwise is lost. */
     boolean yields;
+    /** The quest is done some other way, and the NPC goes on serving everybody. */
+    boolean aside;
+    /** How far the group may be away; 0 = as far as from any other. */
+    private double leash;
     /** Over as soon as the player dies. */
     boolean ordeal;
     /** How near the NPC an object has to be used. */
@@ -115,6 +119,16 @@ public final class EscortPlan {
             e.surrender();
             step.run(e);
         });
+    }
+
+    EscortPlan aside() {
+        aside = true;
+        return this;
+    }
+
+    EscortPlan leash(double yards) {
+        leash = yards;
+        return this;
     }
 
     EscortPlan ordeal() {
@@ -242,7 +256,7 @@ public final class EscortPlan {
 
     /** How far the group may be away. */
     double leash() {
-        return goal == null ? Escort.MAX_PLAYER_DISTANCE : Escort.MAX_LEADER_DISTANCE;
+        return leash > 0 ? leash : goal == null ? Escort.MAX_PLAYER_DISTANCE : Escort.MAX_LEADER_DISTANCE;
     }
 
     List<WaypointNode> way(WaypointStore store, int entry) {

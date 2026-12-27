@@ -14,6 +14,7 @@ final class EscortBook {
         EasternEscorts.all().forEach(EscortBook::add);
         Followers.all().forEach(EscortBook::add);
         Rivals.all().forEach(EscortBook::add);
+        Triage.all().forEach(EscortBook::add);
         OutlandEscorts.all().forEach(EscortBook::add);
     }
 

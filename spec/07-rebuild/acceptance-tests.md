@@ -2067,6 +2067,11 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-809` — Calvin Montague and Dashel Stonefist fight the player and give up instead of dying, even from one blow; the quest is done after their last words, and fails when the player dies. (**p0_junit** `RivalQuestTest`)
 - [x] `TP-SL34-810` — Tapoke Slim Jahn sneaks to the door and talks when he is beaten, or gets away and fails the quest; Private Hendel gives up and is teleported off by Tervosh. (**p0_junit** `RivalQuestTest`)
 - [x] `TP-SL34-811` — Faerleia and the player meet four groups of the council; the champions of the Second Trial come one by one after the Harbinger is used, and leave when the player dies. (**p0_junit** `RivalQuestTest`)
+- [x] `TP-SL34-812` — Triage: wounded soldiers are carried in and bleed; fifteen bandaged with the Triage Bandage completes the quest, six dead fails it, and the doctor is ready for the next try. (**p0_junit** `SiegeQuestTest`)
+- [x] `TP-SL34-813` — Bartleby gives up at 15 percent; Kanati, Belnistrasz during his ritual and Sha'heen on his way out are attacked, and the quest is done when they come through. (**p0_junit** `SiegeQuestTest`)
+- [x] `TP-SL34-814` — Counterattack!: both sides replace their dead, and Warlord Krom'zar comes after twenty dead Kolkar; the quest itself still asks for the banner. (**p0_junit** `SiegeQuestTest`)
+- [x] `TP-SL34-815` — The Balance of Light and Shadow: five waves of peasants flee past archers; fifty safe completes the quest, fifteen dead fails it. (**p0_junit** `SiegeQuestTest`)
+- [x] `TP-SL34-816` — What others do to a creature during the cast of a player is neither threat of that player nor the start of a fight. (**p0_junit** `DamageDuringCastTest`)
 
 ## Slice 35
 

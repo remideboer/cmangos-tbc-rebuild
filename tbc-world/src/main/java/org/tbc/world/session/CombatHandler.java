@@ -252,8 +252,8 @@ public final class CombatHandler {
             chargeAttack(s, world, foe, ChargeMove.travelMs(Math.hypot(player.x - fromX, player.y - fromY)));
         }
         if (unit instanceof Creature hit) {
-            SpellHits.struck(world, world.map(player.mapId, player.instanceId), player, hit, wasAlive ? hpBefore : 0,
-                    spellId);
+            SpellHits.struck(world, world.map(player.mapId, player.instanceId), player, hit,
+                    wasAlive ? world.spells.rules.healthBefore(hit, hpBefore) : 0, spellId);
         }
     }
 }

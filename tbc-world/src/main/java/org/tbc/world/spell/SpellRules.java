@@ -198,6 +198,25 @@ public final class SpellRules {
         return auraTargets.harmful(spell) && threats.noticed(spell, landed);
     }
 
+    private Unit aimedAt;
+    private int healthThen;
+
+    /** The cast bar is full and the spell is about to do its work on {@code target}. */
+    void landsOn(Unit target) {
+        aimedAt = target;
+        healthThen = target == null ? 0 : target.health();
+    }
+
+    /**
+     * The health {@code target} had just before the last spell of a player did its work, or {@code atStart} when that
+     * went another way: what others did to it during the cast is not damage of that spell.
+     */
+    public int healthBefore(Unit target, int atStart) {
+        int before = target != null && target == aimedAt ? healthThen : atStart;
+        aimedAt = null;
+        return before;
+    }
+
     public final Channels channels = new Channels();
     final SheetUpdates sheets = new SheetUpdates();
     public final GroundAreas ground = new GroundAreas();

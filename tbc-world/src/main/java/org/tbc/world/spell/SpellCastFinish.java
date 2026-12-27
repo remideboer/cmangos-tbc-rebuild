@@ -35,6 +35,7 @@ final class SpellCastFinish {
         engine.rules.shots.spend(engine, caster, sp, send);
         engine.rules.endings.castDone(engine, caster, sp, send);
         Enslaving.makeRoom(engine, caster, map, sp);
+        engine.rules.landsOn(target);
         land(engine, caster, map, target, sp, targets, nowMs, send, SpellCleu.sink(map, caster, target, send));
         engine.rules.mods.spend(caster, used, nowMs);
         for (GameObject struck : engine.rules.scriptTargets.objects(map, caster, sp, targets.gameObjectGuid)) {

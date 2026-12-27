@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 275 | 172 | 1 | 0 | 2 | 100 |
-| **Totaal** | 456 | 278 | 1 | 0 | 4 | 173 |
+| Overig werk zonder eigen testpersonage | 280 | 172 | 1 | 0 | 2 | 105 |
+| **Totaal** | 461 | 278 | 1 | 0 | 4 | 178 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1038,6 +1038,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.381 | Hinderlaag in Pyrewood Village | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.382 | Vier kampioenen na elkaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.383 | Private Hendel wordt weggehaald | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.384 | Gewonde soldaten verbinden | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.385 | Bartleby geeft zich over | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.386 | Kanati Greycloud wordt aangevallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.387 | Slag om de Barrens | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.388 | Boeren op de vlucht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

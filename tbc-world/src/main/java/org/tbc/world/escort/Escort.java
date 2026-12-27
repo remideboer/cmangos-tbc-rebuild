@@ -21,11 +21,13 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CreatureCasts;
+import org.tbc.world.world.KillRewardService;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * One NPC on its way with a player (CMaNGOS npc_escortAI). The quest fails when the NPC dies, or when nobody of the
@@ -89,6 +91,8 @@ public final class Escort {
     /** Those of the world that fight on its side for now. */
     private final List<Creature> allies = new ArrayList<>();
     private final int[] spellMs;
+    private int wardSpell;
+    private Consumer<Creature> ward = c -> { };
     /** For the steps of a plan that count something. */
     int count;
 
@@ -106,8 +110,10 @@ public final class Escort {
     }
 
     void begin() {
-        npc.npcFlags = 0;
-        npc.setInt(UpdateFields.UNIT_NPC_FLAGS, 0);
+        if (!plan.aside) {
+            npc.npcFlags = 0;
+            npc.setInt(UpdateFields.UNIT_NPC_FLAGS, 0);
+        }
         if (plan.faction != 0) {
             faction(plan.faction);
         }
@@ -254,7 +260,7 @@ public final class Escort {
     }
 
     private boolean accompanied() {
-        return (trail == null || guide() != null)
+        return plan.aside || (trail == null || guide() != null)
                 && group().stream().anyMatch(p -> npc.distance2d(p) <= plan.leash());
     }
 
@@ -357,8 +363,9 @@ public final class Escort {
 
     /** Whoever it called for this leaves; who was there already goes back to its post. */
     private void partWithAllies() {
-        if (plan.yields || plan.ordeal) {
-            company().forEach(c -> SpawnCommands.forcedDespawn(world, map, c, 0));
+        if (plan.yields || plan.stays) {
+            company().forEach(c -> SpawnCommands.forcedDespawn(world, map, c,
+                    plan.aside && c.inCombat ? AMBUSH_LIFE_MS : 0));
         }
         for (Creature c : allies) {
             if (c.alive()) {
@@ -375,6 +382,32 @@ public final class Escort {
         c.scriptedFaction = false;
         c.restoreOriginalFaction();
         acts().show(c, UpdateFields.UNIT_FIELD_FACTIONTEMPLATE);
+    }
+
+    /** Whenever somebody casts this spell at one of those that the NPC called. */
+    void ward(int spell, Consumer<Creature> then) {
+        wardSpell = spell;
+        ward = then;
+    }
+
+    void hitCompany(Creature who, int spell) {
+        if (spell == wardSpell && company().contains(who)) {
+            ward.accept(who);
+        }
+    }
+
+    /** One of its company breathes its last; nobody killed it. */
+    void dies(Creature who) {
+        who.setHealth(0);
+        KillRewardService.finishEffectDeath(world, map, who, null);
+    }
+
+    /** One of its company runs off and is gone after five seconds. */
+    void hurry(Creature who, float x, float y, float z) {
+        who.motion.running(true);
+        who.motion.movePoint(x, y, z, Float.NaN, who.motion.scriptSpeed());
+        who.nextUpdateMs = 0;
+        SpawnCommands.forcedDespawn(world, map, who, 5_000);
     }
 
     /** Everyone alive that the NPC called. */
@@ -509,11 +542,69 @@ public final class Escort {
 
     /** Ambush somewhere within {@code radius} of a place. */
     Creature ambushAround(int entry, float x, float y, float z, int radius) {
+        float[] at = spotAround(new float[] {x, y, z}, radius);
+        return ambush(entry, at[0], at[1], at[2], 0);
+    }
+
+    /** Somebody appears within {@code radius} of a place, until it dies. */
+    Creature summonAround(int entry, float[] place, int radius) {
+        float[] at = spotAround(place, radius);
+        return summon(entry, at[0], at[1], at[2], 0, 0);
+    }
+
+    float[] spotAround(float[] place, int radius) {
         double angle = random(6284) / 1000.0;
         double away = radius * random(1001) / 1000.0;
-        float ax = (float) (x + away * Math.cos(angle));
-        float ay = (float) (y + away * Math.sin(angle));
-        return ambush(entry, ax, ay, ground(ax, ay, z), 0);
+        float x = (float) (place[0] + away * Math.cos(angle));
+        float y = (float) (place[1] + away * Math.sin(angle));
+        return new float[] {x, y, ground(x, y, place[2])};
+    }
+
+    void chasePlayer(Creature c) {
+        if (c != null) {
+            atPlayer(c);
+        }
+    }
+
+    /** It goes for whoever of the group, or the NPC itself, is nearest. */
+    void ambushNearest(int entry, float x, float y, float z, float o) {
+        Creature c = summon(entry, x, y, z, o, AMBUSH_LIFE_MS);
+        if (c != null) {
+            Player p = group().stream().filter(Unit::alive).min(Comparator.comparingDouble(c::distance2d)).orElse(null);
+            ambushers.add(c);
+            if (p == null || c.distance2d(npc) <= c.distance2d(p)) {
+                world.engage(c, npc);
+            } else {
+                world.engage(c, p);
+            }
+        }
+    }
+
+    void despawn(Creature c, int ms) {
+        SpawnCommands.forcedDespawn(world, map, c, ms);
+    }
+
+    void freeOf(Creature c, int spell) {
+        acts().removeAura(c, spell);
+    }
+
+    /** The player gets the credit for what this spell does. */
+    void castByPlayer(int spell) {
+        if (player() != null) {
+            world.sendEventAiCast(map, player(), player(), spell);
+        }
+    }
+
+    /** Objects of this kind go out; they come back after their respawn time. */
+    void vanish(int entry, double range) {
+        List.copyOf(map.gameObjects.values()).stream()
+                .filter(o -> o.entry == entry && npc.distance2d(o) <= range)
+                .forEach(o -> SpawnCommands.despawn(world, map, o));
+    }
+
+    /** While it is busy it answers no attack. */
+    void busy(boolean busy) {
+        npc.react = busy ? Creature.REACT_PASSIVE : Creature.REACT_AGGRESSIVE;
     }
 
     private float ground(float x, float y, float z) {
@@ -538,6 +629,17 @@ public final class Escort {
                 then.run(e);
             } else {
                 whenGone(entry, then);
+            }
+        });
+    }
+
+    /** When everyone the NPC called is dead or gone. */
+    void whenAlone(EscortPlan.Step then) {
+        after(CHECK_MS, e -> {
+            if (company().isEmpty()) {
+                then.run(e);
+            } else {
+                whenAlone(then);
             }
         });
     }
@@ -896,6 +998,16 @@ public final class Escort {
         npc.scriptedMotion(MotionMaster.IDLE, 0, List.of());
         npc.motion.moveIdle();
         over = true;
+    }
+
+    void show(Creature who, int... fields) {
+        acts().show(who, fields);
+    }
+
+    /** What it goes on doing (UNIT_NPC_EMOTESTATE); 0 stops. */
+    void pose(int emoteState) {
+        npc.setInt(UpdateFields.UNIT_NPC_EMOTESTATE, emoteState);
+        show(UpdateFields.UNIT_NPC_EMOTESTATE);
     }
 
     void show(int... fields) {

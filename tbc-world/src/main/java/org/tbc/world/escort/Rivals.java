@@ -16,7 +16,8 @@ final class Rivals {
     private Rivals() {}
 
     static List<EscortPlan> all() {
-        return List.of(calvin(), dashel(), slim(), hendel(), faerleia(), secondTrial());
+        return List.of(calvin(), dashel(), slim(), hendel(), faerleia(), secondTrial(), bartleby(),
+                SafePassage.plan(), Counterattack.plan());
     }
 
     /** A Rogue's Deal, in Tirisfal Glades. */
@@ -32,6 +33,14 @@ final class Rivals {
                     });
                     e.after(20_000, Escort::settle);
                 });
+    }
+
+    /** Beat Bartleby, in Stormwind. */
+    private static EscortPlan bartleby() {
+        return stand(1640).faction(HOSTILE, 0).start(Escort::attackPlayer).yields(15, e -> {
+            e.complete();
+            e.settle();
+        });
     }
 
     /** The Missing Diplomat, in Old Town: with two thugs who run up from the corner. */

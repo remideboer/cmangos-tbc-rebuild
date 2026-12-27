@@ -22,7 +22,7 @@ final class OutlandEscorts {
     static List<EscortPlan> all() {
         return List.of(pilgrim(), fhwoor(), kayra(), kurenai(), maghar(), isla(10051), isla(10052), maxx(), drijya(),
                 bessy(), vanguard(), wilda(), akuno(), skywing(), letoll(), skyguard(1, 19), skyguard(20, 33),
-                skyguard(34, 46));
+                skyguard(34, 46), shaheen());
     }
 
     // Hellfire Peninsula
@@ -484,5 +484,95 @@ final class OutlandEscorts {
         if (e.random(100) >= 20) {
             e.sayOneOf(7, -1000385, -1000387, -1000388, -1001168, -1001169, -1000382, -1000383);
         }
+    }
+
+    // Mana-Tombs
+
+    private static final int XIRAXIS = 19666;
+
+    private static EscortPlan shaheen() {
+        int raider = 18311;
+        int spellbinder = 18312;
+        int sorcerer = 18313;
+        int theurgist = 18315;
+        int nexusTerror = 19307;
+        int work = 173;
+        return escort(10218)
+                .start(e -> {
+                    e.say(17246);
+                    e.after(5_000, x -> x.say(17248));
+                })
+                .at(8, e -> {
+                    e.pause();
+                    e.say(17249);
+                    e.ambush(theurgist, -375.86f, -129.16f, -0.95f, 4.82f);
+                    e.ambush(theurgist, -370.67f, -199.79f, -0.95f, 1.52f);
+                    e.ambush(spellbinder, -371.12f, -129.07f, -0.95f, 4.82f);
+                    e.ambush(spellbinder, -375.18f, -199.58f, -0.95f, 1.52f);
+                    e.whenAmbushOver(Escort::goOn);
+                })
+                .at(9, e -> e.say(17251))
+                .at(14, e -> {
+                    e.say(17252);
+                    e.after(6_000, x -> x.say(17254));
+                })
+                .at(18, e -> {
+                    e.pause();
+                    e.say(17255);
+                    e.ambush(sorcerer, -278.17f, -195.50f, 0.68f, 1.22f);
+                    e.ambush(sorcerer, -234.51f, -197.03f, -0.95f, 1.92f);
+                    e.ambush(raider, -282.28f, -194.44f, 0.44f, 1.22f);
+                    e.ambush(raider, -231.15f, -194.53f, -0.95f, 1.52f);
+                    e.whenAmbushOver(Escort::goOn);
+                })
+                .at(25, e -> {
+                    e.summon(nexusTerror, -37.30f, -222.44f, -0.33f, 3.01f, 240_000);
+                    e.summon(nexusTerror, -15.76f, -225.36f, 0.79f, 2.93f, 240_000);
+                })
+                .at(27, e -> {
+                    e.say(17256);
+                    if (!e.company().isEmpty()) {
+                        e.pause();
+                        e.whenAlone(Escort::goOn);
+                    }
+                })
+                .at(30, e -> {
+                    e.pose(work);
+                    e.after(12_000, x -> {
+                        x.say(17258);
+                        x.pose(0);
+                    });
+                    e.after(32_000, x -> x.say(17260));
+                })
+                .at(31, e -> e.say(17261))
+                .at(41, e -> {
+                    e.pause();
+                    Creature lord = e.summon(XIRAXIS, -47.10f, -0.49f, -0.95f, 3.45f, 120_000);
+                    e.speak(lord, null, 17241);
+                    if (lord != null) {
+                        lord.motion.running(true);
+                        lord.motion.movePoint(-67.49f, -74.55f, -0.86f, Float.NaN, lord.motion.scriptSpeed());
+                        lord.nextUpdateMs = 0;
+                    }
+                    e.after(11_000, x -> x.speak(lord, null, 17243));
+                    e.after(17_000, x -> x.say(17263));
+                    e.after(21_000, x -> x.speak(lord, null, 17244));
+                    e.after(24_000, x -> {
+                        x.provoke(XIRAXIS, 74);
+                        x.whenAmbushOver(OutlandEscorts::xiraxisDead);
+                    });
+                })
+                .at(42, Escort::complete);
+    }
+
+    private static void xiraxisDead(Escort e) {
+        int roar = 15;
+        e.emote(roar);
+        e.after(3_000, x -> x.say(17264));
+        e.after(10_000, x -> {
+            x.say(17265);
+            x.run(true);
+            x.goOn();
+        });
     }
 }

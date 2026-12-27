@@ -2070,6 +2070,50 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En lopen Jaina, Tervosh en Pained naar Hendel toe
       En is de quest voltooid als Tervosh hem wegstuurt
 
+    @TC-6.384 @handmatig
+    Scenario: Gewonde soldaten verbinden
+      Gegeven "Fieldmedic" op tester19 staat bij Doctor Gustaf VanHowzen in Theramore
+      Als ik Triage aanneem
+      Dan krijg ik een Triage Bandage
+      En liggen er na tien seconden twee of drie gewonde soldaten op de bedden, van wie de gezondheid daalt
+      Als ik een soldaat verbind
+      Dan staat die op, bedankt mij en rent weg
+      En is de quest voltooid na vijftien geredde soldaten
+      En mislukt de quest na zes doden
+
+    @TC-6.385 @handmatig
+    Scenario: Bartleby geeft zich over
+      Gegeven "Barbrawler" op tester19 staat bij Bartleby in Stormwind
+      Als ik Beat Bartleby aanneem
+      Dan valt Bartleby mij aan
+      En geeft Bartleby zich over in plaats van te sterven
+      En is de quest meteen voltooid
+
+    @TC-6.386 @handmatig
+    Scenario: Kanati Greycloud wordt aangevallen
+      Gegeven "Whitereach" op tester19 staat bij Kanati Greycloud in Thousand Needles
+      Als ik Protect Kanati Greycloud aanneem
+      Dan komen er drie Galak Assassins
+      En is de quest voltooid kort nadat zij dood zijn
+
+    @TC-6.387 @handmatig
+    Scenario: Slag om de Barrens
+      Gegeven "Bannerhunter" op tester19 staat bij Regthar Deathgate in The Barrens
+      Als ik Counterattack! aanneem
+      Dan staan er ten westen van Regthar Horde en Kolkar tegenover elkaar
+      En komen er nieuwe strijders voor wie valt
+      En verschijnt Warlord Krom'zar na twintig dode Kolkar
+      En kan ik zijn banier buitmaken en inleveren
+
+    @TC-6.388 @handmatig
+    Scenario: Boeren op de vlucht
+      Gegeven "Lightkeeper" op tester19 staat bij Eris Havenfire in Eastern Plaguelands
+      Als ik The Balance of Light and Shadow aanneem
+      Dan lopen er elf boeren naar Eris, langs acht boogschutters
+      En komt er een volgende golf zodra de vorige binnen of dood is
+      En is de quest voltooid na vijftig geredde boeren
+      En mislukt de quest na vijftien doden
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
