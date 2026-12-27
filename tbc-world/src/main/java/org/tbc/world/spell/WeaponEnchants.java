@@ -508,8 +508,6 @@ public final class WeaponEnchants {
         toSet.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(attacker.guid, victim.guid, sp.id(), nowMs,
                 targets, miss));
         if (miss != 0) {
-            toSet.accept(Opcodes.SMSG_SPELLLOGMISS,
-                    SpellCastPackets.encodeSpellLogMiss(sp.id(), attacker.guid, victim.guid, miss));
             return;
         }
         reached(e, attacker, victim, chosen, sp, nowMs, toSet);

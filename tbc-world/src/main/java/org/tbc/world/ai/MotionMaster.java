@@ -26,9 +26,12 @@ import java.util.function.DoubleSupplier;
  */
 public final class MotionMaster {
     private static final float CHASE_MARGIN = 0.005f;
-    /** CHASE_MOVE_CLOSER_FACTOR and CHASE_DEFAULT_RANGE_FACTOR. */
+    /** CHASE_MOVE_CLOSER_FACTOR, CHASE_DEFAULT_RANGE_FACTOR and CHASE_RECHASE_RANGE_FACTOR. */
     private static final float CHASE_MOVE_CLOSER = 0.875f;
     private static final float CHASE_DEFAULT_RANGE = 0.5f;
+    private static final float CHASE_RECHASE_RANGE = 0.75f;
+    /** The least part of its distance that a chaser on a slope keeps over the ground. */
+    private static final float STEEPEST = 0.5f;
     public static final int IDLE = 0;
     /** DB `creature.MovementType` random. */
     public static final int RANDOM = 1;
@@ -598,9 +601,15 @@ public final class MotionMaster {
         if (backOff > 0f) {
             return updateStepBack(c, diffMs, sq);
         }
-        double dist = c.distance2d(target);
-        float stop = chaseDistance >= 0f ? chaseDistance
-                : shootDistance > 0f ? shootingStop(c, dist) : Combat.meleeRange(c, target);
+        float reach = Combat.meleeRange(c, target);
+        boolean melee = chaseDistance < 0f && shootDistance <= 0f;
+        double flat = c.distance2d(target);
+        // GetDynamicTargetDistance: it runs to half its reach, and stays there until the victim is well away.
+        float near = chaseDistance >= 0f ? chaseDistance : melee ? reach * CHASE_DEFAULT_RANGE : shootingStop(c, flat);
+        float stop = melee && !splineActive ? reach * CHASE_RECHASE_RANGE : near;
+        // Whoever fights hand to hand counts height, so that both can hit on a slope. A jump of its master moves no pet.
+        boolean slope = melee || chaseDistance >= 0f && target instanceof Creature;
+        double dist = slope && flat > near * STEEPEST ? c.distance3d(target) : flat;
         if (dist <= stop) {
             // HandleTargetedMovement: who needs no new position can reach the victim, whatever held it up before.
             c.chaseUnreachable = false;
@@ -631,7 +640,10 @@ public final class MotionMaster {
             return null;
         }
         // Aim just inside the range: a point exactly on it can round to just outside, where nobody can hit.
-        float inside = Math.max(0f, stop - CHASE_MARGIN);
+        float inside = Math.max(0f, near - CHASE_MARGIN);
+        if (slope && inside > 0f) {
+            inside *= overTheGround(c, inside, nx / len, ny / len, sq);
+        }
         float mx = target.x - (float) (nx / len * inside);
         float my = target.y - (float) (ny / len * inside);
         SurfaceResult ground = sq.query(c.mapId, mx, my, target.z, c.inhabitType);
@@ -641,7 +653,7 @@ public final class MotionMaster {
         float mz = SurfaceQuery.resolveOrHint(ground, target.z);
         boolean targetMoved = hasDest && Math.hypot(target.x - lastTargetX, target.y - lastTargetY) > TARGET_MOVE_YARDS;
         if (!hasDest || targetMoved) {
-            if (!routeToReach(c, mx, my, mz, stop, sq)) {
+            if (!routeToReach(c, mx, my, mz, melee ? reach : stop, sq)) {
                 return heldUp(c);
             }
             lastTargetX = target.x;
@@ -655,6 +667,10 @@ public final class MotionMaster {
             } else if (readyToSend()) {
                 hasDest = false;
             }
+        }
+        if (melee && splineSent && !splineActive && flat <= reach) {
+            // The way ends here, and this is near enough to hit.
+            return faceAngleOnWire(c, target);
         }
         byte[] spline = null;
         if (!splineSent && readyToSend()) {
@@ -675,6 +691,14 @@ public final class MotionMaster {
         }
         byte[] blocked = advance(c, destX, destY, destZ, UpdateBuilder.RUN, diffMs, sq, target);
         return blocked != null || recheckMs > 0 ? blocked : spline;
+    }
+
+    /** Which part of {@code yards} is left over the ground when the slope at the victim takes the rest. */
+    private float overTheGround(Creature c, float yards, double nx, double ny, SurfaceQuery sq) {
+        SurfaceResult ground = sq.query(c.mapId, target.x - (float) nx * yards, target.y - (float) ny * yards, target.z,
+                c.inhabitType);
+        double rise = target.z - SurfaceQuery.resolveOrHint(ground, target.z);
+        return Math.max(STEEPEST, (float) (yards / Math.hypot(yards, rise)));
     }
 
     /**

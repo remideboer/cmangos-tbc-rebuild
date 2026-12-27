@@ -59,7 +59,7 @@ public final class CombatHandler {
             s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, c.guid, !player.alive()));
             return;
         }
-        if (player.distance2d(c) > Combat.meleeRange(player, c, Combat.meleeLeeway(player, c))) {
+        if (!Combat.canReachWithMeleeAttack(player, c)) {
             beginPlayerAutoAttack(s, world, c);
             s.send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
             return;
@@ -118,7 +118,7 @@ public final class CombatHandler {
         if (player.duelOpponent != target) {
             return;
         }
-        if (player.distance2d(target) > Combat.meleeRange(player, target, Combat.meleeLeeway(player, target))) {
+        if (!Combat.canReachWithMeleeAttack(player, target)) {
             s.send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
             return;
         }

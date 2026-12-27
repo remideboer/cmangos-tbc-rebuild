@@ -99,7 +99,7 @@ class AutoShotTest {
         java.util.List<Integer> opcodes = new java.util.ArrayList<>();
         assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> opcodes.add(op)));
         assertEquals(200, target.health());
-        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELLLOGMISS));
+        assertTrue(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELL_GO));
         assertFalse(opcodes.contains(org.tbc.world.net.wow8606.Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertEquals(4, arrow(hunter).count);
         assertTrue(target.inCombat);

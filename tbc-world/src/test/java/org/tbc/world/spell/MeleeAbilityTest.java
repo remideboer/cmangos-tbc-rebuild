@@ -125,7 +125,6 @@ class MeleeAbilityTest {
         sent.clear();
         rolls.add(0.11);
         cast(SINISTER_STRIKE);
-        assertFalse(saw(Opcodes.SMSG_SPELLLOGMISS));
         assertTrue(saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }
 
@@ -141,7 +140,6 @@ class MeleeAbilityTest {
         sent.clear();
         rolls.add(0.06);
         cast(AIMED_SHOT);
-        assertFalse(saw(Opcodes.SMSG_SPELLLOGMISS));
         assertEquals(new Damage(AIMED_SHOT, 970, 0), damage(AIMED_SHOT));
     }
 
@@ -521,19 +519,28 @@ class MeleeAbilityTest {
         throw new AssertionError("no damage log of " + spellId);
     }
 
-    /** SpellMissInfo in the last SMSG_SPELLLOGMISS, which must name {@code spellId}. */
+    /** SpellMissInfo in the SMSG_SPELL_GO of {@code spellId}, from which the client writes its combat log. */
     private int missLogged(int spellId) {
-        WowBuffer b = new WowBuffer(payload(Opcodes.SMSG_SPELLLOGMISS));
-        assertEquals(spellId, b.getU32());
-        b.getU64();
-        b.getU8();
-        assertEquals(1, b.getU32());
-        assertEquals(target.guid, b.getU64());
-        return b.getU8();
+        assertFalse(saw(Opcodes.SMSG_SPELLLOGMISS), "the client takes that for a damage shield");
+        for (Sent s : sent.reversed()) {
+            if (s.opcode() == Opcodes.SMSG_SPELL_GO) {
+                WowBuffer go = new WowBuffer(s.payload());
+                go.getPackedGuid();
+                go.getPackedGuid();
+                if (go.getU32() == spellId) {
+                    return missIn(s.payload());
+                }
+            }
+        }
+        throw new AssertionError("no SMSG_SPELL_GO of " + spellId);
     }
 
     private int goMiss() {
-        WowBuffer go = new WowBuffer(payload(Opcodes.SMSG_SPELL_GO));
+        return missIn(payload(Opcodes.SMSG_SPELL_GO));
+    }
+
+    private int missIn(byte[] packet) {
+        WowBuffer go = new WowBuffer(packet);
         go.getPackedGuid();
         go.getPackedGuid();
         go.getU32();

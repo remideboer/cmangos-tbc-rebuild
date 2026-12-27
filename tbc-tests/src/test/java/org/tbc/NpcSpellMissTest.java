@@ -3,9 +3,9 @@ package org.tbc;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.tbc.common.Conf;
-import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
 import java.io.IOException;
@@ -42,12 +42,10 @@ class NpcSpellMissTest extends NpcScriptFixture {
             world.creatureCast(c, p, BOLT);
             boolean hurt = p.health() < health;
             assertEquals(hurt ? 1 : 0, packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).size());
-            assertEquals(hurt ? 0 : 1, packets(Opcodes.SMSG_SPELLLOGMISS).size());
+            assertEquals(hurt ? 0 : 1, SpellGo.missed(client, BOLT, p.guid) == SpellEngine.SPELL_MISS_RESIST ? 1 : 0);
+            assertTrue(packets(Opcodes.SMSG_SPELLLOGMISS).isEmpty(), "the client takes that for a damage shield");
             if (!hurt) {
                 missed++;
-                WowBuffer miss = new WowBuffer(packets(Opcodes.SMSG_SPELLLOGMISS).getFirst());
-                assertEquals(BOLT, miss.getU32());
-                assertEquals(c.guid, miss.getU64());
             }
         }
         assertTrue(missed > 0 && missed < 100, "about 4 in 100");

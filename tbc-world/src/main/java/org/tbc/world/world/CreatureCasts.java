@@ -443,8 +443,6 @@ public final class CreatureCasts implements EventAi.SpellCast {
                 if (unit instanceof Player defender) {
                     MeleeAbility.defended(defender, landed.blow(), world.nowMs());
                 }
-            } else if (landed.missed()) {
-                toSet.accept(Opcodes.SMSG_SPELLLOGMISS, spells.encodeSpellLogMiss(spell, cr.guid, unit.guid));
             } else if (landed.damage() > 0 || landed.absorbed() > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                         MeleeAbility.encodeDamageLog(unit.guid, cr.guid, info, landed.damage(), landed.absorbed(),

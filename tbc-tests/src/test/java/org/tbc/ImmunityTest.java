@@ -309,12 +309,8 @@ class ImmunityTest extends NpcScriptFixture {
     }
 
     private void assertImmune(int spell, long caster, long target) {
-        WowBuffer miss = new WowBuffer(packets(Opcodes.SMSG_SPELLLOGMISS).getLast());
-        assertEquals(spell, miss.getU32());
-        assertEquals(caster, miss.getU64());
-        miss.getU8();
-        assertEquals(1, miss.getU32());
-        assertEquals(target, miss.getU64());
-        assertEquals(SpellEngine.SPELL_MISS_IMMUNE, miss.getU8());
+        SpellGo go = SpellGo.all(client).stream().filter(g -> g.spell() == spell).reduce((a, b) -> b).orElseThrow();
+        assertEquals(caster, go.caster());
+        assertEquals(Integer.valueOf(SpellEngine.SPELL_MISS_IMMUNE), go.misses().get(target));
     }
 }

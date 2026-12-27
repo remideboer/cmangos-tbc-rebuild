@@ -5,6 +5,7 @@ import org.tbc.world.combat.Combat;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.CreatureGrounding;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
@@ -370,8 +371,70 @@ class MotionMasterTest {
         p.relocate(0, 0, 0, 0);
         c.motion.moveChase(p);
         c.motion.update(c, 3000);
-        assertEquals(Combat.meleeRange(c), c.distance2d(p), 0.05f);
+        assertEquals(Combat.meleeRange(c) / 2, c.distance2d(p), 0.05f);
         assertEquals((float) Math.PI, c.o, 0.05f);
+    }
+
+    /** TP-SL34-792 (D-53): the player counts height, so the chaser has to come near enough to be hit back. */
+    @Test
+    void aChaserOnASlopeStopsWhereThePlayerCanHitItBack() {
+        for (float distance : new float[] {-1f, 4.25f}) {
+            for (float steep : new float[] {0f, 0.5f, -0.5f, 1f}) {
+                Creature c = chaserOnSlope(steep, distance);
+                assertTrue(c.distance3d(c.motion.target()) <= Combat.ATTACK_DISTANCE, distance + " yards at " + steep);
+                assertEquals(null, c.motion.update(c, 1000, slope(steep)), "it stands");
+            }
+        }
+    }
+
+    /** TP-SL34-792: ChaseMovementGenerator::RequiresNewPosition, 0.75 of its reach. */
+    @Test
+    void aFighterOnlyFollowsAVictimThatIsWellAway() {
+        Creature c = chaserOnSlope(0f, -1f);
+        Unit p = c.motion.target();
+        float x = c.x;
+        p.relocate(-1f, 0, 0, 0);
+        c.motion.update(c, 1000, slope(0f));
+        assertEquals(x, c.x);
+        p.relocate(-2f, 0, 0, 0);
+        c.motion.update(c, 3000, slope(0f));
+        assertEquals(p.x + 2.5f, c.x, 0.05f);
+    }
+
+    /** TP-SL34-792: a jump of its master does not make a pet run. */
+    @Test
+    void aFollowerDoesNotMindTheHeightOfAJump() {
+        Creature c = chaserOnSlope(0f, 4.25f);
+        Unit p = c.motion.target();
+        Player master = new Player();
+        master.guid = 3;
+        master.relocate(p.x, p.y, p.z, 0);
+        c.motion.moveChase(master, 4.25f);
+        c.motion.update(c, 1000, slope(0f));
+        float x = c.x;
+        master.relocate(p.x, p.y, p.z + 1.6f, 0);
+        c.motion.update(c, 1000, slope(0f));
+        assertEquals(x, c.x);
+    }
+
+    private static SurfaceQuery slope(float steep) {
+        return SurfaceQuery.of((map, x, y) -> new float[] {x * steep});
+    }
+
+    private static Creature chaserOnSlope(float steep, float distance) {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(20, 0, 20 * steep, 0);
+        Creature victim = new Creature();
+        victim.guid = 1;
+        victim.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
+        victim.setHealth(100);
+        victim.relocate(0, 0, 0, 0);
+        c.motion.moveChase(victim, distance);
+        for (int i = 0; i < 50; i++) {
+            c.motion.update(c, 100, slope(steep));
+        }
+        return c;
     }
 
     @Test

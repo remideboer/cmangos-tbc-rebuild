@@ -264,7 +264,6 @@ final class SpellCastFinish {
             }
         } else if (schoolMiss) {
             go.shows(target, SpellEngine.SPELL_MISS_RESIST);
-            toSet.accept(Opcodes.SMSG_SPELLLOGMISS, engine.encodeSpellLogMiss(sp.id(), caster.guid, target.guid));
         } else {
             go.shows(target, 0);
             if (scripted != null) {

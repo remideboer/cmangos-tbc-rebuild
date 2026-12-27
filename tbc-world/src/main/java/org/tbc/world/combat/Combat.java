@@ -119,13 +119,15 @@ public final class Combat {
     }
 
     /**
-     * CMaNGOS Unit::CanReachWithMeleeAttack — creatures use 2d; equality hits so chase-stop can swing.
+     * CMaNGOS Unit::CanReachWithMeleeAttack: height counts for whoever a player controls, as it does in the client,
+     * and not for a creature. Equality hits so chase-stop can swing.
      */
     public static boolean canReachWithMeleeAttack(Unit attacker, Unit victim) {
         if (attacker == null || victim == null || !victim.alive()) {
             return false;
         }
-        return attacker.distance2d(victim) <= meleeRange(attacker, victim, meleeLeeway(attacker, victim));
+        double away = attacker.playerControlled() ? attacker.distance3d(victim) : attacker.distance2d(victim);
+        return away <= meleeRange(attacker, victim, meleeLeeway(attacker, victim));
     }
 
     /** CMaNGOS UpdateMeleeAttackingState HasInArc — stacked targets count as facing. */

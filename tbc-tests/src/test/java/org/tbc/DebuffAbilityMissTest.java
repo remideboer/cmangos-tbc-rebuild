@@ -138,12 +138,8 @@ class DebuffAbilityMissTest extends NpcScriptFixture {
         return missed();
     }
 
-    /** SpellMissInfo in SMSG_SPELLLOGMISS, or 0. */
+    /** SpellMissInfo in SMSG_SPELL_GO, or 0. */
     private int missed() {
-        if (!client.saw(Opcodes.SMSG_SPELLLOGMISS)) {
-            return 0;
-        }
-        byte[] miss = client.payload(Opcodes.SMSG_SPELLLOGMISS);
-        return miss[miss.length - 1];
+        return SpellGo.missed(client);
     }
 }

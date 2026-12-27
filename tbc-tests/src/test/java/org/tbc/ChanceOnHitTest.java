@@ -68,8 +68,7 @@ class ChanceOnHitTest extends NpcScriptFixture {
         world.meleeHit(p, foe);
         assertTrue(foe.health() < before);
         assertFalse(foe.hasAura(WOUND));
-        byte[] miss = client.payload(Opcodes.SMSG_SPELLLOGMISS);
-        assertEquals(SpellEngine.SPELL_MISS_RESIST, miss[miss.length - 1]);
+        assertEquals(SpellEngine.SPELL_MISS_RESIST, SpellGo.missed(client, WOUND, foe.guid));
         foe.applyMechanicResistanceMod(BLEEDING, 200, false);
         world.meleeHit(p, foe);
         assertTrue(foe.hasAura(WOUND));

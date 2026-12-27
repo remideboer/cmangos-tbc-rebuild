@@ -139,6 +139,20 @@ class CompanionAreaTest extends NpcScriptFixture {
         assertTrue(beside.threatManager.threatOf(body) > 0f);
     }
 
+    /** TP-SL34-793 */
+    @Test
+    void theCombatLogNamesTheNeighbourThatACleaveCouldNotHurt() {
+        summon(CLEAVE, false);
+        world.engage(near, p);
+        world.engage(beside, p);
+        beside.applySchoolImmunity(0x7F, true);
+        body.meleeCooldownMs = 100;
+        order(CLEAVE, near.guid);
+        fight(2_500);
+        assertEquals(HEALTH, beside.health());
+        assertEquals(SpellEngine.SPELL_MISS_IMMUNE, SpellGo.missed(client, CLEAVE, beside.guid));
+    }
+
     /** TP-SL34-641 */
     @Test
     void aPrayerHealsTheWholeGroup() {

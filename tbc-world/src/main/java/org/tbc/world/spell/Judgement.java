@@ -182,8 +182,8 @@ public final class Judgement {
         }
         if (engine.rules.resists.whole(engine, caster, target, judgement)) {
             if (engine.effectSend != null) {
-                engine.effectSend.accept(Opcodes.SMSG_SPELLLOGMISS,
-                        engine.encodeSpellLogMiss(judged, caster.guid, target.guid));
+                engine.effectSend.accept(Opcodes.SMSG_SPELL_GO, engine.encodeGo(caster.guid, target.guid, judged, nowMs,
+                        SpellCastTargets.unit(target.guid), SpellEngine.SPELL_MISS_RESIST));
             }
             return 0;
         }

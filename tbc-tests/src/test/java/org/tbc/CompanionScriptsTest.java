@@ -141,7 +141,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
         world.spells.rules.putAbility(EXECUTE, new SpellRules.Ability(true, 0, REFUNDED, 0, 0, 2, 0, true));
         fight(200);
         assertEquals(1, casts(body, EXECUTE));
-        assertTrue(client.saw(Opcodes.SMSG_SPELLLOGMISS));
+        assertTrue(SpellGo.missed(client) != 0);
         assertEquals(HEALTH / 10, foe.health());
         assertEquals(400 - COST + COST * 8 / 10, client.valuesField(body.guid, UpdateFields.UNIT_FIELD_POWER2));
     }

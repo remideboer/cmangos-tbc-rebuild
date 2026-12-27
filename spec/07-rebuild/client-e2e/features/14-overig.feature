@@ -1936,6 +1936,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als het kanaal stopt
       Dan zie ik weer vanuit mijn priest
 
+    @TC-6.364 @handmatig
+    Scenario: Vechten op een helling
+      Gegeven "Sunderer" op tester16 staat op een helling en een Quillfang Ravager valt aan
+      Als ik auto attack aanzet en Sunder Armor gebruik
+      Dan komt de vijand tot vlak voor mij, ongeveer op halve slagafstand
+      En raakt Sunder Armor zonder de melding Out of range
+      En blijft de vijand staan zolang ik niet echt wegloop
+
   Regel: Een andere speler verstoort de wereld niet
 
     @TC-6.78 @auto

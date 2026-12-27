@@ -162,7 +162,7 @@ DoT / HoT / energize tick. CMaNGOS always sends `count = 1`.
 
 ## `SMSG_SPELLORDAMAGE_IMMUNE` (`0x263`)
 
-A periodic tick or a damage shield that did nothing because the target is immune. CMaNGOS `Unit::SendSpellOrDamageImmune`. A cast that is stopped goes out as `SMSG_SPELLLOGMISS` with reason `7`.
+A periodic tick or a damage shield that did nothing because the target is immune. CMaNGOS `Unit::SendSpellOrDamageImmune`. A cast that is stopped is on the miss list of `SMSG_SPELL_GO` with reason `7`.
 
 | Field | Type |
 |-------|------|
@@ -172,6 +172,8 @@ A periodic tick or a damage shield that did nothing because the target is immune
 | debugExtend | uint8 | `0` |
 
 ## `SMSG_SPELLLOGMISS` (`0x24B`)
+
+Only for a damage shield that missed (CMaNGOS `Unit.cpp:2415`). The client writes every one of these as `DAMAGE_SHIELD_MISSED`. An ordinary miss, resist, dodge or immune is on the miss list of `SMSG_SPELL_GO`, from which the client writes `SPELL_MISSED`; sending both shows the miss twice (`client-re/notes/p5-combat-log.md`). A hit without a cast of its own, such as an extra target of a cleave, gets its own `SMSG_SPELL_GO` when it misses.
 
 | Field | Type |
 |-------|------|

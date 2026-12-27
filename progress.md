@@ -216,6 +216,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Enslave Demon:** the demon really obeys now: it follows, fights, has a bar with its own spells, and turns on the warlock when the spell ends (`world/Enslaved`, `spell/Enslaving`).
 - **Weather:** rain, snow and sandstorms by zone and season; until now the sky was always clear (`content/ZoneWeather`, `session/WeatherHandler`, `.wchange`).
 - **Mind Control and Eyes of the Beast:** the player walks and fights as the creature (`session/PossessedMover`, `world/Enslaved`), and the camera of Mind Vision reaches the client (`world/PlayerCamera`). Not tested in the client yet.
+- **Reach on a slope (D-53) and misses in the combat log (D-54):** enemies come to half their reach instead of its very edge, height counts for the player, and a miss goes out once, in `SMSG_SPELL_GO`. Not tested in the client yet.
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-005`; every start applies the own changes in `content/spells` and `content/world`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.

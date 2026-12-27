@@ -109,7 +109,7 @@ Feature: Slice 6 melee combat and loot
     When 50 ms elapse on the world
     Then the kobold is in combat
     When the player starts auto-attack
-    Then SMSG_ATTACKERSTATEUPDATE is an evade swing
+    Then the server has sent SMSG_ATTACKSWING_NOTINRANGE
     When 10000 ms elapse on the world
     Then SMSG_ATTACKSTOP is the kobold stopping attack on the player
     And the kobold is at spawn with full health and an empty threat list

@@ -61,7 +61,7 @@ class SpellEngineTest {
     }
 
     @Test
-    void castFireballWhenMagicMissShouldSendSpellLogMissWithoutDamage() {
+    void castFireballWhenMagicMissShouldNameTheMissInSpellGoWithoutDamage() {
         SpellEngine miss = new SpellEngine(() -> 0.0);
         int hp = c.health();
         miss.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
@@ -69,14 +69,7 @@ class SpellEngineTest {
         assertEquals(70, p.power());
         assertEquals(hp, c.health());
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
-        assertTrue(ops.contains(Opcodes.SMSG_SPELLLOGMISS));
-        WowBuffer missLog = new WowBuffer(last.get(Opcodes.SMSG_SPELLLOGMISS));
-        assertEquals(SpellEngine.FIREBALL, missLog.getU32());
-        assertEquals(p.guid, missLog.getU64());
-        assertEquals(0, missLog.getU8());
-        assertEquals(1, missLog.getU32());
-        assertEquals(c.guid, missLog.getU64());
-        assertEquals(SpellEngine.SPELL_MISS_RESIST, missLog.getU8());
+        assertFalse(ops.contains(Opcodes.SMSG_SPELLLOGMISS));
         WowBuffer go = new WowBuffer(last.get(Opcodes.SMSG_SPELL_GO));
         go.getPackedGuid();
         go.getPackedGuid();
@@ -120,7 +113,7 @@ class SpellEngineTest {
         miss.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
         miss.update(FIREBALL_CAST_MS, 10);
         assertEquals(hp, c.health());
-        assertTrue(ops.contains(Opcodes.SMSG_SPELLLOGMISS));
+        assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }
 
     @Test

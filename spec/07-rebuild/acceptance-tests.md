@@ -238,7 +238,7 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL06-018` — `CMSG_ATTACKSWING` out of melee: player `SMSG_ATTACKSTART` + `SMSG_ATTACKSWING_NOTINRANGE`; creature does not `AttackStart`. Neutral (faction **32** vs **115**) also does not aggro on sight. Hostile detection remains `TP-SL06-005`. (**p0_junit** Gherkin + `Slice06P0Test`; not labbed)
 
-- [x] `TP-SL06-019` — Unreachable victim (Z above melee 3 yd): 10 s CombatManager evade timer, swings `VictimState` EVADES, then `SMSG_ATTACKSTOP` + full HP reset. Leash is pursuit then 30 yd from last refresh, not instant spawn distance. (**p0_junit** Gherkin + `Slice06P0Test`; not labbed)
+- [x] `TP-SL06-019` — Unreachable victim (Z above melee 3 yd): 10 s CombatManager evade timer, a swing within reach shows `VictimState` EVADES and one from further below is out of range, then `SMSG_ATTACKSTOP` + full HP reset. Leash is pursuit then 30 yd from last refresh, not instant spawn distance. (**p0_junit** Gherkin + `Slice06P0Test`; not labbed)
 
 - [x] `TP-SL06-020` — After creature evade the player drops `UNIT_FLAG_IN_COMBAT` the same tick (`SMSG_ATTACKSTOP` player→creature packed, FLAGS VALUES). Auto-attack without hostiles does not set the flag (`Unit::Attack`). (**p0_junit** Gherkin + `Slice06P0Test`; not labbed)
 
@@ -1345,7 +1345,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-082` — a rooted creature stays, does not go home, still casts, and hits whoever stands next to it. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-083` — damage ends Polymorph and Gouge, but not a plain stun, and not a hold from the same spell. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-084` — damage ends a root with a chance of damage / (25 x level - 150), 50 below level 9. (**p0_junit** `CrowdControlTest`; not client-tested)
-- [x] `TP-SL34-085` — `MechanicImmuneMask` against the mechanic of the spell: no effect, `SMSG_SPELLLOGMISS` with IMMUNE 7. (**p0_junit** `CrowdControlTest`; not client-tested)
+- [x] `TP-SL34-085` — `MechanicImmuneMask` against the mechanic of the spell: no effect, IMMUNE 7 on the miss list of `SMSG_SPELL_GO`. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-086` — `MechanicImmuneMask` against the mechanic of one effect: the rest of the spell lands. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-087` — `SchoolImmuneMask`: no damage from that school, unless the spell has SPELL_ATTR_NO_IMMUNITIES. (**p0_junit** `CrowdControlTest`; not client-tested)
 - [x] `TP-SL34-088` — death and evade end stuns, roots, fear and confusion. (**p0_junit** `CrowdControlTest`; not client-tested)
@@ -1559,7 +1559,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-307` — Vanish and Feign Death take the combat flag off on the client too (D-33). (**p0_junit** `HidingTest`; not client-tested)
 - [x] `TP-SL34-308` — a plain swing gives rage, Heroic Strike does not (D-34). (**p0_junit** `DamageThreatTest`; not client-tested)
 - [x] `TP-SL34-309` — a creature's spell that misses shows as a miss (D-35). (**p0_junit** `NpcSpellMissTest`; not client-tested)
-- [x] `TP-SL34-310` — under Divine Shield a swing shows `VICTIMSTATE_IS_IMMUNE` with no damage, and a hostile spell shows as immune (`SMSG_SPELLLOGMISS`, reason 7); heals and blessings still land. (**p0_junit** `ImmunityTest`; not client-tested)
+- [x] `TP-SL34-310` — under Divine Shield a swing shows `VICTIMSTATE_IS_IMMUNE` with no damage, and a hostile spell shows as immune (miss list of `SMSG_SPELL_GO`, reason 7); heals and blessings still land. (**p0_junit** `ImmunityTest`; not client-tested)
 - [x] `TP-SL34-311` — swings and spells land again once the shield is gone. (**p0_junit** `ImmunityTest`; not client-tested)
 - [x] `TP-SL34-312` — Blessing of Protection stops physical damage only. (**p0_junit** `ImmunityTest`; not client-tested)
 - [x] `TP-SL34-313` — a banished enemy can be neither hurt nor healed, except by a spell that no immunity stops. (**p0_junit** `ImmunityTest`; not client-tested)
@@ -1580,7 +1580,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-328` — lava costs 605 to 610 every 2 s, also just above it; Fire Ward absorbs it and fire immunity stops it. (**p0_junit** `HazardsTest`; not client-tested)
 - [x] `TP-SL34-329` — a game master fears none of it; Feign Death shows its own bar. (**p0_junit** `HazardsTest`; not client-tested)
 - [x] `TP-SL34-330` — resistance is worth `resistance / (5 × caster level) × 75` percent, at most 75; penetration lowers it, below 0 the target takes more, and holy and physical ignore it. (**p0_junit** `ResistanceTest`; not client-tested)
-- [x] `TP-SL34-331` — a debuff can fail against resistance, a talent against its kind, or a higher level: `SMSG_SPELL_GO` and `SMSG_SPELLLOGMISS` say "resisted" (2), and the enemy attacks all the same. (**p0_junit** `SpellResistTest`; not client-tested)
+- [x] `TP-SL34-331` — a debuff can fail against resistance, a talent against its kind, or a higher level: `SMSG_SPELL_GO` says "resisted" (2), and the enemy attacks all the same. (**p0_junit** `SpellResistTest`; not client-tested)
 - [x] `TP-SL34-332` — a damage spell loses a fifth to four fifths to resistance, with the amount in the log; a vulnerable target takes more. (**p0_junit** `SpellResistTest`; not client-tested)
 - [x] `TP-SL34-333` — the resistance of a player works in the same way against the spells of enemies. (**p0_junit** `SpellResistTest`; not client-tested)
 - [x] `TP-SL34-334` — each tick of damage over time can be resisted in part. (**p0_junit** `SpellResistTest`; not client-tested)
@@ -2030,6 +2030,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-780` — when the channel ends, is dispelled, or the creature is sent away or dies, the priest has the own body back at the same place, and the creature is an enemy again; late movement of the creature moves nobody. (**p0_junit** `MindControlTest`)
 - [x] `TP-SL34-781` — Mind Control is refused for a creature above the level that the rank reaches. (**p0_junit** `MindControlTest`)
 - [x] `TP-SL34-782` — Eyes of the Beast moves the own pet, which follows again afterwards; Mind Vision moves the camera and gives it back at the end. (**p0_junit** `MindControlTest`)
+- [x] `TP-SL34-791` — D-53: height counts for the reach of a player and of whatever a player controls, not for a creature; an auto attack out of that reach gives `SMSG_ATTACKSWING_NOTINRANGE`. (**p0_junit** `SlopeReachTest`, `CombatTest`)
+- [x] `TP-SL34-792` — D-53: an enemy or pet runs to half its reach and only follows again beyond three quarters of it, a companion to 85% of its reach, all measured with height, so the player can hit back on a slope. (**p0_junit** `MotionMasterTest`; replayed on the real terrain of Elwynn)
+- [x] `TP-SL34-793` — D-54: a missed or resisted spell is only on the miss list of `SMSG_SPELL_GO`, also for an extra target and a scripted hit; `SMSG_SPELLLOGMISS` is left to damage shields. (**p0_junit** `NpcSpellMissTest`, `MeleeAbilityTest`, `SpellEngineTest`, `CompanionAreaTest`)
 
 ## Slice 35
 

@@ -1109,6 +1109,21 @@ class CombatTest {
         assertFalse(Combat.canReachWithMeleeAttack(c, p));
     }
 
+    /** TP-SL34-791: Unit::CanReachWithMeleeAttack. */
+    @Test
+    void heightCountsForAPlayerAndNotForACreature() {
+        for (Unit unit : new Unit[] {p, c}) {
+            unit.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+            unit.setHealth(50);
+        }
+        p.relocate(0, 0, 0, 0);
+        c.relocate(4, 0, 4, 0);
+        assertFalse(Combat.canReachWithMeleeAttack(p, c));
+        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        c.relocate(4, 0, 2, 0);
+        assertTrue(Combat.canReachWithMeleeAttack(p, c));
+    }
+
     @Test
     void hasMeleeFacingWhenVictimBehindShouldReturnFalse() {
         assertFalse(Combat.hasMeleeFacing(null, p));

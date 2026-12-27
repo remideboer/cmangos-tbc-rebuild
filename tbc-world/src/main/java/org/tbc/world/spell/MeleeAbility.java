@@ -329,11 +329,12 @@ public final class MeleeAbility {
         return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, absorbed, resisted, 0, crit);
     }
 
-    /** What follows SPELL_GO: the miss, or the damage and the target's health. */
+    /**
+     * What follows SPELL_GO: the damage and the target's health. A miss is on the list of SPELL_GO; SMSG_SPELLLOGMISS
+     * would add a missed damage shield to the combat log.
+     */
     public static void publish(long caster, Unit target, SpellInfo sp, Hit hit, BiConsumer<Integer, byte[]> toSet) {
         if (!hit.landed()) {
-            toSet.accept(Opcodes.SMSG_SPELLLOGMISS,
-                    SpellCastPackets.encodeSpellLogMiss(sp.id(), caster, target.guid, hit.missInfo()));
             return;
         }
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, SpellCastPackets.encodeDamageLog(target.guid, caster, sp,

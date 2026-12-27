@@ -73,17 +73,13 @@ class EnemyAbilityTest extends NpcScriptFixture {
         assertFalse(IntStream.range(0, TRIES).anyMatch(i -> cast(foe, SHOOT) == AbilityTable.DODGE));
     }
 
-    /** SpellMissInfo in SMSG_SPELLLOGMISS, or 0. */
+    /** SpellMissInfo in SMSG_SPELL_GO, or 0. */
     private int cast(Creature foe, int spell) {
         client.clear();
         p.setHealth(p.maxHealth());
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 0);
         new CreatureCasts(world, map).cast(foe, p, spell);
-        if (!client.saw(Opcodes.SMSG_SPELLLOGMISS)) {
-            return 0;
-        }
-        byte[] miss = client.payload(Opcodes.SMSG_SPELLLOGMISS);
-        return miss[miss.length - 1];
+        return SpellGo.missed(client);
     }
 
     private int logged() {

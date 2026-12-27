@@ -8,6 +8,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.Procs;
@@ -124,6 +125,10 @@ public final class CompanionBlows {
                 .filter(hit -> !hit.silent() && hit.unit() != prey && hit.unit() instanceof Creature)
                 .map(hit -> (Creature) hit.unit()).forEach(foe -> settle(world, owner, body, foe, () -> {
                     MeleeAbility.Hit hit = MeleeAbility.strike(world.spells, body, foe, sp, world.nowMs());
+                    if (!hit.landed()) {
+                        send.accept(Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(body.guid, foe.guid, sp.id(),
+                                world.nowMs(), SpellCastTargets.unit(foe.guid), hit));
+                    }
                     MeleeAbility.publish(body.guid, foe, sp, hit, send);
                     if (hit.landed()) {
                         struck.add(foe);

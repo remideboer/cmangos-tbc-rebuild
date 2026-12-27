@@ -255,7 +255,7 @@ public final class DummySpells {
             if (e.rules.friendly(caster, target)) {
                 heal(e, caster, target, e.info(pair[1]), wire);
             } else {
-                hit(e, caster, target, e.info(pair[0]), wire);
+                hit(e, caster, target, e.info(pair[0]), nowMs, wire);
             }
         } else if (HEALTHSTONE.containsKey(id)) {
             e.createItem(p, healthstoneItem(p, id), 1, 0L, wire::own);
@@ -401,7 +401,6 @@ public final class DummySpells {
                     e.encodeGo(body.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid),
                             resisted ? SpellEngine.SPELL_MISS_RESIST : 0));
             if (resisted) {
-                wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(RIGHTEOUS_DEFENSE_TAUNT, body.guid, c.guid));
                 continue;
             }
             e.apply(body, c, taunt, nowMs);
@@ -430,6 +429,10 @@ public final class DummySpells {
             return null;
         }
         MeleeAbility.Hit hit = MeleeAbility.strike(e, body, target, nested, nowMs);
+        if (!hit.landed()) {
+            wire.toSet(Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(body.guid, target.guid, nested.id(), nowMs,
+                    SpellCastTargets.unit(target.guid), hit));
+        }
         MeleeAbility.publish(body.guid, target, nested, hit, wire::toSet);
         MeleeAbility.react(p, target, hit, nowMs);
         return hit;
@@ -475,7 +478,7 @@ public final class DummySpells {
         return false;
     }
 
-    private static void hit(SpellEngine e, Unit body, Unit target, SpellInfo nested, CastWire wire) {
+    private static void hit(SpellEngine e, Unit body, Unit target, SpellInfo nested, long nowMs, CastWire wire) {
         if (nested == null || target == null || !target.alive()) {
             return;
         }
@@ -488,7 +491,8 @@ public final class DummySpells {
         boolean crit = e.rules.traits.takeCrit();
         e.rules.traits.keepCrit(outerCrit);
         if (dealt == 0 && absorbed == 0) {
-            wire.toSet(Opcodes.SMSG_SPELLLOGMISS, e.encodeSpellLogMiss(nested.id(), body.guid, target.guid));
+            wire.toSet(Opcodes.SMSG_SPELL_GO, e.encodeGo(body.guid, target.guid, nested.id(), nowMs,
+                    SpellCastTargets.unit(target.guid), SpellEngine.SPELL_MISS_RESIST));
             return;
         }
         wire.toSet(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,

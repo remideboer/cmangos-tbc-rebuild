@@ -282,7 +282,7 @@ class CrowdControlTest {
         engage(mob);
         client.clear();
         client.castSpell(world, STUN, 1, mob.guid);
-        assertFalse(client.saw(Opcodes.SMSG_SPELLLOGMISS));
+        assertEquals(0, SpellGo.missed(client));
         assertTrue(mob.hasAura(STUN));
     }
 
@@ -448,15 +448,9 @@ class CrowdControlTest {
                 && (client.valuesField(c.guid, UpdateFields.UNIT_FIELD_FLAGS) & flag) != 0;
     }
 
-    /** SMSG_SPELLLOGMISS: spell, caster, a zero byte, one target, its GUID and why it missed. */
+    /** The combat log of the client names the spell and why it missed. */
     private void assertMissed(int spell, Creature c, int why) {
-        WowBuffer miss = new WowBuffer(client.payload(Opcodes.SMSG_SPELLLOGMISS));
-        assertEquals(spell, miss.getU32());
-        assertEquals(p.guid, miss.getU64());
-        miss.getU8();
-        assertEquals(1, miss.getU32());
-        assertEquals(c.guid, miss.getU64());
-        assertEquals(why, miss.getU8());
+        assertEquals(why, SpellGo.missed(client, spell, c.guid));
     }
 
     private boolean hitBy(Creature c) {

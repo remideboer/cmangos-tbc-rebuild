@@ -298,13 +298,7 @@ class SpellResistTest extends NpcScriptFixture {
     }
 
     private int missLogged(int spell, long target) {
-        WowBuffer b = new WowBuffer(client.payload(Opcodes.SMSG_SPELLLOGMISS));
-        assertEquals(spell, b.getU32());
-        b.getU64();
-        b.getU8();
-        assertEquals(1, b.getU32());
-        assertEquals(target, b.getU64());
-        return b.getU8();
+        return SpellGo.missed(client, spell, target);
     }
 
     /** The reason on the miss list of SMSG_SPELL_GO. */
