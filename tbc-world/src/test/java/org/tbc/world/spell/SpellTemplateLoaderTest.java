@@ -210,11 +210,14 @@ class SpellTemplateLoaderTest {
                         + ", ManaCostPercentage INT, PreventionType INT, Attributes INT)");
                 st.execute("INSERT INTO spell_template (Id, Effect1, EffectMiscValue1, Effect2, EffectMiscValue2, "
                         + "EffectTriggerSpell2, ManaCostPercentage, powerType) VALUES (2687, 30, 1, 64, 0, 29131, 16, -2)");
+                // Ritual of Summoning.
+                st.execute("INSERT INTO spell_template (Id, Effect1, EffectTriggerSpell1) VALUES (698, 151, 46546)");
             }
             SpellEngine spells = SpellEngine.alwaysHit();
             SpellTemplateLoader.load(worldDb, null, spells);
             assertEquals(1, spells.info(2687).misc());
             assertEquals(29131, spells.extraEffectsOf(2687).getFirst().misc());
+            assertEquals(46546, spells.info(698).misc());
             assertEquals(16, spells.info(2687).costPercent());
             assertEquals(-2, spells.info(2687).powerType());
         }

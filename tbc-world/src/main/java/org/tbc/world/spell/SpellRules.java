@@ -224,6 +224,7 @@ public final class SpellRules {
     private final Teleports teleports = new Teleports();
     public final SummonedObjects objects = new SummonedObjects();
     public final Traps traps = new Traps();
+    public final Rituals rituals = new Rituals();
 
     public void teleport(SpellEngine engine, Unit target, SpellEngine.SpellInfo sp) {
         teleports.send(engine, target, sp);
@@ -236,22 +237,29 @@ public final class SpellRules {
 
     /** Spell::EffectTransmitted: the object stands as long as the spell lasts, or for good without a duration. */
     public void place(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
-        if (caster instanceof Player p && fishing.cast(engine, p, sp, nowMs)) {
+        if (caster instanceof Player p && fishing.cast(engine, p, sp, nowMs) || rituals.begin(engine, caster, sp, nowMs)) {
             return;
         }
-        engine.transmitted(caster, sp.misc());
+        engine.transmitted(caster, Rituals.objectFor(caster, sp.misc()));
         if (caster != null && engine.effectMap != null && sp.durationMs() > 0
                 && caster.lastTransmittedObject() != null) {
             objects.keep(caster.lastTransmittedObject(), engine.effectMap, nowMs + sp.durationMs());
         }
     }
 
-    /** A spell of an object, such as a portal: {@code user} casts it on itself, free and at once. */
-    public void castOnSelf(SpellEngine engine, Player user, GameMap map, int spell, long nowMs) {
+    /**
+     * A spell of an object, such as a portal: {@code user} casts it on itself, free and at once. False when it makes an item
+     * for which there is no room.
+     */
+    public boolean castOnSelf(SpellEngine engine, Player user, GameMap map, int spell, long nowMs) {
         SpellEngine.SpellInfo sp = engine.info(spell);
-        if (sp != null) {
-            SpellCastFinish.triggered(engine, user, map, user, sp, SpellCastTargets.unit(user.guid), nowMs);
+        if (sp == null) {
+            return false;
         }
+        boolean fits = sp.effect() != SpellEngine.EFFECT_CREATE_ITEM
+                || SpellCreateItem.refusal(user, sp.misc(), SpellCreateItem.amount(sp), engine.objectMgr()) == 0;
+        SpellCastFinish.triggered(engine, user, map, user, sp, SpellCastTargets.unit(user.guid), nowMs);
+        return fits;
     }
 
     /** SPELL_ATTR_EX_IS_CHANNELED and SPELL_ATTR_EX_IS_SELF_CHANNELED. */
@@ -269,6 +277,7 @@ public final class SpellRules {
         teleports.update(engine);
         sheets.send(scripts);
         objects.update(nowMs);
+        rituals.update(engine, nowMs);
         traps.update(engine, nowMs);
         totems.update(engine, nowMs);
         endings.stepped(nowMs);

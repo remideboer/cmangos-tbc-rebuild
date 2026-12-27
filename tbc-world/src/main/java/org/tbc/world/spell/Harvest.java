@@ -74,6 +74,7 @@ public final class Harvest {
             case SpellEngine.EFFECT_SKINNING -> !(target instanceof Creature c) ? SpellEngine.SPELL_FAILED_BAD_TARGETS
                     : skinningError(e, p, c, finishing);
             case SpellEngine.EFFECT_TRANS_DOOR -> e.rules.fishing.castError(e, p, sp);
+            case SpellEngine.EFFECT_TRIGGER_SPELL_2 -> Rituals.castError(p);
             default -> 0;
         };
     }

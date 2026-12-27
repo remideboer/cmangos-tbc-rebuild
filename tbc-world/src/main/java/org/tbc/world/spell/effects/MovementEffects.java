@@ -17,6 +17,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_TELEPORT_UNITS;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER;
 
 import org.tbc.world.map.GraveyardManager;
+import org.tbc.world.spell.Rituals;
 
 /** Effects that move or relocate a unit (teleport, charge, leap, knockback, pull, taxi, bind). */
 final class MovementEffects {
@@ -38,7 +39,7 @@ final class MovementEffects {
             return 0;
         });
         t.register(EFFECT_SUMMON_PLAYER, (e, caster, target, sp, now) -> {
-            e.summonPlayer(caster, target);
+            Rituals.offer(caster, target, now);
             return 0;
         });
         t.register(EFFECT_BIND, (e, caster, target, sp, now) -> {

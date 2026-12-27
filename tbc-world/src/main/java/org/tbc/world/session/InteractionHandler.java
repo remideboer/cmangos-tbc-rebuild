@@ -143,7 +143,8 @@ public final class InteractionHandler {
         }
         long guid = in.getU64();
         if (player.ghost || world.spells.rules.fishing.clicked(world, player,
-                world.map(player.mapId, player.instanceId), guid, s::send)) {
+                world.map(player.mapId, player.instanceId), guid, s::send) || world.spells.rules.rituals.clicked(
+                world.spells, player, world.map(player.mapId, player.instanceId), guid, world.nowMs())) {
             return;
         }
         if (player.selection != 0 && player.selection != player.guid) {

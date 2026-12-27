@@ -2185,6 +2185,16 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-968` — Custom: `.reload scripts` is refused for an ordinary player. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-969` — Custom trial: with `content/script-trials/arugal.lua` every test of Shadowfang Keep passes as with `ArugalAI`. (**p0_junit** `ArugalLuaTest`; not client-tested)
 - [x] `TP-SL34-970` — Custom: `fight_from` keeps a scripted caster at its distance; silenced, or after a reload without the script, it walks up to its victim. (**p0_junit** `NpcLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-980` — Two companions help a warlock: they channel at the portal one after another, then the Soulwell stands and the portal is gone. (**p0_junit** `RitualTest`, as all to 989; not client-tested)
+- [x] `TP-SL34-981` — One companion is not enough: the portal waits, and closes when the channel ends.
+- [x] `TP-SL34-982` — A step of the caster closes the portal, and the companion stops.
+- [x] `TP-SL34-983` — A companion stays at the portal until it has to fight.
+- [x] `TP-SL34-984` — A friend in the group counts with a click, a stranger does not, and nobody is challenged to a duel.
+- [x] `TP-SL34-985` — Ritual of Summoning asks the friend who was selected at the start, who has two minutes to come.
+- [x] `TP-SL34-986` — Ritual of Summoning is refused without a group member as target.
+- [x] `TP-SL34-987` — A meeting stone works with one companion.
+- [x] `TP-SL34-988` — An altar works with companions, more than once, and starts over when everyone walked away.
+- [x] `TP-SL34-989` — A Soulwell gives each player one healthstone until its charges are gone, a better one with the talent.
 
 ## Slice 35
 

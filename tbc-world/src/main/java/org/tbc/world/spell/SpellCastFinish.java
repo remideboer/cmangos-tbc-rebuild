@@ -110,7 +110,8 @@ final class SpellCastFinish {
                                     targets.gameObjectGuid != 0 && who == caster ? targets.gameObjectGuid : who.guid,
                                     sp.id(), nowMs, targets, miss)));
         }
-        if (landed && (SpellEngine.isChanneled(sp) || engine.rules.channeled(sp.id()))) {
+        // Ritual of Summoning has the attribute of a channel, but its second spell is the channel.
+        if (landed && sp.effect() != SpellEngine.EFFECT_TRIGGER_SPELL_2 && (SpellEngine.isChanneled(sp) || engine.rules.channeled(sp.id()))) {
             engine.rules.channels.start(engine, map, caster, target, sp, nowMs);
             WowBuffer bar = new WowBuffer(16);
             bar.putPackedGuid(caster.guid);

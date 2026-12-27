@@ -26,7 +26,7 @@ final class TriggerEffects {
         t.register(EFFECT_TRIGGER_MISSILE, (e, caster, target, sp, now) ->
                 e.rules.triggered.trigger(e, caster, target, sp, now));
         t.register(EFFECT_TRIGGER_SPELL_2,
-                (e, caster, target, sp, now) -> e.triggerRitualOfSummoning(caster, target, sp.misc()));
+                (e, caster, target, sp, now) -> e.rules.rituals.second(e, caster, target, sp, now));
         t.register(EFFECT_SUMMON_RAF_FRIEND, (e, caster, target, sp, now) -> e.summonRafFriend(caster, sp.misc()));
         t.register(EFFECT_FORCE_CAST,
                 (e, caster, target, sp, now) -> e.rules.triggered.force(e, target, sp, 0, now));

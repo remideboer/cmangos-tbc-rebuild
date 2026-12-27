@@ -243,6 +243,12 @@ public final class CompanionBehavior {
         }
         companion.fleeing = false;
 
+        if (world.spells.rules.rituals.holds(body)) {
+            if (assistTarget(world, owner) == 0) {
+                return;
+            }
+            world.spells.rules.rituals.letGo(body);
+        }
         // Positive EFFECT_HEAL autocast (self → owner → party and other companions) before hostile victim work.
         if (companion.isCasting()) {
             SpellEngine.SpellInfo pendingSp = world.spells.info(companion.pendingSpellId());

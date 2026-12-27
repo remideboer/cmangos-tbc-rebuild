@@ -453,8 +453,12 @@ public final class DummySpells {
     }
 
     private static int healthstoneItem(Player p, int spellId) {
-        int rank = knows(p, IMPROVED_HEALTHSTONE_2) ? 2 : knows(p, IMPROVED_HEALTHSTONE_1) ? 1 : 0;
-        return HEALTHSTONE.get(spellId)[rank];
+        return HEALTHSTONE.get(spellId)[healthstoneRank(p)];
+    }
+
+    /** Points in Improved Healthstone. */
+    static int healthstoneRank(Player p) {
+        return knows(p, IMPROVED_HEALTHSTONE_2) ? 2 : knows(p, IMPROVED_HEALTHSTONE_1) ? 1 : 0;
     }
 
     /** A passive talent: learned, or its aura is up. */

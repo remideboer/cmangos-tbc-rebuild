@@ -1,0 +1,39 @@
+# Rituals that take three people, with companions as helpers. Login tester26, same password as tester.
+account: tester26
+characters:
+  # Ritual of Souls and Ritual of Summoning. Theramore, 15 yards from a dummy that does not strike back.
+  - name: Ritualist
+    tests: "6.412 and 6.414"
+    race: human
+    class: warlock
+    level: 70
+    near: {npc: 4952, distance: 15}                       # Theramore Combat Dummy
+    items: [{id: 6265, count: 6}]                         # Soul Shard
+    spells: [29893, 698]
+    bar: [29893, 698]                                     # Ritual of Souls, Ritual of Summoning
+
+  - name: Tablemage
+    tests: "6.413"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 17}                       # Theramore Combat Dummy
+    items: [{id: 17020, count: 10}]                       # Arcane Powder
+    spells: [43987]
+    bar: [43987]                                          # Ritual of Refreshment
+
+  - name: Acolyte
+    tests: "companion of 6.412 to 6.414"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 16}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Chanter
+    tests: "companion of 6.412 to 6.414"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 18}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack

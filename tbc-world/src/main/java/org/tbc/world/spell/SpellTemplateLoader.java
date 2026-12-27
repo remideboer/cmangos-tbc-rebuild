@@ -148,8 +148,9 @@ public final class SpellTemplateLoader {
     }
 
     private static final Set<Integer> CASTS_ANOTHER = Set.of(SpellEngine.EFFECT_TRIGGER_SPELL,
-            SpellEngine.EFFECT_TRIGGER_MISSILE, SpellEngine.EFFECT_FORCE_CAST, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE,
-            SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, SpellEngine.EFFECT_FEED_PET, SpellEngine.EFFECT_LEARN_SPELL);
+            SpellEngine.EFFECT_TRIGGER_SPELL_2, SpellEngine.EFFECT_TRIGGER_MISSILE, SpellEngine.EFFECT_FORCE_CAST,
+            SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE, SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE,
+            SpellEngine.EFFECT_FEED_PET, SpellEngine.EFFECT_LEARN_SPELL);
 
     /** Effects that make an item: conjured water, everything a craftsman makes, the arrow that turns into another. */
     private static final Set<Integer> MAKES_ITEM = Set.of(SpellEngine.EFFECT_CREATE_ITEM,

@@ -19,6 +19,7 @@ public final class GoScripts {
     private static final int GOOBER_EVENT = 2;
     private static final int CHEST_EVENT = 6;
     private static final int CASTER_SPELL = 0;
+    private static final int CASTER_CHARGES = 1;
     private static final int CASTER_PARTY_ONLY = 2;
 
     private GoScripts() {}
@@ -63,8 +64,9 @@ public final class GoScripts {
             default -> { }
         }
         if (go.type == GameObjectUse.TYPE_SPELLCASTER && user instanceof Player p
-                && (data(world, go, CASTER_PARTY_ONLY) == 0 || SummonedObjects.mayUse(p, go))) {
-            world.spells.rules.castOnSelf(world.spells, p, map, data(world, go, CASTER_SPELL), world.nowMs());
+                && (data(world, go, CASTER_PARTY_ONLY) == 0 || SummonedObjects.mayUse(p, go))
+                && world.spells.rules.castOnSelf(world.spells, p, map, data(world, go, CASTER_SPELL), world.nowMs())) {
+            world.spells.rules.objects.used(go, data(world, go, CASTER_CHARGES));
         }
         int event = switch (go.type) {
             case GameObjectUse.TYPE_GOOBER -> data(world, go, GOOBER_EVENT);

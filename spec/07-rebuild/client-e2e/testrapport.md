@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 321 | 198 | 1 | 0 | 2 | 120 |
-| **Totaal** | 502 | 304 | 1 | 0 | 4 | 193 |
+| Overig werk zonder eigen testpersonage | 324 | 198 | 1 | 0 | 2 | 123 |
+| **Totaal** | 505 | 304 | 1 | 0 | 4 | 196 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1089,6 +1089,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | automatisch | ✅ pass | 98cf7b6 | Sturdy heeft als companion dezelfde 5664 health als zelf, en 5804 met Blessing of Kings |  |
+
+**Companions helpen bij een ritueel**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.412 | Ritual of Souls met twee companions | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.413 | Ritual of Refreshment met twee companions | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.414 | Ritual of Summoning haalt een vriend op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

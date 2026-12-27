@@ -1114,20 +1114,6 @@ public final class SpellEngine {
         p.relocate(destX, destY, p.z, p.o);
     }
 
-    /**
-     * Effect 85 — SPELL_EFFECT_SUMMON_PLAYER. CMaNGOS SetSummonPoint + SMSG_SUMMON_REQUEST.
-     * Ritual of Summoning Effect 7720. Evil Twin 23445 skips. Delay 2 minutes.
-     */
-    public void summonPlayer(Unit caster, Unit target) {
-        if (caster == null || !(target instanceof Player p)) {
-            return;
-        }
-        if (p.hasAura(23445)) {
-            return;
-        }
-        p.offerSummon(caster.guid, caster.mapId, caster.x, caster.y, caster.z, MAX_PLAYER_SUMMON_DELAY_MS);
-    }
-
     /** SMSG_SUMMON_REQUEST 0x2AB: summoner guid, area, auto-decline ms. */
     public static byte[] encodeSummonRequest(Unit caster, int delayMs) {
         return SpellMiscPackets.encodeSummonRequest(caster, delayMs);

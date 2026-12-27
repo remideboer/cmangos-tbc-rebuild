@@ -82,6 +82,7 @@ public final class Channels {
                 e.combo.durationMs(e, spell, caster)));
         long patch = e.rules.ground.guidOf(caster, spell.id());
         long at = patch != 0L ? patch : e.rules.fishing.bobberOf(caster);
+        at = at != 0L ? at : e.rules.rituals.objectOf(caster);
         pose(map, caster, at != 0L ? at : target.guid, spell.id());
     }
 
@@ -105,6 +106,7 @@ public final class Channels {
         }
         e.rules.ground.remove(e, caster, spell);
         e.rules.fishing.ended(caster);
+        e.rules.rituals.ended(caster);
         pose(channel.map, caster, 0L, 0);
         byte[] over = bar(caster, 0);
         channel.map.nearbyPlayers(caster, GameMap.VISIBILITY).stream().filter(p -> p != caster && p.session != null)

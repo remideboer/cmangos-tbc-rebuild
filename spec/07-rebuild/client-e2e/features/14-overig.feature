@@ -2324,6 +2324,32 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan stijgt zijn maximale health met ruim honderd
       En loopt zijn health buiten gevecht vol tot het nieuwe maximum
 
+  Regel: Companions helpen bij een ritueel
+
+    @TC-6.412 @handmatig
+    Scenario: Ritual of Souls met twee companions
+      Gegeven "Ritualist" op tester26 staat in Theramore met "Acolyte" en "Chanter" als companions
+      Als ik Ritual of Souls gebruik en stil blijf staan
+      Dan verschijnt er een portaal en gaan beide companions na elkaar meedoen
+      En staat er na enkele seconden een Soulwell en is het portaal weg
+      Als ik op de Soulwell klik
+      Dan krijg ik een Master Healthstone, en bij een tweede klik geen tweede
+
+    @TC-6.413 @handmatig
+    Scenario: Ritual of Refreshment met twee companions
+      Gegeven "Tablemage" op tester26 staat in Theramore met "Acolyte" en "Chanter" als companions
+      Als ik Ritual of Refreshment gebruik en stil blijf staan
+      Dan staat er na enkele seconden een tafel
+      En geeft een klik op de tafel twintig Conjured Manna Biscuits
+
+    @TC-6.414 @handmatig
+    Scenario: Ritual of Summoning haalt een vriend op
+      Gegeven "Ritualist" op tester26 staat in Theramore met "Acolyte" en "Chanter" als companions
+      En een tweede speler in mijn groep staat ergens anders in de wereld
+      Als ik die speler selecteer, Ritual of Summoning gebruik en stil blijf staan
+      Dan krijgt die speler de vraag of hij opgeroepen wil worden
+      En staat hij na Accept bij mij
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

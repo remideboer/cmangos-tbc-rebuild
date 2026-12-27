@@ -41,6 +41,14 @@ public final class SummonedObjects {
         }
     }
 
+    /** GameObject::AddUse: a Soulwell holds {@code charges} healthstones. 0 is without end. */
+    public void used(GameObject object, int charges) {
+        object.opens++;
+        if (charges > 0 && object.opens >= charges) {
+            discard(object);
+        }
+    }
+
     void update(long nowMs) {
         for (Standing it : List.copyOf(standing)) {
             if (nowMs < it.untilMs) {
