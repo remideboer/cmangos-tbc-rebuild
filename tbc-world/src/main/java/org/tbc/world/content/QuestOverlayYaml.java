@@ -45,6 +45,9 @@ public final class QuestOverlayYaml {
         o.rewSpell = intVal(map.get("rewSpell"));
         o.rewItemId = intVal(nested(map.get("rewItem"), "id"));
         o.rewItemCount = intVal(nested(map.get("rewItem"), "count"));
+        o.requestText = str(map.get("requestText"));
+        o.offerText = str(map.get("offerText"));
+        o.scripted = Boolean.TRUE.equals(map.get("scripted"));
         fillReqs(map.get("reqCreature"), o.reqCreatureId, o.reqCreatureCount);
         fillReqs(map.get("reqItem"), o.reqItemId, o.reqItemCount);
         Object creatures = map.get("creatures");
@@ -233,6 +236,12 @@ public final class QuestOverlayYaml {
         public String title = "";
         public String details = "";
         public String objectives = "";
+        /** What the NPC asks while something is still missing. */
+        public String requestText = "";
+        /** What it says beside the reward. */
+        public String offerText = "";
+        /** A script decides when it is done. */
+        public boolean scripted;
         public int minLevel;
         public int questLevel;
         public int type;

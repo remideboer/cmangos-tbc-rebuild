@@ -96,7 +96,7 @@ public final class SpellScripts implements SpellRules.ScriptStart {
 
     @Override
     public void questEvent(Player who, int quest, boolean ok) {
-        world.content.questEvent(who, mapOf(who), quest, ok, Broadcaster.sink(who));
+        world.content.scriptedQuests.decide(who, mapOf(who), quest, ok, Broadcaster.sink(who));
     }
 
     @Override

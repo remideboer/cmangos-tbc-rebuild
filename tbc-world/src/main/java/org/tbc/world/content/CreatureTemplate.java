@@ -32,6 +32,15 @@ public record CreatureTemplate(int entry, String name, int display, int faction,
         return withEdited(name, display, type, faction);
     }
 
+    /** Same template with other npcFlags. Other columns stay as loaded. */
+    CreatureTemplate withNpcFlags(int flags) {
+        return new CreatureTemplate(entry, name, display, faction, hp, level, flags, scriptName, gossip,
+                trainerType, subName, iconName, display2, display3, display4, typeFlags, type, family, rank,
+                petSpellDataId, healthMultiplier, powerMultiplier, racialLeader, aiName, extraFlags,
+                minMeleeDmg, maxMeleeDmg, meleeAttackTime, combatReach, lootId, minLootGold, maxLootGold,
+                inhabitType);
+    }
+
     /** Name, primary display, creature type, and faction. Other columns stay as loaded. */
     public CreatureTemplate withEdited(String name, int display, int type, int faction) {
         return new CreatureTemplate(entry, name, display, faction, hp, level, npcFlags, scriptName, gossip,

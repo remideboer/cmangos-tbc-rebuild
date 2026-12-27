@@ -161,7 +161,6 @@ final class Gossip {
         }
         p.prepareGossipMenu(menuId, optionIds, actionMenus, actionPois);
         p.gossipActionScripts(items.stream().mapToInt(GossipMenuItem::actionScript).toArray());
-        List<Integer> quests = gossipQuests(p, c);
         WowBuffer b = new WowBuffer(64);
         b.putU64(c.guid);
         b.putU32(menuId);
@@ -176,6 +175,13 @@ final class Gossip {
             b.putCString(it.text());
             b.putCString(it.boxText());
         }
+        putQuests(b, p, c);
+        return b.array();
+    }
+
+    /** The quests of {@code c} for {@code p}, below the options of any page. */
+    void putQuests(WowBuffer b, Player p, Creature c) {
+        List<Integer> quests = gossipQuests(p, c);
         b.putU32(quests.size());
         for (int id : quests) {
             QuestTemplate q = mgr.quest(id);
@@ -184,7 +190,6 @@ final class Gossip {
             b.putU32(q == null ? 1 : QuestGiver.shownQuestLevel(q));
             b.putCString(q == null ? "" : q.displayTitle());
         }
-        return b.array();
     }
 
     /** Custom: the menu page with Train also offers a Hero the next trainer tier. */

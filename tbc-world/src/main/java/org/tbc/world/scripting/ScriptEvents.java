@@ -15,9 +15,11 @@ public final class ScriptEvents {
     static final String ARRIVE = "on_arrive";
     static final String SIGNAL = "on_signal";
     static final String GOSSIP = "on_gossip";
+    static final String QUEST_ACCEPT = "on_quest_accept";
+    static final String QUEST_REWARD = "on_quest_reward";
 
-    public static final Set<String> ALL =
-            Set.of(AGGRO, KILL, DEATH, EVADE, EMOTE, SPELL_HIT, RESET, LAST_STAND, ARRIVE, SIGNAL, GOSSIP);
+    public static final Set<String> ALL = Set.of(AGGRO, KILL, DEATH, EVADE, EMOTE, SPELL_HIT, RESET, LAST_STAND, ARRIVE,
+            SIGNAL, GOSSIP, QUEST_ACCEPT, QUEST_REWARD);
 
     private ScriptEvents() {
     }

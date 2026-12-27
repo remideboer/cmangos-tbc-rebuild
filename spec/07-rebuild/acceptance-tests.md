@@ -2318,6 +2318,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1056` — D-79: whoever is stunned, casts or channels does not dodge, parry or block; a disarmed one does not parry; a shield does not stop a swing of fire or frost. (**p0_junit** `AvoidanceTest`, `BusyAndBoundTest`; not client-tested)
 - [x] `TP-SL34-1057` — D-77: an item with bonding 3, such as the Cat Carrier, is soulbound after its first use, and the client gets `ITEM_FIELD_FLAGS`. (**p0_junit** `BusyAndBoundTest`; not client-tested)
 - [x] `TP-SL34-1058` — D-78: `.companion raid on` and `off`, typed in the chat, form and end the raid. (**p0_junit** `RaidTest`; not client-tested)
+- [x] `TP-SL34-1070` — Custom: a quest from a file next to the scripts: its giver has the mark, the script hears that it is taken and handed in and can count a kill, and it pays. (**p0_junit** `QuestLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1071` — Custom: a script completes or fails a quest that is `scripted`; before that it cannot be handed in, and who does not have it notices nothing. (**p0_junit** `QuestLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1072` — Custom: a script cannot complete a quest that is not `scripted`. (**p0_junit** `QuestLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1073` — Custom: `.reload scripts` shows a new quest at once and takes a removed one away; what is left in the log can be abandoned. (**p0_junit** `QuestLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1074` — Custom: a mistake in a quest file changes nothing, and the chat names the file and what is wrong. (**p0_junit** `QuestLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1075` — Custom: Shav Cutiss gives The Barber's Riddle, and the right answer completes it. (**p0_junit** `QuestLuaScriptTest`; not client-tested)
 
 ## Slice 35
 

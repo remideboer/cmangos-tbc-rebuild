@@ -37,6 +37,10 @@ public record QuestPage(Rewards rewards, Words words, Terms terms) {
                         List<Emote> offerEmotes, Emote unfinished, Emote finished) {
         public static final Words NONE = new Words("", "", "", List.of("", "", "", ""), List.of(), List.of(), Emote.NONE,
                 Emote.NONE);
+
+        Words with(String request, String offer) {
+            return new Words(offer, request, end, objectives, details, offerEmotes, unfinished, finished);
+        }
     }
 
     /**

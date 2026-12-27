@@ -12,7 +12,7 @@ characters:
     bar: [6603]                                           # Attack
   # Shav Cutiss of content/world/npcs.sql, the barber in Orgrimmar.
   - name: Haircut
-    tests: "6.464"
+    tests: "6.464, 6.465"
     race: orc
     class: warrior
     level: 12

@@ -36,6 +36,12 @@ public interface NpcScript {
     /** @return false when {@code menu} is not a page of a script */
     boolean gossipSelect(Player p, int menu, int option);
 
+    /** The player took {@code quest} from it. */
+    void questAccepted(Player p, int quest);
+
+    /** The player handed {@code quest} in to it. */
+    void questRewarded(Player p, int quest);
+
     /** It has something to do that cannot wait for the slow steps of an NPC outside a fight. */
     boolean busy();
 

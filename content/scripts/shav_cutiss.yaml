@@ -1,0 +1,13 @@
+# The quest of Shav Cutiss. The format is in docs/features/lua-scripts.md; shav_cutiss.lua decides when it is done.
+id: 95100
+title: The Barber's Riddle
+details: A barber hears a lot, $N, and most of it is nonsense. So I ask everyone the same riddle. Answer it, and I will know that there is something under all that hair.
+objectives: Answer the riddle of Shav Cutiss.
+requestText: Well? Did you think about it?
+offerText: A comb. So simple, and so few who find it. Here, you earned this.
+minLevel: 1
+questLevel: 5
+rewMoney: 500
+giverNpc: 190012
+turnInNpc: 190012
+scripted: true

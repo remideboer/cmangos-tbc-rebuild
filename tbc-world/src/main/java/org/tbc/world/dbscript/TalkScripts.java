@@ -2,6 +2,7 @@ package org.tbc.world.dbscript;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
+import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -31,6 +32,7 @@ public final class TalkScripts {
         DbScripts.start(world, map, DbScriptStore.QUEST_START, world.objectMgr.dbScriptData.questStartScript(quest),
                 npc != null ? npc : map.gameObjects.get(giver), p);
         Escorts.accepted(world, map, npc, p, quest);
+        NpcEvents.questAccepted(npc, p, quest);
     }
 
     /** {@code handle} hands the quest in and tells whether that worked. Then come its script and its last gifts. */
@@ -47,6 +49,7 @@ public final class TalkScripts {
         DbScripts.start(world, map, DbScriptStore.QUEST_END, world.objectMgr.dbScriptData.questEndScript(quest),
                 npc != null ? npc : map.gameObjects.get(giver), p);
         QuestGifts.give(world, map, p, npc, quest);
+        NpcEvents.questRewarded(npc, p, quest);
     }
 
     /** gossip_menu_option.action_script_id, after the option itself answered. */

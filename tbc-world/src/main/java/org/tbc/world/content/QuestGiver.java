@@ -1096,7 +1096,11 @@ final class QuestGiver {
         if (reputationCheck(p, send)) {
             questGiverStatusMultiple(p, map, send);
         }
-        credits.count(p, map, victim.entry, victim.guid, 0, true, send);
+        credit(p, map, victim.entry, victim.guid, send);
+    }
+
+    void credit(Player p, GameMap map, int entry, long guid, BiConsumer<Integer, byte[]> send) {
+        credits.count(p, map, entry, guid, 0, true, send);
     }
 
     /**

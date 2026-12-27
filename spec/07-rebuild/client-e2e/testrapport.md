@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 363 | 223 | 0 | 1 | 4 | 135 |
+| Overig werk zonder eigen testpersonage | 364 | 223 | 0 | 1 | 4 | 136 |
 | Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
-| **Totaal** | 559 | 332 | 0 | 2 | 6 | 219 |
+| **Totaal** | 560 | 332 | 0 | 2 | 6 | 220 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1217,6 +1217,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.443 | Met scripts uit verandert er niets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.444 | Arugal in Lua vecht als de Arugal van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.464 | Een gesprek met Shav Cutiss uit een script | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.465 | Een eigen quest uit een bestand, met een script | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Scarlet Monastery als eigen dungeon
 

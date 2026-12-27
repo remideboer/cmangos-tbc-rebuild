@@ -12,6 +12,7 @@ final class QuestOverlayApplier {
     private final Map<Integer, CreatureTemplate> creatures;
     private final List<Spawn> spawns;
     private final QuestBook book;
+    private final Map<Integer, QuestExtras> extras;
 
     QuestOverlayApplier(Map<Integer, QuestTemplate> quests,
                         Map<Integer, List<Integer>> questGivers,
@@ -19,7 +20,8 @@ final class QuestOverlayApplier {
                         Map<Integer, Integer> questRewSpell,
                         Map<Integer, CreatureTemplate> creatures,
                         List<Spawn> spawns,
-                        QuestBook book) {
+                        QuestBook book,
+                        Map<Integer, QuestExtras> extras) {
         this.quests = quests;
         this.questGivers = questGivers;
         this.questInvolved = questInvolved;
@@ -27,6 +29,7 @@ final class QuestOverlayApplier {
         this.creatures = creatures;
         this.spawns = spawns;
         this.book = book;
+        this.extras = extras;
     }
 
     void apply(QuestOverlayYaml.Overlay o) {
@@ -43,6 +46,14 @@ final class QuestOverlayApplier {
                 o.reqCreatureId[3], o.reqCreatureCount[3],
                 o.reqItemId[1], o.reqItemCount[1], o.reqItemId[2], o.reqItemCount[2],
                 o.reqItemId[3], o.reqItemCount[3], o.prevQuestId, o.requiredRaces, o.zoneOrSort, 0, 0));
+        if (!o.requestText.isEmpty() || !o.offerText.isEmpty()) {
+            QuestPage plain = QuestPage.of(quests.get(o.id));
+            book.put(o.id, new QuestPage(plain.rewards(), QuestPage.Words.NONE.with(o.requestText, o.offerText),
+                    plain.terms()));
+        }
+        if (o.scripted) {
+            extras.put(o.id, QuestExtras.explore());
+        }
         if (o.giverNpc != 0) {
             ObjectMgr.addQuestRelation(questGivers, o.giverNpc, o.id);
         }

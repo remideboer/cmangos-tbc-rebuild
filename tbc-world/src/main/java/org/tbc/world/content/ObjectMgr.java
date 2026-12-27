@@ -192,7 +192,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
     }
 
     private final QuestOverlayApplier questOverlays = new QuestOverlayApplier(
-            quests, questGivers, questInvolved, questRewSpell, creatures, spawns, questBook);
+            quests, questGivers, questInvolved, questRewSpell, creatures, spawns, questBook, questExtras);
 
     void applyQuestOverlay(QuestOverlayYaml.Overlay o) {
         questOverlays.apply(o);

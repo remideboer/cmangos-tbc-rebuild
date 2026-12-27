@@ -322,7 +322,7 @@ public final class Escort {
         ended();
         for (Player p : group()) {
             if (p.guid == leader || npc.distance2d(p) <= GROUP_CREDIT_RANGE) {
-                world.content.questEvent(p, map, plan.quest, true, Broadcaster.sink(p));
+                world.content.scriptedQuests.decide(p, map, plan.quest, true, Broadcaster.sink(p));
             }
         }
     }
@@ -331,7 +331,7 @@ public final class Escort {
         for (Player p : group()) {
             for (int slot = 0; slot < p.questLogId.length; slot++) {
                 if (p.questLogId[slot] == plan.quest && p.questLogState[slot] == 0) {
-                    world.content.questEvent(p, map, plan.quest, false, Broadcaster.sink(p));
+                    world.content.scriptedQuests.decide(p, map, plan.quest, false, Broadcaster.sink(p));
                 }
             }
         }

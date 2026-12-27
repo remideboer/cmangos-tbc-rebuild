@@ -105,6 +105,16 @@ public final class ScriptedNpc implements NpcScript {
     }
 
     @Override
+    public void questAccepted(Player p, int quest) {
+        fire(ScriptEvents.QUEST_ACCEPT, null, ref(p), (long) quest);
+    }
+
+    @Override
+    public void questRewarded(Player p, int quest) {
+        fire(ScriptEvents.QUEST_REWARD, null, ref(p), (long) quest);
+    }
+
+    @Override
     public boolean busy() {
         return walking || timers.running();
     }

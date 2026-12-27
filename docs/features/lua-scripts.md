@@ -1,11 +1,11 @@
 # Feature: NPC scripts in Lua, without a build
 
-**Status:** built on 2026-12-27: the host, one test NPC, `.reload scripts`, what a boss needs, and conversations. In the
+**Status:** built on 2026-12-27: the host, one test NPC, `.reload scripts`, what a boss needs, conversations, and quests. In the
 client only the test NPC is tested (6.440 and 6.441, build bf2d676). Wish of Rémi of the same day: the server must be easy to extend with scripts, without a build.
 **Decision of Rémi (2026-12-27):** new bosses are written in Lua, bosses that already have a Java script stay Java. Scripts of
 bosses always run; the setting is only for the scripts of the owner of the server.
 **Code:** `ai/NpcEvents` (what happens to an NPC, in one place), `scripting` (the host), `scripting/lua` (the only package
-that knows the engine). **Tests:** `NpcLuaScriptTest` (`TP-SL34-960` to `970`), `BossLuaScriptTest` (`971` to `979`), `TalkLuaScriptTest` (`1046` to `1050`), `ArugalLuaTest`, client 6.440 to 6.444 and 6.464,
+that knows the engine). **Tests:** `NpcLuaScriptTest` (`TP-SL34-960` to `970`), `BossLuaScriptTest` (`971` to `979`), `TalkLuaScriptTest` (`1046` to `1050`), `QuestLuaScriptTest` (`1070` to `1075`), `ArugalLuaTest`, client 6.440 to 6.444, 6.464 and 6.465,
 account `tester26`.
 
 ## Settings
@@ -45,6 +45,8 @@ creature(13157, {                      -- creature_template entry, or a ScriptNa
 | `on_emote(self, player, emote)` | a player makes a gesture at it, such as `TEXT_EMOTE.WAVE` |
 | `on_spell_hit(self, caster, spell)` | a spell lands on it |
 | `on_gossip(self, player)` | a player starts to talk to it; see Conversations |
+| `on_quest_accept(self, player, quest)` | a player took this quest from it |
+| `on_quest_reward(self, player, quest)` | a player handed this quest in to it |
 | `on_reset(self)` | it is there for a new fight: it came into the world, came back to life, or is home after a fight; also after a reload |
 | `on_last_stand(self)` | a blow would have killed it, but `cannot_die(true)` left it 1 health |
 | `on_arrive(self)` | the walk of `move_to` ended, there or because something else stopped it |
@@ -112,12 +114,49 @@ end,
 - `talk(player, text, {{option, fn}, ...})` opens the window, or shows the next page when an option calls it. An option that
   does not call it closes the window. At most 32 options and 2,000 characters; without options the player can only close it.
 - When `on_gossip` does not call `talk`, or fails, the standard menu opens. So a script can talk to some players only. The
-  page of a script has no quests, shop or trainer in it: leave those NPCs their standard menu when a player needs that.
+  quests of the NPC are below the options of every page. A shop or trainer is not: leave those NPCs their standard menu.
 - The client fills in `$N` (name), `$C` (class) and `$R` (race) in the text. Prefer that to `player:name()`: the client keeps every text that it
   ever got on disk. Its number follows from the text, so a changed text shows at once, also after a reload.
 - The client only lets a player talk to a friendly NPC with the gossip flag (1) in `NpcFlags` of `creature_template`. In a
   fight a script does not answer.
 - A pick counts once, on the last page only, and within reach of the NPC.
+
+### Quests
+
+A quest is a `*.yaml` file in `Scripts.Dir`, one for each file. `.reload scripts` reads it together with the scripts.
+
+```yaml
+id: 95100                              # 95000 to 99999, the range of content/quests/README.md
+title: The Barber's Riddle
+details: Answer my riddle, $N.         # when the player takes it
+objectives: Answer the riddle of Shav Cutiss.
+requestText: Well?                     # when something is still missing
+offerText: A comb. Here, you earned this.
+minLevel: 1
+questLevel: 5
+rewMoney: 500                          # in copper
+rewItem: {id: 5278, count: 1}
+reqCreature: [{id: 13157, count: 1}]   # at most four, and four of reqItem
+giverNpc: 190012
+turnInNpc: 190012
+scripted: true                         # a script decides that it is done
+```
+
+Also possible: `type`, `rewSpell`, `prevQuestId`, `requiredRaces`, `zoneOrSort` and `reqItem`. An NPC that gives or takes a
+quest gets the quest giver flag for as long as the quest is loaded.
+
+| Call | Meaning |
+|---|---|
+| `player:quest_status(quest)` | `"none"`, `"active"`, `"complete"`, `"failed"` or `"done"` (handed in) |
+| `self:complete_quest(player, quest)` | what a `scripted` quest asks has happened; other objectives stay |
+| `self:fail_quest(player, quest)` | the quest failed |
+| `self:credit(player, entry)` | counts as one kill of that NPC for `reqCreature` |
+
+- A mistake in a quest file keeps all scripts and quests as they were, as with a mistake in a script.
+- A quest cannot take the place of one in the database, and cannot bring a new NPC along.
+- The client keeps the title and objectives of a quest in the log on disk under its id. After a change of these, give the quest a new
+  id or remove `questcache.wdb` in the `Cache/WDB` directory of the client. The windows of the NPC show the new text at once.
+- When a quest file is gone, who has the quest keeps it in the log and can abandon it.
 
 `self` and every other unit have `name()`, `level()`, `health_pct()`, `alive()`, `is_player()` and `has_aura(spell)`. A unit
 that left the map answers `nil`. Timers stop when the NPC dies or goes home, and wait while it is stunned or flees. They also
@@ -158,4 +197,5 @@ and 17 to 18 jumps in both versions. A whole world tick took 7 to 9 µs with eit
 answers a wave, and in a fight he shouts and casts Lightning Bolt.
 
 `content/scripts/shav_cutiss.lua`: Shav Cutiss (190012), the barber of `content/world/npcs.sql` in Stormwind and Orgrimmar.
-An example of a conversation of two pages; he does not cut hair yet.
+An example of a conversation of two pages; he does not cut hair yet. His quest, The Barber's Riddle (95100), is in
+`shav_cutiss.yaml` beside it.

@@ -17,5 +17,6 @@ class YamlDeltaLoaderShippedTreeTest {
         assertTrue(deltas.stream().anyMatch(d -> "spell".equals(d.kind())));
         assertFalse(deltas.stream().anyMatch(d -> d.source().contains("testers")));
         assertFalse(deltas.stream().anyMatch(d -> d.source().contains("worldsim")));
+        assertFalse(deltas.stream().anyMatch(d -> d.source().contains("scripts")));
     }
 }

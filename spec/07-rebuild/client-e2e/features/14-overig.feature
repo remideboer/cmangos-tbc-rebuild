@@ -2812,10 +2812,27 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven de worldserver draait met Scripts.Enable = 1
       En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
       Als ik hem met rechts aanklik
-      Dan opent een venster met "Welcome, Haircut! My knife is sharp and my hand is steady. Mostly." en drie keuzes
+      Dan opent een venster met "Welcome, Haircut! My knife is sharp and my hand is steady. Mostly.", drie keuzes en de quest "The Barber's Riddle"
       Als ik "What would suit me?" kies
       Dan begint de volgende tekst in hetzelfde venster met "You are young, Haircut."
       Als ik "About something else..." kies en daarna "A trim, please."
       Dan sluit het venster, buigt Shav Cutiss en zegt hij "There. You look splendid, Haircut."
       Als ik in content/scripts/shav_cutiss.lua de welkomsttekst wijzig, .reload scripts typ en hem weer aanklik
       Dan toont het venster de nieuwe tekst
+
+    @TC-6.465 @handmatig
+    Scenario: Een eigen quest uit een bestand, met een script
+      Gegeven de worldserver draait met Scripts.Enable = 1
+      En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
+      Dan heeft Shav Cutiss een geel uitroepteken
+      Als ik hem aanklik en de quest "The Barber's Riddle" aanneem
+      Dan opent meteen een venster met "What has many teeth, and never bites?"
+      Als ik "A saw." kies
+      Dan zegt het venster "No, no. That one bites."
+      En staat de quest nog open in het questlogboek
+      Als ik hem weer aanklik en "About your riddle..." en "A comb." kies
+      Dan juicht hij, is de quest voltooid en heeft hij een geel vraagteken
+      Als ik de quest inlever
+      Dan zie ik "A comb. So simple, and so few who find it. Here, you earned this." en krijg ik 5 silver
+      Als ik content/scripts/shav_cutiss.yaml tijdelijk ergens anders neerzet en .reload scripts typ
+      Dan biedt Shav Cutiss de quest niet meer aan

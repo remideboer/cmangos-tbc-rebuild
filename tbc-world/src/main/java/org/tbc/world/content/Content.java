@@ -260,12 +260,14 @@ public final class Content {
     private final Vendor vendor;
     private final QuestGiver quests;
     private final Gossip gossip;
+    public final ScriptedQuests scriptedQuests;
 
     public Content(ObjectMgr mgr) {
         this.mgr = mgr;
         this.quests = new QuestGiver(mgr);
         this.vendor = new Vendor(mgr, quests::itemAddedQuestCheck);
         this.gossip = new Gossip(mgr, quests, vendor);
+        this.scriptedQuests = new ScriptedQuests(mgr, quests, gossip);
     }
 
     public void gossipHello(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
@@ -424,10 +426,6 @@ public final class Content {
             }
         }
         return false;
-    }
-
-    public void questEvent(Player p, GameMap m, int quest, boolean ok, BiConsumer<Integer, byte[]> send) {
-        QuestEvents.decided(quests, mgr, p, m, quest, ok, send);
     }
 
     public void killedMonsterCredit(Player p, GameMap map, Creature victim, BiConsumer<Integer, byte[]> send) {

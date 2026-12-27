@@ -157,6 +157,20 @@ public final class NpcEvents {
         return script(c) != null && script(c).gossipSelect(p, menu, option);
     }
 
+    /** @param c null when an object gave the quest */
+    public static void questAccepted(Creature c, Player p, int quest) {
+        if (c != null && script(c) != null) {
+            script(c).questAccepted(p, quest);
+        }
+    }
+
+    /** @param c null when it was handed in to an object */
+    public static void questRewarded(Creature c, Player p, int quest) {
+        if (c != null && script(c) != null) {
+            script(c).questRewarded(p, quest);
+        }
+    }
+
     public static boolean busy(Creature c) {
         return script(c) != null && script(c).busy();
     }

@@ -64,7 +64,7 @@ final class FlowCommands {
         if (stop && step.datalong2() != 0 && p != null) {
             for (Player member : p.group == null ? List.of(p) : List.copyOf(p.group.members)) {
                 if (questOpen(member, step.datalong2())) {
-                    world.content.questEvent(member, map, step.datalong2(), false, Broadcaster.sink(member));
+                    world.content.scriptedQuests.decide(member, map, step.datalong2(), false, Broadcaster.sink(member));
                 }
             }
         }

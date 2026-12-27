@@ -3,10 +3,13 @@ package org.tbc.world.scripting;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.content.Content;
+import org.tbc.world.content.QuestExtras;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
 
@@ -22,10 +25,10 @@ public final class NpcApi {
             "random_enemy", "after", "every", "in_combat", "distance", "in_melee", "cast_around", "fight_from",
             "at_range", "when_below", "text_emote", "casting", "remove_aura", "wounded_friend", "join_zone_combat",
             "call_help", "find", "signal", "signal_dungeon", "face", "pose", "move_to", "passive", "stop_fighting",
-            "play_dead", "fight_on", "cannot_die", "talk");
+            "play_dead", "fight_on", "cannot_die", "talk", "complete_quest", "fail_quest", "credit");
     /** What the NPC has like every other unit. */
     public static final List<String> UNIT_METHODS = List.of("name", "level", "health_pct", "alive", "is_player",
-            "has_aura");
+            "has_aura", "quest_status");
 
     /** Whether two handles name one unit; a script writes ==. */
     public static final String SAME = "same";
@@ -160,6 +163,14 @@ public final class NpcApi {
                     npc.stance.playDead(c, npc.casts(), given.has(0) ? given.whole(0, 0, Integer.MAX_VALUE) : 0);
             case "fight_on" -> npc.stance.fightOn(c, npc.casts());
             case "talk" -> talk(npc, given);
+            case "complete_quest" -> decide(npc, given, true);
+            case "fail_quest" -> decide(npc, given, false);
+            case "credit" -> {
+                int entry = given.whole(1, 1, Integer.MAX_VALUE);
+                if (given.unit(npc, 0) instanceof Player p) {
+                    world.content.scriptedQuests.credit(p, npc.casts().map(), entry, c.guid, Broadcaster.sink(p));
+                }
+            }
             case "cannot_die" -> npc.stance.cannotDie(c, given.yes(0));
             default -> {
                 return ofUnit(c, method, given);
@@ -174,7 +185,7 @@ public final class NpcApi {
         String text = given.text(1, ScriptArgs.MAX_PAGE);
         List<ScriptTalk.Option> options = given.talkOptions(2);
         if (with instanceof Player p) {
-            npc.talk.show(npc.creature, p, text, options, world.objectMgr.npcTexts);
+            npc.talk.show(npc.creature, p, text, options, world);
         }
     }
 
@@ -228,8 +239,34 @@ public final class NpcApi {
             case "alive" -> u.alive();
             case "is_player" -> u instanceof Player;
             case "has_aura" -> u.hasAura(spell(method, given.whole(0, 1, Integer.MAX_VALUE)));
+            case "quest_status" -> u instanceof Player p ? questStatus(p, given.whole(0, 1, Integer.MAX_VALUE)) : null;
             default -> throw new ScriptFault("unknown method " + method);
         };
+    }
+
+    private static String questStatus(Player p, int quest) {
+        for (int slot = 0; slot < p.questLogId.length; slot++) {
+            if (p.questLogId[slot] == quest) {
+                return switch (p.questLogState[slot]) {
+                    case Content.QUEST_STATE_COMPLETE -> "complete";
+                    case Content.QUEST_STATE_FAIL -> "failed";
+                    default -> "active";
+                };
+            }
+        }
+        return p.rewardedQuests.contains(quest) ? "done" : "none";
+    }
+
+    /** complete_quest(player, quest) and fail_quest(player, quest); nothing for who does not have the quest. */
+    private void decide(ScriptedNpc npc, ScriptArgs given, boolean ok) {
+        int quest = given.whole(1, 1, Integer.MAX_VALUE);
+        QuestExtras extras = world.objectMgr.questExtras.get(quest);
+        if (ok && (extras == null || !extras.exploreOrEvent())) {
+            throw new ScriptFault("complete_quest: quest " + quest + " is not for a script to decide (scripted: true)");
+        }
+        if (given.unit(npc, 0) instanceof Player p) {
+            world.content.scriptedQuests.decide(p, npc.casts().map(), quest, ok, Broadcaster.sink(p));
+        }
     }
 
     private static Object speak(ScriptedNpc npc, ScriptArgs given, int chatType) {

@@ -104,7 +104,7 @@ final class PlayerCommands {
         }
         boolean ok = !(other instanceof Creature c && !c.alive())
                 && (range == 0 || ScriptSpace.distance(p, other) <= range);
-        world.content.questEvent(p, map, step.datalong(), ok, Broadcaster.sink(p));
+        world.content.scriptedQuests.decide(p, map, step.datalong(), ok, Broadcaster.sink(p));
     }
 
     private static void killCredit(World world, GameMap map, Step step, Player p, Entity from) {

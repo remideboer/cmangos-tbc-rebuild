@@ -7,15 +7,20 @@ import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.FactorySelector;
 import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.content.CreatureBrains;
+import org.tbc.world.content.OwnQuests;
+import org.tbc.world.content.QuestOverlayYaml;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.scripting.lua.LuavaEngine;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -23,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -43,6 +49,9 @@ public final class ScriptHost {
     private ScriptSet bosses;
     /** Null while they are off. */
     private ScriptSet own;
+    private Path ownDir;
+    private OwnQuests quests;
+    private int questCount;
     private final Queue<Runnable> waiting = new ArrayDeque<>();
     private boolean running;
 
@@ -56,7 +65,9 @@ public final class ScriptHost {
         NpcApi api = new NpcApi(world);
         bosses = new ScriptSet(Path.of(conf.get(BOSS_DIR, DEFAULT_BOSS_DIR)), engine, api);
         if (conf.getBool(ENABLE, false)) {
-            own = new ScriptSet(Path.of(conf.get(DIR, DEFAULT_DIR)), engine, api);
+            ownDir = Path.of(conf.get(DIR, DEFAULT_DIR));
+            own = new ScriptSet(ownDir, engine, api);
+            quests = new OwnQuests(world.objectMgr);
         }
         log.info("Setting: {} is {}. {}", ENABLE, own == null ? "off" : "on", reload());
     }
@@ -71,19 +82,52 @@ public final class ScriptHost {
 
     private String reload() {
         List<ScriptProgram> old = new ArrayList<>();
-        String ownProblem = own == null ? null : load(own, old);
+        String ownProblem = own == null ? null : loadOwn(old);
         String bossProblem = load(bosses, old);
         Map<ScriptSpec, Integer> placed = rebind();
         old.forEach(ScriptProgram::close);
         report(bosses, bossProblem, placed);
         String said = own == null ? "Scripts are off (" + ENABLE + " in mangosd.conf)."
-                : ownProblem == null ? "Scripts loaded: " + own.summary(placed)
+                : ownProblem == null ? "Scripts loaded: " + own.summary(placed) + " Own quests: " + questCount + "."
                 : "Scripts not loaded, nothing changed. " + ownProblem;
         if (own != null) {
             report(own, ownProblem, placed);
         }
         return said + (bossProblem == null ? " Bosses loaded: " + bosses.summary(placed)
                 : " Bosses not loaded, nothing changed. " + bossProblem);
+    }
+
+    /** Scripts and quests, both or neither. @return what is wrong, or null */
+    private String loadOwn(List<ScriptProgram> old) {
+        List<QuestOverlayYaml.Overlay> found;
+        try {
+            found = Files.isDirectory(ownDir) ? OwnQuestFiles.read(ownDir, quests) : List.of();
+        } catch (IOException | ScriptFault e) {
+            log.error("scripts not loaded: {}", e.getMessage());
+            return e.getMessage();
+        }
+        String problem = load(own, old);
+        if (problem == null) {
+            questCount = found.size();
+            showGivers(quests.replaceWith(found));
+        }
+        return problem;
+    }
+
+    /** The marks above the heads of NPCs that give or take quests, for who is in the world. */
+    private void showGivers(Set<Integer> changed) {
+        for (GameMap map : world.maps()) {
+            for (Creature c : map.creatures.values()) {
+                if (changed.contains(c.entry)) {
+                    c.npcFlags = world.objectMgr.creature(c.entry).npcFlags();
+                    c.setInt(UpdateFields.UNIT_NPC_FLAGS, c.npcFlags);
+                    casts(c).show(c, UpdateFields.UNIT_NPC_FLAGS);
+                }
+            }
+            for (Player p : map.players()) {
+                world.content.questGiverStatusMultiple(p, map, Broadcaster.sink(p));
+            }
+        }
     }
 
     /** @return what is wrong, or null */
