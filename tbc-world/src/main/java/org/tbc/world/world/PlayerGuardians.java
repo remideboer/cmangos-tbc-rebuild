@@ -52,8 +52,9 @@ public final class PlayerGuardians {
 
     /** Whose body this is: the pet with a bar or one of the others; null for a companion. */
     static Pet of(Player owner, Creature body) {
-        if (owner.pet != null && owner.pet.guid == body.guid) {
-            return owner.pet;
+        Pet pet = owner.controlledPet();
+        if (pet != null && pet.guid == body.guid) {
+            return pet;
         }
         return owner.guardians.stream().filter(g -> g.guid == body.guid).findFirst().orElse(null);
     }
@@ -64,7 +65,7 @@ public final class PlayerGuardians {
             return;
         }
         long now = world.nowMs();
-        Pet pet = owner.pet;
+        Pet pet = owner.controlledPet();
         if (pet != null && pet.untilMs > 0 && (now >= pet.untilMs || !owner.alive())) {
             Creature body = StockPets.bodyOf(owner);
             StockPets.dismiss(world, owner);

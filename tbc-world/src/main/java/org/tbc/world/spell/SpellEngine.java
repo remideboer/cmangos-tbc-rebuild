@@ -1850,7 +1850,7 @@ public final class SpellEngine {
      * Dismiss Pet 2641. summoned maps IsAlive; missing or not summoned is a no-op.
      */
     public void dismissPet(Unit caster) {
-        if (!(caster instanceof Player p) || p.pet == null || !p.pet.summoned) {
+        if (!(caster instanceof Player p) || p.controlledPet() == null || !p.controlledPet().summoned) {
             return;
         }
         HunterTame.dismiss(this, p);
@@ -1875,7 +1875,7 @@ public final class SpellEngine {
         Pet pet = new Pet();
         pet.entry = creatureEntry;
         pet.summoned = true;
-        p.pet = pet;
+        p.setOwnPet(pet);
     }
 
     /**
@@ -1905,7 +1905,7 @@ public final class SpellEngine {
         Pet pet = Pet.again(p.demons.get(petEntry));
         pet.entry = petEntry;
         pet.summoned = true;
-        p.pet = pet;
+        p.setOwnPet(pet);
         PetBodies.placeWarlockPet(this, p, pet);
     }
 
@@ -2127,10 +2127,10 @@ public final class SpellEngine {
      * Fire Shield 2949 Rank 1 teaches 2947.
      */
     public void learnPetSpell(Unit caster, int spellId) {
-        if (!(caster instanceof Player p) || p.pet == null || !p.pet.summoned) {
+        if (!(caster instanceof Player p) || p.ownPet() == null || !p.ownPet().summoned) {
             return;
         }
-        p.pet.learnSpell(spellId);
+        p.ownPet().learnSpell(spellId);
     }
 
     /**

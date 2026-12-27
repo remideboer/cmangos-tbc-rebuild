@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.companion.CompanionService;
 import org.tbc.world.dbscript.AreaSpells;
 import org.tbc.world.entity.Player;
 import org.tbc.world.session.WorldSession;
@@ -21,6 +22,7 @@ final class SessionTicks {
             each.run(() -> companion(world, s.player(), diff));
             each.run(() -> StockPets.attend(world, s.player()));
             each.run(() -> PlayerGuardians.attend(world, s.player()));
+            each.run(() -> CompanionService.settle(s.player()));
             each.run(() -> talents(world, s.player()));
         }
         each.rethrow();
@@ -39,7 +41,7 @@ final class SessionTicks {
     }
 
     private static void companion(World world, Player owner, int diff) {
-        if (owner != null && owner.companion != null) {
+        if (owner != null && (owner.companion != null || CompanionService.companionCount(owner) > 0)) {
             long t = TickMetrics.begin();
             CompanionBehavior.tick(world, owner, diff);
             TickMetrics.end("sessions.companionAi", t);

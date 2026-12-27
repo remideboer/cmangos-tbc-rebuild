@@ -199,7 +199,7 @@ public final class DummySpells {
         if (e.rules.casterStateMissing(p, id)) {
             return SPELL_FAILED_CASTER_AURASTATE;
         }
-        if (id == KILL_COMMAND && p.pet == null) {
+        if (id == KILL_COMMAND && p.controlledPet() == null) {
             return SPELL_FAILED_NO_PET;
         }
         // CMaNGOS lets a cost equal to the current health through, which would leave a dead caster standing.
@@ -275,7 +275,7 @@ public final class DummySpells {
     private static void runSingle(SpellEngine e, Unit body, Player p, Unit target, int id, long nowMs, CastWire wire) {
         switch (id) {
             case LAST_STAND -> lastStand(e, body, nowMs, wire);
-            case SOUL_LINK -> p.pet.soulLinked = true;
+            case SOUL_LINK -> p.controlledPet().soulLinked = true;
             case CANNIBALIZE -> selfAura(e, body, e.info(CANNIBALIZE_AURA), nowMs, wire);
             case SOULSHATTER -> soulshatter(e, body);
             case ENRAGE -> e.rules.enchants.land(e, body, e.effectMap, body, e.info(ScriptedAmounts.ENRAGE_ARMOR), nowMs,

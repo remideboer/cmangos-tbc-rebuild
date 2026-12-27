@@ -42,6 +42,6 @@ The portraits stay under the player frame. `/cpb reset` puts them back there if 
 
 ## Stock pet bar and rollback
 
-The AddOn hides the stock pet bar and the stock pet portrait only while the server reports an active offline-character companion. The portrait stays hidden because a window resize lays `PetFrame` out again and the 8606 client crashes when that frame has no hunter-pet happiness data. Crash bytes, and the recreate steps for a fresh client, are in [petframe-resize-8606.md](../../petframe-resize-8606.md). Dismissing the companion restores normal pet UI behavior, and hunter/warlock pets do not activate this frame.
+The AddOn hides the stock pet bar and the stock pet portrait while a companion is out and you have no beast or demon of your own beside you. Your own pet always has the bar and the portrait; companions keep their right-click menu. A pet that you call during a fight gets its bar when the fight is over. The portrait stays hidden because a window resize lays `PetFrame` out again and the 8606 client crashes when that frame has no hunter-pet happiness data. Crash bytes, and the recreate steps for a fresh client, are in [petframe-resize-8606.md](../../petframe-resize-8606.md). Dismissing the companion restores normal pet UI behavior, and hunter/warlock pets do not activate this frame.
 
 To roll back, disable the AddOn or delete `Interface\AddOns\CompanionPartyBar`. No FrameXML, MPQ, or client binary is modified.

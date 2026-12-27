@@ -2,7 +2,7 @@
 account: tester15
 characters:
   - name: Demonist
-    tests: "6.204, 6.205, 6.208, 6.217 to 6.219, 6.238, 6.245, 6.246, 6.249, 6.250, 6.312"
+    tests: "6.204, 6.205, 6.208, 6.217 to 6.219, 6.238, 6.245, 6.246, 6.249, 6.250, 6.312, 6.422, 6.423"
     race: human
     class: warlock
     level: 36
@@ -17,13 +17,14 @@ characters:
     bar: [688, 697, 5784, 19028, 6217, 3700, 8288, 11687] # Imp, Voidwalker, Felsteed, Soul Link, Curse of Agony, Health Funnel, Drain Soul, Life Tap
 
   - name: Tamer
-    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269"
+    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269, 6.420, 6.421, 6.424"
     race: nightelf
     class: hunter
     level: 36
     # The same place: the tiger ahead is the one to tame, the next ones are 40 yards on.
     at: {map: 0, x: -11822.0, y: -275.0, z: 16.5, o: 1.57}
     zone: 33
+    items: [{id: 3770, count: 10}]                        # Mutton Chop
     # Tame Beast, Call Pet, Dismiss Pet; the talents Bestial Wrath, The Beast Within, Intimidation;
     # and for the pet: Unleashed Fury, Ferocity, Frenzy, Thick Hide, Bestial Swiftness, Ferocious Inspiration, Spirit Bond;
     # Entrapment for the traps.
@@ -33,7 +34,7 @@ characters:
     bar: [1515, 883, 982, 2641, 3662, 19574, 19577, 1499, 13809, 14303, 13813]
 
   - name: Outfitter
-    tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279"
+    tests: "6.212, 6.213, 6.229, 6.253, 6.275, 6.277 to 6.279, 6.420 to 6.424"
     race: human
     class: warrior
     level: 39                                             # too low for plate; outlives a minute with a tiger of level 30

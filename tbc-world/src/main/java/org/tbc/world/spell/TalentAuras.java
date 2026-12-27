@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.CritRules;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -101,12 +102,13 @@ public final class TalentAuras {
     /** The pet has the aura, and its owner a copy of the effects that are for both. */
     private void ofPet(SpellEngine e, GameMap map, Player p, long nowMs) {
         // An enslaved demon is no pet, so the talents do nothing for it.
-        Creature body = p.pet != null && p.pet.enslaved ? null : PetSpells.bodyOf(p);
+        Pet pet = p.controlledPet();
+        Creature body = pet != null && pet.enslaved ? null : PetSpells.bodyOf(p);
         boolean near = body != null && body.alive() && p.alive() && map.creatures.get(body.guid) == body;
         Map<Integer, Integer> due = near ? due(p, body) : Map.of();
         if (body != null) {
             body.auras.stream().map(Unit.Aura::spellId).filter(auras::contains)
-                    .filter(id -> !due.containsKey(id) || !due.get(id).equals(p.pet.talents.get(id))).toList()
+                    .filter(id -> !due.containsKey(id) || !due.get(id).equals(pet.talents.get(id))).toList()
                     .forEach(id -> {
                         PartyAreaAuraUpdate.dropCopy(e, map, body, body, id);
                         p.auras.stream().filter(a -> a.spellId() == id).findFirst()
@@ -120,7 +122,7 @@ public final class TalentAuras {
             }
         }
         due.forEach((aura, amount) -> {
-            p.pet.talents.put(aura, amount);
+            pet.talents.put(aura, amount);
             for (Unit unit : List.of(body, p)) {
                 if (e.info(aura) != null && !unit.hasAura(aura)) {
                     share(e, map, body, unit, aura, amount, nowMs);
@@ -150,7 +152,7 @@ public final class TalentAuras {
     private Map<Integer, Integer> due(Player p, Creature body) {
         Map<String, Row> best = new TreeMap<>();
         for (Row row : rows) {
-            if ((row.pet == 0 || row.pet == body.entry) && (row.spell == SOUL_LINK ? p.pet.soulLinked
+            if ((row.pet == 0 || row.pet == body.entry) && (row.spell == SOUL_LINK ? p.controlledPet().soulLinked
                     : p.spells.contains(row.spell) || p.gear.spells.contains(row.spell))) {
                 best.merge(row.line, row, (a, b) -> a.spell > b.spell ? a : b);
             }

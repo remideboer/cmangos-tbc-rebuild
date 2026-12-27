@@ -426,6 +426,8 @@ public final class CompanionPartyAddon {
             send(session, body.toString());
             pushVitalsFor(session, c, wireSlot, null);
         }
+        // The stock pet bar and pet frame are for the own pet; without one the AddOn keeps them hidden.
+        send(session, "OwnPet;" + (CompanionService.ownPetOut(owner) ? 1 : 0));
     }
 
     /**

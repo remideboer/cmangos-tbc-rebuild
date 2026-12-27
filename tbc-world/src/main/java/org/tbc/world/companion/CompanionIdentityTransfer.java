@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
 
 /**
@@ -67,6 +68,7 @@ public final class CompanionIdentityTransfer {
         for (int k = 0; k < keptCount; k++) {
             CompanionService.giveCompanion(from, to, keptFrom[k], k);
         }
+        StockPets.leaveWorld(world, from);
         world.characters.save(from);
         world.map(from.mapId, from.instanceId).remove(from);
         world.characters.setOnline(from, false);

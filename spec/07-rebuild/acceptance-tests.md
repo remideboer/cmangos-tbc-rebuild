@@ -1804,7 +1804,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-552` — A pet trainer makes the pet forget everything, for a price that rises. (**p0_junit** `HunterPetCareTest`)
 - [x] `TP-SL34-553` — A stable master sells places, keeps a pet and gives it back, also after a relog, and swaps. (**p0_junit** `HunterPetCareTest`)
 - [x] `TP-SL34-554` — An abandoned pet is gone for good. (**p0_junit** `HunterPetCareTest`)
-- [x] `TP-SL34-555` — The own pet waits while a companion is out and is not lost. (**p0_junit** `HunterPetCareTest`)
+- [x] `TP-SL34-555` — The own pet stays while a companion is out and is not lost. (**p0_junit** `HunterPetCareTest`)
 - [x] `TP-SL34-556` — A pet that died is less happy. (**p0_junit** `HunterPetCareTest`)
 - [x] `TP-SL34-557` — A talent and a worn trinket of a companion answer its swings. (**p0_junit** `CompanionBlowsTest`)
 - [x] `TP-SL34-558` — Judgement of Light and of Wisdom give health and mana to a companion that strikes. (**p0_junit** `CompanionBlowsTest`)
@@ -2103,6 +2103,20 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-841` — The Settings tab of the launcher has a checkbox for holidays, on by default. (**p0_junit** `LauncherFrameTest`)
 - [x] `TP-SL34-842` — Drain Soul with full bags gives no shard and says that the bags are full. (**p0_junit** `BagRoomTest`)
 - [x] `TP-SL34-843` — Without room a spell that makes something does not start, keeps mana and materials and says why, as for a second unique item; a healthstone says it too. (**p0_junit** `BagRoomTest`)
+- [x] `TP-SL34-920` — The own beast stays and keeps the pet bar and `UNIT_FIELD_SUMMON` when a companion comes and goes. (**p0_junit** `OwnPetBesideCompanionTest`, as all to 932)
+- [x] `TP-SL34-921` — Without an own pet the first companion has the bar; Call Pet and Dismiss Pet hand it over and back.
+- [x] `TP-SL34-922` — A hunter tames a beast with a companion along.
+- [x] `TP-SL34-923` — Attack, Follow, Stay and Passive reach only the pet or companion they are for, and an order to a companion leaves the bar alone.
+- [x] `TP-SL34-924` — The owner stays in combat while an enemy is after the own pet or after a companion.
+- [x] `TP-SL34-925` — The beast gets experience from a kill with a companion along.
+- [x] `TP-SL34-926` — A warlock changes demons with a companion along, and the dismiss button sends the demon away, not the companion.
+- [x] `TP-SL34-927` — When the demon dies the first companion has the bar again.
+- [x] `TP-SL34-928` — After a logout with a companion along nobody stays behind, and the beast is there again after login.
+- [x] `TP-SL34-929` — The AddOn hears `OwnPet;1` or `OwnPet;0`.
+- [x] `TP-SL34-930` — The beast does not stay behind when its hunter plays on as the companion.
+- [x] `TP-SL34-931` — A companion goes on when the one in the first place leaves.
+- [x] `TP-SL34-932` — A companion defends the own pet.
+- [x] `TP-SL34-933` — A Water Elemental has the bar with a companion along. (**p0_junit** `PlayerGuardianTest`)
 
 ## Slice 35
 

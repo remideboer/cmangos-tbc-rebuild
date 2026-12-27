@@ -4686,6 +4686,11 @@ public final class AuraEngine {
         target.setPhaseMask(mask);
         if (target instanceof Player player && player.pet != null) {
             player.pet.asUnit().setPhaseMask(mask);
+            for (org.tbc.world.companion.Companion c : player.companions) {
+                if (c != null && c.pet() != null) {
+                    c.pet().asUnit().setPhaseMask(mask);
+                }
+            }
         }
     }
 

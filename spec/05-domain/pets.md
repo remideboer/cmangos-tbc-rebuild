@@ -53,7 +53,20 @@ Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse
 | Loyalty | six levels; points every 12 s by mood and from kills; an unloved pet at the lowest level leaves (`SMSG_PET_BROKEN`) |
 | Training points | level x (loyalty - 1), minus what its lessons cost (`SkillLineAbility.dbc`); shown negated in `UNIT_TRAINING_POINTS` |
 | Unlearn | gossip option 17: 10 silver, 50 silver, 1 gold, then 1 gold more each time up to 10 gold; 10 silver again after a day |
-| Companion out | the companion takes the pet place; the own pet waits (`Player.waitingPet`), is saved, and comes back afterwards |
+| Companion out | the own pet stays, with the pet bar; see "Own pet and companions" |
+
+### Own pet and companions
+
+Own feature, see `docs/features/own-pet-with-companion.md`. The client knows one pet: `UNIT_FIELD_SUMMON` and one pet bar.
+
+| Out | `Player.pet`, `UNIT_FIELD_SUMMON` and bar | `Player.waitingPet` |
+|-----|------|------|
+| Own pet, with or without companions | own pet | none |
+| Companions only | the first companion | the own pet when it was dismissed or is still to come back |
+
+`CompanionService.settle` looks at this after each step. While a companion acts, `CompanionService.acting` puts it in
+`Player.pet` and the own pet in `waitingPet`, so rules about the own pet ask `Player.ownPet()`, or `controlledPet()` when an
+enslaved creature counts too.
 
 ### Creatures under control (Enslave Demon, Mind Control)
 
@@ -67,7 +80,7 @@ Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse
 | It ends | with the aura, the dismiss button, death of either, another map, more than the visible distance, or logout |
 | Then | it goes for its former master when it can, else home; it stays a creature of the world, so a dead one has loot and respawns |
 
-Choice of the rebuild: a companion holds the place on the bar, so with one out the cast gives `ALREADY_HAVE_SUMMON`, and
+Choice of the rebuild: with a companion out the cast gives `ALREADY_HAVE_SUMMON`, and
 a companion that is called sets the demon free. Not built: the charm that breaks early by chance.
 
 `Unit::TakePossessOf` (Mind Control, aura 2) adds to this:

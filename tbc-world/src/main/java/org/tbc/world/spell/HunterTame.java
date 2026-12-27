@@ -81,7 +81,7 @@ final class HunterTame {
         if (engine == null || caster == null || sp == null) {
             return false;
         }
-        if (sp.id() == org.tbc.world.HunterBeastControl.CALL_PET && caster.pet != null && !caster.pet.alive) {
+        if (sp.id() == org.tbc.world.HunterBeastControl.CALL_PET && caster.ownPet() != null && !caster.ownPet().alive) {
             fail(caster, send, PETTAME_DEAD);
             engine.sendFail(send, sp.id(), SPELL_FAILED_DONT_REPORT, castCount);
             return true;
@@ -97,7 +97,7 @@ final class HunterTame {
             engine.sendFail(send, TAME_BEAST, SpellEngine.SPELL_FAILED_BAD_TARGETS, castCount);
             return true;
         }
-        if (caster.pet != null) {
+        if (caster.ownPet() != null) {
             fail(caster, send, PETTAME_ANOTHERSUMMONACTIVE);
             engine.sendFail(send, TAME_BEAST, SPELL_FAILED_DONT_REPORT, castCount);
             return true;
@@ -206,7 +206,7 @@ final class HunterTame {
         pet.summoned = true;
         pet.petType = Pet.HUNTER_PET;
         pet.canRename = true;
-        hunter.pet = pet;
+        hunter.setOwnPet(pet);
         despawnBeast(engine, hunter, beast);
         spawnPetBody(engine, hunter, pet, beast);
         engine.rules.petCare.tamed(engine, hunter, pet);
@@ -225,7 +225,7 @@ final class HunterTame {
             return;
         }
         pet.summoned = true;
-        hunter.pet = pet;
+        hunter.setOwnPet(pet);
         hunter.setGuid(UpdateFields.UNIT_FIELD_SUMMON, pet.guid);
         hunter.setControllingPet(true);
         seedBar(pet);
@@ -240,31 +240,30 @@ final class HunterTame {
 
     /** Hunter keeps the saved pet; warlock / summon pets despawn. */
     static void dismiss(SpellEngine engine, Player owner) {
-        if (owner.pet.enslaved) {
-            Enslaving.letGo(engine, owner, owner.pet);
+        Pet pet = owner.controlledPet();
+        if (pet.enslaved) {
+            Enslaving.letGo(engine, owner, pet);
             return;
         }
-        if (owner.clazz == Player.CLASS_HUNTER && owner.pet.petType == Pet.HUNTER_PET) {
+        if (owner.clazz == Player.CLASS_HUNTER && pet.petType == Pet.HUNTER_PET) {
             unsummonKeep(engine, owner);
             return;
         }
         unsummonKeep(engine, owner);
-        owner.pet = null;
+        owner.setOwnPet(null);
     }
 
     /** The next demon takes the place of the first. A companion stands apart from that. */
     static void makeRoom(SpellEngine engine, Player owner) {
-        if (owner.companion == null) {
-            unsummonKeep(engine, owner);
-        }
+        unsummonKeep(engine, owner);
     }
 
     /** Dismiss Pet: unsummon the body, keep the saved hunter pet for Call Pet. */
     static void unsummonKeep(SpellEngine engine, Player hunter) {
-        if (hunter == null || hunter.pet == null) {
+        Pet pet = hunter == null ? null : hunter.controlledPet();
+        if (pet == null) {
             return;
         }
-        Pet pet = hunter.pet;
         if (pet.enslaved) {
             Enslaving.letGo(engine, hunter, pet);
             return;
@@ -290,23 +289,20 @@ final class HunterTame {
 
     /** CMaNGOS hunter EffectSummonPet → LoadPetFromDB of the current saved pet. */
     static void resummon(SpellEngine engine, Player hunter) {
-        if (hunter == null || hunter.pet == null) {
+        Pet pet = hunter == null ? null : hunter.ownPet();
+        if (pet == null || pet.summoned) {
             return;
         }
-        if (hunter.pet.summoned) {
-            return;
-        }
-        Pet pet = hunter.pet;
         spawnSavedBody(engine, hunter, pet);
         assignCurrent(hunter, pet, sendOf(engine, hunter));
     }
 
     /** CMaNGOS EffectSummonDeadPet: the beast stands up beside its hunter with a part of its health. */
     static void revive(SpellEngine engine, Unit caster, int healthPct) {
-        if (!(caster instanceof Player hunter) || hunter.pet == null || hunter.pet.summoned && hunter.pet.alive) {
+        Pet pet = caster instanceof Player p ? p.ownPet() : null;
+        if (!(caster instanceof Player hunter) || pet == null || pet.summoned && pet.alive) {
             return;
         }
-        Pet pet = hunter.pet;
         if (pet.summoned) {
             despawnPetBody(engine, hunter, pet);
         }
@@ -330,7 +326,7 @@ final class HunterTame {
         if (!isTameable(engine, beast)) {
             return PETTAME_NOTTAMEABLE;
         }
-        if (hunter.pet != null) {
+        if (hunter.ownPet() != null) {
             return PETTAME_ANOTHERSUMMONACTIVE;
         }
         return 0;

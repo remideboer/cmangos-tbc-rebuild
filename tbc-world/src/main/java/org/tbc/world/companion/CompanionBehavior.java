@@ -23,6 +23,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.Aftermath;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.NpcSpellRules;
+import org.tbc.world.spell.PetSpells;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.Procs;
@@ -86,27 +87,10 @@ public final class CompanionBehavior {
         }
         AreaLoot.tick(world, owner, diff);
         CompanionSaves.flush(world, owner, world.nowMs());
-        Pet stockPet = owner.pet;
-        Companion stockAlias = owner.companion;
-        boolean some = CompanionService.companionCount(owner) > 0;
-        try {
-            for (int slot = 0; slot < owner.companions.length; slot++) {
-                Companion companion = owner.companions[slot];
-                if (companion == null || companion.pet() == null || !companion.pet().alive) {
-                    continue;
-                }
-                owner.companion = companion;
-                owner.pet = companion.pet();
-                tickOne(world, owner, companion, diff);
-            }
-        } finally {
-            // The last one may have left on the way: its owner has the own pet back then.
-            if (!some || CompanionService.companionCount(owner) > 0) {
-                owner.pet = stockPet;
-                owner.companion = stockAlias;
-            }
-            if (owner.companions[0] != null) {
-                owner.companion = owner.companions[0];
+        for (int slot = 0; slot < owner.companions.length; slot++) {
+            Companion companion = owner.companions[slot];
+            if (companion != null && companion.pet() != null && companion.pet().alive) {
+                CompanionService.acting(owner, companion, () -> tickOne(world, owner, companion, diff));
             }
         }
     }
@@ -159,7 +143,8 @@ public final class CompanionBehavior {
                 return hit;
             }
         }
-        return 0;
+        Creature pet = PetSpells.bodyOf(owner);
+        return pet == null || !pet.alive() ? 0 : attackerNear(map, pet, owner);
     }
 
     private static long attackerNear(GameMap map, Unit around, Player owner) {
@@ -175,7 +160,7 @@ public final class CompanionBehavior {
     }
 
     private static boolean defends(Player owner, long victimGuid) {
-        if (victimGuid == owner.guid) {
+        if (victimGuid == owner.guid || owner.controlledPet() != null && owner.controlledPet().guid == victimGuid) {
             return true;
         }
         if (owner.companions != null) {
@@ -1176,7 +1161,8 @@ public final class CompanionBehavior {
         if (body != null && prey.guid == body.guid) {
             return true;
         }
-        if (owner.pet != null && prey.guid == owner.pet.guid) {
+        if (owner.pet != null && prey.guid == owner.pet.guid
+                || owner.controlledPet() != null && prey.guid == owner.controlledPet().guid) {
             return true;
         }
         return prey.guid == owner.guid;

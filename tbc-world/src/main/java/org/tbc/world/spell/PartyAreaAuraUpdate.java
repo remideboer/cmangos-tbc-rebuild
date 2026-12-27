@@ -176,7 +176,8 @@ final class PartyAreaAuraUpdate {
                 continue;
             }
             dropPartyCopiesFrom(eng, map, caster, player);
-            Creature pet = player.pet == null ? null : map.creatures.get(player.pet.guid);
+            Creature pet = player.controlledPet() == null ? null
+                    : map.creatures.get(player.controlledPet().guid);
             if (pet != null && pet != caster) {
                 dropPartyCopiesFrom(eng, map, caster, pet);
             }

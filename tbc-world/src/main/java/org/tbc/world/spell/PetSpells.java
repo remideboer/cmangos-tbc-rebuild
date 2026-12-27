@@ -94,8 +94,8 @@ public final class PetSpells {
 
     /** The demon or beast of {@code owner}, alive or not; null for a companion, which has an AI of its own. */
     public static Creature bodyOf(Player owner) {
-        return owner != null && owner.pet != null && owner.companion == null && owner.pet.summoned
-                && owner.pet.asUnit() instanceof Creature body
+        Pet pet = owner == null ? null : owner.controlledPet();
+        return pet != null && pet.summoned && pet.asUnit() instanceof Creature body
                 && body.playerControlledPet ? body : null;
     }
 
@@ -118,8 +118,8 @@ public final class PetSpells {
             return !e.rules.auraTargets.forPet(grimoire, 0) ? 0 : body == null ? SPELL_FAILED_NO_PET
                     : body.alive() ? 0 : SPELL_FAILED_TARGETS_DEAD;
         }
-        Pet pet = owner.pet;
-        if (pet == null || !pet.summoned || owner.companion != null) {
+        Pet pet = owner.controlledPet();
+        if (pet == null || !pet.summoned) {
             return SPELL_FAILED_NO_PET;
         }
         if (!pet.alive) {
@@ -141,27 +141,28 @@ public final class PetSpells {
             Learning.teach(e, target, sp.misc());
             return;
         }
-        List<Integer> before = owner.pet == null ? List.of() : List.copyOf(owner.pet.spells);
+        Pet pet = owner.controlledPet();
+        List<Integer> before = pet == null ? List.of() : List.copyOf(pet.spells);
         if (castError(e, owner, sp.id()) != 0) {
             return;
         }
-        int cost = e.rules.petCare.cost(e.wiring().skillLineAbilities(), owner.pet, spell);
-        if (!add(e.wiring().skillLineAbilities(), owner.pet, spell)) {
+        int cost = e.rules.petCare.cost(e.wiring().skillLineAbilities(), pet, spell);
+        if (!add(e.wiring().skillLineAbilities(), pet, spell)) {
             return;
         }
-        if (owner.pet.petType == Pet.HUNTER_PET && owner.pet.asUnit() instanceof Creature body) {
-            owner.pet.trainingPoints -= cost;
-            PetCare.show(owner.pet, body);
+        if (pet.petType == Pet.HUNTER_PET && pet.asUnit() instanceof Creature body) {
+            pet.trainingPoints -= cost;
+            PetCare.show(pet, body);
             points(owner, body);
         }
         for (int known : before) {
-            if (!owner.pet.spells.contains(known) && owner.pet.asUnit().hasAura(known)) {
-                AuraRemoval.drop(e, owner.pet.asUnit(), known, owner.session == null ? null : owner.session::send);
+            if (!pet.spells.contains(known) && pet.asUnit().hasAura(known)) {
+                AuraRemoval.drop(e, pet.asUnit(), known, owner.session == null ? null : owner.session::send);
             }
         }
-        passives(e, owner.pet, List.of(spell));
+        passives(e, pet, List.of(spell));
         if (owner.session != null) {
-            owner.session.send(Opcodes.SMSG_PET_SPELLS, HunterTame.encodeBar(owner.pet));
+            owner.session.send(Opcodes.SMSG_PET_SPELLS, HunterTame.encodeBar(pet));
         }
     }
 

@@ -54,10 +54,7 @@ final class TalentReset {
             p.talentResetSec = System.currentTimeMillis() / 1000;
         }
         world.spells.bindEffectMap(world.map(p.mapId, p.instanceId));
-        // A companion may stand in as the pet; it is no pet of a talent.
-        if (p.companion == null) {
-            world.spells.dismissPet(p);
-        }
+        world.spells.dismissPet(p);
         sendPoints(s, world);
         world.creatureCast(trainer, p, SPELL_VISUAL);
     }

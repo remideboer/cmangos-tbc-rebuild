@@ -194,6 +194,7 @@ public final class KillRewardService {
                 world.companions.awardXp(world, owner, c, xp);
             }
         }
+        PetExperience.kill(world, owner, victim);
     }
 
     private static void rewardGroupAtKill(World world, Group group, Creature victim, Player tapper) {

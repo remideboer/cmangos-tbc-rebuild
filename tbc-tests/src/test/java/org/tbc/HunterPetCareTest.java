@@ -547,16 +547,16 @@ class HunterPetCareTest extends NpcScriptFixture {
 
     /** TP-SL34-555 */
     @Test
-    void theBeastWaitsWhileACompanionIsOut() {
+    void theBeastStaysWhileACompanionIsOut() {
         Pet pet = call(PetCare.MOOD);
         boar.setHealth(300);
         world.characters.save(world.characters.create(client.session().account().id(), "Helper", 1, 1, 0, 1, 1, 1, 1, 0,
                 world.objectMgr));
         world.companions.summon(world, p, "Helper");
         assertNotNull(p.companion);
-        assertFalse(map.creatures.containsKey(boar.guid), "it does not stay behind without an owner");
+        assertTrue(map.creatures.containsKey(boar.guid));
         assertSame(pet, p.ownPet());
-        send(Opcodes.CMSG_PET_ABANDON, p.pet.guid);
+        send(Opcodes.CMSG_PET_ABANDON, p.companion.pet().guid);
         assertNotNull(p.companion, "a companion is no pet to abandon");
         run(1_000);
 
@@ -566,7 +566,6 @@ class HunterPetCareTest extends NpcScriptFixture {
         assertSame(pet, p.pet);
         boar = map.creatures.get(pet.guid);
         assertEquals(300, boar.health(), 70);
-        assertTrue(client.sawCreateObject(boar.guid));
 
         world.companions.summon(world, p, "Helper");
         relog();

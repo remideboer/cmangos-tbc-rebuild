@@ -41,7 +41,7 @@ public final class PetBodies {
 
     /** Player::LoadPet: the pet that was out at the last logout. */
     public static void comeBack(SpellEngine engine, Player owner) {
-        Pet pet = owner.pet;
+        Pet pet = owner.ownPet();
         pet.returns = false;
         if (pet.petType == Pet.HUNTER_PET) {
             HunterTame.resummon(engine, owner);

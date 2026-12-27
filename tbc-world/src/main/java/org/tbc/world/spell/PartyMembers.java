@@ -24,8 +24,8 @@ public final class PartyMembers {
         }
         List<Unit> party = raid ? raid(player) : withCompanions(player);
         for (Unit member : List.copyOf(party)) {
-            if (member instanceof Player p && p.pet != null) {
-                addPartyUnit(party, map.creatures.get(p.pet.guid));
+            if (member instanceof Player p && p.controlledPet() != null) {
+                addPartyUnit(party, map.creatures.get(p.controlledPet().guid));
             }
         }
         return party;

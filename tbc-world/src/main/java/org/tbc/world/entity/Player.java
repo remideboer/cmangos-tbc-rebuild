@@ -205,18 +205,51 @@ public final class Player extends Unit {
     }
     public int skin, face, hairStyle, hairColor, facialHair;
     public int money;
-    /** The own beast or demon, while a companion has its place in {@link #pet}. */
+    /** The own beast or demon that is not out, while a companion has its place in {@link #pet}. */
     public Pet waitingPet;
     /** The stable: how many places are bought, and the beasts in them. */
     public static final int STABLE_SLOTS = 2;
     public int stableSlots;
     public final Pet[] stabled = new Pet[STABLE_SLOTS];
 
-    /** The own beast or demon, also while companions are out. */
+    /** The own beast or demon, out or not, also while companions are out. */
     public Pet ownPet() {
-        return waitingPet != null || companion != null || org.tbc.world.companion.CompanionService.companionCount(this) > 0
-                || pet != null && pet.enslaved ? waitingPet : pet;
+        return petIsCompanion() || pet != null && pet.enslaved ? waitingPet : pet;
     }
+
+    /** What the player commands apart from companions: the own pet, or the creature that a charm holds. */
+    public Pet controlledPet() {
+        return pet != null && pet.enslaved ? pet : ownPet();
+    }
+
+    /** {@code own} takes the place of the own pet. One that is out also takes {@link #pet} from a companion. */
+    public void setOwnPet(Pet own) {
+        if (petIsCompanion() && (own == null || !own.summoned)) {
+            waitingPet = own;
+        } else {
+            pet = own;
+            waitingPet = null;
+        }
+    }
+
+    /** {@link #pet} stands for a companion: there is no own pet out, or the companion is acting. */
+    public boolean petIsCompanion() {
+        if (pet == null) {
+            return false;
+        }
+        if (companion != null && companion.pet() == pet) {
+            return true;
+        }
+        for (org.tbc.world.companion.Companion c : companions) {
+            if (c != null && c.pet() == pet) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** What CompanionPartyBar was last told: the own pet is out, so the pet bar is shown. */
+    public boolean ownPetTold;
 
     /** Copper paid for the last talent reset (characters.resettalents_cost) and when, in unix seconds. */
     public int talentResetCost;

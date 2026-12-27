@@ -330,7 +330,7 @@ public final class PetCare {
     /** The beast that can forget its spells at a pet trainer, or null. */
     public static Pet unlearner(Player owner) {
         Creature body = PetSpells.bodyOf(owner);
-        return body == null || !body.alive() || owner.pet.petType != Pet.HUNTER_PET || owner.pet.spells.isEmpty() ? null
-                : owner.pet;
+        Pet pet = owner.controlledPet();
+        return body == null || !body.alive() || pet.petType != Pet.HUNTER_PET || pet.spells.isEmpty() ? null : pet;
     }
 }

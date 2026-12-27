@@ -6,6 +6,7 @@ import org.tbc.world.combat.GearWear;
 import org.tbc.world.combat.Practice;
 import org.tbc.world.combat.Reactives;
 import org.tbc.world.combat.Relations;
+import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
@@ -448,7 +449,9 @@ public final class SpellRules {
             return true;
         }
         if (target instanceof Creature && factions == null) {
-            return caster.pet != null && target.guid == caster.pet.guid;
+            return caster.controlledPet() != null && target.guid == caster.controlledPet().guid
+                    || CompanionService.companionByPetGuid(caster, target.guid) != null
+                    || caster.pet != null && target.guid == caster.pet.guid;
         }
         return target != caster.duelOpponent && !Relations.canAttack(caster, target, factions);
     }

@@ -61,17 +61,20 @@ public final class PetHandler {
         long petGuid = in.remaining() >= 8 ? in.getU64() : 0;
         int data = in.remaining() >= 4 ? in.getU32() : 0;
         long target = in.remaining() >= 8 ? in.getU64() : 0;
+        Companion matched = petGuid != 0 ? CompanionService.companionByPetGuid(p, petGuid) : null;
+        if (matched != null) {
+            CompanionService.acting(p, matched, () -> command(s, world, matched, petGuid, data, target));
+        } else {
+            command(s, world, null, petGuid, data, target);
+        }
+    }
+
+    /** {@code matched}: the companion that gets the command and stands in {@code p.pet} now; null for the own pet. */
+    private static void command(WorldSession s, World world, Companion matched, long petGuid, int data, long target) {
+        Player p = s.player();
         int cmd = data & 0xFFFFFF;
         int type = (data >>> 24) & 0xFF;
-        Companion matched = petGuid != 0 ? CompanionService.companionByPetGuid(p, petGuid) : null;
-        Pet stockPet = p.pet;
-        Companion stockAlias = p.companion;
-        boolean swappedCompanion = false;
-        if (matched != null && matched.pet() != null) {
-            p.pet = matched.pet();
-            p.companion = matched;
-            swappedCompanion = true;
-        } else if (p.pet == null) {
+        if (p.pet == null) {
             p.pet = new Pet();
             p.pet.summoned = true;
             p.pet.name = "Pet";
@@ -86,9 +89,6 @@ public final class PetHandler {
         }
         if (!p.pet.alive) {
             s.send(Opcodes.SMSG_PET_ACTION_FEEDBACK, new byte[]{(byte) FEEDBACK_PET_DEAD});
-            if (swappedCompanion) {
-                restoreStockPet(p, stockPet, stockAlias);
-            }
             return;
         }
         if (p.pet.possessed && (type == ACT_REACTION
@@ -96,10 +96,8 @@ public final class PetHandler {
             return;
         }
         if (type == ACT_COMMAND && cmd == COMMAND_DISMISS && (p.pet.possessed || p.clazz != CLASS_HUNTER)) {
-            if (matched != null || p.companion != null) {
-                int slot = matched != null
-                        ? CompanionService.slotOf(p, matched)
-                        : CompanionService.slotOf(p, p.companion);
+            if (matched != null || acting(p) != null) {
+                int slot = CompanionService.slotOf(p, matched != null ? matched : acting(p));
                 if (slot >= 0) {
                     world.companions.dismiss(world, p, slot);
                 } else {
@@ -112,7 +110,7 @@ public final class PetHandler {
             if (enslaved) {
                 return;
             }
-            p.pet = null;
+            p.setOwnPet(null);
             WowBuffer hide = new WowBuffer(8);
             hide.putU64(0);
             s.send(Opcodes.SMSG_PET_SPELLS, hide.array());
@@ -135,7 +133,7 @@ public final class PetHandler {
             Creature prey = world.map(p.mapId, p.instanceId).creatures.get(target);
             if (prey != null && prey.alive()) {
                 p.pet.victim = target;
-                if (p.companion != null && p.companion.worldBody() != null) {
+                if (acting(p) != null && p.companion.worldBody() != null) {
                     // Companion: first swing via World.companionAssistMelee on next tick — no raw setHealth.
                     world.companionAssistMelee(p, p.companion.worldBody(), prey);
                 } else if (org.tbc.world.world.PetCombat.body(world, p, p.pet) == null) {
@@ -156,33 +154,19 @@ public final class PetHandler {
             }
             castKnownSpell(s, world, p, p.pet, cmd, targets);
         }
-        s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(p.pet));
-        if (swappedCompanion) {
-            restoreStockPet(p, stockPet, stockAlias);
+        // Only the one on the bar: a companion with a bar of its own must not take the bar of the own pet.
+        if (matched == null || onBar(p, p.pet)) {
+            s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(p.pet));
         }
     }
 
-    /** After acting on a non-stock companion pet, restore UNIT_FIELD_SUMMON link preference. */
-    private static void restoreStockPet(Player p, Pet stockPet, Companion stockAlias) {
-        if (p == null) {
-            return;
-        }
-        if (CompanionService.companionCount(p) == 0) {
-            p.pet = stockPet;
-            p.companion = null;
-            return;
-        }
-        Companion link = CompanionService.companionAt(p, 0);
-        if (link == null) {
-            for (Companion c : p.companions) {
-                if (c != null) {
-                    link = c;
-                    break;
-                }
-            }
-        }
-        p.companion = p.companions[0];
-        p.pet = link != null ? link.pet() : stockPet;
+    /** The companion that {@code p.pet} stands for, null for the own pet. */
+    private static Companion acting(Player p) {
+        return p.companion != null && p.companion.pet() == p.pet ? p.companion : null;
+    }
+
+    private static boolean onBar(Player p, Pet pet) {
+        return p.getGuid(UpdateFields.UNIT_FIELD_SUMMON) == pet.guid || p.waitingPet == null || !p.waitingPet.summoned;
     }
 
     /**
@@ -194,10 +178,11 @@ public final class PetHandler {
             p.pet.assistVictim = 0;
             p.pet.victim = 0;
         }
-        if (p.companion != null) {
-            p.companion.clearRequestedSpell();
+        if (acting(p) == null) {
+            return;
         }
-        if (p.companion == null || p.companion.worldBody() == null) {
+        p.companion.clearRequestedSpell();
+        if (p.companion.worldBody() == null) {
             return;
         }
         Creature body = p.companion.worldBody();
@@ -306,7 +291,7 @@ public final class PetHandler {
             }
             pet.actionBar[position[i]] = data[i];
         }
-        if (p.companion != null) {
+        if (acting(p) != null) {
             p.companion.syncBarFromPet();
         }
         s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(pet));
@@ -341,7 +326,9 @@ public final class PetHandler {
         if (!found) {
             return;
         }
-        s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(pet));
+        if (pet == p.pet || p.petIsCompanion()) {
+            s.send(Opcodes.SMSG_PET_SPELLS, encodeBar(pet));
+        }
     }
 
     /** HandlePetStopAttack — AttackStop if this is the player's living pet. */
@@ -355,9 +342,11 @@ public final class PetHandler {
         }
         long victim = pet.victim;
         Creature body = matched != null ? matched.worldBody()
-                : (p.companion != null ? p.companion.worldBody() : null);
+                : (acting(p) != null ? p.companion.worldBody() : null);
         if (body != null) {
-            org.tbc.world.companion.CompanionBehavior.leaveCombat(world, p, body, victim);
+            Companion fighter = matched != null ? matched : p.companion;
+            CompanionService.acting(p, fighter,
+                    () -> org.tbc.world.companion.CompanionBehavior.leaveCombat(world, p, body, victim));
             return;
         }
         pet.victim = 0;
@@ -369,7 +358,8 @@ public final class PetHandler {
         Player p = s.player();
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         int spellId = in.remaining() >= 4 ? in.getU32() : 0;
-        Pet pet = p.pet;
+        Companion matched = CompanionService.companionByPetGuid(p, guid);
+        Pet pet = matched != null ? matched.pet() : p.pet;
         if (pet == null || pet.guid != guid || spellId == 0 || world.spells.info(spellId) == null) {
             return;
         }
@@ -401,12 +391,7 @@ public final class PetHandler {
         SpellCastTargets targets = SpellCastTargets.read(in);
         Companion matched = CompanionService.companionByPetGuid(p, guid);
         if (matched != null) {
-            Pet stockPet = p.pet;
-            Companion stockAlias = p.companion;
-            p.pet = matched.pet();
-            p.companion = matched;
-            castKnownSpell(s, world, p, p.pet, spellId, targets);
-            restoreStockPet(p, stockPet, stockAlias);
+            CompanionService.acting(p, matched, () -> castKnownSpell(s, world, p, matched.pet(), spellId, targets));
         } else if (p.pet != null && p.pet.guid == guid) {
             castKnownSpell(s, world, p, p.pet, spellId, targets);
         }
@@ -426,7 +411,7 @@ public final class PetHandler {
             return;
         }
         var body = org.tbc.world.world.PetCombat.body(world, p, pet);
-        if (p.companion == null && body != null) {
+        if (body != null && acting(p) == null) {
             org.tbc.world.world.StockPets.order(world, p, body, spellId, targets);
         } else {
             org.tbc.world.world.PetCombat.cast(world, p, pet, spellId, targets);

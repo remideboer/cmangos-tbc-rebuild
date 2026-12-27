@@ -20,8 +20,8 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 294 | 172 | 1 | 0 | 2 | 119 |
-| **Totaal** | 475 | 278 | 1 | 0 | 4 | 192 |
+| Overig werk zonder eigen testpersonage | 299 | 172 | 1 | 0 | 2 | 124 |
+| **Totaal** | 480 | 278 | 1 | 0 | 4 | 197 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1053,6 +1053,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.396 | De lijst van lopende feesten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.402 | Volle tassen geven een melding | handmatig | ⬜ niet uitgevoerd |  |  | D-62: hersteld in `4f9cc9e` |
+| TC-6.420 | Een dier temmen en voeren met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.422 | Van demon wisselen met een companion erbij | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.423 | Een demon oproepen midden in een gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.424 | Uitloggen met pet en companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 

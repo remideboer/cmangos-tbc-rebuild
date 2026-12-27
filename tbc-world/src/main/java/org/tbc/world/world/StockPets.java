@@ -411,8 +411,8 @@ public final class StockPets {
                 return;
             }
         }
-        if (owner != null && owner.pet != null && owner.pet.returns && owner.companion == null
-                && owner.alive() && !owner.teleportPending) {
+        Pet pet = owner == null ? null : owner.ownPet();
+        if (pet != null && pet.returns && owner.alive() && !owner.teleportPending) {
             world.spells.bindEffectMap(world.map(owner.mapId, owner.instanceId));
             PetBodies.comeBack(world.spells, owner);
         }
@@ -421,14 +421,14 @@ public final class StockPets {
             return;
         }
         if (!body.alive()) {
-            if (owner.pet.alive && owner.pet.petType == Pet.HUNTER_PET) {
+            if (pet.alive && pet.petType == Pet.HUNTER_PET) {
                 PetCare.died(body);
                 Broadcaster.fields(world.map(owner.mapId, owner.instanceId), body, UpdateFields.UNIT_FIELD_POWER5);
             }
-            owner.pet.alive = false;
-            owner.pet.victim = 0;
+            pet.alive = false;
+            pet.victim = 0;
             body.casting = null;
-            if (owner.pet.petType != Pet.HUNTER_PET) {
+            if (pet.petType != Pet.HUNTER_PET) {
                 gone(world, owner, body);
             }
             return;
@@ -449,7 +449,7 @@ public final class StockPets {
     }
 
     /** Logging out: it does not stay behind. */
-    static void leaveWorld(World world, Player owner) {
+    public static void leaveWorld(World world, Player owner) {
         PlayerGuardians.leaveWorld(world, owner);
         if (owner.pet != null && owner.pet.enslaved) {
             Enslaved.free(world, owner);
@@ -458,13 +458,9 @@ public final class StockPets {
     }
 
     /**
-     * A companion takes the place on the bar of the pet: the own beast or demon waits until the last companion left.
-     * CompanionService#relinkStockPet calls it back.
+     * A creature under control takes the place on the bar: the own beast or demon waits until that is over.
      */
-    public static void stepAside(World world, Player owner) {
-        if (world != null && owner.pet != null && owner.pet.enslaved) {
-            Enslaved.free(world, owner);
-        }
+    static void stepAside(World world, Player owner) {
         Pet pet = owner.pet;
         if (pet == null || pet.untilMs > 0 || pet.petType != Pet.HUNTER_PET && !owner.demons.containsValue(pet)) {
             return;
@@ -483,9 +479,10 @@ public final class StockPets {
         for (GameMap map : world.maps()) {
             if (map.creatures.get(body.guid) == body) {
                 vanish(map, body);
-                owner.pet.remember();
-                owner.pet.returns = body.alive() && owner.pet.untilMs == 0;
-                owner.pet.summoned = false;
+                Pet pet = owner.controlledPet();
+                pet.remember();
+                pet.returns = body.alive() && pet.untilMs == 0;
+                pet.summoned = false;
                 return;
             }
         }
@@ -497,7 +494,7 @@ public final class StockPets {
 
     private static void place(World world, GameMap from, GameMap to, Player owner, Creature body) {
         vanish(from, body);
-        owner.pet.victim = 0;
+        owner.controlledPet().victim = 0;
         body.casting = null;
         body.motion.moveIdle();
         body.mapId = owner.mapId;
@@ -517,6 +514,13 @@ public final class StockPets {
         map.remove(body);
     }
 
+    /** A companion comes: a creature under control goes free, the own pet stays. */
+    public static void letGo(World world, Player owner) {
+        if (owner.pet != null && owner.pet.enslaved) {
+            Enslaved.free(world, owner);
+        }
+    }
+
     /** The Dismiss button of a demon, or a beast that its hunter abandons. */
     public static void dismiss(World world, Player owner) {
         if (owner.pet != null && owner.pet.enslaved) {
@@ -532,7 +536,7 @@ public final class StockPets {
     /** Pet::Unsummon of a demon that died or is sent away. */
     private static void gone(World world, Player owner, Creature body) {
         world.maps().stream().filter(m -> m.creatures.get(body.guid) == body).toList().forEach(m -> vanish(m, body));
-        owner.pet = null;
+        owner.setOwnPet(null);
         owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
         owner.setControllingPet(false);
         Broadcaster.toPlayer(owner, Opcodes.SMSG_PET_SPELLS, new byte[8]);

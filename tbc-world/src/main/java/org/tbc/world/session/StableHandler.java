@@ -92,7 +92,7 @@ final class StableHandler {
         }
         Pet next = p.stabled[slot];
         p.stabled[slot] = own;
-        // It is there at the next step, or when the last companion has left.
+        // It is there at the next step.
         next.returns = true;
         stay(p, next);
         result(s, UNSTABLED);
@@ -118,11 +118,7 @@ final class StableHandler {
     }
 
     private static void stay(Player p, Pet pet) {
-        if (p.companion != null || p.waitingPet != null) {
-            p.waitingPet = pet;
-        } else {
-            p.pet = pet;
-        }
+        p.setOwnPet(pet);
         p.saveSelf();
     }
 

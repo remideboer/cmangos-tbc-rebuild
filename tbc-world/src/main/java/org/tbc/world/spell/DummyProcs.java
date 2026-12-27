@@ -248,7 +248,8 @@ final class DummyProcs {
     }
 
     private static List<Cast> pet(GameMap map, Unit owner, int amount) {
-        Creature pet = map == null || !(owner instanceof Player p) || p.pet == null ? null : map.creatures.get(p.pet.guid);
+        Creature pet = map == null || !(owner instanceof Player p) || p.controlledPet() == null ? null
+                : map.creatures.get(p.controlledPet().guid);
         return pet == null || amount <= 0 ? List.of() : List.of(new Cast(HEALTH_LINK, amount, false, pet));
     }
 

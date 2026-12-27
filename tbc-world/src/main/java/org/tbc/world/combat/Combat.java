@@ -406,7 +406,6 @@ public final class Combat {
         if (p == null || creatures == null) {
             return false;
         }
-        long petGuid = p.pet != null ? p.pet.guid : 0L;
         for (Creature c : creatures) {
             if (!c.alive()) {
                 continue;
@@ -415,7 +414,7 @@ public final class Combat {
             if (c.victim == p.guid || c.threatManager.threatOf(p) > 0f) {
                 return true;
             }
-            if (petGuid != 0L && (c.victim == petGuid || c.threatManager.threatOf(petGuid) > 0f)) {
+            if (org.tbc.world.companion.CompanionService.fightsPetOf(p, c)) {
                 return true;
             }
         }
@@ -462,8 +461,7 @@ public final class Combat {
                 }
             }
         }
-        // Victim latch uses stock owner.pet (same object as the linked companion pet).
-        return livingBody && p.pet != null && p.pet.victim != 0;
+        return livingBody && org.tbc.world.companion.CompanionService.companionHasVictim(p);
     }
 
     public MeleeTable.Result swing(Player p, Creature c, long nowMs) {

@@ -53,14 +53,7 @@ public final class PlayerSummons {
             kind = SummonProperties.Kind.PET;
         }
         switch (kind) {
-            case PET -> {
-                // A companion holds the place of the pet, so then it fights on its own.
-                if (owner.companion == null) {
-                    pet(e, owner, target, t, sp, until);
-                } else {
-                    guardians(e, map, owner, target, t, sp, until, 0);
-                }
-            }
+            case PET -> pet(e, owner, target, t, sp, until);
             case GUARDIAN -> {
                 dismiss(e, map, owner, t.entry());
                 if ("EventAI".equals(t.aiName())) {
@@ -91,7 +84,8 @@ public final class PlayerSummons {
 
     /** Spell::CheckCast: only one pet at a time. A demon gives way to an Infernal. */
     static int castError(SpellEngine e, Player p, SpellInfo sp) {
-        return sp.effect() == SpellEngine.EFFECT_SUMMON && p.companion == null && p.pet != null && p.pet.summoned && !p.pet.enslaved
+        Pet own = p.controlledPet();
+        return sp.effect() == SpellEngine.EFFECT_SUMMON && own != null && own.summoned && !own.enslaved
                 && e.rules.summons.kind(sp.id(), sp.misc()) == SummonProperties.Kind.PET ? SPELL_FAILED_ALREADY_HAVE_SUMMON : 0;
     }
 
@@ -107,7 +101,7 @@ public final class PlayerSummons {
         pet.name = t.name();
         pet.untilMs = until;
         pet.summoned = true;
-        owner.pet = pet;
+        owner.setOwnPet(pet);
         PetBodies.placeWarlockPet(e, owner, pet);
         settle(e, e.effectMap.creatures.get(pet.guid), sp, pet, target);
         AreaTargets.Point at = e.rules.ground.aimed();

@@ -27,9 +27,11 @@ import org.tbc.world.world.World;
 import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * Validate, summon, desummon, and persist offline-character companions.
@@ -296,7 +298,7 @@ public final class CompanionService {
         snap.rememberSelfSave(world.characters::save);
         CompanionAuraMirror.replay(world, body, snap);
         CompanionAuraMirror.watch(body, snap);
-        StockPets.stepAside(world, owner);
+        StockPets.letGo(world, owner);
         setCompanionAt(owner, slot, companion);
         relinkStockPet(owner);
         revealBody(world, owner, body);
@@ -348,34 +350,81 @@ public final class CompanionService {
             return;
         }
         long held = owner.foeGuid();
-        Pet stockPet = owner.pet;
-        Companion stock = owner.companion;
-        try {
-            for (Companion c : owner.companions) {
-                if (c == null || c.pet() == null) {
-                    continue;
-                }
-                Pet pet = c.pet();
-                long prey = pet.victim;
-                Creature body = c.worldBody();
-                if (body != null && body.victim != 0) {
-                    prey = body.victim;
-                }
-                pet.holdAssistGuid = held;
-                pet.commandState = PetHandler.COMMAND_FOLLOW;
-                pet.retreating = false;
-                pet.victim = 0;
-                pet.assistVictim = 0;
-                owner.pet = pet;
-                owner.companion = c;
-                if (body != null) {
-                    CompanionBehavior.leaveCombat(world, owner, body, prey);
-                }
+        for (Companion c : owner.companions) {
+            if (c == null || c.pet() == null) {
+                continue;
             }
-        } finally {
-            owner.pet = stockPet;
-            owner.companion = stock;
+            Pet pet = c.pet();
+            Creature body = c.worldBody();
+            long prey = body != null && body.victim != 0 ? body.victim : pet.victim;
+            pet.holdAssistGuid = held;
+            pet.commandState = PetHandler.COMMAND_FOLLOW;
+            pet.retreating = false;
+            pet.victim = 0;
+            pet.assistVictim = 0;
+            if (body != null) {
+                acting(owner, c, () -> CompanionBehavior.leaveCombat(world, owner, body, prey));
+            }
         }
+    }
+
+    /** {@code act} is about this companion: meanwhile {@code owner.pet} and {@code owner.companion} are its own. */
+    public static void acting(Player owner, Companion c, Runnable act) {
+        Pet bar = owner.pet;
+        Pet waiting = owner.waitingPet;
+        Companion first = owner.companion;
+        Pet own = owner.ownPet();
+        owner.pet = c.pet();
+        owner.companion = c;
+        owner.waitingPet = own;
+        try {
+            act.run();
+        } finally {
+            if (owner.pet == c.pet() && owner.waitingPet == own) {
+                owner.pet = bar;
+                owner.waitingPet = waiting;
+                owner.companion = owner.companions[0] != null ? owner.companions[0] : first;
+            } else {
+                // The own pet or the companion left on the way.
+                relinkStockPet(owner);
+            }
+        }
+    }
+
+    /** After each step: the own pet has the bar as long as it is out, and else the first companion. */
+    public static void settle(Player owner) {
+        if (owner == null || companionCount(owner) == 0 || owner.pet != null && owner.pet.enslaved) {
+            return;
+        }
+        if (ownPetOut(owner) == owner.petIsCompanion()) {
+            relinkStockPet(owner);
+        } else if (ownPetOut(owner) != owner.ownPetTold) {
+            CompanionPartyAddon.pushState(owner.session);
+        }
+        owner.ownPetTold = ownPetOut(owner);
+    }
+
+    /** {@code c} is after the own pet of {@code owner} or after one of the companions. */
+    public static boolean fightsPetOf(Player owner, Creature c) {
+        return pets(owner).anyMatch(pet -> pet.guid != 0
+                && (c.victim == pet.guid || c.threatManager.threatOf(pet.guid) > 0f));
+    }
+
+    /** One of the companions still has a victim. */
+    public static boolean companionHasVictim(Player owner) {
+        Pet own = owner.controlledPet();
+        return pets(owner).anyMatch(pet -> pet != own && pet.victim != 0);
+    }
+
+    private static Stream<Pet> pets(Player owner) {
+        return Stream.concat(Stream.ofNullable(owner.pet),
+                Stream.concat(Stream.ofNullable(owner.controlledPet()),
+                        Arrays.stream(owner.companions).filter(c -> c != null && c.pet() != null).map(Companion::pet)));
+    }
+
+    static boolean ownPetOut(Player owner) {
+        Pet own = owner.controlledPet();
+        return own != null && own.summoned;
     }
 
     /**
@@ -648,14 +697,17 @@ public final class CompanionService {
     }
 
     /**
-     * Bind {@code owner.pet} / UNIT_FIELD_SUMMON to slot 0 if filled, else the first occupied slot.
+     * Bind {@code owner.pet} / UNIT_FIELD_SUMMON to the own pet while it is out, else to slot 0 if filled, else to the
+     * first occupied slot.
      */
     public static void relinkStockPet(Player owner) {
         if (owner == null) {
             return;
         }
-        Companion link = companionAt(owner, 0);
-        if (link == null) {
+        Pet own = owner.ownPet();
+        boolean out = own != null && own.summoned;
+        Companion link = out ? null : companionAt(owner, 0);
+        if (link == null && !out) {
             for (int i = 1; i < owner.companions.length; i++) {
                 if (owner.companions[i] != null) {
                     link = owner.companions[i];
@@ -665,9 +717,18 @@ public final class CompanionService {
         }
         owner.companion = owner.companions[0];
         if (link == null || link.pet() == null) {
-            // The own pet stands beside its owner again at the next step, see StockPets#attend.
-            owner.pet = owner.waitingPet;
+            owner.pet = own;
             owner.waitingPet = null;
+            if (out) {
+                if (owner.getGuid(UpdateFields.UNIT_FIELD_SUMMON) != own.guid) {
+                    owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, own.guid);
+                    owner.setControllingPet(true);
+                    sendSummonLink(owner);
+                    sendBar(owner);
+                }
+                CompanionPartyAddon.pushState(owner.session);
+                return;
+            }
             owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
             owner.setControllingPet(false);
             sendSummonLink(owner);
@@ -680,6 +741,7 @@ public final class CompanionService {
             CompanionPartyAddon.pushState(s);
             return;
         }
+        owner.waitingPet = own;
         owner.pet = link.pet();
         owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, link.pet().guid);
         owner.setControllingPet(true);
@@ -804,7 +866,12 @@ public final class CompanionService {
         writeWorldStateToSnapshot(c, owner);
         world.characters.save(c.snapshot());
         despawnWorldBody(world, owner, c.worldBody());
+        Pet own = owner.ownPet();
         setCompanionAt(owner, slot, null);
+        if (owner.pet == c.pet()) {
+            owner.pet = own;
+            owner.waitingPet = null;
+        }
         relinkStockPet(owner);
     }
 
@@ -987,8 +1054,12 @@ public final class CompanionService {
         if (c == null || to == null) {
             return;
         }
+        Pet own = from.ownPet();
         setCompanionAt(from, fromSlot, null);
-        StockPets.stepAside(null, to);
+        if (from.pet == c.pet()) {
+            from.pet = own;
+            from.waitingPet = null;
+        }
         setCompanionAt(to, toSlot, c);
         Creature body = c.worldBody();
         if (body != null) {

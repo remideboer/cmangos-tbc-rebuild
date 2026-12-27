@@ -14,14 +14,14 @@ final class PetExperience {
 
     static void kill(World world, Player owner, Creature victim) {
         Creature body = StockPets.bodyOf(owner);
-        if (body == null || !body.alive() || owner.pet.petType != Pet.HUNTER_PET) {
+        Pet pet = owner.controlledPet();
+        if (body == null || !body.alive() || pet.petType != Pet.HUNTER_PET) {
             return;
         }
         int gained = XpFormulas.gain(body.level, victim);
         if (gained <= 0) {
             return;
         }
-        Pet pet = owner.pet;
         if (body.level < owner.level) {
             grow(world, owner, pet, body, gained);
         }

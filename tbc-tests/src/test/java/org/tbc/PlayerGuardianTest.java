@@ -283,4 +283,22 @@ class PlayerGuardianTest extends NpcScriptFixture {
         run(LASTS_MS + 1_000);
         assertTrue(bodies(99_401).isEmpty());
     }
+
+    /** TP-SL34-933 */
+    @Test
+    void theWaterElementalHasTheBarWithACompanionAlong() {
+        world.characters.save(world.characters.create(client.session().account().id(), "Helper", 1, 1, 0, 1, 1, 1, 1, 0,
+                world.objectMgr));
+        world.companions.summon(world, p, "Helper");
+        long helper = p.pet.guid;
+        cast(WATER, p.guid);
+        run(200);
+        Creature elemental = only(PlayerSummons.WATER_ELEMENTAL);
+        assertEquals(elemental.guid, p.pet.guid);
+        assertTrue(p.guardians.isEmpty());
+        run(LASTS_MS);
+        org.tbc.world.companion.CompanionService.settle(p);
+        assertTrue(vanished(elemental));
+        assertEquals(helper, p.pet.guid);
+    }
 }

@@ -253,6 +253,13 @@ local function portraitPath(race, gender)
 end
 
 local stockPetFrameUpdate
+-- The own beast or demon is out: the stock pet bar and pet frame are for it. The server says so ("OwnPet;1"),
+-- because the client also calls a companion "pet" when there is no own pet.
+local ownPetOut = false
+
+local function companionHasPetPlace()
+    return anyCompanionActive() and not ownPetOut
+end
 
 local function keepStockPetFrameHidden()
     -- 8606 lays PetFrame out again on a window resize and crashes if the companion
@@ -260,7 +267,7 @@ local function keepStockPetFrameHidden()
     if PetFrame_Update and not stockPetFrameUpdate then
         stockPetFrameUpdate = PetFrame_Update
         function PetFrame_Update()
-            if anyCompanionActive() then
+            if companionHasPetPlace() then
                 if PetFrame and not (InCombatLockdown and InCombatLockdown()) then
                     PetFrame:Hide()
                 end
@@ -269,7 +276,7 @@ local function keepStockPetFrameHidden()
             stockPetFrameUpdate()
         end
     end
-    if not PetFrame or not anyCompanionActive() then
+    if not PetFrame or not companionHasPetPlace() then
         return
     end
     if InCombatLockdown and InCombatLockdown() then
@@ -286,10 +293,13 @@ local function applyStockPetBar()
     end
     stockUpdatePending = false
     keepStockPetFrameHidden()
+    if ownPetOut and UnitExists("pet") and PetFrame and not PetFrame:IsShown() then
+        PetFrame:Show()
+    end
     if not PetActionBarFrame then
         return
     end
-    if anyCompanionActive() then
+    if companionHasPetPlace() then
         PetActionBarFrame:Hide()
     elseif UnitExists("pet") then
         PetActionBarFrame:Show()
@@ -1219,6 +1229,10 @@ local function handleAddonMessage(message)
         refreshActionBars()
     elseif string.sub(message, 1, 6) == "State;" then
         handleState(message)
+    elseif string.sub(message, 1, 7) == "OwnPet;" then
+        ownPetOut = string.sub(message, 8) == "1"
+        -- In combat the client refuses this, and it follows when the fight is over.
+        applyStockPetBar()
     elseif string.sub(message, 1, 7) == "Vitals;" then
         handleVitals(message)
     elseif string.sub(message, 1, 7) == "Threat;" then
@@ -1360,7 +1374,7 @@ events:SetScript("OnUpdate", function(self, elapsed)
     elseif rosterIsOpen() then
         syncElapsed = 0
     end
-    if anyCompanionActive() and not (InCombatLockdown and InCombatLockdown()) then
+    if companionHasPetPlace() and not (InCombatLockdown and InCombatLockdown()) then
         if PetActionBarFrame and PetActionBarFrame:IsShown() then
             PetActionBarFrame:Hide()
         end

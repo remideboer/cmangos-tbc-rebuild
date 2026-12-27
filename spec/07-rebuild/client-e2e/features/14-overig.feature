@@ -1352,7 +1352,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: Een companion wist de eigen pet niet
       Gegeven "Beastkeeper" op tester10 heeft een eigen pet bij zich
       Als ik een companion oproep en daarna weer wegstuur
-      Dan is de eigen pet terug met dezelfde naam, trouw en vaardigheden
+      Dan is de eigen pet de hele tijd gebleven, met dezelfde naam, trouw en vaardigheden
 
     @TC-6.275 @handmatig
     Scenario: De talenten van een companion werken mee
@@ -2192,6 +2192,45 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven "Fullbagger" op tester20 heeft een rugzak vol Soul Shards
       Als ik een tijger met Drain Soul dood
       Dan meldt de client dat mijn tassen vol zijn en krijg ik geen Soul Shard
+
+    @TC-6.420 @handmatig
+    Scenario: Een dier temmen en voeren met een companion erbij
+      Gegeven "Tamer" op tester15 heeft geen pet en heeft "Outfitter" als companion opgeroepen
+      Als ik de Young Stranglethorn Tiger tem
+      Dan staat de tijger naast mij en is Outfitter er nog
+      En verschijnen de petbalk en het petvenster met de naam en het gezicht van de tijger
+      En kan ik hem een stuk vlees voeren
+
+    @TC-6.421 @handmatig
+    Scenario: Pet en companion krijgen elk hun eigen bevelen
+      Gegeven "Tamer" heeft zijn tijger en "Outfitter" bij zich
+      Als ik de tijger met de petbalk laat aanvallen en Outfitter via zijn portret op Stay zet
+      Dan valt alleen de tijger aan
+      Als ik de tijger met de petbalk terugroep en Outfitter via zijn portret laat aanvallen
+      Dan valt alleen Outfitter aan en blijft de petbalk van de tijger
+
+    @TC-6.422 @handmatig
+    Scenario: Van demon wisselen met een companion erbij
+      Gegeven "Demonist" op tester15 heeft "Outfitter" als companion opgeroepen
+      Als ik eerst de imp en daarna de voidwalker oproep
+      Dan toont de petbalk steeds de spells van de laatste demon en blijft Outfitter staan
+      Als ik de voidwalker met de petbalk wegstuur
+      Dan verdwijnen de petbalk en het petvenster, blijft Outfitter staan en crasht de client niet
+
+    @TC-6.423 @handmatig
+    Scenario: Een demon oproepen midden in een gevecht
+      Gegeven "Demonist" vecht met "Outfitter" erbij en heeft geen demon
+      Als ik tijdens het gevecht de imp oproep
+      Dan vecht de imp mee
+      En staat de petbalk er uiterlijk zodra het gevecht voorbij is, zonder melding over een geblokkeerde add-on
+
+    @TC-6.424 @handmatig
+    Scenario: Uitloggen met pet en companion
+      Gegeven "Tamer" heeft zijn tijger en "Outfitter" bij zich
+      Als ik uitlog en weer inlog
+      Dan staat de tijger naast mij met dezelfde naam en heeft hij de petbalk
+      Als ik Outfitter oproep en weer wegstuur
+      Dan blijven de tijger en zijn petbalk staan
 
   Regel: In de neutrale modus praten en groeperen beide facties met elkaar
 
