@@ -57,7 +57,7 @@ final class CharacterCreate {
             p.bindZ = ci.z();
             List<Integer> sp = mgr.createSpells.get((int) ObjectMgr.key(race, clazz));
             if (sp != null) {
-                p.spells.addAll(sp);
+                org.tbc.world.content.CreateSecondaries.spellsOfClass(p, sp);
             }
             CharacterStore.applyCreateActions(p, mgr);
             if (mgr != null) {

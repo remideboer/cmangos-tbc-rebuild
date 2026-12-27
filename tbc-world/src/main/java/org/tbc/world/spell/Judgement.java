@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.Deviation;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -7,6 +8,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * CMaNGOS spell_judgement (20271). The seal's third effect names the judgement spell.
@@ -141,7 +143,7 @@ public final class Judgement {
         }
     }
 
-    /** Apply the judgement spell while a seal aura is up. The seal stays. 0 when none is up. */
+    /** Apply the judgement spell while a seal aura is up. 0 when none is up. */
     public static int apply(SpellEngine engine, Unit caster, Unit target) {
         return apply(engine, caster, target, 0L);
     }
@@ -157,7 +159,18 @@ public final class Judgement {
         }
         int done = judge(engine, caster, target, judgement, seal, nowMs);
         ItemProcs.judged(engine, caster, target, nowMs);
+        if (caster instanceof Player p && p.session != null) {
+            spend(engine, caster, p.session::send);
+        }
         return done;
+    }
+
+    /** In 2.4.3 the judged seal is gone; here it stays: {@link Deviation#LASTING_SEALS}. */
+    public static void spend(SpellEngine engine, Unit caster, BiConsumer<Integer, byte[]> send) {
+        int seal = Deviation.LASTING_SEALS.on() ? 0 : sealOf(caster);
+        if (seal != 0) {
+            AuraRemoval.drop(engine, caster, seal, send);
+        }
     }
 
     private static int sealOf(Unit caster) {

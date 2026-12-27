@@ -1,0 +1,42 @@
+# The deviations from 2.4.3 that have a checkbox in the launcher. See docs/features/deviation-settings.md.
+account: tester31
+characters:
+  # Stormwind, the alchemist in the Mage Quarter, with two primary professions already.
+  - name: Threetrades
+    tests: "6.445, 6.448"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 5499, distance: 3}                        # Lilyssia Nightbreeze
+    zone: 1519
+    money: 10000                                          # One gold
+    spells: [2018, 2108]                                  # Blacksmithing and Leatherworking (Apprentice)
+    skills: {164: 40, 165: 40}
+
+  # Ironforge, one of the trainers whose Train button stayed grey (D-69).
+  - name: Smithling
+    tests: "6.446"
+    race: dwarf
+    class: warrior
+    level: 10
+    near: {npc: 5164, distance: 3}                        # Grumnus Steelshaper
+    zone: 1537
+    money: 10000                                          # One gold
+
+  - name: Sealspender
+    tests: "6.449"
+    race: human
+    class: paladin
+    level: 20
+    near: {npc: 4952, distance: 4}                        # Theramore Combat Dummy
+    zone: 15
+    bar: [20154, 20271]                                   # Seal of Righteousness, Judgement
+
+  # Goldshire. The Fargodeep Mine asks for level 4.
+  - name: Lowling
+    tests: "6.450"
+    race: human
+    class: warrior
+    level: 1
+    near: {npc: 240, distance: 4}                         # Marshal Dughan
+    zone: 12

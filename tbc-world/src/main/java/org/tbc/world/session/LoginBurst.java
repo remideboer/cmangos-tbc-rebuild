@@ -61,6 +61,7 @@ public final class LoginBurst {
 
     private static List<Integer> sendNow(WorldSession s, Player p, World world) {
         Judgement.replaceTrainerSpell(p);
+        org.tbc.world.training.PrimaryProfessions.refresh(p);
         if (world != null) {
             org.tbc.world.persist.ReputationPersist.grantRewardedQuestReputation(p, world.objectMgr);
             if (org.tbc.world.HunterBeastControl.grantIfHunter(p) > 0) {

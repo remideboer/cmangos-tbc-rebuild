@@ -123,9 +123,9 @@ Modifiers (`spell/ThreatModifiers.java`, also for heals): first the `SPELLMOD_TH
 
 Healing threat (`spell/HealThreat.java`, `world/HealAssist.java`; CMaNGOS `HostileRefManager::threatAssist`): 0.5 × the health really gained × the `spell_threat` multiplier (rank 1 counts for its chain; paladin heals 0.5) × the modifiers above, divided over every enemy in combat that hates the healed unit, is not stunned, confused or fleeing, and can attack the healer. Heal-over-time ticks count only while the healer is in combat. `SPELL_ATTR_EX_NO_THREAT`, `EX2_NO_INITIAL_THREAT` and `EX4_NO_HELPFUL_THREAT` raise nothing. **Companions (custom):** the companion body gets the threat of its own heals, like the threat of its damage, and can draw the enemy; `Companion.HealThreat = 0` turns only that off. **Taunt** retargets via `ThreatManager::TauntUpdate` (highest-threat unless taunt/fixate). The current victim keeps the creature until another unit has 110% of its threat, or 130% out of melee reach (`ThreatManager.nextVictim`); on a switch the creature chases the new victim and clients get `SMSG_ATTACKSTART` plus `UNIT_FIELD_TARGET` (`VictimFollow`). Reset on evade. Players generate no threat list.
 
-## Judgement leaves the seal (custom)
+## Judgement leaves the seal (custom, `LastingSeals.Enable`, default on)
 
-In 2.4.3 (CMaNGOS `spell_judgement`) a Judgement spends the seal. On this server the seal stays until it runs out or another seal takes its place, for a paladin, a Hero and a companion alike. This is a choice of the owner of the server (2026-12-26), not a gap. Covered by `JudgementTest`.
+In 2.4.3 (CMaNGOS `spell_judgement`) a Judgement spends the seal. On this server the seal stays until it runs out or another seal takes its place, for a paladin, a Hero and a companion alike. This is a choice of the owner of the server (2026-12-26), not a gap. With `LastingSeals.Enable = 0` the seal goes with the Judgement ([settings](../../docs/features/deviation-settings.md)). Covered by `JudgementTest` and `DeviationSettingsTest`.
 
 ## Free equipment with proficiency (custom, `FreeEquipment.Enable`, default off)
 
@@ -139,7 +139,7 @@ It holds for a player and for the character behind a companion, not for a Hero.
 | Untrained shield | a fifth of the block chance; armor and block value in full |
 | Shield of a mage, priest, warlock or druid | no magic of the class until War Caster (60001, class trainer, level 40), which costs 10 points of hit |
 | Armor one, two or three kinds above the class | factor 2, 3 or 5 by the heaviest piece: 5 points of hit times the factor, crit divided by it, spells lose 5 percent times the factor |
-| Training | a weapon master teaches everyone from level 1, also Shield and Wands |
+| Training | every weapon master teaches everyone from level 1 Shield and all fifteen kinds of weapon, also those that are not on its list in 2.4.3 (`WeaponMasters.TeachAll`; without the free equipment only what the class can use) |
 
 ## Companions answer blows (custom)
 

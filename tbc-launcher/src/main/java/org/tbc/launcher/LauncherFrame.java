@@ -24,6 +24,8 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
@@ -56,6 +58,7 @@ public final class LauncherFrame extends JFrame {
     private final JCheckBox holidays = new JCheckBox("Holidays such as Winter Veil and Hallow's End (next world start)");
     private final JCheckBox travelDonkey = new JCheckBox("Everyone rides a travel donkey from level 1 (next world start)");
     private final JCheckBox freeEquipment = new JCheckBox("Everyone wears everything, with proficiency (next world start)");
+    private final Map<WorldSwitch, JCheckBox> deviations = new LinkedHashMap<>();
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
     private final RealmlistPanel realmlist;
     private final JTabbedPane tabs = new JTabbedPane();
@@ -152,6 +155,7 @@ public final class LauncherFrame extends JFrame {
         settings.add(freeEquipment);
         settings.add(holidays);
         settings.add(travelDonkey);
+        settings.add(deviationPanel());
         settings.add(debugMcp);
         JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
         mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
@@ -265,6 +269,10 @@ public final class LauncherFrame extends JFrame {
         return freeEquipment;
     }
 
+    JCheckBox deviationBox(String key) {
+        return deviations.entrySet().stream().filter(e -> e.getKey().key().equals(key)).findFirst().orElseThrow().getValue();
+    }
+
     JCheckBox debugMcpBox() {
         return debugMcp;
     }
@@ -295,6 +303,21 @@ public final class LauncherFrame extends JFrame {
         } catch (java.io.IOException e) {
             status.setText("Could not save hunter beast-control setting.");
         }
+    }
+
+    /** One checkbox for each deviation, in two columns so that the realmlist stays in sight. */
+    private JPanel deviationPanel() {
+        JPanel panel = new JPanel(new GridLayout(0, 2, 12, 0));
+        panel.setBorder(BorderFactory.createTitledBorder("Different from 2.4.3 (next world start)"));
+        WorldSwitch.DEVIATIONS.forEach((text, setting) -> {
+            JCheckBox box = new JCheckBox(text);
+            box.setSelected(setting.read(service.home()));
+            box.addActionListener(e -> save(setting, box, setting.key()));
+            deviations.put(setting, box);
+            panel.add(box);
+        });
+        panel.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, panel.getPreferredSize().height));
+        return panel;
     }
 
     private void save(WorldSwitch setting, JCheckBox box, String name) {

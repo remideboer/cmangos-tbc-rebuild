@@ -34,7 +34,7 @@ Per spell (`SendTrainerSpellHelper`):
 | state | uint8 | `0` green (can learn), `1` red, `2` gray |
 | cost | uint32 | copper after reputation discount |
 | talentPointCost | uint32 | **0** on TBC |
-| professionFirstRank | uint32 | `1` if first rank of a primary profession (must equal talentPointCost for the learn button) |
+| professionFirstRank | uint32 | Places it costs: `1` for the first rank of a primary profession. The client disables Train when `PLAYER_CHARACTER_POINTS2` (1313) is lower, and asks for a confirmation that names the limit of two. The rebuild sends `0` while `UnlimitedProfessions.Enable` is on. The server keeps the field at the places left: at login, and in a VALUES update after learning or unlearning |
 | reqLevel | uint8 |
 | reqSkill | uint32 |
 | reqSkillValue | uint32 |

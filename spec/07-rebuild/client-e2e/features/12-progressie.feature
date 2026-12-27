@@ -69,11 +69,11 @@ Functionaliteit: XP-progressie en de Hero-trainer
       En staat Swords met 1/5 in het skillvenster, en Two-Handed Swords ook
 
     @TC-6.359 @handmatig
-    Scenario: De weapon master leert elke klasse alles vanaf level 1
+    Scenario: Elke weapon master leert elke klasse alle wapensoorten vanaf level 1
       Gegeven de clientpatch is opnieuw geïnstalleerd en "Novice" staat bij Woo Ping
       Als ik de training open
-      Dan staan er zwaarden, polearms, Shield en Wands in de lijst, hoewel ik een mage ben
-      En kan ik One-Handed Swords en Shield elk voor 10 silver leren, en staan ze daarna in mijn spreukenboek
+      Dan staan alle wapensoorten en Shield in de lijst, hoewel ik een mage ben, ook maces, axes, bows, guns en wands, die Woo Ping in 2.4.3 niet heeft
+      En kan ik One-Handed Swords, One-Handed Maces en Shield elk voor 10 silver leren, en staan ze daarna in mijn spreukenboek
 
     @TC-6.360 @auto
     Scenario: Een ongetraind wapen blijft op 5 en geeft geen crits

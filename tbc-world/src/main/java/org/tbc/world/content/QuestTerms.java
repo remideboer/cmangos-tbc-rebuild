@@ -3,19 +3,24 @@ package org.tbc.world.content;
 import static org.tbc.world.content.Content.slotOf;
 
 import org.tbc.world.CrossFaction;
+import org.tbc.world.Deviation;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.entity.Player;
 
 /**
- * Who may take a quest, and the mark above its giver. CMaNGOS Player::CanTakeQuest and getDialogStatus. The level never
- * counts: on this server everybody takes every quest that is there for them.
+ * Who may take a quest, and the mark above its giver. CMaNGOS Player::CanTakeQuest and getDialogStatus. The level only
+ * counts without {@link Deviation#QUESTS_WITHOUT_LEVEL}: on this server everybody takes every quest that is there for them.
  */
 final class QuestTerms {
     /** PLAYER_MAX_DAILY_QUESTS. */
     private static final int DAILIES = 25;
     /** Quests that show the way to each other in a circle would never end. */
     private static final int LEADS = 5;
+    /** A grey mark: the level is still too low. */
+    static final int DIALOG_STATUS_UNAVAILABLE = 1;
+    /** CMaNGOS Quests.HighLevelHideDiff: from this many levels below a quest its giver has a grey mark. */
+    private static final int SEEN_AHEAD = 7;
 
     private final ObjectMgr mgr;
 
@@ -28,10 +33,16 @@ final class QuestTerms {
      *            reputation and a day without this daily
      */
     boolean mayTake(Player p, QuestTemplate q, boolean own) {
-        return mayTake(p, q, own, 0);
+        return (!own || level(p, q, 0)) && fits(p, q, own, 0);
     }
 
-    private boolean mayTake(Player p, QuestTemplate q, boolean own, int depth) {
+    /** Player::SatisfyQuestLevel, for who is {@code ahead} levels further. */
+    private static boolean level(Player p, QuestTemplate q, int ahead) {
+        return Deviation.QUESTS_WITHOUT_LEVEL.on() || p.level + ahead >= q.minLevel();
+    }
+
+    /** Everything but the level. */
+    private boolean fits(Player p, QuestTemplate q, boolean own, int depth) {
         if (p.rewardedQuests.contains(q.id()) && !repeatable(q.id())
                 || HeroClassUnlock.isHeroOnly(q.id()) && !ClasslessCharacterPolicy.isClassless(p)
                 || !known(p, q)) {
@@ -148,7 +159,7 @@ final class QuestTerms {
     /** A quest that only shows the way is there as long as the quest at the end is. */
     private boolean leads(Player p, QuestPage.Terms t, int depth) {
         QuestTemplate end = t.leadsTo() == 0 || depth >= LEADS ? null : mgr.quest(t.leadsTo());
-        return end == null || slotOf(p, end.id()) < 0 && mayTake(p, end, true, depth + 1);
+        return end == null || slotOf(p, end.id()) < 0 && level(p, end, 0) && fits(p, end, true, depth + 1);
     }
 
     /** Taken and handed in at once, without a place in the log. */
@@ -164,8 +175,11 @@ final class QuestTerms {
     /** The mark for a quest that is not in the log. */
     int open(Player p, QuestTemplate q, boolean involved) {
         boolean atOnce = mgr.questBook.page(q).terms().atOnce();
-        if (involved && !atOnce || !mayTake(p, q, true)) {
+        if (involved && !atOnce || !level(p, q, SEEN_AHEAD) || !fits(p, q, true, 0)) {
             return Content.DIALOG_STATUS_NONE;
+        }
+        if (!level(p, q, 0)) {
+            return DIALOG_STATUS_UNAVAILABLE;
         }
         if (daily(q.id())) {
             return Content.DIALOG_STATUS_AVAILABLE_REP;

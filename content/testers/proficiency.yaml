@@ -2,7 +2,7 @@
 # Most is carried in the backpack, so that the tester puts it on. Nobody here has been to a weapon master. docs/features/free-equipment-and-proficiency.md
 account: tester17
 characters:
-  # Woo Ping teaches swords, not maces.
+  # With the setting on, Woo Ping teaches maces as well.
   - name: Novice
     tests: "6.358, 6.359"
     race: human

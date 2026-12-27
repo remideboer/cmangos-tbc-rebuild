@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.tbc.world.Deviation;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.ItemStore;
@@ -42,7 +43,7 @@ public final class AreaLoot {
         if (world == null || owner == null || owner.companions == null || diff <= 0) {
             return;
         }
-        if (!companionsOut(owner) || !owner.alive()) {
+        if (!Deviation.COMPANION_LOOT.on() || !companionsOut(owner) || !owner.alive()) {
             return;
         }
         int waited = WAIT.getOrDefault(owner.guid, 0) + diff;

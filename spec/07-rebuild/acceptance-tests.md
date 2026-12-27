@@ -2081,7 +2081,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-786` — An untrained shield gives its armor and block value, and a fifth of the block chance. (**p0_junit** `FreeEquipmentTest`)
 - [x] `TP-SL34-787` — A mage with a shield is refused a spell and reads why; with War Caster it casts, with 10 points less to hit. (**p0_junit** `FreeEquipmentTest`)
 - [x] `TP-SL34-788` — Armor one, two or three kinds above the class costs 10, 15 or 25 points of hit, divides crit by 2, 3 or 5, and leaves 90, 85 or 75 percent of a spell. (**p0_junit** `FreeEquipmentTest`)
-- [x] `TP-SL34-789` — A weapon master teaches everyone from level 1, also Shield and Wands; a class trainer teaches War Caster at 40 to the four casters. The client patch opens only those skills. (**p0_junit** `FreeEquipmentTest`, `ClasslessSkillMaskDeltaTest`)
+- [x] `TP-SL34-789` — Every weapon master teaches everyone from level 1 every kind of weapon, also what its own list lacks, and Shield; a class trainer teaches War Caster at 40 to the four casters. The client patch opens only those skills. (**p0_junit** `FreeEquipmentTest`, `ClasslessSkillMaskDeltaTest`)
 - [x] `TP-SL34-790` — A companion follows the same rules; a Hero, and everyone while the setting is off, keeps the old ones. (**p0_junit** `FreeEquipmentTest`)
 - [x] `TP-SL34-791` — D-53: height counts for the reach of a player and of whatever a player controls, not for a creature; an auto attack out of that reach gives `SMSG_ATTACKSWING_NOTINRANGE`. (**p0_junit** `SlopeReachTest`, `CombatTest`)
 - [x] `TP-SL34-792` — D-53: an enemy or pet runs to half its reach and only follows again beyond three quarters of it, a companion to 85% of its reach, all measured with height, so the player can hit back on a slope. (**p0_junit** `MotionMasterTest`; replayed on the real terrain of Elwynn)
@@ -2214,6 +2214,15 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-947` — It is still beside its owner after a ride at 9.1 yards a second.
 - [x] `TP-SL34-948` — It fights on foot while the owner stays mounted, and rides again after the fight.
 - [x] `TP-SL34-949` — On Stay and in an animal form it does not sit on a mount.
+- [x] `TP-SL34-1013` — Every weapon master teaches every kind of weapon that the class can use, polearms from level 20; with `WeaponMasters.TeachAll = 0` only its own list. (**p0_junit** `DeviationSettingsTest`; not client-tested)
+- [x] `TP-SL34-1014` — D-69: a third primary profession can be bought; every first rank costs `0` places in `SMSG_TRAINER_LIST`, and `PLAYER_CHARACTER_POINTS2` counts down from 10. (**p0_junit** `DeviationSettingsTest`; not client-tested)
+- [x] `TP-SL34-1015` — With `UnlimitedProfessions.Enable = 0` the third one is red and refused, until `CMSG_UNLEARN_SKILL` gives a place back. (**p0_junit** `DeviationSettingsTest`; not client-tested)
+- [x] `TP-SL34-1016` — With `LastingSeals.Enable = 0` Judgement hits and takes the seal, its icon and the Judgement state away, also for a companion; with 1 the seal stays. (**p0_junit** `DeviationSettingsTest`, `CompanionBuffCastTest`; not client-tested)
+- [x] `TP-SL34-1017` — With `QuestsWithoutLevel.Enable = 0` a quest is refused below its `MinLevel`; the giver has a grey mark from seven levels before it. (**p0_junit** `QuestTermsTest`; not client-tested)
+- [x] `TP-SL34-1018` — With `CompanionLoot.Enable = 0` a corpse waits for a click. (**p0_junit** `AreaLootTest`; not client-tested)
+- [x] `TP-SL34-1019` — With `StartingProfessions.Enable = 0` a new character has none of Cooking, First Aid, Fishing, Riding and Skinning; an older one keeps them. (**p0_junit** `DeviationSettingsTest`; not client-tested)
+- [x] `TP-SL34-1020` — With `CoinFromOre.Enable = 0` using ore at a forge does nothing. (**p0_junit** `DeviationSettingsTest`; not client-tested)
+- [x] `TP-SL34-1021` — Every deviation is on until the file turns it off, and has a checkbox on the Settings tab of the launcher. (**p0_junit** `DeviationSettingsTest`, `LauncherFrameTest`; not client-tested)
 - [x] `TP-SL34-950` — Custom: with the Hearthstone to an inn on the same map every living companion arrives with its owner, also one on Stay out of sight; the client gets `SMSG_DESTROY_OBJECT` for the old place and a create for the new one. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 - [x] `TP-SL34-951` — To another continent they are the same companions, with health and role as before; nothing about them goes out during the loading screen, and after `MSG_MOVE_WORLDPORT_ACK` the client has them and `SMSG_PET_SPELLS`. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)
 - [x] `TP-SL34-952` — At the inn they follow again. (**p0_junit** `CompanionHearthstoneTest`; not client-tested)

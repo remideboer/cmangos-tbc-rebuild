@@ -11,6 +11,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.Deviation;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.content.QuestTemplate;
 import org.tbc.world.loot.AreaLoot.Bag;
@@ -108,6 +109,25 @@ class AreaLootTest {
         assertFalse(near.lootable);
         assertTrue(far.lootable);
         assertTrue(chatContains(sink, "loots"));
+    }
+
+    /** TP-SL34-1018 */
+    @Test
+    void tickWhenTheSettingIsOffShouldLeaveTheCorpse() {
+        World world = World.inMemory();
+        Player owner = login(world, "Owner").session.player();
+        world.characters.save(world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr));
+        world.companions.summon(world, owner, "Alt");
+        Creature near = corpse(owner, 2f, 4242);
+        world.map(owner.mapId, owner.instanceId).add(near);
+        Deviation.COMPANION_LOOT.set(false);
+        try {
+            AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        } finally {
+            Deviation.reset();
+        }
+        assertEquals(0, carried(owner, 4242));
+        assertTrue(near.lootable);
     }
 
     @Test

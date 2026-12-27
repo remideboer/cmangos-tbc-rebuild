@@ -61,7 +61,7 @@ class TrainerHandlerListTest {
     }
 
     @Test
-    void encodeListWhenBlacksmithTrainerShouldSetProfessionFirstRank() {
+    void encodeListWhenBlacksmithTrainerShouldAskForNoPlace() {
         ObjectMgr mgr = new ObjectMgr();
         mgr.load(null, null);
         Player p = new Player();
@@ -81,7 +81,7 @@ class TrainerHandlerListTest {
         assertEquals(TrainerHandler.TRAINER_SPELL_GREEN, b.getU8());
         assertEquals(Content.TRAINER_SPELL_APPRENTICE_BLACKSMITH_COST, b.getU32());
         assertEquals(0, b.getU32());
-        assertEquals(1, b.getU32());
+        assertEquals(0, b.getU32(), "with a cost the client disables Train");
     }
 
     /**

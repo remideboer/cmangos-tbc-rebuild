@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.Deviation;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.MeleeTable;
@@ -26,6 +27,8 @@ import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -56,6 +59,10 @@ class FreeEquipmentTest extends NpcScriptFixture {
     private static final int STAVES = 227;
     private static final int MACES = 198;
     private static final int POLEARMS = 200;
+    private static final int SWORDS = 201;
+    /** Axes, maces, polearms, swords, staves, bows, guns, daggers, thrown, wands, crossbows, fist weapons; Shield. */
+    private static final Set<Integer> EVERY_WEAPON_AND_SHIELD = new TreeSet<>(List.of(196, 197, 198, 199, 200, 201, 202,
+            227, 264, 266, 1180, 2567, 5009, 5011, 15590, 9116));
     private static final int CLOTH_SPELL = 9078;
     private static final int LEATHER_SPELL = 9077;
     private static final int FIREBALL = 71_001;
@@ -84,6 +91,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
 
     @AfterEach
     void off() {
+        Deviation.reset();
         FreeEquipment.setEnabled(false);
     }
 
@@ -372,7 +380,8 @@ class FreeEquipmentTest extends NpcScriptFixture {
         Creature master = trainer(2, new TrainerSpell(POLEARMS, 1_000, 20), new TrainerSpell(MACES, 1_000, 0));
         world.objectMgr.skillLineAbilities.put(MACES, WeaponSkills.SKILL_MACES, 0, 0, 1, 0);
         world.objectMgr.skillLineAbilities.put(POLEARMS, WeaponSkills.SKILL_POLEARMS, 0, 0, 1, 0);
-        assertEquals(List.of(POLEARMS, MACES, FreeEquipment.SHIELD, FreeEquipment.WANDS), offered(master));
+        assertEquals(EVERY_WEAPON_AND_SHIELD, new TreeSet<>(offered(master)));
+        assertEquals(EVERY_WEAPON_AND_SHIELD.size(), offered(master).size(), "nothing twice");
         p.setMoney(5_000);
         buy(master, MACES);
         buy(master, FreeEquipment.SHIELD);
@@ -380,7 +389,25 @@ class FreeEquipmentTest extends NpcScriptFixture {
         assertEquals(3_000, p.money);
 
         FreeEquipment.setEnabled(false);
+        Deviation.WEAPON_MASTERS.set(false);
         assertEquals(List.of(), offered(master), "not for a mage");
+    }
+
+    /** TP-SL34-789 */
+    @Test
+    void aMasterTeachesWhatItsOwnListLacks() {
+        level(1);
+        Creature master = trainer(2, new TrainerSpell(MACES, 1_000, 0));
+        p.setMoney(12_000);
+        buy(master, SWORDS);
+        assertTrue(p.spells.contains(SWORDS));
+        assertEquals(11_000, p.money);
+        buy(master, POLEARMS);
+        assertTrue(p.spells.contains(POLEARMS));
+        assertEquals(1_000, p.money, "polearms cost 1 gold");
+
+        Creature cook = trainer(2, new TrainerSpell(FIREBALL, 10, 0));
+        assertEquals(List.of(FIREBALL), offered(cook), "only a weapon master");
     }
 
     /** TP-SL34-789 */

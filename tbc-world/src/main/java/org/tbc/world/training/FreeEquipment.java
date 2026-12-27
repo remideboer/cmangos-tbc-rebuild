@@ -1,6 +1,7 @@
 package org.tbc.world.training;
 
 import org.tbc.common.Conf;
+import org.tbc.world.Deviation;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.content.SkillRange;
 import org.tbc.world.content.TrainerSpell;
@@ -13,7 +14,6 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Custom: everyone can wear everything, and training makes it work. Off unless mangosd.conf turns it on.
@@ -27,8 +27,12 @@ public final class FreeEquipment {
     public static final int SHIELD = 9116;
     public static final int WANDS = 5009;
     /** What a weapon master teaches: axes, maces, polearms, swords, staves, bows, guns, daggers and so on. */
-    private static final Set<Integer> WEAPONS = Set.of(196, 197, 198, 199, 200, 201, 202, 227, 264, 266, 1180, 2567,
+    private static final List<Integer> WEAPONS = List.of(196, 197, 198, 199, 200, 201, 202, 227, 264, 266, 1180, 2567,
             WANDS, 5011, 15590);
+    private static final int POLEARMS = 200;
+    /** Polearms cost ten times as much as the other kinds, as with the masters who teach them in 2.4.3. */
+    private static final int POLEARM_PRICE = 10;
+    private static final int POLEARM_LEVEL = 20;
 
     /** Every kind that has a skill: the client then shows no item in red. */
     public static final int ALL_WEAPONS = 0x1FF | 1 << 10 | 1 << 13 | 0x1F << 15;
@@ -226,9 +230,14 @@ public final class FreeEquipment {
         return applies(p) && (spell == SHIELD || spell == WAR_CASTER || WEAPONS.contains(spell));
     }
 
-    /** A weapon master teaches everyone from level 1, also shields and wands; a class trainer teaches War Caster. */
+    /**
+     * Every weapon master has every kind of weapon, whatever its own list has: {@link Deviation#WEAPON_MASTERS}. When
+     * everyone wears everything, also shields, and from level 1; then a class trainer teaches War Caster.
+     */
     public static List<TrainerSpell> offers(Player p, boolean classTrainer, List<TrainerSpell> rows) {
-        if (!applies(p)) {
+        boolean free = applies(p);
+        boolean all = Deviation.WEAPON_MASTERS.on() && !ClasslessCharacterPolicy.isClassless(p);
+        if (!free && !all) {
             return rows;
         }
         List<TrainerSpell> out = new ArrayList<>();
@@ -236,17 +245,26 @@ public final class FreeEquipment {
         for (TrainerSpell row : rows) {
             boolean weapon = WEAPONS.contains(row.spell());
             master |= weapon;
-            out.add(weapon ? new TrainerSpell(row.spell(), row.cost(), 0) : row);
+            out.add(free && weapon ? new TrainerSpell(row.spell(), row.cost(), 0) : row);
         }
-        if (classTrainer && CASTERS.containsKey(p.clazz)) {
+        if (free && classTrainer && CASTERS.containsKey(p.clazz)) {
             out.add(new TrainerSpell(WAR_CASTER, rules.warCasterCost, rules.warCasterLevel));
         } else if (!classTrainer && master) {
-            for (int extra : new int[] {SHIELD, WANDS}) {
-                if (rows.stream().noneMatch(row -> row.spell() == extra)) {
-                    out.add(new TrainerSpell(extra, rules.trainingCost, 0));
-                }
+            for (int extra : all ? WEAPONS : List.of(WANDS)) {
+                addMissing(out, free, extra);
+            }
+            if (free) {
+                addMissing(out, true, SHIELD);
             }
         }
         return out;
+    }
+
+    private static void addMissing(List<TrainerSpell> out, boolean free, int spell) {
+        if (out.stream().noneMatch(row -> row.spell() == spell)) {
+            boolean polearms = spell == POLEARMS;
+            out.add(new TrainerSpell(spell, polearms ? rules.trainingCost * POLEARM_PRICE : rules.trainingCost,
+                    polearms && !free ? POLEARM_LEVEL : 0));
+        }
     }
 }

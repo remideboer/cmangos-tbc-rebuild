@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.Deviation;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -90,6 +91,31 @@ class QuestTermsTest {
     }
 
     /** TP-SL34-828: the mark, the menu and the answer to a click all follow the same rule. */
+    /** TP-SL34-1017: a level counts only with the setting off; the giver then shows it seven levels ahead in grey. */
+    @Test
+    void aQuestAsksForALevelOnlyWithTheSettingOff() {
+        quest(A, 0, QuestPage.Terms.NONE, 0);
+        QuestTemplate q = mgr.quest(A);
+        mgr.quests.put(A, new QuestTemplate(A, q.title(), 10, 0));
+        assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+        Deviation.QUESTS_WITHOUT_LEVEL.set(false);
+        try {
+            p.level = 2;
+            assertEquals(Content.DIALOG_STATUS_NONE, new QuestGiver(mgr).dialogStatus(p, giver));
+            p.level = 3;
+            assertEquals(QuestTerms.DIALOG_STATUS_UNAVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+            accept(A);
+            assertEquals(-1, Content.slotOf(p, A));
+            p.level = 10;
+            assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+        } finally {
+            Deviation.reset();
+        }
+        p.level = 1;
+        accept(A);
+        assertTrue(Content.slotOf(p, A) >= 0);
+    }
+
     @Test
     void aQuestOfAnotherClassIsNotThere() {
         quest(A, 0, forWhom(1 << MAGE - 1, 0, 0, 0, List.of()), 0);

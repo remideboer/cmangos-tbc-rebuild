@@ -1,11 +1,12 @@
 package org.tbc.world.content;
 
+import org.tbc.world.Deviation;
 import org.tbc.world.entity.Player;
 import org.tbc.world.training.TravelDonkey;
 
 /**
  * Create-time Cooking / First Aid / Fishing / Riding skills and apprentice spellbook entries.
- * Every class including Hero ({@link ObjectMgr#grantCreateSecondaries}).
+ * Every class including Hero ({@link ObjectMgr#grantCreateSecondaries}). {@link Deviation#STARTING_PROFESSIONS}.
  */
 public final class CreateSecondaries {
     public static final int SKILL_RIDING = 762;
@@ -43,6 +44,28 @@ public final class CreateSecondaries {
         if (p == null) {
             return;
         }
+        if (Deviation.STARTING_PROFESSIONS.on()) {
+            professions(p);
+        }
+        TravelDonkey.grant(p);
+    }
+
+    /** What a new character does not get when {@link Deviation#STARTING_PROFESSIONS} is off, also not from the database. */
+    static boolean withheld(int skill) {
+        return !Deviation.STARTING_PROFESSIONS.on() && (skill == Content.SKILL_FIRST_AID || skill == Content.SKILL_COOKING
+                || skill == Content.SKILL_FISHING || skill == SKILL_RIDING || skill == Content.SKILL_SKINNING);
+    }
+
+    /** The spells of the race and class, for a character that is being made. */
+    public static void spellsOfClass(Player p, java.util.List<Integer> spells) {
+        for (int spell : spells) {
+            if (Deviation.STARTING_PROFESSIONS.on() || !isCreateSecondarySpell(spell)) {
+                p.spells.add(spell);
+            }
+        }
+    }
+
+    private static void professions(Player p) {
         skill(p, Content.SKILL_FIRST_AID, 1, 75);
         skill(p, Content.SKILL_COOKING, 1, 75);
         skill(p, Content.SKILL_FISHING, 1, 75);
@@ -56,7 +79,6 @@ public final class CreateSecondaries {
         spell(p, SPELL_ROASTED_BOAR_MEAT);
         spell(p, SPELL_HERB_BAKED_EGG);
         spell(p, SPELL_LINEN_BANDAGE);
-        TravelDonkey.grant(p);
     }
 
     private static void skill(Player p, int id, int value, int max) {

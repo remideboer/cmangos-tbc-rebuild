@@ -25,6 +25,7 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.PetSpells;
 import org.tbc.world.spell.SpellCastTargets;
+import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellEngine;
@@ -862,6 +863,7 @@ public final class CompanionBehavior {
         } else {
             world.spells.rules.traits.takeCrit();
             world.spells.rules.resists.last(0);
+            SpellEngine.SpellInfo named = Judgement.named(world.spells, snap, sp);
             dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
             crit = world.spells.rules.traits.takeCrit();
             world.spells.rules.finished(world.spells, snap, sp, false);
@@ -876,7 +878,7 @@ public final class CompanionBehavior {
             }
             if (dmg > 0) {
                 damageLog = MeleeAbility.encodeDamageLog(prey.guid, owner.pet.guid,
-                        org.tbc.world.spell.Judgement.named(world.spells, snap, sp), dmg,
+                        named, dmg,
                         world.spells.rules.resists.last(), crit);
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
                 hpOpcode = hp.opcode();
@@ -1191,9 +1193,10 @@ public final class CompanionBehavior {
     /** Primary effect plus spell_template effects 2 and 3. Damage is the sum of hit effects. */
     private static int applyCompanionSpell(World world, Player owner, Creature body, Creature prey, int spellId,
             SpellEngine.SpellInfo sp, long now) {
-        if (org.tbc.world.spell.Judgement.isJudgement(spellId) && owner.companion != null) {
-            return Math.max(0, org.tbc.world.spell.Judgement.apply(
-                    world.spells, owner.companion.snapshot(), prey, now));
+        if (Judgement.isJudgement(spellId) && owner.companion != null) {
+            int judged = Judgement.apply(world.spells, owner.companion.snapshot(), prey, now);
+            Judgement.spend(world.spells, body, (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
+            return Math.max(0, judged);
         }
         int dmg = 0;
         int got = world.spells.apply(body, prey, sp, now);

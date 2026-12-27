@@ -16,7 +16,7 @@ final class CreateSkillApplier {
             int raceBit = p.race <= 0 ? 0 : 1 << (p.race - 1);
             int classBit = p.clazz <= 0 ? 0 : 1 << (p.clazz - 1);
             for (CreateSkill cs : createSkills) {
-                if (cs.skill() == 0) {
+                if (cs.skill() == 0 || CreateSecondaries.withheld(cs.skill())) {
                     continue;
                 }
                 if (cs.raceMask() != 0 && (cs.raceMask() & raceBit) == 0) {
@@ -35,7 +35,7 @@ final class CreateSkillApplier {
                 }
             }
         }
-        if (p.clazz == 3 && p.skillValue(Content.SKILL_SKINNING) < 1) {
+        if (p.clazz == 3 && p.skillValue(Content.SKILL_SKINNING) < 1 && !CreateSecondaries.withheld(Content.SKILL_SKINNING)) {
             p.learnSkill(Content.SKILL_SKINNING, 1, Math.max(1, p.level * 5), 0);
         }
         ProfessionSpells.grantKnown(p, catalog, null);

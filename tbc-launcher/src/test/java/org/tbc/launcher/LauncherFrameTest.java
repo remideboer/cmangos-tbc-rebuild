@@ -356,6 +356,29 @@ class LauncherFrameTest {
     }
 
     @Test
+    void deviationBoxesShouldShowAndWriteTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            for (WorldSwitch setting : WorldSwitch.DEVIATIONS.values()) {
+                onEdt(() -> assertEquals(setting.byDefault(), frame.deviationBox(setting.key()).isSelected(), setting.key()));
+                onEdt(() -> frame.deviationBox(setting.key()).doClick());
+                assertTrue(Files.readString(home.resolve("conf/local-mangosd.conf"))
+                        .contains(setting.key() + " = " + (setting.byDefault() ? "0" : "1")), setting.key());
+            }
+        } finally {
+            onEdt(frame::dispose);
+        }
+        LauncherFrame next = constructFrame();
+        try {
+            for (WorldSwitch setting : WorldSwitch.DEVIATIONS.values()) {
+                onEdt(() -> assertEquals(!setting.byDefault(), next.deviationBox(setting.key()).isSelected(), setting.key()));
+            }
+        } finally {
+            onEdt(next::dispose);
+        }
+    }
+
+    @Test
     void holidaysBoxShouldDefaultOnAndWriteTheWorldConf() throws Exception {
         LauncherFrame frame = constructFrame();
         try {

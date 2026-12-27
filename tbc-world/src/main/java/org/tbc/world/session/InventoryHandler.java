@@ -1143,7 +1143,7 @@ public final class InventoryHandler {
             p.castItemGuid = 0L;
             return;
         }
-        if (world.coinFromOre.isAssayOre(it.entry)) {
+        if (org.tbc.world.Deviation.COIN_FROM_ORE.on() && world.coinFromOre.isAssayOre(it.entry)) {
             world.coinFromOre.craft(p, world.map(p.mapId, p.instanceId), it.entry, world.content, s::send);
         }
     }

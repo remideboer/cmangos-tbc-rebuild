@@ -2607,6 +2607,54 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik onderweg uitlog en daarna inlog met "Voyager"
       Dan staat "Voyager" bij de flight master van Sentinel Hill
 
+  Regel: Bewuste afwijkingen van 2.4.3 hebben elk een vinkje in de launcher
+
+    @TC-6.445 @handmatig
+    Scenario: Een derde beroep leren
+      Gegeven "Threetrades" op tester31 kent Blacksmithing en Leatherworking en staat bij Lilyssia Nightbreeze in Stormwind
+      Als ik Alchemy (Apprentice) koop
+      Dan is de knop Train niet grijs en vraagt de client niet om een bevestiging
+      En staat Alchemy naast de andere twee in mijn vaardigheden
+
+    @TC-6.446 @handmatig
+    Scenario: Blacksmithing leren bij een armorsmithtrainer
+      Gegeven "Smithling" op tester31 kent geen beroep en staat bij Grumnus Steelshaper in Ironforge
+      Als ik Apprentice Blacksmith kies
+      Dan is de knop Train niet grijs
+      En staat Blacksmithing na het kopen in mijn vaardigheden op 1 van 75
+
+    @TC-6.447 @handmatig
+    Scenario: De vinkjes staan aan
+      Als ik in de launcher het tabblad Settings open
+      Dan staan onder "Different from 2.4.3" negen vinkjes, elk leesbaar
+      En staan de eerste zeven aan zonder dat ik iets heb ingesteld
+      Als ik er een uitzet en de launcher opnieuw open
+      Dan staat dat vinkje nog uit
+
+    @TC-6.448 @handmatig
+    Scenario: Met de limiet op beroepen aan
+      Gegeven het vinkje "No limit on primary professions" staat uit en de worldserver is opnieuw gestart
+      Als "Threetrades" op tester31 bij Lilyssia Nightbreeze de training opent
+      Dan staat Alchemy (Apprentice) in het rood en is Train grijs
+      Als ik Leatherworking afleer en de training opnieuw open
+      Dan kan ik Alchemy leren, na een bevestiging
+
+    @TC-6.449 @handmatig
+    Scenario: Een zegel dat na Judgement verdwijnt
+      Gegeven het vinkje "A seal stays after Judgement" staat uit en de worldserver is opnieuw gestart
+      En "Sealspender" op tester31 staat bij een oefenpop
+      Als ik Seal of Righteousness en daarna Judgement gebruik
+      Dan doet Judgement schade en verdwijnt het icoon van het zegel
+      En is Judgement grijs totdat ik een nieuw zegel gebruik
+
+    @TC-6.450 @handmatig
+    Scenario: Quests met een minimumlevel
+      Gegeven het vinkje "Quests without a minimum level" staat uit en de worldserver is opnieuw gestart
+      Als "Lowling" op tester31, level 1, naar Marshal Dughan in Goldshire kijkt
+      Dan heeft hij een grijs uitroepteken en biedt hij geen quest aan
+      Als ik het vinkje weer aanzet en de worldserver opnieuw start
+      Dan heeft hij een geel uitroepteken en kan ik The Fargodeep Mine aannemen
+
   Regel: Companions reizen mee met de Hearthstone van hun baas
 
     @TC-6.433 @auto

@@ -32,8 +32,6 @@ public final class Player extends Unit {
     public static final int TYPEMASK_PLAYER = 0x0019;
     public static final int AT_LOGIN_RENAME = 0x01;
     public static final int AT_LOGIN_FIRST = 0x20;
-    /** All primary trade skills may be learned (matches TrainerService.PRIMARY_PROFESSIONS). */
-    public static final int MAX_PRIMARY_TRADE_SKILL = 11;
     /** Player.h RestState — blue XP bar / ZZZ rested. */
     public static final int REST_STATE_RESTED = 0x01;
     public static final int REST_STATE_NORMAL = 0x02;

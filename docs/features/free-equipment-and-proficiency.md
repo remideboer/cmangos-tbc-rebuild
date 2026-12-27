@@ -31,8 +31,11 @@ A kind of weapon is *trained* when its spell is in the spellbook. The kinds a cl
 | Bonus stats and "Equip:" lines of the weapon | half (P) | full |
 | Damage range | full | full |
 
-- Weapon masters teach every kind on their list to every class from level 1, at the present price (P).
-- The list also gets Shield (9116) and Wands (5009), which no weapon master has, for 1000 copper each.
+- Every weapon master teaches every kind of weapon to every class from level 1 (Rémi, 2026-12-27: "weapon master should be able
+  to teach all weapons"). In 2.4.3 each master has a few kinds, so Woo Ping has no maces and nobody has wands.
+- The list also gets Shield (9116). Each costs 1000 copper, and polearms ten times that, the prices of 2.4.3; what a master
+  already has keeps its own price.
+- That every master has every kind is a setting of its own, `WeaponMasters.TeachAll` ([deviation settings](deviation-settings.md)).
 - The skill appears in the skill window the first time the weapon is held. A bow, gun, crossbow, thrown weapon or wand gives its
   Shoot or Throw button with it.
 - Glancing blows do not increase.

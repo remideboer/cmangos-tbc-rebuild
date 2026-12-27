@@ -17,6 +17,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.training.PrimaryProfessions;
 import org.tbc.world.world.World;
 import org.tbc.world.training.FreeEquipment;
 
@@ -134,7 +135,7 @@ public final class TrainerHandler {
             b.putU8(state);
             b.putU32(copperCost(p, c, s, hero, mgr));
             b.putU32(0);
-            b.putU32(s.primaryProfessionFirstRank() ? 1 : 0);
+            b.putU32(PrimaryProfessions.cost(mgr, s));
             b.putU8(hero ? HeroTrainer.requiredLevel(s, mgr) : s.reqLevel());
             b.putU32(s.reqSkill());
             b.putU32(s.reqSkillValue());
@@ -313,6 +314,10 @@ public final class TrainerHandler {
         if (world != null) {
             SkillRanks.grant(p, world.objectMgr.skillLineAbilities, spell, s::send);
             ProfessionSpells.grantKnown(p, world.objectMgr.skillLineAbilities, s::send);
+        }
+        if (PrimaryProfessions.refresh(p)) {
+            var places = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_CHARACTER_POINTS2));
+            s.send(places.opcode(), places.payload());
         }
         if (hero) {
             // The client only knows copper: a new list shows the XP left and what is now too expensive.

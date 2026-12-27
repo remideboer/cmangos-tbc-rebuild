@@ -117,17 +117,4 @@ class TrainerServiceTest {
                 0, 0, 0, 0, 0, true);
         assertEquals(TrainerHandler.TRAINER_SPELL_GREEN, TrainerService.state(p, t, null));
     }
-
-    @Test
-    void stateWhenAllPrimaryProfessionsLearnedShouldBeRed() {
-        Player p = new Player();
-        p.level = 1;
-        for (int skill : TrainerService.PRIMARY_PROFESSIONS) {
-            p.learnSkill(skill, 1, 75, 1);
-        }
-        TrainerSpell t = new TrainerSpell(Content.SPELL_APPRENTICE_BLACKSMITH, 10, 1,
-                0, 0, 0, 0, 0, true);
-        assertEquals(TrainerHandler.TRAINER_SPELL_RED, TrainerService.state(p, t, null));
-        assertEquals(TrainerService.PRIMARY_PROFESSIONS.length, Player.MAX_PRIMARY_TRADE_SKILL);
-    }
 }

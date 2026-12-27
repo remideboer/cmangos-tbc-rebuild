@@ -6,6 +6,7 @@ import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 import org.tbc.world.training.FreeEquipment;
+import org.tbc.world.training.PrimaryProfessions;
 
 /**
  * CMaNGOS Player::GetTrainerSpellState — green/red/gray for trainer list and buy.
@@ -58,25 +59,9 @@ public final class TrainerService {
                 }
             }
         }
-        if (t.primaryProfessionFirstRank() && primaryProfessionCount(p) >= PRIMARY_PROFESSIONS.length) {
+        if (PrimaryProfessions.places(p) == 0 && PrimaryProfessions.begins(mgr, t)) {
             return TrainerHandler.TRAINER_SPELL_RED;
         }
         return TrainerHandler.TRAINER_SPELL_GREEN;
     }
-
-    /** Occupied primary trade skills (SharedDefines profession category). */
-    public static int primaryProfessionCount(Player p) {
-        int n = 0;
-        for (int skill : PRIMARY_PROFESSIONS) {
-            if (p.hasSkill(skill)) {
-                n++;
-            }
-        }
-        return n;
-    }
-
-    /** SharedDefines.h primary professions (not cooking/fishing/first-aid). */
-    static final int[] PRIMARY_PROFESSIONS = {
-            164, 165, 171, 182, 186, 197, 202, 333, 393, 755, 773
-    };
 }

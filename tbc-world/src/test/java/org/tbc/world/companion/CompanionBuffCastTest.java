@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.world.Deviation;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -32,6 +33,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CompanionBuffCastTest {
     @Test
     void tickWhenCompanionHasASealShouldCastJudgement() {
+        assertTrue(judges().hasAura(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+    }
+
+    /** TP-SL34-1016 */
+    @Test
+    void tickWhenSealsDoNotLastShouldTakeTheSealOfTheCompanion() {
+        Deviation.LASTING_SEALS.set(false);
+        try {
+            assertFalse(judges().hasAura(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        } finally {
+            Deviation.reset();
+        }
+    }
+
+    private static Player judges() {
         World world = World.inMemory();
         Capture sink = new Capture();
         Player owner = ownerWithSession(sink);
@@ -56,20 +72,20 @@ class CompanionBuffCastTest {
                 0, 0, 0, 0,
                 0, 0);
         enable(owner, 20271);
-        owner.companion.snapshot().auras.add(
-                new org.tbc.world.entity.Unit.Aura(SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1_800_000, 1));
+        CompanionAuraMirror.watch(body, owner.companion.snapshot());
+        body.auras.add(new org.tbc.world.entity.Unit.Aura(SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1_800_000, 1));
         owner.victim = mob.guid;
 
         CompanionBehavior.tick(world, owner, 50);
 
         assertTrue(mob.health() < 200, "companion judgement should hit the owner's target");
-        assertTrue(owner.companion.snapshot().hasAura(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         int log = sink.ops.indexOf(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG);
         assertTrue(log >= 0);
         WowBuffer damage = new WowBuffer(sink.payloads.get(log));
         damage.getPackedGuid();
         damage.getPackedGuid();
         assertEquals(20187, damage.getU32(), "the client names it after the seal");
+        return owner.companion.snapshot();
     }
 
     @Test

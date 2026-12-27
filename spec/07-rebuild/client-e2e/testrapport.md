@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 346 | 210 | 0 | 2 | 6 | 128 |
+| Overig werk zonder eigen testpersonage | 352 | 210 | 0 | 2 | 6 | 134 |
 | Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 542 | 317 | 0 | 3 | 8 | 214 |
+| **Totaal** | 548 | 317 | 0 | 3 | 8 | 220 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -556,7 +556,7 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ✅ pass | c0c1821 | Novice draagt Espadon, Shortsword en Worn Wooden Shield; Two-Handed Swords en Swords staan op 1/5 | FreeEquipment aan. Rood in de tooltip is alleen "Requires Level 16" |
-| TC-6.359 | De weapon master leert elke klasse alles vanaf level 1 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.359 | Elke weapon master leert elke klasse alle wapensoorten vanaf level 1 | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ✅ pass | c0c1821 | Swords groeit naar 5/5 en blijft daar; geen crit in 35 treffers; de critkans gaat van 5% naar 0%; met de boog komt er een Shoot bij | FreeEquipment aan. |
 | TC-6.361 | Een mage met een schild kan niet casten | automatisch | ✅ pass | c0c1821 | Frost Armor mislukt met "You cannot cast with a shield before you learn War Caster." en lukt zonder schild | FreeEquipment aan. De client toont er ook "Must have the proper item equipped" bij |
 | TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ✅ pass | c0c1821 | War Caster staat in het spreukenboek en Frost Armor lukt met het schild | FreeEquipment aan. De naam komt uit de nieuwe clientpatch |
@@ -1173,6 +1173,17 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.454 | Companions zijn mee na een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.455 | Uitloggen tijdens een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
+**Bewuste afwijkingen van 2.4.3 hebben elk een vinkje in de launcher**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.445 | Een derde beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.446 | Blacksmithing leren bij een armorsmithtrainer | handmatig | ⬜ niet uitgevoerd |  |  | D-69: open |
+| TC-6.447 | De vinkjes staan aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.448 | Met de limiet op beroepen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.449 | Een zegel dat na Judgement verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.450 | Quests met een minimumlevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 **Companions reizen mee met de Hearthstone van hun baas**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -1251,11 +1262,11 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-10 | TC-6.19 | Een spell zonder directe schade begint geen gevecht | 39505fb | 00b70bb3 | bevestigd in de client |
 | D-11 | TC-6.29 | Seal of Righteousness wist armordebuffs | 39505fb | 00b70bb3 | bevestigd in de client |
 | D-12 | TC-A.1 | Door de wereld vallen wordt niet opgevangen | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
-| D-17 | TC-A.2 | Personages staan niet in volgorde van aanmaken | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
 | D-13 | TC-6.39a | Een stancewissel bereikt de client niet | 923ff86 | 21ce588a | bevestigd in de client |
 | D-14 | TC-6.49 | Schilden houden gewone klappen niet tegen | 923ff86 | 21ce588a | bevestigd in de client |
 | D-15 | TC-6.48 | Spelers krijgen geen attack power van strength, agility en level | 923ff86 | 21ce588a | bevestigd in de client |
 | D-16 | TC-6.50 | De speler gaat uit gevecht terwijl een tweede vijand nog slaat | 923ff86 | 0e714b1b | bevestigd in de client |
+| D-17 | TC-A.2 | Personages staan niet in volgorde van aanmaken | 39505fb | 198442f8 | hersteld, nog niet bevestigd |
 | D-18 | TC-6.7 | Een Razormane Water Seeker vlucht niet onder 15% health, AI-regel 326702 ontbrak in de database | 4b68f28 | database | bevestigd in de client |
 | D-19 | TC-6.20 | Een vijand stopt op circa 6,5 yard als het punt op slagafstand in een object ligt | 923ff86 | 21ce588a | bevestigd in de client |
 | D-20 | TC-6.53 | Fire Shield van een Blazing Elemental dooft na 30 seconden, terwijl de aura (spell 11966, duur -1) blijvend is | a4bda20 | 7bdd38d4 | bevestigd in de client |
@@ -1307,6 +1318,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-66 | TC-6.406 | Dazed (1604) wordt nooit uitgedeeld: een klap in de rug vertraagt niemand en gooit geen ruiter van zijn rijdier. CMaNGOS geeft rond level 30 ongeveer 20 procent kans (Unit.cpp:2386 en 3542) | d4e508f | 868bfe70 | hersteld, nog niet bevestigd |
 | D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | bevestigd in de client |
 | D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 | 0bc46bfa | hersteld, nog niet bevestigd |
+| D-69 | TC-6.446 | Bij de armorsmith- en weaponsmithtrainers blijft Train grijs voor Apprentice Blacksmith (2020). De lijst rekent er een beroepsplaats voor, en de server vulde PLAYER_CHARACTER_POINTS2 nooit. Gelezen in de trainer-UI van de client, niet in het spel gezien | 22698450 |  | open |
 | D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 | bffaec17 | hersteld, nog niet bevestigd |
 | D-71 | TC-6.451 | De rit op de Travel Donkey (60002) eindigt na 30 seconden vanzelf: de spell staat niet in spell_template, dus de server kende er geen duur voor en gebruikte de terugval van 30 seconden | bf2d676 | 95622bc9 | hersteld, nog niet bevestigd |
 | D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 | 5f831a71 | hersteld, nog niet bevestigd |

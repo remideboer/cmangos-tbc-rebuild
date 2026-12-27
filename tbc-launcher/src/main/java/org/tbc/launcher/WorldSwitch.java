@@ -6,13 +6,34 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** A setting of the world that is on or off, in the world conf the launcher already prefers. Read at world start. */
 record WorldSwitch(String key, boolean byDefault) {
     static final WorldSwitch FREE_EQUIPMENT = new WorldSwitch("FreeEquipment.Enable", false);
     static final WorldSwitch TRAVEL_DONKEY = new WorldSwitch("TravelDonkey.Enable", true);
     static final WorldSwitch HOLIDAYS = new WorldSwitch("Holidays.Enable", true);
+
+    /** Where the server differs from 2.4.3 on purpose, by the text of the checkbox. docs/features/deviation-settings.md */
+    static final Map<String, WorldSwitch> DEVIATIONS = deviations();
+
+    private static Map<String, WorldSwitch> deviations() {
+        Map<String, WorldSwitch> all = new LinkedHashMap<>();
+        all.put("Every weapon master teaches all weapons", new WorldSwitch("WeaponMasters.TeachAll", true));
+        all.put("No limit on primary professions", new WorldSwitch("UnlimitedProfessions.Enable", true));
+        all.put("Cooking, fishing and riding from the start",
+                new WorldSwitch("StartingProfessions.Enable", true));
+        all.put("Smiths turn ore into coin at a forge", new WorldSwitch("CoinFromOre.Enable", true));
+        all.put("Quests without a minimum level", new WorldSwitch("QuestsWithoutLevel.Enable", true));
+        all.put("A seal stays after Judgement", new WorldSwitch("LastingSeals.Enable", true));
+        all.put("Automatic looting with a companion", new WorldSwitch("CompanionLoot.Enable", true));
+        all.put("A Hero pays trainers with XP", new WorldSwitch("Hero.TrainerXp.Enable", false));
+        all.put("WorldSim: habitats and guard posts", new WorldSwitch("WorldSim.Enable", false));
+        return Collections.unmodifiableMap(all);
+    }
 
     private static Path file(Path home) {
         return home.resolve(ServerProcessService.LOCAL_MANGOSD);

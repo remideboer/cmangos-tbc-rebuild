@@ -72,6 +72,22 @@ MaxHonorPoints = 75000
 # Scripts.Enable = 0
 # Scripts.Dir = content/scripts
 # Scripts.BossDir = content/bosses
+# Deliberate deviations from 2.4.3 (docs/features/deviation-settings.md). Read at world start; the launcher has a checkbox
+#   for each. 1 = this server, 0 = as in 2.4.3.
+#   Every weapon master teaches every kind of weapon.
+# WeaponMasters.TeachAll = 1
+#   Any number of primary professions; 0 = two. Who has more keeps them.
+# UnlimitedProfessions.Enable = 1
+#   New characters know Cooking, First Aid, Fishing and Riding, hunters also Skinning.
+# StartingProfessions.Enable = 1
+#   A smith turns ore and coal into copper at a forge.
+# CoinFromOre.Enable = 1
+#   No quest asks for a level.
+# QuestsWithoutLevel.Enable = 1
+#   The seal of a paladin stays after Judgement.
+# LastingSeals.Enable = 1
+#   With a companion out, corpses close by are looted without a click.
+# CompanionLoot.Enable = 1
 # Everyone can wear everything, and training makes it work (docs/features/free-equipment-and-proficiency.md).
 #   Read at world start. The launcher has a checkbox for Enable. A Hero keeps rules of its own.
 #   UntrainedSkill: maximum skill of an untrained weapon; MaxSkillShortfall: points it can be short in the hit tables.
