@@ -111,15 +111,20 @@ public final class FreeEquipment {
     /** The maximum of a skill that grows with the level. */
     public static int skillMax(Player p, int skillId) {
         int full = SkillRange.maxForLevel(p.level);
+        return untrainedSkill(p, skillId) ? Math.min(rules.skillCap, full) : full;
+    }
+
+    /** Whether the skill is of a kind of weapon that {@code p} never learned to use. */
+    public static boolean untrainedSkill(Player p, int skillId) {
         if (!applies(p) || skillId == WeaponSkills.SKILL_UNARMED) {
-            return full;
+            return false;
         }
         for (int kind = 0; kind < Integer.SIZE; kind++) {
             if (WeaponSkills.skillForWeaponSubclass(kind) == skillId && untrainedKind(p, kind)) {
-                return Math.min(rules.skillCap, full);
+                return true;
             }
         }
-        return full;
+        return false;
     }
 
     /** Part of the normal chance of a skill point. */

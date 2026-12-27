@@ -306,7 +306,9 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round nineteen: the numbers in `scenarios.csv`, on a world that has just started. All are repeats of round eighteen, and `6.15` is there for `6.242` only.
+Round nineteen: the numbers in `scenarios.csv`, on a world that has just started. The world has `FreeEquipment.Enable = 1`
+and the client the patch with War Caster; write that with each result. First the six tests of that setting, `6.358` and `6.360` before
+anything else, then the repeats of round eighteen; `6.15` is there for `6.242` only. `6.212` stays out: with the setting on it fails rightly.
 
 A character keeps the place and the view where it stopped, until the world starts again. A repeat in the same round begins there, with the health and
 the mana that were left. That works for who stands still, and seldom for who walks up to an animal.

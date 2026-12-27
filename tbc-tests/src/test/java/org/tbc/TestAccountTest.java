@@ -8,6 +8,7 @@ import org.tbc.common.Conf;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.CreateSkill;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.SpellTrainedSkills;
 import org.tbc.world.entity.Creature;
@@ -18,6 +19,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.tester.TestRoster;
 import org.tbc.world.spell.Proficiencies;
+import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.world.World;
 
 import java.nio.ByteBuffer;
@@ -152,6 +154,32 @@ class TestAccountTest {
         Player p = client.session().player();
         assertFalse(p.spells.contains(maces));
         assertTrue(p.spells.contains(60001), "War Caster has no data on the server");
+    }
+
+    @Test
+    void withFreeEquipmentAWeaponThatNobodyTaughtBeginsAtOneOfFive() throws Exception {
+        int maces = 198;
+        world = world(true, ROSTER.replace("bar: [78],", "bar: [78], untrained: true,").replace("spells: [78]", "spells: [78, 198]")
+                .replace("level: 5", "level: 1, untrained: true, spells: [198]"));
+        world.spells.putTemplate(maces, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.rules.proficiencies.put(maces, new Proficiencies.Taught(2, 1 << 4, false));
+        world.objectMgr.createSkills.add(new CreateSkill(0, 0, SKILL_SWORDS, 0));
+        world.objectMgr.createSkills.add(new CreateSkill(0, 0, 54, 0));
+        FreeEquipment.setEnabled(true);
+        try {
+            world.testers.refreshAtStart(world);
+            WowClientDouble client = client(TESTER);
+            client.login(world, guid("Execute"));
+            Player p = client.session().player();
+            assertEquals(1, p.skillValue(SKILL_SWORDS));
+            assertEquals(5, p.skillMax(SKILL_SWORDS));
+            assertEquals(350, p.skillValue(54), "maces are trained");
+            client = client(TESTER);
+            client.login(world, guid("Turnin"));
+            assertEquals(1, client.session().player().skillValue(SKILL_SWORDS), "5 is the maximum of a low level too");
+        } finally {
+            FreeEquipment.setEnabled(false);
+        }
     }
 
     @Test

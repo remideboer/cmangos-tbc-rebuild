@@ -140,7 +140,7 @@ final class TestCharacterBuilder {
         for (int slot = 0; slot < SKILL_SLOTS; slot++) {
             int skill = p.getInt(UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3) & 0xFFFF;
             if (skill != 0 && SkillRange.isLevelRange(skill)) {
-                p.learnSkill(skill, max, max, 0);
+                p.learnSkill(skill, FreeEquipment.untrainedSkill(p, skill) ? 1 : max, FreeEquipment.skillMax(p, skill), 0);
             }
         }
         spec.skills().forEach((skill, value) -> {
