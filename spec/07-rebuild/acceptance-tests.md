@@ -2115,6 +2115,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-853` — A newly discovered area is named once (`SMSG_EXPLORATION_EXPERIENCE` with its id and 25 XP), and the experience bar moves; an area without a level gets no message. (**p0_junit** `ExploredAreasTest`)
 - [x] `TP-SL34-854` — Discovered areas are saved (`characters.exploredZones`) and are in the create packet after a restart. (**p0_junit** `ExploredAreasTest`)
 - [x] `TP-SL34-855` — The 25 XP of a discovery can complete a level; at level 70 it gives none. (**p0_junit** `ExploredAreasTest`)
+- [x] `TP-SL34-856` — A totem is always hit: no miss, dodge, parry or block, whatever its level (D-63). (**p0_junit** `MeleeTableTest`)
+- [x] `TP-SL34-857` — A pet or companion of a higher level than its attacker gains 0.04% per point of defense to avoid a blow, not the bonus of an enemy. (**p0_junit** `MeleeTableTest`)
 - [x] `TP-SL34-920` — The own beast stays and keeps the pet bar and `UNIT_FIELD_SUMMON` when a companion comes and goes. (**p0_junit** `OwnPetBesideCompanionTest`, as all to 932)
 - [x] `TP-SL34-921` — Without an own pet the first companion has the bar; Call Pet and Dismiss Pet hand it over and back.
 - [x] `TP-SL34-922` — A hunter tames a beast with a companion along.

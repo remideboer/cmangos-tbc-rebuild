@@ -184,13 +184,13 @@ public final class MeleeTable {
     private static double missChance(Unit attacker, Unit victim, int hand, boolean dualWield) {
         double pct = 5.0;
         if (victim instanceof Creature creature && creature.totem) {
-            pct = 0;
+            return 0;
         }
         if (dualWield) {
             pct += 19.0;
         }
         int difference = defenseSkill(victim, attacker) - weaponSkill(attacker, victim, hand);
-        if (victim instanceof Creature) {
+        if (wild(victim)) {
             if (difference > 10) {
                 pct += 1.0;
                 int leftover = difference - 10;
@@ -216,6 +216,20 @@ public final class MeleeTable {
             pct = 100;
         }
         return pct / 100.0;
+    }
+
+    /** A creature that no player controls: only these gain extra from being of a higher level than the attacker. */
+    private static boolean wild(Unit victim) {
+        return victim instanceof Creature c && !c.playerControlledPet && !c.playerControlled();
+    }
+
+    /** CREATURE_EXTRA_FLAG_NO_PARRY and NO_BLOCK. */
+    private static int denied(int playerField) {
+        return switch (playerField) {
+            case UpdateFields.PLAYER_PARRY_PERCENTAGE -> 0x04;
+            case UpdateFields.PLAYER_BLOCK_PERCENTAGE -> 0x10;
+            default -> 0;
+        };
     }
 
     static double dodgeChance(Unit attacker, Unit victim, boolean offhand) {
@@ -258,6 +272,9 @@ public final class MeleeTable {
 
     /** Base then (defense − skill) × factor. NPC positive difference: dodge 0.1; parry 0.1 or 0.6 if > 10. */
     static double skillAvoid(Unit attacker, Unit victim, int playerField, double npcPos, double npcHigh, boolean offhand) {
+        if (victim instanceof Creature c && (c.totem || (c.extraFlags & denied(playerField)) != 0)) {
+            return 0;
+        }
         double pct = victim instanceof Player p ? p.getFloat(playerField) - p.defenseShown
                 : 5.0 + switch (playerField) {
                     case UpdateFields.PLAYER_DODGE_PERCENTAGE -> victim.dodgeBonus();
@@ -269,7 +286,7 @@ public final class MeleeTable {
         }
         int difference = defenseSkill(victim, attacker) - weaponSkill(attacker, victim, offhand);
         double factor = 0.04;
-        if (victim instanceof Creature && difference > 0) {
+        if (wild(victim) && difference > 0) {
             factor = difference > 10 ? npcHigh : npcPos;
         }
         pct += difference * factor;

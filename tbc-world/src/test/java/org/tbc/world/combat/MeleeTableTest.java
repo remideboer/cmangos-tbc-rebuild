@@ -245,17 +245,50 @@ class MeleeTableTest {
         assertEquals(MeleeTable.Outcome.CRIT, table(0.22).rollOne(a, v, 2, 2, true).outcome());
     }
 
+    /** TP-SL34-856: D-63, a tiger of level 30 never hit a totem of level 45. */
     @Test
-    void rollOneWhenVictimIsTotemShouldUseZeroBaseMiss() {
-        Player a = new Player();
-        a.level = 1;
+    void aTotemIsAlwaysHit() {
+        Creature tiger = new Creature();
+        tiger.level = 30;
+        Creature totem = new Creature();
+        totem.level = 45;
+        totem.totem = true;
+        assertEquals(MeleeTable.Outcome.HIT, table(0.06).rollOne(tiger, totem, 2, 2).outcome());
+        assertEquals(0, MeleeTable.missChance(tiger, totem) + MeleeTable.dodgeChance(tiger, totem, false)
+                + MeleeTable.parryChance(tiger, totem, false) + MeleeTable.blockChance(tiger, totem));
+        totem.totem = false;
+        assertEquals(MeleeTable.Outcome.MISS, table(0.06).rollOne(tiger, totem, 2, 2).outcome());
+    }
+
+    /** TP-SL34-857: a pet gains 0.04% for each point of defense like a player, not the bonus of an enemy. */
+    @Test
+    void aPetAvoidsBlowsLikeAPlayer() {
+        Creature tiger = new Creature();
+        tiger.level = 30;
+        Creature pet = new Creature();
+        pet.level = 40;
+        double enemyMisses = MeleeTable.missChance(tiger, pet);
+        double enemyParries = MeleeTable.parryChance(tiger, pet, false);
+        pet.playerControlledPet = true;
+        assertEquals(0.05 + 50 * 0.0004, MeleeTable.missChance(tiger, pet), 0.0001);
+        assertEquals(0.05 + 50 * 0.0004, MeleeTable.dodgeChance(tiger, pet, false), 0.0001);
+        assertEquals(0.05 + 50 * 0.0004, MeleeTable.parryChance(tiger, pet, false), 0.0001);
+        pet.playerControlledPet = false;
+        pet.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_PLAYER_CONTROLLED);
+        assertEquals(0.05 + 50 * 0.0004, MeleeTable.missChance(tiger, pet), 0.0001);
+        assertTrue(enemyMisses > 0.29 && enemyParries > 0.34, enemyMisses + " " + enemyParries);
+    }
+
+    /** creature_template.ExtraFlags 0x4 and 0x10. */
+    @Test
+    void aCreatureThatCannotParryOrBlockDoesNot() {
+        Creature a = new Creature();
         Creature v = new Creature();
-        v.level = 1;
-        v.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
-        v.totem = true;
-        assertEquals(MeleeTable.Outcome.DODGE, table(0.01).rollOne(a, v, 2, 2).outcome());
-        v.totem = false;
-        assertEquals(MeleeTable.Outcome.MISS, table(0.01).rollOne(a, v, 2, 2).outcome());
+        a.level = 10;
+        v.level = 10;
+        v.extraFlags = 0x14;
+        assertEquals(0, MeleeTable.parryChance(a, v, false) + MeleeTable.blockChance(a, v));
+        assertEquals(0.05, MeleeTable.dodgeChance(a, v, false), 0.0001);
     }
 
     @Test

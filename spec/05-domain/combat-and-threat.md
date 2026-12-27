@@ -97,7 +97,7 @@ Base victim avoid (creatures): dodge/parry/block each start at **5%** (`GetDodge
 
 **Dodge** (`CalculateEffectiveDodgeChance`): base + `(defense − skill) × factor`. Factor **0.04**; NPC victim with positive difference: **0.1**. Minus attacker expertise. Aura `SPELL_AURA_MOD_ENEMY_DODGE`.
 
-**Parry:** same as dodge, but if NPC and difference `> 10`: factor **0.6**, else if `> 0`: **0.1**. Ranged: 0.
+**Parry:** same as dodge, but if NPC and difference `> 10`: factor **0.6**, else if `> 0`: **0.1**. Ranged: 0. "NPC" is a creature that no player controls; pets and companions count as players here. A totem is never missed and does not dodge, parry or block (`Totem.cpp`); extra flags 0x4 and 0x10 switch off parry and block.
 
 **Block:** same skill term with factor **0.04**; NPC **does not** gain bonus from positive difference (`factor = 0`). Partial block subtracts `GetShieldBlockValue`; full block if that ≥ damage.
 
