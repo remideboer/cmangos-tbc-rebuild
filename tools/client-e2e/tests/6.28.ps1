@@ -1,7 +1,7 @@
 # 6.28 Frostbolt of the wizard: a debuff, no buff; the paladin walks at half speed and at full speed when it ends.
 @{
     Account = 'tester5'; Character = 'Chilled'; NeedsCommit = '3ae64f82'
-    Place = @{ map = 0; x = -8993.8; y = -990.1; radius = 5; fix = 'The start place in content/testers must be the one 20 yards from wizard 81159.' }
+    Place = @{ map = 0; x = -9026.8; y = -1072.4; radius = 5; fix = 'The start place in content/testers must be the one 24 yards from wizard 81161.' }
     Seconds = 260
     Casts = $false
     Patience = 5 # the wizard may be far away: no logout, the client is closed

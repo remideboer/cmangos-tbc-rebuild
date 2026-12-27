@@ -944,7 +944,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik mijzelf Blessing of Might en daarna Blessing of Wisdom geef
       Dan staat alleen Blessing of Wisdom bij mijn buffs
 
-    @TC-6.225 @handmatig
+    @TC-6.225 @auto
     Scenario: Cleanse haalt de vertraging weg en laat de zegening staan
       Gegeven "Chilled" op tester5 geeft zichzelf Blessing of Might
       En een Defias Rogue Wizard heeft Chilled met Frostbolt vertraagd
@@ -960,7 +960,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Earthbind Totem neerzet
       Dan verdwijnt Stoneskin Totem en blijven de andere drie staan
 
-    @TC-6.222 @handmatig
+    @TC-6.222 @auto
     Scenario: De aura van een totem hoort bij de plaats
       Gegeven "Totemic" heeft Stoneskin Totem neergezet en ziet het icoon bij zijn buffs
       Als ik veertig yard wegloop
@@ -977,9 +977,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt elke vijand vlak bij de totem om de twee seconden schade
       En krijg ik de ervaring als de tijger door een totem sterft
 
-    @TC-6.224 @handmatig
+    @TC-6.224 @auto
     Scenario: Wind en vuur op het wapen
-      Gegeven "Totemic" vecht met zijn hamer tegen een tijger
+      Gegeven "Chainbolt" op tester7 vecht met zijn hamer tegen de Combat Dummy
       Als ik Windfury Totem neerzet en een minuut doorsla
       Dan slaat hij af en toe direct nog een keer
       Als ik Flametongue Totem neerzet en Windfury Totem wegklik
@@ -1665,7 +1665,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Flash of Light op mezelf gebruik, daarna Blessing of Light en dan nog eens Flash of Light
       Dan geneest de tweede Flash of Light meer dan de eerste, als geen van beide kritisch is
 
-    @TC-6.320 @handmatig
+    @TC-6.320 @auto
     Scenario: Six Demon Bag en Zandalarian Hero Charm doen iets
       Gegeven "Igniter" op tester15 draagt beide trinkets en staat bij de Combat Dummy
       Als ik Six Demon Bag op de dummy gebruik
@@ -1957,7 +1957,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan verandert het groepslid in een piraat
       En weigert de client de toverstaf op mijzelf
 
-    @TC-6.367 @handmatig
+    @TC-6.367 @auto
     Scenario: Projectielen van vijanden en totems
       Gegeven "Keepaway" op tester4 vecht met een Defias Rogue Wizard
       Als de wizard Frostbolt gebruikt

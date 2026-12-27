@@ -875,11 +875,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.304 | De imp kent zijn spells nog na opnieuw inloggen | automatisch | ✅ pass | 45fbb0e | Na opnieuw inloggen kent de imp Firebolt rang 4 nog |  |
 | TC-6.219 | Blood Pact en Fire Shield van de imp | automatisch | ✅ pass | 45fbb0e | Blood Pact en Fire Shield komen op de warlock, health 778 naar 968; Blood Pact gaat weg met de imp |  |
 | TC-6.220 | Een aura en een zegening per paladin | automatisch | ✅ pass | 5d50b50 | Retribution Aura en Blessing of Wisdom nemen de plaats in; armor 156, 1017, 156 |  |
-| TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.225 | Cleanse haalt de vertraging weg en laat de zegening staan | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.221 | Vier totems, een per element | automatisch | ✅ pass | 39c59e2 | Earthbind Totem neemt de plaats van Stoneskin Totem en blijft staan; de andere drie ook | D-55 is weg |
-| TC-6.222 | De aura van een totem hoort bij de plaats | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.222 | De aura van een totem hoort bij de plaats | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.223 | Vuurtotems doen schade | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.224 | Wind en vuur op het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.224 | Wind en vuur op het wapen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.226 | De shaman betovert zijn hamer | automatisch | ❔ onbeslist | 39c59e2 | Geen tijger in de buurt | Een gedode tijger komt pas na een uur terug en er lopen er maar drie. Nog een keer na een nieuwe start |
 | TC-6.227 | Kritieke vuurspells branden na en geven mana terug | automatisch | ✅ pass | 5d50b50 | Drie kritieke Scorches van de vijf, daarna de cooldown; Ignite tikt 165; een kritieke Scorch kost 70 mana in plaats van 100 | Eerst zocht het script naar mana die stijgt, maar de client toont kosten en teruggave als een wijziging; dezelfde opname opnieuw beoordeeld |
 | TC-6.228 | Schaduwschade geneest de priest en geeft mana | automatisch | ✅ pass | 5d50b50 | Elke schaduwtik geeft de priest 16 (van 112) of 13 (van 90) health, en mana | De client schrijft van deze genezing geen regel in het gevechtslog; de test meet nu op de healthbalk; dezelfde opname opnieuw beoordeeld |
@@ -972,7 +972,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ✅ pass | c9e0407 | Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg |  |
 | TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ✅ pass | c9e0407 | Ferocious Bite doet 2736 en brengt de energie van 95 naar 0 |  |
 | TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | automatisch | ✅ pass | 45fbb0e | Flash of Light geneest gemiddeld 485 zonder en 563 met Blessing of Light | Ik verwachtte eerst 100 of meer; CMaNGOS telt 185 maal 1,5/3,5 = 79. Dezelfde opname opnieuw beoordeeld |
-| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ✅ pass | c9e0407 | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ✅ pass | 39c59e2 | De piraat sterft en het venster met reputatie toont de nieuwe standen |  |
@@ -1013,7 +1013,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.364 | Vechten op een helling | automatisch | ✅ pass | 39c59e2 | Bij 18 keer Sunder Armor op de helling nooit "Out of range" | D-53 is weg |
 | TC-6.365 | Gevechtslog bij een kampvuur | automatisch | ✅ pass | 39c59e2 | Vier keer precies 10 | D-56 is weg |
 | TC-6.366 | De Hallowed Wand verkleedt een groepslid | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.367 | Projectielen van vijanden en totems | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.367 | Projectielen van vijanden en totems | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een andere speler verstoort de wereld niet**
 

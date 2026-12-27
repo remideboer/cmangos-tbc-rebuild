@@ -25,6 +25,9 @@ $enemy = 'Defias Rogue Wizard'
         $end = if ($blow) { $blow.At } else { $finished.At }
         $bolts = @(Lines 'log' 'spell=Frostbolt', 'by=Defias Rogue Wizard' | Where-Object { $_.At -lt $end -and $_.Text -match '^SPELL_(DAMAGE|MISSED)' })
         Check 'It shoots Frostbolts first' $(if ($bolts.Count -ge 3) { $true } elseif ($blow -or $timeouts -contains 'drained') { $false }) "$($bolts.Count) Frostbolts"
+        # 6.367 The client tells a resisted spell only when its missile lands, so such a line also shows that the missile flew.
+        $miss = First @($bolts | Where-Object { $_.Text -match '^SPELL_MISSED' })
+        if ($miss) { Check '6.367 A resisted Frostbolt flies and is in the log' $true $miss.Text }
         # 6.242 One that is resisted in part or a critical one says nothing about the spell.
         $plain = @($bolts | Where-Object { $_.Text -match '^SPELL_DAMAGE' -and !$_.F.crit } | ForEach-Object { $_.F.amount + $_.F.resisted + $_.F.absorbed })
         Check '6.242 A Frostbolt does 17 to 26' $(if ($plain.Count -ge 3) { !@($plain | Where-Object { $_ -lt 17 -or $_ -gt 26 }).Count }) ($plain -join ', ')

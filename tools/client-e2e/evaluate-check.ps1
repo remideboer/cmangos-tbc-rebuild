@@ -844,6 +844,8 @@ ExpectFail 'shoots Frostbolts' (Verdict (Without $good '*spell=Frostbolt*')) 'it
 ExpectFail 'then walks|Then it walks' (Verdict ($good[0..10] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it stands there without mana'
 ExpectFail '17 to 26' (Verdict ($good -replace 'spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=20', 'spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;amount=52')) '6.242 as strong as from a level 20'
 ExpectFail 'cost mana' (Verdict ((Without $good '*|mana|*') + '14.00|mana|percent=100')) 'the mana stays'
+$flies = '27.00|log|SPELL_MISSED;spell=Frostbolt;by=Defias Rogue Wizard;to=Keepaway;how=RESIST'
+if (!@((Verdict ($good + $flies)).Checks | Where-Object { $_.Check -like '6.367*' -and $_.Result -eq 'pass' }).Count) { throw '6.15 6.367 : a resisted Frostbolt is in the log' }
 Expect 'INCONCLUSIVE' (Verdict ($good[0..9] + '218.00|timeout|drained' + '218.00|done|hits=0')) 'it had mana left at the end'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace '^14.00.near.ten=0', '14.00|near|ten=1')) 'it stood close by'
 ExpectSetup 'attacked too' (Verdict ($good + '30.00|log|SWING_DAMAGE;spell=Attack;by=Defias Bandit;to=Keepaway;amount=9;crit=0')) 'a second enemy'
@@ -3032,6 +3034,49 @@ ExpectFail 'A block hurts' (Verdict (Without $good '*spell=Holy Shield*')) 'noth
 ExpectFail 'only a block' (Verdict ($good + "45.00|$holy")) 'with an own blow'
 Expect 'PASS' (Verdict ($good + "45.00|$holy" + '45.00|log|SPELL_MISSED;spell=Talbuk Strike;by=Talbuk Thorngrazer;to=Thornguard;how=BLOCK')) 'the shield stops a special blow'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '*spell=Holy Shield*') '3?.00|*')) 'too few blocks'
+
+$test = '6.222'
+$good = @('0.00|ready|Totemic', '0.05|buffs|names=', '0.05|totems|count=0;names=none/none/none/none') + '14.00|totems|count=1;names=none/Stoneskin Totem II/none/none' + (Met 'load' 0.1 14) + '15.00|buffs|names=Stoneskin' + (Met 'near' 14.1 15) +
+    '19.00|buffs|names=' + (Met 'away' 15.1 19) + '29.00|buffs|names=Stoneskin' + (Met 'back' 19.1 29) + '31.00|totems|count=0;names=none/none/none/none' + '32.00|buffs|names=' + (Met 'click' 29.1 31) + (Met 'end' 31.1 34.1) + '34.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Forty yards away' (Verdict ((Before $good 15.05) + (Late 'away' 15.1 30.1) + '30.20|done|hits=0')) 'the buff stays everywhere'
+ExpectFail 'comes back' (Verdict ((Before $good 19.05) + (Late 'back' 19.1 39.1) + '39.20|done|hits=0')) 'the buff stays away'
+ExpectFail 'The totem goes' (Verdict ((Before $good 29.05) + (Late 'click' 29.1 39.1) + '39.20|done|hits=0')) 'the totem stays'
+ExpectFail 'and the buff' (Verdict (Without $good '32.00|*')) 'the buff outlives the totem'
+Expect 'INCONCLUSIVE' (Verdict ((Before $good 15.05) + '18.50|totems|count=0;names=none/none/none/none' + '19.00|buffs|names=' + (Met 'away' 15.1 19) + '40.00|done|hits=0')) 'somebody broke the totem'
+
+$test = '6.224'
+$blow = 'log|SWING_DAMAGE;spell=Attack;by=Chainbolt;to=Theramore Combat Dummy;amount=300;crit=0'
+$burn = 'log|SPELL_DAMAGE;spell=Flametongue Attack;by=Chainbolt;to=Theramore Combat Dummy;amount=40;crit=0'
+$good = @('0.00|ready|Chainbolt') + (Met 'select' 0.1 13) + (Met 'wind' 13.1 15) + (Met 'blow' 15.1 17) + @(20, 24, 28, 32 | ForEach-Object { "$_.00|$blow" }) + "28.10|$blow" + (Met 'twice' 17.1 77) + (Met 'fire' 77.1 79) + (Met 'calm' 79.1 81) + (Met 'change' 81.1 93) +
+    @(95, 99, 103, 107 | ForEach-Object { "$_.00|$blow"; "$_.05|$burn" }) + (Met 'heat' 93.1 113) + '113.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '28.10|*')) 'four blows without luck'
+ExpectFail 'strikes once more' (Verdict ((Without $good '28.10|*') + @(1..30 | ForEach-Object { "$(33 + $_).50|$blow" }))) 'thirty blows without luck'
+ExpectFail 'burns' (Verdict (Without $good '*Flametongue Attack*')) 'no fire'
+ExpectFail 'burns' (Verdict (Without $good '99.05|*')) 'a blow without fire'
+
+$test = '6.320'
+$scorch = 'cast|succeeded;spell=Scorch'
+$good = @('0.00|ready|Igniter', '0.05|buffs|names=', '0.05|charges1|now=0') + (Met 'rest' 0.1 1) + (Met 'select' 1.1 13) + '14.00|buffs|names=Unstable Power' + '14.00|charges1|now=12' + (Met 'charm' 13.1 14) +
+    "16.00|$scorch" + '16.10|charges1|now=11' + "18.00|$scorch" + '18.10|charges1|now=10' + "20.00|$scorch" + '20.10|charges1|now=9' + (Met 'burn' 14.1 23.1) + (Met 'over' 23.2 56) +
+    '57.00|cast|succeeded;spell=Six Demon Bag' + (Met 'bag' 56.1 57) + '57.80|log|SPELL_DAMAGE;spell=Fireball;by=Igniter;to=Theramore Combat Dummy;amount=135;crit=0' + (Met 'end' 57.1 60.1) + '60.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ((Without $good '57.80|*') + '57.20|marks|names=Enveloping Winds')) 'the winds'
+Expect 'PASS' (Verdict ((Without $good '57.80|*') + '57.20|debuffs|names=Polymorph')) 'a sheep'
+ExpectFail 'twelve' (Verdict ($good -replace 'now=12', 'now=1')) 'one application'
+ExpectFail 'Every Scorch' (Verdict (Without $good '20.10|*')) 'one Scorch costs nothing'
+ExpectFail 'Every Scorch' (Verdict ($good -replace '20.10\|charges1\|now=9', '20.10|charges1|now=8')) 'one Scorch costs two'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '57.80|*')) 'nothing to be seen of the bag: it can be the felhound'
+
+$test = '6.225'
+$good = @('0.00|ready|Chilled', '0.05|debuffs|names=', '0.05|buffs|names=') + '13.00|buffs|names=Blessing of Might' + (Met 'bless' 0.1 13) + (Met 'select' 13.1 14) + (Met 'closer' 14.1 15) + (Met 'turn' 15.1 18) +
+    '22.00|debuffs|names=Frostbolt' + (Met 'frost' 18.1 22) + '22.60|cast|succeeded;spell=Cleanse' + '22.70|debuffs|names=' + (Met 'cleanse' 22.1 22.7) + (Met 'after' 22.8 23.3) + '30.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'takes Frostbolt away' (Verdict ($good -replace '^22.70\|debuffs', '24.00|debuffs')) 'the slow runs out by itself'
+ExpectFail 'leaves Blessing' (Verdict ($good + '22.71|buffs|names=')) 'the blessing goes too'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*spell=Cleanse*')) 'no Cleanse in time'
+Expect 'INCONCLUSIVE' (Verdict (($good -replace '^22.60', '23.80') -replace '^22.70\|debuffs', '24.00|debuffs')) 'Cleanse came as late as the end of the slow'
 
 # --- 6.351 Enslave Demon, and 6.355 Mind Control
 $test = '6.351'

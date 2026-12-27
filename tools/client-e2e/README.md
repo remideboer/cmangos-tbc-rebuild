@@ -191,6 +191,9 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.344` | The citizens of Caer Darrow only show with the Spectral Essence | 90 | yes |
 | `6.350` | The combat log names each Judgement after its seal | 400 | after its mana |
 | `6.221` | Four totems, one of each element; a second one of earth takes the place of the first | 80 | yes |
+| `6.222` | The aura of a totem ends forty yards away, is there again nearby, and goes with the totem | 130 | yes |
+| `6.224` | Windfury Totem now and then gives a second blow, with Flametongue Totem every blow burns | 190 | yes |
+| `6.225` | Cleanse takes the slow of Frostbolt away before its 2 seconds are over, and leaves Blessing of Might | 220 | yes |
 | `6.226` | The shaman puts a spell on the hammer: Windfury strikes twice more, Flametongue burns with every blow, Rockbiter gives power | 300 | yes |
 | `6.232` | Seed of Corruption bursts among a group: the curse goes, and everybody near takes shadow damage at once | 90 | yes |
 | `6.236` | Reflective Shield: who strikes a Power Word: Shield gets half of what it took | 230 | yes |
@@ -222,6 +225,7 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `6.230` | Judgement of Wisdom gives mana and stays while the paladin strikes; Judgement of Light takes its place | 200 | yes |
 | `6.231` | Seal of Blood costs a tenth of its damage; Holy Vengeance grows to five and the Judgement counts it | 270 | yes |
 | `6.234` | Fire Vulnerability grows to five, and Fire Blast does 15% more | 190 | yes |
+| `6.320` | Zandalarian Hero Charm: twelve applications, one for every spell; Six Demon Bag throws a random spell | 230 | yes, after the cooldown of the trinkets |
 | `6.322` | Scorch does not do the same damage every time | 250 | yes |
 | `6.235` | Hunter's Mark stays and makes Auto Shot stronger | 200 | yes |
 | `6.239` | Mind Blast does 15% more in Shadowform | 130 | after the respawn |
@@ -295,8 +299,8 @@ Holyshock at its own enemies: run it after another start of the world, before Ho
 
 ### Ready for the next round
 
-Round eighteen: the numbers in `scenarios.csv`, on a world that has just started. `6.15`, with `6.242`, and `6.355` wait for the repair of D-57.
-The others are repeats of round seventeen, each with an enemy of its own.
+Round eighteen: the numbers in `scenarios.csv`, on a world that has just started. `6.15`, with `6.242` and `6.367`, and `6.355` show the repair of D-57.
+New are `6.222`, `6.224`, `6.225` and `6.320`; the others are repeats of round seventeen, each with an enemy of its own.
 
 An animal that was killed comes back after an hour (a Young Stranglethorn Tiger, a Quillfang Ravager, a Lesser Felguard, a talbuk), so in one
 round it is there once. Around the old place live three tigers, for the Demonist and the Embracer; the Totemic and the Tinkerer now stand 24 yards
@@ -576,11 +580,12 @@ does not spoil the test.
 
 ## The cases that never ran
 
-172 of the 433 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+179 of the 440 cases have no result yet. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
 
 | Group | Cases | Which |
 |---|---|---|
-| New, no script yet | 59 | `6.222-225`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.320`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
+| Script ready, waits for its round | 5 | `6.222`, `6.224`, `6.225`, `6.320`, `6.367` |
+| New, no script yet | 61 | `6.358-363`, `6.223`, `6.229`, `6.233`, `6.237`, `6.238`, `6.247`, `6.251`, `6.252`, `6.254`, `6.255`, `6.257`, `6.260-263`, `6.267-281`, `6.285`, `6.286`, `6.289-296`, `6.298`, `6.299`, `6.301`, `6.302`, `6.305`, `6.307`, `6.328`, `6.333-335`, `6.341`, `6.342`, `6.345`, `6.348`, `6.349` |
 | Possible, no script yet | 24 | `6.356`, `6.1a`, `6.1c`, `3.3`, `2.6d`, `6.6`, `O.8`, `2.9`, `O.6`, `6.31`, `O.9`, `6.34`, `6.38`, `6.54`, `7.5`, `7.7-9`, `5.2`, `5.5`, `5.7`, `6.175-176`, `6.199` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 47 | `6.366`, `6.308`, `6.325`, `6.326`, `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.13b`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `7.2-4` |
 | By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 24 | `6.357`, `2.11b`, `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.187`, `6.346`, `7.6`, `7.15`, `A.1`, `A.2`, `O.1-4`, `O.10` |
