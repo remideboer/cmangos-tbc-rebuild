@@ -700,7 +700,7 @@ public final class MotionMaster {
         if (splineActive) {
             splineElapsedMs += diffMs;
         }
-        byte[] blocked = advance(c, destX, destY, destZ, chaseSpeed, diffMs, sq, target);
+        byte[] blocked = advance(c, destX, destY, destZ, splineActive ? splineSpeed : chaseSpeed, diffMs, sq, target);
         return blocked != null || recheckMs > 0 ? blocked : spline;
     }
 

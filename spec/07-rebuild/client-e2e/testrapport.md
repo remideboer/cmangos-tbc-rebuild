@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 366 | 223 | 0 | 1 | 4 | 138 |
+| Overig werk zonder eigen testpersonage | 367 | 223 | 0 | 1 | 4 | 139 |
 | Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
-| **Totaal** | 562 | 332 | 0 | 2 | 6 | 222 |
+| **Totaal** | 563 | 332 | 0 | 2 | 6 | 223 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1204,6 +1204,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ✅ pass | eb8a8af | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  |
 | TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ✅ pass | eb8a8af | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  |
 | TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | eb8a8af | Bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 |  |
+| TC-6.470 | Companions en de eigen pet zwemmen even snel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.463 | Het vinkje voor rustiger rennen uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
@@ -1353,6 +1354,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-77 | TC-6.261 | Een item dat bindt bij gebruik (bonding 3) wordt niet soulbound: ItemBinding.java:21 kent alleen oppakken, dragen en questitems, en InventoryHandler.useItem bindt niets. De client vraagt daardoor bij elk gebruik opnieuw. CMaNGOS bindt het voor de cast (SpellHandler.cpp:128-133) | eb8a8af | 32fbba51 | hersteld, nog niet bevestigd |
 | D-78 | TC-6.415 | .companion raid on en off werken niet in de chat: GmCommands.java:106-109 kent raid niet als onderdeel en maakt er .companion summon raid van. Form raid in het menu van de CompanionPartyBar werkt wel; de unittest roept CompanionService direct aan | eb8a8af | dd80fe3d | bevestigd in de client |
 | D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af | 4e8247f9 | hersteld, nog niet bevestigd |
+| D-80 | TC-6.462 | Bij het rustige tempo rennen companions en stoppen ze telkens (gezien door Rémi, 28 december). Een companion liep elke weg op 7 yard per seconde en kreeg er bij 4,75 maar eens per seconde een: nagespeeld stond hij 11 van de 20 seconden stil. De eigen pet stopte ook, en bleef achter bij een rijdier. 6.462 gaf PASS omdat die test alleen de afstand meet | eb8a8af |  | open |
 
 ## Uitvoeringen
 

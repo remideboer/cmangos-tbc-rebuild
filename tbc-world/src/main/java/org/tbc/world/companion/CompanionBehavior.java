@@ -8,6 +8,7 @@ import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.KeepingStep;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.CreatureGrounding;
@@ -53,7 +54,6 @@ public final class CompanionBehavior {
      * ~2.5 yd is the follow that stayed smooth while the owner ran.
      */
     private static final float FOLLOW_REPATH_RANGE = 2.5f;
-    private static final float FOLLOW_REPATH_RANGE_SQ = FOLLOW_REPATH_RANGE * FOLLOW_REPATH_RANGE;
     /** Stop stepping when this close to the commanded follow slot. */
     private static final float FOLLOW_ARRIVAL_RANGE = 0.75f;
     /** Continuous follow block before the body is placed at the owner. */
@@ -1565,7 +1565,8 @@ public final class CompanionBehavior {
                 + slotFromDestY * slotFromDestY
                 + slotFromDestZ * slotFromDestZ;
         boolean needZ = Math.abs(slotPos[2] - c.lastBroadcastZ) > CreatureGrounding.SNAP_EPSILON;
-        boolean needRepath = slotFromDestSq > FOLLOW_REPATH_RANGE_SQ || needZ;
+        float repathRange = followRepathRange(owner);
+        boolean needRepath = slotFromDestSq > repathRange * repathRange || needZ;
         if (!needRepath && toSlot <= FOLLOW_ARRIVAL_RANGE) {
             body.relocate(body.x, body.y, slotPos[2], owner.o);
             body.mapId = owner.mapId;
@@ -1749,23 +1750,24 @@ public final class CompanionBehavior {
         return true;
     }
 
-    /** Walk with walking owner / near slot; run when catching up or owner runs. */
+    /** At the pace of the owner, a little faster when behind; a short walk to its place when the owner stands. */
     static float followSpeed(Player owner, float distanceToGoal) {
-        int flags = owner.movement != null ? owner.movement.moveFlags : 0;
-        boolean walkMode = (flags & MovementInfo.MOVEFLAG_WALK_MODE) != 0;
-        if (walkMode) {
+        float pace = followPace(owner);
+        if (!KeepingStep.moves(owner) && distanceToGoal <= FOLLOW_REPATH_RANGE) {
             return UpdateBuilder.WALK;
         }
-        float run = CompanionRiding.rides(owner) ? CompanionRiding.speed(owner) : UpdateBuilder.RUN;
-        if (distanceToGoal > FOLLOW_REPATH_RANGE) {
-            return run;
-        }
-        if (owner.takesItEasy()) {
-            run = Math.min(run, owner.runSpeed());
-        }
-        boolean moving = (flags & (MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_BACKWARD
-                | MovementInfo.MOVEFLAG_STRAFE_LEFT | MovementInfo.MOVEFLAG_STRAFE_RIGHT)) != 0;
-        return moving ? run : UpdateBuilder.WALK;
+        // The client shows more than a walk as a run.
+        return pace <= UpdateBuilder.WALK ? pace : KeepingStep.speed(pace, distanceToGoal);
+    }
+
+    private static float followPace(Player owner) {
+        return CompanionRiding.rides(owner) ? CompanionRiding.speed(owner) : KeepingStep.pace(owner);
+    }
+
+    /** How far its place moves before it gets a new way. */
+    private static float followRepathRange(Player owner) {
+        return KeepingStep.moves(owner)
+                ? Math.min(FOLLOW_REPATH_RANGE, KeepingStep.newWayAfter(followPace(owner))) : FOLLOW_REPATH_RANGE;
     }
 
     static void broadcastMove(World world, Player owner, Creature body, byte[] spline) {

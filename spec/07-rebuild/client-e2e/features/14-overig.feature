@@ -2749,6 +2749,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een halve minuut heen en weer ren
       Dan blijven beide naast of vlak achter mij, zonder telkens vooruit te schieten en te wachten
 
+    @TC-6.470 @handmatig
+    Scenario: Companions en de eigen pet zwemmen even snel mee
+      Gegeven "Rambler" op tester23 heeft de eigen imp en "Outrider" als companion bij zich
+      Als ik bij Crystal Lake een halve minuut rechtdoor zwem
+      Dan zwemmen beide naast of vlak achter mij, zonder telkens vooruit te schieten en te wachten
+
     @TC-6.463 @handmatig
     Scenario: Het vinkje voor rustiger rennen uit
       Gegeven het vinkje "Calm running speed out of combat" staat uit en de worldserver is opnieuw gestart
