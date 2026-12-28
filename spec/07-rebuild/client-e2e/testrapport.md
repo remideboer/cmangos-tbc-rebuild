@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 363 | 223 | 1 | 0 | 4 | 135 |
+| Overig werk zonder eigen testpersonage | 363 | 223 | 0 | 1 | 4 | 135 |
 | Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
-| **Totaal** | 559 | 332 | 1 | 1 | 6 | 219 |
+| **Totaal** | 559 | 332 | 0 | 2 | 6 | 219 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -920,7 +920,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.258 | De Water Elemental vecht mee | automatisch | ✅ pass | 5d50b50 | Waterbolt en Freeze op de balk, tien Waterbolts, na 45,0 s weg |  |
 | TC-6.259 | Fire en Earth Elemental Totem | automatisch | ✅ pass | 39c59e2 | De Greater Earth Elemental geeft de pop 15 klappen, de eerste voor 568 | De Earth Elemental Totem |
 | TC-6.260 | Inferno roept een Infernal | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.261 | Een klein huisdier volgt en gaat weer weg | automatisch | ❌ fail | eb8a8af | De kat komt en volgt 21 yards, maar gaat niet weg: de client vraagt opnieuw of het mandje gebonden mag worden | D-77: een item dat bindt bij gebruik wordt niet soulbound. D-77: open |
+| TC-6.261 | Een klein huisdier volgt en gaat weer weg | automatisch | 🔁 fail, hersteld, hertest nodig | eb8a8af | De kat komt en volgt 21 yards, maar gaat niet weg: de client vraagt opnieuw of het mandje gebonden mag worden | D-77: een item dat bindt bij gebruik wordt niet soulbound. D-77: hersteld in `32fbba51` |
 | TC-6.262 | Vallen van de hunter gaan af | automatisch | ✅ pass | bf2d676 | Freezing Trap hield de tijger vast zonder dat hij sloeg; Immolation Trap brandde vier keer |  |
 | TC-6.262b | Een nieuwe val vervangt de oude | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.263 | Spirit Bond geneest hunter en pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1082,7 +1082,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | eb8a8af | 22 klappen van voren gaven geen Dazed, een klap in de rug wel, en toen was de ezel weg | Een klap in de rug werd gepareerd en dat kan niet: D-79. Tot dat is hersteld telt de test zo'n klap als een klap van voren. D-66: hersteld in `868bfe70`. D-79: open |
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | eb8a8af | 22 klappen van voren gaven geen Dazed, een klap in de rug wel, en toen was de ezel weg | Een klap in de rug werd gepareerd en dat kan niet: D-79. Tot dat is hersteld telt de test zo'n klap als een klap van voren. D-66: hersteld in `868bfe70`. D-79: hersteld in `4e8247f9` |
 | TC-6.406b | Dazed maakt langzaam | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een companion heeft wat aan zijn gear**
@@ -1130,7 +1130,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.466 | Een paladin leert Seal of Righteousness verder | handmatig | ⬜ niet uitgevoerd |  |  | D-76: open |
+| TC-6.466 | Een paladin leert Seal of Righteousness verder | handmatig | ⬜ niet uitgevoerd |  |  | D-76: hersteld in `6d5faf37` |
 | TC-6.467 | Een leerling wordt gezel in zijn beroep | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
@@ -1341,10 +1341,10 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-73 | TC-6.459 | In Area 52 kiest de server voor de Horde het beginpunt van een questvlucht in plaats van het echte punt, waardoor opstijgen daar niet kan. Gevonden door alle flight masters naast TaxiNodes.dbc te leggen, niet in het spel gezien | 22698450 | ddf368d7 | hersteld, nog niet bevestigd |
 | D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 | 5f831a71 | hersteld, nog niet bevestigd |
 | D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 | d83862f7 | bevestigd in de client |
-| D-76 | TC-6.466 | Een paladin kan Seal of Righteousness niet verder leren: de rang van level 10 vraagt 21084, en die leert de trainer samen met Judgement (10321 leert 20271 en 21084). TrainerHandler gaf alleen 20271. Zelfde oorzaak: de leerspells voor Mining, Herbalism, Leatherworking en Blacksmithing gaven de rang niet. Gelezen in de code en nagespeeld op TBC-DB, niet in het spel gezien | eb8a8af1 |  | open |
-| D-77 | TC-6.261 | Een item dat bindt bij gebruik (bonding 3) wordt niet soulbound: ItemBinding.java:21 kent alleen oppakken, dragen en questitems, en InventoryHandler.useItem bindt niets. De client vraagt daardoor bij elk gebruik opnieuw. CMaNGOS bindt het voor de cast (SpellHandler.cpp:128-133) | eb8a8af |  | open |
-| D-78 | TC-6.415 | .companion raid on en off werken niet in de chat: GmCommands.java:106-109 kent raid niet als onderdeel en maakt er .companion summon raid van. Form raid in het menu van de CompanionPartyBar werkt wel; de unittest roept CompanionService direct aan | eb8a8af |  | open |
-| D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af |  | open |
+| D-76 | TC-6.466 | Een paladin kan Seal of Righteousness niet verder leren: de rang van level 10 vraagt 21084, en die leert de trainer samen met Judgement (10321 leert 20271 en 21084). TrainerHandler gaf alleen 20271. Zelfde oorzaak: de leerspells voor Mining, Herbalism, Leatherworking en Blacksmithing gaven de rang niet. Gelezen in de code en nagespeeld op TBC-DB, niet in het spel gezien | eb8a8af | 6d5faf37 | hersteld, nog niet bevestigd |
+| D-77 | TC-6.261 | Een item dat bindt bij gebruik (bonding 3) wordt niet soulbound: ItemBinding.java:21 kent alleen oppakken, dragen en questitems, en InventoryHandler.useItem bindt niets. De client vraagt daardoor bij elk gebruik opnieuw. CMaNGOS bindt het voor de cast (SpellHandler.cpp:128-133) | eb8a8af | 32fbba51 | hersteld, nog niet bevestigd |
+| D-78 | TC-6.415 | .companion raid on en off werken niet in de chat: GmCommands.java:106-109 kent raid niet als onderdeel en maakt er .companion summon raid van. Form raid in het menu van de CompanionPartyBar werkt wel; de unittest roept CompanionService direct aan | eb8a8af | dd80fe3d | bevestigd in de client |
+| D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af | 4e8247f9 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
