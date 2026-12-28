@@ -29,6 +29,7 @@ import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.Procs;
+import org.tbc.world.spell.ShadowWordDeath;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.TriggeredSpells;
 import org.tbc.world.spell.SpellLosRules;
@@ -864,7 +865,8 @@ public final class CompanionBehavior {
             world.spells.rules.traits.takeCrit();
             world.spells.rules.resists.last(0);
             SpellEngine.SpellInfo named = Judgement.named(world.spells, snap, sp);
-            dmg = applyCompanionSpell(world, owner, body, prey, spellId, sp, now);
+            dmg = ShadowWordDeath.paid(world.spells, body, prey, spellId, now,
+                    () -> applyCompanionSpell(world, owner, body, prey, spellId, sp, now));
             crit = world.spells.rules.traits.takeCrit();
             world.spells.rules.finished(world.spells, snap, sp, false);
             float threat = world.combat.threat.of(body, dmg, spellId, sp.school())
@@ -1140,6 +1142,7 @@ public final class CompanionBehavior {
         }
         Player snap = owner.companion.snapshot();
         return CompanionAreas.wise(world, owner, prey, sp)
+                && ShadowWordDeath.safe(owner.companion.worldBody(), sp)
                 && world.spells.missingReagent(snap, sp.id()) == 0
                 && world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, prey, sp) == 0
                 && (snap.clazz == Player.CLASS_WARRIOR || snap.comboPoints() >= ENOUGH_POINTS

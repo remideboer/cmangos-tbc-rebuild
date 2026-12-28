@@ -2375,6 +2375,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En doen die ongeveer anderhalf keer zoveel schade als een gewone klap
       En zijn veel klappen van Punchbag op de leeuw glancing blows, met minder schade
 
+  Regel: Een companion betaalt de prijs van zijn eigen spells
+
+    @TC-6.471 @handmatig
+    Scenario: Shadow Word: Death kost de priest zelf health
+      Gegeven "Witness" op tester29 staat in Theramore naast een Theramore Combat Dummy en roept "Payback" op als companion
+      Als ik Payback de pop laat aanvallen
+      Dan verliest Payback een seconde na elke Shadow Word: Death evenveel health als de pop, zichtbaar op het portret
+      En gebruikt Payback de spell niet meer uit zichzelf als de health onder de helft komt
+      En gaat Payback er niet aan dood
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion

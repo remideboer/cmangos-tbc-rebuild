@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 2 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 367 | 232 | 0 | 0 | 5 | 130 |
+| Overig werk zonder eigen testpersonage | 368 | 232 | 0 | 0 | 5 | 131 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 1 | 0 | 2 | 6 |
-| **Totaal** | 563 | 348 | 1 | 0 | 12 | 202 |
+| **Totaal** | 564 | 348 | 1 | 0 | 12 | 203 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1104,6 +1104,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.468 | Een klap zet de cast van een companion terug | automatisch | ❔ onbeslist | a3c6597 | Niets gemeten: het personage was al dood | De leeuw doodde het na de eerste run; opnieuw na een nieuwe start van de wereld |
 | TC-6.469 | Een veel sterkere vijand verplettert een companion | automatisch | ❔ onbeslist | a3c6597 | Te weinig klappen: de leeuw doodde het personage na 36 s | Fout van de opzet: Flash Heal trok de leeuw naar de priest, en Punchbag was acht levels lager en miste meestal |
 
+**Een companion betaalt de prijs van zijn eigen spells**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.471 | Shadow Word: Death kost de priest zelf health | handmatig | ⬜ niet uitgevoerd |  |  | D-81: open |
+
 **Companions helpen bij een ritueel**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -1355,6 +1361,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-78 | TC-6.415 | .companion raid on en off werken niet in de chat: GmCommands.java:106-109 kent raid niet als onderdeel en maakt er .companion summon raid van. Form raid in het menu van de CompanionPartyBar werkt wel; de unittest roept CompanionService direct aan | eb8a8af | dd80fe3d | bevestigd in de client |
 | D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af | 4e8247f9 | bevestigd in de client |
 | D-80 | TC-6.462 | Bij het rustige tempo rennen companions en stoppen ze telkens (gezien door Rémi, 28 december). Een companion liep elke weg op 7 yard per seconde en kreeg er bij 4,75 maar eens per seconde een: nagespeeld stond hij 11 van de 20 seconden stil. De eigen pet stopte ook, en bleef achter bij een rijdier. 6.462 gaf PASS omdat die test alleen de afstand meet | eb8a8af | 8cbb7c25 | bevestigd in de client |
+| D-81 | TC-6.471 | Een companion krijgt na Shadow Word: Death geen schade terug: CompanionBehavior.finishOne riep ShadowWordDeath.landed niet aan, zoals SpellCastFinish dat voor een speler doet. Bij een speler klopte het al. Gevonden bij het naspelen, niet in het spel gezien | ccb15e8b |  | open |
 | D-83 | TC-9.7 | Begint een companion het gevecht in een dungeon waarvan nog een andere kopie openstaat, dan kan het begin van dat gevecht in de andere kopie terechtkomen: de baas roept daar en haalt daar zijn helpers. World.mapContaining (World.java:444-454) neemt de eerste kopie met een wezen met dezelfde guid, en elke kopie gebruikt dezelfde guids (CreatureSpawner.java:60). EngageService.creatureVsCreature (EngageService.java:111), MeleeHitService.applyCreatureVsCreature (MeleeHitService.java:291) en alles met World.mapOf voor een wezen (World.java:217) gebruiken die functie. Slaat de speler zelf als eerste, dan gaat het goed. Bewezen met een servertest met twee kopieën | a3c6597 |  | open |
 
 ## Uitvoeringen

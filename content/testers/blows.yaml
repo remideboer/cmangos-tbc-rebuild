@@ -39,3 +39,20 @@ characters:
     zone: 36
     items: [30976, 30978]                                 # plate without strength: without it there are ten blows. Nobody heals: that turns the lion on Minder
     bar: [6603]                                           # Attack
+
+  # Summons Payback, 10 yards from a dummy.
+  - name: Witness
+    tests: "6.471"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Payback
+    tests: "companion of 6.471"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 12}                       # Theramore Combat Dummy
+    bar: [32996]                                          # Shadow Word: Death
