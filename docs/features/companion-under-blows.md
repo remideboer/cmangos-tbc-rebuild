@@ -3,6 +3,8 @@
 Follows from the principle of Rémi (2026-12-27): a group with companions has to work as an alternative to a party of people. What helps
 a companion counts since [companion-gear.md](companion-gear.md); this is what hinders a player and did not hinder a companion.
 
+Rémi chose this on 2026-12-28 ("Ja, net als bij spelers"), knowing that fights get harder, and without a setting to turn it off.
+
 ## Goal
 
 | What | Before | Now |
