@@ -30,4 +30,5 @@ crushing blows from three levels of difference on.
 
 ## Code
 
-`entity/CastClock`, `spell/Pushback`, `spell/Channels`, `combat/MeleeTable`. Tests: `CompanionUnderBlowsTest`, `MeleeTableTest`.
+`entity/CastClock`, `spell/Pushback`, `spell/Channels`, `combat/MeleeTable`. Tests: `CompanionUnderBlowsTest`, `MeleeTableTest`;
+client tests 6.468 and 6.469.

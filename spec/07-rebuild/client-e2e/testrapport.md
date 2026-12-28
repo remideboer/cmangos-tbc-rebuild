@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 364 | 223 | 0 | 1 | 4 | 136 |
+| Overig werk zonder eigen testpersonage | 366 | 223 | 0 | 1 | 4 | 138 |
 | Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
-| **Totaal** | 560 | 332 | 0 | 2 | 6 | 220 |
+| **Totaal** | 562 | 332 | 0 | 2 | 6 | 222 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1096,6 +1096,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.408 | Een companion heeft de health van zijn talenten en van Blessing of Kings | automatisch | ✅ pass | 98cf7b6 | Sturdy heeft als companion dezelfde 5664 health als zelf, en 5804 met Blessing of Kings |  |
+
+**Klappen hinderen een companion zoals een speler**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.468 | Een klap zet de cast van een companion terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.469 | Een veel sterkere vijand verplettert een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions helpen bij een ritueel**
 

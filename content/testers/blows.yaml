@@ -1,0 +1,40 @@
+# Companions that are being beaten: docs/features/companion-under-blows.md. Login tester29, same password as tester.
+account: tester29
+characters:
+  # Summons Tardy, 31 yards from a lone Hulking Mountain Lion of level 33 (spawn 17377), Alterac Mountains.
+  - name: Bystander
+    tests: "6.468"
+    race: human
+    class: warrior
+    level: 34
+    at: {map: 0, x: 95.0, y: -469.6, z: 142.9, o: 2.62}
+    zone: 36
+    bar: [6603]                                           # Attack
+
+  - name: Tardy
+    tests: "companion of 6.468"
+    race: human
+    class: mage
+    level: 34
+    at: {map: 0, x: 95.0, y: -469.6, z: 142.9, o: 2.62}
+    zone: 36
+    bar: [133]                                            # Fireball
+
+  # Summons Punchbag, 24 yards from another lone Hulking Mountain Lion (spawn 16739): eight levels above the companion.
+  - name: Minder
+    tests: "6.469"
+    race: human
+    class: priest
+    level: 34
+    at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
+    zone: 36
+    bar: [2061, 6603]                                     # Flash Heal, Attack
+
+  - name: Punchbag
+    tests: "companion of 6.469"
+    race: human
+    class: warrior
+    level: 25
+    at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
+    zone: 36
+    bar: [6603]                                           # Attack

@@ -2357,6 +2357,24 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan stijgt zijn maximale health met ruim honderd
       En loopt zijn health buiten gevecht vol tot het nieuwe maximum
 
+  Regel: Klappen hinderen een companion zoals een speler
+
+    @TC-6.468 @handmatig
+    Scenario: Een klap zet de cast van een companion terug
+      Gegeven "Bystander" op tester29 staat in Alterac Mountains bij een eenzame Hulking Mountain Lion en roept "Tardy" op als companion
+      Als ik Tardy de leeuw laat aanvallen en zelf niets doe
+      Dan gaat de castbalk van Tardy bij een klap van de leeuw terug, zichtbaar als ik Tardy selecteer
+      En duurt een Fireball van Tardy langer dan toen de leeuw nog niet bij Tardy was
+      En maakt Tardy tussen de klappen door nog steeds casts af
+
+    @TC-6.469 @handmatig
+    Scenario: Een veel sterkere vijand verplettert een companion
+      Gegeven "Minder" op tester29 staat in Alterac Mountains bij een eenzame Hulking Mountain Lion van level 33 en roept "Punchbag" van level 25 op als companion
+      Als ik Punchbag de leeuw laat aanvallen en Punchbag met Flash Heal in leven houd
+      Dan toont het gevechtslogboek bij veel klappen van de leeuw op Punchbag dat het een crushing blow is
+      En doen die ongeveer anderhalf keer zoveel schade als een gewone klap
+      En zijn veel klappen van Punchbag op de leeuw glancing blows, met minder schade
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion
