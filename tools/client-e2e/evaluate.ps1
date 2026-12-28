@@ -137,6 +137,14 @@ function CheckReactive([object[]] $causes, [string] $spell, [switch] $Stays) {
 }
 # What the world said of the companions during a step; see company.ps1.
 function Company([string] $name) { CompanyIn $Packets $definition.Steps $name }
+# Whether somebody follows without stopping and shooting forward, on a way there and a way back.
+function KeepsPace([string] $label, [string] $who, [string[]] $names) {
+    $ways = @($names | ForEach-Object { Evenly $Packets $definition.Steps $_ $who } | Where-Object { $_ })
+    $bad = @($ways | Where-Object { $_.Still -ge 0.5 -or $_.Odd -gt 0.1 })
+    $enough = $ways.Count -eq $names.Count -and @($ways | Where-Object { $_.Pieces -lt 20 }).Count -eq 0
+    $text = ($ways | ForEach-Object { '{0:0.0} yards a second, another speed in {1:0}% of {2} looks, still for {3:0.0} s at most' -f $_.Speed, (100 * $_.Odd), $_.Pieces, $_.Still }) -join '; '
+    Check $label $(if ($enough) { !$bad.Count }) $(if ($text) { $text } else { 'the world told no places' })
+}
 # How many yards the character went back at most on a way in one direction. A server that corrects it makes it jump back.
 function FellBack([double] $from, [double] $to, [double] $wide, [double] $high) {
     $path = @(Lines 'position' | Where-Object { $_.At -ge $from -and $_.At -le $to })

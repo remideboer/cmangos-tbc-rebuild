@@ -639,6 +639,8 @@ TC-6.452;2026-12-28;eb8a8af;automatisch;1;pass;"De companion zit op dezelfde eze
 TC-6.453;2026-12-28;eb8a8af;automatisch;1;pass;"De companion stapt af om te vechten, slaat tien keer en rijdt daarna weer; de eigenaar blijft op de ezel";;20261228-114515-6.453-1
 TC-6.460;2026-12-28;eb8a8af;automatisch;1;pass;4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug;;20261228-115122-6.460-1
 TC-6.461;2026-12-28;eb8a8af;automatisch;1;pass;Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3;;20261228-114728-6.461-1
-TC-6.462;2026-12-28;eb8a8af;automatisch;1;pass;Bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10;;20261228-114909-6.462-1
+TC-6.462;2026-12-28;eb8a8af;automatisch;1;inconclusive;Alleen de afstand is gemeten: bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10;De afstand is gemeten, vloeiend lopen niet. Rémi zag de companion in de client telkens rennen en stilstaan (D-80);20261228-114909-6.462-1
 TC-9.3;2026-12-28;eb8a8af;automatisch;1;pass;Herod roept, Cleave na 7,0 s, Blades of light na 14,0 s, boos onder 30%, daarna vallen twintig trainees aan;;20261228-120323-9.3-1
 TC-9.5;2026-12-28;eb8a8af;automatisch;1;pass;Silence na 9,0 s, Polymorph na 16,5 s, onder 50% een bel en na 5,0 s Detonation, een keer;Eerst als fout beoordeeld: de client noemt bij een aura niet van wie die is. Controle hersteld, zelfde opname opnieuw beoordeeld;20261228-120823-9.5-1
+TC-9.4;2026-12-28;eb8a8af;automatisch;1;pass;Een trainee roept op tot wraak, daarna vallen twintig trainees binnen 3,2 s na elkaar aan;In de opname van 9.3 gemeten en toen niet apart ingeschreven;20261228-120323-9.3-1
+TC-9.6;2026-12-28;eb8a8af;automatisch;1;pass;Silence na 9,0 s houdt mij 10,0 s vast, Polymorph na 16,5 s houdt mij 7,4 s vast;In de opname van 9.5 gemeten en toen niet apart ingeschreven;20261228-120823-9.5-1

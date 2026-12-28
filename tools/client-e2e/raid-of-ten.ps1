@@ -1,8 +1,11 @@
 # What 6.415, 6.416 and 6.417 share: Raidlead calls four companions, forms a raid, and calls the other five.
+# With -Typed the raid is formed by its chat command, and otherwise by what the menu sends.
+param([switch] $Typed)
 $first = 'Raidtank', 'Raidheal', 'Raidmage', 'Raidlock'
 $second = 'Raidrogue', 'Raidshot', 'Raiddruid', 'Raidtotem', 'Raidpal'
 # What Form raid (1) and End raid (0) in the menu of the CompanionPartyBar send. Its chat command summons somebody called "raid" (run 20261228-115407).
-$menu = { param($on) "/run SendAddonMessage(`"CompanionBar`",`"Raid;$on`",`"WHISPER`",UnitName(`"player`"))" }
+$menu = if ($Typed) { { param($on) "/say .companion raid $(if ($on) { 'on' } else { 'off' })" } } else {
+    { param($on) "/run SendAddonMessage(`"CompanionBar`",`"Raid;$on`",`"WHISPER`",UnitName(`"player`"))" } }
 $call = { param($names) ($names | ForEach-Object { "/say .companion summon $_" }) -join "`n" }
 @{
     First = $first; Second = $second; EndRaid = (& $menu 0)

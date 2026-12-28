@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 367 | 223 | 0 | 1 | 4 | 139 |
-| Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
-| **Totaal** | 563 | 332 | 0 | 2 | 6 | 223 |
+| Overig werk zonder eigen testpersonage | 367 | 222 | 0 | 1 | 5 | 139 |
+| Scarlet Monastery als eigen dungeon | 15 | 4 | 0 | 0 | 0 | 11 |
+| **Totaal** | 563 | 333 | 0 | 2 | 7 | 221 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -342,7 +342,7 @@ Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.33 | Jezelf genezen | automatisch | ✅ pass | 4b68f28 | 102 dreiging bij 203 health, 0 bij een heal op volle health |  |
-| TC-6.34 | Een companion genezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.34 | Een companion genezen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.35 | Een genezende companion krijgt dreiging | automatisch | ✅ pass | f3b3ccd | 345 dreiging na 618 genezing en 36 eigen schade | De eerste keer telde het script de eigen schade van de companion niet; hersteld |
 
 **Houdingen en buffs vermenigvuldigen dreiging**
@@ -399,7 +399,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | TC-6.47 | Een groep loopt samen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.51 | Een slapende leeuwin staat op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.52 | Een leeuwin gaat weer slapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.54 | Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.54 | Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.55 | Een vijand houdt de buff die hij bij zijn verschijnen krijgt | automatisch | ✅ pass | e64441f | 18 keer om de 3,0 s, tot 54 s na het begin |  |
 | TC-6.55b | Een vijand krijgt zijn buff na een respawn terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-O.1 | Namen en modellen van vijanden | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -504,13 +504,13 @@ Scenario's: [`11-shadowfang-keep.feature`](features/11-shadowfang-keep.feature)
 | TC-7.2 | De hendels van de cellen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.3 | Sorcerer Ashcrombe | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.4 | Deathstalker Adamant | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-7.5 | De dood van Rethilgore | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.5 | De dood van Rethilgore | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Fenrus en Nandos openen de weg naar Arugal**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-7.7 | De dood van Fenrus | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-7.7 | De dood van Fenrus | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.8 | De vier voidwalkers | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.9 | Wolf Master Nandos | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -578,7 +578,7 @@ Scenario's: [`13-worldsim.feature`](features/13-worldsim.feature)
 | TC-5.4 | Geen herstel in zicht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.5 | Snel herstel met een commando | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.6 | De stand blijft na een herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-5.7 | Andere dieren tellen niet mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-5.7 | Andere dieren tellen niet mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.8 | Wolven houden afstand | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-5.9 | Jagen en terugkeren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -940,7 +940,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.276 | Judgement of Light geneest ook de companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.277 | Een priester zet Vampiric Embrace niet op zichzelf | automatisch | ✅ pass | bf2d676 | Vampiric Embrace stond nooit bij mij of bij Umbral |  |
 | TC-6.278 | Een priester laat zijn schade over tijd tikken | automatisch | ✅ pass | bf2d676 | Shadow Word: Pain deed 17 keer schade in 45 s en werd om de 18,1 s vernieuwd |  |
-| TC-6.279 | Een klik op de balk van de companion wordt uitgevoerd | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.279 | Een klik op de balk van de companion wordt uitgevoerd | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.280 | Een hunter als companion gebruikt zijn shots | automatisch | ✅ pass | 1de728d | 20 keer Auto Shot en 10 keer Arcane Shot, elke 6 s | FreeEquipment aan. |
 | TC-6.281 | Een rogue als companion spaart combo points | automatisch | ✅ pass | 1de728d | 19 Sinister Strikes en 3 Eviscerates, elke keer na vijf klappen | FreeEquipment aan. |
 | TC-6.282 | Een ability in de verkeerde stance wordt geweigerd | automatisch | ✅ pass | 45fbb0e | Charge en Hamstring worden in Defensive Stance geweigerd met Must be in Battle Stance; in Battle Stance werkt Hamstring | De dummy stond eerst te dichtbij voor Charge; de warrior loopt nu eerst achteruit |
@@ -956,16 +956,16 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.292 | Life Tap van een warlock als companion | automatisch | ✅ pass | 1de728d | Een klik op Life Tap geeft mana (1390 naar 1972) en kost health (100 naar 86 procent); uit zichzelf nooit | FreeEquipment aan. |
 | TC-6.293 | Een rogue als companion slaat met beide wapens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.294 | Een shaman als companion zet totems neer | automatisch | ❔ onbeslist | eb8a8af | De leeuw viel eerst Rager aan en niet mij; daarop wachtte het script | De opname toont wel een totem van elk element, Stoneskin en schoten van Searing Totem. Een klap op Rager telt nu ook. Vraagt een nieuwe start van de world |
-| TC-6.295 | Een hunter als companion legt een val | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.296 | Een shaman als companion betovert het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.295 | Een hunter als companion legt een val | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.296 | Een shaman als companion betovert het wapen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.297 | Het petvenster met een companion laat de client niet crashen | automatisch | ✅ pass | 5d50b50 | Het portret van Execute wordt 22 en 7 keer getekend; de client blijft draaien | D-46 bevestigd in de client |
 | TC-6.305 | Een andere venstergrootte met een companion laat de client niet crashen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.298 | Blizzard van een companion raakt elke vijand in het gebied | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.299 | Prayer of Healing van een companion geneest de hele groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.298 | Blizzard van een companion raakt elke vijand in het gebied | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.299 | Prayer of Healing van een companion geneest de hele groep | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.300 | De client blijft draaien tijdens een lang gevecht | automatisch | ✅ pass | 5d50b50 | De client draait na 1800 s nog; 85 tot 88 klappen in het log per vijf minuten | D-47 niet meer gezien; voor het herstel was hij ook zeldzaam |
 | TC-6.301 | Een genezende companion helpt wie in gevaar is | automatisch | ✅ pass | bf2d676 | Medic gaf mij in gevaar Holy Shock voor 941; mijn health ging van 1300 naar 2241 |  |
 | TC-6.301b | Een genezende companion die zelf licht gewond is helpt eerst wie in gevaar is | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.302 | Een genezende companion kiest een groepsheal als wij beiden gewond zijn | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.303 | Een companion neemt de nieuwe actiebalk van zijn personage over | automatisch | ✅ pass | 5d50b50 | Rejuvenation is de eerste spell van de companion; Cat Form blijft van autocast af |  |
 | TC-6.306 | Sunder Armor kan missen | automatisch | ✅ pass | d4e508f | Een Sunder Armor na 20 keer gepareerd: geen stapel, en 12 rage meer over dan bij een die raak is | Elke keer viel er een eigen klap tegelijk. De controle vergelijkt nu met een Sunder Armor die raak is; dit is dezelfde opname |
 | TC-6.307 | Een ontweken Kidney Shot kost geen combopunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1101,8 +1101,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.468 | Een klap zet de cast van een companion terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.469 | Een veel sterkere vijand verplettert een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.468 | Een klap zet de cast van een companion terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.469 | Een veel sterkere vijand verplettert een companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions helpen bij een ritueel**
 
@@ -1131,7 +1131,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.436 | Loten om een groen voorwerp | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.437 | Om de beurt plunderen en geld delen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.438 | Een companion blijft staan voor Cannibalize | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.439 | Blessing of Sacrifice doet pijn bij de paladin | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.439 | Blessing of Sacrifice doet pijn bij de paladin | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Een trainer leert alles wat bij een spell hoort**
 
@@ -1203,7 +1203,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: hersteld in `ddf368d7` |
 | TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ✅ pass | eb8a8af | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  |
 | TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ✅ pass | eb8a8af | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  |
-| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | eb8a8af | Bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 |  |
+| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ❔ onbeslist | eb8a8af | Alleen de afstand is gemeten: bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 | De afstand is gemeten, vloeiend lopen niet. Rémi zag de companion in de client telkens rennen en stilstaan (D-80). D-80: hersteld in `8cbb7c25` |
 | TC-6.470 | Companions en de eigen pet zwemmen even snel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.463 | Het vinkje voor rustiger rennen uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1236,7 +1236,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-9.1 | De vier portalen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-9.2 | De dood van Interrogator Vishas | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.2 | De dood van Interrogator Vishas | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-9.15 | De gesloten deuren van Armory en Cathedral | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Herod vecht en wordt gewroken**
@@ -1244,14 +1244,14 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-9.3 | Het gevecht met Herod | automatisch | ✅ pass | eb8a8af | Herod roept, Cleave na 7,0 s, Blades of light na 14,0 s, boos onder 30%, daarna vallen twintig trainees aan |  |
-| TC-9.4 | De trainees van Herod | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.4 | De trainees van Herod | automatisch | ✅ pass | eb8a8af | Een trainee roept op tot wraak, daarna vallen twintig trainees binnen 3,2 s na elkaar aan | In de opname van 9.3 gemeten en toen niet apart ingeschreven |
 
 **Arcanist Doan laat zijn bibliotheek ontploffen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-9.5 | De bubbel en de ontploffing | automatisch | ✅ pass | eb8a8af | Silence na 9,0 s, Polymorph na 16,5 s, onder 50% een bel en na 5,0 s Detonation, een keer | Eerst als fout beoordeeld: de client noemt bij een aura niet van wie die is. Controle hersteld, zelfde opname opnieuw beoordeeld |
-| TC-9.6 | Silence en Polymorph | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.6 | Silence en Polymorph | automatisch | ✅ pass | eb8a8af | Silence na 9,0 s houdt mij 10,0 s vast, Polymorph na 16,5 s houdt mij 7,4 s vast | In de opname van 9.5 gemeten en toen niet apart ingeschreven |
 
 **Mograine en Whitemane**
 
@@ -1354,7 +1354,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-77 | TC-6.261 | Een item dat bindt bij gebruik (bonding 3) wordt niet soulbound: ItemBinding.java:21 kent alleen oppakken, dragen en questitems, en InventoryHandler.useItem bindt niets. De client vraagt daardoor bij elk gebruik opnieuw. CMaNGOS bindt het voor de cast (SpellHandler.cpp:128-133) | eb8a8af | 32fbba51 | hersteld, nog niet bevestigd |
 | D-78 | TC-6.415 | .companion raid on en off werken niet in de chat: GmCommands.java:106-109 kent raid niet als onderdeel en maakt er .companion summon raid van. Form raid in het menu van de CompanionPartyBar werkt wel; de unittest roept CompanionService direct aan | eb8a8af | dd80fe3d | bevestigd in de client |
 | D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af | 4e8247f9 | hersteld, nog niet bevestigd |
-| D-80 | TC-6.462 | Bij het rustige tempo rennen companions en stoppen ze telkens (gezien door Rémi, 28 december). Een companion liep elke weg op 7 yard per seconde en kreeg er bij 4,75 maar eens per seconde een: nagespeeld stond hij 11 van de 20 seconden stil. De eigen pet stopte ook, en bleef achter bij een rijdier. 6.462 gaf PASS omdat die test alleen de afstand meet | eb8a8af | 8cbb7c25 | bevestigd in de client |
+| D-80 | TC-6.462 | Bij het rustige tempo rennen companions en stoppen ze telkens (gezien door Rémi, 28 december). Een companion liep elke weg op 7 yard per seconde en kreeg er bij 4,75 maar eens per seconde een: nagespeeld stond hij 11 van de 20 seconden stil. De eigen pet stopte ook, en bleef achter bij een rijdier. 6.462 gaf PASS omdat die test alleen de afstand meet | eb8a8af | 8cbb7c25 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
@@ -2000,6 +2000,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.453 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | De companion stapt af om te vechten, slaat tien keer en rijdt daarna weer; de eigenaar blijft op de ezel |  | 20261228-114515-6.453-1 |
 | TC-6.460 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  | 20261228-115122-6.460-1 |
 | TC-6.461 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  | 20261228-114728-6.461-1 |
-| TC-6.462 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 |  | 20261228-114909-6.462-1 |
+| TC-6.462 | 2026-12-28 | eb8a8af | automatisch | 1 | ❔ onbeslist | Alleen de afstand is gemeten: bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 | De afstand is gemeten, vloeiend lopen niet. Rémi zag de companion in de client telkens rennen en stilstaan (D-80) | 20261228-114909-6.462-1 |
 | TC-9.3 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Herod roept, Cleave na 7,0 s, Blades of light na 14,0 s, boos onder 30%, daarna vallen twintig trainees aan |  | 20261228-120323-9.3-1 |
 | TC-9.5 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Silence na 9,0 s, Polymorph na 16,5 s, onder 50% een bel en na 5,0 s Detonation, een keer | Eerst als fout beoordeeld: de client noemt bij een aura niet van wie die is. Controle hersteld, zelfde opname opnieuw beoordeeld | 20261228-120823-9.5-1 |
+| TC-9.4 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Een trainee roept op tot wraak, daarna vallen twintig trainees binnen 3,2 s na elkaar aan | In de opname van 9.3 gemeten en toen niet apart ingeschreven | 20261228-120323-9.3-1 |
+| TC-9.6 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Silence na 9,0 s houdt mij 10,0 s vast, Polymorph na 16,5 s houdt mij 7,4 s vast | In de opname van 9.5 gemeten en toen niet apart ingeschreven | 20261228-120823-9.5-1 |

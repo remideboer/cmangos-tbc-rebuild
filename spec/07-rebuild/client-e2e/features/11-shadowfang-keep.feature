@@ -47,16 +47,18 @@ Functionaliteit: Shadowfang Keep als eigen dungeon
       Dan werkt hij 6 seconden aan het slot en gaat de deur open
       En rent hij de dungeon uit
 
-    @TC-7.5 @handmatig
+    @TC-7.5 @auto
     Scenario: De dood van Rethilgore
-      Gegeven beide gevangenen zitten nog in hun cel
+      Gegeven personage "Jailbreaker" op tester32 staat voor Rethilgore
+      En beide gevangenen zitten nog in hun cel
       Als ik Rethilgore dood
       Dan zeggen beiden een zin
 
   Regel: Fenrus en Nandos openen de weg naar Arugal
 
-    @TC-7.7 @handmatig
+    @TC-7.7 @auto
     Scenario: De dood van Fenrus
+      Gegeven personage "Wolfslayer" op tester32 staat in de zaal van Fenrus
       Als ik Fenrus the Devourer dood en blijf staan
       Dan verschijnt Arugal en roept hij "Who dares interfere with the Sons of Arugal?"
       En staan er na de lichtflits vier voidwalkers

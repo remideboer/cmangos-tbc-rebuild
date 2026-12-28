@@ -28,10 +28,10 @@ Functionaliteit: Dreiging (threat)
       Dan stijgt mijn dreiging met de helft van de health die erbij kwam
       En stijgt mijn dreiging niet door een heal op volle health
 
-    @TC-6.34 @handmatig @companion
+    @TC-6.34 @auto @companion
     Scenario: Een companion genezen
-      Gegeven companion "Bulwark" vecht met een Servant of Allistarj en ik heb niet geslagen
-      Als ik als "Mender" Flash Heal op Bulwark gebruik
+      Gegeven personage "Votary" op tester32 heeft companion "Soother", die met een Hulking Mountain Lion vecht, en ik heb niet geslagen
+      Als ik Flash Heal op Soother gebruik
       Dan staat "You" in de lijst met de helft van de genezen health
 
     @TC-6.35 @auto @companion

@@ -1,7 +1,7 @@
 # 6.251 Spirit of Redemption: the deadly blow makes the priest a spirit for 15 seconds, and then dead.
 $enemy = 'Hulking Mountain Lion'
 @{
-    Account = 'tester28'; Character = 'Redeemer'; NeedsCommit = '8900e962'
+    Account = 'tester33'; Character = 'Lastbreath'; NeedsCommit = '8900e962'
     Seconds = 210
     Patience = 5 # the lion stays near: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy" }
@@ -29,7 +29,7 @@ $enemy = 'Hulking Mountain Lion'
         $whole = First (Lines 'life' 'state=alive'); $now = Held 'life' $look.To
         Check 'with full health and mana' ([int] $now.F.health -ge [int] $whole.F.health -and [int] $now.F.mana -ge [int] $whole.F.mana) "$($now.F.health) of $($whole.F.health) health, $($now.F.mana) of $($whole.F.mana) mana"
         $until = $(if ($dead) { $dead.To } else { $look.To })
-        $after = @(Lines 'log' "by=$enemy", 'to=Redeemer' | Where-Object { $_.At -gt $spirit.To + 0.5 -and $_.At -le $until -and $_.Text -match '^SWING_' })
+        $after = @(Lines 'log' "by=$enemy", 'to=Lastbreath' | Where-Object { $_.At -gt $spirit.To + 0.5 -and $_.At -le $until -and $_.Text -match '^SWING_' })
         Check 'The lion leaves it alone' $(if ($after.Count) { $false } elseif ($dead) { $true }) "$($after.Count) blows after it"
         if ($heal) {
             $mana = Held 'life' ($heal.To + 0.6)

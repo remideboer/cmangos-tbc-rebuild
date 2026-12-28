@@ -2109,22 +2109,23 @@ ExpectFail 'nothing else' (Verdict ($good + '73.00|ally|SWING_DAMAGE;spell=Attac
 ExpectFail 'does it once' (Verdict ($good + '95.00|said|by=Arcanist Doan;text=Burn in righteous fire!')) 'twice'
 ExpectSetup 'no Doan' (Verdict ('0.00|ready|Bookworm', '30.00|setup|no Doan with full health', '30.00|done|hits=0')) 'not there'
 
-# --- 9.7 Mograine and Whitemane with a companion
+# --- 9.7 Mograine and Whitemane with three companions
 $test = '9.7'
 $he = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
-$good = @('0.00|ready|Heretic', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'summon' 0.1 14) + (Met 'select' 14.1 15) + '18.00|combat|on=1' + "18.00|log|SWING_DAMAGE;spell=Attack;by=Heretic;to=$he;amount=300;crit=0" +
-    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Heretic;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Heretic;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Heretic;amount=50;crit=0' +
-    "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Heretic;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + (Met 'hammer' 18.2 28.6) + '33.50|debuffs|names=' + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 28.7 50.1) +
-    '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Heretic;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + (Met 'reach' 56.2 62) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
+$good = @('0.00|ready|Penitent', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'four' 0.1 6.1) + (Met 'roles' 6.2 8) + (Met 'fury' 8.1 11) + (Met 'select' 11.1 15) + '18.00|combat|on=1' + "18.00|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=300;crit=0" +
+    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Penitent;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Penitent;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Penitent;amount=50;crit=0' +
+    "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Penitent;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + (Met 'hammer' 18.2 28.6) + '33.50|debuffs|names=' + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 28.7 50.1) +
+    '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + (Met 'reach' 56.2 62) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
     '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 62.1 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
-    "82.00|heal|spell=Lay on Hands;to=$she;amount=4000" + "84.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Heretic;amount=90;crit=0" + "85.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Heretic;amount=200;crit=0;school=2" +
-    '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) + (Met 'stay' 110.3 116.3) + '116.40|done|hits=0'
+    "82.00|heal|spell=Lay on Hands;to=$she;amount=4000" + "84.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Penitent;amount=90;crit=0" + "85.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" +
+    '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) +
+    "125.00|death|$she" + (Met 'her end' 110.3 125.1) + "140.00|death|$he" + (Met 'his end' 125.2 140.1) + (Met 'stay' 140.2 150.3) + '150.40|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'must be purified' (Verdict (Without $good '*purified!')) 'no call'
 ExpectFail 'chapel join him' (Verdict (Without (Without $good '*by=Scarlet Monk*') '*by=Scarlet Abbot*')) 'only one comes'
 ExpectFail 'Crusader Strike' (Verdict (Without $good '*Crusader Strike*')) 'never'
 ExpectFail 'Hammer of Justice' (Verdict ($good -replace '^33.50', '38.00')) 'too long'
-ExpectFail 'nobody strikes him' (Verdict ($good + "60.00|log|SWING_DAMAGE;spell=Attack;by=Heretic;to=$he;amount=300;crit=0")) 'the player strikes the fallen man'
+ExpectFail 'nobody strikes him' (Verdict ($good + "60.00|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=300;crit=0")) 'the player strikes the fallen man'
 ExpectFail 'the fight goes on' (Verdict ($good + '51.00|combat|on=0')) 'out of combat'
 ExpectFail 'below half her health' (Verdict ($good -replace 'health=46', 'health=70')) 'too early'
 ExpectFail 'brings him back' (Verdict ((@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 72 }) -replace 'health=46', 'health=20') + '110.00|done|hits=0')) 'he stays down'
@@ -2132,21 +2133,15 @@ ExpectFail 'falls asleep' (Verdict ($good -replace 'names=Deep Sleep', 'names=')
 ExpectFail 'At your side' (Verdict (Without $good '*milady!')) 'he says nothing'
 ExpectFail 'selected again' (Verdict ($good -replace '80.50\|target\|health=100', '80.50|target|health=10')) 'hardly any health'
 ExpectFail 'both fight on' (Verdict (Without $good '85.00*')) 'she does nothing any more'
-ExpectFail 'takes the player over' (Verdict (Without ((Without ($good -replace 'names=Dominate Mind', 'names=') '1*|control|*') -replace '^116', '170') '*mind')) 'no Dominate Mind'
+ExpectFail 'takes the player over' (Verdict (Without ((Without ($good -replace 'names=Dominate Mind', 'names=') '1*|control|*') -replace '^125', '165' -replace '^140', '180' -replace '^150', '190') '*mind')) 'no Dominate Mind'
 ExpectFail 'keys do nothing' (Verdict (Without (Without $good '100.10*') '110.10*')) 'the player keeps the control'
-ExpectFail 'control back' (Verdict ((Without $good '110.10*') -replace '^116.40', '125.00')) 'never free'
+ExpectFail 'control back' (Verdict ((Without $good '110.10*') -replace '^150.40', '150.50')) 'never free'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*Lay on Hands*')) 'no Lay on Hands in the combat log'
-ExpectSetup 'did not fall' (Verdict ('0.00|ready|Heretic', '120.00|setup|Mograine did not fall', '120.00|done|hits=0')) 'he lives on'
-
-# --- 9.10 Both leaders dead
-$test = '9.10'
-$good = @('0.00|ready|Avenger') + (Met 'select' 0.1 14) + (Met 'pull' 14.1 18) + "35.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 18.1 35.1) + (Met 'reach' 35.2 44) + "55.00|said|by=$she;text=Arise, my champion!" + "58.20|said|by=$he;text=At your side, milady!" + (Met 'risen' 44.1 58.3) +
-    "60.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Avenger;amount=90;crit=0" + "72.00|death|$she" + (Met 'her end' 58.4 72.1) + "92.00|death|$he" + (Met 'his end' 72.2 92.1) + (Met 'stay' 92.2 102.3) + '102.40|done|hits=0'
-Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'dies once' (Verdict ($good + "99.00|death|$he")) 'he dies twice'
-ExpectFail 'second scene' (Verdict ($good + "93.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!")) 'she begins again'
-ExpectFail 'fights on' (Verdict ($good + "95.00|log|SWING_DAMAGE;spell=Attack;by=$she;to=Avenger;amount=90;crit=0")) 'a blow of a dead woman'
-Expect 'INCONCLUSIVE' (Verdict ((Without (Without $good '9?.*') '102*') + '120.00|setup|Mograine lived on' + '120.00|done|hits=0')) 'he lives on'
+ExpectSetup 'did not fall' (Verdict ('0.00|ready|Penitent', '120.00|setup|Mograine did not fall', '120.00|done|hits=0')) 'he lives on'
+ExpectFail 'dies once' (Verdict ($good + "147.00|death|$he")) 'he dies twice'
+ExpectFail 'second scene' (Verdict ($good + "141.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!")) 'she begins again'
+ExpectFail 'neither of them fights on' (Verdict ($good + "145.00|log|SWING_DAMAGE;spell=Attack;by=$she;to=Penitent;amount=90;crit=0")) 'a blow of a dead woman'
+Expect 'INCONCLUSIVE' (Verdict ((Without (Without $good '14?.*') '15*') + '215.00|setup|Mograine lived on' + '215.00|done|hits=0')) 'he lives on to the end'
 
 # --- 9.13 The Corrupted Ashbringer
 $test = '9.13'
@@ -3919,13 +3914,13 @@ ExpectFail 'With the imp' (Verdict ($good -replace '40\.00\|buffs\|names=Demon A
 ExpectSetup 'struck the voidwalker' (Verdict ($good + (& $bite '75.00' 'Zargak'))) 'the voidwalker fought'
 
 $test = '6.251'
-$good = @('0.00|ready|Redeemer', '0.10|life|state=alive;health=900;mana=1200', '0.10|popup|one=none;two=none', '0.10|position|x=1000;y=1000') + (Met 'fight' 14 25) + '40.00|log|SWING_DAMAGE;spell=Attack;by=Hulking Mountain Lion;to=Redeemer;amount=40;crit=0' +
+$good = @('0.00|ready|Lastbreath', '0.10|life|state=alive;health=900;mana=1200', '0.10|popup|one=none;two=none', '0.10|position|x=1000;y=1000') + (Met 'fight' 14 25) + '40.00|log|SWING_DAMAGE;spell=Attack;by=Hulking Mountain Lion;to=Lastbreath;amount=40;crit=0' +
     '40.10|life|state=alive;health=900;mana=1200' + (Met 'spirit' 25.1 40.2) + (Met 'look' 40.3 41.3) + (Met 'heal' 41.4 44) + (Met 'walk' 44.1 46.1) + '55.20|life|state=dead;health=0;mana=0' + (Met 'dead' 46.2 55.2) + '55.30|popup|one=Release Spirit;two=none' + (Met 'end' 55.3 57.3) + '57.40|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'makes a spirit' (Verdict (@('0.00|ready|Redeemer', '0.10|life|state=alive;health=900;mana=1200', '40.10|life|state=dead;health=0;mana=300') + (Late 'spirit' 25.1 115.1) + '115.20|done|hits=0')) 'simply dead'
-Expect 'INCONCLUSIVE' (Verdict (@('0.00|ready|Redeemer', '0.10|life|state=alive;health=900;mana=1200') + (Late 'spirit' 25.1 115.1) + '115.20|done|hits=0')) 'the lion was too weak'
+ExpectFail 'makes a spirit' (Verdict (@('0.00|ready|Lastbreath', '0.10|life|state=alive;health=900;mana=1200', '40.10|life|state=dead;health=0;mana=300') + (Late 'spirit' 25.1 115.1) + '115.20|done|hits=0')) 'simply dead'
+Expect 'INCONCLUSIVE' (Verdict (@('0.00|ready|Lastbreath', '0.10|life|state=alive;health=900;mana=1200') + (Late 'spirit' 25.1 115.1) + '115.20|done|hits=0')) 'the lion was too weak'
 ExpectFail 'full health and mana' (Verdict ($good -replace '40\.10\|life\|state=alive;health=900', '40.10|life|state=alive;health=1')) 'a spirit with 1 health'
-ExpectFail 'leaves it alone' (Verdict ($good + '43.00|log|SWING_MISSED;spell=Attack;by=Hulking Mountain Lion;to=Redeemer;how=IMMUNE')) 'the lion goes on'
+ExpectFail 'leaves it alone' (Verdict ($good + '43.00|log|SWING_MISSED;spell=Attack;by=Hulking Mountain Lion;to=Lastbreath;how=IMMUNE')) 'the lion goes on'
 ExpectFail 'costs no mana' (Verdict ($good + '44.10|life|state=alive;health=900;mana=1015')) 'the heal is paid for'
 ExpectFail 'cannot walk' (Verdict ($good + '45.00|position|x=1000;y=3000')) 'it walks off'
 ExpectFail 'after 15 seconds' (Verdict (($good | Where-Object { $_ -notmatch '\|(dead|end)$|^55|^57' }) + (Late 'dead' 46.2 66.2) + '66.30|done|hits=0')) 'a spirit for ever'
@@ -4114,6 +4109,39 @@ Expect 'INCONCLUSIVE' (Verdict ($good + '31.00|buffs|names=' + '30.90|debuffs|na
 ExpectFail 'rides again' (Verdict $good -packets (& $say 0 0)) 'stays on foot after the fight'
 ExpectSetup 'did not ride' (Verdict $good -packets (& $say 0 60002 0)) 'on foot from the start'
 
+# --- 6.468 and 6.469 A companion under blows
+$test = '6.468'
+$start = @('0.00|ready|Bystander') + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + (Met 'order' 4.1 4.7) + (Met 'friend' 4.8 5.5)
+$even = '6.00|targetcast|start;spell=Fireball;by=Tardy;left=3.00', '9.00|targetcast|succeeded;spell=Fireball;by=Tardy'
+$bite = { param($at) "$at|ally|SWING_DAMAGE;spell=nil;by=Hulking Mountain Lion;to=Tardy;amount=60;crit=0" }
+$late = '10.00|targetcast|start;spell=Fireball;by=Tardy;left=3.00', (& $bite '11.00'), '11.05|targetcast|delayed;spell=Fireball;by=Tardy;left=2.95', (& $bite '13.00'), '13.05|targetcast|delayed;spell=Fireball;by=Tardy;left=1.75', '14.80|targetcast|succeeded;spell=Fireball;by=Tardy',
+    '16.00|targetcast|start;spell=Fireball;by=Tardy;left=3.00', (& $bite '17.00'), '17.05|targetcast|delayed;spell=Fireball;by=Tardy;left=2.95', (& $bite '18.00'), (& $bite '19.00')
+$end = Met 'fight' 5.6 50.6
+$good = $start + $even + $late + $end + '50.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+$never = @(Without $good '*|targetcast|delayed*')
+ExpectFail 'sets the cast bar' (Verdict ($never -replace '^14\.80\|', '13.00|')) 'bites change nothing, as before acf62802'
+$short = $start + $even + @(foreach ($i in 0, 10, 20) { "$(10 + $i).00|targetcast|start;spell=Fireball;by=Tardy;left=3.00"; (& $bite "$(11 + $i).00"); "$(11 + $i).05|targetcast|delayed;spell=Fireball;by=Tardy;left=2.95"; "$(13 + $i).00|targetcast|succeeded;spell=Fireball;by=Tardy" }) + $end + '50.70|done|hits=0'
+ExpectFail 'takes longer' (Verdict $short) 'the bar goes back and the cast is done in the old time'
+ExpectFail 'its own time' (Verdict ($good -replace '^9\.00\|targetcast', '7.00|targetcast')) 'an even cast is over too soon'
+ExpectFail 'gets casts done' (Verdict (Without $good '14.80|*')) 'nothing gets done between the bites'
+Expect 'INCONCLUSIVE' (Verdict ($start + $even + $end + '50.70|done|hits=0')) 'the lion never came'
+
+$test = '6.469'
+$start = @('0.00|ready|Minder') + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 8.8)
+$swing = { param($at, $by, $to, $amount, $more = '') "$at.00|ally|SWING_DAMAGE;spell=nil;by=$by;to=$to;amount=$amount;crit=0$more" }
+$lion = 'Hulking Mountain Lion'
+$fight = { param($crush = ';crushing=1', $hard = 90, $glance = ';glancing=1', $soft = 7)
+    foreach ($i in 0..5) { & $swing (10 + 4 * $i) $lion 'Punchbag' $hard $crush; & $swing (11 + 4 * $i) $lion 'Punchbag' 60; & $swing (12 + 4 * $i) 'Punchbag' $lion $soft $glance; & $swing (13 + 4 * $i) 'Punchbag' $lion 10 }
+}
+$end = (Met 'fight' 8.9 58.9) + '59.00|done|hits=0'
+Expect 'PASS' (Verdict ($start + (& $fight) + $end)) 'good record'
+ExpectFail 'are crushing' (Verdict ($start + (& $fight '' 60) + $end)) 'no crushing blows, as before acf62802'
+ExpectFail 'one and a half' (Verdict ($start + (& $fight ';crushing=1' 60) + $end)) 'crushing in name only'
+ExpectFail 'are glancing' (Verdict ($start + (& $fight ';crushing=1' 90 '' 10) + $end)) 'no glancing blows'
+ExpectFail 'less damage' (Verdict ($start + (& $fight ';crushing=1' 90 ';glancing=1' 10) + $end)) 'glancing in name only'
+Expect 'INCONCLUSIVE' (Verdict ($start + @(& $fight)[0..5] + $end)) 'too few blows'
+
 # --- 6.460 to 6.462 The calm pace
 $test = '6.460'
 $by = '{0}|log|SWING_DAMAGE;spell=Attack;by={1};to={2};amount=9;crit=0'
@@ -4146,13 +4174,163 @@ ExpectFail 'The donkey' (Verdict (Stride 4.75 9.1 6.2)) 'the donkey counts from 
 ExpectFail 'The donkey' (Verdict (Stride 4.75 9.1 11.8)) 'aspect and donkey together'
 
 $test = '6.462'
+# Looks of the world every 150 ms during one way; $behind: how far the follower is, in yards, after so many seconds. Out of step with the clock by a tick now and then.
+function Walked([int] $step, [scriptblock] $behind, [string] $who = 'Outrider') {
+    $c = [cultureinfo]::InvariantCulture; $spot = { param($yards) '{0}/0.00' -f ([double] $yards).ToString('0.00', $c) }
+    $rows = for ($ms = 0; $ms -le 16000; $ms += 150) {
+        $seconds = [math]::Min($ms, 14700) / 1000 + $(if ($ms % 450) { 0 } else { 0.05 })
+        $imp = [math]::Max(0.0, $seconds - 1) * 4.75
+        "pace step=$step at=$(1000000 * $step + $ms) who=me=$(& $spot ([math]::Floor($seconds * 2) / 2 * 4.75)),$who=$(& $spot (& $behind $seconds)),pet=$(& $spot $imp)"
+    }
+    ($rows -join "`n") + "`n"
+}
+$even = { param($s) [math]::Max(0.0, $s - 0.5) * 4.75 }
 $good = @('0.00|ready|Rambler', $summon) + (Met 'summon' 0.1 3) + '12.00|petnear|ten=1' + (Met 'imp' 3.1 14) + (Met 'stand' 14.1 17.1) + (Along 17.4 4.75 14.7) + (Met 'there' 17.2 33.2) + (Along 33.5 -4.75 14.7 70) + (Met 'back' 33.3 49.3) + '49.40|done|hits=0'
-$say = { param($away = '3.5') (Companions 3 28 4.75 0 "Outrider=$away/0/0") + (Companions 4 28 4.75 0 "Outrider=$away/0/0") }
+$say = { param($away = '3.5') (Companions 3 28 4.75 0 "Outrider=$away/0/0") + (Companions 4 28 4.75 0 "Outrider=$away/0/0") + (Walked 3 $even) + (Walked 4 $even) }
 Expect 'PASS' (Verdict $good -packets (& $say)) 'good record'
+$told = (Companions 3 28 4.75 0 'Outrider=2.4/0/0') + (Companions 4 28 4.75 0 'Outrider=2.4/0/0')
+# The walk of this test played on build eb8a8af, where the companion ran and stood still by turns and the imp did not.
+$played = ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'checks\6.462-eb8a8af.txt')) -replace "`r")
+$verdict = Verdict $good -packets ($told + $played)
+ExpectFail 'without stopping' $verdict 'the companion of build eb8a8af'
+if (($verdict -join "`n") -match '(?m)^\W*FAIL.*so does the imp') { throw '6.462 : the imp of build eb8a8af walked evenly' }
+# The same walk played on the repair of D-80.
+$played = ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'checks\6.462-8cbb7c25.txt')) -replace "`r")
+Expect 'PASS' (Verdict $good -packets ($told + $played)) 'the companion of build 8cbb7c25'
+ExpectFail 'without stopping' (Verdict $good -packets ($told + (Walked 3 $even) + (Walked 4 { param($s) [math]::Floor($s) * 4.75 }))) 'a jump each second on the way back only'
+ExpectFail 'without stopping' (Verdict $good -packets ($told + (Walked 3 { param($s) $s * 4.75 - $(if ($s -gt 6 -and $s -lt 7) { ($s - 6) * 4.75 } elseif ($s -ge 7) { 4.75 } else { 0 }) }) + (Walked 4 $even))) 'one stop of a second'
+Expect 'INCONCLUSIVE' (Verdict $good -packets $told) 'the world told no places'
+Expect 'INCONCLUSIVE' (Verdict $good -packets ($told + (Walked 3 $even) + (Walked 4 $even 'Somebody'))) 'the companion was not there on the way back'
 ExpectFail 'companion stays close' (Verdict $good -packets (& $say '24.0')) 'the companion falls behind'
 ExpectFail 'imp too' (Verdict ($good + '25.00|petnear|ten=0' + '29.00|petnear|ten=1') -packets (& $say)) 'the imp falls behind'
 Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*|position|*') -packets (& $say)) 'nobody walked'
+
+# --- 5.7 to 9.2 of round 26: orders to a companion, heals between the two, and scenes with a character of their own
+function Friend([string] $owner) { @("0.00|ready|$owner") + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) }
+
+$test = '6.279'
+$frame = (Friend 'Overseer') + '3.00|petbar|level=70;names=Vampiric Embrace/Power Word: Shield/Flash Heal' + '3.00|buffs|names=Battle Shout' + (Met 'embrace' 4.1 5.5)
+$good = $frame + '8.00|buffs|names=Battle Shout/Power Word: Shield' + (Met 'shield' 5.6 8) + (Met 'keep' 8.1 11.1) + '11.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'gets Vampiric Embrace' (Verdict ((Friend 'Overseer') + '3.00|petbar|level=70;names=Vampiric Embrace' + (Late 'embrace' 4.1 18.1) + '18.20|done|hits=0')) 'the first click does nothing'
+ExpectFail 'I get the shield' (Verdict ($frame + (Late 'shield' 5.6 19.6) + (Met 'keep' 19.7 22.7) + '22.80|done|hits=0')) 'the second click does nothing'
+ExpectFail 'it stays' (Verdict ($good + '10.00|buffs|names=Battle Shout')) 'gone at once'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace '^3.00\|buffs\|names=Battle Shout', '3.00|buffs|names=Power Word: Shield')) 'the shield was there before'
+ExpectSetup 'not on the bar' (Verdict ($good -replace 'Vampiric Embrace/', '')) 'another bar'
+
+$test = '6.295'
+$frame = (Friend 'Overseer') + '3.00|petbar|level=46;names=Auto Shot/Explosive Trap' + (Met 'quiet' 4.1 10.1)
+$bursts = @(1..3 | ForEach-Object { Ally 12.5 'Trapster' 'Explosive Trap Effect' 150 })
+$good = $frame + $bursts + (Met 'trap' 10.2 12.5) + (Met 'burst' 12.6 14.6) + '14.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'trap goes off' (Verdict ($frame + (Late 'trap' 10.2 25.2) + '25.30|done|hits=0')) 'no trap'
+ExpectFail 'with damage' (Verdict ($good -replace 'amount=150', 'amount=0')) 'it burns nobody'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (Missed 12.5 'Trapster' 'Explosive Trap Effect') + (Met 'trap' 10.2 12.5) + (Met 'burst' 12.6 14.6) + '14.70|done|hits=0')) 'everybody resists it'
+Expect 'INCONCLUSIVE' (Verdict ($good + (Ally 6 'Trapster' 'Explosive Trap Effect'))) 'a trap before the click'
+ExpectSetup 'not on the bar' (Verdict ($good -replace 'names=Auto Shot/Explosive Trap', 'names=Auto Shot')) 'another bar'
+
+$test = '6.296'
+$frame = (Friend 'Overseer') + '3.00|petbar|level=45;names=Attack/Flametongue Weapon' + '3.50|caster|success;spell=Flametongue Weapon;id=16339' + (Met 'quiet' 4.1 10.1)
+$blows = @(1..4 | ForEach-Object { Ally (15 + 2 * $_) 'Flamehand' 'Attack' 90 'SWING_DAMAGE' })
+$good = $frame + '10.60|caster|success;spell=Flametongue Weapon;id=16339' + (Met 'click' 10.2 14.2) + $blows + (Ally 17.1 'Flamehand' 'Flametongue Attack' 20) + (Met 'burn' 14.3 17.1) + (Met 'more' 17.2 25.2) + '25.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'click makes it cast' (Verdict (Without $good '10.60*')) 'only the one at its arrival'
+ExpectFail 'without an error' (Verdict ($good + '10.70|error|You have no weapon equipped')) 'an error'
+ExpectFail 'blows burn' (Verdict ((Without (Without (Without $good '*Flametongue Attack*') '*burn') '*more') + (Late 'burn' 14.3 39.3))) 'no fire'
+Expect 'INCONCLUSIVE' (Verdict ((Without (Without (Without (Without $good '*Flametongue Attack*') '*burn') '*more') '*SWING*') + (Late 'burn' 14.3 39.3))) 'it struck nobody'
+ExpectSetup 'not on the bar' (Verdict ($good -replace 'names=Attack/Flametongue Weapon', 'names=Attack')) 'another bar'
+
+$test = '6.298'
+$frame = (Friend 'Overseer') + '3.00|petbar|level=46;names=Blizzard'
+$waves = { param([int] $each) @(1..7 | ForEach-Object { $at = 5 + $_; @(1..$each | ForEach-Object { Ally $at 'Snowfall' 'Blizzard' 120 }) }) }
+$end = (Met 'storm' 4.1 6) + (Met 'waves' 6.1 14.1) + '14.20|done|hits=0'
+Expect 'PASS' (Verdict ($frame + (& $waves 4) + $end)) 'good record'
+ExpectFail 'more than one enemy' (Verdict ($frame + (& $waves 1) + $end)) 'only the selected one'
+ExpectFail 'wave after wave' (Verdict ($frame + @((& $waves 4)[0..3]) + $end)) 'one wave'
+ExpectFail 'after the click' (Verdict ($frame + (Late 'storm' 4.1 19.1) + '19.20|done|hits=0')) 'nothing falls'
+ExpectSetup 'not on the bar' (Verdict (($frame -replace 'names=Blizzard', 'names=Fireball') + (& $waves 4) + $end)) 'another bar'
+
+$test = '6.299'
+$both = { param([double] $at) $s = ('{0:0.00}' -f $at).Replace(',', '.'); "$s|log|SPELL_HEAL;spell=Prayer of Healing;by=Soother;to=Sufferer;amount=460;crit=0", "$s|ally|SPELL_HEAL;spell=Prayer of Healing;by=Soother;to=Soother;amount=460;crit=0" }
+$first = (Friend 'Sufferer') + '3.00|petbar|level=45;names=Prayer of Healing/Smite' + '3.00|own|health=4070' + '3.00|pet|name=Soother;health=100;max=1022' + '20.00|pet|name=Soother;health=74;max=1022' + (Met 'bitten' 4.1 20) + '25.00|own|health=2370' + (Met 'tapped' 20.1 25)
+$heal = (& $both 28.5) + '28.60|own|health=2830' + '28.60|pet|name=Soother;health=98;max=1022' + (Met 'prayer' 25.1 28.5) + (Met 'after' 28.6 29.6)
+$later = (Met 'role' 29.7 30.2) + (Met 'again' 30.3 39.3) + (& $both 42) + (Met 'itself' 39.4 64.4) + '64.50|done|hits=0'
+Expect 'PASS' (Verdict ($first + $heal + $later)) 'good record'
+ExpectFail '6.299: a click' (Verdict ($first + (Late 'prayer' 25.1 39.1) + '39.20|done|hits=0')) 'the click does nothing'
+ExpectFail '6.299: my health rises' (Verdict (($first + $heal + $later) -replace 'health=2830', 'health=2375')) 'my health stays'
+ExpectFail '6.299: and that of the companion' (Verdict (Without ($first + $heal + $later) '28.50|ally*')) 'only me'
+ExpectFail '6.302' (Verdict (Without ($first + $heal + $later) '42.00*')) 'not by itself'
+ExpectFail '6.302' (Verdict (Without ($first + $heal + $later) '42.00|ally*')) 'a heal for one'
+ExpectSetup 'not on the bar' (Verdict (($first -replace 'Prayer of Healing/', '') + $heal + $later)) 'another bar'
+
+$test = '6.34'
+$good = (Friend 'Votary') + '3.00|pet|name=Soother;health=100;max=1022' + '30.00|pet|name=Soother;health=54;max=1022' + (Met 'bitten' 4.1 30) + '30.50|chat|Threat on Hulking Mountain Lion:' + '30.50|chat|1. Soother 160' + (Met 'before' 30.1 32.1) + (Met 'friend' 32.2 33) +
+    '35.00|log|SPELL_HEAL;spell=Flash Heal;by=Votary;to=Soother;amount=300;crit=0' + (Met 'heal' 33.1 35) + (Met 'back' 35.1 36) + '36.50|chat|Threat on Hulking Mountain Lion:' + '36.50|chat|1. Soother 170' + '36.50|chat|2. You 150 (88%)' + (Met 'list' 36.1 36.5) + (Met 'read' 36.6 38.3) + '38.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'puts me on the list' (Verdict (Without $good '*You 150*')) 'I am not on it'
+ExpectFail 'half of the health' (Verdict ($good -replace 'You 150', 'You 300')) 'all of it'
+ExpectFail 'not on the list before' (Verdict ($good + '30.60|chat|2. You 40 (25%)')) 'there already'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'health=54', 'health=80')) 'a part of the heal was too much'
+ExpectSetup 'did damage' (Verdict ($good + '20.00|log|SPELL_DAMAGE;spell=Smite;by=Votary;to=Hulking Mountain Lion;amount=9;crit=0')) 'a blow of the priest'
+ExpectSetup 'not one' (Verdict ($good + '36.20|log|SPELL_HEAL;spell=Flash Heal;by=Votary;to=Soother;amount=300;crit=0')) 'two heals'
+
+$test = '6.439'
+$lion = 'Hulking Mountain Lion'
+$bite = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SWING_DAMAGE;spell=Attack;by=$lion;to=Soother;amount=30;crit=0" }
+$part = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|log|DAMAGE_SPLIT;spell=Blessing of Sacrifice;by=$lion;to=Martyr;amount=13;crit=0" }
+$good = (Friend 'Martyr') + '3.00|own|health=4397' + (& $bite 8) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 9) + (Met 'blessing' 9.1 10) + (& $bite 12) + (& $part 12) + '12.10|own|health=4384' + (& $bite 14) + (& $part 14) + '14.10|own|health=4371' + (Met 'shared' 10.1 22.1) +
+    (Met 'shield' 22.2 23) + (& $bite 25) + (& $bite 27) + (& $bite 29) + (Met 'safe' 23.1 31.1) + '31.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'My health falls' (Verdict (Without $good '1?.10|own*')) 'nothing happens to me'
+ExpectFail 'combat log shows' (Verdict (Without $good '*SPLIT*')) 'no line'
+ExpectFail 'Divine Shield stops' (Verdict ($good + '27.10|own|health=4350')) 'it goes on'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '25.00*') '27.00*')) 'hardly bitten under the shield'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '14.00*') '14.10*')) 'one bite says little'
+
+$test = '6.54'
+$sentry = 'Scarshield Sentry'
+$good = @('0.00|ready|Gatekeeper') + "1.00|log|SPELL_DAMAGE;spell=Shoot;by=$sentry;to=Gatekeeper;amount=90;crit=0" + (Met 'attacked' 0.1 1) + "9.00|log|SPELL_DAMAGE;spell=Multi-Shot;by=$sentry;to=Gatekeeper;amount=120;crit=0" + (Met 'fight' 1.1 26.1) + '26.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'uses Shoot' (Verdict ($good -replace 'SPELL_DAMAGE;spell=(Shoot|Multi-Shot)', 'SWING_DAMAGE;spell=Attack')) 'only plain blows'
+ExpectFail 'uses Shoot' (Verdict ($good -replace 'spell=(Shoot|Multi-Shot)', 'spell=Strike')) 'the spell of another kind'
+ExpectSetup 'no Sentry attacked' (Verdict ('0.00|ready|Gatekeeper', '40.00|setup|no Sentry attacked', '40.00|done|hits=0')) 'nobody comes'
+
+$test = '9.2'
+$good = @('0.00|ready|Inquest') + (Met 'select' 0.1 1) + (Met 'pull' 1.1 4) + '31.00|death|Interrogator Vishas' + (Met 'fall' 4.1 31) + '31.40|said|by=Vorrel Sengutz;text=Finally. The bastard got what he deserved.' + (Met 'words' 31.1 31.4) + (Met 'stay' 31.5 33.5) + '33.60|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Vorrel is glad' (Verdict ((Without (Without $good '*Vorrel*') '*words') + (Late 'words' 31.1 39.1))) 'not a word'
+ExpectFail 'Vorrel is glad' (Verdict ($good -replace 'by=Vorrel Sengutz', 'by=Scarlet Scryer')) 'somebody else'
+ExpectFail 'says it once' (Verdict ($good + '32.50|said|by=Vorrel Sengutz;text=Finally. The bastard got what he deserved.')) 'twice'
+ExpectSetup 'did not die' (Verdict ('0.00|ready|Inquest', '100.00|setup|Vishas did not die', '100.00|done|hits=0')) 'he lives'
+
+$test = '7.5'
+$good = @('0.00|ready|Jailbreaker') + (Met 'select' 0.1 1) + (Met 'pull' 1.1 4) + '25.00|death|Rethilgore' + (Met 'fall' 4.1 25) + '25.20|said|by=Deathstalker Adamant;text=Lok Ogar' + '25.20|said|by=Sorcerer Ashcrombe;text=For once I agree with you... scum.' + (Met 'words' 25.1 31.1) + '31.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Adamant says' (Verdict (Without $good '*Adamant*')) 'only one speaks'
+ExpectFail 'Ashcrombe says' (Verdict (Without $good '*Ashcrombe*')) 'only the other speaks'
+ExpectFail 'about his death' (Verdict ($good -replace 'For once I agree with you... scum.', 'Follow me.')) 'other words'
+ExpectFail 'Adamant says' (Verdict ($good -replace '^25.20\|said\|by=Deathstalker', '10.00|said|by=Deathstalker')) 'long before'
+
+$test = '7.7'
+$fen = 'Fenrus the Devourer'; $void = "Arugal's Voidwalker"
+$good = @('0.00|ready|Wolfslayer') + (Met 'select' 0.1 1) + (Met 'pull' 1.1 4) + "9.00|death|$fen" + (Met 'fall' 4.1 9) + '9.20|said|by=Archmage Arugal;text=Who dares interfere with the Sons of Arugal?' + (Met 'call' 9.1 9.2) + "21.90|who|name=$void" + (Met 'walkers' 9.3 21.9) + (Met 'hit' 22 26) +
+    "26.10|death|$void" + "29.00|death|$void" + "33.00|death|$void" + "37.00|death|$void" + (Met 'kill' 26.1 66.1) + '67.00|who|name=none' + (Met 'left' 66.2 70.2) + '70.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Arugal calls' (Verdict ((Without (Without $good '*Who dares*') '*call') + (Late 'call' 9.1 17.1))) 'not a word'
+ExpectFail 'Voidwalkers come' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 9.3 }) + (Late 'walkers' 9.3 34.3) + '34.40|done|hits=0')) 'nobody comes'
+ExpectFail 'before the flash' (Verdict ($good -replace '^21\.90?\|', '12.00|')) 'much too early'
+ExpectFail 'Four of them' (Verdict (Without $good '37.00*')) 'three'
+ExpectFail 'Four of them' (Verdict ($good + "41.00|death|$void")) 'five'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '37.00*') -replace 'name=none', "name=$void")) 'one lives on'
+
+$test = '5.7'
+$walk = (Met 'select' 1 2) + (Met 'view' 2.1 3) + (Met 'rest' 3.1 4.6) + (Met 'turn' 4.7 8) + (Met 'near' 8.1 12) + (Met 'face' 12.1 13)
+$good = @('0.00|ready|Bearslayer') + '0.90|chat|Wolves: 25 of 25 alive' + (Met 'all' 0.1 0.9) + $walk + '16.00|death|Young Forest Bear' + (Met 'kill' 13.1 16) + (Met 'rest after' 16.1 18.1) + '18.40|chat|Wolves: 25 of 25 alive' + (Met 'later' 18.2 21.2) + '21.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'bear changes nothing' (Verdict ($good -replace '^18.40\|chat\|Wolves: 25', '18.40|chat|Wolves: 24')) 'one less'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '18.40*')) 'no second answer'
+ExpectSetup 'wolf died' (Verdict ($good + '15.00|death|Gray Forest Wolf')) 'a wolf too'
 
 # --- 6.415 to 6.418 Raids
 $test = '6.415'
@@ -4223,7 +4401,10 @@ if ($line -ne 'company step=3 speed=4.75 mount=0 who=Raidtank=5.0/60002/1') { th
 $back = @(CompanyIn "x`n$line`n" @(@{ Observe = @{ name = 'a' } }, @{ Observe = @{ name = 'b' } }, @{ Observe = @{ name = 'c' } }, @{ Observe = @{ name = 'd' } }) 'd')
 if ($back.Count -ne 1 -or $back[0].Who['Raidtank'].Away -ne 5 -or !$back[0].Who['Raidtank'].Fight) { throw 'company line is not read back' }
 if (@((CompanyIn (CompanyLine 0 ('{"x":1,"y":1,"runSpeed":7,"mount":0,"companions":[]}' | ConvertFrom-Json)) @(@{ Observe = @{ name = 'a' } }) 'a').Who.Keys).Count) { throw 'nobody is there, and somebody was read' }
-$cases += 3
+$answer = '{"now":123456,"x":10,"y":20.5,"companions":[{"name":"Raidtank","x":13,"y":24},{"name":"Raidheal","x":null}],"pet":{"name":"Imp","x":-1.25,"y":0}}' | ConvertFrom-Json
+$line = PaceLine 3 $answer
+if ($line -ne 'pace step=3 at=123456 who=me=10.00/20.50,Raidtank=13.00/24.00,pet=-1.25/0.00') { throw "pace line: $line" }
+$cases += 4
 # --- end of round 25
 
 # The same distance at another pace.

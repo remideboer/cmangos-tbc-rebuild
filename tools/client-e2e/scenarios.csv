@@ -1,4 +1,4 @@
-test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark
+test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark;companions
 2.1;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
 2.11;;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Alone with one bandit
 2.4;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;240;;;;;yes;Charge moves it
@@ -260,7 +260,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.431;;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002
 6.390;;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
-6.406;6;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
+6.406;14;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
 6.425;;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
 6.423;;Midcaller;;Hulking Mountain Lion;30;12;none;60;230;688*1/7641*3;;;yes;yes;With Onlooker as companion
 6.403;;Packhunter;;Witherbark Troll/Witherbark Headhunter/Witherbark Shadowcaster;;;none;20;180;;;;;yes;Once per start of the world: the five trolls run past, and do not come back
@@ -277,37 +277,50 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.409;;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-off
 6.440;;Scripted;;Makasgar;14;12;none;60;70;;;;;;Needs Scripts.Enable = 1
 6.441;;Scripted;;Makasgar;14;12;leave;60;200;;;;yes;yes;Needs Scripts.Enable = 1. After 6.440
-6.251;7;Redeemer;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world, and not in one round with 6.294
+6.251;4;Lastbreath;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world
 6.301;;Bleeder;;Theramore Combat Dummy;16;12;none;60;190;27222*5/27209*2;;;;;With Medic as companion, before 6.348
 6.262;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;230;1499*1/14303*1;;;;yes;
 6.275;;Captain;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Pyrene as companion
-6.294;;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;yes;yes;With Rager as companion, who kills the lion. Not in one round with 6.251
+6.294;5;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;yes;yes;With Rager as companion, who kills the lion
 6.233;;Rager;;Theramore Combat Dummy;8;12;none;60;210;;;;;;With Captain as companion
 6.278;;Captain;;Theramore Combat Dummy;8;12;none;60;170;;;;;;With Umbral as companion
 6.277;;Captain;;Theramore Combat Dummy;8;12;none;60;150;;;;;;With Umbral as companion
 2.6d;;Shocker;;Hulking Mountain Lion;30;12;none;60;200;20473*1;;;;yes;With Bruised as companion, who fights the lion
-2.9;4;Gravebite;;Scarlet Warrior;22;12;leave;60;200;27222*5/27209*1/20577*1;;;yes;yes;
-6.187;3;Lookout;;Wildthorn Lurker;42;12;none;60;130;;;;;yes;Walks up to it
+2.9;3;Gravebite;;Scarlet Warrior;22;12;leave;60;200;27222*5/27209*1/20577*1;;;yes;yes;
+6.187;;Lookout;;Wildthorn Lurker;42;12;none;60;130;;;;;yes;Walks up to it
 6.261;2;Igniter;;;;;none;60;100;;8485*1;;;yes;
-6.238;5;Linker;;Young Stranglethorn Tiger;45;12;none;60;290;697*2/688*1/19028*2;6265*3;;;yes;
+6.238;;Linker;;Young Stranglethorn Tiger;45;12;none;60;290;697*2/688*1/19028*2;6265*3;;;yes;
 6.412;;Ritualist;;;;;none;60;130;29893*1;;;;;With Acolyte and Chanter as companions. A person clicks the Soulwell
 6.413;;Tablemage;;;;;none;60;130;43987*1;;;;;With Acolyte and Chanter as companions. A person clicks the table
 6.414-a;;Ritualist;;;;;none;60;420;698*1;;;;;Two clients: run-two-clients.ps1 -Test 6.414
 6.414-b;;Commoner;;;;;none;1;290;;;;;yes;Two clients
-6.348;8;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
-9.3;19;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
-9.5;20;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
-9.7;no;Heretic;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard;22;12;meet;60;390;;;;;yes;For round 26: the chapel, more than forty, kills the character after 41 seconds, and the check has no companion
-9.10;no;Avenger;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard;22;12;meet;60;330;;;;yes;yes;For round 26: the chapel, more than forty, kills the character after 50 seconds
-9.13;;Ashbearer;189 1010 1399.3;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;460;;;;;yes;Two Myrmidons stand before the door
-6.451;9;Donkeyrider;;;;;none;60;310;60002*1;;;;;
-6.452;10;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
-6.453;11;Wayfarer;;Defias Cutpurse;34;12;none;60;170;60002*1;;;yes;yes;With Outrider as companion
-6.461;12;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
-6.462;13;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
-6.460;14;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
+6.348;;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
+9.3;;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
+9.5;;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
+9.7;20;Penitent;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;490;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer/Chaplain healer/Sexton healer
+9.13;19;Ashbearer;189 1010 1399.3;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;460;;;;;yes;Two Myrmidons stand before the door
+6.451;;Donkeyrider;;;;;none;60;310;60002*1;;;;;
+6.452;;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
+6.453;;Wayfarer;;Defias Cutpurse;34;12;none;60;170;60002*1;;;yes;yes;With Outrider as companion
+6.461;;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
+6.462;23;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
+6.460;;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
 6.415;15;Raidlead;;Theramore Combat Dummy;20;12;none;60;190;;;;;yes;With nine companions
-6.416;16;Raidlead;any;;;;none;60;190;27149*1;;;;;With nine companions
-6.417;17;Raidlead;any;;;;none;60;160;;;;;;With nine companions
-6.418-a;18;Raidlead;any;;;;none;60;400;;;;;;Two clients: run-two-clients.ps1 -Test 6.418
+6.416;;Raidlead;any;;;;none;60;190;27149*1;;;;;With nine companions
+6.417;;Raidlead;any;;;;none;60;160;;;;;;With nine companions
+6.418-a;;Raidlead;any;;;;none;60;400;;;;;;Two clients: run-two-clients.ps1 -Test 6.418
 6.418-b;;Commoner;;;;;none;1;270;;;;;;Two clients
+6.279;6;Overseer;;Theramore Combat Dummy;20;12;none;60;110;;;;;;With Votary as companion;
+6.295;7;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Trapster as companion;
+6.296;8;Overseer;;Theramore Combat Dummy;20;12;none;60;120;;;;;;With Flamehand as companion;
+6.298;9;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Snowfall as companion;
+6.299;11;Sufferer;;Hulking Mountain Lion;34;12;none;60;160;27222*3;;;;;Rows 6.299 and 6.302. With Soother as companion;
+6.34;10;Votary;;Hulking Mountain Lion;34;12;none;60;150;9472*1;;;;;With Soother as companion;
+6.439;12;Martyr;;Hulking Mountain Lion;34;12;none;60;150;27148*1/1020*1;;;;;With Soother as companion;
+6.54;13;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
+9.2;18;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
+7.5;16;Jailbreaker;33 -244 2130;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
+7.7;17;Wolfslayer;33 -145 2171.4;Fenrus the Devourer;20;12;strike;60;220;;;;yes;yes;Only after a new start of the world;
+5.7;1;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
+6.468;25;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
+6.469;24;Minder;;Hulking Mountain Lion;34;12;none;70;130;;;2061 on Punchbag;;;With Punchbag as companion;Punchbag

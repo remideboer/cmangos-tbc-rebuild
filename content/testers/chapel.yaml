@@ -1,0 +1,81 @@
+# The chapel of the Scarlet Monastery with four companions: more than forty Scarlets join Mograine. Lastbreath and Bearslayer stand elsewhere.
+# Login tester33, same password as tester.
+account: tester33
+characters:
+  # In the chapel, 20 yards from Mograine. Level 42: a level 70 resists every spell of them. Consecration and Righteous
+  # Fury keep the Scarlets on the paladin, or they go for the healers. Without healers it lives 38 seconds.
+  - name: Penitent
+    tests: "9.7 - 9.11"
+    race: human
+    class: paladin
+    level: 42
+    at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
+    zone: 796
+    spells: [198]                                         # One-Handed Maces
+    items: [30058, 32375, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
+    bar: [6603, 20922, 25780, 642, 2800]                  # Attack, Consecration, Righteous Fury, Divine Shield, Lay on Hands
+
+  # The armor of Absolution. Greater Heal, Flash Heal, Renew, Prayer of Healing, Power Word: Shield.
+  - name: Almoner
+    tests: "companion of 9.7 - 9.11"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
+    zone: 85
+    items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
+    bar: [25213, 25235, 25222, 25308, 25218]
+
+  - name: Chaplain
+    tests: "companion of 9.7 - 9.11"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
+    zone: 85
+    items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
+    bar: [25213, 25235, 25222, 25308, 25218]
+
+  - name: Sexton
+    tests: "companion of 9.7 - 9.11"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
+    zone: 85
+    items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
+    bar: [25213, 25235, 25222, 25308, 25218]
+
+  - name: Verger
+    tests: "companion of 9.7 - 9.11"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
+    zone: 85
+    spells: [199]
+    items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
+    bar: [6603]
+
+  # 25 yards from another lone lion (16727), which kills the priest within a minute.
+  - name: Lastbreath
+    tests: "6.251"
+    race: human
+    class: priest
+    level: 30
+    at: {map: 0, x: 537.4, y: -1411.7, z: 63.2, o: 3.14}
+    zone: 36
+    spells: [20711]                                       # Spirit of Redemption, a talent
+    bar: [9472, 596]                                      # Flash Heal, Prayer of Healing
+
+  # Elwynn Forest: tester2 is full. 10 yards from a Young Forest Bear (spawn 79614) that walks about 30 yards.
+  - name: Bearslayer
+    tests: "5.7"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -9780.8, y: -653.4, z: 40.0, o: 0}
+    zone: 12
+    spells: [197]
+    items: [12784]
+    bar: [6603]                                           # Attack

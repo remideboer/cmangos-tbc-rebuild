@@ -1,0 +1,107 @@
+# Orders to a companion on its bar, heals between the two, and scenes that need a character of their own. Login tester32, same password as tester.
+account: tester32
+characters:
+  # Theramore: the dummies strike nobody and nobody else joins.
+  - name: Overseer
+    tests: "6.279, 6.295, 6.296, 6.298"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 4}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [197]                                         # Two-Handed Axes
+    items: [12784]                                        # Arcanite Reaper
+    bar: [6603]                                           # Attack
+
+  - name: Votary
+    tests: "6.34, companion of 6.279"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}  # with Soother at the lion, see Sufferer
+    zone: 36
+    spells: [15286]                                       # Vampiric Embrace, a talent
+    # Vampiric Embrace, Power Word: Shield, Flash Heal rank 2: Soother has a thousand health
+    bar: [15286, 25218, 9472]
+
+  - name: Flamehand
+    tests: "companion of 6.296"
+    race: tauren
+    class: shaman
+    level: 45
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    items: [1721]                                         # Viking Warhammer
+    bar: [6603, 16339]                                    # Attack, Flametongue Weapon
+
+  - name: Trapster
+    tests: "companion of 6.295"
+    race: dwarf
+    class: hunter
+    level: 46
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    items: [2507, {id: 2512, count: 200}]                 # Laminated Recurve Bow, Rough Arrow
+    spells: [264]                                         # Bows
+    bar: [75, 14316]                                      # Auto Shot, Explosive Trap
+
+  - name: Snowfall
+    tests: "companion of 6.298"
+    race: human
+    class: mage
+    level: 46
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    bar: [10185]                                          # Blizzard
+
+  # Alterac Mountains, 17 yards from a Hulking Mountain Lion (16739) that stands alone. The lion wounds Soother, and Life Tap wounds Sufferer.
+  - name: Sufferer
+    tests: "6.299, 6.302"
+    race: human
+    class: warlock
+    level: 70
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
+    zone: 36
+    bar: [27222]                                           # Life Tap
+
+  - name: Soother
+    tests: "companion of 6.34, 6.299, 6.302 and 6.439"
+    race: human
+    class: priest
+    level: 45
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
+    zone: 36
+    bar: [996, 585]                                       # Prayer of Healing, Smite rank 1: the lion lives on
+
+  - name: Martyr
+    tests: "6.439"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
+    zone: 36
+    bar: [27148, 1020]                                    # Blessing of Sacrifice, Divine Shield
+
+  # Shadowfang Keep, in front of Rethilgore; the two prisoners are still in their cells.
+  - name: Jailbreaker
+    tests: "7.5"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 33, x: -244.0, y: 2130.0, z: 81.2, o: 3.85}
+    zone: 209
+    spells: [199]                                         # Two-Handed Maces
+    items: [13045]                                        # Viscous Hammer
+    bar: [6603]                                           # Attack
+
+  # In the hall of Fenrus.
+  - name: Wolfslayer
+    tests: "7.7"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 33, x: -145.0, y: 2171.4, z: 128.8, o: 6.0}
+    zone: 209
+    spells: [199, 202]
+    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
+    bar: [6603]

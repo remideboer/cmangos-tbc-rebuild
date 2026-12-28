@@ -685,6 +685,23 @@ do
     assert(has("met|tick") and has("ally|SPELL_PERIODIC_DAMAGE;spell=Ignite;by=Helper;to=Bear;amount=70") and has("petbuffs|names="))
 end
 
+-- 6.468 and 6.469: the cast bar of a companion that is hit, and the two kinds of blows between unequal levels.
+run(plan({ { name = "wait", cond = "wait", wait = 60, seconds = 90 } }, { ally = "Helper", targetCasts = true }))
+do
+    local old = UnitCastingInfo
+    unit.target = { name = "Helper", health = 100, max = 100 }
+    UnitCastingInfo = function() return "Fireball", "Rank 5", "Fireball", "", 0, (GetTime() + 3) * 1000 end
+    onEvent(nil, "UNIT_SPELLCAST_START", "target", "Fireball", "Rank 5"); assert(has("targetcast|start;spell=Fireball;by=Helper;left=3.00"))
+    onEvent(nil, "UNIT_SPELLCAST_DELAYED", "target"); assert(has("targetcast|delayed;spell=Fireball;by=Helper;left=3.00"))
+    UnitCastingInfo = function() end
+    onEvent(nil, "UNIT_SPELLCAST_SUCCEEDED", "target", "Fireball"); assert(has("targetcast|succeeded;spell=Fireball;by=Helper"))
+    onEvent(nil, "UNIT_SPELLCAST_DELAYED", "party1"); assert(not has("by=party1"))
+    UnitCastingInfo, unit.target = old, nil
+    local function swing(by, to, ...) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SWING_DAMAGE", by, by, 0, to, to, 0, ...); tick(1) end
+    swing("Bear", "Helper", 90, 1, 0, 0, 0, nil, nil, 1); assert(has("by=Bear;to=Helper;amount=90;crit=0;crushing=1"))
+    swing("Helper", "Bear", 7, 1, 0, 0, 0, nil, 1, nil); assert(has("by=Helper;to=Bear;amount=7;crit=0;glancing=1"))
+end
+
 -- 6.204 to 6.214: the bar, the cast and the distance of a pet, whose name nobody knows before; the other hand; the number on an icon.
 local petbar
 function GetPetActionInfo(i) return petbar[i] end

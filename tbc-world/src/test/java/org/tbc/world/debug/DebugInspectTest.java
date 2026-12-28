@@ -44,6 +44,26 @@ class DebugInspectTest {
     }
 
     @Test
+    void inspectPlayerShouldTellWhenAndWhereThePetStands() {
+        World world = World.inMemory();
+        Player hunter = loginHunter(world, "Hunt");
+        hunter.pet = new Pet();
+        hunter.pet.guid = 0xF140000000000001L;
+        assertFalse(DebugInspect.inspectPlayer(world, "Hunt").contains("\"petType\":0,\"x\""));
+        org.tbc.world.entity.Creature body = new org.tbc.world.entity.Creature();
+        body.guid = hunter.pet.guid;
+        body.pet = true;
+        body.x = 12.5f;
+        body.y = -3.5f;
+        world.mapOf(hunter).creatures.put(body.guid, body);
+
+        String json = DebugInspect.inspectPlayer(world, "Hunt");
+
+        assertTrue(json.contains("\"x\":12.5,\"y\":-3.5}"), json);
+        assertTrue(json.contains("\"now\":" + world.nowMs() + ","), json);
+    }
+
+    @Test
     void inspectPlayerWhenFightingShouldShowTheChanceToMiss() {
         World world = World.inMemory();
         Player hunter = loginHunter(world, "Hunt");

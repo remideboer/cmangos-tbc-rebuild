@@ -888,7 +888,8 @@ local function sample(now)
 end
 
 -- Position of the critical flag after the amount, in the 2.4 combat log.
-local CRITICAL = { SWING_DAMAGE = 6, SPELL_DAMAGE = 6, RANGE_DAMAGE = 6, SPELL_HEAL = 2 }
+-- DAMAGE_SPLIT: the part of a blow on somebody else that Blessing of Sacrifice gives to the paladin.
+local CRITICAL = { SWING_DAMAGE = 6, DAMAGE_SPLIT = 6, SPELL_DAMAGE = 6, RANGE_DAMAGE = 6, SPELL_HEAL = 2 }
 
 local function combat(kind, source, sourceName, target, targetName, ...)
     local me = UnitGUID("player")
@@ -961,6 +962,8 @@ local function combat(kind, source, sourceName, target, targetName, ...)
                 local resisted = kind ~= "SPELL_HEAL" and select(from + 2, ...) or 0
                 numbers = string.format(";amount=%d;crit=%d%s", select(from, ...), flag((select(from + CRITICAL[kind] - 1, ...))),
                     resisted > 0 and ";resisted=" .. resisted or "")
+                if swing and select(from + 6, ...) then numbers = numbers .. ";glancing=1" end
+                if swing and select(from + 7, ...) then numbers = numbers .. ";crushing=1" end
             end
             event("ally", string.format("%s;spell=%s;by=%s;to=%s%s", kind, tostring(spell), tostring(sourceName), tostring(targetName), numbers))
             break
@@ -1001,6 +1004,14 @@ end
 local CASTS = { UNIT_SPELLCAST_START = "start", UNIT_SPELLCAST_STOP = "stop", UNIT_SPELLCAST_SUCCEEDED = "succeeded",
     UNIT_SPELLCAST_FAILED = "failed", UNIT_SPELLCAST_INTERRUPTED = "interrupted" }
 
+-- The cast bar of the target; "left": how long it still has to run, which a blow makes longer.
+local function targetCast(what, unit, spell)
+    if unit ~= "target" or not plan.watch.targetCasts then return end
+    local name, _, _, _, _, finish = UnitCastingInfo(unit)
+    event("targetcast", string.format("%s;spell=%s;by=%s%s", what, tostring(spell or name), tostring(UnitName(unit)),
+        finish and string.format(";left=%.2f", finish / 1000 - GetTime()) or ""))
+end
+
 local events = CreateFrame("Frame")
 local elapsed = 0
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -1030,6 +1041,7 @@ events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
 events:RegisterEvent("CHAT_MSG_MONSTER_YELL")
 events:RegisterEvent("CHAT_MSG_MONSTER_EMOTE")
 for name in pairs(CASTS) do events:RegisterEvent(name) end
+events:RegisterEvent("UNIT_SPELLCAST_DELAYED")
 events:SetScript("OnEvent", function(_, name, ...)
     -- Also before the character is in the world.
     if name == "TUTORIAL_TRIGGER" then tutorials = tutorials + 1 end
@@ -1103,8 +1115,11 @@ events:SetScript("OnEvent", function(_, name, ...)
     elseif name == "CHAT_MSG_MONSTER_EMOTE" then
         local text, by = ...
         if plan.watch.emote and by == plan.watch.enemy then event("emote", string.format("by=%s;text=%s", tostring(by), tostring(text))) end
+    elseif name == "UNIT_SPELLCAST_DELAYED" then
+        targetCast("delayed", ...)
     elseif CASTS[name] then
         local unit, spell = ...
+        targetCast(CASTS[name], unit, spell)
         if unit ~= "player" or not plan.watch.cast then return end
         event("cast", CASTS[name] .. ";spell=" .. tostring(spell))
         if CASTS[name] == "start" then

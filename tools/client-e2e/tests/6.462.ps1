@@ -1,10 +1,10 @@
 # 6.462 The own pet and a companion keep up with the calm pace, half a minute long.
 $friend = 'Outrider'
 @{
-    Account = 'tester23'; Character = 'Rambler'; NeedsCommit = 'fa93dadf'
+    Account = 'tester23'; Character = 'Rambler'; NeedsCommit = '8cbb7c25'
     Seconds = 140
     Patience = 30
-    Company = $true
+    Company = 'pace'
     Helpers = @{ F2 = "/say .companion summon $friend" }
     Watch = @{ position = $true; cast = $true; chat = $true; petbar = $true; pet = $true }
     Steps = @(
@@ -15,7 +15,7 @@ $friend = 'Outrider'
         @{ Keys = @('Q:10000'); Every = 60000; Observe = @{ name = 'there'; cond = 'wait'; wait = 16; seconds = 18 } }
         @{ Keys = @('E:10000'); Every = 60000; Observe = @{ name = 'back'; cond = 'wait'; wait = 16; seconds = 18 } }
     )
-    NotProven = 'That they do not shoot forward and wait: see the pictures', 'The pet of a hunter: here it is the imp of a warlock'
+    NotProven = 'The pet of a hunter: here it is the imp of a warlock'
     Judge = {
         $friend = 'Outrider'
         $there = Step 'there'; $back = Step 'back'
@@ -27,5 +27,8 @@ $friend = 'Outrider'
         # About ten yards; the client gives no distance.
         $lost = @(Lines 'petnear' 'ten=0' | Where-Object { $_.At -gt $there.From -and $_.At -le $back.To }).Count
         Check 'and the imp too' $(if ($ran -and (Held 'petnear' $there.From).F.ten -eq 1) { !$lost }) "out of ten yards $lost times"
+        # Build eb8a8af: the companion ran at 7 yards a second and stood still, over and over, and was never more than 3.2 yards away.
+        KeepsPace 'The companion walks without stopping and shooting forward' $friend 'there', 'back'
+        KeepsPace 'and so does the imp' 'pet' 'there', 'back'
     }
 }

@@ -1,13 +1,13 @@
 # Companions that are being beaten: docs/features/companion-under-blows.md. Login tester29, same password as tester.
 account: tester29
 characters:
-  # Summons Tardy, 31 yards from a lone Hulking Mountain Lion of level 33 (spawn 17377), Alterac Mountains.
+  # Summons Tardy, 24 yards from a lone Hulking Mountain Lion of level 33 (spawn 16727, back after an hour), Alterac Mountains.
   - name: Bystander
     tests: "6.468"
     race: human
     class: warrior
     level: 34
-    at: {map: 0, x: 95.0, y: -469.6, z: 142.9, o: 2.62}
+    at: {map: 0, x: 489.2, y: -1405.4, z: 59.3, o: 6.02}
     zone: 36
     bar: [6603]                                           # Attack
 
@@ -16,7 +16,7 @@ characters:
     race: human
     class: mage
     level: 34
-    at: {map: 0, x: 95.0, y: -469.6, z: 142.9, o: 2.62}
+    at: {map: 0, x: 489.2, y: -1405.4, z: 59.3, o: 6.02}
     zone: 36
     bar: [133]                                            # Fireball
 
@@ -37,4 +37,5 @@ characters:
     level: 25
     at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
     zone: 36
+    items: [30976, 30978]                                 # plate without strength: without it there are ten blows, and many heals turn the lion on Minder
     bar: [6603]                                           # Attack

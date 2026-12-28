@@ -10,7 +10,7 @@ characters:
     at: {map: 36, x: -26.0, y: -792.0, z: 20.5, o: 5.2}
     zone: 1581
     spells: [199]                                         # Two-Handed Maces
-    items: [13045]                                        # Viscous Hammer
+    items: [13045, 30991, 30995]                          # Viscous Hammer; plate, for the blows of four in its back
     bar: [6603, 20154, 635]                               # Attack, Seal of Righteousness, Holy Light
 
   # Companion of Shipmate and Cursed.

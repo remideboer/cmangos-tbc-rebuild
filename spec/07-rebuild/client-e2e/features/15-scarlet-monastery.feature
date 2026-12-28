@@ -11,9 +11,9 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
       Dan kom ik telkens in de juiste vleugel aan
       En blijft een vijand die ik in de Graveyard heb gedood daar dood liggen of weg
 
-    @TC-9.2 @handmatig
+    @TC-9.2 @auto
     Scenario: De dood van Interrogator Vishas
-      Gegeven personage "Pilgrim" staat in de Graveyard bij Vorrel Sengutz
+      Gegeven personage "Inquest" op tester27, van de Horde, staat in de Graveyard bij Vorrel Sengutz
       Als ik Interrogator Vishas dood
       Dan zegt Vorrel "Finally. The bastard got what he deserved."
 
@@ -62,7 +62,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
     @TC-9.7 @auto
     Scenario: Mograine roept de kapel op
-      Gegeven personage "Heretic" op tester27 staat in de kapel
+      Gegeven personage "Penitent" op tester33 staat in de kapel met "Verger", "Almoner", "Chaplain" en "Sexton" als companions
       Als ik Scarlet Commander Mograine aanval
       Dan roept hij "Infidels! They must be purified!"
       En komen de Scarlets uit de kapel op mij af
@@ -70,7 +70,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
     @TC-9.8 @auto
     Scenario: Mograine valt
-      Gegeven "Heretic" vecht met Mograine
+      Gegeven "Penitent" vecht met Mograine
       Als ik hem versla
       Dan ligt hij op de grond, stopt mijn aanval en kan ik hem niet selecteren of looten
       En blijf ik in gevecht
@@ -88,13 +88,13 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
     @TC-9.10 @auto
     Scenario: Beiden verslaan
-      Gegeven personage "Avenger" op tester27 vecht alleen, en Mograine en Whitemane vechten beiden na de opstanding
+      Gegeven "Penitent" vecht met zijn vier companions, en Mograine en Whitemane vechten beiden na de opstanding
       Als ik eerst Whitemane en dan Mograine dood
       Dan blijven zij dood, heeft ieder een eigen buit en blijft de deur open
 
     @TC-9.11 @auto
     Scenario: Dominate Mind
-      Gegeven "Heretic" vecht met "Postulant" als companion na de opstanding tegen Whitemane
+      Gegeven "Penitent" vecht met vier companions na de opstanding tegen Whitemane
       Als het gevecht een minuut of langer duurt
       Dan neemt zij mij een keer over met Dominate Mind en krijg ik daarna de besturing terug
       Maar doet zij dat niet als ik alleen ben

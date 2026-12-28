@@ -352,10 +352,40 @@ The quests with an escort (`6.370` to `6.375`) stay manual: they begin when the 
 clicked, and a quest that is in the log at the login has no NPC that walks. `6.293` (both hands) stays manual too: the combat log
 does not tell with which hand a blow was struck. `6.294` and `6.296` wait: alone in the rehearsal the shaman put down one totem only.
 
-The Scarlet Monastery (step 9): `9.1` (a portal to another wing), `9.2` (a walk through the graveyard), `9.12` (to die and come back)
-and `9.15` (a click on a door) stay manual, and of the scripts everything in `NotProven`. `Heretic` and `Bookworm` have level 42 and 40:
-every level beyond the second above the boss makes seven percent more of its spells miss, so a level 70 never sees Silence, Polymorph or Dominate Mind. In `9.7` the
-character does not win; the more than forty Scarlets of the chapel kill it after about two minutes with both leaders. `Avenger` does.
+The Scarlet Monastery (step 9): `9.1` (a portal to another wing), `9.12` (to die and come back) and `9.15` (a click on a door) stay manual,
+and of the scripts everything in `NotProven`. `Penitent` and `Bookworm` have level 42 and 40: every level beyond the second above the boss
+makes seven percent more of its spells miss, so a level 70 never sees Silence, Polymorph or Dominate Mind. In `9.7` more than forty Scarlets
+join the two leaders. `Penitent` lives through that with two healers, as long as Consecration and Righteous Fury keep them off the healers.
+
+### New in round twenty-six
+
+| Test | What | Seconds | Again without a restart |
+|---|---|---|---|
+| `5.7` | A dead bear changes nothing in `.habitat` | 200 | after the respawn of the bear |
+| `6.34` | Who heals a companion is on the list of the enemy, for half of the health | 150 | yes |
+| `6.54` | A Scarshield Sentry uses Shoot, Slowing Poison or Multi-Shot | 90 | no, if the character died |
+| `6.279` | Two orders on the bar of a companion: Vampiric Embrace on the enemy, then Power Word: Shield on me | 110 | after half a minute |
+| `6.295`, `6.296`, `6.298` | On a click a companion lays Explosive Trap, enchants its weapon, and calls Blizzard over several enemies | 100, 120, 100 | yes |
+| `6.299` | Rows 6.299 and 6.302: Prayer of Healing of a companion heals us both, on a click and by itself as healer | 160 | yes |
+| `6.439` | Blessing of Sacrifice on a companion hurts the paladin, until Divine Shield | 150 | after 5 minutes |
+| `6.468` | A bite of a lion sets the cast bar of a companion back, and between the bites it gets casts done | 120 | yes |
+| `6.469` | A lion eight levels higher crushes a companion, which hits it with glancing blows | 130 | yes |
+| `7.5`, `7.7` | Both prisoners speak when Rethilgore dies; Arugal calls when Fenrus dies, and four voidwalkers come | 140, 220 | no |
+| `9.2` | Vorrel is glad that Vishas is dead | 160 | no |
+| `9.7` | Rows 9.7 to 9.11, now with four companions and to the end. `9.10` has no script of its own any more | 490 | no |
+
+`6.251` has a character of its own, so it fits in one round with `6.294`. `6.415` types `.companion raid on`; `6.416` and `6.417` send what the menu sends.
+In `scenarios.csv` a last column names the companions that come along in the check before a round, with their role.
+Since D-79 (nobody dodges or parries a blow in the back) somebody between several enemies is hit harder: `Shipmate` of `3.8` got plate.
+
+With `targetCasts` the add-on writes the cast bar of the target, and a blow of or on the watched companion tells `glancing` and `crushing`.
+
+`6.462` runs again with a stricter rule. On build eb8a8af it passed on the distance alone, and in the client the companion ran and stood still by
+turns (D-80). With `Company = 'pace'` the runner asks the world for the places of everybody some seven times a second, with the time on the clock
+of the world, and `KeepsPace` fails when somebody stands still for half a second while the player runs, or goes at less than half or more than
+1.4 times the pace in over a tenth of the looks. `checks/6.462-eb8a8af.txt` is that walk played on the old build: another speed in 77 and 81% of the
+looks for the companion, and 0% for the imp, whose place `inspect_player` now tells too.
+`checks/6.462-8cbb7c25.txt` is the same walk on the repair, and passes.
 
 ### New in round twenty-three
 
@@ -830,18 +860,19 @@ By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a c
 
 ## The cases that never ran
 
-204 of the 513 cases have no result yet: 20 with a script and 184 by hand. The table is of 456 cases and does not have the later ones. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
+221 of the 563 cases have no result yet. Round 26 has a script for 22 of them, which leaves 199. Sorted by what a script needs; which group a case is in is an estimate until somebody tries it:
 
 | Group | Cases | Which |
 |---|---|---|
-| Script written for round 24 | 19 | `2.6d`, `2.9`, `6.187`, `6.233`, `6.238`, `6.251`, `6.261`, `6.262`, `6.275`, `6.277`, `6.278`, `6.294`, `6.301`, `6.348`, `6.412-414`, `6.440`, `6.441` |
-| Script written for round 25, later than the 456 | 10 | `6.415-418`, `6.451-453`, `6.460-462` |
-| New, no script yet | 33 | `6.229`, `6.237`, `6.247`, `6.252`, `6.257`, `6.260`, `6.263`, `6.267-274`, `6.276`, `6.279`, `6.286`, `6.289`, `6.293`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.345`, `6.349`, `6.359` |
-| Possible, no script yet | 22 | `3.3`, `5.2`, `5.5`, `5.7`, `6.6`, `6.31`, `6.34`, `6.38`, `6.54`, `6.175`, `6.176`, `6.199`, `6.356`, `7.5`, `7.7-9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9` |
-| By hand: a mouse click on somebody, an object, a corpse or the ground | 53 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `6.308`, `6.325`, `6.326`, `6.366`, `6.370-375`, `7.2-4`, `6.13b` |
-| By hand: only to be seen (a model, a pose, a door, a walk) or outside the game world | 23 | `3.2`, `3.4`, `3.5`, `5.8`, `5.10-13`, `6.47`, `6.51`, `6.52`, `6.346`, `6.357`, `7.6`, `7.15`, `2.11b`, `A.1`, `A.2`, `O.1`, `O.2`, `O.3`, `O.4`, `O.10` |
-| By hand: a restart, another setting, or a wait or a road too long for a round | 19 | `3.11-13`, `5.3`, `5.4`, `5.6`, `5.9`, `6.109`, `6.194`, `6.207`, `6.210`, `6.353`, `6.354`, `6.359`, `6.376`, `7.13`, `7.14`, `6.46b`, `6.55b` |
-| Refused by the check before a round: another enemy joins | 1 | `6.13a` |
+| Script written for round 26 | 22 | `5.7`, `6.279`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.34`, `6.439`, `6.468`, `6.469`, `6.54`, `9.2`, `7.5`, `7.7`, `9.7`, `9.8`, `9.9`, `9.10`, `9.11`, `9.13`, `9.14` |
+| Possible with what the runner has now | 55 | `6.470`, `3.3`, `6.6`, `6.31`, `6.38`, `5.2`, `5.5`, `6.229`, `6.237`, `6.238b`, `6.247`, `6.252`, `6.262b`, `6.263`, `6.267`, `6.268`, `6.269`, `6.270`, `6.274`, `6.275b`, `6.276`, `6.286`, `6.289`, `6.301b`, `6.307`, `6.333`, `6.335`, `6.345`, `6.349`, `6.356`, `6.378`, `6.406b`, `6.419`, `6.421`, `6.438`, `6.175`, `6.176`, `6.187b`, `6.199`, `6.46b`, `6.55b`, `7.8`, `7.9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9`, `6.73`, `6.463`, `6.432`, `6.410`, `6.366`, `6.207`, `6.210` |
+| By hand: a conversation with an NPC (quest, trainer, shop, stable, auction, flight) | 58 | `6.8`, `6.9`, `2.10`, `6.10`, `6.11`, `6.24`, `6.359`, `6.369`, `4.6`, `4.7`, `4.8`, `4.9`, `4.10`, `6.108`, `6.153`, `6.178`, `6.180`, `6.181`, `6.272`, `6.273`, `6.308`, `6.325`, `6.326`, `6.370`, `6.371`, `6.372`, `6.373`, `6.374`, `6.375`, `6.379`, `6.380`, `6.381`, `6.382`, `6.383`, `6.384`, `6.385`, `6.386`, `6.387`, `6.388`, `6.389`, `6.392`, `6.393`, `6.445`, `6.446`, `6.448`, `6.450`, `6.454`, `6.455`, `6.456`, `6.457`, `6.458`, `6.459`, `6.464`, `6.465`, `6.466`, `6.467`, `7.3`, `7.4` |
+| By hand: a click on an object, a corpse, a mailbox or a door | 26 | `6.72`, `3.1`, `3.6`, `3.7`, `6.130`, `6.131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144`, `6.145`, `6.146`, `6.182`, `6.183`, `6.188`, `6.203`, `6.129`, `6.209`, `6.391`, `6.412b`, `6.413b`, `6.436`, `6.437`, `7.2`, `9.15` |
+| By hand: only to be seen, a click on the ground, a restart, another setting, or too long for a round | 60 | `7.15`, `6.67`, `2.11b`, `6.13a`, `6.13b`, `6.47`, `6.51`, `6.52`, `O.1`, `O.2`, `O.3`, `6.75`, `3.2`, `3.4`, `3.5`, `3.11`, `3.12`, `3.13`, `7.6`, `7.13`, `7.14`, `5.3`, `5.4`, `5.6`, `5.8`, `5.9`, `5.10`, `5.11`, `5.12`, `5.13`, `O.4`, `O.10`, `A.1`, `A.2`, `6.109`, `6.179`, `6.194`, `6.257`, `6.260`, `6.271`, `6.293`, `6.305`, `6.334`, `6.346`, `6.353`, `6.354`, `6.357`, `6.401`, `6.404`, `6.405`, `6.376`, `6.411`, `6.400`, `6.447`, `6.449`, `6.442`, `6.443`, `6.444`, `9.1`, `9.12` |
+
+The group with conversations has one cause. Once the window of an NPC is open an add-on can do the rest: `SelectGossipOption`, `AcceptQuest`,
+`GetQuestReward`, `BuyTrainerService`, `BuyMerchantItem`, `TakeTaxiNode`, `ClickStablePet` and the like. Only opening it takes a right click.
+A command of the test server that opens the window of the selected NPC, as if that click had come in, would do for all of them.
 
 The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags
 (`bag`), money, the kind of power, a skill (`skill`), the bars for breath and fatigue (`timers`) and whether the player has the control

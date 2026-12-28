@@ -40,30 +40,6 @@ characters:
     items: [13045, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
     bar: [6603, 20290, 20271, 1042, 5589, 642, 2800]
 
-  # In the chapel behind the pillars, 19 yards from Mograine (level 40), where nobody notices it. More than forty Scarlets join him.
-  - name: Heretic
-    tests: "9.7 - 9.9, 9.11, 9.12"
-    race: human
-    class: paladin
-    level: 42
-    at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
-    zone: 796
-    spells: [199, 202, 21084]                             # Swords and Maces for two hands, Seal of Righteousness rank 2
-    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
-    bar: [6603, 20291, 20271, 3472, 5589, 642, 2800]
-
-  # At the same place, for the whole fight alone: the sword of level 70 ends it before the Scarlets win.
-  - name: Avenger
-    tests: "9.10"
-    race: human
-    class: paladin
-    level: 70
-    at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
-    zone: 796
-    spells: [199, 202]
-    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
-    bar: [6603, 20154, 20271, 10329, 10308, 1020, 10310]
-
   # In the garden before the chapel door, 60 yards from it, with the sword in hand.
   - name: Ashbearer
     tests: "9.13, 9.14"
@@ -76,9 +52,9 @@ characters:
     items: [22691, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985]  # Corrupted Ashbringer
     bar: [6603, 10329, 1020]
 
-  # Comes as a companion (.companion Postulant): Polymorph and Dominate Mind need a second enemy.
+  # Comes as a companion (.companion Postulant): Polymorph needs a second enemy.
   - name: Postulant
-    tests: "9.6, 9.11"
+    tests: "9.6"
     race: human
     class: warrior
     level: 70
@@ -86,3 +62,19 @@ characters:
     zone: 85
     spells: [199]
     items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
+
+  # In the last room of the graveyard, before Interrogator Vishas and his prisoner Vorrel.
+  - name: Inquest
+    tests: "9.2"
+    race: bloodelf                                           # Vorrel speaks Orcish
+    class: paladin
+    level: 70
+    at: {map: 189, x: 1786.5, y: 1132.0, z: 7.6, o: 4.71}
+    zone: 796
+    spells: [199, 202]
+    # The torturers in the room join: armor of level 70.
+    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
+    bar: [6603]                                              # Attack
+
+# The chapel moved to chapel.yaml.
+retired: [Heretic, Avenger]

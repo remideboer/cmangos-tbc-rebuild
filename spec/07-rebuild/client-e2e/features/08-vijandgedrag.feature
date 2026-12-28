@@ -132,7 +132,7 @@ Functionaliteit: Gedrag van vijanden en NPC's
       Dan gaat zij daar weer slapen
       En slaapt zij na een respawn ook weer
 
-    @TC-6.54 @handmatig
+    @TC-6.54 @auto
     Scenario: Een wachter met een eigen regel gebruikt ook de aanvallen van zijn soort
       Gegeven personage "Gatekeeper" staat bij Scarshield Sentry op de trap naar Blackrock Spire
       Als ik hem aanval

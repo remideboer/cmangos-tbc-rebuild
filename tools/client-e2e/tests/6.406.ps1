@@ -2,7 +2,7 @@
 # The rider does not strike back: with its own attack the player is off the donkey at once (run 20261227-205426).
 $enemy = 'Starving Mountain Lion'
 @{
-    Account = 'tester24'; Character = 'Bolter'; NeedsCommit = '868bfe70'
+    Account = 'tester24'; Character = 'Bolter'; NeedsCommit = '4e8247f9'
     Seconds = 270
     Patience = 5 # the lion stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy" }

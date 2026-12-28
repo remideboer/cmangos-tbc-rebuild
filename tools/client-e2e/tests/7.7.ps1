@@ -1,0 +1,38 @@
+# 7.7 When Fenrus dies Arugal comes and calls, and after a flash of light four voidwalkers stand there.
+# To count them the character kills them: they come together, and each dies of one blow or two.
+$enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
+@{
+    Account = 'tester32'; Character = 'Wolfslayer'; NeedsCommit = '4f24308a'
+    Place = @{ map = 33; x = -145; y = 2171.4; radius = 4; fix = 'Only a new start of the world puts the character back.' }
+    Seconds = 220
+    Patience = 5 # the walkers stay in the fight: no logout, the client is closed
+    Casts = $false
+    Helpers = @{ F5 = "/target $walker`n/startattack"; F6 = "/target $walker"; F8 = "/targetenemy [noexists][noharm][dead]`n/startattack"; F10 = "/cleartarget`n/targetenemy"; F7 = "/target $enemy`n/startattack"; F9 = "/target $enemy" }
+    Watch = @{ log = $true; said = $true; deaths = $true; own = $true; who = $true; enemy = $enemy }
+    Steps = @(
+        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; setup = 'no Fenrus with full health' } }
+        @{ Keys = @('W:300', 'F7'); Every = 900; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 30; setup = 'no blow on Fenrus' } }
+        @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'fall'; cond = 'death'; unit = $enemy; seconds = 90; setup = 'Fenrus did not die' } }
+        @{ Keys = @(); Observe = @{ name = 'call'; cond = 'said'; text = 'Who dares interfere'; seconds = 8 } }
+        @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'walkers'; cond = 'unit'; who = 'target'; unit = $walker; seconds = 25 } }
+        @{ Keys = @('F5', 'A:250', 'F5', 'W:250'); Every = 600; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SWING_'; to = "to=$walker"; seconds = 40; setup = 'no voidwalker was reached' } }
+        @{ Keys = @('F8', 'A:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'wait'; wait = 40; seconds = 42 } }
+        @{ Keys = @('F10'); Every = 1500; Observe = @{ name = 'left'; cond = 'wait'; wait = 4; seconds = 6 } }
+    )
+    NotProven = 'How Arugal comes and goes, and the flash of light; see the pictures'
+    Judge = {
+        $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
+        $death = First (Lines 'death' $enemy); $call = Step 'call'; $there = Step 'walkers'; $left = Step 'left'
+        if (!$death -or !$call) { return }
+        $line = First (Lines 'said' 'by=Archmage Arugal', 'Who dares interfere with the Sons of Arugal?')
+        Check 'Arugal calls' $(if ($line) { $line.At -ge $death.At - 1 } else { $false }) $(if ($line) { '{0:0.0} s after the death' -f ($line.At - $death.At) } else { 'not a word' })
+        if (!$there) { return }
+        Check 'Voidwalkers come' $there.Met $(if ($there.Met) { '{0:0.0} s after the death' -f ($there.To - $death.At) } else { 'nobody to select' })
+        if ($there.Met) { Check 'not before the flash' ($there.To - $death.At -ge 10) ('{0:0.0} s' -f ($there.To - $death.At)) }
+        if (!$left) { return }
+        $dead = @(Lines 'death' $walker).Count
+        # Fewer than four proves something only when nobody is left to kill.
+        $more = "$((Held 'who' $left.To).F.name)" -eq $walker
+        Check 'Four of them' $(if ($dead -gt 4) { $false } elseif ($dead -eq 4) { $true } elseif ($dead -and !$more) { $false }) "$dead dead, $(if ($more) { 'one or more left' } else { 'nobody left' })"
+    }
+}

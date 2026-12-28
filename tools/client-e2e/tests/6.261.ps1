@@ -1,6 +1,6 @@
 # 6.261 A small pet follows, and goes when it is called again.
 @{
-    Account = 'tester15'; Character = 'Igniter'; NeedsCommit = '6f19d4cb'
+    Account = 'tester15'; Character = 'Igniter'; NeedsCommit = '32fbba51'
     Seconds = 100
     Patience = 30
     Casts = $false # an item: CMSG_USE_ITEM

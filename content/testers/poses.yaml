@@ -27,10 +27,11 @@ characters:
     tests: "6.54"
     race: human
     class: warrior
-    level: 20
+    level: 70
     at: {map: 0, x: -7537.8, y: -1272.9, z: 250.6, o: 5.62}
     zone: 25
-    items: [35]                                           # Bent Staff
+    # Three of them shoot at once: plate of level 70.
+    items: [35, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]   # Bent Staff
     bar: [6603]                                           # Attack
 
   # A Searing Ghoul gets its Fire Shield (13377) from EventAI as it spawns, not from creature_addon.

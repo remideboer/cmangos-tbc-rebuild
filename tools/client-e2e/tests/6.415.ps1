@@ -1,9 +1,9 @@
 # 6.415 Alone with nine companions: a raid of ten is formed, all nine fight along, and End raid sends the second party home.
-$ten = & (Join-Path $PSScriptRoot '..\raid-of-ten.ps1')
+$ten = & (Join-Path $PSScriptRoot '..\raid-of-ten.ps1') -Typed
 $enemy = 'Theramore Combat Dummy'
 $raid = $ten.Steps; $raid[2].Observe.Remove('setup') # here it is what the test is about
 @{
-    Account = 'tester30'; Character = 'Raidlead'; NeedsCommit = 'a3cbc70d'
+    Account = 'tester30'; Character = 'Raidlead'; NeedsCommit = 'dd80fe3d'
     Seconds = 190
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Casts = $false
@@ -18,7 +18,7 @@ $raid = $ten.Steps; $raid[2].Observe.Remove('setup') # here it is what the test 
         @{ Keys = @('F6'); Every = 60000; Observe = @{ name = 'end raid'; cond = 'chat'; text = 'The raid is over'; seconds = 15 } }
         @{ Keys = @(); Observe = @{ name = 'left'; cond = 'wait'; wait = 4; seconds = 6 } }
     )
-    NotProven = 'A click on Form raid and End raid in the menu of a portrait: the test sends what the menu sends', 'The chat commands .companion raid on and off', 'Nine portraits in two rows: see the pictures, with the CompanionPartyBar of this version'
+    NotProven = 'A click on Form raid and End raid in the menu of a portrait; 6.416 and 6.417 send what the menu sends', 'Nine portraits in two rows: see the pictures, with the CompanionPartyBar of this version'
     Judge = {
         $ten = $definition.Ten
         $four = & $ten.There 'four'; $nine = & $ten.There 'nine'; $raid = Step 'raid'

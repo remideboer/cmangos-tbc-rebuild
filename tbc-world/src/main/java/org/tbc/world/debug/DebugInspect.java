@@ -2,10 +2,12 @@ package org.tbc.world.debug;
 
 import org.tbc.world.HunterBeastControl;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.PetCombat;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -73,8 +75,10 @@ public final class DebugInspect {
                 + ",\"level\":" + pet.level
                 + ",\"summoned\":" + pet.summoned
                 + ",\"petType\":" + pet.petType
+                + petPlace(PetCombat.body(world, p, pet))
                 + "}");
         return "{\"name\":" + DebugJson.quote(p.name)
+                + ",\"now\":" + world.nowMs()
                 + ",\"guid\":" + p.guid
                 + ",\"clazz\":" + p.clazz
                 + ",\"level\":" + p.level
@@ -93,6 +97,10 @@ public final class DebugInspect {
                 + ",\"pet\":" + petJson
                 + ",\"companions\":" + companionsJson(world, p)
                 + "}";
+    }
+
+    private static String petPlace(Creature body) {
+        return body == null ? "" : ",\"x\":" + body.x + ",\"y\":" + body.y;
     }
 
     /** The chance, from 0 to 1, that the main hand misses the target of {@code p}; null without a target. */

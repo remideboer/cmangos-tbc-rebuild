@@ -58,6 +58,10 @@ class ClientScenarioTest {
     private static final int LOWEST_PERCENT = 10;
     /** Longer than a slow heal with the delay of some blows. */
     private static final int HEAL_SECONDS = 5;
+    /** ACT_COMMAND and COMMAND_ATTACK, what /petattack sends. */
+    private static final int ORDER_ATTACK = 0x07000002;
+    /** TARGET_FLAG_UNIT of the cast packet. */
+    private static final int TARGET_UNIT = 2;
     private static final int LONGEST_ROUND_SECONDS = 4500;
     private static final float SAME_PLACE = 3f;
     /** A script attacks its enemy within this time; who walks by later does not matter. */
@@ -138,7 +142,8 @@ class ClientScenarioTest {
                 refused("another start place", "x;;Runaway;1 0 0;;;;none;1;60;;;;;;", "content/testers starts it at"),
                 refused("an empty bag", "x;;Shiv;;;;;none;1;60;;5140*21;;;;", "carries 20 of item 5140, needs 21"),
                 refused("too little mana", "x;;Zealous;;;;;none;1;60;33072*90;;;;;", "mana and has"),
-                refused("an unknown spell", "x;;Zealous;;;;;none;1;60;133*1;;;;;", "does not know spell 133"));
+                refused("an unknown spell", "x;;Zealous;;;;;none;1;60;133*1;;;;;", "does not know spell 133"),
+                refused("a companion of another login", "x;;Zealous;;;;;none;1;60;;;;;;;Verger", "no companion Verger"));
     }
 
     /** An enemy that a script does not need may wander off, or walk into the character. */
@@ -282,6 +287,7 @@ class ClientScenarioTest {
         /** Whether the enemy could be seen at some moment; behind a wall no spell reaches it. */
         private boolean sight;
         private int lowest = 100;
+        private int companionLowest = 100;
         private final Set<String> friends = new TreeSet<>();
 
         Rehearsal(ClientScenario row) {
@@ -290,7 +296,8 @@ class ClientScenarioTest {
 
         String seen() {
             return String.format("%s at %.0f yards, lowest health %d%%, attacked by %s",
-                    target == null ? "no enemy" : target.name + " (" + target.level + ")", distance, lowest, attackers);
+                    target == null ? "no enemy" : target.name + " (" + target.level + ")", distance, lowest, attackers)
+                    + (row.healed().isEmpty() ? "" : ", " + row.healed() + " lowest " + companionLowest + "%");
         }
 
         List<String> play() {
@@ -302,6 +309,7 @@ class ClientScenarioTest {
             checkStart();
             checkBags();
             checkSpells();
+            callCompanions();
             for (int second = 0; second < Math.max(row.alive(), row.by()) && p.alive(); second++) {
                 if (target == null && row.needsEnemy() && second >= Math.min(row.by(), ClientScenario.FIRST_KEY_SECONDS)) {
                     findEnemy(second);
@@ -407,6 +415,27 @@ class ClientScenarioTest {
             }
         }
 
+        /** Through the same commands as the script. */
+        private void callCompanions() {
+            for (int i = 0; i < row.companions().size(); i++) {
+                String[] who = row.companions().get(i).split(" ");
+                client.say(world, ".companion summon " + who[0]);
+                if (world.companions.companionAt(p, i) == null) {
+                    problems.add("no companion " + who[0]);
+                } else if (who.length > 1) {
+                    client.say(world, ".companion role " + i + " " + who[1]);
+                }
+            }
+        }
+
+        private void sendCompanions() {
+            WowBuffer order = new WowBuffer(20);
+            order.putU64(p.pet.guid);
+            order.putU32(ORDER_ATTACK);
+            order.putU64(target.guid);
+            client.handle(world, Opcodes.CMSG_PET_ACTION, order.array());
+        }
+
         private void findEnemy(int second) {
             Creature found = map.creatures.values().stream().filter(Creature::alive).filter(c -> row.target().contains(c.name))
                     .min(Comparator.comparingDouble(p::distance2d)).orElse(null);
@@ -426,6 +455,9 @@ class ClientScenarioTest {
 
         /** Stands beside the enemy from here on; strikes once to be struck, or every second. */
         private void approach(int second) {
+            if (!row.companions().isEmpty() && p.pet != null && target.alive() && second % HEAL_SECONDS == 0) {
+                sendCompanions();
+            }
             if (row.contact() != ClientScenario.Contact.MEET && row.contact() != ClientScenario.Contact.STRIKE) {
                 return;
             }
@@ -469,11 +501,41 @@ class ClientScenarioTest {
 
         /** Not during a cast: the client does not ask for another one then, and the server would begin again. */
         private void heal(int second) {
-            if (row.heals() > 0 && second >= row.contactAt() && second % HEAL_SECONDS == 0 && p.alive() && p.health() < p.maxHealth() * 2 / 3) {
+            if (!row.healed().isEmpty()) {
+                healCompanion(second);
+                return;
+            }
+            boolean wanted = row.always() || second % HEAL_SECONDS == 0 && p.health() < p.maxHealth() * 2 / 3;
+            if (row.heals() > 0 && second >= row.contactAt() && p.alive() && wanted) {
                 WowBuffer cast = new WowBuffer(9);
                 cast.putU32(row.heals());
                 cast.putU8(1);
                 cast.putU32(0);
+                client.handle(world, Opcodes.CMSG_CAST_SPELL, cast.array());
+            }
+        }
+
+        private void healCompanion(int second) {
+            Creature hurt = null;
+            for (int i = 0; i < row.companions().size(); i++) {
+                Creature body = row.companions().get(i).startsWith(row.healed()) ? world.companions.companionAt(p, i).worldBody() : null;
+                hurt = body == null ? hurt : body;
+            }
+            if (hurt == null || !hurt.alive()) {
+                if (companionLowest > 0) {
+                    problems.add(row.healed() + " is not alive after " + second + " seconds");
+                }
+                companionLowest = 0;
+                return;
+            }
+            companionLowest = Math.min(companionLowest, hurt.health() * 100 / Math.max(1, hurt.maxHealth()));
+            if (second >= ClientScenario.FIRST_KEY_SECONDS && second % HEAL_SECONDS == 0 && p.alive()
+                    && hurt.health() < hurt.maxHealth() * 2 / 3) {
+                WowBuffer cast = new WowBuffer(24);
+                cast.putU32(row.heals());
+                cast.putU8(1);
+                cast.putU32(TARGET_UNIT);
+                cast.putPackedGuid(hurt.guid);
                 client.handle(world, Opcodes.CMSG_CAST_SPELL, cast.array());
             }
         }

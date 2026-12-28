@@ -39,9 +39,9 @@ Functionaliteit: WorldSim, een levend wolvengebied en een wachtwissel
       Als de worldserver herstart en ik ".habitat" typ
       Dan is de stand dezelfde als daarvoor
 
-    @TC-5.7 @handmatig
+    @TC-5.7 @auto
     Scenario: Andere dieren tellen niet mee
-      Als ik een beer of murloc in de buurt dood
+      Als personage "Bearslayer" op tester33 een Young Forest Bear in de buurt doodt
       Dan verandert de stand van ".habitat" niet
 
     @TC-5.8 @handmatig

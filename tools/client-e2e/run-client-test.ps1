@@ -115,11 +115,12 @@ function WaitUntil([int] $seconds, [scriptblock] $condition) {
     while ((Get-Date) -lt $end) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 500 }
     return $false
 }
-# Twice a second, for a test with Company; $script:doing is the step.
+# Twice a second, for a test with Company, or as often as it can with Company = 'pace'; $script:doing is the step.
 function LookAtCompany {
-    if (!$definition.Company -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt 0.5) { return }
-    $script:counted = Get-Date
-    $script:company += CompanyLine $script:doing (Place)
+    if (!$definition.Company -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt $(if ($definition.Company -eq 'pace') { 0.1 } else { 0.5 })) { return }
+    $script:counted = Get-Date; $place = Place
+    $script:company += CompanyLine $script:doing $place
+    if ($definition.Company -eq 'pace') { $script:company += PaceLine $script:doing $place }
 }
 function Place { Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom-Json }
 

@@ -1196,7 +1196,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.251 @auto
     Scenario: Spirit of Redemption na een dodelijke klap
-      Gegeven "Redeemer" op tester28 vecht met een Hulking Mountain Lion zonder zichzelf te genezen
+      Gegeven "Lastbreath" op tester33 vecht met een Hulking Mountain Lion zonder zichzelf te genezen
       Als de leeuw de dodelijke klap geeft
       Dan staat Spirit of Redemption bij mijn buffs, heb ik volle health en mana en kan ik niet lopen
       En laat de leeuw mij met rust
@@ -1403,11 +1403,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als wij drie kwart minuut een oefenpop aanvallen
       Dan staat Shadow Word: Pain in het gevechtslog met tikken en wordt hij pas vernieuwd als hij is afgelopen
 
-    @TC-6.279 @handmatig
+    @TC-6.279 @auto
     Scenario: Een klik op de balk van de companion wordt uitgevoerd
-      Gegeven "Outfitter" op tester15 vecht samen met "Embracer" tegen een tijger
-      Als ik op de balk van Embracer op Vampiric Embrace klik en, zodra dat is gebeurd, op Power Word: Shield
-      Dan krijgt de tijger de debuff Vampiric Embrace
+      Gegeven "Overseer" op tester32 staat met "Votary" als companion bij een Theramore Combat Dummy
+      Als ik op de balk van Votary op Vampiric Embrace klik en, zodra dat is gebeurd, op Power Word: Shield
+      Dan krijgt de oefenpop de debuff Vampiric Embrace
       En krijg ik kort daarna het schild met het icoon bij mijn buffs
 
     @TC-6.280 @auto
@@ -1519,18 +1519,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En komen er geen nieuwe totems bij zolang deze er staan
       En schiet Searing Totem op de vijand
 
-    @TC-6.295 @handmatig
+    @TC-6.295 @auto
     Scenario: Een hunter als companion legt een val
-      Gegeven "Spellhaste" op tester9 roept "Longshot" op als companion
-      Als er een vijand vlak bij Longshot staat en ik op zijn balk op Explosive Trap klik
-      Dan ligt er een val bij Longshot
+      Gegeven "Overseer" op tester32 roept "Trapster" op als companion
+      Als er een vijand vlak bij Trapster staat en ik op zijn balk op Explosive Trap klik
+      Dan ligt er een val bij Trapster
       En ontploft die na ongeveer twee seconden met schade in het gevechtslog
 
-    @TC-6.296 @handmatig
+    @TC-6.296 @auto
     Scenario: Een shaman als companion betovert het wapen
-      Gegeven "Reaper" op tester15 roept "Totemic" op als companion
-      Als ik op de balk van Totemic op Flametongue Weapon klik
-      Dan toont Totemic de spell zonder foutmelding
+      Gegeven "Overseer" op tester32 roept "Flamehand" op als companion
+      Als ik op de balk van Flamehand op Flametongue Weapon klik
+      Dan toont Flamehand de spell zonder foutmelding
       En staat bij de volgende slagen Flametongue Attack in het gevechtslog
 
     @TC-6.297 @auto
@@ -1548,17 +1548,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft de client draaien
       En toont het petvenster linksboven het portret van Execute
 
-    @TC-6.298 @handmatig
+    @TC-6.298 @auto
     Scenario: Blizzard van een companion raakt elke vijand in het gebied
-      Gegeven "Holyshock" op tester roept "Coldsnap" op als companion
-      En twee vijanden vlak bij elkaar vechten met mij
-      Als ik een van hen selecteer en op de balk van Coldsnap op Blizzard klik
+      Gegeven "Overseer" op tester32 roept "Snowfall" op als companion
+      En twee vijanden vlak bij elkaar staan bij mij
+      Als ik een van hen selecteer en op de balk van Snowfall op Blizzard klik
       Dan ligt de sneeuwstorm op de grond bij die vijand
-      En toont het gevechtslog schade van Coldsnap bij beide vijanden
+      En toont het gevechtslog schade van Snowfall bij beide vijanden
 
-    @TC-6.299 @handmatig
+    @TC-6.299 @auto
     Scenario: Prayer of Healing van een companion geneest de hele groep
-      Gegeven "Reaper" op tester15 roept "Embracer" op als companion
+      Gegeven "Sufferer" op tester32 roept "Soother" op als companion
       En Prayer of Healing staat op zijn balk
       Als wij allebei gewond zijn en ik op Prayer of Healing klik
       Dan stijgt de health van ons allebei
@@ -1583,12 +1583,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als mijn health in een gevecht onder 40 procent zakt
       Dan geneest Medic eerst mij
 
-    @TC-6.302 @handmatig
+    @TC-6.302 @auto
     Scenario: Een genezende companion kiest een groepsheal als wij beiden gewond zijn
-      Gegeven "Reaper" op tester15 roept "Embracer" op als companion met de rol Healer
+      Gegeven "Sufferer" op tester32 roept "Soother" op als companion met de rol Healer
       En Prayer of Healing staat op zijn balk met autocast aan
       Als wij in een gevecht allebei ongeveer een derde van onze health kwijt zijn
-      Dan gebruikt Embracer uit zichzelf Prayer of Healing
+      Dan gebruikt Soother uit zichzelf Prayer of Healing
       En stijgt de health van ons allebei, ook als ik 20 yard verderop sta
 
     @TC-6.303 @auto @companion
@@ -2359,7 +2359,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Klappen hinderen een companion zoals een speler
 
-    @TC-6.468 @handmatig
+    @TC-6.468 @auto @companion
     Scenario: Een klap zet de cast van een companion terug
       Gegeven "Bystander" op tester29 staat in Alterac Mountains bij een eenzame Hulking Mountain Lion en roept "Tardy" op als companion
       Als ik Tardy de leeuw laat aanvallen en zelf niets doe
@@ -2367,7 +2367,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En duurt een Fireball van Tardy langer dan toen de leeuw nog niet bij Tardy was
       En maakt Tardy tussen de klappen door nog steeds casts af
 
-    @TC-6.469 @handmatig
+    @TC-6.469 @auto @companion
     Scenario: Een veel sterkere vijand verplettert een companion
       Gegeven "Minder" op tester29 staat in Alterac Mountains bij een eenzame Hulking Mountain Lion van level 33 en roept "Punchbag" van level 25 op als companion
       Als ik Punchbag de leeuw laat aanvallen en Punchbag met Flash Heal in leven houd
@@ -2476,9 +2476,9 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijft de companion tien seconden bij het lijk staan en komt er elke 2 seconden health bij
       En loopt hij daarna weer mee
 
-    @TC-6.439 @handmatig
+    @TC-6.439 @auto
     Scenario: Blessing of Sacrifice doet pijn bij de paladin
-      Gegeven een paladin van level 46 of hoger met Blessing of Sacrifice en een companion
+      Gegeven paladin "Martyr" op tester32 met Blessing of Sacrifice en "Soother" als companion
       Als ik Blessing of Sacrifice op de companion zet en een vijand de companion slaat
       Dan daalt mijn health bij elke klap en staat de schade in mijn gevechtslog
       Als ik daarna Divine Shield gebruik
