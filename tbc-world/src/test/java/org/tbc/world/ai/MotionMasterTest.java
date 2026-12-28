@@ -599,6 +599,63 @@ class MotionMasterTest {
         assertTrue(c.x > 0.5f || Math.abs(c.y) > 0.5f);
     }
 
+    /** The way to the next spot starts where the creature stands, not at its home behind the wall. */
+    @Test
+    void wanderFromElsewhereShouldNotStartAtHome() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(8, 0, 0, 0);
+        int[] n = {0};
+        c.motion.rng(() -> n[0]++ == 0 ? 0.0 : 1.0);
+        c.motion.pathFinder(PathFinder.requiring(GridNavQuery.wallAtX(5, -2, 2, -20, 20)));
+        c.motion.moveRandom(10f);
+        assertNotNull(c.motion.update(c, 200));
+        for (int i = 0; i < 9; i++) {
+            c.motion.update(c, 200);
+            assertTrue(c.x >= 8f, "it turned back to " + c.x);
+            assertEquals(0f, c.y, 0.01f);
+        }
+        assertEquals(10f, c.x, 0.1f);
+    }
+
+    /** A cave with a roof at four yards and ground on top of it, and a victim three yards higher up beyond it. */
+    @Test
+    void chaseOfAVictimHigherUpShouldPassUnderALowRoof() {
+        Creature c = new Creature();
+        c.guid = 2;
+        c.relocate(0, 0, 0, 0);
+        Player p = new Player();
+        p.guid = 1;
+        p.relocate(20, 0, 3, 0);
+        c.motion.pathFinder(PathFinder.requiring(new NavQuery() {
+            @Override
+            public boolean available(int mapId) {
+                return true;
+            }
+
+            @Override
+            public List<Waypoint> findPath(int mapId, float sx, float sy, float sz,
+                    float dx, float dy, float dz, boolean straightLine) {
+                Waypoint victim = new Waypoint(dx, dy, dz);
+                return sx < 13 ? List.of(new Waypoint(13, 0, 0), new Waypoint(14, 0, 3), victim) : List.of(victim);
+            }
+
+            @Override
+            public List<Waypoint> randomPoint(int mapId, float hx, float hy, float hz, float radius,
+                    double angle01, double dist01) {
+                return List.of();
+            }
+        }));
+        c.motion.lineOfSight(LineOfSight.probe((map, x1, y1, z1, x2, y2, z2, ignoreM2) ->
+                Math.min(x1, x2) > 12 || Math.max(z1, z2) < 4, null));
+        c.motion.moveChase(p);
+        SurfaceQuery cave = SurfaceQuery.of((map, x, y) -> x < 13 ? new float[]{0f, 4.5f} : new float[]{3f});
+        for (int i = 0; i < 40; i++) {
+            c.motion.update(c, 200, cave);
+        }
+        assertTrue(c.distance2d(p) < 6f, "it stopped at " + c.x);
+    }
+
     @Test
     void chaseWhenCloserThanTwelveYardsShouldFollowDetour() {
         Creature c = new Creature();

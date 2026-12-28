@@ -36,4 +36,11 @@ class SpellLosRulesTest {
         SpellLosRules.clear();
         assertFalse(SpellLosRules.ignoresLos(133));
     }
+
+    /** Magic Wings is aimed at someone inside a cannon; its row in Spell.dbc does not say so. */
+    @Test
+    void aSpellIntoAnObjectNeedsNoSight() {
+        SpellLosRules.put(24742, 0);
+        assertTrue(SpellLosRules.ignoresLos(24742));
+    }
 }

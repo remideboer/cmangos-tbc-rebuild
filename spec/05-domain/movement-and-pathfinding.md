@@ -30,6 +30,8 @@ Transports (boats/zeps): `HIGHGUID_MO_TRANSPORT`; passengers have transport-rela
 
 `PathFinder` (Detour) queries `mmaps/%03d.mmap` + tiles. Fallback: straight line.
 
+Detour gives the corners of a route only. Between two corners the server looks at the floor every yard and adds a point every four yards where the ground leaves the straight line by more than 0.4 yard (`findSmoothPath`, `NormalizePath`).
+
 Server sends `SMSG_MONSTER_MOVE` with spline points and duration.
 
 Chase: the route goes to a point at half the melee reach (`CHASE_DEFAULT_RANGE_FACTOR` 0.5), and a chaser that stands follows again when the victim is beyond three quarters of it (`CHASE_RECHASE_RANGE_FACTOR` 0.75). Both count height, so a player on a slope can hit back. A companion keeps its own distance of 85% of its reach, also counted with height. If the mesh ends out of reach of the victim (that point lies inside a tree or a rock), the route goes to the victim itself, as `ChaseMovementGenerator::_setLocation` does. When that too ends out of reach, the creature walks as far as it can and the victim counts as unreachable; at the end of the route it looks for a way again.

@@ -2396,6 +2396,25 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan vallen VanCleef en zijn wachters aan
       En lopen ze om de muur heen, niet erdoor, en zakken ze niet in het dek
 
+    @TC-6.473 @handmatig
+    Scenario: Spells en schoten gaan niet door een muur
+      Gegeven "Blindside" op tester34 staat op het schip in de Deadmines, achter de hut van Edwin VanCleef
+      Als ik "/target Edwin VanCleef" typ en Fireball gebruik
+      Dan verschijnt de melding dat het doelwit niet in zicht is, zonder castbalk
+      En blijft VanCleef staan
+      Als ik hetzelfde met mijn toverstok probeer
+      Dan verschijnt dezelfde melding
+      Als ik om de hut heen loop en VanCleef zie
+      Dan lukt Fireball wel
+
+    @TC-6.474 @handmatig
+    Scenario: Vijanden in een grot lopen over de grond
+      Gegeven "Caver" op tester34 staat in de grot van de Burning Blade in Valley of Trials
+      Als ik een paar Vile Familiars laat aanvallen en door de gangen en over de hellingen wegloop
+      Dan volgen ze over de bodem, zonder te zweven of erin te zakken
+      En lopen ze niet door een wand
+      En blijft er geen steken voordat ze de achtervolging opgeven
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion

@@ -109,6 +109,7 @@ public final class SpellRules {
     public final AuraStacking stacking = new AuraStacking(auraTargets);
     public final Forms forms = new Forms();
     public final CastPosture posture = new CastPosture();
+    public final CastSight sight = new CastSight();
     public final SummonProperties summons = new SummonProperties();
     public final PetStats pets = new PetStats();
     public final Totems totems = new Totems();
@@ -429,9 +430,11 @@ public final class SpellRules {
 
     public static final int SPELL_FAILED_EQUIPPED_ITEM = 0x1A;
 
-    /** Form, stealth and side of the target, and what is in the off hand. An item casts whatever its owner holds. */
-    int stanceError(Player p, Unit target, SpellEngine.SpellInfo sp, boolean fromItem, BiConsumer<Integer, byte[]> send) {
-        int error = posture.castError(p, target, sp.id());
+    /** Sight, form, stealth and side of the target, and what is in the off hand. An item casts whatever its owner holds. */
+    int stanceError(Player p, Unit target, SpellEngine.SpellInfo sp, SpellCastTargets targets, boolean fromItem,
+            BiConsumer<Integer, byte[]> send) {
+        int error = sight.castError(p, target, sp, targets);
+        error = error != 0 ? error : posture.castError(p, target, sp.id());
         return error != 0 || fromItem ? error : shieldError(p, sp, send);
     }
 

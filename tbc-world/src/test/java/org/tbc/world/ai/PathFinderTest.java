@@ -84,4 +84,40 @@ class PathFinderTest {
         assertTrue(r.nopath());
         assertTrue(r.points().isEmpty());
     }
+
+    /** A hill of six yards between two corners at the same height: the route goes over it, not through it. */
+    @Test
+    void aRouteFollowsTheGroundOverAHill() {
+        List<Waypoint> route = overGround(x -> 6f - Math.abs(x - 10f) * 0.6f);
+        assertEquals(List.of(4f, 8f, 12f, 16f, 20f), route.stream().map(Waypoint::x).toList());
+        for (Waypoint p : route) {
+            assertEquals(6f - Math.abs(p.x() - 10f) * 0.6f, p.z(), 0.01f, "at " + p.x());
+        }
+    }
+
+    @Test
+    void aRouteFollowsTheGroundThroughADip() {
+        assertEquals(-3f, overGround(x -> Math.abs(x - 10f) * 0.5f - 5f).get(1).z() + 1f, 0.01f);
+    }
+
+    /** Few points: the client smooths every one of them. */
+    @Test
+    void aFlatRouteStaysOneLine() {
+        assertEquals(1, overGround(x -> 0.3f).size());
+    }
+
+    @Test
+    void aRouteWithoutAKnownFloorStaysOneLine() {
+        assertEquals(1, overGround(x -> Float.NaN).size());
+    }
+
+    /** From (0, 0) to (20, 0) over a mesh that knows the two ends only; the floor is sought near the last known height. */
+    private static List<Waypoint> overGround(java.util.function.UnaryOperator<Float> height) {
+        PathFinder pf = PathFinder.requiring(new GridNavQuery(-30, 30, -30, 30, (x, y) -> true))
+                .over((map, x, y, z, range) -> {
+                    float ground = height.apply(x);
+                    return ground > z + 2f || ground < z - range ? Float.NaN : ground;
+                });
+        return pf.calculate(0, 0, 0, 0, 20, 0, 0, false, true).points();
+    }
 }

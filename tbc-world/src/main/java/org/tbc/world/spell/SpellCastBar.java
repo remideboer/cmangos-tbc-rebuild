@@ -120,6 +120,7 @@ final class SpellCastBar {
         }
         for (PendingCast pc : due) {
             int unpaid = SpellPowerCost.castError(pc.caster, pc.sp);
+            unpaid = unpaid != 0 ? unpaid : eng.rules.sight.castError(pc.caster, pc.target, pc.sp, pc.targets);
             unpaid = unpaid != 0 ? unpaid : eng.rules.posture.facingError(pc.caster, pc.target, pc.sp.id());
             unpaid = unpaid != 0 ? unpaid
                     : eng.rules.locks.castError(eng, pc.caster, pc.map, pc.sp, pc.targets, true);
