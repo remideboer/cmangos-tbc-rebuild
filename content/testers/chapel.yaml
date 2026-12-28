@@ -57,7 +57,7 @@ characters:
     zone: 85
     spells: [199]
     items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
-    bar: [6603]
+    bar: [6603, 30330, 1680]                             # Attack, Mortal Strike, Whirlwind
 
   # 25 yards from another lone lion (16727), which kills the priest within a minute.
   - name: Lastbreath

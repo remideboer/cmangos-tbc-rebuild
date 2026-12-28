@@ -357,6 +357,37 @@ and of the scripts everything in `NotProven`. `Penitent` and `Bookworm` have lev
 makes seven percent more of its spells miss, so a level 70 never sees Silence, Polymorph or Dominate Mind. In `9.7` more than forty Scarlets
 join the two leaders. `Penitent` lives through that with two healers, as long as Consecration and Righteous Fury keep them off the healers.
 
+### New in round twenty-eight
+
+The world needs a new start before the round; most of these can be done once.
+
+| Test | What | Seconds | Place in the round |
+|---|---|---|---|
+| `6.476` | A companion does not appear behind a wall (D-86): Holy Light reaches her, at the wall and on the square | 130 | |
+| `6.477` | Of two healers one heals a light wound, both heal a heavy one; Life Tap makes the wounds | 150 | |
+| `6.478` | A tiger that is called Cat is named Mimi, once, and stays Mimi after Dismiss Pet and Call Pet (D-87) | 100 | last, after `6.420` and `6.421` |
+| `6.273`, `6.273-relog` | A wolf in the stable of Erma, out of it and in again; still there after a login | 220, 90 | behind each other |
+| `6.274` | A companion that comes and goes leaves the own pet as it was | 110 | after `6.273-relog` |
+| `6.178-preparation` | Haggler offers baubles, cloth and a gem in the auction house | 130 | before the next two |
+| `6.181` | Bidder looks only for Trade Goods, and turns the order of the prices around | 100 | before `6.178` |
+| `6.178` | Bidder buys the baubles for 1 gold and gets mail | 90 | |
+| `6.325` | From the auction house to Gunther Weller, who gives five percent off | 130 | after `6.178-preparation` |
+| `6.153` | Loganaar takes the talents back for 1 gold, and asks 5 gold the next time | 150 | |
+| `6.108` | Piter Verance repairs a sword and a breastplate | 80 | |
+| `6.24` | Heroic Strike rank 2 takes the place of rank 1 on the bar and in the book | 90 | |
+| `6.471` | Shadow Word: Death costs a companion as much as the dummy, and never under half of its health | 130 | |
+| `6.379` | Calvin Montague gives up instead of dying, and has the reward | 140 | |
+| `6.10` | The Nether Drake flies a round and puts the player down again | 170 | |
+
+The column `round` of `scenarios.csv` has the order of round 28: 36 runs of 90 minutes together. First `6.420`, then what round 27 did not decide, the new
+ones, then what had to wait; `6.421` comes near the end, because the wild tiger is back an hour after `6.420`. A round is at most an hour and a half.
+
+**Nine out of ten.** A script that has to win its fight (`strike` in `scenarios.csv`) is played ten times by `ClientScenarioTest`, each time with other
+blows and with the pace of the runner, and has to win nine of them. Round 27 lost the chapel of `9.7` after two rehearsals that went well: without
+Consecration the group loses there ten times out of ten, with it seven out of ten were won, and since the warrior has Mortal Strike and Whirlwind ten
+out of ten. `mvn -f pom.xml test -pl tbc-tests -am -Dtest=ClientScenarioTest -Dclient.rows=9.7,7.7` plays the rows you name.
+The same seed does not always give the same fight; why is not found yet.
+
 ### New in round twenty-seven
 
 Conversations; the world needs a new start before the round, because most of them can be done once. `Scripts.Enable = 1` for `6.464` and `6.465`,
@@ -391,9 +422,6 @@ Conversations; the world needs a new start before the round, because most of the
 | `6.421` | The tiger attacks on its order while Outfitter stays, and the other way round; the pet bar stays of the tiger | 200 | after `6.206`, which tames the tiger without Outfitter, so that no earlier test can lose the companion; at least an hour later, for the wild tiger is back then: the first and the last of the round |
 
 Again, with another script since round 26: `6.34`, `6.251`, `6.439`, `6.468`, `6.469`, `7.5`, `7.7`, `9.13` and `9.7`, each after a new start of the world.
-
-The column `round` of `scenarios.csv` has the order of round 28: 18 runs, first what round 27 did not decide, then what had to wait. `6.421` follows after
-the repair of D-87, together with `6.206`. There is no script yet for a stable or an auction house.
 
 A case with a `-relog` script passes only when both pass. The second refuses to judge when another login came in between.
 
@@ -973,13 +1001,14 @@ By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a c
 | Group | Cases | Which |
 |---|---|---|
 | Script written for round 26 | 22 | `5.7`, `6.279`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.34`, `6.439`, `6.468`, `6.469`, `6.54`, `9.2`, `7.5`, `7.7`, `9.7`, `9.8`, `9.9`, `9.10`, `9.11`, `9.13`, `9.14` |
-| Possible with what the runner has now | 54 | `6.470`, `3.3`, `6.6`, `6.31`, `6.38`, `5.2`, `5.5`, `6.229`, `6.237`, `6.238b`, `6.247`, `6.252`, `6.262b`, `6.263`, `6.267`, `6.268`, `6.269`, `6.270`, `6.274`, `6.275b`, `6.276`, `6.286`, `6.289`, `6.301b`, `6.307`, `6.333`, `6.335`, `6.345`, `6.349`, `6.356`, `6.378`, `6.406b`, `6.419`, `6.438`, `6.175`, `6.176`, `6.187b`, `6.199`, `6.46b`, `6.55b`, `7.8`, `7.9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9`, `6.73`, `6.463`, `6.432`, `6.410`, `6.366`, `6.207`, `6.210` |
+| Possible with what the runner has now | 53 | `6.470`, `3.3`, `6.6`, `6.31`, `6.38`, `5.2`, `5.5`, `6.229`, `6.237`, `6.238b`, `6.247`, `6.252`, `6.262b`, `6.263`, `6.267`, `6.268`, `6.269`, `6.270`, `6.275b`, `6.276`, `6.286`, `6.289`, `6.301b`, `6.307`, `6.333`, `6.335`, `6.345`, `6.349`, `6.356`, `6.378`, `6.406b`, `6.419`, `6.438`, `6.175`, `6.176`, `6.187b`, `6.199`, `6.46b`, `6.55b`, `7.8`, `7.9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9`, `6.73`, `6.463`, `6.432`, `6.410`, `6.366`, `6.207`, `6.210` |
 | Script written for round 27, orders as the menu of the portrait sends them | 1 | `6.421` |
 | Script written for round 27, a route around walls | 4 | `6.472`, `6.473`, `6.474`, `6.475` |
 | Script written for round 27, the window of the NPC opened by `.tester talk` | 20 | `2.10`, `4.6`, `4.7`, `4.8`, `4.9`, `4.10`, `6.326`, `6.359`, `6.369`, `6.389`, `6.392`, `6.445`, `6.446`, `6.456`, `6.458`, `6.459`, `6.464`, `6.465`, `6.466`, `6.467` |
-| A conversation with an NPC without a script (quest, trainer, shop, stable, auction, flight) | 41 | `6.8`, `6.9`, `6.10`, `6.11`, `6.24`, `6.108`, `6.153`, `6.178`, `6.180`, `6.181`, `6.272`, `6.273`, `6.308`, `6.325`, `6.370`, `6.371`, `6.372`, `6.373`, `6.374`, `6.375`, `6.379`, `6.380`, `6.381`, `6.382`, `6.383`, `6.384`, `6.385`, `6.386`, `6.387`, `6.388`, `6.393`, `6.448`, `6.450`, `6.454`, `6.455`, `6.457`, `7.3`, `7.4`, `6.464b`, `6.465b`, `6.467b` |
+| A conversation with an NPC without a script (quest, trainer, shop, stable, auction, flight) | 32 | `6.8`, `6.9`, `6.11`, `6.180`, `6.272`, `6.308`, `6.370`, `6.371`, `6.372`, `6.373`, `6.374`, `6.375`, `6.380`, `6.381`, `6.382`, `6.383`, `6.384`, `6.385`, `6.386`, `6.387`, `6.388`, `6.393`, `6.448`, `6.450`, `6.454`, `6.455`, `6.457`, `7.3`, `7.4`, `6.464b`, `6.465b`, `6.467b` |
 | By hand: a click on an object, a corpse, a mailbox or a door | 26 | `6.72`, `3.1`, `3.6`, `3.7`, `6.130`, `6.131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144`, `6.145`, `6.146`, `6.182`, `6.183`, `6.188`, `6.203`, `6.129`, `6.209`, `6.391`, `6.412b`, `6.413b`, `6.436`, `6.437`, `7.2`, `9.15` |
 | By hand: only to be seen, a click on the ground, a restart, another setting, or too long for a round | 60 | `7.15`, `6.67`, `2.11b`, `6.13a`, `6.13b`, `6.47`, `6.51`, `6.52`, `O.1`, `O.2`, `O.3`, `6.75`, `3.2`, `3.4`, `3.5`, `3.11`, `3.12`, `3.13`, `7.6`, `7.13`, `7.14`, `5.3`, `5.4`, `5.6`, `5.8`, `5.9`, `5.10`, `5.11`, `5.12`, `5.13`, `O.4`, `O.10`, `A.1`, `A.2`, `6.109`, `6.179`, `6.194`, `6.257`, `6.260`, `6.271`, `6.293`, `6.305`, `6.334`, `6.346`, `6.353`, `6.354`, `6.357`, `6.401`, `6.404`, `6.405`, `6.376`, `6.411`, `6.400`, `6.447`, `6.449`, `6.442`, `6.443`, `6.444`, `9.1`, `9.12` |
+| Script written for round 28 | 14 | `6.476`, `6.477`, `6.478`, `6.273`, `6.274`, `6.178`, `6.181`, `6.325`, `6.153`, `6.108`, `6.24`, `6.471`, `6.379`, `6.10` |
 
 The conversations had one cause: only opening the window of an NPC takes a right click, and an add-on can do the rest. `.tester talk`
 opens it now; see "Conversations with an NPC". What is left of that group needs more than the window: a companion or an escort that walks
@@ -1020,7 +1049,7 @@ helps (`.tester talk`); for an object, a corpse, a mailbox or a door nothing doe
 - `6.46`: where the bodyguards appear, and that they leave two minutes later. `7.1`: that Vincent falls, and the gestures.
 - `7.10`: to which place he jumps, as the client logs nothing of a jump, and the second jump from the stairs after 48 to 55 seconds.
 - `6.67`: Blizzard and Flamestrike need a click on the ground. `6.72` and `6.73`: a click on the portal and on the innkeeper.
-- `6.108`: a click on the smith. `6.109`: another setting and a restart. `6.104`: Blink against a wall. `6.111`: Skullforge Reaver.
+- `6.109`: another setting and a restart. `6.104`: Blink against a wall. `6.111`: Skullforge Reaver.
 - `6.75`: it needs a restart of the server in the middle. `6.90` to `6.93`: no script yet.
 - `6.257` Force of Nature: a click on the ground.
 - `6.412b` and `6.413b`: the add-on cannot see a Soulwell or a table, and a click on it needs the mouse. The scripts of `6.412` and `6.413`

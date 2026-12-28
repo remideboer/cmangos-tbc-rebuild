@@ -40,7 +40,7 @@ Functionaliteit: Quests, gesprekken, reizen en het spreukenboek
 
   Regel: Vluchten volgen hun route
 
-    @TC-6.10 @handmatig
+    @TC-6.10 @auto @zonder-klik
     Scenario: Vliegen op de Nether Drake
       Gegeven personage "Netherdrake" staat bij de Nether Drake
       Als ik "I'm ready to fly! Take me up, dragon!" kies
@@ -56,9 +56,9 @@ Functionaliteit: Quests, gesprekken, reizen en het spreukenboek
 
   Regel: Een hogere rang vervangt de oude rang
 
-    @TC-6.24 @handmatig
+    @TC-6.24 @auto @zonder-klik
     Scenario: Een hogere rang kopen
-      Gegeven een ability met een lagere rang staat op mijn actiebalk
+      Gegeven "Recruit" op tester34 heeft Heroic Strike rank 1 op de actiebalk
       Als ik bij mijn class trainer de hogere rang koop
       Dan verdwijnt de oude rang uit het spreukenboek
       En wordt de knop op mijn balk de nieuwe rang

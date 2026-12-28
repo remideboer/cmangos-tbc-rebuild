@@ -1,7 +1,7 @@
 # 6.421 The pet and the companion each follow their own orders. Run it after 6.206, which tames the tiger; 6.420 does too.
 $enemy = 'Young Stranglethorn Tiger'
 @{
-    Account = 'tester15'; Character = 'Tamer'; NeedsCommit = '3cd9f971'
+    Account = 'tester15'; Character = 'Tamer'; NeedsCommit = 'bf84de33'
     Seconds = 200
     Patience = 5 # the wild tiger can fight on: no logout, the client is closed
     Casts = $false

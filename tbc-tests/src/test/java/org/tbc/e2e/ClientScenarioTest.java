@@ -40,6 +40,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
@@ -59,13 +60,20 @@ class ClientScenarioTest {
     /** Blows differ, so a character that is struck has to live twice, and never fall below this part. */
     private static final int ATTEMPTS = 2;
     private static final int LOWEST_PERCENT = 10;
+    /** A script that has to win its fight wins it nearly always, each time with other blows. */
+    private static final int FIGHTS = 10;
+    private static final int WINS = 9;
+    /** What a script makes with short presses of W between its other keys, in yards a second. */
+    private static final float SCRIPT_PACE = Float.parseFloat(System.getProperty("client.pace", "3"));
+    /** With this much mana or less a healer is out of it. */
+    private static final int EMPTY_PERCENT = 10;
     /** Longer than a slow heal with the delay of some blows. */
     private static final int HEAL_SECONDS = 5;
     /** ACT_COMMAND and COMMAND_ATTACK, what /petattack sends. */
     private static final int ORDER_ATTACK = 0x07000002;
     /** TARGET_FLAG_UNIT of the cast packet. */
     private static final int TARGET_UNIT = 2;
-    private static final int LONGEST_ROUND_SECONDS = 4500;
+    private static final int LONGEST_ROUND_SECONDS = 5400;
     private static final float SAME_PLACE = 3f;
     /** So far under the ground a character falls through the world. */
     private static final float OFF_GROUND = 1.5f;
@@ -142,6 +150,40 @@ class ClientScenarioTest {
                 }));
     }
 
+    /** Round 27 lost the chapel of 9.7 after two rehearsals that went well. */
+    @TestFactory
+    Stream<DynamicTest> aFightThatHasToBeWonIsWonNineTimesOutOfTen() {
+        String only = System.getProperty("client.rows", "");
+        return rows.stream().filter(row -> row.contact() == ClientScenario.Contact.STRIKE && !row.refused())
+                .filter(row -> only.isEmpty() ? row.inRound() : List.of(only.split(",")).contains(row.test()))
+                .map(row -> DynamicTest.dynamicTest(row.test() + " " + row.character(), () -> {
+                    if (missing != null) {
+                        throw new TestAbortedException("not checked, " + missing);
+                    }
+                    List<String> lost = lostFights(row, FIGHTS);
+                    assertTrue(FIGHTS - lost.size() >= WINS, row.test() + " lost " + lost.size() + " of " + FIGHTS + ": " + lost);
+                }));
+    }
+
+    private List<String> lostFights(ClientScenario row, int fights) {
+        List<String> lost = new ArrayList<>();
+        for (int i = 1; i <= fights; i++) {
+            FixedChance.from(row.test() + " fight " + i);
+            Rehearsal fight = new Rehearsal(row);
+            fight.walksThere = true;
+            List<String> problems = new ArrayList<>(fight.play());
+            if (problems.isEmpty() && fight.first != null && !fight.firstFell) {
+                problems.add(fight.first + " lives after " + row.alive() + " seconds");
+            }
+            System.out.println("FIGHT " + row.test() + " " + i + ": " + (problems.isEmpty() ? "won" : "lost, " + problems) + ", " + fight.seen()
+                    + ", least mana " + fight.mana + ", gone " + fight.manaGone + ", fell " + fight.fell);
+            if (!problems.isEmpty()) {
+                lost.add(i + ": " + String.join(", ", problems));
+            }
+        }
+        return lost;
+    }
+
     /** The check itself: what went wrong in earlier rounds has to be found. */
     @TestFactory
     Stream<DynamicTest> aScriptThatCannotWorkIsRefused() {
@@ -186,6 +228,8 @@ class ClientScenarioTest {
         ClientScenario first = ClientScenario.parse("a;1;Mender;;;;;none;1;60;;;;;yes;");
         ClientScenario second = ClientScenario.parse("b;2;Mender;;;;;none;1;60;;;;;;");
         assertEquals(List.of("b: Mender is no longer at its start after a"), movedAway(List.of(first, second)));
+        ClientScenario brought = ClientScenario.parse("c;3;Mender;placed 0 1 2 3;;;;none;1;60;;;;;;");
+        assertEquals(List.of(), movedAway(List.of(first, brought)));
         assertEquals(List.of(), movedAway(List.of(second, first)));
     }
 
@@ -195,7 +239,7 @@ class ClientScenarioTest {
         List<ClientScenario> round = rows.stream().filter(ClientScenario::inRound)
                 .sorted(Comparator.comparingInt(r -> Integer.parseInt(r.round()))).toList();
         return Stream.of(
-                DynamicTest.dynamicTest("takes at most an hour and a quarter", () -> assertTrue(
+                DynamicTest.dynamicTest("takes at most an hour and a half", () -> assertTrue(
                         round.stream().mapToInt(ClientScenario::seconds).sum() <= LONGEST_ROUND_SECONDS, "too long")),
                 DynamicTest.dynamicTest("starts every character at its place", () -> assertEquals(List.of(), movedAway(round))),
                 DynamicTest.dynamicTest("has an enemy left for every test", () -> {
@@ -211,7 +255,7 @@ class ClientScenarioTest {
         Map<String, String> moved = new HashMap<>();
         for (ClientScenario row : round) {
             String by = moved.get(row.character());
-            if (by != null && !row.start().equals("any")) {
+            if (by != null && !row.start().equals("any") && !row.start().startsWith("placed ")) {
                 problems.add(row.test() + ": " + row.character() + " is no longer at its start after " + by);
             }
             if (row.moves()) {
@@ -309,6 +353,14 @@ class ClientScenarioTest {
         private int lowest = 100;
         private int companionLowest = 100;
         private final Set<String> friends = new TreeSet<>();
+        /** Beside its enemy at the pace of the script, and not at once. */
+        private boolean walksThere;
+        private String first;
+        private boolean firstFell;
+        /** The second at which a companion had no mana left, and at which it died. */
+        private final Map<String, Integer> mana = new TreeMap<>();
+        private final Map<String, Integer> manaGone = new TreeMap<>();
+        private final Map<String, Integer> fell = new TreeMap<>();
 
         Rehearsal(ClientScenario row) {
             this.row = row;
@@ -552,6 +604,7 @@ class ClientScenarioTest {
                 return;
             }
             target = found;
+            first = found.name;
             SpawnGroups.Group group = world.objectMgr.spawnGroups.creatureGroup(found.spawnId);
             if (group != null && !group.unlimited() && group.guids.size() > group.maxCount()) {
                 problems.add(found.name + " is at one of " + group.guids.size() + " places, chosen at the start of the world");
@@ -572,7 +625,13 @@ class ClientScenarioTest {
                     return;
                 }
             }
-            if (p.distance2d(target) > 4) {
+            if (walksThere && p.distance2d(target) > 4 + SCRIPT_PACE) {
+                double angle = Math.atan2(target.y - p.y, target.x - p.x);
+                float x = p.x + SCRIPT_PACE * (float) Math.cos(angle);
+                float y = p.y + SCRIPT_PACE * (float) Math.sin(angle);
+                float floor = world.surfaces().floorInRange(p.mapId, x, y, p.z, SLOPE);
+                p.relocate(x, y, Float.isNaN(floor) ? p.z : floor, (float) angle);
+            } else if (p.distance2d(target) > 4) {
                 walked = true;
                 p.relocate(target.x + 2, target.y, target.z, (float) Math.PI);
             }
@@ -588,7 +647,32 @@ class ClientScenarioTest {
                     .filter(c -> p.distance2d(c) < 40).min(Comparator.comparingDouble(p::distance2d)).orElse(target);
         }
 
+        private void watchCompanions(int second) {
+            for (int i = 0; i < row.companions().size(); i++) {
+                var companion = world.companions.companionAt(p, i);
+                Creature body = companion == null ? null : companion.worldBody();
+                String name = row.companions().get(i);
+                if (body == null || !body.alive()) {
+                    fell.putIfAbsent(name, second);
+                    continue;
+                }
+                int most = body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+                if (most > 0) {
+                    mana.merge(name, body.getInt(UpdateFields.UNIT_FIELD_POWER1) * 100 / most, Math::min);
+                }
+                if (most > 0 && mana.get(name) <= EMPTY_PERCENT) {
+                    manaGone.putIfAbsent(name, second);
+                }
+            }
+        }
+
         private void watch(int second) {
+            watchCompanions(second);
+            // Mograine does not die the first time: he lies there with one health until Whitemane comes.
+            if (!firstFell && target != null && target.health() <= 1) {
+                firstFell = true;
+                fell.put(first, second);
+            }
             if (target != null && target.alive() && !target.inCombat && second <= HELP_SECONDS) {
                 friends.addAll(helpers.of(map, p.mapId, target));
             }

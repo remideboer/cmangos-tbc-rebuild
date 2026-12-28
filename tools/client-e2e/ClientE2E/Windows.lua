@@ -81,7 +81,15 @@ local kinds = {
         end
     end },
     { name = "bank", frame = "BankFrame", text = function() return textOf("BankFrameTitleText") end },
-    { name = "popup", frame = "StaticPopup1", text = function() return textOf("StaticPopup1Text") end },
+    -- Some questions name a price, in a line of its own.
+    { name = "popup", frame = "StaticPopup1", text = function()
+        local copper = 0
+        for coin, worth in pairs({ Gold = 10000, Silver = 100, Copper = 1 }) do
+            local button = visible("StaticPopup1MoneyFrame" .. coin .. "Button")
+            copper = copper + (button and tonumber(button:GetText()) or 0) * worth
+        end
+        return tostring(textOf("StaticPopup1Text")) .. (copper > 0 and " cost=" .. copper or "")
+    end },
 }
 
 local function look(kind)
@@ -251,4 +259,49 @@ function ClientE2E_Buyout(name)
         end
     end
     return told(name, "not there")
+end
+
+-- The whole stack of this item from the bags into the field of the auction house. The client puts its own price beside it then.
+function ClientE2E_Offer(name)
+    if not visible("AuctionFrame") then return told("offer " .. name, "not there") end
+    AuctionFrameTab_OnClick(3)
+    for bag = 0, 4 do
+        for slot = 1, GetContainerNumSlots(bag) do
+            if string.find(GetContainerItemLink(bag, slot) or "", "[" .. name .. "]", 1, true) then
+                told("offer " .. name)
+                PickupContainerItem(bag, slot)
+                ClickAuctionSellItemButton()
+                return true
+            end
+        end
+    end
+    return told("offer " .. name, "not there")
+end
+
+-- And then the prices, and the button Create Auction.
+function ClientE2E_Sell(least, buyout)
+    if not visible("AuctionsCreateAuctionButton") then return told("sell", "not there") end
+    MoneyInputFrame_SetCopper(StartPrice, least)
+    MoneyInputFrame_SetCopper(BuyoutPrice, buyout)
+    AuctionsFrameAuctions_ValidateAuction()
+    return press(AuctionsCreateAuctionButton, "sell")
+end
+
+-- The first page of what the auction house has with this name and of this kind; an empty name and no kind for everything.
+function ClientE2E_Search(name, class)
+    if not visible("AuctionFrame") then return told("search", "not there") end
+    AuctionFrameTab_OnClick(1)
+    BrowseName:SetText(name)
+    AuctionFrameBrowse.selectedClassIndex = nil
+    for i, one in ipairs({ GetAuctionItemClasses() }) do if one == class then AuctionFrameBrowse.selectedClassIndex = i end end
+    if class and not AuctionFrameBrowse.selectedClassIndex then return told("search " .. class, "not there") end
+    return press(BrowseSearchButton, "search")
+end
+
+-- As the window Rename Pet does, which the client offers once for a pet.
+function ClientE2E_Rename(name)
+    if not PetCanBeRenamed() then return told("rename", "grey") end
+    told("rename")
+    PetRename(name)
+    return true
 end

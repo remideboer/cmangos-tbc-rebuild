@@ -429,14 +429,14 @@ Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.10 | Vliegen op de Nether Drake | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.10 | Vliegen op de Nether Drake | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.11 | Vliegen via een flight master | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een hogere rang vervangt de oude rang**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.24 | Een hogere rang kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.24 | Een hogere rang kopen | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-O.9 | Het maximum van wapenskills | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een teleport en een portaal brengen de speler weg**
@@ -659,7 +659,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.107 | Sinister Strike met een snel zwaard | automatisch | ✅ pass | e64441f | 286, 250, 240, critical 503 tot 592 |  |
-| TC-6.108 | Kapotte uitrusting repareren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.108 | Kapotte uitrusting repareren | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.109 | Vechten slijt de uitrusting | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een wapen met "Chance on hit" doet wat de tooltip zegt**
@@ -772,7 +772,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ✅ pass | 9523c11 | 61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij |  |
 | TC-6.152 | Mangle geeft de aanval voor beer en kat | automatisch | ✅ pass | 5d50b50 | Mangle (Bear) en Mangle (Cat) komen met het talent in het spreukenboek; 42 punten uit, 6 vrij |  |
-| TC-6.153 | De trainer zet de talenten terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.153 | De trainer zet de talenten terug | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 
 **Een druïdevorm en een houding veranderen het personage**
 
@@ -789,10 +789,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.178 | Kopen voor de buyoutprijs | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.178 | Kopen voor de buyoutprijs | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.179 | Een veiling overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.180 | Een veiling intrekken na een bod | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.181 | Zoeken in het veilinghuis | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.181 | Zoeken in het veilinghuis | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.182 | Een brief met tekst lezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.183 | Een pakket onder rembours | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -933,8 +933,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.270 | Een pet voeren maakt hem blij | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.271 | Een pet iets leren kost trainingspunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.272 | De pettrainer laat een pet alles vergeten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.273 | Een pet in de stal zetten en terughalen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.274 | Een companion wist de eigen pet niet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.273 | Een pet in de stal zetten en terughalen | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.274 | Een companion wist de eigen pet niet | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.275 | De talenten van een companion werken mee | automatisch | ✅ pass | bf2d676 | Een kritieke Scorch van Pyrene liet Ignite achter, die 45 schade deed |  |
 | TC-6.275b | Een vijand sterft aan Ignite van een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.276 | Judgement of Light geneest ook de companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -985,7 +985,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ✅ pass | 39c59e2 | De piraat sterft en het venster met reputatie toont de nieuwe standen |  |
 | TC-6.324 | Reputatie blijft na uitloggen | automatisch | ✅ pass | 39c59e2 | Na opnieuw inloggen zijn alle vijf de standen gelijk |  |
-| TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | automatisch | ✅ pass | 7b4b15d | De melding over te weinig aanzien; geen geld weg en geen plannen in de tas | Klik op de NPC zelf niet getest |
 | TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ✅ pass | c9e0407 | Drie drankjes geven 845, 768 en 738 mana |  |
 | TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | automatisch | ✅ pass | 1de728d | Mangle geeft een combo point (0 naar 1); een Shred erna doet gemiddeld 28 procent meer schade | FreeEquipment aan. |
@@ -1039,7 +1039,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.374 | Ringo valt flauw en staat op door de veldfles | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.375 | Ranshalla wacht bij elk vuur op mij | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.378 | Dood kan ik geen spells of voorwerpen gebruiken | handmatig | ⬜ niet uitgevoerd |  |  | D-58: hersteld in `e5aed52a` |
-| TC-6.379 | Calvin Montague geeft zich over | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.379 | Calvin Montague geeft zich over | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.380 | Slim Jahn probeert te ontsnappen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.381 | Hinderlaag in Pyrewood Village | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.382 | Vier kampioenen na elkaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1066,7 +1066,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ✅ pass | 9a4c04b | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  |
 | TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
 | TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ✅ pass | 98cf7b6 | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  |
-| TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | handmatig | ⬜ niet uitgevoerd |  |  | D-87: hersteld in `bf84de33` |
+| TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | automatisch | ⬜ niet uitgevoerd |  |  | D-87: hersteld in `bf84de33` |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
@@ -1109,7 +1109,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.471 | Shadow Word: Death kost de priest zelf health | handmatig | ⬜ niet uitgevoerd |  |  | D-81: hersteld in `d8b06ba6` |
+| TC-6.471 | Shadow Word: Death kost de priest zelf health | automatisch | ⬜ niet uitgevoerd |  |  | D-81: hersteld in `d8b06ba6` |
 
 **Vijanden zien niet door muren**
 
@@ -1118,8 +1118,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.472 | VanCleef merkt je achter zijn hut niet op | automatisch | ❔ onbeslist | 7b4b15d | Veertien seconden achter de hut valt niemand aan; aan de open kant kwam VanCleef niet | Fout van het script: het eindpunt lag 14 yards van hem af, hij merkt level 28 op binnen 12. D-84: hersteld in `781e3c10` |
 | TC-6.473 | Spells en schoten gaan niet door een muur | automatisch | ❔ onbeslist | 7b4b15d | Fireball en de toverstok door de muur geven "Target not in line of sight", zonder castbalk, en VanCleef blijft staan | Fout van het script: aan de open kant keek het personage langs VanCleef heen, dus daar is niets aangekomen. D-60: hersteld in `7b4767fb` |
 | TC-6.474 | Vijanden in een grot lopen over de grond | automatisch | ✅ pass | 7b4b15d | Twee Vile Familiars lopen 40 yards mee, de hoek om en de helling op, en staan aan het eind op 2,5 yards | Dezelfde opname opnieuw beoordeeld: de controle wilde een blik van voor de eerste aanval, en die kwam al na 2 s |
-| TC-6.476 | Een companion verschijnt niet achter een muur | handmatig | ⬜ niet uitgevoerd |  |  | D-86: hersteld in `b72b40b3` |
-| TC-6.477 | Twee healers genezen niet dezelfde lichte wond | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.476 | Een companion verschijnt niet achter een muur | automatisch | ⬜ niet uitgevoerd |  |  | D-86: hersteld in `b72b40b3` |
+| TC-6.477 | Twee healers genezen niet dezelfde lichte wond | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions helpen bij een ritueel**
 

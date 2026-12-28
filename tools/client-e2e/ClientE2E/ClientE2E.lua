@@ -222,11 +222,11 @@ local function event(kind, text)
 end
 
 -- The lines that the player reads when the mouse is over a worn item, or over an item in the bags.
-local function tooltip(slot, bag)
+local function tooltip(slot, bag, button)
     tip = tip or CreateFrame("GameTooltip", "ClientE2ETip", nil, "GameTooltipTemplate")
     tip:SetOwner(WorldFrame, "ANCHOR_NONE")
     tip:ClearLines()
-    if bag then tip:SetBagItem(bag, slot) else tip:SetInventoryItem("player", slot) end
+    if button then tip:SetAction(button) elseif bag then tip:SetBagItem(bag, slot) else tip:SetInventoryItem("player", slot) end
     local texts = {}
     for i = 1, tip:NumLines() do texts[i] = getglobal("ClientE2ETipTextLeft" .. i):GetText() or "" end
     return texts
@@ -534,7 +534,13 @@ local conditions = {
     -- In a dungeon, after the loading screen.
     inside = function() return (IsInInstance()) ~= nil end,
     zone = function(s) return GetRealZoneText() == s.zone end,
-    said = function(s) return happened("said", s.text) end,
+    -- With ever: also when it was said before this step.
+    said = function(s)
+        for _, line in ipairs(s.ever and lines or {}) do
+            if string.find(line, "|said|", 1, true) and string.find(line, s.text, 1, true) then return true end
+        end
+        return happened("said", s.text)
+    end,
     gone = function() return not UnitExists("target") end,
     -- So many different enemies of the watched name have struck at the player.
     foes = function(s) return found >= s.count end,
@@ -671,6 +677,11 @@ local function sample(now)
             local text = red(item)
             if text then fact("red" .. item, "text=" .. text) end
         end
+        -- What the player reads over a button: the spell on it, and its rank at the right.
+        if watch.action then
+            local name, rank = tooltip(nil, nil, watch.action)[1], getglobal("ClientE2ETipTextRight1")
+            fact("action", string.format("name=%s;rank=%s", name or "none", rank and rank:IsShown() and rank:GetText() or "none"))
+        end
         if watch.known then fact("known", "names=" .. table.concat(known(watch.known), "/")) end
     end
     if watch.bag then
@@ -722,6 +733,8 @@ local function sample(now)
         end
         fact("popup", string.format("one=%s;two=%s", texts[1], texts[2]))
     end
+    -- The letter beside the minimap: something waits in a mailbox.
+    if watch.mail then fact("mail", "waiting=" .. flag(HasNewMail())) end
     if watch.powerType then fact("powertype", "kind=" .. (UnitPowerType("player"))) end
     if watch.difficulty then fact("difficulty", "mode=" .. GetCurrentDungeonDifficulty()) end
     if watch.dodge then fact("dodge", string.format("tenths=%.0f", GetDodgeChance() * 10)) end

@@ -127,7 +127,9 @@ function UnitRangedDamage() return 2.9, sheet.low, sheet.high, 0, 0, 1 end
 function IsAutoRepeatAction() return sheet.repeats end
 function CreateFrame(kind, name)
     if kind == "GameTooltip" then
-        return { SetOwner = function() end, ClearLines = function() end, SetBagItem = function(_, bag, slot) frames.tip = bags[bag * 10 + slot].tip end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18 or slot == 7)) end,
+        return { SetOwner = function() end, ClearLines = function() end, SetBagItem = function(_, bag, slot) frames.tip = bags[bag * 10 + slot].tip end, SetAction = function(_, button)
+                assert(type(button) == "number"); frames.tip = { "Heroic Strike" }; frames.ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end }
+            end, SetInventoryItem = function(_, u, slot) assert(u == "player" and (slot == 1 or slot == 16 or slot == 17 or slot == 18 or slot == 7)) end,
             NumLines = function() return #frames.tip end }
     end
     return { RegisterEvent = function() end,
@@ -951,6 +953,33 @@ do
     function AbandonQuest() table.insert(pressed, "abandon"); table.remove(logged) end
     assert(ClientE2E_Abandon("Return to Jaina") and pressed[#pressed - 2] == "log2" and pressed[#pressed] == "abandon" and has("pressed|what=Return to Jaina;done=1"))
     assert(not ClientE2E_Abandon("Return to Jaina") and has("pressed|what=Return to Jaina;done=0;why=not there"))
+    -- The auction house: an item from the bags, its price, a search, and the name of a pet.
+    local tab, prices, searched, free = nil, {}, nil, 1
+    function AuctionFrameTab_OnClick(i) tab = i end
+    function PickupContainerItem(bag, slot) table.insert(pressed, "pick" .. bag .. slot) end
+    function ClickAuctionSellItemButton() table.insert(pressed, "drop") end
+    function MoneyInputFrame_SetCopper(field, copper) prices[field] = copper end
+    function AuctionsFrameAuctions_ValidateAuction() end
+    function GetAuctionItemClasses() return "Weapon", "Trade Goods" end
+    function GetNumAuctionItems() return 0 end
+    StartPrice, BuyoutPrice, AuctionFrameBrowse = "start", "buyout", { selectedClassIndex = 9 }
+    BrowseName = { SetText = function(_, text) searched = text end }
+    assert(not ClientE2E_Offer("It") and not ClientE2E_Search("") and tab == nil)
+    widget("AuctionFrame"); bags = { [1] = { 2589, 0 } }
+    assert(ClientE2E_Offer("It") and tab == 3 and pressed[#pressed - 1] == "pick01" and pressed[#pressed] == "drop")
+    assert(not ClientE2E_Offer("I") and has("pressed|what=offer I;done=0;why=not there") and not ClientE2E_Sell(1, 2))
+    AuctionsCreateAuctionButton = widget("AuctionsCreateAuctionButton", "Create", true)
+    assert(not ClientE2E_Sell(5000, 10000) and prices.start == 5000 and prices.buyout == 10000 and has("pressed|what=sell;done=0;why=grey"))
+    AuctionsCreateAuctionButton.grey = false; assert(ClientE2E_Sell(5000, 10000) and pressed[#pressed] == "AuctionsCreateAuctionButton")
+    BrowseSearchButton = widget("BrowseSearchButton", "Search")
+    assert(ClientE2E_Search("Moss") and tab == 1 and searched == "Moss" and AuctionFrameBrowse.selectedClassIndex == nil and pressed[#pressed] == "BrowseSearchButton")
+    assert(ClientE2E_Search("", "Trade Goods") and AuctionFrameBrowse.selectedClassIndex == 2 and not ClientE2E_Search("", "Fish"))
+    frames.AuctionFrame.shown, bags = false, {}
+    function PetCanBeRenamed() return free end
+    function PetRename(name) table.insert(pressed, name); free = nil end
+    assert(ClientE2E_Rename("Mimi") and pressed[#pressed] == "Mimi" and not ClientE2E_Rename("Mimi") and has("pressed|what=rename;done=0;why=grey"))
+    widget("StaticPopup1"); widget("StaticPopup1Text", "Unlearn?"); widget("StaticPopup1MoneyFrameGoldButton", "5"); widget("StaticPopup1MoneyFrameSilverButton", "20"); tick(4)
+    assert(has("window|name=popup;") and has("text=Unlearn? cost=52000")); frames.StaticPopup1.shown = false
     widget("StaticPopup1Button1", "Accept"); assert(ClientE2E_Press("StaticPopup1Button1") and pressed[#pressed] == "StaticPopup1Button1")
 end
 
@@ -978,6 +1007,21 @@ do
     assert(has("error|You cannot cast with a shield") and has("met|said"))
     log("SPELL_DAMAGE", "Plate", "Dummy", 9, "Fireball", 4, 75, 4, 20, 0, 0, 1); log("SWING_MISSED", "Cloth", "Dummy", "MISS"); log("SWING_DAMAGE", "Other", "Dummy", 9, 1, 0, 0, 0, nil)
     assert(has("ally|SPELL_DAMAGE;spell=Fireball;by=Plate;to=Dummy;amount=75;crit=1;resisted=20") and has("ally|SWING_MISSED;spell=Attack;by=Cloth") and not has("by=Other"))
+end
+
+-- 9.7: Mograine can fall while a step before it still runs.
+run(plan({ { name = "hammer", cond = "wait", wait = 3, seconds = 9 }, { name = "strict", cond = "said", text = "has fallen", seconds = 1 } }, { said = "Whitemane" }))
+tick(5); onEvent(nil, "CHAT_MSG_MONSTER_YELL", "Mograine has fallen!", "Whitemane"); tick(60); assert(has("met|hammer") and has("timeout|strict"))
+run(plan({ { name = "hammer", cond = "wait", wait = 3, seconds = 9 }, { name = "fall", cond = "said", text = "has fallen", ever = true, seconds = 9 } }, { said = "Whitemane" }))
+tick(5); onEvent(nil, "CHAT_MSG_MONSTER_YELL", "Mograine has fallen!", "Whitemane"); tick(60); assert(has("met|fall"))
+
+-- 6.24 and 6.178: what stands on a button, and the letter beside the minimap.
+do
+    local mail
+    function HasNewMail() return mail end
+    run(plan({ { name = "open", cond = "wait", wait = 9, seconds = 60 } }, { action = 2, mail = true }))
+    frames.ClientE2ETipTextRight1 = { GetText = function() return "Rank 1" end, IsShown = function() return true end }; tick(8)
+    assert(has("action|name=Heroic Strike;rank=Rank 1") and has("mail|waiting=0")); mail = 1; tick(2); assert(has("mail|waiting=1"))
 end
 
 -- The generated plans load, bind their keys and end by themselves when nothing happens.

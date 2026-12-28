@@ -26,7 +26,7 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         # Consecration from the start: without it they left the paladin for the healers, who died within half a minute (round 27).
         @{ Keys = @('2', 'F7', 'W:400'); Every = 900; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
         @{ Keys = @('2', 'F7'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'wait'; wait = 22; seconds = 25 } }
-        @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; seconds = 150; setup = 'Mograine did not fall' } }
+        @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; ever = $true; seconds = 150; setup = 'Mograine did not fall' } }
         @{ Keys = @('F4', '2'); Every = 1200; Observe = @{ name = 'smite'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Smite'; by = "by=$she"; seconds = 30 } }
         @{ Keys = @('F5', 'W:250', '2'); Every = 700; Observe = @{ name = 'reach'; cond = 'log'; kind = 'SWING_'; to = "to=$she"; seconds = 45; setup = 'no blow on Whitemane' } }
         @{ Keys = @('F5', 'F8', '2'); Every = 1200; Observe = @{ name = 'arise'; cond = 'said'; text = 'Arise, my champion!'; seconds = 120; setup = 'Whitemane kept more than half her health' } }

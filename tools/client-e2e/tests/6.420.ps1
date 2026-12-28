@@ -1,7 +1,7 @@
 # 6.420 A hunter tames a tiger while a companion is there. Both stay; the pet bar and the pet window are for the tiger.
 $enemy = 'Young Stranglethorn Tiger'
 @{
-    Account = 'tester15'; Character = 'Tamer'; NeedsCommit = '3cd9f971'
+    Account = 'tester15'; Character = 'Tamer'; NeedsCommit = 'bf84de33'
     Seconds = 210
     Patience = 30
     Casts = $false
@@ -34,6 +34,8 @@ $enemy = 'Young Stranglethorn Tiger'
         $window = Held 'portrait' $beside.To; $bar = Held 'petbar' $beside.To
         Check 'The pet window shows the tiger' ($window.F.shown -eq 1 -and $window.F.name -notin 'Outfitter', 'none') "$($window.Text)"
         Check 'The pet bar is there' ($window.F.bar -eq 1 -and [bool] "$($bar.F.names)" -and $bar.F.level -in 30, 31) "$($bar.Text)"
+        # D-87: the name of its family, and not that of the wild animal.
+        Check 'The tiger is called Cat' ($window.F.name -eq 'Cat') "$($window.F.name)"
         if ($other) { Check 'Outfitter is still there' $other.Met $(if ($other.Met) { 'can be selected' } else { 'cannot be selected' }) }
     }
 }

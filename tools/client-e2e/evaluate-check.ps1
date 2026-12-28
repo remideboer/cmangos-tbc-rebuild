@@ -2910,6 +2910,7 @@ ExpectFail 'becomes the pet' (Verdict ($start + (Late 'tame' 18.1 88.1) + '88.20
 ExpectFail 'becomes the pet' (Verdict ($start + (Late 'tame' 18.1 88.1) + '20.00|error|You have too many pets already.' + '88.20|done|hits=0')) 'the client refuses because of the companion (D-64)'
 ExpectFail 'pet window' (Verdict ($good -replace 'shown=1;name=Cat', 'shown=0;name=Cat')) 'the window stays away'
 ExpectFail 'pet bar' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'the bar stays away'
+ExpectFail 'called Cat' (Verdict ($good -replace 'name=Cat', 'name=Young Stranglethorn Tiger')) 'the name of the wild one (D-87)'
 ExpectFail 'Outfitter is still' (Verdict ((@($good | Where-Object { $_ -notmatch 'other|end$|done' })) + (Late 'other' 44.2 54.2) + '54.30|done|hits=0')) 'the companion is gone'
 Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'tame' 18.1 88.1) + '25.00|ally|SWING_DAMAGE;spell=Attack;by=Outfitter;to=Young Stranglethorn Tiger;amount=300;crit=0' + '88.20|done|hits=0')) 'Outfitter fought'
 
@@ -4833,6 +4834,192 @@ $good = @('0.00|ready|Pitworker', '0.05|previous|character=Pitworker;learned=Jou
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'still at 60 of 150' (Verdict ($good -replace 'max=150', 'max=75')) 'an apprentice again'
 ExpectSetup 'run 6.467 first' (Verdict ($good -replace 'learned=Journeyman Miner', 'learned=nil')) 'another run before'
+
+# --- round twenty-eight
+function Healed([double] $at, [string] $by, [string] $to, [int] $amount = 200) { "$at|log|SPELL_HEAL;spell=Flash Heal;by=$by;to=$to;amount=$amount;crit=0" }
+
+$test = '6.476'
+$good = @('0.00|ready|Cornered') + (Met 'summon' 0.1 13) + (Met 'wall' 13.1 14) + (Healed 17 'Cornered' 'Nurse' 60) + (Met 'wall heal' 14.1 17.1) + (Met 'dismiss' 17.2 19) + (Met 'summon2' 19.1 25) + (Met 'open' 25.1 28.1) + (Healed 31 'Cornered' 'Nurse' 60) + (Met 'open heal' 28.2 31.1) + '31.20|done|hits=0'
+$beside = 'company step=5 speed=7.00 mount=0 who=Nurse=1.0/0/0'
+Expect 'PASS' (Verdict $good 20 $beside) 'good record'
+$behind = @($good | Where-Object { [double] ($_ -split '\|')[0] -lt 14.05 }) + (Late 'wall heal' 14.1 28.1) + '28.20|done|hits=0'
+ExpectFail 'against the wall' (Verdict ($behind + '15.00|error|Target not in line of sight') 20 '') 'she is inside'
+Expect 'INCONCLUSIVE' (Verdict ($behind + '15.00|error|Not enough mana') 20 '') 'another refusal'
+ExpectFail 'not on the same spot' (Verdict $good 20 'company step=5 speed=7.00 mount=0 who=Nurse=0.0/0/0') 'on top of the character'
+Expect 'INCONCLUSIVE' (Verdict $good 20 '') 'the world did not tell her place'
+
+$test = '6.477'
+$good = @('0.00|ready|Wounded', '0.50|sheet|health=599') + (Met 'nurse' 0.1 13) + (Met 'medica' 13.1 16) + (Met 'idle' 16.1 19.1) + (Met 'light' 19.2 23) + (Healed 25 'Nurse' 'Wounded') + (Met 'one' 23.1 31.1) + (Met 'idle2' 31.2 34.2) + (Met 'heavy' 34.3 46) +
+    (Healed 48 'Nurse' 'Wounded') + (Healed 48.1 'Medica' 'Wounded') + (Met 'both' 46.1 54.1) + '54.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace '^25\|log\|SPELL_HEAL;spell=Flash Heal;by=Nurse', '25|log|SPELL_HEAL;spell=Flash Heal;by=Medica')) 'the other one heals'
+ExpectFail 'One of the two' (Verdict ($good + (Healed 25.1 'Medica' 'Wounded'))) 'both heal the light wound'
+ExpectFail 'One of the two' (Verdict (Without $good '25|*')) 'nobody heals the light wound'
+ExpectFail 'Both heal' (Verdict (Without $good '48.1|*')) 'one heals the heavy wound'
+ExpectSetup 'before the wound' (Verdict ($good + (Healed 21 'Medica' 'Wounded'))) 'the role dps did not hold'
+ExpectSetup 'while the heavy' (Verdict ($good + (Healed 40 'Medica' 'Wounded'))) 'nor the second time'
+ExpectSetup 'only 354 health' (Verdict ($good -replace 'health=599', 'health=354')) 'another level'
+
+$test = '6.273'
+$pet = { param($at, $name) "$at|pet|name=$name;health=$(if ($name -eq 'none') { 0 } else { 100 });max=200"; "$at|petbar|level=5;names=$(if ($name -ne 'none') { 'Attack/Growl' })" }
+$good = @('0.00|ready|Wolftamer', '0.50|money|copper=100000') + (& $pet 0.5 'none') + (Met 'select' 0.1 13) + (& $pet 34 'Wolf') + (Met 'tame' 13.1 34.1) + (Met 'walk' 34.2 45) + '46.00|window|name=stable;by=Erma;text=0 places' + '46.00|entry|window=stable;kind=with me;name=Wolf;level=5' + (Met 'talk' 45.1 46.1) +
+    (Hand 46.5 'PetStablePurchaseButton') + '47.00|window|name=stable;by=Erma;text=1 places' + '47.00|money|copper=99500' + (Met 'buy' 46.2 47.1) + (Met 'bought' 47.2 49.2) + (Hand 49.5 'stable') + (& $pet 50 'none') +
+    '50.10|entrygone|window=stable;kind=with me;name=Wolf;level=5' + '50.10|entry|window=stable;kind=place 1;name=Wolf;level=5' + (Met 'in' 49.3 50.2) + (Met 'inside' 50.3 53.3) + (Hand 53.5 'place 1') + (& $pet 54 'Wolf') + (Met 'out' 53.4 54.1) + (Met 'outside' 54.2 57.2) +
+    (Hand 57.5 'stable') + (& $pet 58 'none') + (Met 'again' 57.3 58.1) + (Met 'end' 58.2 60.2) + '60.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'shows her stable' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 45.05 }) + (Late 'talk' 45.1 60.1) + '60.20|done|hits=0')) 'no window'
+ExpectFail 'can be bought' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 46.15 }) + (Hand 46.5 'PetStablePurchaseButton' 'grey') + (Late 'buy' 46.2 58.2) + '58.30|done|hits=0')) 'a grey button'
+ExpectFail '5 silver' (Verdict ($good -replace 'copper=99500', 'copper=50000')) 'the price of the second place'
+ExpectFail 'goes out of the world' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 49.55 }) + (Late 'in' 49.3 61.3) + '61.40|done|hits=0')) 'it stays'
+ExpectFail 'first place' (Verdict (Without $good '*place 1;name*')) 'an empty place'
+ExpectFail 'It comes back' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 53.45 }) + (Late 'out' 53.4 65.4) + '65.50|done|hits=0')) 'it does not come back'
+ExpectFail 'same name' (Verdict ($good -replace '^54\|pet\|name=Wolf', '54|pet|name=Bear')) 'another animal comes back'
+ExpectFail 'same name' (Verdict ($good -replace '^54\|petbar\|level=5;names=Attack/Growl', '54|petbar|level=5;names=Attack')) 'without its abilities'
+Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 13.05 }) + (Late 'tame' 13.1 83.1) + '83.20|done|hits=0')) 'the wolf resists'
+
+$test = '6.273-relog'
+$good = @('0.00|ready|Wolftamer', '0.05|previous|character=Wolftamer;pet=Wolf;learned=nil;xp=nil') + (& $pet 0.5 'none') + (Talked 'Erma' 'stable' 15 '' '1 places') + '16.50|entry|window=stable;kind=place 1;name=Wolf;level=5' + (Met 'look' 17.1 20.1) + (Hand 20.5 'place 1') + (& $pet 21 'Wolf') + (Met 'out' 20.2 21.1) +
+    (Met 'end' 21.2 24.2) + '24.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'still in the first place' (Verdict (Without $good '*place 1;name*')) 'gone after the login'
+ExpectFail 'not beside the hunter' (Verdict ($good -replace '^0.5\|pet\|name=none', '0.5|pet|name=Wolf')) 'on both sides'
+ExpectFail 'same name' (Verdict ($good -replace '^21\|pet\|name=Wolf', '21|pet|name=Bear')) 'another animal'
+ExpectSetup 'not 6.273' (Verdict ($good -replace 'character=Wolftamer;pet=Wolf', 'character=Wounded;pet=nil')) 'another login in between'
+
+$test = '6.274'
+$good = @('0.00|ready|Wolftamer') + (& $pet 0.5 'Wolf') + (Met 'pet' 0.1 13) + (Met 'before' 13.1 16.1) + (Met 'summon' 16.2 18) + (Met 'with' 18.1 23.1) + (Met 'dismiss' 23.2 25) + (Met 'after' 25.1 30.1) + '30.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'with the companion there' (Verdict ($good + (& $pet 17.5 'Nurse'))) 'the companion takes its place'
+ExpectFail 'after it went' (Verdict ($good + (& $pet 24.5 'none'))) 'gone together with the companion'
+ExpectFail 'for a moment' (Verdict ($good + (& $pet 17.5 'none') + (& $pet 18.5 'Wolf'))) 'away for a second'
+ExpectSetup 'no pet of its own' (Verdict ($good -replace 'name=Wolf', 'name=Nurse')) 'only a companion'
+
+$test = '6.24'
+$good = @('0.00|ready|Recruit', '0.50|money|copper=100000', '0.50|known|names=Heroic Strike', '0.50|action|name=Heroic Strike;rank=Rank 1') + (Talked 'Lyria Du Lac' 'trainer' 15) + (Spell 16.5 'available' 'Heroic Strike' 'Rank 2' 190 8) + (Met 'list' 17.1 20.1) + (Hand 20.5 'Heroic Strike') +
+    '20.80|money|copper=99810' + '20.80|action|name=Heroic Strike;rank=Rank 2' + (Turns 20.9 'available' 'used' 'Heroic Strike' 'Rank 2' 190 8) + (Met 'learn' 20.2 25.2) + '25.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'button on the bar' (Verdict (Without $good '20.80|action*')) 'the old rank stays on the bar'
+ExpectFail 'button on the bar' (Verdict ($good -replace '^20.80\|action.*', '20.80|action|name=none;rank=none')) 'an empty button'
+ExpectFail 'book has' (Verdict ($good + '21.00|known|names=Heroic Strike/Heroic Strike')) 'both ranks in the book'
+ExpectFail 'costs what' (Verdict ($good -replace 'copper=99810', 'copper=99800')) 'another price'
+ExpectFail 'Rank 2 is learned' (Verdict (Without $good '20.9|*')) 'not learned'
+ExpectSetup 'learned already' (Verdict ($good -replace 'rank=Rank 1', 'rank=Rank 2')) 'done before'
+
+$test = '6.153'
+$wipe = 'window|name=popup;by=Loganaar;text=Do you want to unlearn all of your talents? cost='
+$good = @('0.00|ready|Respec', '0.50|money|copper=1000000', "13.00|known|names=Nature's Grasp", "13.00|talents|free=60;spent=1;names=Nature's Grasp 1") + (Met 'talent' 0.1 13.1) + (Met 'before' 13.2 18.2) + (Talked 'Loganaar' 'gossip' 18.3) + (Hand 20.5 'I wish to unlearn') + "21.00|${wipe}10000" + (Met 'price' 20.4 21.1) +
+    (Hand 21.5 'StaticPopup1Button1') + '21.60|windowgone|name=popup' + '22.00|money|copper=990000' + '22.00|known|names=' + '22.00|talents|free=61;spent=0;names=' + (Met 'after' 21.2 28.2) + (Talked 'Loganaar' 'gossip' 28.3 2) + "31.00|${wipe}50000" + (Met 'price2' 30.4 31.1) + (Met 'end' 31.2 33.2) + '33.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'names 1 gold' (Verdict ($good -replace 'cost=10000$', 'cost=20000')) 'another price'
+ExpectFail 'names 1 gold' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 20.45 }) + (Hand 20.5 'I wish to unlearn' 'not there') + (Late 'price' 20.4 34.4) + '34.50|done|hits=0')) 'no question'
+ExpectFail 'All points' (Verdict ($good -replace 'free=61;spent=0;names=', "free=60;spent=1;names=Nature's Grasp 1")) 'the talent stays'
+ExpectFail 'gone from the book' (Verdict (Without $good '22.00|known*')) 'the spell stays'
+ExpectFail 'costs 1 gold' (Verdict (Without $good '22.00|money*')) 'for nothing'
+ExpectFail 'asks 5 gold' (Verdict ($good -replace 'cost=50000$', 'cost=10000')) '1 gold again'
+ExpectSetup 'taken back before' (Verdict ($good -replace 'cost=10000$', 'cost=50000')) 'done before'
+
+$test = '6.108'
+$good = @('0.00|ready|Wornout', '0.50|money|copper=1000000', '0.50|sheet|armor=6289;low=74;high=76') + (Talked 'Piter Verance' 'merchant' 15) + (Met 'before' 17.1 19.1) + '20.00|money|copper=950000' + '20.00|sheet|armor=7739;low=231;high=344' + (Met 'after' 19.2 24.2) + '24.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '1450 armor more' (Verdict ($good -replace 'armor=7739', 'armor=6289')) 'the breastplate stays broken'
+ExpectFail '231 to 344' (Verdict ($good -replace 'low=231;high=344', 'low=74;high=76')) 'the sword stays broken'
+ExpectFail 'costs money' (Verdict (Without $good '20.00|money*')) 'for nothing'
+ExpectFail 'about 6287' (Verdict ($good -replace 'armor=6289', 'armor=7739')) 'a broken breastplate counts'
+ExpectSetup 'whole already' (Verdict ($good -replace 'low=74;high=76', 'low=231;high=344')) 'done before'
+
+$test = '6.325'
+$good = @('0.00|ready|Haggler', '0.50|money|copper=1000000', '0.50|bag|i15810=0') + (Met 'walk' 0.1 30) + '32.00|window|name=merchant;by=Gunther Weller;text=Gunther Weller' + '32.00|entry|window=merchant;kind=item;name=Short Spear;price=9637;count=1' + (Met 'shop' 30.1 32.1) + (Met 'list' 32.2 34.2) + (Hand 34.5 'Short Spear') +
+    '35.00|money|copper=990363' + '35.00|bag|i15810=1' + (Met 'buy' 34.3 39.3) + '39.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '96 silver' (Verdict ($good -replace 'price=9637', 'price=10145' -replace 'copper=990363', 'copper=989855')) 'the full price'
+ExpectFail 'goes off the money' (Verdict ($good -replace 'copper=990363', 'copper=989855')) 'another price than he names'
+ExpectFail 'in the bag' (Verdict (Without $good '35.00|bag*')) 'no spear'
+Expect 'INCONCLUSIVE' (Verdict (@('0.00|ready|Haggler') + (Late 'walk' 0.1 60.1) + '60.20|done|hits=0')) 'lost on the way'
+
+$test = '6.471'
+$dummy = 'Theramore Combat Dummy'
+function Death([double] $at, [string] $to, [int] $amount) { "$at|ally|SPELL_DAMAGE;spell=Shadow Word: Death;by=Payback;to=$to;amount=$amount;crit=0" }
+$good = @('0.00|ready|Witness', '14.00|pet|name=Payback;health=100;max=3791') + (Met 'summon' 0.1 13) + (Met 'select' 13.1 14) + (Death 18 $dummy 633) + (Met 'fight' 14.1 18.1) + (Death 18.9 'Payback' 633) + '19.00|pet|name=Payback;health=83;max=3791' + (Death 30 $dummy 630) + (Death 30.9 'Payback' 630) + '31.00|pet|name=Payback;health=67;max=3791' +
+    (Death 42 $dummy 625) + (Death 42.9 'Payback' 625) + '43.00|pet|name=Payback;health=50;max=3791' + (Met 'long' 18.2 93.2) + '93.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'strikes back' (Verdict (Without $good '30.9|*')) 'one time for nothing'
+ExpectFail 'damage that the dummy got' (Verdict ($good -replace 'to=Payback;amount=630', 'to=Payback;amount=315')) 'half of it'
+ExpectFail 'under half' (Verdict ($good + '53.00|pet|name=Payback;health=42;max=3791' + (Death 54 $dummy 600) + (Death 54.9 'Payback' 600))) 'it goes on'
+Expect 'INCONCLUSIVE' (Verdict ($good + '77.00|pet|name=Payback;health=60;max=3791' + (Death 78 $dummy 600) + (Death 78.9 'Payback' 600))) 'used shortly before the end'
+ExpectFail 'Payback lives' (Verdict ($good + '80.00|pet|name=Payback;health=0;max=3791')) 'it dies'
+ExpectSetup 'hit Payback too' (Verdict ($good + '50.00|ally|SWING_DAMAGE;spell=Attack;by=Wolf;to=Payback;amount=50;crit=0')) 'somebody else'
+
+$test = '6.379'
+$calvin = 'Calvin Montague'; $deal = "A Rogue's Deal"
+$good = @('0.00|ready|Dealbreaker', '0.50|money|copper=0', '0.50|combat|on=0') + (Talked $calvin 'gossip' 15) + (Hand 17.5 $deal) + "18.00|window|name=detail;by=$calvin;text=$deal" + (Met 'offer' 17.1 18.1) + (Hand 18.5 'QuestFrameAcceptButton') + '20.00|combat|on=1' + "20.00|log|SWING_DAMAGE;spell=Attack;by=$calvin;to=Dealbreaker;amount=3;crit=0" +
+    (Met 'attacks' 18.2 20.1) + "21.00|log|SWING_DAMAGE;spell=Attack;by=Dealbreaker;to=$calvin;amount=700;crit=0" + (Met 'blow' 20.2 21.1) + '22.00|combat|on=0' + (Met 'gives up' 21.2 24.2) + (Met 'spared' 24.3 32.3) + (Met 'rest' 32.4 46.4) + (Talked $calvin 'gossip' 46.5 2) + (Hand 48.7 $deal) +
+    "49.00|window|name=reward;by=$calvin;text=${deal}: Well done." + (Met 'reward' 48.6 49.1) + (Hand 49.5 'QuestFrameCompleteQuestButton') + '50.00|money|copper=25' + (Met 'done' 49.2 53.2) + '53.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'He attacks' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 18.55 }) + (Late 'attacks' 18.2 33.2) + '33.30|done|hits=0')) 'he does nothing'
+ExpectFail 'does not die' (Verdict ($good + "21.10|death|$calvin")) 'one heavy blow kills him'
+ExpectFail 'fight is over' (Verdict (Without $good '22.00|*')) 'he fights on'
+ExpectFail 'cannot be attacked' (Verdict ($good + "28.00|log|SWING_DAMAGE;spell=Attack;by=Dealbreaker;to=$calvin;amount=700;crit=0")) 'he is still an enemy'
+ExpectFail 'has the reward' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 48.8 }) + (Late 'reward' 48.6 60.6) + '60.70|done|hits=0')) 'the quest is not done'
+ExpectFail '25 copper' (Verdict (Without $good '50.00|*')) 'no money'
+Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 17.05 }) + (Late 'offer' 17.1 29.1) + '29.20|done|hits=0')) 'done before'
+
+$test = '6.10'
+$good = @('0.00|ready|Netherdrake', '0.50|control|on=1', '0.50|position|x=200000;y=450000', '0.50|life|state=alive;health=4397;mana=3918', '0.50|falling|on=0') + (Talked 'Protectorate Nether Drake' 'gossip' 15) + (Met 'ground' 17.1 19.1) + (Hand 19.5 "I'm ready to fly") + '20.00|control|on=0' + (Met 'off' 19.2 20.1) +
+    '39.00|position|x=240000;y=510000' + (Met 'high' 20.2 40.2) + '78.00|control|on=1' + '78.00|position|x=199000;y=451000' + (Met 'flight' 40.3 78.1) + (Met 'end' 78.2 83.2) + '83.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'takes off' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 19.6 }) + (Late 'off' 19.2 34.2) + '34.30|done|hits=0')) 'it stays'
+ExpectFail 'flies away' (Verdict (Without $good '39.00|*')) 'it hangs in the air'
+ExpectFail 'back where it began' (Verdict (Without $good '78.00|position*')) 'put down somewhere else'
+ExpectFail 'alive and on the ground' (Verdict ($good + '80.00|life|state=dead;health=0;mana=0')) 'dropped'
+ExpectFail 'gets off' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 40.35 }) + (Late 'flight' 40.3 130.3) + '130.40|done|hits=0')) 'it never lands'
+
+$test = '6.178-preparation'
+$mine = { param($name, $count, $least, $buyout, $place) "window=auction;kind=owner;name=$name;place=$place;count=$count;least=$least;buyout=$buyout;bid=0" }
+$good = @('0.00|ready|Haggler', '0.50|money|copper=1000000', '0.50|bag|i6529=5;i2589=20;i1206=1') + (Talked 'Auctioneer Chilton' 'auction' 15) + (Met 'start' 17.1 19.1) + (Hand 19.5 'offer Shiny Bauble') + (Met 'baubles' 19.2 21.2) + (Hand 21.5 'sell') + '22.00|money|copper=999995' + "22.00|entry|$(& $mine 'Shiny Bauble' 5 5000 10000 1)" +
+    '22.00|bag|i6529=0;i2589=20;i1206=1' + (Met 'baubles sold' 21.3 22.1) + (Met 'cloth' 22.2 24.2) + '25.00|bag|i6529=0;i2589=0;i1206=1' + (Met 'cloth sold' 24.3 25.1) + (Met 'agate' 25.2 27.2) + '28.00|bag|i6529=0;i2589=0;i1206=0' + (Met 'agate sold' 27.3 28.1) + (Met 'end' 28.2 31.2) + '31.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'five Shiny Baubles leave' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 21.4 }) + (Hand 21.5 'sell' 'grey') + (Late 'baubles sold' 21.3 35.3) + '35.40|done|hits=0')) 'a grey button'
+ExpectFail 'with their prices' (Verdict ($good -replace 'buyout=10000', 'buyout=0')) 'no price to buy at once'
+ExpectFail 'with their prices' (Verdict (Without $good '*kind=owner*')) 'not in the list'
+ExpectFail 'deposit' (Verdict (Without $good '22.00|money*')) 'for nothing'
+ExpectSetup 'only a new start' (Verdict ($good -replace 'i6529=5', 'i6529=0')) 'done before'
+
+$test = '6.181'
+$lot = { param($at, $gone, $list) $n = 0; foreach ($name in $gone) { $n++; "$at|entrygone|window=auction;kind=list;name=$name;place=$n;count=1;least=1;buyout=2;bid=0" }; $n = 0; foreach ($name in $list) { $n++; "$at|entry|window=auction;kind=list;name=$name;place=$n;count=1;least=1;buyout=2;bid=0" } }
+$mixed = 'Shiny Bauble', 'Linen Cloth', 'Moss Agate'; $up = 'Linen Cloth', 'Shiny Bauble', 'Moss Agate'; $down = 'Moss Agate', 'Shiny Bauble', 'Linen Cloth'
+$start = @('0.00|ready|Bidder') + (Talked 'Auctioneer Chilton' 'auction' 15) + (& $lot 17.5 @() $mixed) + (Met 'all' 17.1 17.6) + (Met 'all of it' 17.7 21.7)
+$steps = (Met 'goods' 21.8 27.8) + (Met 'again' 27.9 33.9) + (Met 'sorted' 34 40) + (Met 'turned' 40.1 46.1) + '46.20|done|hits=0'
+$good = $start + (& $lot 22.5 $mixed @('Linen Cloth')) + (& $lot 28.5 @('Linen Cloth') $mixed) + (& $lot 34.5 $mixed $up) + (& $lot 40.5 $up $down) + $steps
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($start + (& $lot 22.5 $mixed @('Linen Cloth')) + (& $lot 28.5 @('Linen Cloth') $mixed) + (& $lot 34.5 $mixed $down) + (& $lot 40.5 $down $up) + $steps)) 'the dear one first'
+ExpectFail 'only Linen Cloth' (Verdict ($start + (& $lot 34.5 $mixed $up) + (& $lot 40.5 $up $down) + $steps)) 'the filter does nothing'
+ExpectFail 'only Linen Cloth' (Verdict ($start + (& $lot 22.5 $mixed @()) + (& $lot 28.5 @() $mixed) + (& $lot 34.5 $mixed $up) + (& $lot 40.5 $up $down) + $steps)) 'the filter finds nothing'
+ExpectFail 'turns the order' (Verdict ($start + (& $lot 22.5 $mixed @('Linen Cloth')) + (& $lot 28.5 @('Linen Cloth') $mixed) + (& $lot 34.5 $mixed $up) + $steps)) 'the same order twice'
+ExpectFail 'sorts by price' (Verdict ($start + (& $lot 22.5 $mixed @('Linen Cloth')) + (& $lot 28.5 @('Linen Cloth') $mixed) + (& $lot 40.5 $mixed $down) + $steps)) 'the first click does nothing'
+ExpectSetup 'not all three' (Verdict (Without $good '*name=Moss Agate;place=3*')) 'one is missing'
+
+$test = '6.178'
+$bauble = 'window=auction;kind=list;name=Shiny Bauble;place=1;count=5;least=5000;buyout=10000;bid=0'
+$good = @('0.00|ready|Bidder', '0.50|money|copper=1000000', '0.50|mail|waiting=0') + (Talked 'Auctioneer Chilton' 'auction' 15) + "17.50|entry|$bauble" + (Met 'found' 17.1 17.6) + (Met 'before' 17.7 21.7) + (Hand 22 'Shiny Bauble') + '22.50|money|copper=990000' + '22.50|mail|waiting=1' + (Met 'after' 21.8 27.8) +
+    "28.50|entrygone|$bauble" + (Met 'look' 27.9 33.9) + '34.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'costs 1 gold' (Verdict (Without $good '22.50|money*')) 'nothing happens'
+ExpectFail 'for sale any more' (Verdict (Without $good '28.50|*')) 'still for sale'
+ExpectFail 'Mail is waiting' (Verdict (Without $good '22.50|mail*')) 'no mail'
+ExpectFail 'sends the purchase' (Verdict ((Without $good '22|pressed*') + (Hand 22 'Shiny Bauble' 'not there'))) 'no line to buy'
+Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 17.05 }) + (Late 'found' 17.1 32.1) + '32.20|done|hits=0')) 'nothing for sale'
+
+$test = '6.478'
+$is = { param($at, $name) "$at|pet|name=$name;health=$(if ($name -eq 'none') { 0 } else { 100 });max=900"; "$at|portrait|shown=1;name=$name;drawn=1;bar=1" }
+$good = @('0.00|ready|Tamer') + (& $is 0.5 'Cat') + (Met 'pet' 0.1 13) + (Met 'before' 13.1 16.1) + (Hand 16.5 'rename') + (& $is 17 'Mimi') + (Met 'named' 16.2 19.2) + (Hand 19.5 'rename' 'grey') + (Met 'twice' 19.3 22.3) + (& $is 28 'none') + (Met 'dismissed' 22.4 28.1) +
+    (& $is 30 'Mimi') + (Met 'called' 28.2 30.1) + (Hand 30.5 'rename' 'grey') + (Met 'later' 30.2 33.2) + '33.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'offers to rename' (Verdict ($good -replace '^16.5\|pressed\|what=rename;done=1', '16.5|pressed|what=rename;done=0;why=grey')) 'no chance to name it'
+ExpectFail 'Mimi at once' (Verdict (Without $good '17|*')) 'the name does not change'
+ExpectFail 'not be renamed again' (Verdict ($good -replace '^19.5\|pressed\|what=rename;done=0;why=grey', '19.5|pressed|what=rename;done=1')) 'a second time'
+ExpectFail 'still Mimi' (Verdict ($good -replace '^30\|pet\|name=Mimi', '30|pet|name=Cat')) 'the name is lost'
+ExpectFail 'still not be renamed' (Verdict ($good -replace '^30.5\|pressed\|what=rename;done=0;why=grey', '30.5|pressed|what=rename;done=1')) 'a second time after Call Pet'
+ExpectSetup 'called Young Strang' (Verdict ($good -replace 'name=Cat', 'name=Young Stranglethorn Tiger')) 'a tiger from before the repair'
 
 # The plan writes the windows down by itself, with the chat that tells why there is none.
 $plan = & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test '6.445' -RunId 'r1'

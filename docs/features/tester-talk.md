@@ -38,6 +38,9 @@ for the helper keys. Where the client has a button, the function presses that bu
 | Flight map | `ClientE2E_Fly(name)` | the point on the map |
 | Stable | `ClientE2E_Stable(place)` | `StablePet`, `UnstablePet` |
 | Auction house | `ClientE2E_Buyout(name)` | `PlaceAuctionBid` |
+| Auction house, to sell | `ClientE2E_Offer(name)`, then `ClientE2E_Sell(least, buyout)` | the field for the item, the fields for the prices, Create Auction |
+| Auction house, to look | `ClientE2E_Search(name, class)` | the name and the kind at the left, Search |
+| Rename Pet | `ClientE2E_Rename(name)` | `PetRename`, only while the menu of the pet offers it |
 | A question of the client | `ClientE2E_Press("StaticPopup1Button1")` | the button |
 
 None of these is protected in the way of a spell. `PlaceAuctionBid` alone wants a key press or a click, and a helper key is one. That is

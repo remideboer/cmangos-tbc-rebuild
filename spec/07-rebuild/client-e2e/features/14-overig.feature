@@ -169,7 +169,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een aantal keren Sinister Strike gebruik
       Dan doet een gewone treffer 238 tot 300 schade en een kritieke het dubbele
 
-    @TC-6.108 @handmatig @warrior
+    @TC-6.108 @auto @zonder-klik @warrior
     Scenario: Kapotte uitrusting repareren
       Gegeven ik ben ingelogd als "Wornout" op tester9 met een kapot zwaard en een kapot borststuk
       Dan toont het karakterscherm ongeveer 6287 armor en 74 tot 76 schade
@@ -529,7 +529,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Mangle leer
       Dan staan Mangle (Bear) en Mangle (Cat) in het spellbook
 
-    @TC-6.153 @handmatig
+    @TC-6.153 @auto @zonder-klik
     Scenario: De trainer zet de talenten terug
       Gegeven "Respec" heeft talenten geleerd en staat bij Loganaar in Moonglade
       Als ik kies dat ik mijn talenten wil vergeten en de vraag om 1 gold bevestig
@@ -584,7 +584,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een veiling brengt het item bij de koper en het geld bij de verkoper
 
-    @TC-6.178 @handmatig
+    @TC-6.178 @auto @zonder-klik
     Scenario: Kopen voor de buyoutprijs
       Gegeven "Haggler" op tester12 biedt bij Auctioneer Chilton 5 Shiny Baubles aan met een buyoutprijs van 1 gold
       Als "Bidder" op tester13 ze voor de buyoutprijs koopt
@@ -605,7 +605,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt Haggler het item per post terug en betaalt 5 procent van het bod
       En krijgt Bidder het hele bod per post terug
 
-    @TC-6.181 @handmatig
+    @TC-6.181 @auto @zonder-klik
     Scenario: Zoeken in het veilinghuis
       Gegeven "Haggler" op tester12 heeft alle drie de items aangeboden
       Als "Bidder" op tester13 op Trade Goods filtert en daarna zonder filter op prijs sorteert
@@ -1359,17 +1359,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan gaat er 10 zilver af
       En staan er geen vaardigheden meer op de petbalk
 
-    @TC-6.273 @handmatig
+    @TC-6.273 @auto @zonder-klik
     Scenario: Een pet in de stal zetten en terughalen
-      Gegeven "Beastkeeper" op tester10 staat met een pet bij Durik
+      Gegeven "Wolftamer" op tester34 heeft een Mangy Wolf getemd en staat ermee bij Erma in Goldshire
       Als ik een stalplaats koop en de pet erin zet
       Dan verdwijnt de pet uit de wereld en staat hij in het stalvenster
       En staat hij daar na opnieuw inloggen nog
       En komt hij met dezelfde naam en vaardigheden terug als ik hem ophaal
 
-    @TC-6.274 @handmatig
+    @TC-6.274 @auto
     Scenario: Een companion wist de eigen pet niet
-      Gegeven "Beastkeeper" op tester10 heeft een eigen pet bij zich
+      Gegeven "Wolftamer" op tester34 heeft een eigen pet bij zich
       Als ik een companion oproep en daarna weer wegstuur
       Dan is de eigen pet de hele tijd gebleven, met dezelfde naam, trouw en vaardigheden
 
@@ -1728,7 +1728,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog en weer inlog
       Dan toont het reputatievenster dezelfde standen als voor het uitloggen
 
-    @TC-6.325 @handmatig
+    @TC-6.325 @auto @zonder-klik
     Scenario: Een handelaar geeft korting aan wie bij zijn factie geliefd is
       Gegeven "Haggler" op tester12 is Friendly bij Stormwind en loopt van het veilinghuis naar Gunther Weller ernaast
       Als ik een Short Spear bij Gunther Weller koop
@@ -2057,7 +2057,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En werkt de knop voor de Soulstone nog wel
       En kan ik na het opstaan Fel Armor weer gebruiken
 
-    @TC-6.379 @handmatig
+    @TC-6.379 @auto @zonder-klik
     Scenario: Calvin Montague geeft zich over
       Gegeven "Dealbreaker" op tester18 staat bij Calvin Montague in Tirisfal Glades
       Als ik A Rogue's Deal aanneem
@@ -2277,7 +2277,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan meldt de client beide keren meteen dat ik geen pet heb
       En begint er geen cast en kost het geen mana
 
-    @TC-6.478 @handmatig
+    @TC-6.478 @auto
     Scenario: Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam
       Gegeven "Tamer" heeft geen dier bij zich
       Als ik een Young Stranglethorn Tiger tem
@@ -2387,7 +2387,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een companion betaalt de prijs van zijn eigen spells
 
-    @TC-6.471 @handmatig
+    @TC-6.471 @auto
     Scenario: Shadow Word: Death kost de priest zelf health
       Gegeven "Witness" op tester29 staat in Theramore naast een Theramore Combat Dummy en roept "Payback" op als companion
       Als ik Payback de pop laat aanvallen
@@ -2427,7 +2427,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En lopen ze niet door een wand
       En blijft er geen steken voordat ze de achtervolging opgeven
 
-    @TC-6.476 @handmatig
+    @TC-6.476 @auto
     Scenario: Een companion verschijnt niet achter een muur
       Gegeven "Cornered" op tester34 staat in Goldshire en gaat met de rug tegen de buitenmuur van een gebouw staan
       Als ik "Nurse" oproep als companion
@@ -2435,13 +2435,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik op een open plek sta en Nurse opnieuw oproep
       Dan staat Nurse schuin achter me
 
-    @TC-6.477 @handmatig
+    @TC-6.477 @auto
     Scenario: Twee healers genezen niet dezelfde lichte wond
-      Gegeven "Cornered" op tester34 roept "Nurse" en "Medica" op en geeft beide de rol healer
-      Als een vijand mij langzaam tot ongeveer 70 procent health slaat
+      Gegeven "Wounded" op tester34 heeft "Nurse" en "Medica" als companions opgeroepen en geeft beide de rol dps
+      Als ik met Life Tap een vijfde van mijn health weggeef en beide de rol healer geef
       Dan begint maar één van beiden aan een heal
       En houdt de ander haar mana
-      Als ik onder 20 procent kom
+      Als ik op dezelfde manier onder de helft van mijn health kom
       Dan genezen ze me allebei
 
   Regel: Companions helpen bij een ritueel

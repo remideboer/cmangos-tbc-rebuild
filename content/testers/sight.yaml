@@ -32,15 +32,16 @@ characters:
     zone: 17
     bar: [6603]                                           # Attack
 
-  # Goldshire, on the square in front of the inn; the wall of any building will do. Summons Nurse.
+  # With the back to the north wall of the inn of Goldshire: the place of a companion is behind that wall. Summons Nurse. A healer, because
+  # the client tells whether there is a wall in between only by a spell on the companion.
   - name: Cornered
-    tests: "6.476 6.477"
+    tests: "6.476"
     race: human
-    class: warrior
+    class: paladin
     level: 20
-    at: {map: 0, x: -9468.0, y: 62.0, z: 56.8, o: 0.0}
+    at: {map: 0, x: -9469.0, y: 40.0, z: 58.0, o: 1.57}
     zone: 12
-    bar: [6603]                                           # Attack
+    bar: [6603, 635]                                      # Attack, Holy Light
 
   - name: Nurse
     tests: "companion of 6.476 and 6.477"
@@ -59,3 +60,37 @@ characters:
     at: {map: 0, x: -9464.0, y: 60.0, z: 56.8, o: 0.0}
     zone: 12
     bar: [2061]                                           # Flash Heal
+
+  # Between Goldshire and its wolves: a Mangy Wolf (neutral, level 5) 22 yards east, and Erma's stable 58 yards west.
+  - name: Wolftamer
+    tests: "6.273 6.274"
+    race: dwarf
+    class: hunter
+    level: 12
+    at: {map: 0, x: -9408.0, y: 57.0, z: 60.5, o: 0.1}
+    zone: 12
+    money: 100000
+    spells: [1515, 883, 2641]                             # Tame Beast, Call Pet, Dismiss Pet
+    bar: [1515, 883, 2641]
+
+  # Life Tap makes a wound of a known size without an enemy.
+  - name: Wounded
+    tests: "6.477"
+    race: human
+    class: warlock
+    level: 30
+    at: {map: 0, x: -9468.0, y: 64.0, z: 56.8, o: 0.0}
+    zone: 12
+    bar: [1455]                                           # Life Tap, rank 2
+
+  # Lyria Du Lac teaches warriors in Goldshire. Knows one rank of Heroic Strike.
+  - name: Recruit
+    tests: "6.24"
+    race: human
+    class: warrior
+    level: 8
+    untaught: true
+    money: 100000
+    near: {npc: 913, distance: 3}
+    zone: 12
+    bar: [6603, 78]                                       # Attack, Heroic Strike
