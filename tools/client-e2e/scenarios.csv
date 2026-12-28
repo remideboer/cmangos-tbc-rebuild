@@ -315,12 +315,12 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.296;8;Overseer;;Theramore Combat Dummy;20;12;none;60;120;;;;;;With Flamehand as companion;
 6.298;9;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Snowfall as companion;
 6.299;11;Sufferer;;Hulking Mountain Lion;34;12;none;60;160;27222*3;;;;;Rows 6.299 and 6.302. With Soother as companion;
-6.34;10;Votary;;Hulking Mountain Lion;34;12;none;60;150;9472*1;;;;;With Soother as companion;
-6.439;12;Martyr;;Hulking Mountain Lion;34;12;none;60;150;27148*1/1020*1;;;;;With Soother as companion;
+6.34;10;Votary;;Hulking Mountain Lion;34;12;none;60;150;9472*1;;;;;With Comforter as companion;
+6.439;12;Martyr;;Hulking Mountain Lion;34;12;none;60;150;27148*1/1020*1;;;;;With Consoler as companion;
 6.54;13;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
 9.2;18;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
-7.5;16;Jailbreaker;33 -244 2130;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
-7.7;17;Wolfslayer;33 -145 2171.4;Fenrus the Devourer;20;12;strike;60;220;;;;yes;yes;Only after a new start of the world;
+7.5;16;Jailbreaker;33 -248 2134;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
+7.7;17;Wolfslayer;33 -145 2171.4;Fenrus the Devourer;20;12;strike;60;200;27139*1;;;yes;yes;Only after a new start of the world;
 5.7;1;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
 6.468;25;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
-6.469;24;Minder;;Hulking Mountain Lion;34;12;none;70;130;;;2061 on Punchbag;;;With Punchbag as companion;Punchbag
+6.469;24;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag

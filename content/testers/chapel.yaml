@@ -63,7 +63,7 @@ characters:
     race: human
     class: priest
     level: 30
-    at: {map: 0, x: 537.4, y: -1411.7, z: 63.2, o: 3.14}
+    at: {map: 0, x: 537.4, y: -1411.7, z: 70.4, o: 3.14}
     zone: 36
     spells: [20711]                                       # Spirit of Redemption, a talent
     bar: [9472, 596]                                      # Flash Heal, Prayer of Healing

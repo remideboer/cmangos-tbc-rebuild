@@ -49,7 +49,7 @@ Functionaliteit: Shadowfang Keep als eigen dungeon
 
     @TC-7.5 @auto
     Scenario: De dood van Rethilgore
-      Gegeven personage "Jailbreaker" op tester32 staat voor Rethilgore
+      Gegeven personage "Jailbreaker" op tester23 staat voor Rethilgore
       En beide gevangenen zitten nog in hun cel
       Als ik Rethilgore dood
       Dan zeggen beiden een zin
@@ -58,7 +58,7 @@ Functionaliteit: Shadowfang Keep als eigen dungeon
 
     @TC-7.7 @auto
     Scenario: De dood van Fenrus
-      Gegeven personage "Wolfslayer" op tester32 staat in de zaal van Fenrus
+      Gegeven personage "Wolfslayer" op tester23 staat in de zaal van Fenrus
       Als ik Fenrus the Devourer dood en blijf staan
       Dan verschijnt Arugal en roept hij "Who dares interfere with the Sons of Arugal?"
       En staan er na de lichtflits vier voidwalkers

@@ -1,8 +1,8 @@
 # 7.5 Both prisoners in Shadowfang Keep say something when Rethilgore is dead. Adamant speaks Orcish, which a human hears as sounds.
 $enemy = 'Rethilgore'
 @{
-    Account = 'tester32'; Character = 'Jailbreaker'; NeedsCommit = '4f24308a'
-    Place = @{ map = 33; x = -244; y = 2130; radius = 4; fix = 'Only a new start of the world puts the character back.' }
+    Account = 'tester23'; Character = 'Jailbreaker'; NeedsCommit = '4f24308a'
+    Place = @{ map = 33; x = -248; y = 2134; radius = 4; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 140
     Patience = 30
     Casts = $false

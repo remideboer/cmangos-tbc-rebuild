@@ -1,13 +1,13 @@
 # 7.7 When Fenrus dies Arugal comes and calls, and after a flash of light four voidwalkers stand there.
-# To count them the character kills them: they come together, and each dies of one blow or two.
+# They walk the stairs and leave a character of level 70 alone. Holy Wrath strikes every demon within 20 yards; then they come and die.
 $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
 @{
-    Account = 'tester32'; Character = 'Wolfslayer'; NeedsCommit = '4f24308a'
+    Account = 'tester23'; Character = 'Wolfslayer'; NeedsCommit = '4f24308a'
     Place = @{ map = 33; x = -145; y = 2171.4; radius = 4; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 220
     Patience = 5 # the walkers stay in the fight: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F5 = "/target $walker`n/startattack"; F6 = "/target $walker"; F8 = "/targetenemy [noexists][noharm][dead]`n/startattack"; F10 = "/cleartarget`n/targetenemy"; F7 = "/target $enemy`n/startattack"; F9 = "/target $enemy" }
+    Helpers = @{ F6 = "/target $walker"; F8 = "/targetenemy [noexists][noharm][dead]`n/startattack"; F10 = "/cleartarget`n/targetenemy"; F7 = "/target $enemy`n/startattack"; F9 = "/target $enemy" }
     Watch = @{ log = $true; said = $true; deaths = $true; own = $true; who = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; setup = 'no Fenrus with full health' } }
@@ -15,7 +15,7 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'fall'; cond = 'death'; unit = $enemy; seconds = 90; setup = 'Fenrus did not die' } }
         @{ Keys = @(); Observe = @{ name = 'call'; cond = 'said'; text = 'Who dares interfere'; seconds = 8 } }
         @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'walkers'; cond = 'unit'; who = 'target'; unit = $walker; seconds = 25 } }
-        @{ Keys = @('F5', 'A:250', 'F5', 'W:250'); Every = 600; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SWING_'; to = "to=$walker"; seconds = 40; setup = 'no voidwalker was reached' } }
+        @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Wrath'; to = "to=$walker"; seconds = 15; setup = 'Holy Wrath struck no voidwalker' } }
         @{ Keys = @('F8', 'A:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'wait'; wait = 40; seconds = 42 } }
         @{ Keys = @('F10'); Every = 1500; Observe = @{ name = 'left'; cond = 'wait'; wait = 4; seconds = 6 } }
     )

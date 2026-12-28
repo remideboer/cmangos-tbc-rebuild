@@ -30,8 +30,8 @@ Functionaliteit: Dreiging (threat)
 
     @TC-6.34 @auto @companion
     Scenario: Een companion genezen
-      Gegeven personage "Votary" op tester32 heeft companion "Soother", die met een Hulking Mountain Lion vecht, en ik heb niet geslagen
-      Als ik Flash Heal op Soother gebruik
+      Gegeven personage "Votary" op tester32 heeft companion "Comforter", die met een Hulking Mountain Lion vecht, en ik heb niet geslagen
+      Als ik Flash Heal op Comforter gebruik
       Dan staat "You" in de lijst met de helft van de genezen health
 
     @TC-6.35 @auto @companion

@@ -1,0 +1,26 @@
+# Two bosses of Shadowfang Keep whose death does something. See docs/test-account.md. The accounts of the companions are full.
+account: tester23
+characters:
+  # Shadowfang Keep, in front of Rethilgore; the two prisoners are still in their cells.
+  - name: Jailbreaker
+    tests: "7.5"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 33, x: -248.0, y: 2134.0, z: 81.2, o: 4.35}
+    zone: 209
+    spells: [199]                                         # Two-Handed Maces
+    items: [13045]                                        # Viscous Hammer
+    bar: [6603]                                           # Attack
+
+  # In the hall of Fenrus. Holy Wrath strikes every demon within 20 yards, so all the voidwalkers at once.
+  - name: Wolfslayer
+    tests: "7.7"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 33, x: -145.0, y: 2171.4, z: 128.8, o: 6.0}
+    zone: 209
+    spells: [199, 202]
+    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
+    bar: [6603, 27139]                                    # Attack, Holy Wrath

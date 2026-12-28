@@ -644,3 +644,31 @@ TC-9.3;2026-12-28;eb8a8af;automatisch;1;pass;Herod roept, Cleave na 7,0 s, Blade
 TC-9.5;2026-12-28;eb8a8af;automatisch;1;pass;Silence na 9,0 s, Polymorph na 16,5 s, onder 50% een bel en na 5,0 s Detonation, een keer;Eerst als fout beoordeeld: de client noemt bij een aura niet van wie die is. Controle hersteld, zelfde opname opnieuw beoordeeld;20261228-120823-9.5-1
 TC-9.4;2026-12-28;eb8a8af;automatisch;1;pass;Een trainee roept op tot wraak, daarna vallen twintig trainees binnen 3,2 s na elkaar aan;In de opname van 9.3 gemeten en toen niet apart ingeschreven;20261228-120323-9.3-1
 TC-9.6;2026-12-28;eb8a8af;automatisch;1;pass;Silence na 9,0 s houdt mij 10,0 s vast, Polymorph na 16,5 s houdt mij 7,4 s vast;In de opname van 9.5 gemeten en toen niet apart ingeschreven;20261228-120823-9.5-1
+TC-6.298;2026-12-28;a3c6597;automatisch;1;pass;Blizzard komt na de klik: 60 treffers, tot vier vijanden tegelijk, 14,1 s lang;;20261228-162633-6.298-1
+TC-6.279;2026-12-28;a3c6597;automatisch;1;pass;Vampiric Embrace na 1,8 s op de oefenpop en Power Word: Shield na 1,6 s op mij;;20261228-162847-6.279-1
+TC-6.295;2026-12-28;a3c6597;automatisch;1;pass;Explosive Trap gaat 0,4 s na de klik af, met zes keer schade;;20261228-163057-6.295-1
+TC-6.299;2026-12-28;a3c6597;automatisch;1;pass;Na de klik geneest Prayer of Healing ons beiden: ik van 2324 naar 2788, Soother van 58% naar 97%;;20261228-163310-6.299-1
+TC-6.302;2026-12-28;a3c6597;automatisch;1;pass;Als healer gebruikt Soother uit zichzelf Prayer of Healing: 2 keer op mij, 2 keer op zichzelf;In de opname van 6.299 gemeten;20261228-163310-6.299-1
+TC-6.296;2026-12-28;a3c6597;automatisch;1;inconclusive;Geen Flametongue Weapon na de klik;Fout van het script: het klikte op de verkeerde knop van de balk;20261228-162409-6.296-1
+TC-6.296;2026-12-28;a3c6597;automatisch;1;pass;Flametongue Weapon 0,4 s na de klik, zonder foutmelding, en alle 7 klappen branden;Met de goede knop;20261228-172515-6.296-1
+TC-6.468;2026-12-28;a3c6597;automatisch;1;inconclusive;"16 beten tijdens een cast zetten de balk 9 keer terug; Fireball duurt dan 2,5 tot 2,8 s in plaats van 1,5, en er komen 5 casts af";Eerst als fout beoordeeld door een verkeerde meting van het einde van een cast. Een cast zonder beet is niet gezien, dus nog geen oordeel;20261228-163619-6.468-1
+TC-6.468;2026-12-28;a3c6597;automatisch;1;inconclusive;Niets gemeten: het personage was al dood;"De leeuw doodde het na de eerste run; opnieuw na een nieuwe start van de wereld";20261228-172737-6.468-1
+TC-6.469;2026-12-28;a3c6597;automatisch;1;inconclusive;Te weinig klappen: de leeuw doodde het personage na 36 s;Fout van de opzet: Flash Heal trok de leeuw naar de priest, en Punchbag was acht levels lager en miste meestal;20261228-163910-6.469-1
+TC-6.34;2026-12-28;a3c6597;automatisch;1;inconclusive;Niets gemeten: Soother kwam niet;Fout van de opzet: Soother was dood sinds 6.299;20261228-164149-6.34-1
+TC-6.439;2026-12-28;a3c6597;automatisch;1;inconclusive;Niets gemeten: Soother kwam niet;Fout van de opzet: Soother was dood sinds 6.299;20261228-164408-6.439-1
+TC-6.462;2026-12-28;a3c6597;automatisch;1;pass;"Bij 4,9 yards per seconde blijft de companion binnen 4,1 yards en de imp binnen 10; beiden lopen door zonder stops of sprintjes";Bevestigt de reparatie van D-80;20261228-164627-6.462-1
+TC-6.415;2026-12-28;a3c6597;automatisch;1;pass;""".companion raid on"" vormt een raid, negen companions komen en slaan alle negen de oefenpop; na End raid blijven de eerste vier";Bevestigt de reparatie van D-78;20261228-164846-6.415-1
+TC-6.406;2026-12-28;a3c6597;automatisch;1;pass;"22 klappen van voren gaven geen Dazed en de rit ging door; een klap in de rug wel, en toen was de ezel weg";Bevestigt de reparatie van D-79;20261228-165139-6.406-1
+TC-6.261;2026-12-28;a3c6597;automatisch;1;pass;De kat komt bij het eerste gebruik, volgt 21 yards en gaat weg als ik haar weer roep;Bevestigt de reparatie van D-77;20261228-165453-6.261-1
+TC-2.9;2026-12-28;a3c6597;automatisch;1;pass;Een balk voor Cannibalize, vijf keer health om de 2 s, van 1892 naar 3417 van 4080;;20261228-165644-2.9-1
+TC-6.251;2026-12-28;a3c6597;automatisch;1;inconclusive;Niets gemeten: het personage viel door de wereld;Fout van de opzet: de startplek lag 7,2 yards onder de grond;20261228-165846-6.251-1
+TC-6.294;2026-12-28;a3c6597;automatisch;1;pass;Een totem van elk element, geen nieuwe zolang ze staan, Stoneskin op mij en 8 schoten van Searing Totem;;20261228-170106-6.294-1
+TC-5.7;2026-12-28;a3c6597;automatisch;1;pass;25 wolven voor en 25 na de dood van de beer;;20261228-170335-5.7-1
+TC-6.54;2026-12-28;a3c6597;automatisch;1;pass;10 keer Shoot, 2 keer Multi-Shot en 1 keer Slowing Poison;;20261228-170623-6.54-1
+TC-7.5;2026-12-28;a3c6597;automatisch;1;inconclusive;Niets gemeten: geen klap op Rethilgore;Fout van de opzet: de startplek lag achter een muur;20261228-170844-7.5-1
+TC-7.7;2026-12-28;a3c6597;automatisch;1;inconclusive;"Arugal roept 0,1 s na de dood van Fenrus en na 12,9 s zijn er voidwalkers; het aantal is niet geteld";De voidwalkers laten een personage van level 70 met rust en het script bereikte ze niet;20261228-171141-7.7-1
+TC-9.2;2026-12-28;a3c6597;automatisch;1;pass;Vorrel zegt direct na de dood van Vishas een keer dat hij blij is;;20261228-171449-9.2-1
+TC-9.13;2026-12-28;a3c6597;automatisch;1;inconclusive;"De eerste Myrmidon viel, de tweede niet; de kapel is niet bereikt";Fout van het script: het personage liep de tweede Myrmidon voorbij en stond met de rug naar hem toe;20261228-171728-9.13-1
+TC-9.7;2026-12-28;a3c6597;automatisch;1;fail;Mograine zegt niets en niemand uit de kapel komt hem helpen, nadat een companion hem als eerste sloeg;D-83: het begin van zijn gevecht kwam terecht in de kopie van de kapel waar 9.13 net was geweest;20261228-172159-9.7-1
+TC-9.8;2026-12-28;a3c6597;automatisch;1;pass;Whitemane roept na zijn val, valt na 7,6 s aan met Holy Smite, en ik blijf in gevecht;In de opname van 9.7 gemeten. De deur, en dat hij niet te looten is, zijn niet gecontroleerd;20261228-172159-9.7-1
+TC-9.9;2026-12-28;a3c6597;automatisch;1;inconclusive;Niet bereikt: het script stopte voordat Whitemane onder 50% kwam;In de opname van 9.7;20261228-172159-9.7-1

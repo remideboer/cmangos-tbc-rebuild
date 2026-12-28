@@ -18,7 +18,9 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('F3'); Every = 5000; Observe = @{ name = 'roles'; cond = 'chat'; text = 'role set'; seconds = 20; setup = 'no role for the healers' } }
         @{ Keys = @('3'); Every = 2000; Observe = @{ name = 'fury'; cond = 'buff'; who = 'player'; spell = 'Righteous Fury'; seconds = 12; setup = 'no Righteous Fury' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 20; setup = 'no Mograine with full health' } }
-        @{ Keys = @('W:200', 'F7'); Every = 1000; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
+        # The first blow is of the paladin: with /startattack from afar the warrior runs ahead and keeps him (round 26).
+        @{ Keys = @('W:200'); Every = 600; Observe = @{ name = 'up'; cond = 'near'; seconds = 30; setup = 'could not walk up to Mograine' } }
+        @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
         @{ Keys = @('2', 'F7', 'F8'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'debuff'; who = 'player'; spell = 'Hammer of Justice'; seconds = 40 } }
         @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; seconds = 150; setup = 'Mograine did not fall' } }
         @{ Keys = @('F4', '2'); Every = 1200; Observe = @{ name = 'smite'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Smite'; by = "by=$she"; seconds = 30 } }

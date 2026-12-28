@@ -4126,6 +4126,13 @@ ExpectFail 'takes longer' (Verdict $short) 'the bar goes back and the cast is do
 ExpectFail 'its own time' (Verdict ($good -replace '^9\.00\|targetcast', '7.00|targetcast')) 'an even cast is over too soon'
 ExpectFail 'gets casts done' (Verdict (Without $good '14.80|*')) 'nothing gets done between the bites'
 Expect 'INCONCLUSIVE' (Verdict ($start + $even + $end + '50.70|done|hits=0')) 'the lion never came'
+# Run 20261228-163619: of another unit than the player the client tells the start of a cast and not the end. The damage shows it.
+$struck = $good -replace '^([\d.]+)\|targetcast\|succeeded;spell=Fireball;by=Tardy', '$1|ally|SPELL_DAMAGE;spell=Fireball;by=Tardy;to=Hulking Mountain Lion;amount=24;crit=0'
+Expect 'PASS' (Verdict $struck) 'the end of the cast is its damage'
+ExpectFail 'gets casts done' (Verdict (Without $struck '14.80|*')) 'no damage after the bites'
+ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '7.00|ally')) 'damage before the cast can be done'
+Expect 'PASS' (Verdict ($struck -replace '^6\.00\|', '4.20|' -replace '^9\.00\|ally', '8.20|ally')) 'the first cast is right after the order, and the ball flies for a second'
+ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '10.60|ally' -replace '^(10|11)\.(\d\d)\|(targetcast|ally\|SWING)', '12.$2|$3')) 'an even cast takes far too long'
 
 $test = '6.469'
 $start = @('0.00|ready|Minder') + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 8.8)
@@ -4136,11 +4143,12 @@ $fight = { param($crush = ';crushing=1', $hard = 90, $glance = ';glancing=1', $s
 }
 $end = (Met 'fight' 8.9 58.9) + '59.00|done|hits=0'
 Expect 'PASS' (Verdict ($start + (& $fight) + $end)) 'good record'
-ExpectFail 'are crushing' (Verdict ($start + (& $fight '' 60) + $end)) 'no crushing blows, as before acf62802'
+ExpectFail 'are crushing' (Verdict ($start + (& $fight '' 60) + (& $fight '' 60) + $end)) 'no crushing blows, as before acf62802'
 ExpectFail 'one and a half' (Verdict ($start + (& $fight ';crushing=1' 60) + $end)) 'crushing in name only'
 ExpectFail 'are glancing' (Verdict ($start + (& $fight ';crushing=1' 90 '' 10) + $end)) 'no glancing blows'
 ExpectFail 'less damage' (Verdict ($start + (& $fight ';crushing=1' 90 ';glancing=1' 10) + $end)) 'glancing in name only'
 Expect 'INCONCLUSIVE' (Verdict ($start + @(& $fight)[0..5] + $end)) 'too few blows'
+Expect 'INCONCLUSIVE' (Verdict ($start + (& $fight '' 60) + $end)) 'twelve blows without a crushing one prove nothing'
 
 # --- 6.460 to 6.462 The calm pace
 $test = '6.460'
@@ -4220,7 +4228,7 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace '^3.00\|buffs\|names=Battle Shout
 ExpectSetup 'not on the bar' (Verdict ($good -replace 'Vampiric Embrace/', '')) 'another bar'
 
 $test = '6.295'
-$frame = (Friend 'Overseer') + '3.00|petbar|level=46;names=Auto Shot/Explosive Trap' + (Met 'quiet' 4.1 10.1)
+$frame = (Friend 'Overseer') + '3.00|petbar|level=46;names=PET_ACTION_ATTACK/PET_ACTION_FOLLOW/PET_ACTION_WAIT/Auto Shot/Explosive Trap' + (Met 'quiet' 4.1 10.1)
 $bursts = @(1..3 | ForEach-Object { Ally 12.5 'Trapster' 'Explosive Trap Effect' 150 })
 $good = $frame + $bursts + (Met 'trap' 10.2 12.5) + (Met 'burst' 12.6 14.6) + '14.70|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
@@ -4228,10 +4236,11 @@ ExpectFail 'trap goes off' (Verdict ($frame + (Late 'trap' 10.2 25.2) + '25.30|d
 ExpectFail 'with damage' (Verdict ($good -replace 'amount=150', 'amount=0')) 'it burns nobody'
 Expect 'INCONCLUSIVE' (Verdict ($frame + (Missed 12.5 'Trapster' 'Explosive Trap Effect') + (Met 'trap' 10.2 12.5) + (Met 'burst' 12.6 14.6) + '14.70|done|hits=0')) 'everybody resists it'
 Expect 'INCONCLUSIVE' (Verdict ($good + (Ally 6 'Trapster' 'Explosive Trap Effect'))) 'a trap before the click'
-ExpectSetup 'not on the bar' (Verdict ($good -replace 'names=Auto Shot/Explosive Trap', 'names=Auto Shot')) 'another bar'
+ExpectSetup 'not on the bar' (Verdict ($good -replace '/Explosive Trap', '')) 'another bar'
+ExpectSetup 'not on button 5' (Verdict ($good -replace '/Auto Shot', '')) 'the button beside it'
 
 $test = '6.296'
-$frame = (Friend 'Overseer') + '3.00|petbar|level=45;names=Attack/Flametongue Weapon' + '3.50|caster|success;spell=Flametongue Weapon;id=16339' + (Met 'quiet' 4.1 10.1)
+$frame = (Friend 'Overseer') + '3.00|petbar|level=45;names=PET_ACTION_ATTACK/PET_ACTION_FOLLOW/PET_ACTION_WAIT/Flametongue Weapon' + '3.50|caster|success;spell=Flametongue Weapon;id=16339' + (Met 'quiet' 4.1 10.1)
 $blows = @(1..4 | ForEach-Object { Ally (15 + 2 * $_) 'Flamehand' 'Attack' 90 'SWING_DAMAGE' })
 $good = $frame + '10.60|caster|success;spell=Flametongue Weapon;id=16339' + (Met 'click' 10.2 14.2) + $blows + (Ally 17.1 'Flamehand' 'Flametongue Attack' 20) + (Met 'burn' 14.3 17.1) + (Met 'more' 17.2 25.2) + '25.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
@@ -4239,7 +4248,9 @@ ExpectFail 'click makes it cast' (Verdict (Without $good '10.60*')) 'only the on
 ExpectFail 'without an error' (Verdict ($good + '10.70|error|You have no weapon equipped')) 'an error'
 ExpectFail 'blows burn' (Verdict ((Without (Without (Without $good '*Flametongue Attack*') '*burn') '*more') + (Late 'burn' 14.3 39.3))) 'no fire'
 Expect 'INCONCLUSIVE' (Verdict ((Without (Without (Without (Without $good '*Flametongue Attack*') '*burn') '*more') '*SWING*') + (Late 'burn' 14.3 39.3))) 'it struck nobody'
-ExpectSetup 'not on the bar' (Verdict ($good -replace 'names=Attack/Flametongue Weapon', 'names=Attack')) 'another bar'
+ExpectSetup 'not on the bar' (Verdict ($good -replace '/Flametongue Weapon', '')) 'another bar'
+# Run 20261228-162409: Attack takes no place on that bar, so the button beside the spell was pressed.
+ExpectSetup 'not on button 4' (Verdict ((Without $good '10.60*') -replace '/Flametongue Weapon', '/Lightning Bolt/Flametongue Weapon')) 'the button of another spell'
 
 $test = '6.298'
 $frame = (Friend 'Overseer') + '3.00|petbar|level=46;names=Blizzard'
@@ -4265,19 +4276,19 @@ ExpectFail '6.302' (Verdict (Without ($first + $heal + $later) '42.00|ally*')) '
 ExpectSetup 'not on the bar' (Verdict (($first -replace 'Prayer of Healing/', '') + $heal + $later)) 'another bar'
 
 $test = '6.34'
-$good = (Friend 'Votary') + '3.00|pet|name=Soother;health=100;max=1022' + '30.00|pet|name=Soother;health=54;max=1022' + (Met 'bitten' 4.1 30) + '30.50|chat|Threat on Hulking Mountain Lion:' + '30.50|chat|1. Soother 160' + (Met 'before' 30.1 32.1) + (Met 'friend' 32.2 33) +
-    '35.00|log|SPELL_HEAL;spell=Flash Heal;by=Votary;to=Soother;amount=300;crit=0' + (Met 'heal' 33.1 35) + (Met 'back' 35.1 36) + '36.50|chat|Threat on Hulking Mountain Lion:' + '36.50|chat|1. Soother 170' + '36.50|chat|2. You 150 (88%)' + (Met 'list' 36.1 36.5) + (Met 'read' 36.6 38.3) + '38.40|done|hits=0'
+$good = (Friend 'Votary') + '3.00|pet|name=Comforter;health=100;max=1022' + '30.00|pet|name=Comforter;health=54;max=1022' + (Met 'bitten' 4.1 30) + '30.50|chat|Threat on Hulking Mountain Lion:' + '30.50|chat|1. Comforter 160' + (Met 'before' 30.1 32.1) + (Met 'friend' 32.2 33) +
+    '35.00|log|SPELL_HEAL;spell=Flash Heal;by=Votary;to=Comforter;amount=300;crit=0' + (Met 'heal' 33.1 35) + (Met 'back' 35.1 36) + '36.50|chat|Threat on Hulking Mountain Lion:' + '36.50|chat|1. Comforter 170' + '36.50|chat|2. You 150 (88%)' + (Met 'list' 36.1 36.5) + (Met 'read' 36.6 38.3) + '38.40|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'puts me on the list' (Verdict (Without $good '*You 150*')) 'I am not on it'
 ExpectFail 'half of the health' (Verdict ($good -replace 'You 150', 'You 300')) 'all of it'
 ExpectFail 'not on the list before' (Verdict ($good + '30.60|chat|2. You 40 (25%)')) 'there already'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'health=54', 'health=80')) 'a part of the heal was too much'
 ExpectSetup 'did damage' (Verdict ($good + '20.00|log|SPELL_DAMAGE;spell=Smite;by=Votary;to=Hulking Mountain Lion;amount=9;crit=0')) 'a blow of the priest'
-ExpectSetup 'not one' (Verdict ($good + '36.20|log|SPELL_HEAL;spell=Flash Heal;by=Votary;to=Soother;amount=300;crit=0')) 'two heals'
+ExpectSetup 'not one' (Verdict ($good + '36.20|log|SPELL_HEAL;spell=Flash Heal;by=Votary;to=Comforter;amount=300;crit=0')) 'two heals'
 
 $test = '6.439'
 $lion = 'Hulking Mountain Lion'
-$bite = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SWING_DAMAGE;spell=Attack;by=$lion;to=Soother;amount=30;crit=0" }
+$bite = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SWING_DAMAGE;spell=Attack;by=$lion;to=Consoler;amount=30;crit=0" }
 $part = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|log|DAMAGE_SPLIT;spell=Blessing of Sacrifice;by=$lion;to=Martyr;amount=13;crit=0" }
 $good = (Friend 'Martyr') + '3.00|own|health=4397' + (& $bite 8) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 9) + (Met 'blessing' 9.1 10) + (& $bite 12) + (& $part 12) + '12.10|own|health=4384' + (& $bite 14) + (& $part 14) + '14.10|own|health=4371' + (Met 'shared' 10.1 22.1) +
     (Met 'shield' 22.2 23) + (& $bite 25) + (& $bite 27) + (& $bite 29) + (Met 'safe' 23.1 31.1) + '31.20|done|hits=0'
