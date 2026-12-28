@@ -20,7 +20,7 @@ characters:
     zone: 36
     bar: [133]                                            # Fireball
 
-  # Summons Punchbag, 24 yards from another lone Hulking Mountain Lion (spawn 16739): eight levels above the companion.
+  # Summons Punchbag, 24 yards from another lone Hulking Mountain Lion (spawn 16739): five levels above the companion.
   - name: Minder
     tests: "6.469"
     race: human
@@ -34,8 +34,8 @@ characters:
     tests: "companion of 6.469"
     race: human
     class: warrior
-    level: 25
+    level: 28
     at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
     zone: 36
-    items: [30976, 30978]                                 # plate without strength: without it there are ten blows, and many heals turn the lion on Minder
+    items: [30976, 30978]                                 # plate without strength: without it there are ten blows. Nobody heals: that turns the lion on Minder
     bar: [6603]                                           # Attack

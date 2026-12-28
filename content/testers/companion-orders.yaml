@@ -18,10 +18,10 @@ characters:
     race: human
     class: priest
     level: 70
-    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}  # with Soother at the lion, see Sufferer
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}  # with Comforter at the lion, see Sufferer
     zone: 36
     spells: [15286]                                       # Vampiric Embrace, a talent
-    # Vampiric Embrace, Power Word: Shield, Flash Heal rank 2: Soother has a thousand health
+    # Vampiric Embrace, Power Word: Shield, Flash Heal rank 2: Comforter has a thousand health
     bar: [15286, 25218, 9472]
 
   - name: Flamehand
@@ -65,13 +65,32 @@ characters:
     bar: [27222]                                           # Life Tap
 
   - name: Soother
-    tests: "companion of 6.34, 6.299, 6.302 and 6.439"
+    tests: "companion of 6.299 and 6.302"
     race: human
     class: priest
     level: 45
     at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
     zone: 36
     bar: [996, 585]                                       # Prayer of Healing, Smite rank 1: the lion lives on
+
+  # Each test has its own: the lion kills the companion when the player has left, and it stays dead until the next start.
+  - name: Comforter
+    tests: "companion of 6.34"
+    race: human
+    class: priest
+    level: 45
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
+    zone: 36
+    bar: [996, 585]
+
+  - name: Consoler
+    tests: "companion of 6.439"
+    race: human
+    class: priest
+    level: 45
+    at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
+    zone: 36
+    bar: [996, 585]
 
   - name: Martyr
     tests: "6.439"
@@ -81,27 +100,3 @@ characters:
     at: {map: 0, x: 377.0, y: -1544.5, z: 63.8, o: 3.14}
     zone: 36
     bar: [27148, 1020]                                    # Blessing of Sacrifice, Divine Shield
-
-  # Shadowfang Keep, in front of Rethilgore; the two prisoners are still in their cells.
-  - name: Jailbreaker
-    tests: "7.5"
-    race: human
-    class: paladin
-    level: 70
-    at: {map: 33, x: -244.0, y: 2130.0, z: 81.2, o: 3.85}
-    zone: 209
-    spells: [199]                                         # Two-Handed Maces
-    items: [13045]                                        # Viscous Hammer
-    bar: [6603]                                           # Attack
-
-  # In the hall of Fenrus.
-  - name: Wolfslayer
-    tests: "7.7"
-    race: human
-    class: paladin
-    level: 70
-    at: {map: 33, x: -145.0, y: 2171.4, z: 128.8, o: 6.0}
-    zone: 209
-    spells: [199, 202]
-    items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
-    bar: [6603]

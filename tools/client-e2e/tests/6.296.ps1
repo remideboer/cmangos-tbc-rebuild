@@ -5,7 +5,7 @@ $enemy = 'Theramore Combat Dummy'
     Seconds = 120
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F2 = '/say .companion summon Flamehand'; F7 = '/click PetActionButton5'; F8 = '/petattack'; F9 = "/target $enemy" }
+    Helpers = @{ F2 = '/say .companion summon Flamehand'; F7 = '/click PetActionButton4'; F8 = '/petattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; chat = $true; caster = 'Flamehand'; ally = 'Flamehand'; petbar = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
@@ -22,6 +22,7 @@ $enemy = 'Theramore Combat Dummy'
         if ($click) {
             $names = "$((Held 'petbar' $click.From).F.names)"
             if ($names -notmatch 'Flametongue Weapon') { "Flametongue Weapon is not on the bar of the companion: $names" }
+            elseif (($names -split '/')[3] -ne 'Flametongue Weapon') { "Flametongue Weapon is not on button 4, the one that is pressed: $names" }
         }
     }
     Judge = {

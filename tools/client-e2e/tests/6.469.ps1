@@ -1,4 +1,4 @@
-# 6.469 An enemy eight levels higher crushes a companion, and the companion hits it with glancing blows.
+# 6.469 An enemy five levels higher crushes a companion, and the companion hits it with glancing blows.
 $enemy = 'Hulking Mountain Lion'
 @{
     Account = 'tester29'; Character = 'Minder'; NeedsCommit = 'acf62802'
@@ -11,8 +11,8 @@ $enemy = 'Hulking Mountain Lion'
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no lion' } }
         @{ Keys = @('F8'); Every = 5000; Observe = @{ name = 'bitten'; cond = 'ally'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; seconds = 30; setup = 'the lion did not bite the companion' } }
         @{ Keys = @('F5'); Every = 900; Observe = @{ name = 'friend'; cond = 'unit'; who = 'target'; unit = 'Punchbag'; seconds = 10; setup = 'the companion was not selected' } }
-        # Not more often: the lion would turn on the priest.
-        @{ Keys = @('1'); Every = 15000; Observe = @{ name = 'fight'; cond = 'wait'; wait = 50; seconds = 53 } }
+        # Nobody heals: the lion turned on the priest and killed her (round 26).
+        @{ Keys = @(); Observe = @{ name = 'fight'; cond = 'wait'; wait = 40; seconds = 43 } }
     )
     NotProven = 'The word "Crushing" in the combat log window: the add-on reads the event behind it'
     Judge = {
@@ -22,8 +22,8 @@ $enemy = 'Hulking Mountain Lion'
         $mean = { param($some) ($some | ForEach-Object { [int] $_.F.amount } | Measure-Object -Average).Average }
         $bites = @(& $swings $enemy 'Punchbag')
         $crushed = @($bites | Where-Object { $_.F.crushing -eq 1 }); $plain = @($bites | Where-Object { $_.F.crushing -ne 1 -and $_.F.crit -ne 1 })
-        # 65 of 100 at eight levels: 2 for every point of skill, less 15. Of ten there are at least two, 999 times in a thousand.
-        Check 'Many blows of the lion on the companion are crushing' $(if ($bites.Count -ge 10) { $crushed.Count -ge 2 }) "$($crushed.Count) of $($bites.Count)"
+        # 35 of 100 at five levels: 2 for every point of skill, less 15. Of twenty there are at least two, 998 times in a thousand.
+        Check 'Many blows of the lion on the companion are crushing' $(if ($bites.Count -ge 20 -or $crushed.Count -ge 2) { $crushed.Count -ge 2 }) "$($crushed.Count) of $($bites.Count)"
         $ratio = if ($crushed.Count -ge 3 -and $plain.Count -ge 3) { (& $mean $crushed) / (& $mean $plain) }
         Check 'and do about one and a half times the damage' $(if ($ratio) { $ratio -ge 1.2 -and $ratio -le 1.8 }) ('{0:0.00} times, {1} against {2} blows' -f $ratio, $crushed.Count, $plain.Count)
         $blows = @(& $swings 'Punchbag' $enemy)

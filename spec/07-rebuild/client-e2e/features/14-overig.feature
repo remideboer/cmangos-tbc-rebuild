@@ -2369,8 +2369,8 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.469 @auto @companion
     Scenario: Een veel sterkere vijand verplettert een companion
-      Gegeven "Minder" op tester29 staat in Alterac Mountains bij een eenzame Hulking Mountain Lion van level 33 en roept "Punchbag" van level 25 op als companion
-      Als ik Punchbag de leeuw laat aanvallen en Punchbag met Flash Heal in leven houd
+      Gegeven "Minder" op tester29 staat in Alterac Mountains bij een eenzame Hulking Mountain Lion van level 33 en roept "Punchbag" van level 28 op als companion
+      Als ik Punchbag de leeuw laat aanvallen en zelf niets doe
       Dan toont het gevechtslogboek bij veel klappen van de leeuw op Punchbag dat het een crushing blow is
       En doen die ongeveer anderhalf keer zoveel schade als een gewone klap
       En zijn veel klappen van Punchbag op de leeuw glancing blows, met minder schade
@@ -2478,7 +2478,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.439 @auto
     Scenario: Blessing of Sacrifice doet pijn bij de paladin
-      Gegeven paladin "Martyr" op tester32 met Blessing of Sacrifice en "Soother" als companion
+      Gegeven paladin "Martyr" op tester32 met Blessing of Sacrifice en "Consoler" als companion
       Als ik Blessing of Sacrifice op de companion zet en een vijand de companion slaat
       Dan daalt mijn health bij elke klap en staat de schade in mijn gevechtslog
       Als ik daarna Divine Shield gebruik

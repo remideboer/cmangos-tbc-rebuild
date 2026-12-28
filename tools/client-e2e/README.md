@@ -369,7 +369,7 @@ join the two leaders. `Penitent` lives through that with two healers, as long as
 | `6.299` | Rows 6.299 and 6.302: Prayer of Healing of a companion heals us both, on a click and by itself as healer | 160 | yes |
 | `6.439` | Blessing of Sacrifice on a companion hurts the paladin, until Divine Shield | 150 | after 5 minutes |
 | `6.468` | A bite of a lion sets the cast bar of a companion back, and between the bites it gets casts done | 120 | yes |
-| `6.469` | A lion eight levels higher crushes a companion, which hits it with glancing blows | 130 | yes |
+| `6.469` | A lion five levels higher crushes a companion, which hits it with glancing blows | 130 | yes |
 | `7.5`, `7.7` | Both prisoners speak when Rethilgore dies; Arugal calls when Fenrus dies, and four voidwalkers come | 140, 220 | no |
 | `9.2` | Vorrel is glad that Vishas is dead | 160 | no |
 | `9.7` | Rows 9.7 to 9.11, now with four companions and to the end. `9.10` has no script of its own any more | 490 | no |
@@ -403,6 +403,27 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
+### After round twenty-six, 28 December on a3c6597a
+
+Of the 23 tests 14 pass, `9.7` fails on the server (D-83) and eight are not decided. `6.261`, `6.415`, `6.406` and `6.462` confirm the repairs
+of D-77, D-78, D-79 and D-80. None of the new scripts below has run since it was changed.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `9.7` | The warrior struck Mograine first, and his yell and his helpers went to the copy of the chapel that `9.13` had just left (D-83) | The paladin walks up first and strikes first; the warrior first is for the server test of D-83 |
+| `9.13` | The script held `W` after the first blow, ran past the second Myrmidon and stood with its back to him | No `W` any more after the first blow |
+| `6.296` | The script clicked the wrong button: Attack has none on the bar of a companion | Passes in the same round; the script says so when the spell is on another button |
+| `6.468` | The client does not tell the end of a cast of somebody else, and the first cast began before the companion was selected | The damage tells the end, and the first cast counts |
+| `6.469` | Flash Heal turned the lion on the priest, and a companion eight levels lower mostly misses | Nobody heals, and five levels |
+| `6.34`, `6.439` | The lion had killed Soother after `6.299`, and a dead companion does not come | A companion for each test |
+| `6.251` | The start was 7 yards under the ground | On the ground |
+| `7.5` | The start was behind a wall | In sight of Rethilgore |
+| `7.7` | The voidwalkers walk the stairs and leave a character of level 70 alone | Holy Wrath strikes them all at once |
+
+The check before a round now refuses a character that stands up to 20 yards under the ground, and an enemy that cannot be seen from the start by
+somebody who has to walk to it. It does not refuse a place in the air or deep in the ground: the server does not know the floor of every ship and
+cave, and on a3c6597a it cannot read 77 of the 4951 models of buildings, so there it does not see their floors and walls either.
 
 ### After round twenty-five, 28 December on eb8a8af1
 
@@ -860,7 +881,7 @@ By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a c
 
 ## The cases that never ran
 
-221 of the 563 cases have no result yet. Round 26 has a script for 22 of them, which leaves 199. Sorted by what a script needs; which group a case is in is an estimate until somebody tries it:
+202 of the 563 cases have no result yet, and of 12 it is not decided. Before round 26 there were 221. Those, sorted by what a script needs; which group a case is in is an estimate until somebody tries it:
 
 | Group | Cases | Which |
 |---|---|---|

@@ -4,13 +4,13 @@ $enemy = 'Hulking Mountain Lion'
     Account = 'tester32'; Character = 'Martyr'; NeedsCommit = '4f24308a'
     Seconds = 150
     Patience = 5 # the lion stays in the fight: no logout, the client is closed
-    Helpers = @{ F2 = '/say .companion summon Soother'; F5 = '/target Soother'; F8 = '/petattack'; F9 = "/target $enemy" }
-    Watch = @{ log = $true; chat = $true; cast = $true; own = $true; auras = $true; targetBuffs = $true; ally = 'Soother'; enemy = $enemy }
+    Helpers = @{ F2 = '/say .companion summon Consoler'; F5 = '/target Consoler'; F8 = '/petattack'; F9 = "/target $enemy" }
+    Watch = @{ log = $true; chat = $true; cast = $true; own = $true; auras = $true; targetBuffs = $true; ally = 'Consoler'; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no lion' } }
-        @{ Keys = @('F8'); Every = 5000; Observe = @{ name = 'bitten'; cond = 'log'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; to = 'to=Soother'; seconds = 40; setup = 'the lion did not bite the companion' } }
-        @{ Keys = @('F5'); Every = 900; Observe = @{ name = 'friend'; cond = 'unit'; who = 'target'; unit = 'Soother'; seconds = 10; setup = 'the companion was not selected' } }
+        @{ Keys = @('F8'); Every = 5000; Observe = @{ name = 'bitten'; cond = 'log'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; to = 'to=Consoler'; seconds = 40; setup = 'the lion did not bite the companion' } }
+        @{ Keys = @('F5'); Every = 900; Observe = @{ name = 'friend'; cond = 'unit'; who = 'target'; unit = 'Consoler'; seconds = 10; setup = 'the companion was not selected' } }
         @{ Keys = @('1'); Every = 2500; Observe = @{ name = 'blessing'; cond = 'buff'; who = 'target'; spell = 'Blessing of Sacrifice'; seconds = 10; setup = 'no Blessing of Sacrifice on the companion' } }
         @{ Keys = @(); Observe = @{ name = 'shared'; cond = 'wait'; wait = 12; seconds = 14 } }
         @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'shield'; cond = 'buff'; who = 'player'; spell = 'Divine Shield'; seconds = 8; setup = 'no Divine Shield' } }
@@ -21,7 +21,7 @@ $enemy = 'Hulking Mountain Lion'
         $enemy = 'Hulking Mountain Lion'
         $shared = Step 'shared'; $shield = Step 'shield'; $safe = Step 'safe'
         if (!$shared) { return }
-        $bites = { param($from, $to) @(Lines 'ally' 'SWING_DAMAGE', "by=$enemy", 'to=Soother' | Where-Object { $_.At -gt $from -and $_.At -le $to -and $_.F.amount -gt 0 }) }
+        $bites = { param($from, $to) @(Lines 'ally' 'SWING_DAMAGE', "by=$enemy", 'to=Consoler' | Where-Object { $_.At -gt $from -and $_.At -le $to -and $_.F.amount -gt 0 }) }
         $falls = { param($from, $to)
             $last = (Held 'own' $from).F.health
             foreach ($line in @(Lines 'own' | Where-Object { $_.At -gt $from -and $_.At -le $to })) {

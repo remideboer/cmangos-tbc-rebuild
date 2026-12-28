@@ -13,7 +13,9 @@ $enemy = 'Scarlet Commander Mograine'; $guard = 'Scarlet Myrmidon'
     Steps = @(
         @{ Keys = @('W:500', 'F7'); Every = 900; Observe = @{ name = 'guards'; cond = 'log'; kind = 'SWING_'; to = "to=$guard"; seconds = 40; setup = 'no blow on a Myrmidon' } }
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'first'; cond = 'death'; unit = $guard; seconds = 60; setup = 'the first Myrmidon lived on' } }
-        @{ Keys = @('F7', 'W:300'); Every = 1000; Observe = @{ name = 'second'; cond = 'death'; unit = $guard; seconds = 80; setup = 'the second Myrmidon lived on' } }
+        # No W any more once it strikes: it ran past the Myrmidon and stood with its back to him (round 26).
+        @{ Keys = @('F7', 'W:300'); Every = 1000; Observe = @{ name = 'reach'; cond = 'log'; kind = 'SWING_'; by = 'by=Ashbearer'; to = "to=$guard"; seconds = 40; setup = 'no blow on the second Myrmidon' } }
+        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'second'; cond = 'death'; unit = $guard; seconds = 80; setup = 'the second Myrmidon lived on' } }
         @{ Keys = @('W:600'); Every = 750; Observe = @{ name = 'door'; cond = 'said'; text = 'Kneel before the Ashbringer!'; seconds = 40 } }
         @{ Keys = @('W:600', 'F9'); Every = 700; Observe = @{ name = 'chapel'; cond = 'near'; seconds = 60; setup = 'could not walk up to Mograine' } }
         @{ Keys = @(); Observe = @{ name = 'blade'; cond = 'said'; text = "my father's blade"; seconds = 20 } }

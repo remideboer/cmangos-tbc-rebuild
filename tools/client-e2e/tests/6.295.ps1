@@ -21,6 +21,7 @@ $enemy = 'Theramore Combat Dummy'
         if ($click) {
             $names = "$((Held 'petbar' $click.From).F.names)"
             if ($names -notmatch 'Explosive Trap') { "Explosive Trap is not on the bar of the companion: $names" }
+            elseif (($names -split '/')[4] -ne 'Explosive Trap') { "Explosive Trap is not on button 5, the one that is pressed: $names" }
         }
     }
     Judge = {

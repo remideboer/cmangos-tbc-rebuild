@@ -19,6 +19,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
@@ -64,6 +65,9 @@ class ClientScenarioTest {
     private static final int TARGET_UNIT = 2;
     private static final int LONGEST_ROUND_SECONDS = 4500;
     private static final float SAME_PLACE = 3f;
+    /** So far under the ground a character falls through the world. */
+    private static final float OFF_GROUND = 1.5f;
+    private static final float CAVE = 20f;
     /** A script attacks its enemy within this time; who walks by later does not matter. */
     private static final int HELP_SECONDS = 30;
 
@@ -136,6 +140,8 @@ class ClientScenarioTest {
         return Stream.of(
                 refused("an enemy that is not there", "x;;Rare;;Hogger;40;12;leave;20;60;;;;;;", "Hogger is not there"),
                 refused("a wall in between", "x;;Ogreheal;placed 0 -4780 -4114 309;Mo'grosh Mystic/Mo'grosh Enforcer;35;6;leave;20;60;;;;;;", "something stands between"),
+                refused("a wall before one who walks up", "x;;Jailbreaker;placed 33 -244 2130 81.2;Rethilgore;20;12;strike;20;60;;;;;;", "something stands between"),
+                refused("a place under the ground", "x;;Lastbreath;placed 0 537.4 -1411.7 63.2;;;;none;1;60;;;;;;", "under the ground"),
                 refused("a character that dies", "x;;Runaway;;Razormane Water Seeker;16;6;meet;400;400;;;;;;", "dies after"),
                 refused("a second enemy", "x;;Ogreheal;;Mo'grosh Mystic;35;6;leave;60;60;;;;;;", "attacked by [Mo'grosh Enforcer] too"),
                 refused("a friend that comes to help", "x;;Shipmate;36 -26 -792;Mr. Smite;40;1;none;5;60;;;;;;", "[Defias Blackguard] would help"),
@@ -284,8 +290,10 @@ class ClientScenarioTest {
         private GameMap map;
         private Creature target;
         private double distance = Double.NaN;
-        /** Whether the enemy could be seen at some moment; behind a wall no spell reaches it. */
+        /** Whether the enemy could be seen from the start at some moment; behind a wall no spell reaches it, and nobody walks there. */
         private boolean sight;
+        /** The check puts the character beside its enemy, where the script has to walk. */
+        private boolean walked;
         private int lowest = 100;
         private int companionLowest = 100;
         private final Set<String> friends = new TreeSet<>();
@@ -307,6 +315,7 @@ class ClientScenarioTest {
                 return problems;
             }
             checkStart();
+            checkGround();
             checkBags();
             checkSpells();
             callCompanions();
@@ -371,6 +380,17 @@ class ClientScenarioTest {
             float[] want = row.place();
             if (want.length > 0 && (p.mapId != (int) want[0] || Math.hypot(p.x - want[1], p.y - want[2]) > SAME_PLACE)) {
                 problems.add(String.format("content/testers starts it at %d %.1f %.1f, the script wants %s", p.mapId, p.x, p.y, row.start()));
+            }
+        }
+
+        private void checkGround() {
+            if (!Float.isNaN(world.surfaces().floorInRange(p.mapId, p.x, p.y, p.z, OFF_GROUND))) {
+                return;
+            }
+            // Only this can be told: in the air it may be a ship or a building the server does not know, and deep below a cave.
+            float under = world.terrain.asHeight().at(p.mapId, p.x, p.y, Terrain.INVALID) - p.z;
+            if (under > 0 && under < CAVE) {
+                problems.add(String.format("stands %.1f yards under the ground", under));
             }
         }
 
@@ -468,6 +488,7 @@ class ClientScenarioTest {
                 }
             }
             if (p.distance2d(target) > 4) {
+                walked = true;
                 p.relocate(target.x + 2, target.y, target.z, (float) Math.PI);
             }
             p.o = (float) Math.atan2(target.y - p.y, target.x - p.x);
@@ -486,7 +507,7 @@ class ClientScenarioTest {
             if (target != null && target.alive() && !target.inCombat && second <= HELP_SECONDS) {
                 friends.addAll(helpers.of(map, p.mapId, target));
             }
-            sight |= target != null && p.alive() && world.surfaces().lineOfSight().clear(p, target);
+            sight |= target != null && p.alive() && !walked && world.surfaces().lineOfSight().clear(p, target);
             lowest = Math.min(lowest, p.health() * 100 / Math.max(1, p.maxHealth()));
             if (!p.alive()) {
                 lowest = 0;
