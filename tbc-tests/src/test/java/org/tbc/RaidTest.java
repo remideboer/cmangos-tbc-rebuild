@@ -298,7 +298,8 @@ class RaidTest extends NpcScriptFixture {
     }
 
     private String command(String... words) {
-        return world.companions.handleCommand(world, p, words);
+        // The whole line as the player types it: D-78 was in reading it.
+        return world.gm.handle(world, p, String.join(" ", words));
     }
 
     /** TP-SL34-997. */

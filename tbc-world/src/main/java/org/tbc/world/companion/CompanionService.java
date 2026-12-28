@@ -44,7 +44,7 @@ public final class CompanionService {
 
     public static final String ERR_DISABLED = "Companions are disabled.";
     public static final String ERR_USAGE =
-            "Usage: .companion summon <Name> | .companion dismiss | .companion trade | .companion role <slot> <tank|healer|dps>";
+            "Usage: .companion summon <Name> | .companion dismiss | .companion trade | .companion role <slot> <tank|healer|dps> | .companion raid <on|off>";
     public static final String ERR_ROLE = "Usage: .companion role <slot> <tank|healer|dps>";
     public static final String OK_ROLE = "Companion role set.";
     public static final String ERR_NOT_FOUND = "Character not found on this account.";

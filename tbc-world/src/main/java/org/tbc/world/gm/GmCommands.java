@@ -46,6 +46,7 @@ public final class GmCommands {
         add("companion dismiss", SEC_PLAYER, false);
         add("companion trade", SEC_PLAYER, false);
         add("companion role", SEC_PLAYER, false);
+        add("companion raid", SEC_PLAYER, false);
         add("server info", SEC_PLAYER, true);
         add("threat", SEC_PLAYER, false);
         add("wchange", SEC_ADMINISTRATOR, false);
@@ -106,9 +107,7 @@ public final class GmCommands {
         String cmd = parts[0].toLowerCase(Locale.ROOT);
         if (parts.length > 1 && table.containsKey(cmd + " " + parts[1].toLowerCase(Locale.ROOT))) {
             cmd = cmd + " " + parts[1].toLowerCase(Locale.ROOT);
-        } else if ("companion".equals(cmd) && parts.length > 1
-                && !"summon".equalsIgnoreCase(parts[1]) && !"dismiss".equalsIgnoreCase(parts[1])
-                && !"trade".equalsIgnoreCase(parts[1]) && !"role".equalsIgnoreCase(parts[1])) {
+        } else if ("companion".equals(cmd) && parts.length > 1) {
             // .companion Name → summon shorthand
             cmd = "companion summon";
             String[] expanded = new String[parts.length + 1];
@@ -124,7 +123,7 @@ public final class GmCommands {
             case "help", "commands" ->
                     "Available: .help .dismount .die .revive .appear .additem .tele .gm .companion .threat .habitat .guardpost .wchange .holiday .server info";
             case "companion", "companion summon", "companion dismiss", "companion trade",
-                 "companion role" ->
+                 "companion role", "companion raid" ->
                     world.companions.handleCommand(world, p, parts);
             case "dismount" -> {
                 world.spells.rules.mounts.dismount(world.spells, p);
