@@ -2,7 +2,6 @@ package org.tbc.world.training;
 
 import org.tbc.world.Deviation;
 import org.tbc.world.content.ObjectMgr;
-import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.SkillRanks;
 import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.entity.Player;
@@ -24,8 +23,8 @@ public final class PrimaryProfessions {
         if (row.primaryProfessionFirstRank()) {
             return true;
         }
-        SkillLineAbility.Rank rank = mgr == null ? null : mgr.skillLineAbilities.ranks.get(row.spell());
-        return rank != null && rank.step() == 1 && SkillRanks.PRIMARY.contains(rank.skill());
+        return mgr != null && row.lessons().stream().map(mgr.skillLineAbilities.ranks::get)
+                .anyMatch(rank -> rank != null && rank.step() == 1 && SkillRanks.PRIMARY.contains(rank.skill()));
     }
 
     public static int places(Player p) {

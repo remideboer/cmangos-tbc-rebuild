@@ -17,6 +17,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Learning;
 import org.tbc.world.training.PrimaryProfessions;
 import org.tbc.world.world.World;
 import org.tbc.world.training.FreeEquipment;
@@ -305,12 +306,17 @@ public final class TrainerHandler {
         impact.putU64(p.guid);
         impact.putU32(PLAYER_LEARN_IMPACT_KIT);
         s.send(Opcodes.SMSG_PLAY_SPELL_IMPACT, impact.array());
-        teach(p, world, spell, row);
+        if (row.teaches().isEmpty()) {
+            teach(p, world, spell, row);
+        }
         WowBuffer ok = new WowBuffer(12);
         ok.putU64(guid);
         ok.putU32(spell);
         s.send(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED, ok.array());
-        SpellBook.sendLearned(p, world.objectMgr.skillLineAbilities, spell, s::send);
+        if (row.teaches().isEmpty()) {
+            SpellBook.sendLearned(p, world.objectMgr.skillLineAbilities, spell, s::send);
+        }
+        row.teaches().forEach(lesson -> Learning.teach(world.spells, p, lesson));
         if (world != null) {
             SkillRanks.grant(p, world.objectMgr.skillLineAbilities, spell, s::send);
             ProfessionSpells.grantKnown(p, world.objectMgr.skillLineAbilities, s::send);

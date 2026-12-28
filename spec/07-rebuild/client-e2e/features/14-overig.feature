@@ -2466,6 +2466,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik daarna Divine Shield gebruik
       Dan daalt mijn health niet meer
 
+  Regel: Een trainer leert alles wat bij een spell hoort
+
+    @TC-6.466 @handmatig
+    Scenario: Een paladin leert Seal of Righteousness verder
+      Gegeven "Unschooled" op tester29 staat voor Lord Grayson Shadowbreaker in Stormwind
+      En hij kent alleen Seal of Righteousness en Holy Light
+      Als ik zijn trainervenster open
+      Dan is Judgement groen en is Seal of Righteousness van level 10 rood
+      Als ik Judgement leer
+      Dan staat er nog steeds één Seal of Righteousness in mijn spreukenboek en werkt de knop op mijn balk
+      En is Seal of Righteousness van level 10 nu groen
+      Als ik die leer
+      Dan wordt ook die van level 18 groen en kan ik hem leren
+      En blijft alles na uitloggen en inloggen staan
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

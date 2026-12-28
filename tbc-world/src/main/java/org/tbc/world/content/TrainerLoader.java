@@ -9,6 +9,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,7 +19,10 @@ import java.util.Map;
  */
 final class TrainerLoader {
     private static final Logger log = LoggerFactory.getLogger(TrainerLoader.class);
+    /** SpellTargetDefines.h TARGET_UNIT_CASTER_PET: the hunter learns such a spell and teaches the pet with it. */
+    private static final int TARGET_UNIT_CASTER_PET = 5;
     private final ObjectMgr m;
+    private final Map<Integer, List<Integer>> lessons = new HashMap<>();
 
     private TrainerLoader(ObjectMgr m) {
         this.m = m;
@@ -27,6 +31,13 @@ final class TrainerLoader {
     /** Same order and failure handling as ObjectMgr.load. */
     static void load(ObjectMgr m, Connection c) {
         TrainerLoader l = new TrainerLoader(m);
+        for (int i = 1; i <= 3; i++) {
+            try {
+                l.loadLessons(c, i);
+            } catch (Exception e) {
+                log.debug("trainer lessons load skipped: {}", e.getMessage());
+            }
+        }
         try {
             l.loadTrainers(c);
         } catch (Exception e) {
@@ -55,6 +66,19 @@ final class TrainerLoader {
             }
         }
     }
+    /** TrainerSpell::learnedSpell: the spells that a learn spell teaches the player. */
+    private void loadLessons(Connection c, int effect) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement("SELECT Id, EffectTriggerSpell" + effect
+                + " FROM spell_template WHERE Effect" + effect + " = " + SpellEngine.EFFECT_LEARN_SPELL
+                + " AND EffectTriggerSpell" + effect + " <> 0 AND EffectImplicitTargetA" + effect + " <> "
+                + TARGET_UNIT_CASTER_PET);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lessons.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>()).add(rs.getInt(2));
+            }
+        }
+    }
+
     /** CMaNGOS ObjectMgr::LoadTrainers — separate entry vs template maps (ids may collide). */
     private void loadTrainers(Connection c) throws Exception {
         loadTrainerTable(c, "npc_trainer", m.trainerSpells);
@@ -83,7 +107,8 @@ final class TrainerLoader {
             int a1 = rs.getObject(8) == null ? 0 : rs.getInt(8);
             int a2 = rs.getObject(9) == null ? 0 : rs.getInt(9);
             boolean firstProf = spell == Content.SPELL_APPRENTICE_BLACKSMITH;
-            TrainerSpell row = new TrainerSpell(spell, cost, reqLevel, reqSkill, reqSkillValue, a0, a1, a2, firstProf);
+            TrainerSpell row = new TrainerSpell(spell, cost, reqLevel, reqSkill, reqSkillValue, a0, a1, a2, firstProf)
+                    .teaching(lessons.getOrDefault(spell, List.of()));
             into.computeIfAbsent(entry, k -> new ArrayList<>()).add(row);
             n++;
         }

@@ -12,6 +12,7 @@ import org.tbc.world.content.CreateSkill;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.SpellTrainedSkills;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.map.Terrain;
@@ -142,6 +143,28 @@ class TestAccountTest {
         assertTrue(p.spells.contains(maces));
         assertFalse(p.spells.contains(wands), "a warrior shoots no wand");
         assertTrue(client.saw(Opcodes.SMSG_SET_PROFICIENCY));
+    }
+
+    /** TP-SL34-1054 */
+    @Test
+    void anUntaughtCharacterStillHasItsTrainerToVisit() throws Exception {
+        String classSpells = "classSpells: {warrior: [355]}\n";
+        world = world(true, classSpells + ROSTER.replace("bar: [78],", "bar: [78], untaught: true,"));
+        TrainerSpell shout = new TrainerSpell(6673, 10, 1);
+        world.objectMgr.trainerClass.put(911, 1);
+        world.objectMgr.trainerTypeByEntry.put(911, 0);
+        world.objectMgr.trainerSpells.put(911, java.util.List.of(shout));
+        world.spells.putTemplate(355, 6, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.testers.refreshAtStart(world);
+        WowClientDouble client = client(TESTER);
+        client.login(world, guid("Turnin"));
+        Player taught = client.session().player();
+        assertTrue(taught.spells.contains(6673) && taught.spells.contains(355));
+        client = client(TESTER);
+        client.login(world, guid("Execute"));
+        Player p = client.session().player();
+        assertTrue(p.spells.contains(HEROIC_STRIKE), "listed in the roster");
+        assertFalse(p.spells.contains(6673) || p.spells.contains(355));
     }
 
     /** TP-SL34-797 */

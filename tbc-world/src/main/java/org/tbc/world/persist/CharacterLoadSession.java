@@ -7,6 +7,7 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.content.SkillRanks;
 import org.tbc.world.entity.Player;
+import org.tbc.world.training.TrainerLessons;
 
 import java.sql.Connection;
 import java.util.List;
@@ -106,6 +107,7 @@ final class CharacterLoadSession {
         // Player::_LoadSkills: MONO -> 1/1, LEVEL max = GetSkillMaxForLevel(); stale character_skills.max is ignored.
         p.applySkillRangesOnLoad();
         if (mgr != null) {
+            TrainerLessons.catchUp(p, mgr);
             SkillRanks.known(p, mgr.skillLineAbilities);
             ProfessionSpells.grantKnown(p, mgr.skillLineAbilities, null);
         }

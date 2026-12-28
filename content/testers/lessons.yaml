@@ -1,0 +1,14 @@
+# A character that still has to learn from its trainer (D-76). See docs/test-account.md.
+account: tester29
+characters:
+  # Knows only Seal of Righteousness and Holy Light, as if it never saw a trainer. Lord Grayson Shadowbreaker, Stormwind.
+  - name: Unschooled
+    tests: "6.466"
+    race: human
+    class: paladin
+    level: 18
+    untaught: true
+    money: 100000
+    near: {npc: 928, distance: 3}
+    zone: 1519
+    bar: [6603, 20154, 635]                               # Attack, Seal of Righteousness, Holy Light

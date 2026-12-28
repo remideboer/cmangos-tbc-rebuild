@@ -97,7 +97,7 @@ final class TestCharacterBuilder {
 
     /** Quest and talent spells first: a trainer teaches the higher ranks only after rank 1. */
     private void learnSpells() {
-        for (int spell : questSpells) {
+        for (int spell : spec.untaught() ? List.<Integer>of() : questSpells) {
             if (mgr.spellBaseLevel.getOrDefault(spell, 0) <= p.level) {
                 world.spells.learnSpell(p, spell);
             }
@@ -111,13 +111,13 @@ final class TestCharacterBuilder {
             }
         }
         Set<TrainerSpell> rows = classTrainerSpells();
-        boolean learned = true;
+        boolean learned = !spec.untaught();
         while (learned) {
             learned = false;
             for (TrainerSpell row : rows) {
-                if (mgr.skillLineAbilities.fitsClassAndRace(p, row.spell())
+                if (row.lessons().stream().allMatch(s -> mgr.skillLineAbilities.fitsClassAndRace(p, s))
                         && TrainerService.state(p, row, mgr) == TrainerHandler.TRAINER_SPELL_GREEN) {
-                    world.spells.learnSpell(p, row.spell());
+                    row.lessons().forEach(s -> world.spells.learnSpell(p, s));
                     learned = true;
                 }
             }

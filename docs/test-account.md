@@ -35,6 +35,7 @@ No build is needed.
 | `zone` | Zone id shown at the character screen. |
 | `spells` | Talents. Class trainer spells, quest spells (`classSpells`) and the weapon skills of the class come by themselves. |
 | `untrained` | `true`: only the weapons of its creation, not those that a weapon master teaches the class. |
+| `untaught` | `true`: only the spells of its creation and `spells`, nothing of its class trainer or class quests. |
 | `skills` | `{186: 375}`: value per profession, such as mining, or per other skill that the level does not set. |
 | `bar` | Spell ids for the main bar; also on the stance and stealth bars. |
 | `items`, `ammo` | Item ids or `{id, count, durability, property, carried}`. Weapons are equipped, unless `carried: true` keeps them in the backpack. `property` is the id in `ItemRandomProperties.dbc`, or the negative id in `ItemRandomSuffix.dbc`, for "of the Bear" and the like. |

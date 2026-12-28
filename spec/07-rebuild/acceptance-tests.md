@@ -2310,6 +2310,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1048` — Custom: when the script opens no page, or makes a mistake, the standard menu opens. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-1049` — Custom: a changed text gets another number, so the client does not show the old one from its cache. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
 - [x] `TP-SL34-1050` — Custom: Shav Cutiss talks by `content/scripts/shav_cutiss.lua`: advice by level, back to the first page, a trim. (**p0_junit** `TalkLuaScriptTest`; not client-tested)
+- [x] `TP-SL34-1051` — D-76: buying Judgement at the trainer also teaches Seal of Righteousness 21084 (`SMSG_SUPERCEDED_SPELL` 20154 to 21084), after which the rank of level 10 is green and can be bought. (**p0_junit** `TrainerLessonsTest`; not client-tested)
+- [x] `TP-SL34-1052` — D-76: a trainer row that casts a learn spell gives what that teaches, and not itself: Journeyman Miner 2582 raises Mining to 150 and is grey afterwards. (**p0_junit** `TrainerLessonsTest`, `TrainerLoaderTest`; not client-tested)
+- [x] `TP-SL34-1053` — D-76: who paid before the fix gets the missing spells at login, once. (**p0_junit** `TrainerLessonsTest`; not client-tested)
+- [x] `TP-SL34-1054` — A test character with `untaught: true` knows nothing of its class trainer or class quests. Custom, test accounts only. (**p0_junit** `TestAccountTest`)
 
 ## Slice 35
 

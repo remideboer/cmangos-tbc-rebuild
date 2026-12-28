@@ -5,6 +5,7 @@ import org.tbc.common.DbPool;
 
 import java.sql.Connection;
 import java.sql.Statement;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -37,9 +38,15 @@ class TrainerLoaderTest {
                         + "req_spell INT)");
                 st.execute("INSERT INTO spell_chain VALUES (" + Content.SPELL_BATTLE_SHOUT_RANK2 + ", "
                         + Content.SPELL_BATTLE_SHOUT + ", " + Content.SPELL_BATTLE_SHOUT + ", 2, 0)");
-                st.execute("CREATE TABLE spell_template (Id INT, BaseLevel INT)");
-                st.execute("INSERT INTO spell_template VALUES (" + Content.SPELL_BATTLE_SHOUT_RANK2 + ", 12)");
-                st.execute("INSERT INTO spell_template VALUES (" + Content.SPELL_BATTLE_SHOUT + ", 0)");
+                st.execute("CREATE TABLE spell_template (Id INT, BaseLevel INT, Effect1 INT, Effect2 INT, "
+                        + "Effect3 INT, EffectTriggerSpell1 INT, EffectTriggerSpell2 INT, EffectTriggerSpell3 INT, "
+                        + "EffectImplicitTargetA1 INT, EffectImplicitTargetA2 INT, EffectImplicitTargetA3 INT)");
+                st.execute("INSERT INTO spell_template VALUES (10321, 4, 36, 36, 0, 20271, 21084, 0, 0, 0, 0)");
+                st.execute("INSERT INTO spell_template VALUES (4195, 10, 36, 0, 0, 4187, 0, 0, 5, 0, 0)");
+                st.execute("INSERT INTO npc_trainer_template VALUES (20, 10321, 100, 0, 0, 4, 0, 0, 0)");
+                st.execute("INSERT INTO npc_trainer_template VALUES (20, 4195, 10, 0, 0, 10, 0, 0, 0)");
+                st.execute("INSERT INTO spell_template VALUES (" + Content.SPELL_BATTLE_SHOUT_RANK2 + ", 12, 0,0,0,0,0,0,0,0,0)");
+                st.execute("INSERT INTO spell_template VALUES (" + Content.SPELL_BATTLE_SHOUT + ", 0, 0,0,0,0,0,0,0,0,0)");
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
@@ -48,6 +55,10 @@ class TrainerLoaderTest {
             assertEquals(1, m.trainerSpells.get(Content.NPC_LLANE_BESHERE).size(), "spell 0 rows are skipped");
             TrainerSpell shout = m.trainerSpells.get(Content.NPC_LLANE_BESHERE).get(0);
             assertEquals(Content.SPELL_BATTLE_SHOUT, shout.reqAbility0());
+            assertEquals(List.of(shout.spell()), shout.lessons());
+            assertEquals(List.of(20271, 21084), m.trainerTemplateSpells.get(20).get(0).lessons());
+            assertEquals(List.of(4195), m.trainerTemplateSpells.get(20).get(1).lessons(),
+                    "the hunter keeps the spell that teaches the pet");
             assertEquals(0, shout.reqAbility1(), "NULL ReqAbility reads as 0");
             assertTrue(m.trainerTemplateSpells.get(7).get(0).primaryProfessionFirstRank());
             assertEquals(1, m.trainerClass.get(Content.NPC_LLANE_BESHERE));

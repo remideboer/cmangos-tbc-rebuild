@@ -23,7 +23,7 @@ public final class TrainerService {
         if (p == null || t == null) {
             return TrainerHandler.TRAINER_SPELL_RED;
         }
-        if (p.spells.contains(t.spell())) {
+        if (p.spells.containsAll(t.lessons())) {
             return TrainerHandler.TRAINER_SPELL_GRAY;
         }
         int reqLevel = t.reqLevel();
@@ -49,8 +49,11 @@ public final class TrainerService {
             }
         }
         if (mgr != null) {
-            SpellChainNode chain = mgr.spellChain.get(t.spell());
-            if (chain != null) {
+            for (int lesson : t.lessons()) {
+                SpellChainNode chain = mgr.spellChain.get(lesson);
+                if (chain == null) {
+                    continue;
+                }
                 if (chain.prev() != 0 && !p.spells.contains(chain.prev())) {
                     return TrainerHandler.TRAINER_SPELL_RED;
                 }
