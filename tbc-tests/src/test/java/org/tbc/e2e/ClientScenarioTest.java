@@ -69,6 +69,9 @@ class ClientScenarioTest {
     /** So far under the ground a character falls through the world. */
     private static final float OFF_GROUND = 1.5f;
     private static final float CAVE = 20f;
+    /** A route is looked at every so many yards, and the floor is this much higher or lower there at most. */
+    private static final float LOOK_YARDS = 2f;
+    private static final float SLOPE = 3f;
     /** A script attacks its enemy within this time; who walks by later does not matter. */
     private static final int HELP_SECONDS = 30;
 
@@ -122,7 +125,8 @@ class ClientScenarioTest {
     @TestFactory
     Stream<DynamicTest> theCharacterFindsWhatItsTestNeeds() {
         // The rows without blows first: they leave the world as it is.
-        return rows.stream().sorted(Comparator.comparing(ClientScenario::contact))
+        String only = System.getProperty("client.rows", "");
+        return rows.stream().filter(row -> only.isEmpty() || List.of(only.split(",")).contains(row.test())).sorted(Comparator.comparing(ClientScenario::contact))
                 .map(row -> DynamicTest.dynamicTest(row.test() + " " + row.character(), () -> {
                     if (row.refused()) {
                         throw new TestAbortedException(row.test() + " may not enter a round: " + row.remark());
@@ -297,6 +301,8 @@ class ClientScenarioTest {
         private boolean sight;
         /** The check puts the character beside its enemy, where the script has to walk. */
         private boolean walked;
+        private final List<float[]> stops = new ArrayList<>();
+        private int attackedAt;
         private int lowest = 100;
         private int companionLowest = 100;
         private final Set<String> friends = new TreeSet<>();
@@ -308,6 +314,7 @@ class ClientScenarioTest {
         String seen() {
             return String.format("%s at %.0f yards, lowest health %d%%, attacked by %s",
                     target == null ? "no enemy" : target.name + " (" + target.level + ")", distance, lowest, attackers)
+                    + (attackers.isEmpty() ? "" : " after " + attackedAt + " s")
                     + (row.healed().isEmpty() ? "" : ", " + row.healed() + " lowest " + companionLowest + "%");
         }
 
@@ -319,6 +326,7 @@ class ClientScenarioTest {
             }
             checkStart();
             checkGround();
+            checkWalk();
             checkBags();
             checkSpells();
             callCompanions();
@@ -337,7 +345,7 @@ class ClientScenarioTest {
                 watch(second);
                 heal(second);
             }
-            if (target != null && !sight) {
+            if (target != null && !sight && !seenOnTheWay()) {
                 problems.add("something stands between the character and " + target.name);
             }
             if (target == null && row.needsEnemy() && p.alive()) {
@@ -396,6 +404,39 @@ class ClientScenarioTest {
             if (under > 0 && under < CAVE) {
                 problems.add(String.format("stands %.1f yards under the ground", under));
             }
+        }
+
+        /** The script steers past these points: a floor under each, and nothing in the way between two of them. */
+        private void checkWalk() {
+            float x = p.x;
+            float y = p.y;
+            float z = p.z;
+            for (float[] to : row.walks()) {
+                int pieces = (int) Math.ceil(Math.hypot(to[0] - x, to[1] - y) / LOOK_YARDS);
+                float fromX = x;
+                float fromY = y;
+                for (int i = 1; i <= pieces; i++) {
+                    float nextX = fromX + (to[0] - fromX) * i / pieces;
+                    float nextY = fromY + (to[1] - fromY) * i / pieces;
+                    float floor = world.surfaces().floorInRange(p.mapId, nextX, nextY, z, SLOPE);
+                    if (Float.isNaN(floor)) {
+                        problems.add(String.format("no floor at %.1f %.1f", nextX, nextY));
+                        return;
+                    }
+                    if (!world.surfaces().lineOfSight().clearMove(p.mapId, x, y, z, nextX, nextY, floor)) {
+                        problems.add(String.format("something stands in the way at %.1f %.1f", nextX, nextY));
+                        return;
+                    }
+                    x = nextX;
+                    y = nextY;
+                    z = floor;
+                }
+                stops.add(new float[] {x, y, z});
+            }
+        }
+
+        private boolean seenOnTheWay() {
+            return stops.stream().anyMatch(at -> world.surfaces().lineOfSight().clear(p.mapId, at[0], at[1], at[2], target.x, target.y, target.z));
         }
 
         private void checkBags() {
@@ -545,6 +586,7 @@ class ClientScenarioTest {
             }
             for (Creature c : map.creatures.values()) {
                 if (c.alive() && c.victim == p.guid) {
+                    attackedAt = attackers.isEmpty() ? second : attackedAt;
                     attackers.add(c.name);
                 }
             }

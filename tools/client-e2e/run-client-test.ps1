@@ -117,8 +117,10 @@ function WaitUntil([int] $seconds, [scriptblock] $condition) {
 }
 # Twice a second, for a test with Company, or as often as it can with Company = 'pace'; $script:doing is the step.
 function LookAtCompany {
-    if (!$definition.Company -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt $(if ($definition.Company -eq 'pace') { 0.1 } else { 0.5 })) { return }
+    if ((!$definition.Company -and !$definition.Chase) -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt $(if ($definition.Company -eq 'pace') { 0.1 } else { 0.5 })) { return }
     $script:counted = Get-Date; $place = Place
+    if ($definition.Chase) { $script:company += ChaseLine $script:doing $place }
+    if (!$definition.Company) { return }
     $script:company += CompanyLine $script:doing $place
     if ($definition.Company -eq 'pace') { $script:company += PaceLine $script:doing $place }
 }
@@ -133,6 +135,8 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 . (Join-Path $PSScriptRoot 'facing.ps1')
 . (Join-Path $PSScriptRoot 'pace.ps1')
 . (Join-Path $PSScriptRoot 'company.ps1')
+. (Join-Path $PSScriptRoot 'route.ps1')
+. (Join-Path $PSScriptRoot 'chase.ps1')
 # The refresh at the start of the world says so; such a character can fall out of the world.
 $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
@@ -167,7 +171,7 @@ if (Test-Path -LiteralPath $addon) { throw "$addon already exists. Remove it fir
 # Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
 function PressSteps([IntPtr] $window, $process, [datetime] $began) {
     $current = -1; $next = 0; $due = $null; $deadline = $null; $asked = Get-Date
-    $back = 0; $heard = Get-Date; $facing = $null
+    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $stuck = 0; $was = $null
     while ($true) {
         if ($process.HasExited) { throw 'The client stopped during the test.' }
         $files = NewFiles $shots $began
@@ -177,7 +181,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $now = Get-Date
         if ($reached -ne $current) {
             for ($i = [math]::Max(0, $current); $i -lt $reached -and $i -lt $Steps.Count; $i++) { Tell $Meet $Role $Steps[$i].Observe.name }
-            $current = $reached; $next = 0; $due = $now
+            $current = $reached; $next = 0; $due = $now; $point = 0; $stuck = 0; $was = $null
             # Steering waits for a picture that is already on its way: one tap too many turns away again.
             if ($current -lt $Steps.Count -and $Steps[$current].After) { $due = $now.AddMilliseconds($Steps[$current].After) }
             $limit = if ($current -lt $Steps.Count) { $Steps[$current].Observe.seconds } else { 0 }
@@ -188,6 +192,22 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $script:doing = $current; LookAtCompany
         $turn = Turn $Meet $Role $(if ($current -lt $Steps.Count) { $Steps[$current] })
         if ($turn -eq 'gone') { return "the other client stopped before '$($Steps[$current].WaitFor)'" }
+        $route = @(if ($turn -eq 'go' -and $current -lt $Steps.Count -and $Steps[$current].Route) { $Steps[$current].Route })
+        if ($point -lt $route.Count) {
+            $me = Place
+            if ($null -eq $me.o) { throw 'The running world does not tell which way the player looks. Rebuild it first.' }
+            $move = RouteMove $me $route $point; $point = $move.Index
+            if ($move.Walk) {
+                $stuck = if ($was -and [math]::Abs($was.x - $me.x) + [math]::Abs($was.y - $me.y) -lt 0.5) { $stuck + 1 } else { 0 }
+                if ($stuck -ge 4) { return "the route of '$($Steps[$current].Observe.name)' is blocked at $($me.x), $($me.y)" }
+                $was = $me
+                if ($move.Turn) { Key $window (KeyCode $move.Turn) ([int] ($move.Turn -split ':')[1]) }
+                Key $window 0x57 (HoldFor $move.Walk ([int] ($move.Walk -split ':')[1]) $me.runSpeed)
+                Start-Sleep -Milliseconds 250 # the world hears where the character stopped
+                continue
+            }
+            $due = Get-Date
+        }
         $keys = @(if ($turn -eq 'go' -and $current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
         if ($keys.Count -and $now -ge $due) {
             $key = $keys[$next % $keys.Count]; $next++
@@ -305,7 +325,7 @@ function OneRun([string] $id, [string] $dir) {
     foreach ($f in @(NewFiles $shots $began) + @(NewFiles $errorsDir $began)) { Copy-Item -LiteralPath $f.FullName -Destination $dir }
     $crashed = @(NewFiles $errorsDir $began).Count -gt 0
     $kept = Join-Path $dir 'record.lua'
-    $verdict = if ($setup) { 'INCONCLUSIVE' } else { 'NO RECORD' }; $checks = @(); $lua = @()
+    $verdict = if ($setup) { 'INCONCLUSIVE' } else { 'NO RECORD' }; $checks = @(); $lua = @(); $result = $null
     if ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) {
         Copy-Item -LiteralPath $record -Destination $kept
         # A wrong place comes from the runner; for all else the observer knows the reason.
@@ -313,6 +333,7 @@ function OneRun([string] $id, [string] $dir) {
         $verdict = $result.Verdict; $checks = $result.Checks; $setup = $result.Setup; $lua = $result.LuaErrors
         if ($result.WrongWay) { $note = "$note The player faced the wrong way $($result.WrongWay) times; $($script:turned) steps back.".Trim() }
     }
+    if ($result.NoSight) { $note = "$note Target not in line of sight: $($result.NoSight).".Trim() }
     if ($crashed) { $verdict = 'FAIL' }
     [pscustomobject]@{ Test = $Test; Run = $id; Verdict = $verdict; Setup = $setup; Build = $build.Text; Problem = $problem; Note = $note; Crashed = $crashed
         Keys = $script:keys; KeysWithFocus = $script:focused; Seconds = [int] ((Get-Date) - $began).TotalSeconds; Checks = $checks

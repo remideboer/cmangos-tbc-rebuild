@@ -383,7 +383,9 @@ Conversations; the world needs a new start before the round, because most of the
 | `6.465` | His riddle, a quest from a file | 150 | after `6.464` |
 | `6.466`, `6.466-relog` | A paladin learns Judgement and two ranks of Seal of Righteousness | 110, 80 | |
 | `6.467`, `6.467-relog` | Journeyman Miner | 70, 30 | |
-| `6.472` | VanCleef does not notice somebody behind the wall of his cabin, and does at the open side | 110 | |
+| `6.472` | VanCleef does not notice somebody behind the wall of his cabin, does at the open side, and follows around the corner | 130 | after a new start of the world |
+| `6.473` | Fireball and the wand of a mage do not go through that wall, and do arrive from the open side | 150 | after a new start of the world |
+| `6.474` | The familiars in the cave of the Valley of Trials follow around corners and up a slope | 150 | after a new start of the world |
 | `6.421` | The tiger attacks on its order while Outfitter stays, and the other way round; the pet bar stays of the tiger | 200 | after `6.206`, which tames the tiger without Outfitter, so that no earlier test can lose the companion; at least 5 minutes later, for the wild tiger is back then |
 
 Again, with another script since round 26: `6.34`, `6.251`, `6.439`, `6.468`, `6.469`, `7.5`, `7.7`, `9.13` and `9.7`, each after a new start of the world.
@@ -826,6 +828,12 @@ database file is a snapshot, so a spawn that changed later is not in it.
 is struck, with the second at which that begins) or `strike`. `heals` is the spell with which the script heals it. `|` stands
 between two names when the world chooses one of them at its start.
 
+A step with `Route` walks past a list of points before its keys (`route.ps1`): the runner asks the world where the character stands and
+which way it looks, turns and walks, and looks again. The same points are in `walks`, and the check wants a floor under each and no
+wall between two of them. A test with `Chase` keeps who is after the player, where, and how many yards from the floor (`chase.ps1`);
+that is what the world has, and only the pictures show the screen. After every test the runner tells during which step the client said
+"not in line of sight"; outside `6.473` that may be a fault, so report it with the place.
+
 In `6.46` the character first waits beside the route of three Defias Dockworkers and kills them, so that they do not mix with the
 bodyguards; they are back after 5 minutes. In `7.10` no teleport within 90 seconds is `INCONCLUSIVE` too: one roll in three is the
 place where he already stands.
@@ -931,13 +939,14 @@ By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a c
 
 ## The cases that never ran
 
-205 of the 566 cases have no result yet, and of 12 it is not decided. The table sorts the 224 that had none before round 26 by what a script needs; which group a case is in is an estimate until somebody tries it:
+209 of the 570 cases have no result yet, and of 12 it is not decided. The table sorts the 224 that had none before round 26, and what came later, by what a script needs; which group a case is in is an estimate until somebody tries it:
 
 | Group | Cases | Which |
 |---|---|---|
 | Script written for round 26 | 22 | `5.7`, `6.279`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.34`, `6.439`, `6.468`, `6.469`, `6.54`, `9.2`, `7.5`, `7.7`, `9.7`, `9.8`, `9.9`, `9.10`, `9.11`, `9.13`, `9.14` |
 | Possible with what the runner has now | 54 | `6.470`, `3.3`, `6.6`, `6.31`, `6.38`, `5.2`, `5.5`, `6.229`, `6.237`, `6.238b`, `6.247`, `6.252`, `6.262b`, `6.263`, `6.267`, `6.268`, `6.269`, `6.270`, `6.274`, `6.275b`, `6.276`, `6.286`, `6.289`, `6.301b`, `6.307`, `6.333`, `6.335`, `6.345`, `6.349`, `6.356`, `6.378`, `6.406b`, `6.419`, `6.438`, `6.175`, `6.176`, `6.187b`, `6.199`, `6.46b`, `6.55b`, `7.8`, `7.9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9`, `6.73`, `6.463`, `6.432`, `6.410`, `6.366`, `6.207`, `6.210` |
 | Script written for round 27, orders as the menu of the portrait sends them | 1 | `6.421` |
+| Script written for round 27, a route around walls | 3 | `6.472`, `6.473`, `6.474` |
 | Script written for round 27, the window of the NPC opened by `.tester talk` | 19 | `2.10`, `4.6`, `4.7`, `4.8`, `4.9`, `4.10`, `6.326`, `6.359`, `6.369`, `6.389`, `6.392`, `6.445`, `6.456`, `6.458`, `6.459`, `6.464`, `6.465`, `6.466`, `6.467` |
 | A conversation with an NPC without a script (quest, trainer, shop, stable, auction, flight) | 42 | `6.8`, `6.9`, `6.10`, `6.11`, `6.24`, `6.108`, `6.153`, `6.178`, `6.180`, `6.181`, `6.272`, `6.273`, `6.308`, `6.325`, `6.370`, `6.371`, `6.372`, `6.373`, `6.374`, `6.375`, `6.379`, `6.380`, `6.381`, `6.382`, `6.383`, `6.384`, `6.385`, `6.386`, `6.387`, `6.388`, `6.393`, `6.446`, `6.448`, `6.450`, `6.454`, `6.455`, `6.457`, `7.3`, `7.4`, `6.464b`, `6.465b`, `6.467b` |
 | By hand: a click on an object, a corpse, a mailbox or a door | 26 | `6.72`, `3.1`, `3.6`, `3.7`, `6.130`, `6.131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144`, `6.145`, `6.146`, `6.182`, `6.183`, `6.188`, `6.203`, `6.129`, `6.209`, `6.391`, `6.412b`, `6.413b`, `6.436`, `6.437`, `7.2`, `9.15` |

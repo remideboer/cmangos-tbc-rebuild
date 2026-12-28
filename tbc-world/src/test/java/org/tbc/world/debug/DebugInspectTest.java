@@ -64,6 +64,38 @@ class DebugInspectTest {
     }
 
     @Test
+    void inspectPlayerShouldTellWhichWayThePlayerLooks() {
+        World world = World.inMemory();
+        loginHunter(world, "Hunt").o = 1.5f;
+
+        String json = DebugInspect.inspectPlayer(world, "Hunt");
+
+        assertTrue(json.contains("\"o\":1.5,"), json);
+    }
+
+    @Test
+    void inspectPlayerShouldTellWhoIsAfterThePlayerAndHowFarFromTheFloor() {
+        World world = World.inMemory();
+        Player hunter = loginHunter(world, "Hunt");
+        assertTrue(DebugInspect.inspectPlayer(world, "Hunt").contains("\"attackers\":[]"));
+        org.tbc.world.entity.Creature foe = new org.tbc.world.entity.Creature();
+        foe.guid = 0xF130000000000077L;
+        foe.name = "Vile Familiar";
+        foe.mapId = hunter.mapId;
+        foe.x = 12.5f;
+        foe.y = -3.5f;
+        foe.victim = hunter.guid;
+        world.mapOf(hunter).creatures.put(foe.guid, foe);
+        world.map(hunter.mapId, hunter.instanceId);
+        foe.setHealth(10);
+
+        String json = DebugInspect.inspectPlayer(world, "Hunt");
+
+        assertTrue(json.contains("{\"guid\":\"f130000000000077\",\"name\":\"Vile Familiar\",\"x\":12.5,\"y\":-3.5,"), json);
+        assertTrue(json.contains("\"off\":"), json);
+    }
+
+    @Test
     void inspectPlayerWhenFightingShouldShowTheChanceToMiss() {
         World world = World.inMemory();
         Player hunter = loginHunter(world, "Hunt");

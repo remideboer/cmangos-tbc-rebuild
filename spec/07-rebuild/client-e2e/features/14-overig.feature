@@ -2390,13 +2390,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.472 @auto
     Scenario: VanCleef merkt je achter zijn hut niet op
       Gegeven "Stowaway" op tester29 staat op het schip in de Deadmines, achter de hut van Edwin VanCleef
-      Als ik een halve minuut stil blijf staan
+      Als ik een kwart minuut stil blijf staan
       Dan valt niemand aan
       Als ik om de hut heen naar de open voorkant loop
       Dan vallen VanCleef en zijn wachters aan
+      Als ik langs de zijkant terugloop tot achter de hut
+      Dan komen ze mee om de hoek, zonder te blijven steken
       En lopen ze om de muur heen, niet erdoor, en zakken ze niet in het dek
 
-    @TC-6.473 @handmatig
+    @TC-6.473 @auto
     Scenario: Spells en schoten gaan niet door een muur
       Gegeven "Blindside" op tester34 staat op het schip in de Deadmines, achter de hut van Edwin VanCleef
       Als ik "/target Edwin VanCleef" typ en Fireball gebruik
@@ -2407,7 +2409,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik om de hut heen loop en VanCleef zie
       Dan lukt Fireball wel
 
-    @TC-6.474 @handmatig
+    @TC-6.474 @auto
     Scenario: Vijanden in een grot lopen over de grond
       Gegeven "Caver" op tester34 staat in de grot van de Burning Blade in Valley of Trials
       Als ik een paar Vile Familiars laat aanvallen en door de gangen en over de hellingen wegloop

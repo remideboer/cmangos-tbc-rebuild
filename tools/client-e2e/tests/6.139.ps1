@@ -2,7 +2,7 @@
 $enemy = 'Defias Night Blade'
 @{
     Account = 'tester11'; Character = 'Cutpurse'; NeedsCommit = '260a714d'
-    Place = @{ map = 0; x = -11013; y = 178; radius = 5; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 0; x = -11012; y = 178; radius = 5; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 150
     Patience = 30
     Helpers = @{ F9 = "/target $enemy"; F5 = '/script for i = 1, GetNumLootItems() do LootSlot(i) end' }

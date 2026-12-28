@@ -4161,17 +4161,78 @@ ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '7.00|ally'
 Expect 'PASS' (Verdict ($struck -replace '^6\.00\|', '4.20|' -replace '^9\.00\|ally', '8.20|ally')) 'the first cast is right after the order, and the ball flies for a second'
 ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '10.60|ally' -replace '^(10|11)\.(\d\d)\|(targetcast|ally\|SWING)', '12.$2|$3')) 'an even cast takes far too long'
 
+# --- who follows the player, and the routes of the runner
+. (Join-Path $PSScriptRoot 'route.ps1'); . (Join-Path $PSScriptRoot 'chase.ps1')
+$answer = '{"now":123456,"x":10,"y":20.5,"attackers":[{"guid":"f13000a1","name":"Vile Familiar","x":13,"y":24.5,"z":5,"off":0.25},{"guid":"f13000a2","name":"Felstalker","x":1,"y":2,"z":5,"off":null}]}' | ConvertFrom-Json
+$line = ChaseLine 1 $answer
+if ($line -notmatch '^chase step=1 at=123456 me=10\.0/20\.5 who=f13000a1=Vile Familiar/13\.0/24\.5/0\.[23],f13000a2=Felstalker/1\.0/2\.0/$') { throw "chase line: $line" }
+$answer.attackers = @(); if ((ChaseLine 1 $answer) -ne 'chase step=1 at=123456 me=10.0/20.5 who=') { throw 'somebody follows, and nobody was there' }
+# A walker with keys that are held up to a tenth too long or too short comes to the end of every route in the tests.
+foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -Filter '*.ps1' | Where-Object { (Get-Content -Raw -LiteralPath $_.FullName) -match 'Route = ' }) {
+    $row = @($scenarios | Where-Object test -eq $path.BaseName)[0]
+    $points = @((& $path.FullName).Steps | Where-Object { $_.Route } | ForEach-Object { $_.Route })
+    $told = ($points | ForEach-Object { "$($_[0].ToString([cultureinfo]::InvariantCulture)) $($_[1].ToString([cultureinfo]::InvariantCulture))" }) -join '/'
+    if ($row.walks -ne $told) { throw "$($path.BaseName) : scenarios.csv has another route than $told" }
+    foreach ($off in 0.9, 1.0, 1.1) {
+        $me = [pscustomobject]@{ x = $points[0][0] - 9; y = $points[0][1] + 7; o = 3.0 }; $at = 0; $moves = 0
+        while ($at -lt $points.Count) {
+            $move = RouteMove $me $points $at; $at = $move.Index
+            if (!$move.Walk) { break }
+            if (++$moves -gt 6 * $points.Count) { throw "$($path.BaseName) : the walk has no end" }
+            if ($move.Turn) { $me.o += $(if ($move.Turn[0] -eq 'A') { 1 } else { -1 }) * [int] ($move.Turn -split ':')[1] / 1000 * [math]::PI * $off }
+            $yards = [int] ($move.Walk -split ':')[1] / 1000 * 7 * $off
+            $me.x += [math]::Cos($me.o) * $yards; $me.y += [math]::Sin($me.o) * $yards
+        }
+        if ([math]::Sqrt([math]::Pow($me.x - $points[-1][0], 2) + [math]::Pow($me.y - $points[-1][1], 2)) -gt 1.5) { throw "$($path.BaseName) : ends at $($me.x), $($me.y)" }
+        $cases++
+    }
+}
+$cases += 2
+# $who: guid, name, x, y and yards from the floor, every half second of a step.
+function Chased([int] $step, [int] $from, [int] $to, [string] $me, [string] $who) { for ($at = $from; $at -le $to; $at += 500) { "chase step=$step at=$at me=$me who=$who" } }
+
 $test = '6.472'
 $blow = { param($at, $by) "$at|log|SWING_DAMAGE;spell=Attack;by=$by;to=Stowaway;amount=40;crit=0" }
-$start = @('0.00|ready|Stowaway', '0.10|combat|on=0') + (Met 'quiet' 0.1 30.1) + (Met 'side' 30.2 34.2)
-$met = '36.50|combat|on=1', (& $blow '37.00' 'Defias Blackguard'), (& $blow '38.00' 'Edwin VanCleef')
-$end = (Met 'front' 34.3 38) + (Met 'fight' 38.1 42.1) + '42.20|done|hits=0'
-$good = $start + $met + $end
+$start = @('0.00|ready|Stowaway', '0.10|combat|on=0', '0.10|life|state=alive;health=600;mana=0') + (Met 'quiet' 0.1 14.1)
+$met = '36.50|combat|on=1', (& $blow '37.00' 'Defias Blackguard'), (& $blow '38.00' $enemy), (& $blow '38.00' 'Edwin VanCleef')
+$good = $start + $met[0, 1, 3] + (Met 'front' 30.2 38) + (Met 'back' 38.1 43) + (Met 'along' 43.1 49.1) + '49.20|done|hits=0'
+$one = 'f1=Edwin VanCleef'
+$way = (@(Chased 0 1000 3000 '-93.0/-829.0' '') + @(Chased 1 3500 4000 '-73.5/-822.0' "$one/-75.0/-821.0/0.1") + @(Chased 2 4500 5000 '-80.0/-830.0' "$one/-75.0/-829.0/0.4") + @(Chased 3 6000 9000 '-92.0/-829.0' "$one/-89.0/-829.0/0.0")) -join "`n"
+Expect 'PASS' (Verdict $good 20 $way) 'good record'
+ExpectFail 'behind the cabin' (Verdict ($good + (& $blow '3.00' 'Edwin VanCleef')) 20 $way) 'he comes through the wall, as before 781e3c10'
+ExpectFail 'behind the cabin' (Verdict ($good + '10.00|combat|on=1') 20 $way) 'somebody is on the way'
+ExpectFail 'come along' (Verdict $good 20 ($way -replace '-89\.0/', '-75.0/')) 'he stays at the corner'
+ExpectFail 'stuck' (Verdict $good 20 ($way + "`n" + (@(Chased 2 5500 10500 '-92.0/-829.0' "$one/-75.0/-829.0/0.0") -join "`n"))) 'five seconds against the wall, and then he comes'
+ExpectFail 'floats or sinks' (Verdict $good 20 ($way -replace '/0\.4', '/-2.2')) 'two yards in the deck'
+Expect 'INCONCLUSIVE' (Verdict ($good + '45.00|life|state=dead;health=0;mana=0') 20 ($way -replace '-89\.0/', '-75.0/')) 'dead before he came'
+Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'front' 30.2 70.2) + '70.30|done|hits=0')) 'the walk went another way'
+Expect 'INCONCLUSIVE' (Verdict $good) 'the world told nothing'
+
+$test = '6.473'
+$sight = 'Target not in line of sight'
+$behind = @('0.00|ready|Blindside', '0.10|combat|on=0', '0.10|life|state=alive;health=400;mana=600') + (Met 'select' 0.1 1) + '1.60|error|' + $sight
+$good = @('0.00|ready|Blindside', '0.10|combat|on=0', '0.10|life|state=alive;health=400;mana=600') + (Met 'select' 0.1 1) + "1.60|error|$sight" + (Met 'wall' 1.1 1.7) + (Met 'rest' 1.8 4.3) +
+    "4.80|error|$sight" + (Met 'wand' 4.4 4.9) + (Met 'calm' 5 8) + '14.00|cast|start;spell=Fireball' + '14.50|combat|on=1' +
+    '16.00|log|SPELL_DAMAGE;spell=Fireball;by=Blindside;to=Edwin VanCleef;amount=30;crit=0' + (Met 'around' 8.1 16.1) + '18.00|log|RANGE_DAMAGE;spell=Shoot;by=Blindside;to=Edwin VanCleef;amount=30;crit=0' + (Met 'shoot' 16.2 18.1) + (Met 'end' 18.2 19.2) + '19.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'behind the cabin' (Verdict ($good + (& $blow '3.00' 'Edwin VanCleef'))) 'he comes through the wall, as before 781e3c10'
-ExpectFail 'behind the cabin' (Verdict ($good + '20.00|combat|on=1')) 'somebody is on the way'
-ExpectFail 'a guard' (Verdict (Without $good '*Defias Blackguard*')) 'VanCleef alone'
-Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'front' 34.3 59.3) + '59.40|done|hits=0')) 'the walk went another way'
+if ((Verdict $good).NoSight -ne "1 x in 'wall', 1 x in 'wand'") { throw "sight: $((Verdict $good).NoSight)" }
+$through = (Without (Without $good '1.60|*') '*|wall') + (Late 'wall' 1.1 13.1)
+ExpectFail 'Fireball through' (Verdict $through) 'nothing is said'
+ExpectFail 'cast bar' (Verdict ($good + '1.50|cast|start;spell=Fireball')) 'the bar begins first'
+ExpectFail 'notices nothing' (Verdict ($good + '3.50|log|SPELL_DAMAGE;spell=Fireball;by=Blindside;to=Edwin VanCleef;amount=30;crit=0')) 'through the wall, as before 7b4767fb'
+Expect 'INCONCLUSIVE' (Verdict ($through + '2.00|error|Out of range.')) 'another reason'
+$never = $good[0..13] + (Late 'around' 8.1 53.1) + '53.20|done|hits=0'
+ExpectFail 'open side' (Verdict ((Without $never '*|cast|*') + "20.00|error|$sight")) 'refused in full view'
+Expect 'INCONCLUSIVE' (Verdict ((Without $never '*|cast|*') + "20.00|error|$sight" + '21.00|life|state=dead;health=0;mana=0')) 'the guards were faster'
+
+$test = '6.474'
+$good = @('0.00|ready|Caver', '0.10|combat|on=0', '0.10|life|state=alive;health=90;mana=0', '9.80|combat|on=1', '10.00|log|SWING_DAMAGE;spell=Attack;by=Vile Familiar;to=Caver;amount=4;crit=0') + (Met 'attacked' 0.1 10.1) + (Met 'away' 10.2 18) + (Met 'along' 18.1 24.1) + '24.20|done|hits=0'
+$one = 'f1=Vile Familiar'
+$way = (@(Chased 0 1000 3000 '-93.5/-4294.8' "$one/-95.0/-4295.0/0.0") + @(Chased 1 3500 5000 '-110.0/-4287.0' "$one/-105.0/-4288.0/0.3") + @(Chased 2 6000 9000 '-132.0/-4282.4' "$one/-130.0/-4283.0/0.1")) -join "`n"
+Expect 'PASS' (Verdict $good 20 $way) 'good record'
+ExpectFail 'come along' (Verdict $good 20 ($way -replace 'f1=Vile Familiar/-130', 'f2=Vile Familiar/-130')) 'another familiar at the end of the way'
+ExpectFail 'floats or sinks' (Verdict $good 20 ($way -replace '/0\.3', '/3.1')) 'through the air down the slope'
+ExpectSetup 'no familiar came' (Verdict (@($good[0..2]) + '0.10|step|attacked' + '75.10|timeout|attacked' + '75.10|setup|no familiar came' + '75.20|done|hits=0')) 'nobody attacks'
 
 $test = '6.469'
 $start = @('0.00|ready|Minder') + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 8.8)
@@ -4728,7 +4789,7 @@ foreach ($row in @('W:1400', 7, 1400), @('W:1400', $null, 1400), @('W:1400', 9.1
 }
 
 # The runner loads these into one scope: of two functions with one name the last one wins (6.409, 27 December).
-$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1', 'company.ps1'
+$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1', 'company.ps1', 'route.ps1', 'chase.ps1', 'talk.ps1'
 $twice = @($loaded | ForEach-Object { Select-String -LiteralPath (Join-Path $PSScriptRoot $_) -Pattern '^function ([\w-]+)' } | ForEach-Object { $_.Matches[0].Groups[1].Value } | Group-Object | Where-Object Count -gt 1)
 if ($twice.Count) { throw "two functions of the runner have one name: $($twice.Name -join ', ')" }
 

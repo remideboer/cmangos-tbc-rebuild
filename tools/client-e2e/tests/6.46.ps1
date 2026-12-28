@@ -3,7 +3,7 @@ $enemy = 'Defias Dockmaster'; $worker = 'Defias Dockworker'
 @{
     Account = 'tester6'; Character = 'Bodyguard'; NeedsCommit = 'f4f31ab3'
     Place = @{ map = 0; x = -9908; y = -129; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 380
+    Seconds = 410
     Patience = 5 # four enemies: no logout, the client is closed
     Casts = $false
     Helpers = @{ F9 = "/target $enemy"; F8 = '/target Defias Bodyguard'; F7 = '/startattack'
@@ -18,8 +18,9 @@ $enemy = 'Defias Dockmaster'; $worker = 'Defias Dockworker'
         @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'workers'; cond = 'death'; unit = $worker; count = 3; seconds = 140; setup = 'the three Dockworkers did not come or did not die' } }
         @{ Keys = @(); Observe = @{ name = 'rest'; cond = 'healthy'; who = 'player'; full = 85; seconds = 90 } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; clear = 'F9'; setup = 'no Dockmaster' } }
-        # He stands 27 yards ahead.
-        @{ Keys = @('W:300', 'F7'); Every = 600; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = $enemy; seconds = 30; setup = 'no fight with the Dockmaster' } }
+        # He stands in a tent with the opening on the other side.
+        @{ Route = @(@(-9940, -138), @(-9946, -144), @(-9953.9, -143.5), @(-9959, -139.5), @(-9960.5, -136.5), @(-9956.5, -134.3))
+            Keys = @('W:300', 'F7'); Every = 600; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = $enemy; seconds = 60; setup = 'no fight with the Dockmaster' } }
         @{ Keys = @(); Observe = @{ name = 'come'; cond = 'foes'; count = 3; seconds = 20 } }
         @{ Keys = @(); Observe = @{ name = 'stay'; cond = 'wait'; wait = 4; seconds = 6 } }
     )

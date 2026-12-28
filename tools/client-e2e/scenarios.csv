@@ -1,4 +1,4 @@
-test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark;companions;talk
+test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark;companions;talk;walks
 2.1;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
 2.11;;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Alone with one bandit
 2.4;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;240;;;;;yes;Charge moves it
@@ -56,7 +56,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.41;;Backstab;0 -11151.2 1202.2;Defias Highwayman;18;12;meet;60;140;;;;yes;yes;
 6.42;;Pummeled;0 -11870.7 48.4;Bloodscalp Warrior;18;12;meet;60;110;133*4;;;yes;yes;
 6.44;;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;32996*2/25218*1;;;;;
-6.46;;Bodyguard;0 -9908 -129;Defias Dockmaster/Defias Bodyguard/Defias Dockworker;50;12;leave;60;240;;;;yes;yes;
+6.46;;Bodyguard;0 -9908 -129;Defias Dockmaster/Defias Bodyguard/Defias Dockworker;50;12;leave;60;240;;;;yes;yes;;;;-9940 -138/-9946 -144/-9953.9 -143.5/-9959 -139.5/-9960.5 -136.5/-9956.5 -134.3
 6.49;;Mender;1 1270.4 -190.3;Venture Co. Logger;16;12;meet;60;100;;;;;yes;
 6.5;;Victory;0 -9058.8 -449.1;Garrick Padfoot/Defias Thug;18;6;strike;80;140;;;;yes;yes;Also judges 6.50
 6.53;;Hotplate;;Blazing Elemental;26;12;meet 22;60;165;;;;;yes;
@@ -92,7 +92,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.135;;Locksmith;0 -4861 743.5;;;;none;60;95;1804*2;16884*1/4638*1/5060*1;;;;
 6.136;;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
 6.140;;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
-6.139;;Cutpurse;0 -11013 178;Defias Night Blade;10;12;none;60;100;;;;;yes;
+6.139;;Cutpurse;0 -11012 178;Defias Night Blade;10;12;none;60;100;;;;;yes;;;;
 6.184;;Skulker;1 -3693.1 -4506;Theramore Combat Dummy;14;12;none;60;125;1787*1/11305*1/26862*1;18776*1;;;yes;
 6.170;;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
 6.174;;Stances;1 -3688.1 -4506.1;;;;none;50;95;2687*1/71*1/2458*1;;;;;
@@ -261,7 +261,9 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.390;;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
 6.406;14;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
-6.472;;Stowaway;;;;;none;45;110;;;;;;Behind the cabin of VanCleef, the script walks to him after 30 seconds. Once per start of the world
+6.472;;Stowaway;;Edwin VanCleef/Defias Blackguard;14;12;none;40;130;;;;;;Behind the cabin of VanCleef, the script walks to him after 30 seconds. Once per start of the world;;;-74.5 -830.2/-73.5 -822/-74.5 -830.2/-85 -830
+6.473;;Blindside;;Edwin VanCleef/Defias Blackguard;14;12;none;40;150;;;;;;Once per start of the world;;;-74.5 -830.2/-73.5 -820
+6.474;;Caver;1 -93.5 -4294.8;Vile Familiar/Felstalker;30;12;leave;45;150;;;;;;;;;-106.7 -4288/-132 -4282.4
 6.421;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;200;;;;;;After 6.206 (or 6.420) and before 6.425. At least 5 minutes after it, for the wild tiger to come back
 6.425;;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
 6.423;;Midcaller;;Hulking Mountain Lion;30;12;none;60;230;688*1/7641*3;;;yes;yes;With Onlooker as companion

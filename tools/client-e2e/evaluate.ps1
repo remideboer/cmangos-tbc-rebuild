@@ -12,6 +12,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'facing.ps1')
 . (Join-Path $PSScriptRoot 'company.ps1')
 . (Join-Path $PSScriptRoot 'talk.ps1')
+. (Join-Path $PSScriptRoot 'chase.ps1')
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
 $text = Get-Content -LiteralPath $Record -Raw
 $checks = New-Object System.Collections.ArrayList
@@ -91,6 +92,17 @@ function Spans([string] $kind, [string] $aura) {
 function Dealt([double] $from, [double] $to, [string] $spell = '') {
     $me = $definition.Character
     [int] (@(Lines 'log' "by=$me", "spell=$spell" | Where-Object { $_.Text -match '^(SWING|SPELL)_DAMAGE' -and $_.F.to -ne $me -and $_.At -gt $from -and $_.At -le $to } | ForEach-Object { $_.F.amount }) | Measure-Object -Sum).Sum
+}
+# Whether those who fought at the end of step $from are beside the player during $to, by what the world says; dead players prove nothing.
+function CheckFollowed([string] $from, [string] $to) {
+    $all = @(Followed $Packets $definition.Steps $from $to)
+    $told = ($all | ForEach-Object { '{0}: {1}, still {2:0.0} s, {3:0.0} from the floor' -f $_.Name, $(if ($null -ne $_.Least) { '{0:0.0} yards' -f $_.Least } else { 'gone' }), $_.Still, $_.Off }) -join '; '
+    $dead = @(Lines 'life' 'state=dead').Count -gt 0
+    $here = @($all | Where-Object { $null -ne $_.Least -and $_.Least -le 6 })
+    Check 'They come along to the end of the way' $(if ($here.Count) { $true } elseif ($all.Count -and !$dead) { $false }) $(if ($told) { $told } else { 'nobody was after the player' })
+    if (!$all.Count) { return }
+    Check 'and none is stuck on the way' $(if ($dead) { $null } elseif (@($all | Where-Object Still -ge 4).Count) { $false } elseif ($here.Count) { $true }) $told
+    Check 'and none floats or sinks, as the world has it' $(if (@($all | Where-Object { [math]::Abs($_.Off) -gt 1.5 }).Count) { $false } elseif ($here.Count) { $true }) $told
 }
 # Another attacker spoils what is measured on the one enemy.
 function OtherAttacker([string] $enemy) {
@@ -210,5 +222,5 @@ if ($away -and !$Setup -and $definition.Facing -ne $false -and $away.Since -ge 3
     $Setup = "the player faced the wrong way: $($away.Since) blows or spells were lost and none arrived after that"
 }
 $verdict = if ($Setup) { 'INCONCLUSIVE' } elseif ($checks.Result -contains 'fail') { 'FAIL' } elseif ($checks.Result -contains 'inconclusive') { 'INCONCLUSIVE' } else { 'PASS' }
-[pscustomobject]@{ Verdict = $verdict; Setup = $Setup; Checks = $checks; NotProven = $definition.NotProven; WrongWay = $(if ($away) { $away.All } else { 0 })
+[pscustomobject]@{ Verdict = $verdict; Setup = $Setup; Checks = $checks; NotProven = $definition.NotProven; WrongWay = $(if ($away) { $away.All } else { 0 }); NoSight = [string] (NoSight $lines)
     LuaErrors = @($lines | Where-Object Kind -eq 'lua' | ForEach-Object Text) }

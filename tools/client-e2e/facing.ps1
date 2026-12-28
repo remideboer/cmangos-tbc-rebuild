@@ -9,6 +9,14 @@ function StepsBack([int] $left, [string[]] $packets) {
 function MayTurn($definition, $step) {
     $definition.Facing -ne $false -and $step -and !@($step.Keys | Where-Object { $_ -match '^[ADQE](:|$)' }).Count
 }
+# Spells that were refused because something stands between, and during which step. Since 7b4767fb the server looks at walls (D-60).
+function NoSight($lines) {
+    $step = 'the start'
+    $during = foreach ($line in $lines) {
+        if ($line.Kind -eq 'step') { $step = $line.Text } elseif ($line.Kind -eq 'error' -and $line.Text -match 'line of sight') { $step }
+    }
+    (@($during) | Where-Object { $_ } | Group-Object | ForEach-Object { "$($_.Count) x in '$($_.Name)'" }) -join ', '
+}
 # How often the player heard that it faced the wrong way, and how often after the last of its own blows and spells that arrived.
 function WrongWay($lines, [string] $character) {
     $wrong = @($lines | Where-Object { $_.Kind -eq 'error' -and $_.Text -match 'facing the wrong way|needs to be in front of you' })

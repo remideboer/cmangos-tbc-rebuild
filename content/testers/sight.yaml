@@ -6,8 +6,8 @@ characters:
     tests: "6.473"
     race: human
     class: mage
-    level: 21
-    at: {map: 36, x: -93.0, y: -829.0, z: 38.8, o: 1.06}
+    level: 28
+    at: {map: 36, x: -85.0, y: -830.0, z: 39.6, o: 1.80}  # he looks at VanCleef; Captain Greenskin passes here 40 seconds after the login
     zone: 1581
     items: [11288]                                        # Greater Magic Wand
     bar: [133, 5019]                                      # Fireball, Shoot
@@ -17,7 +17,7 @@ characters:
     tests: "6.474"
     race: orc
     class: warrior
-    level: 4
+    level: 10
     at: {map: 1, x: -93.5, y: -4294.8, z: 61.0, o: 1.8}
     zone: 14
     bar: [6603]                                           # Attack

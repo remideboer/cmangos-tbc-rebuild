@@ -15,6 +15,8 @@ import java.util.Locale;
 
 /** Read-only snapshots of live world state for the lab debug MCP. */
 public final class DebugInspect {
+    private static final float FLOOR_YARDS = 8f;
+
     private DebugInspect() {
     }
 
@@ -86,6 +88,7 @@ public final class DebugInspect {
                 + ",\"x\":" + p.x
                 + ",\"y\":" + p.y
                 + ",\"z\":" + p.z
+                + ",\"o\":" + p.o
                 + ",\"runSpeed\":" + p.runSpeed()
                 + ",\"mount\":" + p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID)
                 + ",\"skillBeastMastery\":" + p.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)
@@ -95,6 +98,7 @@ public final class DebugInspect {
                 + ",\"summon\":" + p.getGuid(UpdateFields.UNIT_FIELD_SUMMON)
                 + ",\"controllingPet\":" + p.isControllingPet()
                 + ",\"pet\":" + petJson
+                + ",\"attackers\":" + attackersJson(world, p)
                 + ",\"companions\":" + companionsJson(world, p)
                 + "}";
     }
@@ -107,6 +111,16 @@ public final class DebugInspect {
     private static Double missOnVictim(World world, Player p) {
         Unit victim = world.unitByGuid(world.mapOf(p), p.victim);
         return victim == null ? null : MeleeTable.missChance(p, victim, false);
+    }
+
+    /** Every creature that is after {@code p}: where it is, and how many yards above the floor; null where no floor is known. */
+    private static String attackersJson(World world, Player p) {
+        return world.mapOf(p).creatures.values().stream().filter(c -> c.alive() && c.victim == p.guid).map(c -> {
+            float floor = world.surfaces().floorInRange(c.mapId, c.x, c.y, c.z, FLOOR_YARDS);
+            return "{\"guid\":\"" + Long.toHexString(c.guid) + "\",\"name\":" + DebugJson.quote(c.name)
+                    + ",\"x\":" + c.x + ",\"y\":" + c.y + ",\"z\":" + c.z
+                    + ",\"off\":" + (Float.isNaN(floor) ? "null" : String.valueOf(c.z - floor)) + "}";
+        }).collect(java.util.stream.Collectors.joining(",", "[", "]"));
     }
 
     /** Active companions: identity, ammo and follow state (lab: stuck / callout checks). */

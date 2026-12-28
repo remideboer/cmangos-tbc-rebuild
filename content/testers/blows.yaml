@@ -62,7 +62,7 @@ characters:
     tests: "6.472"
     race: human
     class: warrior
-    level: 21                                             # as high as VanCleef: an enemy sees a higher level less far
-    at: {map: 36, x: -93.0, y: -829.0, z: 38.8, o: 6.20}  # along the side of the cabin; the script walks straight on
+    level: 28                                             # still low enough for VanCleef to notice at 12 yards, without a wall
+    at: {map: 36, x: -85.0, y: -830.0, z: 39.6, o: 1.80}  # Captain Greenskin passes here 40 seconds after the login
     zone: 1581
     bar: [6603]                                           # Attack
