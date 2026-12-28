@@ -21,3 +21,13 @@ characters:
     at: {map: 1, x: -93.5, y: -4294.8, z: 61.0, o: 1.8}
     zone: 14
     bar: [6603]                                           # Attack
+
+  # Ratchet: Brewmaster Drohn of the Horde stands within reach, and Grazlix with his shop behind a wall, nine yards away.
+  - name: Shunned
+    tests: "6.475"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 1, x: -979.0, y: -3688.5, z: 9.5, o: 2.41}
+    zone: 17
+    bar: [6603]                                           # Attack

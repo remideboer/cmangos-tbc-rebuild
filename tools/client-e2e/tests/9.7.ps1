@@ -1,11 +1,11 @@
 # The chapel of the Scarlet Monastery with four companions, three of them healers. 9.7: Mograine calls everybody. 9.8: he falls and Whitemane comes.
 # 9.9: at half her health she puts everybody to sleep and brings him back. 9.11: Dominate Mind. 9.10: both die for good, she first.
 # The character has level 42: a level 70 resists every spell of them. Consecration and Righteous Fury keep more than forty
-# Scarlets on it, or they go for the healers. In the rehearsal it never has less than 7000 of its 9700 health.
+# Scarlets on it, or they go for the healers. In eight rehearsals it never had less than 58% of its health.
 $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
 @{
     Account = 'tester33'; Character = 'Penitent'; NeedsCommit = '4f24308a'
-    Place = @{ map = 189; x = 1168; y = 1412; radius = 4; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 189; x = 1165.5; y = 1409.5; radius = 4; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 440
     Patience = 5 # Scarlets can be left: no logout, the client is closed
     Casts = $false

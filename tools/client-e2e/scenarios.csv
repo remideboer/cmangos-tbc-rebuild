@@ -142,7 +142,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.208-preparation;;Demonist;any;;;;none;1;70;;;;;;
 6.208;;Demonist;any;;;;none;1;60;;;;;;Right after 6.208-preparation
 6.208-gone;;Demonist;any;;;;none;1;55;;;;;;Right after 6.208
-6.206;;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
+6.206;1;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
 6.214;;Stormshield;;Razormane Defender;20;12;meet;45;140;403*1/325*1/974*1;;;;yes;Also judges 6.215
 6.44b;;Reaper;;Defias Bandit;30;12;leave;30;65;32996*1;;;yes;;
 6.133;;Regrown;;Theramore Combat Dummy;8;12;none;60;95;;;;;;
@@ -260,11 +260,13 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.431;;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002
 6.390;;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
-6.406;14;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
-6.472;;Stowaway;;Edwin VanCleef/Defias Blackguard;14;12;none;40;130;;;;;;Behind the cabin of VanCleef, the script walks to him after 30 seconds. Once per start of the world;;;-74.5 -830.2/-73.5 -822/-74.5 -830.2/-85 -830
-6.473;;Blindside;;Edwin VanCleef/Defias Blackguard;14;12;none;40;150;;;;;;Once per start of the world;;;-74.5 -830.2/-73.5 -820
-6.474;;Caver;1 -93.5 -4294.8;Vile Familiar/Felstalker;30;12;leave;45;150;;;;;;;;;-106.7 -4288/-132 -4282.4
-6.421;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;200;;;;;;After 6.206 (or 6.420) and before 6.425. At least 5 minutes after it, for the wild tiger to come back
+6.406;;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
+6.472;3;Stowaway;;Edwin VanCleef/Defias Blackguard;14;12;none;40;130;;;;;;Behind the cabin of VanCleef, the script walks to him after 30 seconds. Once per start of the world;;;-74.5 -830.2/-73.5 -822/-74.5 -830.2/-85 -830
+6.473;5;Blindside;;Edwin VanCleef/Defias Blackguard;14;12;none;40;150;;;;;;Once per start of the world;;;-74.5 -830.2/-73.5 -820
+6.474;7;Caver;1 -93.5 -4294.8;Vile Familiar/Felstalker;30;12;leave;45;150;;;;;;;;;-106.7 -4288/-132 -4282.4
+6.446;22;Smithling;;;;;none;1;80;;;;;;Once per start of the world;;Grumnus Steelshaper SMSG_GOSSIP_MESSAGE
+6.475;9;Shunned;1 -979 -3688.5;Brewmaster Drohn;6;12;strike 25;60;210;;;;yes;yes;Once per start of the world;;;-966 -3680/-968 -3674/-972 -3674.5/-980 -3679
+6.421;33;Tamer;any;Young Stranglethorn Tiger;34;12;none;60;200;;;;;;After 6.206 (or 6.420) and before 6.425. At least an hour after it, for the wild tiger to come back
 6.425;;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
 6.423;;Midcaller;;Hulking Mountain Lion;30;12;none;60;230;688*1/7641*3;;;yes;yes;With Onlooker as companion
 6.403;;Packhunter;;Witherbark Troll/Witherbark Headhunter/Witherbark Shadowcaster;;;none;20;180;;;;;yes;Once per start of the world: the five trolls run past, and do not come back
@@ -281,18 +283,18 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.409;;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-off
 6.440;;Scripted;;Makasgar;14;12;none;60;70;;;;;;Needs Scripts.Enable = 1
 6.441;;Scripted;;Makasgar;14;12;leave;60;200;;;;yes;yes;Needs Scripts.Enable = 1. After 6.440
-6.251;4;Lastbreath;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world
+6.251;6;Lastbreath;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world
 6.301;;Bleeder;;Theramore Combat Dummy;16;12;none;60;190;27222*5/27209*2;;;;;With Medic as companion, before 6.348
 6.262;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;230;1499*1/14303*1;;;;yes;
 6.275;;Captain;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Pyrene as companion
-6.294;5;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;yes;yes;With Rager as companion, who kills the lion
+6.294;;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;yes;yes;With Rager as companion, who kills the lion
 6.233;;Rager;;Theramore Combat Dummy;8;12;none;60;210;;;;;;With Captain as companion
 6.278;;Captain;;Theramore Combat Dummy;8;12;none;60;170;;;;;;With Umbral as companion
 6.277;;Captain;;Theramore Combat Dummy;8;12;none;60;150;;;;;;With Umbral as companion
 2.6d;;Shocker;;Hulking Mountain Lion;30;12;none;60;200;20473*1;;;;yes;With Bruised as companion, who fights the lion
-2.9;3;Gravebite;;Scarlet Warrior;22;12;leave;60;200;27222*5/27209*1/20577*1;;;yes;yes;
+2.9;;Gravebite;;Scarlet Warrior;22;12;leave;60;200;27222*5/27209*1/20577*1;;;yes;yes;
 6.187;;Lookout;;Wildthorn Lurker;42;12;none;60;130;;;;;yes;Walks up to it
-6.261;2;Igniter;;;;;none;60;100;;8485*1;;;yes;
+6.261;;Igniter;;;;;none;60;100;;8485*1;;;yes;
 6.238;;Linker;;Young Stranglethorn Tiger;45;12;none;60;290;697*2/688*1/19028*2;6265*3;;;yes;
 6.412;;Ritualist;;;;;none;60;130;29893*1;;;;;With Acolyte and Chanter as companions. A person clicks the Soulwell
 6.413;;Tablemage;;;;;none;60;130;43987*1;;;;;With Acolyte and Chanter as companions. A person clicks the table
@@ -301,53 +303,53 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.348;;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
 9.3;;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
 9.5;;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
-9.7;20;Penitent;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;490;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer/Chaplain healer/Sexton healer
-9.13;19;Ashbearer;189 1010 1399.3;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;460;;;;;yes;Two Myrmidons stand before the door
+9.7;14;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;490;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer/Chaplain healer/Sexton healer
+9.13;13;Ashbearer;189 1010 1399.3;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;460;;;;;yes;Two Myrmidons stand before the door
 6.451;;Donkeyrider;;;;;none;60;310;60002*1;;;;;
 6.452;;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
 6.453;;Wayfarer;;Defias Cutpurse;34;12;none;60;170;60002*1;;;yes;yes;With Outrider as companion
 6.461;;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
-6.462;23;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
+6.462;;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
 6.460;;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
-6.415;15;Raidlead;;Theramore Combat Dummy;20;12;none;60;190;;;;;yes;With nine companions
+6.415;;Raidlead;;Theramore Combat Dummy;20;12;none;60;190;;;;;yes;With nine companions
 6.416;;Raidlead;any;;;;none;60;190;27149*1;;;;;With nine companions
 6.417;;Raidlead;any;;;;none;60;160;;;;;;With nine companions
 6.418-a;;Raidlead;any;;;;none;60;400;;;;;;Two clients: run-two-clients.ps1 -Test 6.418
 6.418-b;;Commoner;;;;;none;1;270;;;;;;Two clients
-6.279;6;Overseer;;Theramore Combat Dummy;20;12;none;60;110;;;;;;With Votary as companion;
-6.295;7;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Trapster as companion;
-6.296;8;Overseer;;Theramore Combat Dummy;20;12;none;60;120;;;;;;With Flamehand as companion;
-6.298;9;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Snowfall as companion;
-6.299;11;Sufferer;;Hulking Mountain Lion;34;12;none;60;160;27222*3;;;;;Rows 6.299 and 6.302. With Soother as companion;
-6.34;10;Votary;;Hulking Mountain Lion;34;12;none;60;150;9472*1;;;;;With Comforter as companion;
-6.439;12;Martyr;;Hulking Mountain Lion;34;12;none;60;150;27148*1/1020*1;;;;;With Consoler as companion;
-6.54;13;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
-9.2;18;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
-7.5;16;Jailbreaker;33 -248 2134;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
-7.7;17;Wolfslayer;33 -145 2171.4;Fenrus the Devourer;20;12;strike;60;200;27139*1;;;yes;yes;Only after a new start of the world;
-5.7;1;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
-6.468;25;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
-6.469;24;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag
-2.10;;Gossip;;;;;none;1;100;;;;;;Once per start of the world;;Archmage Malin SMSG_GOSSIP_MESSAGE
-4.6;;Herotrain;;;;;none;1;70;;;;;;Before 4.7;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-4.7;;Herotrain;;;;;none;1;80;;;;;;Right after 4.6. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-4.8;;Herotrain;;;;;none;1;80;;;;;;Right after 4.7. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-4.8-relog;;Herotrain;;;;;none;1;70;;;;;;Right after 4.8;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+6.279;;Overseer;;Theramore Combat Dummy;20;12;none;60;110;;;;;;With Votary as companion;
+6.295;;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Trapster as companion;
+6.296;;Overseer;;Theramore Combat Dummy;20;12;none;60;120;;;;;;With Flamehand as companion;
+6.298;;Overseer;;Theramore Combat Dummy;20;12;none;60;100;;;;;;With Snowfall as companion;
+6.299;;Sufferer;;Hulking Mountain Lion;34;12;none;60;160;27222*3;;;;;Rows 6.299 and 6.302. With Soother as companion;
+6.34;2;Votary;;Hulking Mountain Lion;34;12;none;60;150;9472*1;;;;;With Comforter as companion;
+6.439;4;Martyr;;Hulking Mountain Lion;34;12;none;60;150;27148*1/1020*1;;;;;With Consoler as companion;
+6.54;;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
+9.2;;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
+7.5;11;Jailbreaker;33 -248 2134;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
+7.7;12;Wolfslayer;33 -145 2171.4;Fenrus the Devourer;20;12;strike;60;200;27139*1;;;yes;yes;Only after a new start of the world;
+5.7;;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
+6.468;10;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
+6.469;8;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag
+2.10;27;Gossip;;;;;none;1;100;;;;;;Once per start of the world;;Archmage Malin SMSG_GOSSIP_MESSAGE
+4.6;23;Herotrain;;;;;none;1;70;;;;;;Before 4.7;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.7;24;Herotrain;;;;;none;1;80;;;;;;Right after 4.6. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.8;25;Herotrain;;;;;none;1;80;;;;;;Right after 4.7. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.8-relog;26;Herotrain;;;;;none;1;70;;;;;;Right after 4.8;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
 4.9;;Heropoor;;;;;none;1;80;;;;;;;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
 4.10;;Herocap;;;;;none;1;90;;;;;;Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-6.326;;Stranger;;;;;none;1;70;;;;;;;;Quartermaster Endarin SMSG_LIST_INVENTORY
+6.326;29;Stranger;;;;;none;1;70;;;;;;;;Quartermaster Endarin SMSG_LIST_INVENTORY
 6.359;;Novice;;;;;none;1;100;;;;;;After 6.358. Once per start of the world;;Woo Ping SMSG_GOSSIP_MESSAGE
 6.369;;Shieldmage;;;;;none;1;100;;;;;;After 6.361. Once per start of the world;;Jennea Cannon SMSG_GOSSIP_MESSAGE
-6.389;;Brewnovice;;;;;none;1;80;;;;;;Once per start of the world;;Lilyssia Nightbreeze SMSG_GOSSIP_MESSAGE
-6.389-relog;;Brewnovice;;;;;none;1;50;;;;;;Right after 6.389;;
-6.392;;Clothgiver;;;;;none;1;150;;;;;;Once per start of the world;;Clavicus Knavingham SMSG_GOSSIP_MESSAGE
-6.445;;Threetrades;;;;;none;1;70;;;;;;Once per start of the world;;Lilyssia Nightbreeze SMSG_GOSSIP_MESSAGE
-6.456;;Fledgling;;;;;none;1;60;;;;;;Flies to the Eastern Plaguelands. Once per start of the world;;Dungar Longdrink SMSG_GOSSIP_MESSAGE
-6.458;;Defector;;;;;none;1;60;;;;;;;;Doras SMSG_GOSSIP_MESSAGE
-6.459;;Goblinfare;;;;;none;1;60;;;;;;Flies to Shattrath. Once per start of the world;;Krexcil SMSG_GOSSIP_MESSAGE
+6.389;19;Brewnovice;;;;;none;1;80;;;;;;Once per start of the world;;Lilyssia Nightbreeze SMSG_GOSSIP_MESSAGE
+6.389-relog;20;Brewnovice;;;;;none;1;50;;;;;;Right after 6.389;;
+6.392;28;Clothgiver;;;;;none;1;150;;;;;;Once per start of the world;;Clavicus Knavingham SMSG_GOSSIP_MESSAGE
+6.445;21;Threetrades;;;;;none;1;70;;;;;;Once per start of the world;;Lilyssia Nightbreeze SMSG_GOSSIP_MESSAGE
+6.456;30;Fledgling;;;;;none;1;60;;;;;;Flies to the Eastern Plaguelands. Once per start of the world;;Dungar Longdrink SMSG_GOSSIP_MESSAGE
+6.458;32;Defector;;;;;none;1;60;;;;;;;;Doras SMSG_GOSSIP_MESSAGE
+6.459;31;Goblinfare;;;;;none;1;60;;;;;;Flies to Shattrath. Once per start of the world;;Krexcil SMSG_GOSSIP_MESSAGE
 6.464;;Haircut;;;;;none;1;100;;;;;;Needs Scripts.Enable = 1;;Shav Cutiss SMSG_GOSSIP_MESSAGE
 6.465;;Haircut;;;;;none;1;150;;;;;;After 6.464. Once per start of the world;;Shav Cutiss SMSG_GOSSIP_MESSAGE
-6.466;;Unschooled;;;;;none;1;110;;;;;;Once per start of the world;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
-6.466-relog;;Unschooled;;;;;none;1;80;;;;;;Right after 6.466;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
-6.467;;Pitworker;;;;;none;1;70;;;;;;Once per start of the world;;Gelman Stonehand SMSG_GOSSIP_MESSAGE
-6.467-relog;;Pitworker;;;;;none;1;30;;;;;;Right after 6.467;;
+6.466;15;Unschooled;;;;;none;1;110;;;;;;Once per start of the world;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
+6.466-relog;16;Unschooled;;;;;none;1;80;;;;;;Right after 6.466;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
+6.467;17;Pitworker;;;;;none;1;70;;;;;;Once per start of the world;;Gelman Stonehand SMSG_GOSSIP_MESSAGE
+6.467-relog;18;Pitworker;;;;;none;1;30;;;;;;Right after 6.467;;

@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 2 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 374 | 232 | 0 | 0 | 5 | 137 |
+| Overig werk zonder eigen testpersonage | 375 | 232 | 0 | 0 | 5 | 138 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 1 | 0 | 2 | 6 |
-| **Totaal** | 570 | 348 | 1 | 0 | 12 | 209 |
+| **Totaal** | 571 | 348 | 1 | 0 | 12 | 210 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1207,7 +1207,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.445 | Een derde beroep leren | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
-| TC-6.446 | Blacksmithing leren bij een armorsmithtrainer | handmatig | ⬜ niet uitgevoerd |  |  | D-69: hersteld in `f94631fc` |
+| TC-6.446 | Een smid leert iets bij een armorsmithtrainer | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest. D-69: hersteld in `f94631fc` |
 | TC-6.447 | De vinkjes staan aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.448 | Met de limiet op beroepen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.449 | Een zegel dat na Judgement verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1243,6 +1243,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.464b | De buiging van Shav Cutiss, en een gewijzigde tekst zonder herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.465 | Een eigen quest uit een bestand, met een script | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.465b | De tekens boven Shav Cutiss, en een quest die verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.475 | Een NPC die te ver weg, vijandig of dood is, opent geen venster | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest. D-82: open |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1373,7 +1374,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af | 4e8247f9 | bevestigd in de client |
 | D-80 | TC-6.462 | Bij het rustige tempo rennen companions en stoppen ze telkens (gezien door Rémi, 28 december). Een companion liep elke weg op 7 yard per seconde en kreeg er bij 4,75 maar eens per seconde een: nagespeeld stond hij 11 van de 20 seconden stil. De eigen pet stopte ook, en bleef achter bij een rijdier. 6.462 gaf PASS omdat die test alleen de afstand meet | eb8a8af | 8cbb7c25 | bevestigd in de client |
 | D-81 | TC-6.471 | Een companion krijgt na Shadow Word: Death geen schade terug: CompanionBehavior.finishOne riep ShadowWordDeath.landed niet aan, zoals SpellCastFinish dat voor een speler doet. Bij een speler klopte het al. Gevonden bij het naspelen, niet in het spel gezien | ccb15e8b | d8b06ba6 | hersteld, nog niet bevestigd |
-| D-82 | nog geen | Prioriteit minor: de vensters van een NPC vroegen alleen de afstand. Een dode, vijandige of vechtende NPC, een speler tijdens een vlucht, zonder controle of dood: gesprek, trainer, winkel, bank, stal, veiling, vluchten en quests werkten toch. CMSG_SPIRIT_HEALER_ACTIVATE wekte zelfs iedereen op zonder spirit healer. CMaNGOS vraagt altijd Player::GetNPCIfCanInteractWith (Player.cpp:2463). Hersteld met NpcAccess in de commit die deze regel toevoegt; er is nog geen testcase in de client | a3c6597a |  | open |
+| D-82 | TC-6.475 | Prioriteit minor: de vensters van een NPC vroegen alleen de afstand. Een dode, vijandige of vechtende NPC, een speler tijdens een vlucht, zonder controle of dood: gesprek, trainer, winkel, bank, stal, veiling, vluchten en quests werkten toch. CMSG_SPIRIT_HEALER_ACTIVATE wekte zelfs iedereen op zonder spirit healer. CMaNGOS vraagt altijd Player::GetNPCIfCanInteractWith (Player.cpp:2463). Hersteld met NpcAccess in de commit die deze regel toevoegt | a3c6597a |  | open |
 | D-83 | TC-9.7 | Begint een companion het gevecht in een dungeon waarvan nog een andere kopie openstaat, dan kan het begin van dat gevecht in de andere kopie terechtkomen: de baas roept daar en haalt daar zijn helpers. World.mapContaining (World.java:444-454) neemt de eerste kopie met een wezen met dezelfde guid, en elke kopie gebruikt dezelfde guids (CreatureSpawner.java:60). EngageService.creatureVsCreature (EngageService.java:111), MeleeHitService.applyCreatureVsCreature (MeleeHitService.java:291) en alles met World.mapOf voor een wezen (World.java:217) gebruiken die functie. Slaat de speler zelf als eerste, dan gaat het goed. Bewezen met een servertest met twee kopieën | a3c6597 |  | open |
 | D-84 | TC-6.472 | Vijanden zien door muren en zakken door vloeren, met drie oorzaken in org.tbc.world.vmap. GroupModel.read sloeg bij water 4 bytes te weinig over, dus 77 van de 4951 gebouwen waren onleesbaar (Stormwind, Ironforge, Undercity, Orgrimmar, de Deadmines). Een objectnaam met een NUL aan het eind brak het lezen van het kaartvak af: op de twee continenten viel zo 44 procent van de objecten weg. En bij vloeren boven elkaar telde de eerste treffer, niet de dichtstbijzijnde. Hangt samen met D-59 en D-60. Nagerekend op de echte kaarten, niet in het spel gezien | 52a9ed75 | 781e3c10 | hersteld, nog niet bevestigd |
 

@@ -2,20 +2,22 @@
 # Login tester33, same password as tester.
 account: tester33
 characters:
-  # In the chapel, 20 yards from Mograine. Level 42: a level 70 resists every spell of them. Consecration and Righteous
-  # Fury keep the Scarlets on the paladin, or they go for the healers. Without healers it lives 38 seconds.
+  # In the chapel, 17 yards from Mograine, with no wall within three yards: a companion can appear behind one. Level 42: a
+  # level 70 resists every spell of them. Consecration and Righteous Fury keep the Scarlets on the paladin, or they go for
+  # the healers. Without healers it lives 38 seconds.
   - name: Penitent
     tests: "9.7 - 9.11"
     race: human
     class: paladin
     level: 42
-    at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
+    at: {map: 189, x: 1165.5, y: 1409.5, z: 32.0, o: 3.91}
     zone: 796
     spells: [198]                                         # One-Handed Maces
     items: [30058, 32375, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
     bar: [6603, 20922, 25780, 642, 2800]                  # Attack, Consecration, Righteous Fury, Divine Shield, Lay on Hands
 
-  # The armor of Absolution. Greater Heal, Flash Heal, Renew, Prayer of Healing, Power Word: Shield.
+  # The armor of Absolution. Each healer has a spell of its own: with the same one, all three heal the same wound at once and are
+  # out of mana within three minutes. Here Greater Heal, then Flash Heal, then Renew and Power Word: Shield.
   - name: Almoner
     tests: "companion of 9.7 - 9.11"
     race: human
@@ -24,7 +26,7 @@ characters:
     at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
     zone: 85
     items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
-    bar: [25213, 25235, 25222, 25308, 25218]
+    bar: [25213]
 
   - name: Chaplain
     tests: "companion of 9.7 - 9.11"
@@ -34,7 +36,7 @@ characters:
     at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
     zone: 85
     items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
-    bar: [25213, 25235, 25222, 25308, 25218]
+    bar: [25235]
 
   - name: Sexton
     tests: "companion of 9.7 - 9.11"
@@ -44,7 +46,7 @@ characters:
     at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
     zone: 85
     items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
-    bar: [25213, 25235, 25222, 25308, 25218]
+    bar: [25222, 25218]
 
   - name: Verger
     tests: "companion of 9.7 - 9.11"

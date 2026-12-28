@@ -4684,6 +4684,28 @@ ExpectFail 'Alchemy is among' (Verdict (Without $good '*skill1*')) 'nothing lear
 ExpectSetup 'learned already' (Verdict ($good -replace 'kind=available', 'kind=used')) 'done before'
 ExpectSetup 'two professions' (Verdict (Without $good '*skill3*')) 'only one at the start'
 
+$test = '6.446'
+$good = @('0.00|ready|Smithling', '0.50|skill|name=Blacksmithing;rank=230;bonus=0;max=300', '0.50|money|copper=50000') + (Talked 'Grumnus Steelshaper' 'trainer' 15) + (Spell 16.5 'available' 'Truesilver Gauntlets' '' 9500 0) + (Spell 16.5 'unavailable' 'Truesilver Breastplate' '' 9500 0) +
+    (Met 'list' 17.1 20.1) + (Hand 20.5 'Truesilver Gauntlets') + '20.80|money|copper=40500' + (Turns 20.9 'available' 'used' 'Truesilver Gauntlets' '' 9500) + (Met 'learn' 20.2 25.2) + '25.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'not grey' (Verdict ((Without (Without (Without $good '*|pressed|*') '20.80*') '20.9*') + (Hand 20.5 'Truesilver Gauntlets' 'grey'))) 'a grey button'
+ExpectFail 'costs what' (Verdict (Without $good '20.80*')) 'for nothing'
+ExpectFail 'too hard' (Verdict ($good -replace 'kind=unavailable', 'kind=available')) 'the skill does not count'
+ExpectSetup 'learned already' (Verdict ($good -replace 'kind=available', 'kind=used')) 'done before'
+ExpectSetup 'begin at 230' (Verdict ($good -replace 'rank=230', 'rank=1')) 'another smith'
+
+$test = '6.475'
+$asked = { param($name, $at, $says) @(Met $name $at ($at + 1)) + "$($at + 0.9)|chat|$says" + @(Met "$name-after" ($at + 1.1) ($at + 3)) }
+$good = @('0.00|ready|Shunned', '0.10|combat|on=0') + (Met 'grazlix' 12 13) + (& $asked 'far' 13.1 'No talk: too far away (8.8 yards).') + (Met 'drohn' 16.2 17) + (& $asked 'hostile' 17.1 'No talk: Brewmaster Drohn is not friendly.') +
+    '22.00|combat|on=1' + '25.00|death|Brewmaster Drohn' + (Met 'kill' 20.2 25.1) + (& $asked 'dead' 25.2 'No talk: it is dead.') + (Met 'walk' 28.3 40) +
+    '41.00|window|name=merchant;by=Grazlix;text=Grazlix' + (Met 'near' 40.1 41.1) + (Met 'end' 41.2 42.2) + '42.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'eight yards' (Verdict ($good + '15.00|window|name=merchant;by=Grazlix;text=Grazlix')) 'the shop from afar'
+ExpectFail 'of the Horde' (Verdict ($good + '18.50|window|name=quest;by=Brewmaster Drohn;text=x')) 'the enemy has a quest'
+ExpectFail 'dead NPC' (Verdict ($good + '27.00|window|name=quest;by=Brewmaster Drohn;text=x')) 'and so has a corpse'
+ExpectFail 'shop does open' (Verdict ((Without (Without $good '41.00*') '*|near') + (Late 'near' 40.1 55.1))) 'nothing opens any more'
+Expect 'INCONCLUSIVE' (Verdict ((Without (Without $good '*|far') '*too far*') + (Late 'far' 13.1 25.1))) 'the chat said nothing'
+
 $test = '6.456'
 $names = 'Ironforge, Dun Morogh', 'Sentinel Hill, Westfall', 'Lakeshire, Redridge', 'Darkshire, Duskwood', 'Menethil Harbor, Wetlands', 'Thelsamar, Loch Modan', 'Southshore, Hillsbrad', 'Refuge Pointe, Arathi', 'Aerie Peak, The Hinterlands', 'Nethergarde Keep, Blasted Lands',
     'Chillwind Camp, Western Plaguelands', 'Thorium Point, Searing Gorge', "Morgan's Vigil, Burning Steppes", 'Booty Bay, Stranglethorn'

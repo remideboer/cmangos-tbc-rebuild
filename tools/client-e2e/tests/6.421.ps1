@@ -20,7 +20,7 @@ $enemy = 'Young Stranglethorn Tiger'
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F3'); Every = 1000; Observe = @{ name = 'calm'; cond = 'wait'; wait = 2.5; seconds = 4 } }
-        # The tamed one is back in the wild after five minutes, 18 yards away; the next one is at 54.
+        # The tamed one is back in the wild after an hour (spawntimesecs 3600 in the database of the lab), 18 yards away; the next one is at 54.
         @{ Keys = @('F9'); Every = 900; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 1; seconds = 60; clear = 'F9'; setup = 'no wild tiger within the range of Tame Beast' } }
         @{ Keys = @('F4'); Every = 1000; Observe = @{ name = 'stay'; cond = 'wait'; wait = 2.5; seconds = 4 } }
         @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'tiger'; cond = 'ally'; kind = 'SWING_'; by = 'by=Cat'; to = "to=$enemy"; seconds = 20 } }

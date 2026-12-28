@@ -491,6 +491,13 @@ class ClientScenarioTest {
                     client.say(world, ".companion role " + i + " " + who[1]);
                 }
             }
+            // The server puts a new companion beside its owner without looking for a wall; behind one it never heals.
+            for (int i = 0; i < row.companions().size(); i++) {
+                var companion = world.companions.companionAt(p, i);
+                if (companion != null && !world.surfaces().lineOfSight().clear(companion.worldBody(), p)) {
+                    problems.add(row.companions().get(i) + " appears behind a wall");
+                }
+            }
         }
 
         /** The command of the script opens the window of its NPC from where the character stands. */

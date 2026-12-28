@@ -2706,12 +2706,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is de knop Train niet grijs en vraagt de client niet om een bevestiging
       En staat Alchemy naast de andere twee in mijn vaardigheden
 
-    @TC-6.446 @handmatig
-    Scenario: Blacksmithing leren bij een armorsmithtrainer
-      Gegeven "Smithling" op tester31 kent geen beroep en staat bij Grumnus Steelshaper in Ironforge
-      Als ik Apprentice Blacksmith kies
+    @TC-6.446 @auto @zonder-klik
+    Scenario: Een smid leert iets bij een armorsmithtrainer
+      Gegeven "Smithling" op tester31 is smid met vaardigheid 230 en staat bij Grumnus Steelshaper in Ironforge
+      Als ik een gesprek met hem open en Truesilver Gauntlets kies
       Dan is de knop Train niet grijs
-      En staat Blacksmithing na het kopen in mijn vaardigheden op 1 van 75
+      En is Truesilver Gauntlets na het kopen grijs en ben ik kwijt wat het venster vroeg
+      En blijft Truesilver Breastplate, voor vaardigheid 245, buiten bereik
 
     @TC-6.447 @handmatig
     Scenario: De vinkjes staan aan
@@ -2921,3 +2922,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan juicht hij en heeft hij een geel vraagteken
       Als ik content/scripts/shav_cutiss.yaml tijdelijk ergens anders neerzet en .reload scripts typ
       Dan biedt Shav Cutiss de quest niet meer aan
+
+    @TC-6.475 @auto @zonder-klik
+    Scenario: Een NPC die te ver weg, vijandig of dood is, opent geen venster
+      Gegeven "Shunned" op tester34 staat in Ratchet bij Brewmaster Drohn, met Grazlix achter een muur op negen yards
+      Als ik Grazlix van daaraf aanspreek
+      Dan opent er geen venster, omdat hij te ver weg is
+      Als ik Brewmaster Drohn van de Horde aanspreek
+      Dan opent er geen venster, omdat hij niet vriendelijk is
+      Als ik hem versla en zijn lijk aanspreek
+      Dan opent er geen venster, omdat hij dood is
+      Als ik naar Grazlix loop en hem aanspreek
+      Dan opent zijn winkel wel

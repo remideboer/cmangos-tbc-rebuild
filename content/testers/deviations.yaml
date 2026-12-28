@@ -13,15 +13,17 @@ characters:
     spells: [2018, 2108]                                  # Blacksmithing and Leatherworking (Apprentice)
     skills: {164: 40, 165: 40}
 
-  # Ironforge, one of the trainers whose Train button stayed grey (D-69).
+  # Ironforge, one of the trainers whose Train button stayed grey (D-69). He offers training only to who is a blacksmith.
   - name: Smithling
     tests: "6.446"
     race: dwarf
     class: warrior
-    level: 10
+    level: 45
     near: {npc: 5164, distance: 3}                        # Grumnus Steelshaper
     zone: 1537
-    money: 10000                                          # One gold
+    money: 50000                                          # The gauntlets cost one gold
+    spells: [2018, 3100, 3538, 9785]                      # Blacksmithing up to Artisan
+    skills: {164: 230}
 
   - name: Sealspender
     tests: "6.449"
