@@ -2,6 +2,7 @@ package org.tbc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.GossipMenuItem;
@@ -19,6 +20,7 @@ import org.tbc.world.spell.PetCare;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.StockPets;
+import org.tbc.world.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +50,7 @@ class HunterPetCareTest extends NpcScriptFixture {
     private static final int TEACH_BITE = 99_720;
     private static final int TEACH_BITE_2 = 99_721;
     private static final int TEACH_ARMOR = 99_722;
+    private static final int DISMISS_PET = 2_641;
     private static final int PASSIVE = 0x40;
     private static final int MENU = 4_462;
     private static final int LOYALTY = 8;
@@ -350,7 +353,7 @@ class HunterPetCareTest extends NpcScriptFixture {
         assertEquals(9, boar.getInt(UpdateFields.UNIT_TRAINING_POINTS), "it knows more than it has points for");
         assertTrue(p.spells.contains(TEACH_ARMOR), "a passive spell is seen at once");
         assertTrue(packets(Opcodes.SMSG_LEARNED_SPELL).stream()
-                .anyMatch(b -> org.tbc.bdd.WowClientDouble.u32le(b, 0) == TEACH_ARMOR));
+                .anyMatch(b -> WowClientDouble.u32le(b, 0) == TEACH_ARMOR));
 
         Creature foe = npc(MONSTER, 3);
         p.pet.victim = foe.guid;
@@ -360,6 +363,83 @@ class HunterPetCareTest extends NpcScriptFixture {
         world.spells.rules.petCare.roll(() -> 0.05);
         run(2_000);
         assertTrue(p.spells.contains(TEACH_BITE));
+    }
+
+    /** TP-SL34-937 (D-87): "Cat", not "Young Stranglethorn Tiger". */
+    @Test
+    void aTamedBeastIsCalledAfterItsFamily() {
+        world.spells.rules.petCare.putFamily(BOARS, "Porker");
+        assertEquals("Porker", nameInClient(tamed()));
+
+        world.spells.rules.petCare.putFamily(BOARS, "");
+        p.setOwnPet(null);
+        assertEquals("Boar", nameInClient(tamed()), "a family without a name");
+    }
+
+    /** TP-SL34-938 */
+    @Test
+    void aHunterNamesABeastOnceAndEverybodyKnowsTheName() {
+        world.spells.rules.petCare.putFamily(BOARS, "Porker");
+        Creature body = tamed();
+        WowClientDouble friend = enter(new World.Account(2, "SECOND", new byte[40], 0, 1,
+                "Win", "x86"), "Friend", 1);
+        Player other = friend.session().player();
+        map.players.get(other.guid).relocate(p.x, p.y, p.z, 0);
+        map.reindex(other, other.x, other.y);
+        assertTrue(mayBeNamed(body));
+        friend.clear();
+
+        name(body, "Bacon");
+        assertEquals("Bacon", nameInClient(body));
+        assertFalse(mayBeNamed(body));
+        assertTrue(friend.valuesField(body.guid, UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP) != 0, "asks for the name again");
+        assertEquals("Bacon", nameIn(friend, body));
+
+        name(body, "Ham");
+        assertEquals("Bacon", nameInClient(body), "once only");
+
+        spell(DISMISS_PET, SpellEngine.EFFECT_DISMISS_PET, 0, 0);
+        p.spells.add(DISMISS_PET);
+        client.castSpell(world, DISMISS_PET, 1, p.guid);
+        client.castSpell(world, CALL_PET, 1, p.guid);
+        Creature again = map.creatures.get(p.pet.guid);
+        assertEquals("Bacon", nameInClient(again));
+        assertFalse(mayBeNamed(again));
+    }
+
+    private Creature tamed() {
+        Creature wild = place(BOAR, 3);
+        wild.level = LEVEL;
+        world.spells.bindEffectMap(map);
+        world.spells.tameCreature(p, wild);
+        return map.creatures.get(p.pet.guid);
+    }
+
+    private static boolean mayBeNamed(Creature body) {
+        return (body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) >>> 16 & 1) != 0;
+    }
+
+    private void name(Creature body, String name) {
+        WowBuffer b = new WowBuffer(32);
+        b.putU64(body.guid);
+        b.putCString(name);
+        b.putU8(0);
+        client.handle(world, Opcodes.CMSG_PET_RENAME, b.array());
+    }
+
+    private String nameInClient(Creature body) {
+        return nameIn(client, body);
+    }
+
+    private String nameIn(WowClientDouble who, Creature body) {
+        WowBuffer ask = new WowBuffer(12);
+        ask.putU32(body.getInt(UpdateFields.UNIT_FIELD_PETNUMBER));
+        ask.putU64(body.guid);
+        who.clear();
+        who.handle(world, Opcodes.CMSG_PET_NAME_QUERY, ask.array());
+        WowBuffer told = new WowBuffer(who.payload(Opcodes.SMSG_PET_NAME_QUERY_RESPONSE));
+        told.getU32();
+        return told.getCString();
     }
 
     /** TP-SL34-552 */

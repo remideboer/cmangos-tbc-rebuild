@@ -2277,6 +2277,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan meldt de client beide keren meteen dat ik geen pet heb
       En begint er geen cast en kost het geen mana
 
+    @TC-6.478 @handmatig
+    Scenario: Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam
+      Gegeven "Tamer" heeft geen dier bij zich
+      Als ik een Young Stranglethorn Tiger tem
+      Dan heet mijn dier "Cat" in het petvenster en boven zijn hoofd
+      Als ik het via het menu van het petvenster hernoem naar "Mimi"
+      Dan heet het meteen "Mimi" en staat hernoemen niet meer in het menu
+      Als ik het met Dismiss Pet wegstuur en met Call Pet terugroep
+      Dan heet het nog steeds "Mimi" en staat hernoemen niet in het menu
+
   Regel: In de neutrale modus praten en groeperen beide facties met elkaar
 
     @TC-6.397 @auto

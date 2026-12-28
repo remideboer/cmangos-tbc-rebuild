@@ -17,7 +17,7 @@ characters:
     bar: [688, 697, 5784, 19028, 6217, 3700, 8288, 11687] # Imp, Voidwalker, Felsteed, Soul Link, Curse of Agony, Health Funnel, Drain Soul, Life Tap
 
   - name: Tamer
-    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269, 6.420, 6.421, 6.424, 6.425, 6.426"
+    tests: "6.206, 6.207, 6.210, 6.237, 6.247, 6.262, 6.263, 6.269, 6.420, 6.421, 6.424, 6.425, 6.426, 6.478"
     race: nightelf
     class: hunter
     level: 36

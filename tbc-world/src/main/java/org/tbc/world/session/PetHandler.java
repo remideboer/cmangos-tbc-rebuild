@@ -9,12 +9,14 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /** Pet bar, stable, totem. Layout: spec/03-protocol/packets/pet.md */
@@ -51,7 +53,7 @@ public final class PetHandler {
                 .register(Opcodes.CMSG_PET_STOP_ATTACK, PetHandler::stopAttack)
                 .register(Opcodes.CMSG_PET_CANCEL_AURA, PetHandler::cancelAura)
                 .register(Opcodes.CMSG_REQUEST_PET_INFO, (s, w, in) -> requestPetInfo(s))
-                .register(Opcodes.CMSG_PET_RENAME, (s, w, in) -> rename(s, in))
+                .register(Opcodes.CMSG_PET_RENAME, PetHandler::rename)
                 .register(Opcodes.CMSG_TOTEM_DESTROYED, PetHandler::destroyTotem);
         StableHandler.register(t);
     }
@@ -201,7 +203,7 @@ public final class PetHandler {
     }
 
     /** HandlePetRename — hunter pet with UNIT_CAN_BE_RENAMED only. */
-    public static void rename(WorldSession s, WowBuffer in) {
+    public static void rename(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         String name = in.remaining() > 0 ? in.getCString() : "";
@@ -224,14 +226,19 @@ public final class PetHandler {
         pet.name = name;
         pet.canRename = false;
         pet.nameTimestamp = (int) (System.currentTimeMillis() / 1000L);
-        Unit u = new Unit(UpdateFields.UNIT_END, Unit.TYPEID_UNIT);
-        u.guid = pet.guid;
+        // Its body itself: who sees it later must not get the old name, nor the hunter a second chance to name it.
+        Unit u = pet.asUnit();
+        if (u instanceof Creature body) {
+            body.name = name;
+        }
         u.setInt(UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, pet.nameTimestamp);
         u.setInt(UpdateFields.UNIT_FIELD_BYTES_2,
                 u.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF00FFFF | pet.unitBytes2());
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.values(
                 u, UpdateFields.UNIT_FIELD_PET_NAME_TIMESTAMP, UpdateFields.UNIT_FIELD_BYTES_2));
         s.send(pkt.opcode(), pkt.payload());
+        world.map(p.mapId, p.instanceId).nearbyPlayers(p, GameMap.VISIBILITY)
+                .forEach(other -> Broadcaster.toPlayer(other, pkt.opcode(), pkt.payload()));
     }
 
     /** HandlePetSetAction — bar index &lt; 10; command/reaction only via 24-byte swap. */

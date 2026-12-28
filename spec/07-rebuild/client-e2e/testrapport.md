@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 12 | 0 | 0 | 0 | 4 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 377 | 246 | 0 | 0 | 5 | 126 |
+| Overig werk zonder eigen testpersonage | 378 | 246 | 0 | 0 | 5 | 127 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 573 | 367 | 0 | 1 | 11 | 194 |
+| **Totaal** | 574 | 367 | 0 | 1 | 11 | 195 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1066,6 +1066,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ✅ pass | 9a4c04b | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  |
 | TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
 | TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ✅ pass | 98cf7b6 | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  |
+| TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 

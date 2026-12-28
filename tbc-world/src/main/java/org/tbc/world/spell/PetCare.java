@@ -41,6 +41,7 @@ public final class PetCare {
     private static final int FEED_PET = 6991;
     private static final int MEAL = 1539;
     private static final int FAMILY_FOOD = 7;
+    private static final int FAMILY_NAME = 8;
     private static final int ABILITY_SPELL = 2;
     private static final int ABILITY_POINTS = 14;
 
@@ -67,6 +68,7 @@ public final class PetCare {
 
     private final Map<Integer, Food> foods = new HashMap<>();
     private final Map<Integer, Integer> diets = new HashMap<>();
+    private final Map<Integer, String> families = new HashMap<>();
     private final Map<Integer, Integer> points = new HashMap<>();
 
     private DoubleSupplier roll;
@@ -90,6 +92,16 @@ public final class PetCare {
         diets.put(family, kinds);
     }
 
+    public void putFamily(int family, String name) {
+        families.put(family, name);
+    }
+
+    /** Pet::CreateBaseAtCreature: a tamed beast is called after its family ("Cat") until its hunter names it. */
+    String firstName(CreatureTemplate t, Creature beast) {
+        String family = t == null ? "" : families.getOrDefault(t.family(), "");
+        return family.isEmpty() ? beast.name == null ? "" : beast.name : family;
+    }
+
     public void putPoints(int spell, int cost) {
         points.merge(spell, cost, Math::max);
     }
@@ -103,8 +115,10 @@ public final class PetCare {
             return;
         }
         try {
-            for (int[] row : DbcFile.load(families).records) {
+            DbcFile kinds = DbcFile.load(families);
+            for (int[] row : kinds.records) {
                 putDiet(row[0], row[FAMILY_FOOD]);
+                putFamily(row[0], kinds.str(row[FAMILY_NAME]));
             }
             for (int[] row : DbcFile.load(abilities).records) {
                 if (row[ABILITY_POINTS] > 0) {

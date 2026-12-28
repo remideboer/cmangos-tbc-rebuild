@@ -2208,6 +2208,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-934` — With only a companion along the client gets no pet under control, and a hunter whose beast is away gets an empty `UNIT_FIELD_SUMMON`, so that the client itself allows Tame Beast and Call Pet. (**p0_junit** `OwnPetBesideCompanionTest`, as 935 and 936; not client-tested)
 - [x] `TP-SL34-935` — Call Pet and Revive Pet without a beast are refused at once with `NO_PET`, without a cast.
 - [x] `TP-SL34-936` — A beast that is out is not called or revived (`ALREADY_HAVE_SUMMON`); one that lives and is away is not dead (`PETTAME_NOTDEAD`).
+- [x] `TP-SL34-937` — A tamed beast is called after its family ("Cat"), not after the creature; without a family name it keeps the creature's (D-87).
+- [x] `TP-SL34-938` — A hunter names a beast once; everybody near sees the name, and it stays, without a second chance, after Dismiss Pet and Call Pet.
+- [x] `TP-SL34-939` — The names of the families come from `CreatureFamily.dbc`.
 - [x] `TP-SL34-940` — Custom: a character of level 1 without the riding skill has Travel Donkey **60002** in `SMSG_INITIAL_SPELLS`; after 3 seconds it sits on display 60002 (the pack mule without its load, `CreatureModelDeltaTest`) and `SMSG_FORCE_RUN_SPEED_CHANGE` says 9.1; `CMSG_CANCEL_MOUNT_AURA` ends all of it. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-941` — Brown Horse **458** still gives 11.2. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-942` — The donkey is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelDonkeyTest`; not client-tested)

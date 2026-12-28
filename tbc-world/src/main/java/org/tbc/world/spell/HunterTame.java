@@ -224,7 +224,7 @@ final class HunterTame {
         pet.entry = beast.entry;
         pet.happiness = PET_HAPPINESS;
         pet.level = beast.level;
-        pet.name = beast.name == null ? "" : beast.name;
+        pet.name = engine.rules.petCare.firstName(template(engine, beast.entry), beast);
         pet.summoned = true;
         pet.petType = Pet.HUNTER_PET;
         pet.canRename = true;
