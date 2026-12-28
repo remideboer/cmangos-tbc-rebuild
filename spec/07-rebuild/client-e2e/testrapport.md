@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 362 | 223 | 1 | 0 | 4 | 134 |
+| Overig werk zonder eigen testpersonage | 363 | 223 | 1 | 0 | 4 | 135 |
 | Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
-| **Totaal** | 558 | 332 | 1 | 1 | 6 | 218 |
+| **Totaal** | 559 | 332 | 1 | 1 | 6 | 219 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1131,6 +1131,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.466 | Een paladin leert Seal of Righteousness verder | handmatig | ⬜ niet uitgevoerd |  |  | D-76: open |
+| TC-6.467 | Een leerling wordt gezel in zijn beroep | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

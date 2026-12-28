@@ -7,10 +7,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** When an item becomes soulbound (CMaNGOS Player::_StoreItem and Player::VisualizeItem). */
+/** When an item becomes soulbound (CMaNGOS Player::_StoreItem, Player::VisualizeItem and HandleUseItemOpcode). */
 public final class ItemBinding {
     static final int WHEN_PICKED_UP = 1;
     static final int WHEN_EQUIPPED = 2;
+    static final int WHEN_USED = 3;
     static final int QUEST_ITEM = 4;
 
     private ItemBinding() {
@@ -36,6 +37,15 @@ public final class ItemBinding {
             }
         }
         return bound;
+    }
+
+    /** WorldSession::HandleUseItemOpcode. @return whether the client has to hear of it */
+    public static boolean used(Item it, ItemTemplate t) {
+        if (it.soulbound || t.bonding != WHEN_USED && t.bonding != WHEN_PICKED_UP && t.bonding != QUEST_ITEM) {
+            return false;
+        }
+        it.soulbound = true;
+        return true;
     }
 
     private static boolean isWorn(Item it) {

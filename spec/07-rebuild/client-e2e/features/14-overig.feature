@@ -2481,6 +2481,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan wordt ook die van level 18 groen en kan ik hem leren
       En blijft alles na uitloggen en inloggen staan
 
+    @TC-6.467 @handmatig
+    Scenario: Een leerling wordt gezel in zijn beroep
+      Gegeven "Pitworker" op tester29 staat voor Gelman Stonehand in Stormwind, met Mining op 60 van 75
+      Als ik Journeyman Miner leer
+      Dan staat Mining in mijn vaardigheden op 60 van 150
+      En is Journeyman Miner grijs in het trainervenster
+      Als ik bij Tannysa en Simon Tanner hetzelfde doe voor Herbalism en Leatherworking
+      Dan staan ook die op 60 van 150
+      En blijft dat na uitloggen en inloggen zo
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

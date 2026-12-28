@@ -2314,6 +2314,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1052` — D-76: a trainer row that casts a learn spell gives what that teaches, and not itself: Journeyman Miner 2582 raises Mining to 150 and is grey afterwards. (**p0_junit** `TrainerLessonsTest`, `TrainerLoaderTest`; not client-tested)
 - [x] `TP-SL34-1053` — D-76: who paid before the fix gets the missing spells at login, once. (**p0_junit** `TrainerLessonsTest`; not client-tested)
 - [x] `TP-SL34-1054` — A test character with `untaught: true` knows nothing of its class trainer or class quests. Custom, test accounts only. (**p0_junit** `TestAccountTest`)
+- [x] `TP-SL34-1055` — D-79: a player and a companion dodge, parry and block only what comes from the front; a creature still dodges a blow in its back, but does not parry or block it. The same for swings and abilities. (**p0_junit** `AvoidanceTest`; not client-tested)
+- [x] `TP-SL34-1056` — D-79: whoever is stunned, casts or channels does not dodge, parry or block; a disarmed one does not parry; a shield does not stop a swing of fire or frost. (**p0_junit** `AvoidanceTest`, `BusyAndBoundTest`; not client-tested)
+- [x] `TP-SL34-1057` — D-77: an item with bonding 3, such as the Cat Carrier, is soulbound after its first use, and the client gets `ITEM_FIELD_FLAGS`. (**p0_junit** `BusyAndBoundTest`; not client-tested)
+- [x] `TP-SL34-1058` — D-78: `.companion raid on` and `off`, typed in the chat, form and end the raid. (**p0_junit** `RaidTest`; not client-tested)
 
 ## Slice 35
 

@@ -1093,6 +1093,10 @@ public final class InventoryHandler {
             sendEquipErr(s, refused, it, null, proto.requiredLevel);
             return;
         }
+        if (ItemBinding.used(it, proto)) {
+            // Without this the client asks again at every use whether the item may be bound.
+            sendItem(s, UpdateBuilder.valuesItem(it, UpdateFields.ITEM_FIELD_FLAGS));
+        }
         for (int i = 0; i < proto.spellId.length; i++) {
             int spellId = proto.spellId[i];
             if (spellId == 0 || proto.spellTrigger[i] != ITEM_SPELLTRIGGER_ON_USE || i != spellIndex) {

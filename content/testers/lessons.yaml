@@ -1,4 +1,4 @@
-# A character that still has to learn from its trainer (D-76). See docs/test-account.md.
+# Characters that still have to learn from their trainer (D-76). See docs/test-account.md.
 account: tester29
 characters:
   # Knows only Seal of Righteousness and Holy Light, as if it never saw a trainer. Lord Grayson Shadowbreaker, Stormwind.
@@ -12,3 +12,14 @@ characters:
     near: {npc: 928, distance: 3}
     zone: 1519
     bar: [6603, 20154, 635]                               # Attack, Seal of Righteousness, Holy Light
+  # An apprentice in three gathering professions at 60 of 75. Gelman Stonehand teaches Mining in the Dwarven District.
+  - name: Pitworker
+    tests: "6.467"
+    race: human
+    class: warrior
+    level: 20
+    money: 100000
+    near: {npc: 5513, distance: 3}
+    zone: 1519
+    spells: [2575, 2366, 2108]                            # Mining, Herbalism and Leatherworking (Apprentice)
+    skills: {186: 60, 182: 60, 165: 60}
