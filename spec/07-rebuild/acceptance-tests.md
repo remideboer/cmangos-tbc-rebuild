@@ -2264,6 +2264,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1103` — Custom: when the cast of one healer ends early, the other one takes over. (**p0_junit** `CompanionHealsUnderwayTest`; not client-tested)
 - [x] `TP-SL34-1104` — Custom: a companion does not cast over the heal of the player. (**p0_junit** `CompanionHealsUnderwayTest`; not client-tested)
 - [x] `TP-SL34-1105` — Custom: a group heal underway counts for everyone it reaches. (**p0_junit** `CompanionHealsUnderwayTest`; not client-tested)
+- [x] `TP-SL34-1106` — Custom: of several healing companions the one with the most mana left heals first. (**p0_junit** `CompanionHealsUnderwayTest`; not client-tested)
+- [x] `TP-SL34-1107` — Custom: over a series of wounds two healing companions spend the same mana. (**p0_junit** `CompanionHealsUnderwayTest`; not client-tested)
 - [x] `TP-SL34-1091` — Custom, `.tester talk`: the selected NPC gets the packet of a right click and answers with its own window; the chat names the packet. (**p0_junit** `TesterTalkTest`; not client-tested)
 - [x] `TP-SL34-1092` — One packet by the first npc flag that fits, in the order of the client; a quest giver only when it has a mark. (**p0_junit** `TesterTalkTest`; not client-tested)
 - [x] `TP-SL34-1093` — What a click does not open stays closed: no packet goes out, and the chat says why. (**p0_junit** `TesterTalkTest`; not client-tested)

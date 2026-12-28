@@ -6,6 +6,7 @@ import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.KeepingStep;
@@ -42,9 +43,11 @@ import org.tbc.world.world.World;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 /**
  * PetAI-shaped companion tick: follow left OOC; chase + auto-cast + melee in combat.
@@ -93,12 +96,27 @@ public final class CompanionBehavior {
             CompanionTravel.board(world, owner);
             return;
         }
-        for (int slot = 0; slot < owner.companions.length; slot++) {
-            Companion companion = owner.companions[slot];
-            if (companion != null && companion.pet() != null && companion.pet().alive && !companion.arriving) {
+        for (Companion companion : turns(owner)) {
+            if (companion.pet() != null && companion.pet().alive && !companion.arriving
+                    && CompanionService.slotOf(owner, companion) >= 0) {
                 CompanionService.acting(owner, companion, () -> tickOne(world, owner, companion, diff));
             }
         }
+    }
+
+    /**
+     * Healers first, the one with the most mana left in front: who chooses first heals most, because the others leave a
+     * wound alone that is being closed. The others go by slot.
+     */
+    private static List<Companion> turns(Player owner) {
+        return Stream.of(owner.companions).filter(Objects::nonNull)
+                .sorted(Comparator.comparingDouble(c -> c.role() == CompanionRole.HEALER ? -manaLeft(c) : 1)).toList();
+    }
+
+    /** From 0 to 1. */
+    private static double manaLeft(Companion c) {
+        int max = c.snapshot().getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
+        return max <= 0 ? 0 : (double) c.snapshot().getInt(UpdateFields.UNIT_FIELD_POWER1) / max;
     }
 
     /**

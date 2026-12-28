@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 378 | 257 | 0 | 0 | 9 | 112 |
+| Overig werk zonder eigen testpersonage | 379 | 257 | 0 | 0 | 9 | 113 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 574 | 384 | 1 | 1 | 14 | 174 |
+| **Totaal** | 575 | 384 | 1 | 1 | 14 | 175 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1120,6 +1120,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.474 | Vijanden in een grot lopen over de grond | automatisch | ✅ pass | 7b4b15d | Twee Vile Familiars lopen 40 yards mee, de hoek om en de helling op, en staan aan het eind op 2,5 yards | Dezelfde opname opnieuw beoordeeld: de controle wilde een blik van voor de eerste aanval, en die kwam al na 2 s |
 | TC-6.476 | Een companion verschijnt niet achter een muur | automatisch | ✅ pass | c225acd | Een companion staat bij de muur en op het plein vrij, op 1 yard | Bevestigt de reparatie van D-86 |
 | TC-6.477 | Twee healers genezen niet dezelfde lichte wond | automatisch | ✅ pass | c225acd | De lichte wond geneest alleen Nurse, de zware beiden |  |
+| TC-6.479 | Twee healers verdelen het werk | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions helpen bij een ritueel**
 

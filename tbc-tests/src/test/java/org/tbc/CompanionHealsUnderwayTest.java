@@ -131,6 +131,32 @@ class CompanionHealsUnderwayTest extends NpcScriptFixture {
         assertEquals(POWER, mana(second));
     }
 
+    @Test
+    @DisplayName("TP-SL34-1106: the healer with the most mana left closes the wound, whichever was summoned first")
+    void theHealerWithTheMostManaGoesFirst() {
+        Companion first = summon("Helpera", SINGLE);
+        Companion second = summon("Helperb", SINGLE);
+        first.snapshot().setInt(UpdateFields.UNIT_FIELD_POWER1, POWER / 2);
+        health(p, LIGHT);
+        fight(300);
+        assertFalse(first.isCasting());
+        assertTrue(second.isCasting());
+    }
+
+    @Test
+    @DisplayName("TP-SL34-1107: over a long fight the healers spend the same")
+    void healersShareTheWork() {
+        Companion first = summon("Helpera", SINGLE);
+        Companion second = summon("Helperb", SINGLE);
+        for (int wound = 0; wound < 6; wound++) {
+            health(p, LIGHT);
+            // Long enough for the cooldown of the heal: both healers can take every wound.
+            fight(CAST_MS + 6_000);
+        }
+        assertEquals(POWER - 3 * COST, mana(first));
+        assertEquals(POWER - 3 * COST, mana(second));
+    }
+
     private void fight(int ms) {
         world.engage(foe, p);
         for (int t = 0; t < ms; t += 100) {

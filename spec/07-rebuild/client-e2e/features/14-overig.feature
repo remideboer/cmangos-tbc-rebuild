@@ -2445,6 +2445,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik op dezelfde manier onder de helft van mijn health kom
       Dan genezen ze me allebei
 
+    @TC-6.479 @handmatig
+    Scenario: Twee healers verdelen het werk
+      Gegeven "Cornered" op tester34 roept "Nurse" en "Medica" op en geeft beide de rol healer
+      Als ik een lang gevecht voer waarin ik telkens tot ongeveer 70 procent health zak
+      Dan genezen Nurse en Medica me om beurten
+      En blijft hun mana ongeveer gelijk
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion
