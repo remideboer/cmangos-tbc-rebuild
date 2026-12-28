@@ -1,5 +1,8 @@
 package org.tbc.world.vmap;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +12,8 @@ import java.util.function.Function;
 
 /** MapTree.cpp StaticMapTree: {map}.vmtree BIH of model instances, tiles loaded on demand. */
 final class StaticMapTree {
+    private static final Logger log = LoggerFactory.getLogger(StaticMapTree.class);
+
     private final int mapId;
     private final Path basePath;
     private final Function<String, WorldModel> models;
@@ -79,7 +84,8 @@ final class StaticMapTree {
                 readSpawns(r, r.u32());
             }
         } catch (IOException | RuntimeException e) {
-            return;
+            log.warn("Map tile {} read in part: enemies see and walk through the buildings it still had. {}",
+                    file.getFileName(), e.toString());
         }
     }
 
@@ -102,11 +108,10 @@ final class StaticMapTree {
         float dirZ = maxSearchDist >= 0f ? -1f : 1f;
         float[] maxDist = {Math.abs(maxSearchDist)};
         boolean[] hit = {false};
-        tree.intersectRay(Ray.of(x, y, z, 0f, 0f, dirZ), (ray, entry, d) -> {
+        tree.intersectRay(Ray.of(x, y, z, 0f, 0f, dirZ).toNearest(), (ray, entry, d) -> {
             ModelInstance instance = values[entry];
             if (instance != null && instance.intersectRay(ray, d)) {
                 hit[0] = true;
-                return true;
             }
             return false;
         }, maxDist);
@@ -118,7 +123,7 @@ final class StaticMapTree {
 
     /**
      * StaticMapTree::isInLineOfSight. Position is vmap-internal. True when nothing is hit.
-     * A zero-length segment is clear (CMaNGOS rejects NaN from a zero direction).
+     * A segment without a length, or with NaN in it, is clear: the walk through the tree would not end.
      */
     synchronized boolean isInLineOfSight(float x1, float y1, float z1, float x2, float y2, float z2,
             boolean ignoreM2) {
@@ -126,7 +131,7 @@ final class StaticMapTree {
         float dy = y2 - y1;
         float dz = z2 - z1;
         float maxDist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (maxDist < 1e-10f) {
+        if (!(maxDist >= 1e-10f)) {
             return true;
         }
         float inv = 1f / maxDist;

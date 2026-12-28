@@ -22,4 +22,7 @@ $new -match 'Build:|characters ready| ERROR |Exception' | Select-Object -First 2
 if (!$up) { throw "The world was not ready within $Seconds seconds." }
 $id = (Get-NetTCPConnection -State Listen -LocalPort 8085).OwningProcess | Select-Object -First 1
 if (!((Get-Process -Id $id).Modules | Where-Object ModuleName -eq 'tbcnav.dll')) { throw "World $id runs without tbcnav.dll: enemies do not walk around obstacles." }
+. (Join-Path $PSScriptRoot 'navigation.ps1')
+$unread = @(UnreadBuildings $new)
+if ($unread.Count) { throw "World $id could not read: $($unread -join '; '). Enemies see and walk through it." }
 "World $id runs with tbcnav.dll."

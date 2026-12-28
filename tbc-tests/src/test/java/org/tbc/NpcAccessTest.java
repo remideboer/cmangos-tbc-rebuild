@@ -37,7 +37,7 @@ class NpcAccessTest {
     private Player player;
     private Creature npc;
 
-    /** TP-SL34-1086 */
+    /** TP-SL34-1096 */
     @ParameterizedTest
     @CsvSource({
             "0x1, CMSG_GOSSIP_HELLO", "0x2, CMSG_QUESTGIVER_HELLO", "0x80, CMSG_LIST_INVENTORY", "0x2000, CMSG_TAXIQUERYAVAILABLENODES",
@@ -59,7 +59,7 @@ class NpcAccessTest {
         }
     }
 
-    /** TP-SL34-1087: the packets that follow in an open window ask it again. */
+    /** TP-SL34-1097: the packets that follow in an open window ask it again. */
     @Test
     void aDeadQuestGiverGivesNoQuest() {
         meet(Content.UNIT_NPC_FLAG_QUESTGIVER);
@@ -71,7 +71,7 @@ class NpcAccessTest {
         assertTrue(inLog(Content.QUEST_KOBOLD_CAMP_CLEANUP));
     }
 
-    /** TP-SL34-1087 */
+    /** TP-SL34-1097 */
     @Test
     void aFarVendorSellsNothingBack() {
         meet(Content.UNIT_NPC_FLAG_VENDOR);
@@ -88,7 +88,7 @@ class NpcAccessTest {
         assertTrue(player.items.containsValue(sold));
     }
 
-    /** TP-SL34-1088 */
+    /** TP-SL34-1098 */
     @Test
     void onlyASpiritHealerThatIsNearBringsAGhostBack() {
         meet(Content.UNIT_NPC_FLAG_SPIRITHEALER);

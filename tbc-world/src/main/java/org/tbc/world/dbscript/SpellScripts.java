@@ -9,6 +9,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LeapPath;
 import org.tbc.world.map.LineOfSight;
+import org.tbc.world.spell.CastSight;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.Broadcaster;
@@ -28,6 +29,7 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         this.world = world;
         world.spells.rules.area.sight = (x, y, z, unit) ->
                 world.surfaces().lineOfSight().clear(unit.mapId, x, y, z, unit.x, unit.y, unit.z);
+        world.spells.rules.sight.eyes = new Eyes(world);
         world.objectMgr.questBook.conditions = (p, id) -> DbScripts.met(world, world.map(p.mapId, p.instanceId), id, p, p);
         world.objectMgr.questBook.activeEvent = world.events::isActive;
         world.spells.rules.fishing.waters = new FishingWaters(world);
@@ -123,6 +125,21 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         LeapPath.Spot end = LeapPath.end(new Surroundings(world, who.mapId), new LeapPath.Spot(who.x, who.y, who.z),
                 angle, yards);
         return new SpellDestinations.Place(who.mapId, end.x(), end.y(), end.z(), who.o);
+    }
+
+    private record Eyes(World world) implements CastSight.Eyes {
+        /** Spell::CheckRange looks at one yard above the spot. */
+        private static final float LOWER = LineOfSight.DEFAULT_COLLISION_HEIGHT - 1f;
+
+        @Override
+        public boolean unit(Unit from, Unit to) {
+            return world.surfaces().lineOfSight().clear(from, to);
+        }
+
+        @Override
+        public boolean ground(Unit from, float x, float y, float z) {
+            return world.surfaces().lineOfSight().clearMove(from.mapId, from.x, from.y, from.z, x, y, z - LOWER);
+        }
     }
 
     private record Surroundings(World world, int mapId) implements LeapPath.Ground {

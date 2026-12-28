@@ -1526,6 +1526,14 @@ foreach ($case in @($log, 'loaded', 'loaded'), @($log[0..1], 'missing', 'not loa
     if ($got -ne $case[1]) { throw "navigation $($case[2]) : expected $($case[1]), got $got" }
 }
 
+# --- The lines about buildings that the world could not read (D-84). Only the last start counts.
+$log = '10:00 Build: 4b68f28 (main)', '10:01 Building Stormwind.wmo.vmo not loaded: enemies see and walk through its walls and floors. truncated', '10:02 gems not loaded: x', '10:03 Map tile 036_32_31.vmtile read in part: enemies see and walk through the buildings it still had. x'
+foreach ($case in @($log, 2, 'a building and a tile'), @(($log + '11:00 Build: 5f8b1695 (main)'), 0, 'of an earlier start'), @($log[0], 0, 'none')) {
+    $cases++
+    $got = @(UnreadBuildings $case[0]).Count
+    if ($got -ne $case[1]) { throw "unread buildings $($case[2]) : expected $($case[1]), got $got" }
+}
+
 # --- The line of the world about a setting that a test needs.
 . (Join-Path $PSScriptRoot 'setting.ps1')
 $log = '10:00 Build: b028676b (main)', '10:01 Setting: FreeEquipment.Enable is off', '11:00 Build: f31204e3 (main)', '11:01 Setting: FreeEquipment.Enable is on'
@@ -4152,6 +4160,18 @@ ExpectFail 'gets casts done' (Verdict (Without $struck '14.80|*')) 'no damage af
 ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '7.00|ally')) 'damage before the cast can be done'
 Expect 'PASS' (Verdict ($struck -replace '^6\.00\|', '4.20|' -replace '^9\.00\|ally', '8.20|ally')) 'the first cast is right after the order, and the ball flies for a second'
 ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '10.60|ally' -replace '^(10|11)\.(\d\d)\|(targetcast|ally\|SWING)', '12.$2|$3')) 'an even cast takes far too long'
+
+$test = '6.472'
+$blow = { param($at, $by) "$at|log|SWING_DAMAGE;spell=Attack;by=$by;to=Stowaway;amount=40;crit=0" }
+$start = @('0.00|ready|Stowaway', '0.10|combat|on=0') + (Met 'quiet' 0.1 30.1) + (Met 'side' 30.2 34.2)
+$met = '36.50|combat|on=1', (& $blow '37.00' 'Defias Blackguard'), (& $blow '38.00' 'Edwin VanCleef')
+$end = (Met 'front' 34.3 38) + (Met 'fight' 38.1 42.1) + '42.20|done|hits=0'
+$good = $start + $met + $end
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'behind the cabin' (Verdict ($good + (& $blow '3.00' 'Edwin VanCleef'))) 'he comes through the wall, as before 781e3c10'
+ExpectFail 'behind the cabin' (Verdict ($good + '20.00|combat|on=1')) 'somebody is on the way'
+ExpectFail 'a guard' (Verdict (Without $good '*Defias Blackguard*')) 'VanCleef alone'
+Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'front' 34.3 59.3) + '59.40|done|hits=0')) 'the walk went another way'
 
 $test = '6.469'
 $start = @('0.00|ready|Minder') + (Met 'summon' 0.1 3) + (Met 'select' 3.1 4) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 8.8)

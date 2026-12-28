@@ -47,7 +47,7 @@ class TesterTalkTest {
         enter(TESTER, true);
     }
 
-    /** TP-SL34-1081 */
+    /** TP-SL34-1091 */
     @Test
     void theCommandGivesTheWindowOfARightClick() {
         List<String> clicked = after(() -> client.gossipHello(world, npc.guid));
@@ -56,7 +56,7 @@ class TesterTalkTest {
         assertTrue(chat().contains("Talk: CMSG_GOSSIP_HELLO to " + npc.name), chat());
     }
 
-    /** TP-SL34-1082: Wow.exe 0x5e6780, one packet by the first flag that fits. */
+    /** TP-SL34-1092: Wow.exe 0x5e6780, one packet by the first flag that fits. */
     @ParameterizedTest
     @CsvSource({
             "0x1, CMSG_GOSSIP_HELLO", "0x200081, CMSG_GOSSIP_HELLO", "0x80, CMSG_LIST_INVENTORY", "0x1090, CMSG_LIST_INVENTORY",
@@ -74,7 +74,7 @@ class TesterTalkTest {
         assertTrue(chat().contains("Talk: " + packet + " to "), chat());
     }
 
-    /** TP-SL34-1082: the client says hello to a quest giver only when it has a mark above its head. */
+    /** TP-SL34-1092: the client says hello to a quest giver only when it has a mark above its head. */
     @Test
     void aQuestGiverWithoutAQuestForMeIsAskedForItsWares() {
         flags(Content.UNIT_NPC_FLAG_QUESTGIVER | Content.UNIT_NPC_FLAG_VENDOR);
@@ -86,7 +86,7 @@ class TesterTalkTest {
         assertTrue(chat().contains("CMSG_LIST_INVENTORY"), chat());
     }
 
-    /** TP-SL34-1083: what a click does not open stays closed. */
+    /** TP-SL34-1093: what a click does not open stays closed. */
     @Test
     void whatAClickDoesNotOpenStaysClosed() throws Exception {
         refused("nothing is selected", () -> player.selection = 0);
@@ -106,7 +106,7 @@ class TesterTalkTest {
         });
     }
 
-    /** TP-SL34-1084: the handler of the click keeps its own checks. */
+    /** TP-SL34-1094: the handler of the click keeps its own checks. */
     @Test
     void aWarriorStillHasNoStable() {
         flags(STABLE_MASTER);
@@ -114,7 +114,7 @@ class TesterTalkTest {
         assertTrue(chat().contains("Talk: MSG_LIST_STABLED_PETS"), chat());
     }
 
-    /** TP-SL34-1085 */
+    /** TP-SL34-1095 */
     @Test
     void onlyATestAccountHasIt() throws Exception {
         for (int level : new int[] {0, GmCommands.SEC_ADMINISTRATOR}) {

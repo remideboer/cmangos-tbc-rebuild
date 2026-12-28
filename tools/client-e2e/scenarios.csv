@@ -261,6 +261,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.390;;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
 6.406;14;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
+6.472;;Stowaway;;;;;none;45;110;;;;;;Behind the cabin of VanCleef, the script walks to him after 30 seconds. Once per start of the world
 6.421;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;200;;;;;;After 6.206 (or 6.420) and before 6.425. At least 5 minutes after it, for the wild tiger to come back
 6.425;;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
 6.423;;Midcaller;;Hulking Mountain Lion;30;12;none;60;230;688*1/7641*3;;;yes;yes;With Onlooker as companion

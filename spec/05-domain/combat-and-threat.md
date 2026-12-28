@@ -159,7 +159,7 @@ A companion is a character, so its blows follow the rules of a player, and its b
 | Gifts to a party | Vampiric Embrace of a companion heals the owner too |
 | Buffs of its own accord | only spells meant for a friend; a curse or Vampiric Embrace is never put on itself or on the owner |
 
-Unlike a player, a companion is not pushed back while casting.
+As a player, a companion is pushed back while casting (`docs/features/companion-under-blows.md`).
 
 ## What a companion casts (custom)
 
@@ -171,6 +171,7 @@ Unlike a player, a companion is not pushed back while casting.
 | Target of a click | harmful: the selected enemy, else the one being fought; helpful: the selected friend, else the player; self-only: the companion |
 | Refused (`SMSG_PET_CAST_FAILED`) | on cooldown, no power, no fitting target, target dead; the order does not come back later |
 | Spells with more effects | every effect lands, such as the healing over time of Regrowth and the stats of Mark of the Wild |
+| Shadow Word: Death | unless the target dies, it takes the same damage a second later (32409), as a player; by itself only from half of its health up and with more than three times the damage of the spell |
 | Mounts | never used as a buff |
 | What counts as an attack | every effect: Frostbolt and Moonfire put on an aura first and hit second; weapon abilities such as Mortal Strike too |
 | Held back until ordered | a kick on an enemy that casts nothing (rage or energy), a blast around itself from more than 5 yards, a missing reagent, Execute above 20 percent |

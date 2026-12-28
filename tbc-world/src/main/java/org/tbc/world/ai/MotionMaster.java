@@ -1234,9 +1234,13 @@ public final class MotionMaster {
 
     /**
      * Same floor sample follow uses. A chase target on this storey lifts a body that is
-     * under the tread. A target on another storey does not, or the ray would clear the floor.
+     * under the tread. A target on another storey does not, or the ray would clear the floor. A mesh route knows its
+     * own height: lifted to a victim that stands higher up, the ray would strike the roof of a cave.
      */
     private float standZ(SurfaceQuery sq, Creature c, float x, float y, float z) {
+        if (meshRoute) {
+            return z;
+        }
         float master = c.z;
         if (target != null && Math.abs(target.z - c.z) <= LineOfSight.FLOOR_STEP_YARDS) {
             master = target.z;
@@ -1350,11 +1354,16 @@ public final class MotionMaster {
             }
             if (r.usable() && !r.points().isEmpty()) {
                 meshRoute = (r.type() & PathType.NORMAL) != 0;
-                Waypoint first = r.points().get(0);
+                // The mesh knows the way from the home point; the creature may stand elsewhere by now.
+                Waypoint first = meshRoute ? r.points().getLast() : r.points().get(0);
                 SurfaceResult ground = sq.query(c.mapId, first.x(), first.y(), first.z(), c.inhabitType);
                 if (ground.blocksGroundMove()) {
                     hasDest = false;
                     return false;
+                }
+                if (meshRoute) {
+                    hasDest = applyNavPath(c, first.x(), first.y(), first.z(), false, false, sq);
+                    return hasDest;
                 }
                 destX = first.x();
                 destY = first.y();

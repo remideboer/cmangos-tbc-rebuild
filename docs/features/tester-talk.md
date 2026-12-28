@@ -3,7 +3,7 @@
 **Status:** built on 2026-12-28, not tried in the client. Rémi chose it on that day ("Ja, bouw het testcommando").
 **Goal:** a client test cannot right-click in the world: the client takes the place of the real mouse and Lua has no function for it
 (`client-re/notes/mouse-input.md`). Once the window of an NPC is open an add-on can do the rest. So the test server opens it.
-**Code:** `tester/TesterTalk`. **Tests:** `TP-SL34-1081` to `1085` in `TesterTalkTest`; `tools/client-e2e` from round 27 on.
+**Code:** `tester/TesterTalk`. **Tests:** `TP-SL34-1091` to `1095` in `TesterTalkTest`; `tools/client-e2e` from round 27 on.
 
 ## Rules
 

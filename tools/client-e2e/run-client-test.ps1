@@ -143,6 +143,8 @@ function LinesInLog { @(Select-String -LiteralPath (Above 'logs\world.log') -Sim
 function Saves { SaveFaults @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'slow tick', 'save of characters' | ForEach-Object Line) }
 $navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
 if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
+function Unread { @(UnreadBuildings @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', ' not loaded', 'read in part' | ForEach-Object Line)) }
+if (@(Unread).Count) { throw "Enemies see and walk through what the world could not read: $((Unread) -join '; ')" }
 if ($definition.Setting) {
     . (Join-Path $PSScriptRoot 'setting.ps1')
     $state = SettingState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Setting: ' | ForEach-Object Line) $definition.Setting
@@ -329,6 +331,7 @@ for ($i = 1; $i -le $Runs; $i++) {
     $r.Checks | Format-Table -AutoSize | Out-String
     if ($r.LuaErrors) { "Lua errors: $($r.LuaErrors -join '; ')" }
     "Not proven: $($r.NotProven -join '; ')"
+    if (@(Unread).Count) { Write-Warning "During this run the world could not read: $((Unread) -join '; ')" }
     if (!$again -and $r.Problem -like 'Login or character selection did not bring*' -and !$r.Crashed) { $again = 'b'; $i--; continue }
     if ($r.Problem -or $r.Setup -or $r.Verdict -eq 'NO RECORD') { break }
 }

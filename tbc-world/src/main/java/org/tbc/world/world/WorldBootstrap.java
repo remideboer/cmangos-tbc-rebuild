@@ -61,7 +61,7 @@ public final class WorldBootstrap {
         Path dataDir = conf == null ? null : Path.of(conf.get("DataDir", "."));
         Terrain terrain = Terrain.fromDataDir(dataDir);
         SurfaceQuery surfaces = SurfaceQuery.combine(terrain.asHeight(), VMapManager.fromDataDir(dataDir));
-        PathFinder pathFinder = buildPathFinder(conf, dataDir);
+        PathFinder pathFinder = buildPathFinder(conf, dataDir).over(surfaces::floorInRange);
         AreaTable areas = AreaTable.seeded();
         areas.loadFromDataDir(dataDir);
         GraveyardManager graveyards = GraveyardManager.seeded();

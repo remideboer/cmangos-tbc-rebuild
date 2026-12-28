@@ -2375,6 +2375,46 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En doen die ongeveer anderhalf keer zoveel schade als een gewone klap
       En zijn veel klappen van Punchbag op de leeuw glancing blows, met minder schade
 
+  Regel: Een companion betaalt de prijs van zijn eigen spells
+
+    @TC-6.471 @handmatig
+    Scenario: Shadow Word: Death kost de priest zelf health
+      Gegeven "Witness" op tester29 staat in Theramore naast een Theramore Combat Dummy en roept "Payback" op als companion
+      Als ik Payback de pop laat aanvallen
+      Dan verliest Payback een seconde na elke Shadow Word: Death evenveel health als de pop, zichtbaar op het portret
+      En gebruikt Payback de spell niet meer uit zichzelf als de health onder de helft komt
+      En gaat Payback er niet aan dood
+
+  Regel: Vijanden zien niet door muren
+
+    @TC-6.472 @auto
+    Scenario: VanCleef merkt je achter zijn hut niet op
+      Gegeven "Stowaway" op tester29 staat op het schip in de Deadmines, achter de hut van Edwin VanCleef
+      Als ik een halve minuut stil blijf staan
+      Dan valt niemand aan
+      Als ik om de hut heen naar de open voorkant loop
+      Dan vallen VanCleef en zijn wachters aan
+      En lopen ze om de muur heen, niet erdoor, en zakken ze niet in het dek
+
+    @TC-6.473 @handmatig
+    Scenario: Spells en schoten gaan niet door een muur
+      Gegeven "Blindside" op tester34 staat op het schip in de Deadmines, achter de hut van Edwin VanCleef
+      Als ik "/target Edwin VanCleef" typ en Fireball gebruik
+      Dan verschijnt de melding dat het doelwit niet in zicht is, zonder castbalk
+      En blijft VanCleef staan
+      Als ik hetzelfde met mijn toverstok probeer
+      Dan verschijnt dezelfde melding
+      Als ik om de hut heen loop en VanCleef zie
+      Dan lukt Fireball wel
+
+    @TC-6.474 @handmatig
+    Scenario: Vijanden in een grot lopen over de grond
+      Gegeven "Caver" op tester34 staat in de grot van de Burning Blade in Valley of Trials
+      Als ik een paar Vile Familiars laat aanvallen en door de gangen en over de hellingen wegloop
+      Dan volgen ze over de bodem, zonder te zweven of erin te zakken
+      En lopen ze niet door een wand
+      En blijft er geen steken voordat ze de achtervolging opgeven
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion

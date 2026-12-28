@@ -85,11 +85,14 @@ final class VMapReader {
         return out;
     }
 
+    /** Up to the first NUL, as fopen reads it: the extractor counts a closing NUL into the length of many names. */
     String ascii(int n) {
         need(n);
         byte[] raw = new byte[n];
         buf.get(raw);
-        return new String(raw, StandardCharsets.US_ASCII);
+        String text = new String(raw, StandardCharsets.US_ASCII);
+        int end = text.indexOf('\0');
+        return end < 0 ? text : text.substring(0, end);
     }
 
     void skip(int n) {

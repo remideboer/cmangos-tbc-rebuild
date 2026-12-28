@@ -56,6 +56,8 @@ Map id on the character row. Instance binds in character DB. Spawn tables in wor
 - Crossing a grid boundary spawns NPCs that exist in `creature` for that map.
 - Running 200 yards from a mob on a continent stops updates (destroy).
 - LoS: a wall (vmap) blocks spell line checks when vmaps enabled.
+- Reading vmaps: the liquid chunk is four bytes longer than its length says, a model name may end in a NUL, and of several floors the nearest one counts. The log names what cannot be read.
+- A cast needs sight of the unit the client aimed at, when it starts and when the bar is full; a cast on a spot looks one yard above it, and a tree or crate counts there too. Exempt: `SPELL_ATTR_EX2_IGNORE_LINE_OF_SIGHT`, range 13 (anywhere), the caster self, and the ids in `IsIgnoreLosSpell`.
 
 ## Source
 

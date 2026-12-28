@@ -383,6 +383,7 @@ Conversations; the world needs a new start before the round, because most of the
 | `6.465` | His riddle, a quest from a file | 150 | after `6.464` |
 | `6.466`, `6.466-relog` | A paladin learns Judgement and two ranks of Seal of Righteousness | 110, 80 | |
 | `6.467`, `6.467-relog` | Journeyman Miner | 70, 30 | |
+| `6.472` | VanCleef does not notice somebody behind the wall of his cabin, and does at the open side | 110 | |
 | `6.421` | The tiger attacks on its order while Outfitter stays, and the other way round; the pet bar stays of the tiger | 200 | after `6.206`, which tames the tiger without Outfitter, so that no earlier test can lose the companion; at least 5 minutes later, for the wild tiger is back then |
 
 Again, with another script since round 26: `6.34`, `6.251`, `6.439`, `6.468`, `6.469`, `7.5`, `7.7`, `9.13` and `9.7`, each after a new start of the world.

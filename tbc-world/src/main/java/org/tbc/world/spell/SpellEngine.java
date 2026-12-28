@@ -801,7 +801,7 @@ public final class SpellEngine {
                 || rules.petCare.refuse(this, caster, sp, targets, castCount, send)) {
             return false;
         }
-        int gate = rules.stanceError(caster, target, sp, fromItem, send);
+        int gate = rules.stanceError(caster, target, sp, targets, fromItem, send);
         gate = gate != 0 ? gate : SpellPowerCost.castError(caster, sp);
         gate = gate != 0 ? gate : DummySpells.castError(this, caster, map, target, sp);
         gate = gate != 0 ? gate : rules.enchants.castError(this, caster, sp, targets);

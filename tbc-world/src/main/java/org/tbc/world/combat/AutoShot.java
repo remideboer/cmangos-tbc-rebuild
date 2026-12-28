@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.CastSight;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
@@ -298,7 +299,8 @@ public final class AutoShot {
             return;
         }
         int error = !RangedGear.holdsWand(items(world), shooter) ? RangedGear.SPELL_FAILED_EQUIPPED_ITEM
-                : shooter.distance2d(target) > WAND_RANGE ? SpellEngine.SPELL_FAILED_OUT_OF_RANGE : 0;
+                : shooter.distance2d(target) > WAND_RANGE ? SpellEngine.SPELL_FAILED_OUT_OF_RANGE
+                : world.spells.rules.sight.shot(shooter, target) ? 0 : CastSight.SPELL_FAILED_LINE_OF_SIGHT;
         if (error != 0) {
             world.spells.sendFail(send, WandShot.SPELL_ID, error, 0);
             cancel(world, shooter, send);
@@ -315,7 +317,7 @@ public final class AutoShot {
 
     /**
      * One ranged swing when auto-repeat is armed. No weapon or no ammo clears the repeat.
-     * Outside 5–35 yards the repeat stays and nothing is spent.
+     * Outside 5–35 yards or behind a wall the repeat stays and nothing is spent.
      */
     public static boolean tick(World world, Player gear, Unit from, Unit target, Player credit,
             BiConsumer<Integer, byte[]> send) {
@@ -330,7 +332,8 @@ public final class AutoShot {
         if (target == null) {
             target = resolveTarget(world, gear);
         }
-        if (target == null || !target.alive() || !inBand(from, target)) {
+        if (target == null || !target.alive() || !inBand(from, target)
+                || !world.spells.rules.sight.shot(from, target)) {
             return false;
         }
         return fire(world, gear, from, target, credit, send);
@@ -342,7 +345,8 @@ public final class AutoShot {
         if (world == null || gear == null || from == null || target == null || !target.alive()) {
             return false;
         }
-        if (!canShoot(world, gear) || !inBand(from, target) || !timerReady(gear, world.nowMs())) {
+        if (!canShoot(world, gear) || !inBand(from, target) || !world.spells.rules.sight.shot(from, target)
+                || !timerReady(gear, world.nowMs())) {
             return false;
         }
         shoot(world, gear, from, target, credit, send, false);

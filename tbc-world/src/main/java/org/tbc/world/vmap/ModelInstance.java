@@ -68,7 +68,7 @@ final class ModelInstance {
         float[] p = rotate(invRot, o[0] - spawn.pos()[0], o[1] - spawn.pos()[1], o[2] - spawn.pos()[2]);
         float[] d = ray.dir();
         float[] md = rotate(invRot, d[0], d[1], d[2]);
-        Ray modelRay = new Ray(new float[]{p[0] * invScale, p[1] * invScale, p[2] * invScale}, md);
+        Ray modelRay = new Ray(new float[]{p[0] * invScale, p[1] * invScale, p[2] * invScale}, md, ray.nearest());
         float[] distance = {maxDist[0] * invScale};
         if (!model.intersectRay(modelRay, distance)) {
             return false;

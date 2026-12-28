@@ -1,6 +1,6 @@
 package org.tbc.world.vmap;
 
-/** BIH.h/.cpp read + intersectRay (stop at first hit, no M2 filter: height queries only). */
+/** BIH.h/.cpp read + intersectRay: it stops when the callback says so. */
 final class Bih {
     private static final int MAX_STACK_SIZE = 64;
 

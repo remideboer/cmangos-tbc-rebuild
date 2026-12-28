@@ -39,3 +39,30 @@ characters:
     zone: 36
     items: [30976, 30978]                                 # plate without strength: without it there are ten blows. Nobody heals: that turns the lion on Minder
     bar: [6603]                                           # Attack
+
+  # Summons Payback, 10 yards from a dummy.
+  - name: Witness
+    tests: "6.471"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 10}                       # Theramore Combat Dummy
+    bar: [6603]                                           # Attack
+
+  - name: Payback
+    tests: "companion of 6.471"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 12}                       # Theramore Combat Dummy
+    bar: [32996]                                          # Shadow Word: Death
+
+  # No companion test: eleven yards from Edwin VanCleef, behind the wall of his cabin. The account of the bosses is full.
+  - name: Stowaway
+    tests: "6.472"
+    race: human
+    class: warrior
+    level: 21                                             # as high as VanCleef: an enemy sees a higher level less far
+    at: {map: 36, x: -93.0, y: -829.0, z: 38.8, o: 6.20}  # along the side of the cabin; the script walks straight on
+    zone: 1581
+    bar: [6603]                                           # Attack

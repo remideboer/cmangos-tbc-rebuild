@@ -11,11 +11,13 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.CastSight;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellTraits;
@@ -24,6 +26,7 @@ import org.tbc.world.spell.WandShot;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -284,6 +287,41 @@ class ShotTest extends NpcScriptFixture {
         other.relocate(p.x + 34, p.y, p.z, 0);
         run(700);
         assertEquals(SpellEngine.SPELL_FAILED_OUT_OF_RANGE, failure());
+    }
+
+    /** TP-SL34-1086 (D-60): Auto Shot waits until the target steps out, a wand is lowered. */
+    @Test
+    void noArrowFliesThroughAWall() {
+        autoShot();
+        Creature foe = rooted(10);
+        boolean[] wall = {true};
+        toggle(foe, AutoShot.SPELL_ID);
+        world.spells.rules.sight.eyes = new CastSight.Eyes() {
+            @Override
+            public boolean unit(Unit from, Unit to) {
+                return !wall[0];
+            }
+
+            @Override
+            public boolean ground(Unit from, float x, float y, float z) {
+                return true;
+            }
+        };
+        run(3_000);
+        assertEquals(0, shots());
+        assertEquals(5, carried(ARROWS).count);
+        assertFalse(AutoShot.fire(world, p, p, foe, p, (op, bytes) -> { }));
+        wall[0] = false;
+        run(700);
+        assertEquals(1, shots());
+        world.spells.interruptAutoRepeat(p.guid);
+        holdWand();
+        toggle(foe, WandShot.SPELL_ID);
+        wall[0] = true;
+        run(3_000);
+        assertEquals(0, shots());
+        assertEquals(CastSight.SPELL_FAILED_LINE_OF_SIGHT, failure());
+        assertTrue(client.saw(Opcodes.SMSG_CANCEL_AUTO_REPEAT));
     }
 
     @Test
