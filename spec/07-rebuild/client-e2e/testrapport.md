@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 12 | 0 | 0 | 0 | 4 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 375 | 246 | 0 | 0 | 5 | 124 |
+| Overig werk zonder eigen testpersonage | 376 | 246 | 0 | 0 | 5 | 125 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 1 | 0 | 2 | 6 |
-| **Totaal** | 571 | 367 | 1 | 0 | 11 | 192 |
+| **Totaal** | 572 | 367 | 1 | 0 | 11 | 193 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1117,6 +1117,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.472 | VanCleef merkt je achter zijn hut niet op | automatisch | ❔ onbeslist | 7b4b15d | Veertien seconden achter de hut valt niemand aan; aan de open kant kwam VanCleef niet | Fout van het script: het eindpunt lag 14 yards van hem af, hij merkt level 28 op binnen 12. D-84: hersteld in `781e3c10` |
 | TC-6.473 | Spells en schoten gaan niet door een muur | automatisch | ❔ onbeslist | 7b4b15d | Fireball en de toverstok door de muur geven "Target not in line of sight", zonder castbalk, en VanCleef blijft staan | Fout van het script: aan de open kant keek het personage langs VanCleef heen, dus daar is niets aangekomen. D-60: hersteld in `7b4767fb` |
 | TC-6.474 | Vijanden in een grot lopen over de grond | automatisch | ✅ pass | 7b4b15d | Twee Vile Familiars lopen 40 yards mee, de hoek om en de helling op, en staan aan het eind op 2,5 yards | Dezelfde opname opnieuw beoordeeld: de controle wilde een blik van voor de eerste aanval, en die kwam al na 2 s |
+| TC-6.476 | Een companion verschijnt niet achter een muur | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions helpen bij een ritueel**
 

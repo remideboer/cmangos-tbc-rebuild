@@ -133,6 +133,58 @@ class CompanionCastLosTest {
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START), "Holy Light with clear sight");
     }
 
+    /** D-86: its place is a yard to the left rear, and the wall stands half a yard behind the owner. */
+    @Test
+    void summonWithAWallBehindTheOwnerShouldPlaceTheBodyAtTheOwner() throws IOException {
+        writeWmo(wallBetween(X - 0.5f));
+        World world = worldWithVmaps();
+        Player owner = login(world, "Owner").session.player();
+        Creature body = summonAt(world, owner);
+        assertEquals(X, body.x, 1e-3f);
+        assertEquals(Y, body.y, 1e-3f);
+        assertTrue(world.surfaces().lineOfSight().clear(body, owner));
+    }
+
+    @Test
+    void summonOnOpenGroundShouldPlaceTheBodyBehindTheOwner() throws IOException {
+        writeWmo(wallBetween(X - 5f));
+        World world = worldWithVmaps();
+        Player owner = login(world, "Owner").session.player();
+        Creature body = summonAt(world, owner);
+        assertTrue(body.x < X - 0.5f, "at " + body.x);
+    }
+
+    /** D-86: the owner fights on, and a healer three yards away behind a wall is brought back to heal. */
+    @Test
+    void healerBehindAWallShouldComeBackWhileTheOwnerFights() throws IOException {
+        writeWmo(wallBetween(X + 1.5f));
+        World world = worldWithVmaps();
+        Sink sink = login(world, "Owner");
+        Player owner = sink.session.player();
+        Creature body = summonHealer(world, owner);
+        body.relocate(X + 3f, Y, 0f, 0f);
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
+        owner.setHealth(50);
+        owner.inCombat = true;
+        sink.last.clear();
+
+        for (int ms = 0; ms <= CompanionBehavior.FOLLOW_STUCK_MS + 500; ms += 100) {
+            CompanionBehavior.tick(world, owner, 100);
+            world.advanceMs(100);
+        }
+
+        assertTrue(world.surfaces().lineOfSight().clear(body, owner), "at " + body.x);
+        assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START), "Holy Light");
+    }
+
+    private static Creature summonAt(World world, Player owner) {
+        owner.relocate(X, Y, 0f, 0f);
+        world.characters.save(world.characters.create(ACC.id(), "Alt", 1, Player.CLASS_MAGE, 0, 1, 1, 1, 1, 0,
+                world.objectMgr));
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        return owner.companion.worldBody();
+    }
+
     private World worldWithVmaps() throws IOException {
         Path conf = dataDir.resolve("test.conf");
         Files.writeString(conf, "DataDir = \"" + dataDir.toString().replace('\\', '/') + "\"\n");

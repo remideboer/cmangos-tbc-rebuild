@@ -2254,6 +2254,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1088` — D-59: a creature walks over a hill and through a dip instead of in a straight line between two corners of the mesh. (**p0_junit** `PathFinderTest`; not client-tested)
 - [x] `TP-SL34-1089` — D-59: a wandering creature starts from where it stands, not by way of its home behind a wall. (**p0_junit** `MotionMasterTest`; not client-tested)
 - [x] `TP-SL34-1090` — D-59: a creature passes under a low roof on its way to a victim that stands higher up. (**p0_junit** `MotionMasterTest`; not client-tested)
+- [x] `TP-SL34-1099` — D-86: a companion summoned by a player with the back to a wall stands beside the player, not behind the wall; on open ground it stands in its own place. (**p0_junit** `CompanionCastLosTest`; not client-tested)
+- [x] `TP-SL34-1100` — D-86: a companion that is stuck behind a wall comes back to its owner after three seconds, also while the owner fights and also from close by. (**p0_junit** `CompanionCastLosTest`; not client-tested)
 - [x] `TP-SL34-1091` — Custom, `.tester talk`: the selected NPC gets the packet of a right click and answers with its own window; the chat names the packet. (**p0_junit** `TesterTalkTest`; not client-tested)
 - [x] `TP-SL34-1092` — One packet by the first npc flag that fits, in the order of the client; a quest giver only when it has a mark. (**p0_junit** `TesterTalkTest`; not client-tested)
 - [x] `TP-SL34-1093` — What a click does not open stays closed: no packet goes out, and the chat says why. (**p0_junit** `TesterTalkTest`; not client-tested)

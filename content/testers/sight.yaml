@@ -31,3 +31,22 @@ characters:
     at: {map: 1, x: -979.0, y: -3688.5, z: 10.3, o: 2.41}
     zone: 17
     bar: [6603]                                           # Attack
+
+  # Goldshire, on the square in front of the inn; the wall of any building will do. Summons Nurse.
+  - name: Cornered
+    tests: "6.476"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -9468.0, y: 62.0, z: 56.8, o: 0.0}
+    zone: 12
+    bar: [6603]                                           # Attack
+
+  - name: Nurse
+    tests: "companion of 6.476"
+    race: human
+    class: priest
+    level: 20
+    at: {map: 0, x: -9466.0, y: 62.0, z: 56.8, o: 0.0}
+    zone: 12
+    bar: [2061]                                           # Flash Heal

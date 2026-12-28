@@ -1730,17 +1730,19 @@ public final class CompanionBehavior {
     }
 
     /**
-     * Blocked out of combat for {@link #FOLLOW_STUCK_MS} and not next to the owner: place the body on
-     * the owner's floor. The stop spline carries the new start position, so the client snaps there.
+     * Blocked for {@link #FOLLOW_STUCK_MS} while it does not fight itself, and not next to the owner or with a wall in
+     * between: place the body on the owner's floor. The owner may be fighting: behind a wall a companion helps nobody
+     * (D-86). The stop spline carries the new start position, so the client snaps there.
      */
     static boolean unstickToOwner(World world, Player owner, Creature body, Companion companion) {
-        if (body.inCombat || owner.inCombat || body.mapId != owner.mapId) {
+        if (body.inCombat || body.mapId != owner.mapId) {
             return false;
         }
         float dx = owner.x - body.x;
         float dy = owner.y - body.y;
         float dz = owner.z - body.z;
-        if (dx * dx + dy * dy + dz * dz <= FOLLOW_STUCK_MIN_YARDS * FOLLOW_STUCK_MIN_YARDS) {
+        if (dx * dx + dy * dy + dz * dz <= FOLLOW_STUCK_MIN_YARDS * FOLLOW_STUCK_MIN_YARDS
+                && world.surfaces().lineOfSight().clear(body, owner)) {
             return false;
         }
         float oldX = body.x;

@@ -2417,6 +2417,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En lopen ze niet door een wand
       En blijft er geen steken voordat ze de achtervolging opgeven
 
+    @TC-6.476 @handmatig
+    Scenario: Een companion verschijnt niet achter een muur
+      Gegeven "Cornered" op tester34 staat in Goldshire en gaat met de rug tegen de buitenmuur van een gebouw staan
+      Als ik "Nurse" oproep als companion
+      Dan staat Nurse aan mijn kant van de muur
+      Als ik op een open plek sta en Nurse opnieuw oproep
+      Dan staat Nurse schuin achter me
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion

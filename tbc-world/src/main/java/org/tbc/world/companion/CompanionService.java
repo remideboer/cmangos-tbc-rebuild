@@ -966,8 +966,8 @@ public final class CompanionService {
     }
 
     static Creature spawnWorldBody(World world, Player owner, Player snap, Pet pet, int slot) {
-        float[] pos = spawnFollow(owner, snap, slot);
         Creature c = new Creature();
+        float[] pos = CompanionTravel.spot(world, owner, snap, slot, c.inhabitType);
         c.guid = pet.guid;
         c.entry = COMPANION_ENTRY_BASE + (Guid.low(snap.guid) & 0xFFFF);
         c.name = snap.name == null ? "Companion" : snap.name;

@@ -99,7 +99,7 @@ public final class CompanionTravel {
 
     private static void place(World world, Player owner, Companion c) {
         Creature body = c.worldBody();
-        float[] at = spot(world, owner, c);
+        float[] at = spot(world, owner, c.snapshot(), CompanionService.slotOf(owner, c), body.inhabitType);
         body.mapId = owner.mapId;
         body.relocate(at[0], at[1], at[2], owner.o);
         body.spawnX = body.x;
@@ -117,14 +117,14 @@ public final class CompanionTravel {
     }
 
     /** Its own place behind the owner, or that of the owner itself when a wall or a drop is in between. */
-    private static float[] spot(World world, Player owner, Companion c) {
+    static float[] spot(World world, Player owner, Player snap, int slot, int inhabitType) {
         float[] own = {owner.x, owner.y, owner.z};
         SurfaceQuery surfaces = world.surfaces();
         if (surfaces == null) {
             return own;
         }
-        float[] at = CompanionService.spawnFollow(owner, c.snapshot(), CompanionService.slotOf(owner, c));
-        SurfaceResult ground = surfaces.query(owner.mapId, at[0], at[1], at[2], c.worldBody().inhabitType);
+        float[] at = CompanionService.spawnFollow(owner, snap, slot);
+        SurfaceResult ground = surfaces.query(owner.mapId, at[0], at[1], at[2], inhabitType);
         at[2] = SurfaceQuery.resolveOrHint(ground, at[2]);
         boolean open = !ground.blocksGroundMove() && Math.abs(at[2] - owner.z) <= CompanionService.FOLLOW_DIST
                 && surfaces.lineOfSight().clearMove(owner.mapId, own[0], own[1], own[2], at[0], at[1], at[2]);
