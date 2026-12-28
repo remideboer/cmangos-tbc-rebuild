@@ -1,14 +1,18 @@
 package org.tbc.world.companion.role;
 
+import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.companion.role.CompanionCombatContext.BarSpell;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.DummySpells;
+import org.tbc.world.spell.HealsUnderway;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 /**
  * Which heal a companion uses without an order: a group heal when it helps two friends, otherwise the heal for
@@ -48,7 +52,8 @@ final class HealChoice {
             return Optional.empty();
         }
         return Optional.ofNullable(CompanionHealPolicy.decide(bs.spell(), amount(ctx, bs), reach(ctx, bs), ctx.body(),
-                ctx.owner(), ctx.mana(), ctx.inCombat(), ctx.nearbyHostiles(), ctx.groupMembers()));
+                ctx.owner(), ctx.mana(), ctx.inCombat(), ctx.nearbyHostiles(), ctx.groupMembers(),
+                friend -> underway(ctx, friend)));
     }
 
     /** Covering the wound counts first, then the least waste. */
@@ -60,7 +65,7 @@ final class HealChoice {
             if (ally == null) {
                 continue;
             }
-            int over = amount(ctx, bs) - (ally.maxHealth() - ally.health());
+            int over = amount(ctx, bs) - (ally.maxHealth() - ally.health() - underway(ctx, ally));
             int score = over < 0 ? TOO_SMALL - over : over;
             if (score < bestScore) {
                 bestScore = score;
@@ -68,6 +73,18 @@ final class HealChoice {
             }
         }
         return Optional.ofNullable(best);
+    }
+
+    /** What the player, the party and all their companions are casting on {@code friend}. */
+    private static int underway(CompanionCombatContext ctx, Unit friend) {
+        if (ctx.world() == null) {
+            return 0;
+        }
+        List<Unit> healers = Stream.concat(Stream.of(ctx.owner()), ctx.groupMembers().stream()).filter(Objects::nonNull).distinct()
+                .flatMap(p -> Stream.concat(Stream.of(p), Stream.of(p.companions).filter(Objects::nonNull)
+                        .map(Companion::worldBody).filter(Objects::nonNull)))
+                .toList();
+        return HealsUnderway.on(ctx.world().spells, ctx.world().mapOf(ctx.body()), healers, friend);
     }
 
     private static boolean area(CompanionCombatContext ctx, BarSpell bs) {
@@ -91,7 +108,8 @@ final class HealChoice {
         return spells.rules.area.of(spells, ctx.world().mapOf(ctx.body()), ctx.body(), c.ally(), c.heal().spell(),
                         SpellCastTargets.unit(c.ally().guid)).stream()
                 .filter(hit -> !hit.silent()
-                        && CompanionHealPolicy.worthHealing(c.heal().spell(), amount(ctx, c.heal()), hit.unit()))
+                        && CompanionHealPolicy.worthHealing(c.heal().spell(), amount(ctx, c.heal()), hit.unit(),
+                                underway(ctx, hit.unit())))
                 .count();
     }
 }

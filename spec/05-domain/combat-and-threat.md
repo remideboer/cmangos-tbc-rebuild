@@ -207,6 +207,7 @@ Goal: a companion with the healer role keeps the player alive first and does not
 |------|------|
 | Order | itself when it is at 40% health or less; then the weakest friend at 40% or less; then itself; then the player; then the weakest other |
 | To change the order | `CompanionHealPolicy.FRIEND_IN_DANGER_PCT`; 0 makes the companion heal itself first, always, as it did before |
+| Heals of others | what the player, the party and their companions are casting counts as healed already; see `docs/features/companion-heals-underway.md` |
 | Group heal | when it helps two friends or more, unless the next one to heal is at 40% or less; for one friend only without another usable heal |
 | Reach of a heal without a range | its radius (Prayer of Healing: 30 yards) |
 | Holy Shock | heals a friend in a fight; not outside one, because it costs much mana |

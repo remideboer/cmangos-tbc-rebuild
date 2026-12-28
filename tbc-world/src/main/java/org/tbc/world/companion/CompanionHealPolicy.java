@@ -9,6 +9,7 @@ import org.tbc.world.spell.SpellEngine;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -57,7 +58,7 @@ public final class CompanionHealPolicy {
                               int currentMana, boolean inCombat, int nearbyHostileCount,
                               List<Player> groupMembers) {
         return sp == null ? null : decide(sp, expectedHeal(sp), sp.maxRange(), body, owner, currentMana, inCombat,
-                nearbyHostileCount, groupMembers);
+                nearbyHostileCount, groupMembers, friend -> 0);
     }
 
     /**
@@ -65,10 +66,11 @@ public final class CompanionHealPolicy {
      *
      * @param expected what it heals
      * @param reach    how far it heals, in yards
+     * @param underway what others are about to heal a friend for: that part of the wound counts as closed
      */
     public static Unit decide(SpellEngine.SpellInfo sp, int expected, float reach, Creature body, Player owner,
                               int currentMana, boolean inCombat, int nearbyHostileCount,
-                              List<Player> groupMembers) {
+                              List<Player> groupMembers, ToIntFunction<Unit> underway) {
         if (body == null || owner == null) {
             return null;
         }
@@ -82,20 +84,20 @@ public final class CompanionHealPolicy {
         int cost = Math.max(0, sp.mana());
 
         if (healthPct(body) <= SELF_CRITICAL_PCT) {
-            return eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true)
+            return eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true, underway)
                     ? body : null;
         }
         Unit endangered = friends(owner, groupMembers)
                 .filter(u -> u != body && healthPct(u) <= FRIEND_IN_DANGER_PCT)
-                .filter(u -> eligible(sp, body, u, range, expected, reactive, highThreat, currentMana, cost, false))
+                .filter(u -> eligible(sp, body, u, range, expected, reactive, highThreat, currentMana, cost, false, underway))
                 .min(Comparator.comparingDouble(CompanionHealPolicy::healthPct)).orElse(null);
         if (endangered != null) {
             return endangered;
         }
-        if (eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true)) {
+        if (eligible(sp, body, body, range, expected, reactive, highThreat, currentMana, cost, true, underway)) {
             return body;
         }
-        if (eligible(sp, body, owner, range, expected, reactive, highThreat, currentMana, cost, false)) {
+        if (eligible(sp, body, owner, range, expected, reactive, highThreat, currentMana, cost, false, underway)) {
             return owner;
         }
         Unit best = null;
@@ -105,7 +107,7 @@ public final class CompanionHealPolicy {
                 if (m == null || m == owner) {
                     continue;
                 }
-                float pct = consider(sp, body, m, range, expected, reactive, highThreat, currentMana, cost);
+                float pct = consider(sp, body, m, range, expected, reactive, highThreat, currentMana, cost, underway);
                 if (pct < bestPct) {
                     best = m;
                     bestPct = pct;
@@ -117,7 +119,7 @@ public final class CompanionHealPolicy {
                 continue;
             }
             Creature mate = c.worldBody();
-            float pct = consider(sp, body, mate, range, expected, reactive, highThreat, currentMana, cost);
+            float pct = consider(sp, body, mate, range, expected, reactive, highThreat, currentMana, cost, underway);
             if (pct < bestPct) {
                 best = mate;
                 bestPct = pct;
@@ -138,8 +140,10 @@ public final class CompanionHealPolicy {
     /** Health fraction when the candidate should be healed, or a value above any real fraction. */
     private static float consider(SpellEngine.SpellInfo sp, Creature body, Unit candidate, float range,
                                   int expected,
-                                  boolean reactive, boolean highThreat, int currentMana, int cost) {
-        if (!eligible(sp, body, candidate, range, expected, reactive, highThreat, currentMana, cost, false)) {
+                                  boolean reactive, boolean highThreat, int currentMana, int cost,
+                                  ToIntFunction<Unit> underway) {
+        if (!eligible(sp, body, candidate, range, expected, reactive, highThreat, currentMana, cost, false,
+                underway)) {
             return 2f;
         }
         return healthPct(candidate);
@@ -205,9 +209,9 @@ public final class CompanionHealPolicy {
         return sp.aura() == org.tbc.world.spell.AuraEngine.SPELL_AURA_PERIODIC_HEAL && candidate.hasAura(sp.id());
     }
 
-    /** Whether {@code sp}, which heals {@code expected}, is not mostly wasted on {@code friend}. */
-    public static boolean worthHealing(SpellEngine.SpellInfo sp, int expected, Unit friend) {
-        int missing = friend.maxHealth() - friend.health();
+    /** Whether {@code sp}, which heals {@code expected}, is not mostly wasted on {@code friend}, who gets {@code underway} from others. */
+    public static boolean worthHealing(SpellEngine.SpellInfo sp, int expected, Unit friend, int underway) {
+        int missing = friend.maxHealth() - friend.health() - underway;
         return friend.alive() && missing > 0 && missing >= worthwhile(friend.maxHealth(), expected)
                 && !hotRunning(friend, sp);
     }
@@ -248,7 +252,7 @@ public final class CompanionHealPolicy {
     private static boolean eligible(SpellEngine.SpellInfo sp, Creature body, Unit candidate, float range,
                                     int expected,
                                     boolean reactive, boolean highThreat, int currentMana, int cost,
-                                    boolean targetIsSelf) {
+                                    boolean targetIsSelf, ToIntFunction<Unit> underway) {
         if (candidate == null || !candidate.alive() || candidate.mapId != body.mapId) {
             return false;
         }
@@ -256,7 +260,7 @@ public final class CompanionHealPolicy {
         if (max <= 0) {
             return false;
         }
-        int missing = max - candidate.health();
+        int missing = max - candidate.health() - underway.applyAsInt(candidate);
         if (missing <= 0 || hotRunning(candidate, sp)) {
             return false;
         }

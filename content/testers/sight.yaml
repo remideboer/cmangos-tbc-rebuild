@@ -1,4 +1,4 @@
-# Seeing through walls and walking over the ground, D-59 and D-60. Login tester34, same password as tester.
+# Walls, walking over the ground and healers, D-59, D-60 and D-86. Login tester34, same password as tester.
 account: tester34
 characters:
   # Eleven yards from Edwin VanCleef, behind the wall of his cabin: the spot of Stowaway (6.472).
@@ -34,7 +34,7 @@ characters:
 
   # Goldshire, on the square in front of the inn; the wall of any building will do. Summons Nurse.
   - name: Cornered
-    tests: "6.476"
+    tests: "6.476 6.477"
     race: human
     class: warrior
     level: 20
@@ -43,10 +43,19 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Nurse
-    tests: "companion of 6.476"
+    tests: "companion of 6.476 and 6.477"
     race: human
     class: priest
     level: 20
     at: {map: 0, x: -9466.0, y: 62.0, z: 56.8, o: 0.0}
+    zone: 12
+    bar: [2061]                                           # Flash Heal
+
+  - name: Medica
+    tests: "companion of 6.477"
+    race: human
+    class: priest
+    level: 20
+    at: {map: 0, x: -9464.0, y: 60.0, z: 56.8, o: 0.0}
     zone: 12
     bar: [2061]                                           # Flash Heal

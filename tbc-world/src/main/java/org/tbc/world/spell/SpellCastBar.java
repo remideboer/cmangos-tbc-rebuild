@@ -38,6 +38,11 @@ final class SpellCastBar {
         return cast != null ? cast.sp.id() : caster.channeling ? caster.channelSpell : 0;
     }
 
+    /** The cast behind the bar of {@code caster}, or null. */
+    PendingCast of(Player caster) {
+        return pending.get(caster.guid);
+    }
+
     /** Spell::SpellStart: a second press of the client is refused while a bar runs. A channel gives way to it. */
     boolean running(Player caster) {
         return pending.containsKey(caster.guid);

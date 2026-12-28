@@ -2425,6 +2425,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik op een open plek sta en Nurse opnieuw oproep
       Dan staat Nurse schuin achter me
 
+    @TC-6.477 @handmatig
+    Scenario: Twee healers genezen niet dezelfde lichte wond
+      Gegeven "Cornered" op tester34 roept "Nurse" en "Medica" op en geeft beide de rol healer
+      Als een vijand mij langzaam tot ongeveer 70 procent health slaat
+      Dan begint maar één van beiden aan een heal
+      En houdt de ander haar mana
+      Als ik onder 20 procent kom
+      Dan genezen ze me allebei
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion
