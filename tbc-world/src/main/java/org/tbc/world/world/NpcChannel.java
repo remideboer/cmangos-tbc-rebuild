@@ -14,6 +14,7 @@ public final class NpcChannel {
     public static void start(World world, GameMap map, Creature c, Unit target, SpellEngine.SpellInfo sp) {
         c.channelInCombat = c.inCombat || target.playerControlled();
         c.channelOver = false;
+        c.channelBlows = 0;
         c.channelUntilMs = sp.durationMs() > 0 ? world.nowMs() + sp.durationMs() : Long.MAX_VALUE;
         show(world, map, c, target.guid, sp.id());
     }

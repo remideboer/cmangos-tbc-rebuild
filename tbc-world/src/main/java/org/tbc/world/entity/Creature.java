@@ -169,6 +169,10 @@ public final class Creature extends Unit {
 
     /** See NpcCastBar; null = no cast bar. */
     public Casting casting;
+    /** The time of the cast bar of a companion, which blows set back; null for everyone else. */
+    public CastClock castClock;
+    /** How often a blow shortened the channel. */
+    public int channelBlows;
     /** Something ended the cast or the channel; the next update tells the clients. */
     public boolean castInterrupted;
 

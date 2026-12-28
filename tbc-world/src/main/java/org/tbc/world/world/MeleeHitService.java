@@ -302,6 +302,7 @@ public final class MeleeHitService {
         }
         if (r.damage() > 0) {
             TotemCombat.struck(world, hitMap, foe, c);
+            world.spells.rules.struck(world.spells, c, foe, r.damage());
         }
         if (wasAlive && !foe.alive()) {
             world.onCreatureKilledByNpc(c, foe, hitMap);

@@ -359,6 +359,42 @@ class MeleeTableTest {
         assertEquals(MeleeTable.Outcome.HIT, table(0.22).rollOne(a, other, 2, 2).outcome());
     }
 
+    /** TP-SL34-1065 */
+    @Test
+    void companionsAndPetsGlanceAndAreCrushedAsPlayers() {
+        Creature enemy = new Creature();
+        enemy.level = 73;
+        Creature pet = new Creature();
+        pet.level = 70;
+        pet.playerControlledPet = true;
+        assertEquals(0.25, MeleeTable.glanceChance(pet, enemy), 0.0001);
+        assertEquals(0.15, MeleeTable.crushChance(enemy, pet), 0.0001);
+        assertEquals(0, MeleeTable.crushChance(pet, enemy));
+        assertEquals(0, MeleeTable.glanceChance(enemy, pet));
+        Creature other = new Creature();
+        other.level = 60;
+        assertEquals(0, MeleeTable.crushChance(enemy, other), "enemies among each other");
+        assertEquals(0, MeleeTable.glanceChance(other, enemy));
+        Creature mage = new Creature();
+        mage.level = 29;
+        mage.playerControlledPet = true;
+        mage.representedCharacter = new Player();
+        mage.representedCharacter.level = 29;
+        mage.representedCharacter.clazz = Player.CLASS_MAGE;
+        enemy.level = 29;
+        assertEquals(0.29, MeleeTable.glanceChance(mage, enemy), 0.0001);
+    }
+
+    /** Unit::CalculateEffectiveGlanceChance caps the skill at that of the level. */
+    @Test
+    void weaponSkillAboveTheLevelDoesNotStopGlancingBlows() {
+        Player a = seventy();
+        Creature boss = new Creature();
+        boss.level = 73;
+        rating(a, CombatRatings.CR_WEAPON_SKILL_MAINHAND, 40);
+        assertEquals(0.25, MeleeTable.glanceChance(a, boss), 0.0001);
+    }
+
     @Test
     void rollOneWhenWandUserBelow30ShouldGlanceAtLevelPlusDefenseMinusSkill() {
         Creature v = new Creature();

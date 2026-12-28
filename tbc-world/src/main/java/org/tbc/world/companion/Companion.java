@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.tbc.world.companion.role.CompanionRole;
+import org.tbc.world.entity.CastClock;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -44,7 +45,8 @@ public final class Companion {
     /** Pending non-instant cast (CMaNGOS PetAI SpellStart with real cast time). */
     private int pendingSpellId;
     private long pendingTargetGuid;
-    private int pendingRemainMs;
+    /** null = no cast bar. */
+    private CastClock clock;
     private int pendingManaCost;
     private int requestedSpellId;
     private long requestedSpellTarget;
@@ -116,7 +118,7 @@ public final class Companion {
     }
 
     public boolean isCasting() {
-        return pendingSpellId != 0 && pendingRemainMs > 0;
+        return pendingSpellId != 0 && pendingRemainMs() > 0;
     }
 
     public int pendingSpellId() {
@@ -128,7 +130,7 @@ public final class Companion {
     }
 
     public int pendingRemainMs() {
-        return pendingRemainMs;
+        return clock == null ? 0 : clock.leftMs();
     }
 
     public int pendingManaCost() {
@@ -138,27 +140,29 @@ public final class Companion {
     public void beginCast(int spellId, long targetGuid, int castTimeMs, int manaCost) {
         pendingSpellId = spellId;
         pendingTargetGuid = targetGuid;
-        pendingRemainMs = Math.max(0, castTimeMs);
+        clock = new CastClock(castTimeMs);
         pendingManaCost = Math.max(0, manaCost);
         if (worldBody != null) {
             // What an enemy sees when it looks for something to interrupt.
             worldBody.casting = new Creature.Casting(spellId, targetGuid, Long.MAX_VALUE);
+            worldBody.castClock = clock;
         }
     }
 
     public void advanceCast(int diff) {
-        if (pendingRemainMs > 0) {
-            pendingRemainMs = Math.max(0, pendingRemainMs - Math.max(0, diff));
+        if (clock != null) {
+            clock.pass(diff);
         }
     }
 
     public void clearPendingCast() {
         pendingSpellId = 0;
         pendingTargetGuid = 0;
-        pendingRemainMs = 0;
+        clock = null;
         pendingManaCost = 0;
         if (worldBody != null) {
             worldBody.casting = null;
+            worldBody.castClock = null;
         }
     }
 }

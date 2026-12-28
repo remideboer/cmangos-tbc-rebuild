@@ -1,7 +1,10 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.CastClock;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 
@@ -58,15 +61,36 @@ final class SpellCastBar {
         if (!eng.rules.interrupts.has(spell, SpellInterrupts.DELAYED_BY_DAMAGE) || Pushback.resisted(eng, caster, spell)) {
             return;
         }
-        int delay = Math.min(Pushback.delayMs(pc.timerMs[1]++), pc.timerMs[2] - pc.timerMs[0]);
+        int delay = Math.min(CastClock.delayMs(pc.timerMs[1]++), pc.timerMs[2] - pc.timerMs[0]);
         if (delay <= 0) {
             return;
         }
         pc.timerMs[0] += delay;
+        delayed(pc.map, caster, delay);
+    }
+
+    /** The same for a companion: its own update ends the cast or goes on with the time that is left. */
+    void struck(SpellEngine eng, Creature companion) {
+        if (companion.castClock == null || companion.casting == null) {
+            return;
+        }
+        int spell = companion.casting.spell();
+        if (eng.rules.interrupts.has(spell, SpellInterrupts.BY_DAMAGE)) {
+            companion.castInterrupted = true;
+        } else if (eng.rules.interrupts.has(spell, SpellInterrupts.DELAYED_BY_DAMAGE)
+                && !Pushback.resisted(eng, companion, spell)) {
+            int delay = companion.castClock.struck();
+            if (delay > 0) {
+                delayed(eng.rules.scripts.mapOf(companion), companion, delay);
+            }
+        }
+    }
+
+    private static void delayed(GameMap map, Unit caster, int delay) {
         WowBuffer b = new WowBuffer(16);
         b.putPackedGuid(caster.guid);
         b.putU32(delay);
-        GroundAreas.broadcast(pc.map, caster, Opcodes.SMSG_SPELL_DELAYED, b.array());
+        GroundAreas.broadcast(map, caster, Opcodes.SMSG_SPELL_DELAYED, b.array());
     }
 
     void arm(PendingCast cast) {

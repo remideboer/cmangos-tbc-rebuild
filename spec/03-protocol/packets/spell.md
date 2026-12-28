@@ -261,7 +261,7 @@ START: packed caster, `uint32` spellId, `uint32` duration (ms). UPDATE: packed c
 
 ### `SMSG_SPELL_DELAYED` (`0x1E2`)
 
-Packed caster, `uint32` delay (ms). A direct hit moves the cast bar back: 1000 ms, then 200 ms less each time, at least 200 ms, never past the start (`Spell::Delayed`). To caster + nearby.
+Packed caster, `uint32` delay (ms). A direct hit moves the cast bar back: 1000 ms, then 200 ms less each time, at least 200 ms, never past the start (`Spell::Delayed`). To caster + nearby. Our server sends it for a companion too (custom); creatures and pets are not delayed.
 
 ### `CMSG_GAMEOBJ_USE` (`0x0B1`)
 

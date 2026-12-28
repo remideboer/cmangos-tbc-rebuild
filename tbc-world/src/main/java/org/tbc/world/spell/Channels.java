@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.CastClock;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -143,7 +144,7 @@ public final class Channels {
         if (Pushback.resisted(e, caster, channel.spell.id())) {
             return;
         }
-        channel.untilMs -= Pushback.delayMs(channel.blows++);
+        channel.untilMs -= CastClock.delayMs(channel.blows++);
         // At zero the next update ends it, which tells the client so.
         long left = channel.untilMs - channel.nowMs;
         if (left > 0) {
@@ -159,11 +160,13 @@ public final class Channels {
         }
     }
 
-    /** A companion loses only the channels that end at the first blow. */
-    void struck(Creature companion) {
-        if ((interrupts.getOrDefault(companion.castingSpell(), 0) & (BY_DAMAGE | SHORTENED_BY_DAMAGE)) == BY_DAMAGE
-                && companion.channelUntilMs != 0) {
-            companion.castInterrupted = true;
+    /** The channel of a companion ends or gets shorter in its own update. */
+    void struck(SpellEngine e, Creature companion) {
+        int flags = companion.channelUntilMs == 0 ? 0 : interrupts.getOrDefault(companion.castingSpell(), 0);
+        if ((flags & SHORTENED_BY_DAMAGE) == 0) {
+            companion.castInterrupted |= (flags & BY_DAMAGE) != 0;
+        } else if (!Pushback.resisted(e, companion, companion.castingSpell())) {
+            companion.channelUntilMs -= CastClock.delayMs(companion.channelBlows++);
         }
     }
 

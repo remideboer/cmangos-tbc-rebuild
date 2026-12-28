@@ -101,11 +101,11 @@ Base victim avoid (creatures): dodge/parry/block each start at **5%** (`GetDodge
 
 **Block:** same skill term with factor **0.04**; NPC **does not** gain bonus from positive difference (`factor = 0`). Partial block subtracts `GetShieldBlockValue`; full block if that ≥ damage.
 
-**Glance** (players vs NPC level **> 10**): `10 + (defense − cappedWeaponSkill)`, or caster-wand-users below 30: `level + (defense − skill)`. Damage: multiplier rolled between lowEnd and highEnd. Non-caster bases 1.2 / 1.3; casters 0.9 / 0.6; then `−0.03 × difference` / `−0.05 × difference`; highEnd in `[0.20, 0.99]`, lowEnd in `[0.01, min(maxLowEnd, highEnd)]`.
+**Glance** (player, companion or pet vs NPC level **> 10**): `10 + (defense − cappedWeaponSkill)`, or caster-wand-users below 30: `level + (defense − skill)`. Damage: multiplier rolled between lowEnd and highEnd. Non-caster bases 1.2 / 1.3; casters 0.9 / 0.6; then `−0.03 × difference` / `−0.05 × difference`; highEnd in `[0.20, 0.99]`, lowEnd in `[0.01, min(maxLowEnd, highEnd)]`.
 
 **Crit** (`CalculateEffectiveCritChance`): attacker crit % (creatures **+5** base; players from `m_modCritChance`). Vs NPC, weapon skill **does not** raise crit (`GetSkillMaxForLevel` instead of weapon skill); factor **0.2** per (skill − defense) — **−1% crit per NPC level above**. Vs player: factor **0.04**. Melee crit damage: **2×** (`GetCritMultiplier` without a spell), then victim resilience taken-multiplier. Cannot go below the non-crit amount.
 
-**Crush** (NPC vs player/pet): if `weaponSkill − min(defense, victimSkillCap) ≥ 15`: chance `(2 × deficit) − 15`. Damage **150%**.
+**Crush** (NPC that no player controls vs player, companion or pet): if `weaponSkill − min(defense, victimSkillCap) ≥ 15`: chance `(2 × deficit) − 15`. Damage **150%**.
 
 **Daze** (NPC that no player controls vs player or companion): a white swing in the back that does damage may cast Dazed (1604): half speed for 4 s, and effect 108 takes the mount away. Chance `20` from victim level 30, else `0.65 × level + 0.5`, plus `(weaponSkill − defense) × 0.16`, between 0 and 40. In the back: the attacker is outside the front half circle of the victim and has the victim in its own (`Unit::CalculateEffectiveDazeChance`, `WorldObject::IsFacingTargetsBack`). CMaNGOS dazes only players; our companions count as players.
 

@@ -220,7 +220,7 @@ public final class MeleeTable {
         return pct / 100.0;
     }
 
-    /** A creature that no player controls: only these gain extra from being of a higher level than the attacker. */
+    /** A creature that no player controls: only these gain extra from being of a higher level, deal crushing blows and take glancing ones. */
     private static boolean wild(Unit victim) {
         return victim instanceof Creature c && !c.playerControlledPet && !c.playerControlled();
     }
@@ -338,21 +338,15 @@ public final class MeleeTable {
         return pct / 100.0;
     }
 
-    /** Player vs NPC level > 10: 10 + (defense − skill), or wand-user below 30: level + (defense − skill). */
+    /** Player, companion or pet vs NPC level > 10: 10 + (defense − skill), or wand-user below 30: level + (defense − skill). */
     static double glanceChance(Unit attacker, Unit victim) {
-        if (!(attacker instanceof Player p)) {
+        if (wild(attacker) || !wild(victim) || victim.level <= 10) {
             return 0;
         }
-        if (!(victim instanceof Creature)) {
-            return 0;
-        }
-        if (victim.level <= 10) {
-            return 0;
-        }
-        int skill = glancingSkill(p, victim);
+        int skill = glancingSkill(attacker, victim);
         int defense = defenseSkill(victim, attacker);
-        double pct = p.isWandUser() && p.level < 30
-                ? p.level + (defense - skill)
+        double pct = wandUser(attacker) && attacker.level < 30
+                ? attacker.level + (defense - skill)
                 : 10.0 + (defense - skill);
         if (pct < 0) {
             pct = 0;
@@ -365,11 +359,11 @@ public final class MeleeTable {
 
     /** Glance: roll multiplier between lowEnd and highEnd. Casters 0.9/0.6; others 1.2/1.3. */
     int glanceDamage(int raw, Unit attacker, Unit victim) {
-        int difference = defenseSkill(victim, attacker) - glancingSkill((Player) attacker, victim);
+        int difference = defenseSkill(victim, attacker) - glancingSkill(attacker, victim);
         if (difference < 0) {
             return raw;
         }
-        boolean caster = ((Player) attacker).isWandUser();
+        boolean caster = wandUser(attacker);
         float baseHighEnd = caster ? 0.9f : 1.2f;
         float baseLowEnd = caster ? 0.6f : 1.3f;
         float maxLowEnd = caster ? 0.6f : 0.91f;
@@ -382,7 +376,7 @@ public final class MeleeTable {
     }
 
     static double crushChance(Unit attacker, Unit victim) {
-        if (!(attacker instanceof Creature) || !(victim instanceof Player)) {
+        if (!wild(attacker) || wild(victim)) {
             return 0;
         }
         // Defense above the maximum of the level does not help against a crushing blow.
@@ -431,10 +425,15 @@ public final class MeleeTable {
                 + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL_MAINHAND + hand);
     }
 
-    /** An untrained weapon misses more, but does not glance more. */
-    private static int glancingSkill(Player attacker, Unit victim) {
-        return FreeEquipment.untrained(attacker, Unit.BASE_ATTACK)
-                ? attacker.level * 5 + skillRatings(attacker, Unit.BASE_ATTACK) : weaponSkill(attacker, victim, false);
+    private static boolean wandUser(Unit attacker) {
+        return attacker.holder() != null && attacker.holder().isWandUser();
+    }
+
+    /** Skill above the maximum of the level does not help. An untrained weapon misses more, but does not glance more. */
+    private static int glancingSkill(Unit attacker, Unit victim) {
+        int full = attacker.level * 5;
+        return FreeEquipment.untrained(attacker.holder(), Unit.BASE_ATTACK)
+                ? full : Math.min(full, weaponSkill(attacker, victim, false));
     }
 
     /** The skill itself; against another player a skill that is not yet full counts as full. */
