@@ -13,8 +13,8 @@ $enemy = 'Edwin VanCleef'
         @{ Keys = @(); Observe = @{ name = 'rest'; cond = 'wait'; wait = 1.5; seconds = 3 } }
         @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'wand'; cond = 'error'; text = 'line of sight'; seconds = 12 } }
         @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'wait'; wait = 2; seconds = 4 } }
-        # Fourteen yards from him; his guards stand in between.
-        @{ Route = @(@(-74.5, -830.2), @(-73.5, -820)); Keys = @('1'); Every = 2500; Observe = @{ name = 'around'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Fireball'; by = 'by=Blindside'; seconds = 45 } }
+        # Twelve yards from him; the last three are towards him, for a spell needs him in front.
+        @{ Route = @(@(-74.5, -830.2), @(-71.5, -820), @(-75, -820)); Keys = @('1'); Every = 2500; Observe = @{ name = 'around'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Fireball'; by = 'by=Blindside'; seconds = 45 } }
         @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'shoot'; cond = 'log'; kind = '_'; spell = 'spell=Shoot'; by = 'by=Blindside'; seconds = 12 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1; seconds = 3 } }
     )

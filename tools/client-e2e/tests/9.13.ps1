@@ -1,23 +1,18 @@
 # 9.13 Who carries the Corrupted Ashbringer into the chapel is greeted as its lord. 9.14: with the sword drawn beside Mograine, his father comes.
-# Two Scarlet Myrmidons stand on the way, before the door; they do not know the sword yet.
-$enemy = 'Scarlet Commander Mograine'; $guard = 'Scarlet Myrmidon'
+# The greeting comes at the entrance of the wing (area trigger 4089), and from there on every Scarlet is friendly.
+$enemy = 'Scarlet Commander Mograine'
 @{
     Account = 'tester27'; Character = 'Ashbearer'; NeedsCommit = '70b7608b'
-    Place = @{ map = 189; x = 1010; y = 1399.3; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 400
+    Place = @{ map = 189; x = 864.6; y = 1321.6; radius = 4; fix = 'Only a new start of the world puts the character back.' }
+    Seconds = 340
     Patience = 40
     Casts = $false
-    # Only an enemy that lives, and no other as long as there is one.
-    Helpers = @{ F7 = "/targetenemy [noharm][dead]`n/startattack"; F9 = "/target $enemy" }
-    Watch = @{ log = $true; said = $true; near = $true; deaths = $true; who = $true; own = $true; enemy = $enemy }
+    Helpers = @{ F9 = "/target $enemy" }
+    Watch = @{ log = $true; said = $true; near = $true; who = $true; own = $true; enemy = $enemy }
     Steps = @(
-        @{ Keys = @('W:500', 'F7'); Every = 900; Observe = @{ name = 'guards'; cond = 'log'; kind = 'SWING_'; to = "to=$guard"; seconds = 40; setup = 'no blow on a Myrmidon' } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'first'; cond = 'death'; unit = $guard; seconds = 60; setup = 'the first Myrmidon lived on' } }
-        # No W any more once it strikes: it ran past the Myrmidon and stood with its back to him (round 26).
-        @{ Keys = @('F7', 'W:300'); Every = 1000; Observe = @{ name = 'reach'; cond = 'log'; kind = 'SWING_'; by = 'by=Ashbearer'; to = "to=$guard"; seconds = 40; setup = 'no blow on the second Myrmidon' } }
-        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'second'; cond = 'death'; unit = $guard; seconds = 80; setup = 'the second Myrmidon lived on' } }
-        @{ Keys = @('W:600'); Every = 750; Observe = @{ name = 'door'; cond = 'said'; text = 'Kneel before the Ashbringer!'; seconds = 40 } }
-        @{ Keys = @('W:600', 'F9'); Every = 700; Observe = @{ name = 'chapel'; cond = 'near'; seconds = 60; setup = 'could not walk up to Mograine' } }
+        @{ Keys = @(); Observe = @{ name = 'door'; cond = 'said'; text = 'Kneel before the Ashbringer!'; seconds = 20 } }
+        # Through the court and the garden, past everyone who was an enemy.
+        @{ Route = @(@(874.7, 1344), @(874, 1385), @(874, 1400), @(900, 1401), @(949.6, 1404.8), @(967.2, 1415.5), @(983.2, 1421.6), @(990.5, 1428), @(1064, 1399), @(1140, 1399)); Keys = @('W:600', 'F9'); Every = 700; Observe = @{ name = 'chapel'; cond = 'near'; seconds = 120; setup = 'could not walk up to Mograine' } }
         @{ Keys = @(); Observe = @{ name = 'blade'; cond = 'said'; text = "my father's blade"; seconds = 20 } }
         @{ Keys = @(); Observe = @{ name = 'father'; cond = 'said'; text = 'Renault...'; seconds = 70 } }
         @{ Keys = @(); Observe = @{ name = 'forgiven'; cond = 'said'; text = 'You are forgiven...'; seconds = 45 } }
@@ -28,7 +23,7 @@ $enemy = 'Scarlet Commander Mograine'; $guard = 'Scarlet Myrmidon'
         $he = 'Scarlet Commander Mograine'; $father = 'Highlord Mograine'
         $bow = First (Lines 'said' @("by=$he", 'Kneel before the Ashbringer!'))
         $walk = Step 'door'
-        Check '9.13: he says "Kneel before the Ashbringer!"' $(if ($bow) { $true } elseif ($walk) { $false }) $(if ($bow) { 'at the door' } else { 'not a word' })
+        Check '9.13: he says "Kneel before the Ashbringer!"' $(if ($bow) { $true } elseif ($walk) { $false }) $(if ($bow) { 'at the entrance' } else { 'not a word' })
         if (!$bow) { return }
         $there = Step 'chapel'
         Check '9.13: the door is open' $(if ($there -and $there.Met) { $true }) $(if ($there -and $there.Met) { 'the player stands beside Mograine' } else { 'did not get there' })

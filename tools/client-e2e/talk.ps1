@@ -29,6 +29,8 @@ function Rows([string] $window, [double] $at) {
 function Row([string] $window, [double] $at, [string] $name, [string] $rank = '*') {
     First @(Rows $window $at | Where-Object { $_.name -eq $name -and ($rank -eq '*' -or $_.rank -eq $rank) })
 }
+# The names in those lines. The server puts the level before the title of a quest, and the lab database says which.
+function Titles([object[]] $rows) { @($rows | ForEach-Object { $_.name -replace '^\[\d+\] ', '' }) }
 # What a window said at a moment, or nothing when it was not open.
 function TextOf([string] $window, [double] $at) {
     $last = Last @($lines | Where-Object { $_.At -le $at -and $_.Kind -in 'window', 'windowgone' -and $_.F.name -eq $window })

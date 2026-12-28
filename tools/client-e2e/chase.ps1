@@ -27,6 +27,8 @@ function Followed([string] $packets, [object[]] $steps, [string] $from, [string]
         [pscustomobject]@{ Step = [int] $found.Groups[1].Value; At = [long] $found.Groups[2].Value; Who = $who }
     })
     $begin = @($looks | Where-Object Step -eq $first)
+    # Attacked before the runner looked for the first time: then its first look on the way counts.
+    if (!$begin.Count) { $begin = @($looks | Where-Object Step -eq ($first + 1) | Select-Object -First 1) }
     if (!$begin.Count) { return }
     foreach ($guid in $begin[-1].Who.Keys) {
         $least = $null; $still = 0.0; $off = 0.0; $spot = $null; $since = 0

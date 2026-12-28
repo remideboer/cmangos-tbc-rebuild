@@ -4,7 +4,7 @@ $enemy = 'Hulking Mountain Lion'
     Account = 'tester32'; Character = 'Votary'; NeedsCommit = '4f24308a'
     Seconds = 150
     Patience = 5 # the lion stays in the fight: no logout, the client is closed
-    Helpers = @{ F2 = '/say .companion summon Comforter'; F4 = '/say .threat'; F5 = '/target Comforter'; F8 = '/petattack'; F9 = "/target $enemy" }
+    Helpers = @{ F2 = '/say .companion summon Comforter'; F4 = '/say .threat'; F5 = '/target Comforter'; F8 = '/petattack'; F9 = "/target $enemy"; F10 = '/assist Comforter' }
     Watch = @{ log = $true; chat = $true; cast = $true; pet = $true; ally = 'Comforter'; who = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
@@ -14,7 +14,8 @@ $enemy = 'Hulking Mountain Lion'
         @{ Keys = @('F4'); Every = 60000; Observe = @{ name = 'before'; cond = 'wait'; wait = 2; seconds = 4 } }
         @{ Keys = @('F5'); Every = 900; Observe = @{ name = 'friend'; cond = 'unit'; who = 'target'; unit = 'Comforter'; seconds = 10; setup = 'the companion was not selected' } }
         @{ Keys = @('3'); Every = 60000; Observe = @{ name = 'heal'; cond = 'log'; kind = 'SPELL_HEAL'; spell = 'spell=Flash Heal'; to = 'to=Comforter'; seconds = 8; setup = 'Flash Heal was not finished' } }
-        @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'back'; cond = 'target'; unit = $enemy; full = 0; seconds = 10; setup = 'the lion was not selected again' } }
+        # By its name the lion was not found any more (round 27): it stood behind the priest.
+        @{ Keys = @('F10'); Every = 700; Observe = @{ name = 'back'; cond = 'target'; unit = $enemy; full = 0; seconds = 10; setup = 'the lion was not selected again' } }
         @{ Keys = @('F4'); Every = 60000; Observe = @{ name = 'list'; cond = 'chat'; text = 'Threat on'; seconds = 8; setup = 'no answer to .threat' } }
         @{ Keys = @(); Observe = @{ name = 'read'; cond = 'wait'; wait = 1.7; seconds = 4 } }
     )

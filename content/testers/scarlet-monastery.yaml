@@ -40,13 +40,13 @@ characters:
     items: [13045, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
     bar: [6603, 20290, 20271, 1042, 5589, 642, 2800]
 
-  # In the garden before the chapel door, 60 yards from it, with the sword in hand.
+  # At the entrance of the wing, where area trigger 4089 tells the chapel about the sword in hand.
   - name: Ashbearer
     tests: "9.13, 9.14"
     race: human
     class: paladin
     level: 70
-    at: {map: 189, x: 1010.0, y: 1399.3, z: 27.5, o: 0.0}
+    at: {map: 189, x: 864.6, y: 1321.6, z: 18.1, o: 1.15}
     zone: 796
     spells: [201, 202]                                       # One-Handed Swords, Two-Handed Swords
     items: [22691, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985]  # Corrupted Ashbringer

@@ -28,6 +28,6 @@ characters:
     race: human
     class: warrior
     level: 70
-    at: {map: 1, x: -979.0, y: -3688.5, z: 9.5, o: 2.41}
+    at: {map: 1, x: -979.0, y: -3688.5, z: 10.3, o: 2.41}
     zone: 17
     bar: [6603]                                           # Attack

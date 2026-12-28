@@ -10,6 +10,7 @@ import org.tbc.world.combat.Factions;
 import org.tbc.world.combat.GearWear;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
+import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.map.AreaTable;
@@ -109,7 +110,8 @@ public final class WorldBootstrap {
                     conf.getInt("TickMetrics.ReportSec", 60));
             org.tbc.world.companion.CompanionCalloutConfig.set(
                     org.tbc.world.companion.CompanionCalloutConfig.fromConf(conf));
-            org.tbc.world.classless.HeroTrainerXp.configure(conf);
+            HeroTrainerXp.configure(conf);
+            log.info("Setting: {} is {}", HeroTrainerXp.ENABLE, conf.getBool(HeroTrainerXp.ENABLE, false) ? "on" : "off");
             org.tbc.world.Deviation.configure(conf);
             CalmPace.configure(conf);
             FreeEquipment.configure(conf);

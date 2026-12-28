@@ -111,9 +111,9 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
 
     @TC-9.13 @auto
     Scenario: De kapel knielt
-      Gegeven personage "Ashbearer" op tester27 staat in de tuin met de Corrupted Ashbringer in de hand
-      Als ik de twee Scarlet Myrmidons voor de deur dood en naar de deur van de kapel loop
-      Dan gaat de deur open en roept Mograine "Bow down! Kneel before the Ashbringer!"
+      Gegeven personage "Ashbearer" op tester27 staat bij de ingang van de kathedraal met de Corrupted Ashbringer in de hand
+      Als ik binnenkom en door de tuin naar de kapel loop
+      Dan gaat de deur van de kapel open en roept Mograine "Bow down! Kneel before the Ashbringer!"
       En zijn de Scarlets in de kapel vriendelijk
 
     @TC-9.14 @auto

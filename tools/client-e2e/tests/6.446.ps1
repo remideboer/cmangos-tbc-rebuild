@@ -5,10 +5,11 @@
     Seconds = 80
     Patience = 30
     Casts = $false
-    Helpers = TalkKeys 'Grumnus Steelshaper' @{ F2 = '/run ClientE2E_Learn("Truesilver Gauntlets")' }
+    Helpers = TalkKeys 'Grumnus Steelshaper' @{ F2 = '/run ClientE2E_Learn("Truesilver Gauntlets")'; F3 = '/run ClientE2E_Choose("I require training.")' }
     Watch = @{ skill = 'Blacksmithing'; money = $true }
     Steps = @(
-        TalkTo 'Grumnus Steelshaper' 'trainer'
+        # He has a quest too, so he shows a menu first.
+        TalkTo 'Grumnus Steelshaper' 'trainer' -then 'F3'
         LookFor 'list' 3
         PressOnce 'F2' 'learn' 5
     )

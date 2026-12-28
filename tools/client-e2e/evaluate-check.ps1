@@ -1542,6 +1542,14 @@ foreach ($case in @($log, 'on', 'on'), @($log[0..1], 'off', 'off'), @(($log + '1
     $got = SettingState $case[0] 'FreeEquipment.Enable'
     if ($got -ne $case[1]) { throw "setting $($case[2]) : expected $($case[1]), got $got" }
 }
+# A build before the line of Hero.TrainerXp.Enable says nothing: then the settings file, if nobody wrote in it after the start (round 27).
+$conf = '# Hero.TrainerXp.Enable = 0', 'Hero.TrainerXp.Enable = 1', 'Hero.TrainerXp.Other = 0'
+$start = [datetime] '2026-12-28 21:01'
+foreach ($case in @($conf, '20:00', 'on', 'on'), @(($conf + 'Hero.TrainerXp.Enable = 0'), '20:00', 'off', 'the last line counts'), @($conf, '21:30', 'unknown', 'written after the start'), @($conf[0, 2], '20:00', 'unknown', 'not in the file')) {
+    $cases++
+    $got = SettingInFile $case[0] ([datetime] "2026-12-28 $($case[1])") $start 'Hero.TrainerXp.Enable'
+    if ($got -ne $case[2]) { throw "setting in the file, $($case[3]) : expected $($case[2]), got $got" }
+}
 
 # A login that failed says nothing about the ability.
 $test = '6.4'
@@ -2162,16 +2170,16 @@ Expect 'INCONCLUSIVE' (Chapel ((Without (Without $good '14?.*') '15*') + '215.00
 # --- 9.13 The Corrupted Ashbringer
 $test = '9.13'
 $words = "96.00|said|by=$he;text=I had no idea what my father's blade could do. text", '113.00|said|by=Highlord Mograine;text=Renault...', "116.00|said|by=$he;text=Father... But... How?", '121.00|said|by=Highlord Mograine;text=Did you think that your betrayal would be forgotten? I AM ASHBRINGER.', "127.00|said|by=$he;text=Forgive me, father! Please...", '139.00|said|by=Highlord Mograine;text=You are forgiven...'
-$good = @('0.00|ready|Ashbearer', '0.10|combat|on=0') + (Met 'guards' 0.1 18) + '18.00|combat|on=1' + '30.00|death|Scarlet Myrmidon' + (Met 'first' 18.1 30.1) + '48.00|death|Scarlet Myrmidon' + (Met 'second' 30.2 48.1) + '53.00|combat|on=0' + "60.00|said|by=$he;text=Bow down! Kneel before the Ashbringer!" +
-    (Met 'door' 48.2 60.1) + (Met 'chapel' 60.2 90) + $words + (Met 'blade' 90.1 96.1) + (Met 'father' 96.2 113.1) + (Met 'forgiven' 113.2 139.1) + (Met 'stay' 139.2 143.3) + '143.40|done|hits=0'
+$good = @('0.00|ready|Ashbearer', '0.10|combat|on=0') + "2.00|said|by=$he;text=Bow down! Kneel before the Ashbringer!" +
+    (Met 'door' 0.1 2.1) + (Met 'chapel' 2.2 90) + $words + (Met 'blade' 90.1 96.1) + (Met 'father' 96.2 113.1) + (Met 'forgiven' 113.2 139.1) + (Met 'stay' 139.2 143.3) + '143.40|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'Kneel before' (Verdict ((Without (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 60 }) + (Late 'door' 48.2 88.2)) '*Kneel*') + '88.30|done|hits=0')) 'nobody greets him'
+ExpectFail 'Kneel before' (Verdict ((Without (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 1 }) + (Late 'door' 0.1 20.1)) '*Kneel*') + '20.20|done|hits=0')) 'nobody greets him'
 ExpectFail 'nobody in the chapel attacks' (Verdict ($good + '75.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Ashbearer;amount=20;crit=0')) 'a monk strikes'
 ExpectFail 'Highlord forgives' (Verdict ((Without $good '*forgiven...') -replace '^143.40', '155.00')) 'he is gone before his last words'
 ExpectFail 'within 10 seconds' (Verdict ($good -replace '^96.00\|said', '108.00|said')) 'Mograine waits too long'
 ExpectFail 'breaks the scene' (Verdict ($good + '118.00|combat|on=1')) 'a fight in the scene'
-Expect 'INCONCLUSIVE' (Verdict ((Without (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 61 })) '*chapel') + (Late 'chapel' 60.2 120.2) + '120.30|done|hits=0')) 'the way was not found'
-ExpectSetup 'no blow on a Myrmidon' (Verdict ('0.00|ready|Ashbearer', '40.00|setup|no blow on a Myrmidon', '40.00|done|hits=0')) 'nobody there'
+Expect 'INCONCLUSIVE' (Verdict ((Without (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 2.15 })) '*chapel') + (Late 'chapel' 2.2 122.2) + '122.30|done|hits=0')) 'the way was not found'
+ExpectFail 'nobody in the chapel attacks' (Verdict ($good + '12.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Myrmidon;to=Ashbearer;amount=20;crit=0')) 'a Myrmidon on the way does not know the sword'
 
 # --- The definitions themselves: the observer knows every condition and the runner every key.
 $scenarios = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'scenarios.csv') -Delimiter ';'
@@ -4175,6 +4183,14 @@ $answer = '{"now":123456,"x":10,"y":20.5,"attackers":[{"guid":"f13000a1","name":
 $line = ChaseLine 1 $answer
 if ($line -notmatch '^chase step=1 at=123456 me=10\.0/20\.5 who=f13000a1=Vile Familiar/13\.0/24\.5/0\.[23],f13000a2=Felstalker/1\.0/2\.0/$') { throw "chase line: $line" }
 $answer.attackers = @(); if ((ChaseLine 1 $answer) -ne 'chase step=1 at=123456 me=10.0/20.5 who=') { throw 'somebody follows, and nobody was there' }
+# The log of the player has no blows between two others: a step that waits there for one never ends (6.439 in round 27). Those are 'ally'.
+foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -Filter '*.ps1') {
+    $script = & $path.FullName
+    foreach ($look in $script.Steps | ForEach-Object { $_.Observe } | Where-Object { $_.cond -eq 'log' -and $_.by -and $_.to }) {
+        if ("$($look.by) $($look.to)" -notmatch [regex]::Escape($script.Character)) { throw "$($path.BaseName) : step $($look.name) waits for a blow that is not in the log of the player" }
+    }
+}
+$cases++
 # A walker with keys that are held up to a tenth too long or too short comes to the end of every route in the tests.
 foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -Filter '*.ps1' | Where-Object { (Get-Content -Raw -LiteralPath $_.FullName) -match 'Route = ' }) {
     $row = @($scenarios | Where-Object test -eq $path.BaseName)[0]
@@ -4239,6 +4255,10 @@ $one = 'f1=Vile Familiar'
 $way = (@(Chased 0 1000 3000 '-93.5/-4294.8' "$one/-95.0/-4295.0/0.0") + @(Chased 1 3500 5000 '-110.0/-4287.0' "$one/-105.0/-4288.0/0.3") + @(Chased 2 6000 9000 '-132.0/-4282.4' "$one/-130.0/-4283.0/0.1")) -join "`n"
 Expect 'PASS' (Verdict $good 20 $way) 'good record'
 ExpectFail 'come along' (Verdict $good 20 ($way -replace 'f1=Vile Familiar/-130', 'f2=Vile Familiar/-130')) 'another familiar at the end of the way'
+# Run 20261228-211826: attacked two seconds after the login, before the runner had asked the world for the first time.
+$late = (Without ($way -split "`n") 'chase step=0*') -join "`n"
+Expect 'PASS' (Verdict $good 20 $late) 'the first look is on the way'
+ExpectFail 'come along' (Verdict $good 20 ($late -replace 'f1=Vile Familiar/-130', 'f2=Vile Familiar/-130')) 'and then nobody comes along'
 ExpectFail 'floats or sinks' (Verdict $good 20 ($way -replace '/0\.3', '/3.1')) 'through the air down the slope'
 ExpectSetup 'no familiar came' (Verdict (@($good[0..2]) + '0.10|step|attacked' + '75.10|timeout|attacked' + '75.10|setup|no familiar came' + '75.20|done|hits=0')) 'nobody attacks'
 
@@ -4437,6 +4457,8 @@ $good = @('0.00|ready|Wolfslayer') + (Met 'select' 0.1 1) + (Met 'pull' 1.1 4) +
     "26.10|death|$void" + "29.00|death|$void" + "33.00|death|$void" + "37.00|death|$void" + (Met 'kill' 26.1 66.1) + '67.00|who|name=none' + (Met 'left' 66.2 70.2) + '70.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Arugal calls' (Verdict ((Without (Without $good '*Who dares*') '*call') + (Late 'call' 9.1 17.1))) 'not a word'
+# Run 20261228-212927: he called in the same moment as the wolf died, the script waited for a second call and stopped there.
+Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 9.05 }) + '9.04|said|by=Archmage Arugal;text=Who dares interfere with the Sons of Arugal?' + (Late 'call' 9.1 17.1) + '17.20|done|hits=0')) 'the script did not get to the voidwalkers'
 ExpectFail 'Voidwalkers come' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 9.3 }) + (Late 'walkers' 9.3 34.3) + '34.40|done|hits=0')) 'nobody comes'
 ExpectFail 'before the flash' (Verdict ($good -replace '^21\.90?\|', '12.00|')) 'much too early'
 ExpectFail 'Four of them' (Verdict (Without $good '37.00*')) 'three'
@@ -4543,6 +4565,8 @@ $other = "window=gossip;kind=available;name=[5] Malin's Request"
 $good = @('0.00|ready|Gossip') + (Talked 'Archmage Malin' 'gossip' 15) + "16.50|entry|$option" + "16.50|entry|$other" + (Met 'option' 17.1 17.2) + '18.00|windowgone|name=gossip' + (Met 'closed' 17.3 18.1) +
     (Hand 19 'Return to Jaina') + (Met 'abandon' 18.2 21.2) + (Talked 'Archmage Malin' 'gossip' 22 2) + "23.50|entry|$other" + (Met 'look' 24.1 26.1) + '26.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
+# Round 27: the levels of the quests in the lab database are not those of its first copy.
+Expect 'PASS' (Verdict ($good -replace '\[5\]', '[32]')) 'another level of the quest'
 ExpectFail 'option to Theramore' (Verdict ($good + "23.50|entry|$option")) 'the option stays'
 ExpectFail 'other quest of Malin' (Verdict (Without $good "23.50|entry|*")) 'the new conversation is empty'
 ExpectSetup 'not given up: the button was not there' (Verdict ((Without $good '*Return to Jaina*') + (Hand 19 'Return to Jaina' 'not there'))) 'no such quest'
@@ -4674,7 +4698,9 @@ $good = @('0.00|ready|Clothgiver', '0.50|bag|i2592=60;i14047=40') + (Talked 'Cla
     (Talked 'Clavicus Knavingham' 'gossip' 21 2) + "22.50|entry|$rune" + (Met 'after' 23.1 25.1) + '25.50|windowgone|name=gossip' + (Handed 'first' 25.2 'i2592=0;i14047=20') + (Talked 'Clavicus Knavingham' 'gossip' 29 3) + "30.50|entry|$rune" + '31.50|windowgone|name=gossip' +
     (Handed 'second' 31.1 'i2592=0;i14047=0') + (Talked 'Clavicus Knavingham' 'gossip' 35 4) + "36.50|entry|$rune" + (Met 'look' 37.1 39.1) + '39.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace '\[9\]', '[60]')) 'another level of the quest'
 ExpectFail 'wool is gone from the list' (Verdict ($good + "22.50|entry|$wool")) 'the wool can be handed in again'
+ExpectFail 'wool is gone from the list' (Verdict (($good + "22.50|entry|$wool") -replace '\[9\]', '[60]')) 'the wool can be handed in again, with another level'
 ExpectFail '60 Wool Cloth' (Verdict ($good -replace 'i2592=0', 'i2592=60')) 'the wool stays'
 ExpectFail 'other 20' (Verdict ($good -replace 'i14047=0', 'i14047=20')) 'the second time takes nothing'
 ExpectFail 'first time takes 20' (Verdict ($good -replace 'i2592=0;i14047=20', 'i2592=0;i14047=0')) 'the first time takes all'
@@ -4688,6 +4714,8 @@ $good = @('0.00|ready|Threetrades') + $two + (Talked 'Lilyssia Nightbreeze' 'tra
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'not grey' (Verdict ((Without (Without $good '*|pressed|*') '*skill1*') + (Hand 20.5 'Alchemy' 'grey'))) 'a grey button'
 ExpectFail 'does not ask' (Verdict ((Without $good '*skill1*') + '20.60|window|name=popup;by=none;text=You can only learn two professions')) 'a question'
+# Run 20261228-214740: the runner logs out in the street after the test, and the client counts the seconds down.
+Expect 'PASS' (Verdict ($good + '33.29|window|name=popup;by=Lilyssia Nightbreeze;text=20 Seconds until logout')) 'the logout after the test'
 ExpectFail 'Alchemy is among' (Verdict (Without $good '*skill1*')) 'nothing learned'
 ExpectSetup 'learned already' (Verdict ($good -replace 'kind=available', 'kind=used')) 'done before'
 ExpectSetup 'two professions' (Verdict (Without $good '*skill3*')) 'only one at the start'
@@ -4750,6 +4778,7 @@ $good = @('0.00|ready|Haircut') + (Talked 'Shav Cutiss' 'gossip' 15 '' $welcome)
     (Met 'welcome' 17.1 19.1) + '19.50|window|name=gossip;by=Shav Cutiss;text=You are young, Haircut. Let it grow until something with claws grabs it.' + (Met 'advice' 19.2 19.6) + "20.50|window|name=gossip;by=Shav Cutiss;text=$welcome" + (Met 'back' 19.7 20.6) +
     '21.00|windowgone|name=gossip' + '21.10|said|by=Shav Cutiss;text=There. You look splendid, Haircut.' + (Met 'trim' 20.7 24.7) + '24.80|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace '\[5\]', '[7]')) 'another level of the quest'
 ExpectFail 'name of the player' (Verdict ($good -replace 'Welcome, Haircut!', 'Welcome, $N!')) 'no name'
 ExpectFail 'three choices' (Verdict (Without $good '*Not today*')) 'two choices'
 ExpectFail 'window closes' (Verdict (Without $good '*|windowgone|*')) 'the window stays'

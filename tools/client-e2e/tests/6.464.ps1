@@ -20,7 +20,7 @@
         if (!$welcome) { return }
         $text = "$(TextOf 'gossip' $welcome.To)"; $rows = @(Rows 'gossip' $welcome.To)
         Check 'The welcome has the name of the player' ($text -eq 'Welcome, Haircut! My knife is sharp and my hand is steady. Mostly.') $text
-        Check 'There are three choices and the riddle' (@($rows | Where-Object kind -eq 'gossip').Count -eq 3 -and $rows.name -contains "[5] The Barber's Riddle") ($rows.name -join ', ')
+        Check 'There are three choices and the riddle' (@($rows | Where-Object kind -eq 'gossip').Count -eq 3 -and (Titles $rows) -contains "The Barber's Riddle") ($rows.name -join ', ')
         if ($advice) { Check 'The advice is the one for a young character' $advice.Met "$(TextOf 'gossip' $advice.To)" }
         if ($back) { Check 'The other choice goes back to the welcome' $back.Met "$(TextOf 'gossip' $back.To)" }
         if (!$trim) { return }

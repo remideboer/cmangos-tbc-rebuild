@@ -212,6 +212,9 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     . $definition.Judge
     # Run 20261227-062818 of 6.287: the strike missed, nothing was judged, and only the packet of the cast was left to pass.
     if (!$checks.Count) { Check 'Something was judged' $null 'what the test is about did not happen' }
+    # Run 20261228-212927 of 7.7 passed on its first check: the script had stopped before the rest.
+    $halt = Last @($lines | Where-Object Kind -eq 'timeout')
+    if ($halt -and $checks.Result -notcontains 'fail' -and $definition.Steps.Count -and "$($halt.Text)" -ne $definition.Steps[-1].Observe.name) { Check 'The script came to its end' $null "it stopped at '$($halt.Text)'" }
     if ($definition.Ticks) { Check 'The server breaks off no tick' ($TickErrors -eq 0) "$TickErrors in world.log" }
     # A test about the spell of an enemy casts nothing itself.
     if ($Packets -and $definition.Casts -ne $false) { Check 'Server received the cast' ($Packets -match 'CMSG_CAST_SPELL') 'recent_packets' }

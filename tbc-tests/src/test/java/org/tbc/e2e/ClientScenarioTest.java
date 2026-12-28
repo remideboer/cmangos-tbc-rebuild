@@ -19,6 +19,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -68,6 +69,8 @@ class ClientScenarioTest {
     private static final float SAME_PLACE = 3f;
     /** So far under the ground a character falls through the world. */
     private static final float OFF_GROUND = 1.5f;
+    /** The runner refuses a character that the world calls so far under the ground at its start. */
+    private static final float SINKS_IN = 0.2f;
     private static final float CAVE = 20f;
     /** A route is looked at every so many yards, and the floor is this much higher or lower there at most. */
     private static final float LOOK_YARDS = 2f;
@@ -396,6 +399,10 @@ class ClientScenarioTest {
         }
 
         private void checkGround() {
+            float sinks = world.terrain.at(p.mapId, p.x, p.y, p.z) - p.z;
+            if (sinks > SINKS_IN && sinks < LineOfSight.FLOOR_STEP_YARDS) {
+                problems.add(String.format("starts %.1f yards under the ground", sinks));
+            }
             if (!Float.isNaN(world.surfaces().floorInRange(p.mapId, p.x, p.y, p.z, OFF_GROUND))) {
                 return;
             }

@@ -392,9 +392,8 @@ Conversations; the world needs a new start before the round, because most of the
 
 Again, with another script since round 26: `6.34`, `6.251`, `6.439`, `6.468`, `6.469`, `7.5`, `7.7`, `9.13` and `9.7`, each after a new start of the world.
 
-The column `round` of `scenarios.csv` has the order of round 27: 33 runs, an estimated 75 minutes and 8 more for the build and the restart. The repeats and
-the new fights come first, then the windows: trainer, quest, shop, flight. For round 28 stay `4.9`, `4.10`, `6.464` with `6.465`, `6.358` with `6.359`, `6.361` with `6.369`, and `6.46` and
-`6.139`, whose places changed. There is no script yet for a stable or an auction house. When time runs out, the end of the list goes to round 28 too.
+The column `round` of `scenarios.csv` has the order of round 28: 18 runs, first what round 27 did not decide, then what had to wait. `6.421` follows after
+the repair of D-87, together with `6.206`. There is no script yet for a stable or an auction house.
 
 A case with a `-relog` script passes only when both pass. The second refuses to judge when another login came in between.
 
@@ -444,6 +443,30 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
+### After round twenty-seven, 28 December on 7b4b15d1
+
+Of the 33 tests 24 pass, eight are not decided, and `6.475` did not start. None fails on the server. Fourteen passed at once, seven in a second try in
+the same round, and three when the same record was judged again after a repair of the check. D-83 is confirmed: with the companion first, Mograine
+yells and the chapel helps him. New is D-87: a tamed animal gets the name of the creature and not that of its family.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.34` | The lion could not be selected by its name any more | `/assist` on the companion |
+| `6.439` | The script waited in the log of the player for a bite in the companion, which is not there. In the second try the companion was dead | It waits for the blow on the watched companion, and `evaluate-check.ps1` refuses that mistake in every script |
+| `6.469` | Forty seconds gave eight blows of the companion; ten are asked | 62 seconds; passes |
+| `6.472` | The walk ended 14 yards from VanCleef, who notices level 28 within 12 | Four yards further |
+| `6.473` | At the end of the walk the mage looked past VanCleef | The last three yards go towards him |
+| `6.474` | The first attack came before the first look of the runner | Then the first look on the way counts; passes |
+| `6.475` | The start was 0.8 yards under the ground | On the ground, and `ClientScenarioTest` refuses more than 0.2 |
+| `7.7` | Arugal called at the death itself, the script waited for a second call and stopped, and the test passed on that one check | The script goes on, and a script that stops halfway never passes any more |
+| `9.13` | The greeting belongs to the entrance of the wing (area trigger 4089), and the character started past it | Starts at the entrance and walks to the chapel |
+| `9.7` | Without Consecration the Scarlets went for the healers, who died within half a minute, and then the paladin | Consecration from the start |
+| `6.421` | The pet has the name of the wild tiger (D-87), so the script selected the pet | Waits for the repair of D-87 |
+| `6.445` | The check took the countdown of the logout for a question | It looks at the seconds after the press; passes |
+| `6.446` | Grumnus has a quest too and shows a menu first | The script chooses training; passes |
+| `2.10`, `6.392`, `6.464` | They named the level before the title of a quest, and the levels in the lab database have changed | Titles are compared without it; the first two pass |
+| `4.6`, `4.7`, `4.8` | The world wrote no line about `Hero.TrainerXp.Enable`, so the runner refused | The world writes it, and without the line the runner reads `local-mangosd.conf`, if that is older than the start; they pass |
 
 ### After round twenty-six, 28 December on a3c6597a
 
@@ -945,7 +968,7 @@ By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a c
 
 ## The cases that never ran
 
-210 of the 571 cases have no result yet, and of 12 it is not decided. The table sorts the 224 that had none before round 26, and what came later, by what a script needs; which group a case is in is an estimate until somebody tries it:
+192 of the 571 cases have no result yet, of 11 it is not decided, and `9.7` counts as failed until it passes. The table sorts the 224 that had none before round 26, and what came later, by what a script needs; which group a case is in is an estimate until somebody tries it:
 
 | Group | Cases | Which |
 |---|---|---|

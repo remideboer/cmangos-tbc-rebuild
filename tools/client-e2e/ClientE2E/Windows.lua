@@ -141,7 +141,8 @@ observer.conditions.nowindow = function(s) return open[s.window] == nil end
 -- The list of the window has this name, of this kind when the step names one.
 observer.conditions.entry = function(s)
     for line in pairs(entries[s.window] or {}) do
-        if string.find(line .. ";", ";name=" .. s.entry .. ";", 1, true) and (not s.kind or string.find(line, ";kind=" .. s.kind .. ";", 1, true))
+        -- Without the level that the server puts before the title of a quest.
+        if string.find(string.gsub(line, ";name=%[%d+%] ", ";name=") .. ";", ";name=" .. s.entry .. ";", 1, true) and (not s.kind or string.find(line, ";kind=" .. s.kind .. ";", 1, true))
             and (not s.rank or string.find(line, ";rank=" .. s.rank .. ";", 1, true)) then return true end
     end
     return false

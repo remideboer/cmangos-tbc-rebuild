@@ -7,3 +7,9 @@ function SettingState([string[]] $log, [string] $name) {
     }
     $state
 }
+# For a world that does not write a line about this setting: what the file says that it read at its start.
+function SettingInFile([string[]] $conf, [datetime] $written, [datetime] $started, [string] $name) {
+    $line = @($conf | Where-Object { $_ -match "^\s*$([regex]::Escape($name))\s*=" })[-1]
+    if (!$line -or $written -ge $started) { return 'unknown' }
+    if ($line -match '=\s*"?1"?\s*$') { 'on' } else { 'off' }
+}

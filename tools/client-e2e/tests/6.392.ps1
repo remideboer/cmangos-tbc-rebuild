@@ -15,7 +15,7 @@ function HandIn([string] $key, [string] $name) {
     Watch = @{ bag = @(2592, 14047) }
     Steps = @(
         TalkTo 'Clavicus Knavingham' 'gossip'
-        @{ Keys = @(); Observe = @{ name = 'offer'; cond = 'entry'; window = 'gossip'; entry = '[9] A Donation of Wool'; seconds = 6; setup = 'the wool was handed in already: only a new start of the world undoes that' } }
+        @{ Keys = @(); Observe = @{ name = 'offer'; cond = 'entry'; window = 'gossip'; entry = 'A Donation of Wool'; seconds = 6; setup = 'the wool was handed in already: only a new start of the world undoes that' } }
         HandIn 'F2' 'wool'
         TalkTo 'Clavicus Knavingham' 'gossip' 2
         LookFor 'after'
@@ -37,12 +37,12 @@ function HandIn([string] $key, [string] $name) {
         if ($after) {
             $rows = @(Rows 'gossip' $after.To)
             Check 'The 60 Wool Cloth are gone' ((Held 'bag' $after.To).F.i2592 -eq 0) (Held 'bag' $after.To).Text
-            Check 'The quest for wool is gone from the list' ($rows.Count -and $rows.name -notcontains '[9] A Donation of Wool') ($rows.name -join ', ')
+            Check 'The quest for wool is gone from the list' ($rows.Count -and (Titles $rows) -notcontains 'A Donation of Wool') ($rows.name -join ', ')
         }
         if ($third) { Check 'The first time takes 20 Runecloth' ((Held 'bag' $third.To).F.i14047 -eq 20) (Held 'bag' $third.To).Text }
         if ($look) {
             Check 'The second time takes the other 20' ((Held 'bag' $look.To).F.i14047 -eq 0) (Held 'bag' $look.To).Text
-            Check 'The quest for runecloth is still in the list' (@(Rows 'gossip' $look.To).name -contains '[9] Additional Runecloth') (@(Rows 'gossip' $look.To).name -join ', ')
+            Check 'The quest for runecloth is still in the list' ((Titles @(Rows 'gossip' $look.To)) -contains 'Additional Runecloth') (@(Rows 'gossip' $look.To).name -join ', ')
         }
     }
 }

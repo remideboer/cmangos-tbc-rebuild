@@ -9,7 +9,7 @@ $enemy = 'Hulking Mountain Lion'
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no lion' } }
-        @{ Keys = @('F8'); Every = 5000; Observe = @{ name = 'bitten'; cond = 'log'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; to = 'to=Consoler'; seconds = 40; setup = 'the lion did not bite the companion' } }
+        @{ Keys = @('F8'); Every = 5000; Observe = @{ name = 'bitten'; cond = 'ally'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; to = 'to=Consoler'; seconds = 40; setup = 'the lion did not bite the companion' } }
         @{ Keys = @('F5'); Every = 900; Observe = @{ name = 'friend'; cond = 'unit'; who = 'target'; unit = 'Consoler'; seconds = 10; setup = 'the companion was not selected' } }
         @{ Keys = @('1'); Every = 2500; Observe = @{ name = 'blessing'; cond = 'buff'; who = 'target'; spell = 'Blessing of Sacrifice'; seconds = 10; setup = 'no Blessing of Sacrifice on the companion' } }
         @{ Keys = @(); Observe = @{ name = 'shared'; cond = 'wait'; wait = 12; seconds = 14 } }

@@ -152,6 +152,11 @@ if (@(Unread).Count) { throw "Enemies see and walk through what the world could 
 if ($definition.Setting) {
     . (Join-Path $PSScriptRoot 'setting.ps1')
     $state = SettingState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Setting: ' | ForEach-Object Line) $definition.Setting
+    if ($state -eq 'unknown') {
+        $file = Get-Item -LiteralPath (Above 'conf\local-mangosd.conf')
+        $listens = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($listens) { $state = SettingInFile (Get-Content -LiteralPath $file.FullName) $file.LastWriteTime (Get-Process -Id $listens.OwningProcess).StartTime $definition.Setting }
+    }
     if ($state -ne 'on') { throw "$Test needs $($definition.Setting) = 1 at the start of the world; world.log says: $state." }
 }
 $world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1

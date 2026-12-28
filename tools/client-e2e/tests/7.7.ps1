@@ -13,7 +13,7 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; setup = 'no Fenrus with full health' } }
         @{ Keys = @('W:300', 'F7'); Every = 900; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 30; setup = 'no blow on Fenrus' } }
         @{ Keys = @('F7'); Every = 2500; Observe = @{ name = 'fall'; cond = 'death'; unit = $enemy; seconds = 90; setup = 'Fenrus did not die' } }
-        @{ Keys = @(); Observe = @{ name = 'call'; cond = 'said'; text = 'Who dares interfere'; seconds = 8 } }
+        @{ Keys = @(); Observe = @{ name = 'call'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'walkers'; cond = 'unit'; who = 'target'; unit = $walker; seconds = 25 } }
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Wrath'; to = "to=$walker"; seconds = 15; setup = 'Holy Wrath struck no voidwalker' } }
         @{ Keys = @('F8', 'A:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'wait'; wait = 40; seconds = 42 } }
@@ -26,7 +26,7 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         if (!$death -or !$call) { return }
         $line = First (Lines 'said' 'by=Archmage Arugal', 'Who dares interfere with the Sons of Arugal?')
         Check 'Arugal calls' $(if ($line) { $line.At -ge $death.At - 1 } else { $false }) $(if ($line) { '{0:0.0} s after the death' -f ($line.At - $death.At) } else { 'not a word' })
-        if (!$there) { return }
+        if (!$there) { Check 'Voidwalkers come' $null 'the script did not get there'; return }
         Check 'Voidwalkers come' $there.Met $(if ($there.Met) { '{0:0.0} s after the death' -f ($there.To - $death.At) } else { 'nobody to select' })
         if ($there.Met) { Check 'not before the flash' ($there.To - $death.At -ge 10) ('{0:0.0} s' -f ($there.To - $death.At)) }
         if (!$left) { return }

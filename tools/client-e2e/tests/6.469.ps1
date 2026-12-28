@@ -3,6 +3,7 @@ $enemy = 'Hulking Mountain Lion'
 @{
     Account = 'tester29'; Character = 'Minder'; NeedsCommit = 'acf62802'
     Seconds = 130
+    Casts = $false # the companion fights
     Patience = 5 # the lion can still be fighting: no logout, the client is closed
     Helpers = @{ F2 = '/say .companion summon Punchbag'; F5 = '/target Punchbag'; F8 = '/petattack'; F9 = "/target $enemy" }
     Watch = @{ chat = $true; ally = 'Punchbag'; enemy = $enemy; own = $true }
@@ -12,7 +13,7 @@ $enemy = 'Hulking Mountain Lion'
         @{ Keys = @('F8'); Every = 5000; Observe = @{ name = 'bitten'; cond = 'ally'; kind = 'SWING_DAMAGE'; by = "by=$enemy"; seconds = 30; setup = 'the lion did not bite the companion' } }
         @{ Keys = @('F5'); Every = 900; Observe = @{ name = 'friend'; cond = 'unit'; who = 'target'; unit = 'Punchbag'; seconds = 10; setup = 'the companion was not selected' } }
         # Nobody heals: the lion turned on the priest and killed her (round 26).
-        @{ Keys = @(); Observe = @{ name = 'fight'; cond = 'wait'; wait = 40; seconds = 43 } }
+        @{ Keys = @(); Observe = @{ name = 'fight'; cond = 'wait'; wait = 62; seconds = 65 } }
     )
     NotProven = 'The word "Crushing" in the combat log window: the add-on reads the event behind it'
     Judge = {

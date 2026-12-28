@@ -22,7 +22,7 @@
         if (!$look) { return }
         $rows = @(Rows 'gossip' $look.To)
         # The other quest of Malin shows that the new conversation has arrived.
-        Check 'The other quest of Malin is still there' ($rows.name -contains "[5] Malin's Request") ($rows.name -join ', ')
+        Check 'The other quest of Malin is still there' ((Titles $rows) -contains "Malin's Request") ($rows.name -join ', ')
         Check 'The option to Theramore is gone' (!@($rows | Where-Object { $_.name -like '*Theramore*' }).Count) ($rows.name -join ', ')
     }
 }

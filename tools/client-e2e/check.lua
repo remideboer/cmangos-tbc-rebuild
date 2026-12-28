@@ -888,6 +888,7 @@ do
     function TaxiNodeCost(i) return routes[i][3] end
 
     run(plan({ { name = "open", cond = "window", window = "gossip", text = "Welcome", seconds = 60 },
+        { name = "riddle", cond = "entry", window = "gossip", entry = "The Barber's Riddle", seconds = 60 },
         { name = "lesson", cond = "entry", window = "trainer", entry = "Heroic Strike", kind = "available", rank = "Rank 2", seconds = 60 },
         { name = "closed", cond = "nowindow", window = "trainer", seconds = 60 } }, { windows = true }))
     tick(4); assert(not has("window|") and not has("met|"))
@@ -898,7 +899,8 @@ do
     tick(4)
     assert(has("window|name=gossip;by=Shav Cutiss;text=Hail, Haircut, sit.") and not has("met|open"))
     assert(has("entry|window=gossip;kind=gossip;name=What would suit me?") and has("kind=available;name=The Barber's Riddle"))
-    frames.GossipGreetingText.text = "Welcome"; options = { "Train me.", "trainer" }; tick(4)
+    frames.GossipGreetingText.text = "Welcome"; options = { "Train me.", "trainer" }; available = { "[60] The Barber's Riddle", 60, nil }; tick(4)
+    tick(4); assert(has("name=[60] The Barber's Riddle") and has("met|riddle")) -- a step names a title without its level
     assert(has("met|open") and has("entrygone|window=gossip;kind=gossip;name=What would suit me?") and count("name=Train me.") == 1)
     -- A button by the words it begins with; a hidden one and a grey one are not pressed.
     widget("GossipTitleButton1", "The Barber's Riddle"); widget("GossipTitleButton2", "Train me.").shown = false

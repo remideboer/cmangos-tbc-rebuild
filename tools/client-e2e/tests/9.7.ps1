@@ -23,7 +23,8 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'pull'; cond = 'ally'; kind = 'SWING_'; by = 'by=Verger'; to = "to=$enemy"; seconds = 30; setup = 'Verger did not strike Mograine first' } }
         # Then he takes a monk, so that Mograine turns to the paladin: only on the player does the client show how long the hammer lasts.
         @{ Keys = @('F11'); Every = 60000; Observe = @{ name = 'monk'; cond = 'wait'; wait = 1; seconds = 3 } }
-        @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
+        # Consecration from the start: without it they left the paladin for the healers, who died within half a minute (round 27).
+        @{ Keys = @('2', 'F7', 'W:400'); Every = 900; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
         @{ Keys = @('2', 'F7'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'wait'; wait = 22; seconds = 25 } }
         @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; seconds = 150; setup = 'Mograine did not fall' } }
         @{ Keys = @('F4', '2'); Every = 1200; Observe = @{ name = 'smite'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Smite'; by = "by=$she"; seconds = 30 } }

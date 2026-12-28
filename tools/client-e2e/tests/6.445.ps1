@@ -22,7 +22,7 @@
         $list = Step 'list'; $learn = Step 'learn'
         if (!$learn) { return }
         Check 'The Train button is not grey' (Pressed 'Alchemy') (WhyNot 'Alchemy')
-        $asked = First @(Lines 'window' 'name=popup;' | Where-Object At -ge $learn.From)
+        $asked = First @(Lines 'window' 'name=popup;' | Where-Object { $_.At -ge $learn.From -and $_.At -le $learn.To })
         Check 'The client does not ask for a confirmation' (!$asked) "$($asked.Text)"
         foreach ($name in 'Alchemy', 'Blacksmithing', 'Leatherworking') {
             $skill = Last @($lines | Where-Object { $_.Kind -like 'skill*' -and $_.F.name -eq $name })

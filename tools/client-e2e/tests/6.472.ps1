@@ -12,8 +12,8 @@ $enemy = 'Edwin VanCleef'
     Watch = @{ log = $true; own = $true; combat = $true; position = $true; life = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'quiet'; cond = 'wait'; wait = 14; seconds = 16 } }
-        @{ Route = @(@(-74.5, -830.2), @(-73.5, -822)); Keys = @(); Observe = @{ name = 'front'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; to = 'to=Stowaway'; seconds = 40; setup = 'VanCleef did not come; perhaps the walk went another way, see the pictures' } }
-        @{ Route = @(@(-74.5, -830.2), @(-85, -830)); Keys = @('F8'); Every = 1000; Observe = @{ name = 'back'; cond = 'target'; unit = 'Stowaway'; full = 0; seconds = 25 } }
+        @{ Route = @(@(-74.5, -830.2), @(-73.5, -822), @(-77.5, -821)); Keys = @(); Observe = @{ name = 'front'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; to = 'to=Stowaway'; seconds = 40; setup = 'VanCleef did not come; perhaps the walk went another way, see the pictures' } }
+        @{ Route = @(@(-73.5, -822), @(-74.5, -830.2), @(-85, -830)); Keys = @('F8'); Every = 1000; Observe = @{ name = 'back'; cond = 'target'; unit = 'Stowaway'; full = 0; seconds = 25 } }
         @{ Keys = @(); Observe = @{ name = 'along'; cond = 'wait'; wait = 6; seconds = 8 } }
     )
     NotProven = 'That they do not walk through the wall and do not sink into the deck on the screen; see the pictures', 'That VanCleef notices the player at all, when he does not come: that is INCONCLUSIVE'
