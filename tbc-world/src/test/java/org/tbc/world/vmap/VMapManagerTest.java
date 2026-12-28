@@ -231,6 +231,132 @@ class VMapManagerTest {
         assertEquals(List.of(), visited(bih, 1.5f));
     }
 
+    /** Stormwind, Undercity, the Deadmines: 77 buildings with a canal, a moat or a pool had no floors and walls. */
+    @Test
+    void buildingWithWaterShouldHaveItsFloorAndBlockSight() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        Files.write(vmaps().resolve("floor.wmo.vmo"),
+                VMapFixture.model(floorTriangleAtQuery(10f), new int[]{0, 1, 2}, 3, 2));
+        VMapManager vmap = VMapManager.fromDataDir(dataDir);
+        assertEquals("", warned(() -> assertEquals(10f, vmap.getHeight(0, X, Y, 12f, 10f), 1e-3f)));
+        assertFalse(vmap.isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));
+    }
+
+    @Test
+    void unreadableBuildingShouldBeNamedInTheLogOnce() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        Path file = vmaps().resolve("floor.wmo.vmo");
+        byte[] whole = Files.readAllBytes(file);
+        Files.write(file, java.util.Arrays.copyOf(whole, whole.length - 20));
+        assertNamedOnce();
+        Files.write(file, new byte[64]);
+        assertNamedOnce();
+        Files.delete(file);
+        assertNamedOnce();
+    }
+
+    private void assertNamedOnce() {
+        VMapManager vmap = VMapManager.fromDataDir(dataDir);
+        String log = warned(() -> {
+            vmap.getHeight(0, X, Y, 12f, 10f);
+            vmap.getHeight(0, X, Y, 12f, 10f);
+        });
+        assertEquals(1, log.lines().count(), log);
+        assertTrue(log.contains("floor.wmo.vmo not loaded"), log);
+    }
+
+    /** The extractor writes no file for a doodad without collision, such as a book. */
+    @Test
+    void missingDoodadShouldStayOutOfTheLog() throws IOException {
+        writeNonTiledModel(0, floorTriangleAtQuery(10f), VMapFixture.HAS_BOUND | 1, "book.m2");
+        Files.delete(vmaps().resolve("book.m2.vmo"));
+        VMapManager vmap = VMapManager.fromDataDir(dataDir);
+        assertEquals("", warned(() -> assertEquals(Terrain.INVALID, vmap.getHeight(0, X, Y, 12f, 10f))));
+    }
+
+    /** Half of the objects on the continents: the first name with a closing NUL ended the reading of its map tile. */
+    @Test
+    void nameWithAClosingNulShouldNotHideTheBuildingsAfterIt() throws IOException {
+        VMapManager vmap = tileWithCrateAndFloor("crate.m2\0");
+        assertEquals("", warned(() -> assertEquals(10f, vmap.getHeight(0, X, Y, 12f, 10f), 1e-3f)));
+        assertFalse(vmap.isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));
+        Files.write(vmaps().resolve("crate.m2.vmo"), VMapFixture.model(floorTriangleAtQuery(11f), new int[]{0, 1, 2}));
+        assertEquals(11f, VMapManager.fromDataDir(dataDir).getHeight(0, X, Y, 12f, 10f), 1e-3f);
+    }
+
+    @Test
+    void mapTileThatStopsHalfwayShouldBeNamedInTheLog() throws IOException {
+        VMapManager vmap = tileWithCrateAndFloor("crate.m2");
+        Path tile = tileFile();
+        Files.write(tile, java.util.Arrays.copyOf(Files.readAllBytes(tile), (int) Files.size(tile) - 2));
+        String log = warned(() -> vmap.getHeight(0, X, Y, 12f, 10f));
+        assertTrue(log.contains(tile.getFileName() + " read in part"), log);
+    }
+
+    @Test
+    void isInLineOfSightWhenNoNumberShouldBeClear() throws IOException {
+        writeNonTiledFloor(0, floorTriangleAtQuery(10f));
+        assertTrue(VMapManager.fromDataDir(dataDir).isInLineOfSight(0, X, Y, 0f, X, Y, Float.NaN, true));
+    }
+
+    private Path tileFile() throws IOException {
+        int tileX = (int) (32 - X / Terrain.SIZE_OF_GRIDS);
+        int tileY = (int) (32 - Y / Terrain.SIZE_OF_GRIDS);
+        return vmaps().resolve(String.format("000_%02d_%02d.vmtile", tileY, tileX));
+    }
+
+    private VMapManager tileWithCrateAndFloor(String crate) throws IOException {
+        Files.write(vmaps().resolve("floor.wmo.vmo"),
+                VMapFixture.model(floorTriangleAtQuery(10f), new int[]{0, 1, 2}));
+        VMapFixture.tree(true, 2).write(vmaps().resolve("000.vmtree"));
+        VMapFixture.create().raw("VMAP_7.0").u32(2)
+                .spawn(VMapFixture.HAS_BOUND | 1, 1, new float[3], 1f, LO, HI, crate).u32(0)
+                .spawn(2, new float[3], 1f, LO, HI, "floor.wmo").u32(1)
+                .write(tileFile());
+        return VMapManager.fromDataDir(dataDir);
+    }
+
+    private static String warned(Runnable body) {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger("org.tbc.world.vmap");
+        var lines = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        lines.start();
+        logger.addAppender(lines);
+        try {
+            body.run();
+        } finally {
+            logger.detachAppender(lines);
+        }
+        return lines.list.stream().map(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
+                .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
+    /** StaticMapTree::getHeight looks on after a hit: whoever stands upstairs does not sink to the floor below. */
+    @Test
+    void getHeightWhenALowerFloorComesFirstShouldStillFindTheNearest() throws IOException {
+        float[] lower = floorTriangleAtQuery(5f);
+        float[] upper = floorTriangleAtQuery(10f);
+        float[] both = java.util.Arrays.copyOf(lower, 18);
+        System.arraycopy(upper, 0, both, 9, 9);
+        Path dir = vmaps();
+        Files.write(dir.resolve("house.wmo.vmo"), VMapFixture.model(both, new int[]{0, 1, 2, 3, 4, 5}));
+        VMapFixture.tree(false, 1).spawn(1, new float[3], 1f, LO, HI, "house.wmo").u32(0)
+                .write(dir.resolve("000.vmtree"));
+        assertEquals(10f, VMapManager.fromDataDir(dataDir).getHeight(0, X, Y, 12f, 20f), 1e-3f);
+        assertEquals(5f, VMapManager.fromDataDir(dataDir).getHeight(0, X, Y, 8f, 20f), 1e-3f);
+    }
+
+    @Test
+    void getHeightWhenTheLowerBuildingComesFirstShouldStillFindTheNearest() throws IOException {
+        Path dir = vmaps();
+        Files.write(dir.resolve("cellar.wmo.vmo"), VMapFixture.model(floorTriangleAtQuery(5f), new int[]{0, 1, 2}));
+        Files.write(dir.resolve("hall.wmo.vmo"), VMapFixture.model(floorTriangleAtQuery(10f), new int[]{0, 1, 2}));
+        VMapFixture.tree(false, 2)
+                .spawn(1, new float[3], 1f, LO, HI, "cellar.wmo").u32(0)
+                .spawn(2, new float[3], 1f, LO, HI, "hall.wmo").u32(1)
+                .write(dir.resolve("000.vmtree"));
+        assertEquals(10f, VMapManager.fromDataDir(dataDir).getHeight(0, X, Y, 12f, 20f), 1e-3f);
+    }
+
     @Test
     void isInLineOfSightWhenNoDataDirShouldBeClear() {
         assertTrue(VMapManager.fromDataDir(null).isInLineOfSight(0, X, Y, 0f, X, Y, 20f, true));

@@ -46,11 +46,22 @@ final class GroupModel {
         if (!r.chunk("LIQU")) {
             return null;
         }
-        int liquidSize = r.u32();
-        if (liquidSize > 0) {
-            r.skip(liquidSize);
+        if (r.u32() != 0) {
+            skipLiquid(r);
         }
         return new GroupModel(vertices, triangles, meshTree);
+    }
+
+    /**
+     * WmoLiquid::readFromFile: the tiles say how long it is. The length in the file (GetFileSize) leaves out the four
+     * bytes of the liquid type.
+     */
+    private static void skipLiquid(VMapReader r) {
+        int tilesX = r.u32();
+        int tilesY = r.u32();
+        r.skip(16);
+        r.skip(Math.multiplyExact(4, Math.multiplyExact(tilesX + 1, tilesY + 1)));
+        r.skip(Math.multiplyExact(tilesX, tilesY));
     }
 
     boolean intersectRay(Ray ray, float[] distance) {
@@ -62,7 +73,7 @@ final class GroupModel {
             if (intersectTriangle(entry, rr, d)) {
                 hit[0] = true;
             }
-            return hit[0];
+            return hit[0] && !rr.nearest();
         }, distance);
         return hit[0];
     }

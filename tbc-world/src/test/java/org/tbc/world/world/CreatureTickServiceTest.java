@@ -33,6 +33,33 @@ class CreatureTickServiceTest {
     @TempDir
     Path dataDir;
 
+    private int waterTiles;
+
+    /** VanCleef behind the cabin: a building with water had no walls, so an enemy came for whoever stood behind one. */
+    @Test
+    void enemyBehindTheWallOfABuildingWithWaterShouldNotNoticeThePlayer() throws IOException {
+        waterTiles = 2;
+        assertTrue(noticed(), "in the open the enemy comes");
+        writeWall(X + 0.5f);
+        assertFalse(noticed(), "not through the wall");
+    }
+
+    private boolean noticed() throws IOException {
+        World world = worldWithVmaps();
+        Player p = login(world).session.player();
+        float ox = p.x;
+        float oy = p.y;
+        p.relocate(X + 3f, Y, 0f, (float) Math.PI);
+        GameMap m = world.map(0, 0);
+        m.reindex(p, ox, oy);
+        Creature c = world.objectMgr.spawnCreature(6, 0, X, Y, 0f, 0f, null);
+        m.add(c);
+        for (int i = 0; i < 12; i++) {
+            CreatureTickService.tickAlive(world, m, c, 250);
+        }
+        return c.victim != 0;
+    }
+
     @Test
     void tickAliveWhenEventAiVictimBehindWallShouldNotCast() throws IOException {
         writeWall(X + 0.5f);
@@ -80,7 +107,7 @@ class CreatureTickServiceTest {
         float[] c = VMapFixture.internal(wallX, Y, 6f);
         float[] verts = {a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]};
         Path dir = Files.createDirectories(dataDir.resolve("vmaps"));
-        Files.write(dir.resolve("wall.wmo.vmo"), VMapFixture.model(verts, new int[]{0, 1, 2}));
+        Files.write(dir.resolve("wall.wmo.vmo"), VMapFixture.model(verts, new int[]{0, 1, 2}, waterTiles, waterTiles));
         float[] lo = {-1e5f, -1e5f, -1e5f};
         float[] hi = {1e5f, 1e5f, 1e5f};
         VMapFixture.tree(false, 1)

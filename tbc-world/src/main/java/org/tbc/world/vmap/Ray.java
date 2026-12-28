@@ -1,9 +1,13 @@
 package org.tbc.world.vmap;
 
-/** G3D::Ray: origin + unit direction. */
-record Ray(float[] org, float[] dir) {
+/** G3D::Ray: origin + unit direction. {@code nearest}: look on for the nearest hit; else any hit will do (pStopAtFirstHit). */
+record Ray(float[] org, float[] dir, boolean nearest) {
     static Ray of(float ox, float oy, float oz, float dx, float dy, float dz) {
-        return new Ray(new float[]{ox, oy, oz}, new float[]{dx, dy, dz});
+        return new Ray(new float[]{ox, oy, oz}, new float[]{dx, dy, dz}, false);
+    }
+
+    Ray toNearest() {
+        return new Ray(org, dir, true);
     }
 
     /** G3D Ray::intersectionTime(AABox) != inf (VMapTools collisionLocationForMovingPointFixedAABox). */

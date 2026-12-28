@@ -94,6 +94,11 @@ public final class VMapFixture {
 
     /** .vmo with one group holding the triangles (vertex xyz triples, index triples). */
     public static byte[] model(float[] verts, int[] tris) {
+        return model(verts, tris, 0, 0);
+    }
+
+    /** The same with water of {@code tilesX} by {@code tilesY} (WmoLiquid::writeToFile). */
+    public static byte[] model(float[] verts, int[] tris, int tilesX, int tilesY) {
         float[] lo = {-1e6f, -1e6f, -1e6f};
         float[] hi = {1e6f, 1e6f, 1e6f};
         VMapFixture f = create().raw("VMAP_7.0").raw("WMOD").u32(8).u32(1).raw("GMOD").u32(1)
@@ -102,8 +107,24 @@ public final class VMapFixture {
         for (int t : tris) {
             f.u32(t);
         }
-        return f.raw("MBIH").leafBih(lo, hi, tris.length / 3).raw("LIQU").u32(0)
+        return f.raw("MBIH").leafBih(lo, hi, tris.length / 3).raw("LIQU").water(tilesX, tilesY)
                 .raw("GBIH").leafBih(lo, hi, 1).bytes();
+    }
+
+    /** The length is WmoLiquid::GetFileSize, which leaves out the four bytes of the liquid type. */
+    private VMapFixture water(int tilesX, int tilesY) {
+        if (tilesX == 0) {
+            return u32(0);
+        }
+        int heights = (tilesX + 1) * (tilesY + 1);
+        u32(20 + 4 * heights + tilesX * tilesY).u32(tilesX).u32(tilesY).f32(0f, 0f, 0f).u32(1);
+        for (int i = 0; i < heights; i++) {
+            f32(0f);
+        }
+        for (int i = 0; i < tilesX * tilesY; i++) {
+            u8(0);
+        }
+        return this;
     }
 
     /** .vmtree: NODE BIH over {@code prims} instances, GOBJ block follows. */

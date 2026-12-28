@@ -2385,6 +2385,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En gebruikt Payback de spell niet meer uit zichzelf als de health onder de helft komt
       En gaat Payback er niet aan dood
 
+  Regel: Vijanden zien niet door muren
+
+    @TC-6.472 @handmatig
+    Scenario: VanCleef merkt je achter zijn hut niet op
+      Gegeven "Stowaway" op tester29 staat op het schip in de Deadmines, achter de hut van Edwin VanCleef
+      Als ik een halve minuut stil blijf staan
+      Dan valt niemand aan
+      Als ik om de hut heen naar de open voorkant loop
+      Dan vallen VanCleef en zijn wachters aan
+      En lopen ze om de muur heen, niet erdoor, en zakken ze niet in het dek
+
   Regel: Companions helpen bij een ritueel
 
     @TC-6.412 @auto @companion
