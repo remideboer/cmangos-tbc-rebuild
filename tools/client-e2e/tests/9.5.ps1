@@ -27,9 +27,9 @@ $enemy = 'Arcanist Doan'; $friend = 'Postulant'
         $long = if ($from) { $finished.At - $from } else { 0 }
         Check 'He says "You will not defile these mysteries!"' $(if ($call) { $true } elseif ($pull) { $false }) $(if ($call) { 'at the pull' } else { 'not a word' })
         $fire = @(Lines 'said' @('by=Arcanist Doan', 'Burn in righteous fire!'))
-        # He is five levels lower: about one spell in four is resisted. A resist tells the time as well.
+        # He is five levels lower: about one spell in four is resisted. A resist tells the time as well. The client does not say who an aura is from.
         $tries = @{}
-        foreach ($spell in 'Silence', 'Polymorph') { $tries[$spell] = First (Lines 'log' @("spell=$spell", 'by=Arcanist Doan', 'to=Bookworm')) }
+        foreach ($spell in 'Silence', 'Polymorph') { $tries[$spell] = First @(Lines 'log' @("spell=$spell;", 'to=Bookworm') | Where-Object { $_.F.by -in 'Arcanist Doan', 'nil' }) }
         $silence = $tries['Silence']
         Check 'Silence after 8 seconds' $(if ($silence) { $silence.At - $from -ge 7 -and $silence.At - $from -le 16 } elseif ($long -gt 20) { $false }) $(if ($silence) { 'after {0:0.0} s' -f ($silence.At - $from) } else { 'not seen' })
         $sheep = $tries['Polymorph']

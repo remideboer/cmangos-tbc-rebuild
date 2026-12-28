@@ -9,7 +9,7 @@ $raid = $ten.Steps; $raid[2].Observe.Remove('setup') # here it is what the test 
     Casts = $false
     Company = $true
     Ten = $ten
-    Helpers = $ten.Helpers + @{ F6 = '/say .companion raid off'; F7 = '/startattack'; F8 = '/petattack'; F9 = "/target $enemy" }
+    Helpers = $ten.Helpers + @{ F6 = $ten.EndRaid; F7 = '/startattack'; F8 = '/petattack'; F9 = "/target $enemy" }
     Watch = @{ chat = $true; log = $true; ally = $ten.First + $ten.Second; enemy = $enemy }
     Steps = $raid + @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no dummy' } }
@@ -18,7 +18,7 @@ $raid = $ten.Steps; $raid[2].Observe.Remove('setup') # here it is what the test 
         @{ Keys = @('F6'); Every = 60000; Observe = @{ name = 'end raid'; cond = 'chat'; text = 'The raid is over'; seconds = 15 } }
         @{ Keys = @(); Observe = @{ name = 'left'; cond = 'wait'; wait = 4; seconds = 6 } }
     )
-    NotProven = 'Form raid and End raid in the menu of a portrait: the chat commands do the same', 'Nine portraits in two rows: see the pictures, with the CompanionPartyBar of this version'
+    NotProven = 'A click on Form raid and End raid in the menu of a portrait: the test sends what the menu sends', 'The chat commands .companion raid on and off', 'Nine portraits in two rows: see the pictures, with the CompanionPartyBar of this version'
     Judge = {
         $ten = $definition.Ten
         $four = & $ten.There 'four'; $nine = & $ten.There 'nine'; $raid = Step 'raid'

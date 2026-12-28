@@ -277,11 +277,11 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.409;;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-off
 6.440;;Scripted;;Makasgar;14;12;none;60;70;;;;;;Needs Scripts.Enable = 1
 6.441;;Scripted;;Makasgar;14;12;leave;60;200;;;;yes;yes;Needs Scripts.Enable = 1. After 6.440
-6.251;7;Redeemer;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world
+6.251;7;Redeemer;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world, and not in one round with 6.294
 6.301;;Bleeder;;Theramore Combat Dummy;16;12;none;60;190;27222*5/27209*2;;;;;With Medic as companion, before 6.348
 6.262;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;230;1499*1/14303*1;;;;yes;
 6.275;;Captain;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Pyrene as companion
-6.294;1;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;;;With Rager as companion. Before 6.251, in which the character dies
+6.294;;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;yes;yes;With Rager as companion, who kills the lion. Not in one round with 6.251
 6.233;;Rager;;Theramore Combat Dummy;8;12;none;60;210;;;;;;With Captain as companion
 6.278;;Captain;;Theramore Combat Dummy;8;12;none;60;170;;;;;;With Umbral as companion
 6.277;;Captain;;Theramore Combat Dummy;8;12;none;60;150;;;;;;With Umbral as companion

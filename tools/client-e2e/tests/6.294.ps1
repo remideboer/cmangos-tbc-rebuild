@@ -1,5 +1,6 @@
 # 6.294 A shaman as companion sets one totem of each element in the fight, and leaves them standing.
 # A dummy is neutral and strikes nobody: a Searing Totem leaves it alone. The lion fights back.
+# It may take the companion first: foul counts its blows at both.
 $enemy = 'Hulking Mountain Lion'
 @{
     Account = 'tester28'; Character = 'Redeemer'; NeedsCommit = '3cd9f971'
@@ -11,7 +12,7 @@ $enemy = 'Hulking Mountain Lion'
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no lion' } }
-        @{ Keys = @('W:500'); Every = 1300; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = $enemy; seconds = 40; setup = 'the lion did not attack' } }
+        @{ Keys = @('W:500'); Every = 1300; Observe = @{ name = 'pull'; cond = 'foul'; by = $enemy; seconds = 40; setup = 'the lion did not attack' } }
         @{ Keys = @('F8'); Every = 4000; Observe = @{ name = 'skin'; cond = 'buff'; who = 'player'; spell = 'Stoneskin'; seconds = 45 } }
         @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 18; seconds = 21 } }
     )

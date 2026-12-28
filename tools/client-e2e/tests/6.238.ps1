@@ -37,10 +37,13 @@ $enemy = 'Young Stranglethorn Tiger'
             Check 'With the imp Soul Link is gone, Master Demonologist not' ($names -notcontains 'Soul Link' -and $names -contains 'Master Demonologist') ($names -join '/')
         }
         if (!$share -or !$share.Met -or !$end) { return }
-        $had = Held 'pet' ($share.From - 5); $has = Held 'pet' $end.To
-        $mine = [int] (Lines 'log' 'SWING_DAMAGE', "by=$enemy", 'to=Linker' | Where-Object { $_.At -le $end.To } | ForEach-Object { [int] $_.F.amount } | Measure-Object -Sum).Sum
-        $lost = ([int] $had.F.health - [int] $has.F.health) * [int] $has.F.max / 100
-        # A fifth for the demon leaves four fifths for me. The client gives the demon's health in whole percents.
-        Check 'The voidwalker takes a fifth of the damage' ([math]::Abs($lost - $mine / 4) -le 0.02 * [int] $has.F.max + 0.2 * $mine / 4 -and $lost -gt 0) ('{0:0} lost, {1} on me' -f $lost, $mine)
+        $mine = @(Lines 'log' 'SWING_DAMAGE', "by=$enemy", 'to=Linker' | Where-Object { $_.At -le $end.To } | ForEach-Object { [int] $_.F.amount })
+        $its = @(Lines 'ally' 'SPELL_DAMAGE;spell=Soul Link;', 'by=Linker' | Where-Object { $_.At -le $end.To } | ForEach-Object { [int] $_.F.amount })
+        $me = [int] ($mine | Measure-Object -Sum).Sum; $demon = [int] ($its | Measure-Object -Sum).Sum
+        # A fifth for the demon leaves four fifths for me; every blow is rounded down.
+        Check 'The voidwalker takes a fifth of the damage' ($mine.Count -and $its.Count -eq $mine.Count -and $demon -le $me / 4 + 1 -and $demon -ge $me / 4 - $mine.Count) "$demon for the demon, $me for me, in $($its.Count) and $($mine.Count) blows"
+        # It heals between the blows, so only the lowest point counts.
+        $low = (@(Lines 'pet' | Where-Object { $_.At -ge $share.From -and $_.At -le $end.To }) | ForEach-Object { [int] $_.F.health } | Measure-Object -Minimum).Minimum
+        Check 'and its health bar goes down' ($null -ne $low -and $low -lt 100) "lowest $low%"
     }
 }

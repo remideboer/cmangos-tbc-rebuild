@@ -374,6 +374,23 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
 
+### After round twenty-five, 28 December on eb8a8af1
+
+Of the 20 tests 15 pass, `6.261` fails on the server (D-77) and four are not decided. `6.415` found D-78 and passes with the message of
+the add-on's menu.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.294` | The lion went for the companion first, and the step waited for a blow on the player | `foul` counts blows at both; not run again |
+| `6.251` | `6.294` had moved the same character and killed the lion | Not in one round any more; `6.294` says in `scenarios.csv` that it moves |
+| `2.9` | The warrior walks about, so its body lay too far away | It dies at once, and the undead walks to the body; not run yet from its start |
+| `6.238` | The demon heals between two blows, so its bar shows too little | The judge adds up the lines of Soul Link; the same record passes |
+| `9.5` | The client does not say who an aura is from (`by=nil`) | The judge takes that line too; the same record passes |
+| `6.406` | A blow in the back was parried, and the test takes a parry for a blow from the front (D-79) | Again when that is repaired |
+| `6.415` to `6.417` | `.companion raid on` summons somebody called "raid" (D-78) | The scripts send what Form raid in the menu sends |
+
+`2.9`, `6.251`, `6.294` and `6.406` need a new start of the world.
+
 ### After round twenty-four, 27 December on bf2d6761, with `Scripts.Enable = 1`
 
 Passed: `2.6d`, `6.233`, `6.249`, `6.262`, `6.275`, `6.277`, `6.278`, `6.301`, `6.440`, `6.441`, and after a repair of the check `6.412` and

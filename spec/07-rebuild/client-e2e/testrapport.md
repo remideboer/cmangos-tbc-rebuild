@@ -1,7 +1,7 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-27.
+Laatste resultaat: 2026-12-28.
 
 ## Samenvatting
 
@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-27.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 0 | 10 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 1 | 0 | 0 | 0 | 12 |
-| Overig werk zonder eigen testpersonage | 361 | 210 | 0 | 2 | 6 | 143 |
-| Scarlet Monastery als eigen dungeon | 15 | 0 | 0 | 0 | 0 | 15 |
-| **Totaal** | 557 | 317 | 0 | 3 | 8 | 229 |
+| Overig werk zonder eigen testpersonage | 361 | 223 | 1 | 0 | 4 | 133 |
+| Scarlet Monastery als eigen dungeon | 15 | 2 | 0 | 0 | 0 | 13 |
+| **Totaal** | 557 | 332 | 1 | 1 | 6 | 217 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -813,7 +813,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.187 | Verscholen vijanden in Ashenvale | automatisch | ❔ onbeslist | bf2d676 | Op 35 yard was er geen Lurker te selecteren; de rest is niet gemeten | Testopzet: Lookout gleed van een helling en kwam niet bij de Lurker. De startplek moet nog worden aangepast |
+| TC-6.187 | Verscholen vijanden in Ashenvale | automatisch | ✅ pass | eb8a8af | De Lurker is van 35 yards niet te zien, verschijnt van dichtbij en valt aan |  |
 | TC-6.187b | Een verscholen vijand die aanvalt is niet meer doorzichtig | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat ver weg is komt terug zoals het dan is**
@@ -896,7 +896,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.235 | Hunter's Mark maakt schoten sterker | automatisch | ✅ pass | 45fbb0e | Schoten doen gemiddeld 405 zonder en 426 met Hunter's Mark; de markering bleef 29 s, tot de oefenpop verslagen was |  |
 | TC-6.236 | Reflective Shield geeft schade terug | automatisch | ✅ pass | 39c59e2 | Een beet van 15 op het schild kost de tijger 7 |  |
 | TC-6.237 | Spells voor de pet bereiken de pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.238 | Soul Link en de talenten van een demon | automatisch | 🔁 fail, hersteld, hertest nodig | bf2d676 | De buffs kloppen bij elke demon, maar de voidwalker blijft in beeld op 100 procent terwijl ik 316 schade krijg | D-75. D-75: hersteld in `d83862f7` |
+| TC-6.238 | Soul Link en de talenten van een demon | automatisch | ✅ pass | eb8a8af | 13 klappen van de tijger: 314 schade op mij en 75 op de demon, en zijn balk zakt | Eerst als fout beoordeeld: de demon herstelt tussen twee klappen, dus zijn balk mat te weinig. De controle telt nu de schaderegels van Soul Link; zelfde opname opnieuw beoordeeld |
 | TC-6.238b | Master Demonologist en Demonic Knowledge verschillen per demon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.239 | Shadowform maakt schaduwspells sterker | automatisch | ✅ pass | c9e0407 | Mind Blast doet 355 zonder en 425 met Shadowform |  |
 | TC-6.240 | Master of Subtlety houdt aan na stealth | automatisch | ✅ pass | 5d50b50 | 172 schade wordt 190; de bonus blijft 6,6 s na Stealth | De client toont Master of Subtlety niet bij de buffs (eigenschap 0x80 van spell 31665); de test kijkt nu in het karaktervenster |
@@ -910,7 +910,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
 | TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ✅ pass | bf2d676 | Drain Soul gaf ervaring, een Soul Shard en in één keer 269 mana |  |
 | TC-6.250 | Mana Feed geeft de demon mana | automatisch | ✅ pass | 4914923 | Life Tap geeft de warlock en de imp allebei 231 mana |  |
-| TC-6.251 | Spirit of Redemption na een dodelijke klap | automatisch | ❔ onbeslist | bf2d676 | De dodelijke klap maakt een geest met volle health en mana; de rest is niet gemeten | Testopzet: niemand kan een geest selecteren, dus de client weigert Flash Heal op zichzelf. De test gebruikt nu Prayer of Healing. Vraagt een nieuwe start |
+| TC-6.251 | Spirit of Redemption na een dodelijke klap | automatisch | ❔ onbeslist | eb8a8af | De leeuw viel niet aan | 6.294 had het personage eerder in de ronde verplaatst en de leeuw laten doden. De twee gaan niet meer samen in een ronde |
 | TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.253 | Rampage groeit met kritieke klappen | automatisch | ❔ onbeslist | 926e1d1 | Geen klap op de tijger | Mijn script liep rechtdoor, terwijl het dier opzij was gelopen. Het draait nu eerst naar het dier toe; nog een keer |
 | TC-6.254 | Met een Soulstone sta ik zelf weer op | automatisch | ✅ pass | 1de728d | Use Soulstone in het venster; na 0,4 s op met 400 health en 700 mana op dezelfde plek | FreeEquipment aan. |
@@ -920,7 +920,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.258 | De Water Elemental vecht mee | automatisch | ✅ pass | 5d50b50 | Waterbolt en Freeze op de balk, tien Waterbolts, na 45,0 s weg |  |
 | TC-6.259 | Fire en Earth Elemental Totem | automatisch | ✅ pass | 39c59e2 | De Greater Earth Elemental geeft de pop 15 klappen, de eerste voor 568 | De Earth Elemental Totem |
 | TC-6.260 | Inferno roept een Infernal | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.261 | Een klein huisdier volgt en gaat weer weg | automatisch | ❔ onbeslist | bf2d676 | De client gebruikte de Cat Carrier niet | Er ging geen gebruik van een item naar de server, ook niet via tas en vak bij een tweede poging. De test legt nu vast of het item in de tas zit; oorzaak nog onbekend |
+| TC-6.261 | Een klein huisdier volgt en gaat weer weg | automatisch | ❌ fail | eb8a8af | De kat komt en volgt 21 yards, maar gaat niet weg: de client vraagt opnieuw of het mandje gebonden mag worden | D-77: een item dat bindt bij gebruik wordt niet soulbound. D-77: open |
 | TC-6.262 | Vallen van de hunter gaan af | automatisch | ✅ pass | bf2d676 | Freezing Trap hield de tijger vast zonder dat hij sloeg; Immolation Trap brandde vier keer |  |
 | TC-6.262b | Een nieuwe val vervangt de oude | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.263 | Spirit Bond geneest hunter en pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -955,7 +955,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.291 | Een rogue als companion onderbreekt een spell | automatisch | ✅ pass | 1de728d | Twee keer Kick bij drie spells van de wizard, allebei tijdens het casten; zijn castbalk stopte | FreeEquipment aan. |
 | TC-6.292 | Life Tap van een warlock als companion | automatisch | ✅ pass | 1de728d | Een klik op Life Tap geeft mana (1390 naar 1972) en kost health (100 naar 86 procent); uit zichzelf nooit | FreeEquipment aan. |
 | TC-6.293 | Een rogue als companion slaat met beide wapens | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.294 | Een shaman als companion zet totems neer | automatisch | ❔ onbeslist | bf2d676 | Rager zette van elk element één totem neer en ik kreeg Stoneskin; Searing Totem schoot niet | Testopzet: de oefenpop is neutraal en slaat niemand, dan schiet de totem in CMaNGOS ook niet. Eerst als fout beoordeeld, ook omdat de extra klap van Windfury (8516) als totem telde; controle hersteld, zelfde opname opnieuw beoordeeld |
+| TC-6.294 | Een shaman als companion zet totems neer | automatisch | ❔ onbeslist | eb8a8af | De leeuw viel eerst Rager aan en niet mij; daarop wachtte het script | De opname toont wel een totem van elk element, Stoneskin en schoten van Searing Totem. Een klap op Rager telt nu ook. Vraagt een nieuwe start van de world |
 | TC-6.295 | Een hunter als companion legt een val | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.296 | Een shaman als companion betovert het wapen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.297 | Het petvenster met een companion laat de client niet crashen | automatisch | ✅ pass | 5d50b50 | Het portret van Execute wordt 22 en 7 keer getekend; de client blijft draaien | D-46 bevestigd in de client |
@@ -1008,7 +1008,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.345 | Wie onzichtbaar is, ziet zelf geen zichtbare wezens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.346 | Drank vervaagt het beeld en raakt uitgewerkt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.347 | Vial of the Sunwell geeft zijn opgespaarde heals af | automatisch | ✅ pass | 926e1d1 | Vier heals sparen vier ladingen op; het gebruik geneest 400 en haalt ze weg |  |
-| TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | automatisch | 🔁 fail, hersteld, hertest nodig | bf2d676 | De paladin sterft door Divine Intervention, slaat niet meer en kan de geest vrijlaten, maar blijft in gevecht | Al hersteld op een andere tak (D-70). De eerste poging wachtte op een teller die witte klappen niet telt. D-70: hersteld in `bffaec17` |
+| TC-6.348 | Divine Intervention beëindigt het gevecht van de paladin | automatisch | ✅ pass | eb8a8af | De paladin sterft door Divine Intervention, slaat niet meer, is uit gevecht en kan de geest vrijlaten |  |
 | TC-6.349 | Curse of Doom laat soms een Doomguard binnen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.350 | Elke Judgement heeft in het gevechtslog de naam van zijn zegel | automatisch | ✅ pass | c9e0407 | Het log noemt Judgement of Command (90), of Vengeance (360) en of Blood (234) | D-52 bevestigd in de client |
 | TC-6.351 | Een demon van de vijand gehoorzaamt na Enslave Demon | automatisch | ✅ pass | 4914923 | De Lesser Felguard gehoorzaamt, heeft Fire Shield II en Knockdown op de balk en loopt 21 yard mee |  |
@@ -1082,7 +1082,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | bf2d676 | 22 klappen van voren gaven geen enkele keer Dazed, een klap in de rug wel; maar de ezel verdween na 30 seconden, ook zonder klap | De duur van Travel Donkey is al hersteld op een andere tak (D-71). D-66: hersteld in `868bfe70` |
+| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ❔ onbeslist | eb8a8af | 22 klappen van voren gaven geen Dazed, een klap in de rug wel, en toen was de ezel weg | Een klap in de rug werd gepareerd en dat kan niet: D-79. Tot dat is hersteld telt de test zo'n klap als een klap van voren. D-66: hersteld in `868bfe70`. D-79: open |
 | TC-6.406b | Dazed maakt langzaam | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een companion heeft wat aan zijn gear**
@@ -1111,10 +1111,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.415 | Alleen een raid van tien vormen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.416 | Een aura bereikt alleen de eigen party | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.417 | Een bewaarde raid komt terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.418 | Een raid met een tweede speler | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.415 | Alleen een raid van tien vormen | automatisch | ✅ pass | eb8a8af | Raid gevormd, negen companions, alle negen slaan de oefenpop; na End raid blijven de eerste vier | Met de opdracht die het menu van de CompanionPartyBar stuurt; de chatopdracht is D-78 |
+| TC-6.416 | Een aura bereikt alleen de eigen party | automatisch | ✅ pass | eb8a8af | Devotion Aura komt bij de vier van de eerste groep en bij geen van de vijf van de tweede | Raid gevormd met de opdracht van het menu. De foto toont negen portretten in twee rijen |
+| TC-6.417 | Een bewaarde raid komt terug | automatisch | ✅ pass | eb8a8af | De raid is bewaard, Dismiss all stuurt iedereen weg en Summon party brengt alle negen terug |  |
+| TC-6.418 | Een raid met een tweede speler | automatisch | ✅ pass | eb8a8af | Commoner komt in de raid en in groep 2, leest raid chat en waarschuwing, en Raidlead ziet dat hij klaar is | Met twee clients |
 | TC-6.419 | Wie een raid verlaat, vertrekt alleen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een groep deelt de buit**
@@ -1167,9 +1167,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.451 | De ezel blijft tot ik zelf afstijg | automatisch | ⬜ niet uitgevoerd |  |  | D-71: hersteld in `95622bc9` |
-| TC-6.452 | Een companion rijdt mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.453 | Een companion vecht te voet | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.451 | De ezel blijft tot ik zelf afstijg | automatisch | ✅ pass | eb8a8af | 241 seconden op de ezel, stilstaand en rijdend, 9,3 yards per seconde; /dismount haalt hem weg |  |
+| TC-6.452 | Een companion rijdt mee | automatisch | ✅ pass | eb8a8af | De companion zit op dezelfde ezel en blijft binnen 6 yards bij 9,4 yards per seconde; na /dismount lopen beiden |  |
+| TC-6.453 | Een companion vecht te voet | automatisch | ✅ pass | eb8a8af | De companion stapt af om te vechten, slaat tien keer en rijdt daarna weer; de eigenaar blijft op de ezel |  |
 | TC-6.454 | Companions zijn mee na een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.455 | Uitloggen tijdens een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1187,9 +1187,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: hersteld in `ddf368d7` |
 | TC-6.458 | Een flight master van de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: hersteld in `ddf368d7` |
-| TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ✅ pass | eb8a8af | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  |
+| TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ✅ pass | eb8a8af | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  |
+| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | eb8a8af | Bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 |  |
 | TC-6.463 | Het vinkje voor rustiger rennen uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
@@ -1227,14 +1227,14 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.3 | Het gevecht met Herod | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.3 | Het gevecht met Herod | automatisch | ✅ pass | eb8a8af | Herod roept, Cleave na 7,0 s, Blades of light na 14,0 s, boos onder 30%, daarna vallen twintig trainees aan |  |
 | TC-9.4 | De trainees van Herod | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Arcanist Doan laat zijn bibliotheek ontploffen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.5 | De bubbel en de ontploffing | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-9.5 | De bubbel en de ontploffing | automatisch | ✅ pass | eb8a8af | Silence na 9,0 s, Polymorph na 16,5 s, onder 50% een bel en na 5,0 s Detonation, een keer | Eerst als fout beoordeeld: de client noemt bij een aura niet van wie die is. Controle hersteld, zelfde opname opnieuw beoordeeld |
 | TC-9.6 | Silence en Polymorph | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Mograine en Whitemane**
@@ -1328,12 +1328,15 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-67 | TC-6.409 | Tutorialtips worden soms niet bewaard: "Out of range value for column 'tut0'". Tip 31 en het wissen van alle tips zetten het hoogste bit van een kolom zonder teken, en TutorialPersist schreef dat als negatief getal. Daarna mislukt elke volgende opslag voor dat account. Het teruglezen had dezelfde fout | d4e508f | 07295f05 | bevestigd in de client |
 | D-68 | TC-6.411 | De gekozen moeilijkheid van dungeons (dungeon_difficulty) wordt bewaard maar niet geladen: na een herstart staat Heroic weer op normal. Ook begon een nieuwe groep altijd op normal, terwijl CMaNGOS de keuze van de leider overneemt (Group.cpp:123) | 95a190a5 | 0bc46bfa | hersteld, nog niet bevestigd |
 | D-69 | TC-6.446 | Bij de armorsmith- en weaponsmithtrainers blijft Train grijs voor Apprentice Blacksmith (2020). De lijst rekent er een beroepsplaats voor, en de server vulde PLAYER_CHARACTER_POINTS2 nooit. Gelezen in de trainer-UI van de client, niet in het spel gezien | 22698450 | f94631fc | hersteld, nog niet bevestigd |
-| D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 | bffaec17 | hersteld, nog niet bevestigd |
-| D-71 | TC-6.451 | De rit op de Travel Donkey (60002) eindigt na 30 seconden vanzelf: de spell staat niet in spell_template, dus de server kende er geen duur voor en gebruikte de terugval van 30 seconden | bf2d676 | 95622bc9 | hersteld, nog niet bevestigd |
+| D-70 | TC-6.348 | Een dode speler blijft in gevecht zolang de companion doorvecht: na Divine Intervention, een dodelijke spell of een val. CMaNGOS haalt een speler die sterft uit het gevecht (Unit::SetDeathState, CombatStop) | 22698450 | bffaec17 | bevestigd in de client |
+| D-71 | TC-6.451 | De rit op de Travel Donkey (60002) eindigt na 30 seconden vanzelf: de spell staat niet in spell_template, dus de server kende er geen duur voor en gebruikte de terugval van 30 seconden | bf2d676 | 95622bc9 | bevestigd in de client |
 | D-72 | TC-6.457 | Ontdekte flight paths worden niet bewaard: na uitloggen zijn ze weg. Ook de startpaden per ras ontbreken, en een flight master met een gespreksmenu leert je zijn punt nooit. Gelezen in de code, niet in het spel gezien | 22698450 | ddf368d7 | hersteld, nog niet bevestigd |
 | D-73 | TC-6.459 | In Area 52 kiest de server voor de Horde het beginpunt van een questvlucht in plaats van het echte punt, waardoor opstijgen daar niet kan. Gevonden door alle flight masters naast TaxiNodes.dbc te leggen, niet in het spel gezien | 22698450 | ddf368d7 | hersteld, nog niet bevestigd |
 | D-74 | TC-2.9 | Cannibalize toont geen balk en is geen kanaal: DummySpells.java:279 legt 20578 als gewone aura op. Volgens Spell.dbc is 20578 een kanaal van 10 seconden (AttributesEx 0x40) en CMaNGOS cast het zo (SpellEffects.cpp:1029) | bf2d676 | 5f831a71 | hersteld, nog niet bevestigd |
-| D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 | d83862f7 | hersteld, nog niet bevestigd |
+| D-75 | TC-6.238 | Soul Link haalt op de server een vijfde van de schade bij de demon weg, maar de client hoort het niet: Unit.applySplitDamagePct en applySplitDamageFlat doen alleen setHealth, zonder health-update en schaderegel. CMaNGOS stuurt beide (Unit.cpp:2727-2732) | bf2d676 | d83862f7 | bevestigd in de client |
+| D-77 | TC-6.261 | Een item dat bindt bij gebruik (bonding 3) wordt niet soulbound: ItemBinding.java:21 kent alleen oppakken, dragen en questitems, en InventoryHandler.useItem bindt niets. De client vraagt daardoor bij elk gebruik opnieuw. CMaNGOS bindt het voor de cast (SpellHandler.cpp:128-133) | eb8a8af |  | open |
+| D-78 | TC-6.415 | .companion raid on en off werken niet in de chat: GmCommands.java:106-109 kent raid niet als onderdeel en maakt er .companion summon raid van. Form raid in het menu van de CompanionPartyBar werkt wel; de unittest roept CompanionService direct aan | eb8a8af |  | open |
+| D-79 | TC-6.406 | Een witte klap in de rug van een speler kan worden ontweken, gepareerd en geblokt: MeleeTable.rollOne (MeleeTable.java:104-112) kijkt niet waar de aanvaller staat. In CMaNGOS moet hij voor het doel staan (Unit.cpp:3221, 3247 en 3276); alleen een wezen mag van achteren nog ontwijken | eb8a8af |  | open |
 
 ## Uitvoeringen
 
@@ -1960,3 +1963,25 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.413 | 2026-12-27 | bf2d676 | automatisch | 1 | ✅ pass | Met twee companions was Ritual of Refreshment na 3,1 s klaar | Eerst als fout beoordeeld, om dezelfde reden als 6.412 | 20261227-233638-6.413-1 |
 | TC-6.414 | 2026-12-27 | bf2d676 | automatisch | 1 | ✅ pass | Commoner kreeg de vraag van Ritualist, ging van Goldshire naar Theramore en bleef daar | Met twee clients | 20261227-233831-6.414-a-1 |
 | TC-6.348 | 2026-12-27 | bf2d676 | automatisch | 1 | ❌ fail | De paladin sterft door Divine Intervention, slaat niet meer en kan de geest vrijlaten, maar blijft in gevecht | Al hersteld op een andere tak (D-70). De eerste poging wachtte op een teller die witte klappen niet telt | 20261227-234740-6.348-1 |
+| TC-2.9 | 2026-12-28 | eb8a8af | automatisch | 1 | ❔ onbeslist | De Scarlet Warrior stierf op meer dan 5 yards en Cannibalize vond geen lijk | Hij loopt rond en was al 3 yards verder. Het script doodt hem nu meteen en loopt daarna naar het lijk | 20261228-112337-2.9-1 |
+| TC-2.9 | 2026-12-28 | eb8a8af | automatisch | 1 | ❔ onbeslist | De ondode kwam niet bij de krijger | Herhaling met het nieuwe script; het personage stond door de vorige run al op een andere plek. Vraagt een nieuwe start van de world | 20261228-121432-2.9-1 |
+| TC-6.187 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | De Lurker is van 35 yards niet te zien, verschijnt van dichtbij en valt aan |  | 20261228-112054-6.187-1 |
+| TC-6.238 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | 13 klappen van de tijger: 314 schade op mij en 75 op de demon, en zijn balk zakt | Eerst als fout beoordeeld: de demon herstelt tussen twee klappen, dus zijn balk mat te weinig. De controle telt nu de schaderegels van Soul Link; zelfde opname opnieuw beoordeeld | 20261228-112632-6.238-1 |
+| TC-6.251 | 2026-12-28 | eb8a8af | automatisch | 1 | ❔ onbeslist | De leeuw viel niet aan | 6.294 had het personage eerder in de ronde verplaatst en de leeuw laten doden. De twee gaan niet meer samen in een ronde | 20261228-113247-6.251-1 |
+| TC-6.261 | 2026-12-28 | eb8a8af | automatisch | 1 | ❌ fail | De kat komt en volgt 21 yards, maar gaat niet weg: de client vraagt opnieuw of het mandje gebonden mag worden | D-77: een item dat bindt bij gebruik wordt niet soulbound | 20261228-111901-6.261-1 |
+| TC-6.294 | 2026-12-28 | eb8a8af | automatisch | 1 | ❔ onbeslist | De leeuw viel eerst Rager aan en niet mij; daarop wachtte het script | De opname toont wel een totem van elk element, Stoneskin en schoten van Searing Totem. Een klap op Rager telt nu ook. Vraagt een nieuwe start van de world | 20261228-111616-6.294-1 |
+| TC-6.348 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | De paladin sterft door Divine Intervention, slaat niet meer, is uit gevecht en kan de geest vrijlaten |  | 20261228-113524-6.348-1 |
+| TC-6.406 | 2026-12-28 | eb8a8af | automatisch | 1 | ❔ onbeslist | 22 klappen van voren gaven geen Dazed, een klap in de rug wel, en toen was de ezel weg | Een klap in de rug werd gepareerd en dat kan niet: D-79. Tot dat is hersteld telt de test zo'n klap als een klap van voren | 20261228-112932-6.406-1 |
+| TC-6.415 | 2026-12-28 | eb8a8af | automatisch | 1 | ❌ fail | Vier companions komen, maar er komt geen raid: "You already have the maximum number of companions." | D-78: .companion raid on wordt gelezen als .companion summon raid | 20261228-115407-6.415-1 |
+| TC-6.415 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Raid gevormd, negen companions, alle negen slaan de oefenpop; na End raid blijven de eerste vier | Met de opdracht die het menu van de CompanionPartyBar stuurt; de chatopdracht is D-78 | 20261228-121143-6.415-1 |
+| TC-6.416 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Devotion Aura komt bij de vier van de eerste groep en bij geen van de vijf van de tweede | Raid gevormd met de opdracht van het menu. De foto toont negen portretten in twee rijen | 20261228-115628-6.416-1 |
+| TC-6.417 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | De raid is bewaard, Dismiss all stuurt iedereen weg en Summon party brengt alle negen terug |  | 20261228-115832-6.417-1 |
+| TC-6.418 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Commoner komt in de raid en in groep 2, leest raid chat en waarschuwing, en Raidlead ziet dat hij klaar is | Met twee clients | 20261228-120034-6.418-a-1 |
+| TC-6.451 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | 241 seconden op de ezel, stilstaand en rijdend, 9,3 yards per seconde; /dismount haalt hem weg |  | 20261228-113738-6.451-1 |
+| TC-6.452 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | De companion zit op dezelfde ezel en blijft binnen 6 yards bij 9,4 yards per seconde; na /dismount lopen beiden |  | 20261228-114312-6.452-1 |
+| TC-6.453 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | De companion stapt af om te vechten, slaat tien keer en rijdt daarna weer; de eigenaar blijft op de ezel |  | 20261228-114515-6.453-1 |
+| TC-6.460 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  | 20261228-115122-6.460-1 |
+| TC-6.461 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  | 20261228-114728-6.461-1 |
+| TC-6.462 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Bij 4,9 yards per seconde blijft de companion binnen 3,2 yards en de imp binnen 10 |  | 20261228-114909-6.462-1 |
+| TC-9.3 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Herod roept, Cleave na 7,0 s, Blades of light na 14,0 s, boos onder 30%, daarna vallen twintig trainees aan |  | 20261228-120323-9.3-1 |
+| TC-9.5 | 2026-12-28 | eb8a8af | automatisch | 1 | ✅ pass | Silence na 9,0 s, Polymorph na 16,5 s, onder 50% een bel en na 5,0 s Detonation, een keer | Eerst als fout beoordeeld: de client noemt bij een aura niet van wie die is. Controle hersteld, zelfde opname opnieuw beoordeeld | 20261228-120823-9.5-1 |

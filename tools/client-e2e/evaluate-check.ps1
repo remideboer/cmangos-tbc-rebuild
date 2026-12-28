@@ -2088,12 +2088,13 @@ ExpectSetup 'no Herod' (Verdict ('0.00|ready|Challenger', '30.00|setup|no Herod 
 # --- 9.5 Arcanist Doan
 $test = '9.5'
 $good = @('0.00|ready|Bookworm', '0.10|debuffs|names=') + (Met 'summon' 0.1 14) + (Met 'select' 14.1 15) + '18.00|enemy|health=100;dead=0' + '18.00|log|SWING_DAMAGE;spell=Attack;by=Bookworm;to=Arcanist Doan;amount=90;crit=0' +
-    '18.05|said|by=Arcanist Doan;text=You will not defile these mysteries!' + (Met 'pull' 15.1 18.1) + '26.00|log|SPELL_AURA_APPLIED;spell=Silence;by=Arcanist Doan;to=Bookworm' + '26.00|debuffs|names=Silence' + (Met 'silence' 18.2 26.1) +
-    '30.00|ally|SWING_DAMAGE;spell=Attack;by=Arcanist Doan;to=Postulant;amount=90;crit=0' + '33.50|log|SPELL_AURA_APPLIED;spell=Polymorph;by=Arcanist Doan;to=Bookworm' + '33.50|debuffs|names=Polymorph/Silence' + '36.00|debuffs|names=Polymorph' + '41.50|debuffs|names=' + (Met 'sheep' 26.2 33.6) +
+    '18.05|said|by=Arcanist Doan;text=You will not defile these mysteries!' + (Met 'pull' 15.1 18.1) + '26.00|log|SPELL_AURA_APPLIED;spell=Silence;by=nil;to=Bookworm' + '26.00|debuffs|names=Silence' + (Met 'silence' 18.2 26.1) +
+    '30.00|ally|SWING_DAMAGE;spell=Attack;by=Arcanist Doan;to=Postulant;amount=90;crit=0' + '33.50|log|SPELL_AURA_APPLIED;spell=Polymorph;by=nil;to=Bookworm' + '33.50|debuffs|names=Polymorph/Silence' + '36.00|debuffs|names=Polymorph' + '41.50|debuffs|names=' + (Met 'sheep' 26.2 33.6) +
     '70.00|enemy|health=49;dead=0' + '71.10|enemycast|spell=Detonation;bar=1' + '71.10|said|by=Arcanist Doan;text=Burn in righteous fire!' + (Met 'fire' 33.7 71.2) +
     '76.10|log|SPELL_DAMAGE;spell=Detonation;by=Arcanist Doan;to=Bookworm;amount=450;crit=0' + (Met 'bang' 71.3 76.2) + '78.00|ally|SWING_DAMAGE;spell=Attack;by=Arcanist Doan;to=Postulant;amount=90;crit=0' + '110.00|death|Arcanist Doan' + (Met 'finish' 76.3 110.1) + '110.20|done|hits=0'
+# The client does not say who an aura is from (run 20261228-120823).
 Expect 'PASS' (Verdict $good) 'good record'
-Expect 'PASS' (Verdict (($good -replace '^26.00\|log.*', '26.00|log|SPELL_MISSED;spell=Silence;by=Arcanist Doan;to=Bookworm;how=RESIST' -replace '^26.00\|debuffs.*', '26.00|debuffs|names=' -replace '/Silence', '') + '44.00|log|SPELL_AURA_APPLIED;spell=Silence;by=Arcanist Doan;to=Bookworm' + '44.00|debuffs|names=Silence' + '54.00|debuffs|names=')) 'the first Silence is resisted'
+Expect 'PASS' (Verdict (($good -replace '^26.00\|log.*', '26.00|log|SPELL_MISSED;spell=Silence;by=Arcanist Doan;to=Bookworm;how=RESIST' -replace '^26.00\|debuffs.*', '26.00|debuffs|names=' -replace '/Silence', '') + '44.00|log|SPELL_AURA_APPLIED;spell=Silence;by=nil;to=Bookworm' + '44.00|debuffs|names=Silence' + '54.00|debuffs|names=')) 'the first Silence is resisted'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace '^33.50\|log.*', '33.50|log|SPELL_MISSED;spell=Polymorph;by=Arcanist Doan;to=Bookworm;how=RESIST' -replace 'names=Polymorph/Silence', 'names=Silence' -replace 'names=Polymorph', 'names=')) 'Polymorph is resisted'
 ExpectFail 'defile these mysteries' (Verdict (Without $good '*mysteries!')) 'no call'
 ExpectFail 'Silence after' (Verdict ($good -replace '^26.00', '20.00')) 'Silence too early'
@@ -3905,10 +3906,14 @@ $test = '6.238'
 $bite = { param($at, $to) "$at|$(if ($to -eq 'Linker') { 'log' } else { 'ally' })|SWING_DAMAGE;spell=Attack;by=Young Stranglethorn Tiger;to=$to;amount=32;crit=0" }
 $good = @('0.00|ready|Linker') + (Met 'demon' 0.1 24) + '25.00|buffs|names=Demon Armor/Soul Link/Master Demonologist/Demonic Knowledge' + '25.00|petbuffs|names=Soul Link/Master Demonologist/Demonic Knowledge' + (Met 'link' 24.1 25) + (Met 'look' 25.1 27.1) +
     '40.00|buffs|names=Demon Armor/Master Demonologist/Demonic Knowledge' + (Met 'imp' 27.2 40) + (Met 'without' 40.1 42.1) + (Met 'back' 42.2 55) + (Met 'again' 55.1 58) + (Met 'fight' 60 70) + '58.00|pet|name=Zargak;health=100;max=1200' + (Met 'share' 70.1 90) + '89.00|pet|name=Zargak;health=92;max=1200' + (Met 'end' 90.1 90.6) + '90.70|done|hits=0' +
-    @(0..11 | ForEach-Object { & $bite "$(70 + $_).50" 'Linker' })
+    @(0..11 | ForEach-Object { & $bite "$(70 + $_).50" 'Linker'; "$(70 + $_).50|ally|SPELL_DAMAGE;spell=Soul Link;by=Linker;to=Zargak;amount=8;crit=0" })
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'a fifth' (Verdict (Without $good '89.00|pet*')) 'the link takes nothing'
-ExpectFail 'a fifth' (Verdict ($good -replace 'health=92', 'health=60')) 'the link takes everything'
+Expect 'PASS' (Verdict ($good + '89.50|pet|name=Zargak;health=100;max=1200')) 'the demon heals between two blows'
+Expect 'PASS' (Verdict ($good -replace 'to=Zargak;amount=8', 'to=Zargak;amount=7')) 'the server rounds down'
+ExpectFail 'a fifth' (Verdict (Without $good '*Soul Link;by=Linker*')) 'the link takes nothing'
+ExpectFail 'a fifth' (Verdict ($good -replace 'to=Zargak;amount=8', 'to=Zargak;amount=32')) 'the link takes everything'
+ExpectFail 'a fifth' (Verdict ($good -replace 'to=Zargak;amount=8', 'to=Zargak;amount=4')) 'the link takes a tenth'
+ExpectFail 'health bar' (Verdict (Without $good '89.00|pet*')) 'only lines in the log'
 ExpectFail 'on the voidwalker' (Verdict ($good -replace 'petbuffs\|names=Soul Link/Master Demonologist/Demonic Knowledge', 'petbuffs|names=Soul Link')) 'the demon has nothing of the talents'
 ExpectFail 'With the imp' (Verdict ($good -replace '40\.00\|buffs\|names=Demon Armor', '40.00|buffs|names=Soul Link/Demon Armor')) 'the link stays with the imp'
 ExpectSetup 'struck the voidwalker' (Verdict ($good + (& $bite '75.00' 'Zargak'))) 'the voidwalker fought'
