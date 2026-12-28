@@ -1,5 +1,6 @@
 -- Records what the player sees during one test and logs out. It judges nothing and presses nothing:
 -- the runner sends real key messages and compares the record with the expectation.
+-- Windows.lua does the same for the windows of an NPC; only there a key of the runner can press a button of a window.
 -- The plan is a list of steps. The observer moves on when it sees the condition of a step and takes a picture;
 -- the runner counts the pictures (jpg) to know which keys come next. One tga picture tells that the test is over.
 local plan = ClientE2EPlan
@@ -558,6 +559,9 @@ local conditions = {
     wait = function(s, now) return now - since >= s.wait end,
 }
 
+-- For Windows.lua.
+ClientE2E = { event = event, conditions = conditions }
+
 local function begin(now)
     index = index + 1
     step, since, seen, kicked, avoided, calm = plan.steps[index], now, {}, false, false, nil
@@ -828,7 +832,10 @@ local function sample(now)
     if watch.mana and UnitName("target") == watch.enemy and UnitManaMax("target") > 0 then
         fact("mana", string.format("percent=%.0f", UnitMana("target") * 100 / UnitManaMax("target")))
     end
-    if watch.xp then fact("xp", string.format("now=%d;max=%d;level=%d", UnitXP("player"), UnitXPMax("player"), UnitLevel("player"))) end
+    if watch.xp then
+        ClientE2EResult.xp = UnitXP("player")
+        fact("xp", string.format("now=%d;max=%d;level=%d", UnitXP("player"), UnitXPMax("player"), UnitLevel("player")))
+    end
     if watch.stone then
         fact("stone", string.format("seconds=%.0f", bagCooldown(watch.stone) or -1))
         -- The client keeps the cooldown apart from the item in the bag (D-21).
@@ -851,6 +858,7 @@ local function sample(now)
         bar.spell, bar.ends = spell, ends
         fact("bars", spell and string.format("spell=%s;channel=%d;ends=%.0f", spell, channel, (ends - started) * 100) or "spell=none")
     end
+    if watch.windows then ClientE2E.look(now) end
     if watch.near then fact("near", "ten=" .. flag(CheckInteractDistance("target", 3))) end
     if watch.enemyCast then
         fact("enemycast", string.format("spell=%s;bar=%d", (enemyCast()) or "none", flag(TargetFrameSpellBar:IsVisible())))
@@ -1052,9 +1060,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s", tostring(previous.character), tostring(previous.stance),
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s", tostring(previous.character), tostring(previous.stance),
                 tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
-                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials)))
+                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end

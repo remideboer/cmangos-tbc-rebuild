@@ -1,0 +1,253 @@
+-- The windows of an NPC: what stands in them, for the record, and one hand for every kind, for the helper keys of a test.
+-- The window itself comes from ".tester talk" (docs/features/tester-talk.md). A hand presses the button of the client where
+-- there is one, and only when a player could press it too: visible and not grey.
+local observer = ClientE2E
+if not observer then return end
+
+local PAUSE = 0.2 -- seconds between two looks
+local open, entries, looked, learning = {}, {}, nil, nil
+
+local function clean(text)
+    text = string.gsub(tostring(text or ""), "|c%x%x%x%x%x%x%x%x", "")
+    text = string.gsub(string.gsub(text, "|r", ""), "[\r\n]+", " ")
+    return (string.gsub(string.gsub(text, ";", ","), "|", "/"))
+end
+
+local function visible(name)
+    local frame = getglobal(name)
+    return frame and frame:IsVisible() and frame
+end
+
+local function textOf(name)
+    local text = getglobal(name)
+    return text and text:GetText()
+end
+
+local function each(add, kind, step, ...)
+    for i = 1, select("#", ...), step do add(kind, (select(i, ...)), "") end
+end
+
+-- Every window: the frame that shows it, its text, and the list that the player can choose from.
+local kinds = {
+    { name = "gossip", frame = "GossipFrame", text = function() return textOf("GossipGreetingText") end, list = function(add)
+        each(add, "available", 3, GetGossipAvailableQuests())
+        each(add, "active", 3, GetGossipActiveQuests())
+        each(add, "gossip", 2, GetGossipOptions())
+    end },
+    { name = "greeting", frame = "QuestFrameGreetingPanel", text = function() return textOf("GreetingText") end, list = function(add)
+        for i = 1, GetNumActiveQuests() do add("active", (GetActiveTitle(i)), "") end
+        for i = 1, GetNumAvailableQuests() do add("available", (GetAvailableTitle(i)), "") end
+    end },
+    { name = "detail", frame = "QuestFrameDetailPanel", text = function() return GetTitleText() end },
+    { name = "progress", frame = "QuestFrameProgressPanel", text = function() return GetTitleText() end },
+    { name = "reward", frame = "QuestFrameRewardPanel", text = function() return GetTitleText() .. ": " .. GetRewardText() end },
+    { name = "trainer", frame = "ClassTrainerFrame", text = function() return textOf("ClassTrainerGreetingText") end, list = function(add)
+        for i = 1, GetNumTrainerServices() do
+            local name, rank, kind = GetTrainerServiceInfo(i)
+            if name and kind ~= "header" then add(kind, name, string.format(";rank=%s;cost=%d;level=%d", rank or "", (GetTrainerServiceCost(i)) or 0, GetTrainerServiceLevelReq(i) or 0)) end
+        end
+    end },
+    -- What can be made with a profession.
+    { name = "trade", frame = "TradeSkillFrame", text = function() return (GetTradeSkillLine()) end, list = function(add)
+        for i = 1, GetNumTradeSkills() do
+            local name, kind = GetTradeSkillInfo(i)
+            if name and kind ~= "header" then add(kind, name, "") end
+        end
+    end },
+    { name = "merchant", frame = "MerchantFrame", text = function() return textOf("MerchantNameText") end, list = function(add)
+        for i = 1, GetMerchantNumItems() do
+            local name, _, price, count = GetMerchantItemInfo(i)
+            if name then add("item", name, string.format(";price=%d;count=%d", price or 0, count or 1)) end
+        end
+    end },
+    { name = "taxi", frame = "TaxiFrame", text = function() return textOf("TaxiMerchant") end, list = function(add)
+        for i = 1, NumTaxiNodes() do
+            local kind = TaxiNodeGetType(i)
+            if kind ~= "NONE" then add(string.lower(kind), TaxiNodeName(i), string.format(";cost=%d", TaxiNodeCost(i) or 0)) end
+        end
+    end },
+    { name = "stable", frame = "PetStableFrame", text = function() return GetNumStableSlots() .. " places" end, list = function(add)
+        for i = 0, GetNumStableSlots() do
+            local _, name, level = GetStablePetInfo(i)
+            if name then add(i == 0 and "with me" or "place " .. i, name, string.format(";level=%d", level or 0)) end
+        end
+    end },
+    { name = "auction", frame = "AuctionFrame", text = function() return UnitName("npc") end, list = function(add)
+        for _, kind in ipairs({ "list", "owner", "bidder" }) do
+            for i = 1, (GetNumAuctionItems(kind)) do
+                local name, _, count, _, _, _, least, _, buyout, bid = GetAuctionItemInfo(kind, i)
+                if name then add(kind, name, string.format(";place=%d;count=%d;least=%d;buyout=%d;bid=%d", i, count, least, buyout, bid)) end
+            end
+        end
+    end },
+    { name = "bank", frame = "BankFrame", text = function() return textOf("BankFrameTitleText") end },
+    { name = "popup", frame = "StaticPopup1", text = function() return textOf("StaticPopup1Text") end },
+}
+
+local function look(kind)
+    local now, all = {}, {}
+    if kind.list then
+        kind.list(function(of, name, more)
+            local key = clean(name) .. more
+            -- Two with one name, such as two ranks: every line once.
+            local line = string.format("window=%s;kind=%s;name=%s", kind.name, of, key)
+            now[line] = true
+            table.insert(all, line)
+        end)
+    end
+    local before = entries[kind.name] or {}
+    for _, line in ipairs(all) do if not before[line] then observer.event("entry", line) end end
+    -- For a second test that starts with a new login.
+    if kind.name == "trainer" and learning then
+        for line in pairs(now) do
+            if string.find(line, "kind=used;name=" .. learning.name .. ";rank=" .. learning.rank .. ";", 1, true) then
+                ClientE2EResult.learned = learning.name .. (learning.rank ~= "" and " (" .. learning.rank .. ")" or "")
+            end
+        end
+    end
+    for line in pairs(before) do if not now[line] then observer.event("entrygone", line) end end
+    entries[kind.name] = now
+end
+
+-- Called while the test runs.
+function observer.look(now)
+    if looked and now - looked < PAUSE then return end
+    looked = now
+    for _, kind in ipairs(kinds) do
+        if visible(kind.frame) then
+            local text = clean(kind.text())
+            if open[kind.name] ~= text then
+                if kind.name == "trainer" and open.trainer == nil then
+                    -- As the menu above the list does: also what the character has already.
+                    SetTrainerServiceTypeFilter("used", 1)
+                end
+                open[kind.name] = text
+                observer.event("window", string.format("name=%s;by=%s;text=%s", kind.name, clean(UnitName("npc") or "none"), text))
+            end
+            look(kind)
+        elseif open[kind.name] then
+            open[kind.name], entries[kind.name] = nil, nil
+            observer.event("windowgone", "name=" .. kind.name)
+        end
+    end
+end
+
+-- The window is open; with text: and says that.
+observer.conditions.window = function(s)
+    local text = open[s.window]
+    return text ~= nil and (not s.text or string.find(text, s.text, 1, true) ~= nil)
+end
+observer.conditions.nowindow = function(s) return open[s.window] == nil end
+-- The list of the window has this name, of this kind when the step names one.
+observer.conditions.entry = function(s)
+    for line in pairs(entries[s.window] or {}) do
+        if string.find(line .. ";", ";name=" .. s.entry .. ";", 1, true) and (not s.kind or string.find(line, ";kind=" .. s.kind .. ";", 1, true))
+            and (not s.rank or string.find(line, ";rank=" .. s.rank .. ";", 1, true)) then return true end
+    end
+    return false
+end
+
+local function told(what, why)
+    observer.event("pressed", string.format("what=%s;done=%d%s", clean(what), why and 0 or 1, why and ";why=" .. why or ""))
+    return not why
+end
+
+local function press(button, what)
+    if not button or not button:IsVisible() then return told(what, "not there") end
+    if not button:IsEnabled() or button:IsEnabled() == 0 then return told(what, "grey") end
+    told(what)
+    button:Click()
+    return true
+end
+
+-- The first of these buttons that is on the screen.
+function ClientE2E_Press(...)
+    for i = 1, select("#", ...) do
+        local button = visible((select(i, ...)))
+        if button then return press(button, (select(i, ...))) end
+    end
+    return told((...), "not there")
+end
+
+-- Accept, Continue or Complete Quest, whichever the quest window has.
+function ClientE2E_Quest()
+    return ClientE2E_Press("QuestFrameAcceptButton", "QuestFrameCompleteButton", "QuestFrameCompleteQuestButton")
+end
+
+-- A line of the conversation, a quest or an answer, by the words it begins with.
+function ClientE2E_Choose(text)
+    for _, family in ipairs({ "GossipTitleButton", "QuestTitleButton" }) do
+        for i = 1, 32 do
+            local button = visible(family .. i)
+            -- The server puts the level before the title of a quest.
+            if button and string.find(string.gsub(clean(button:GetText()), "^%[%d+%] ", ""), text, 1, true) == 1 then return press(button, text) end
+        end
+    end
+    return told(text, "not there")
+end
+
+function ClientE2E_Learn(name, rank)
+    if not visible("ClassTrainerFrame") then return told(name, "not there") end
+    for i = 1, GetNumTrainerServices() do
+        local one, its, kind = GetTrainerServiceInfo(i)
+        if one == name and kind ~= "header" and (not rank or its == rank) then
+            learning = { name = one, rank = its or "" }
+            ClassTrainer_SetSelection(i)
+            ClassTrainerFrame_Update()
+            return press(getglobal("ClassTrainerTrainButton"), name)
+        end
+    end
+    return told(name, "not there")
+end
+
+-- Out of the quest log, as with its button Abandon Quest and the question after it.
+function ClientE2E_Abandon(title)
+    for i = 1, (GetNumQuestLogEntries()) do
+        if string.gsub(GetQuestLogTitle(i) or "", "^%[%d+%] ", "") == title then
+            told(title)
+            SelectQuestLogEntry(i)
+            SetAbandonQuest()
+            AbandonQuest()
+            return true
+        end
+    end
+    return told(title, "not there")
+end
+
+function ClientE2E_Buy(name)
+    for i = 1, visible("MerchantFrame") and GetMerchantNumItems() or 0 do
+        if GetMerchantItemInfo(i) == name then
+            told(name)
+            BuyMerchantItem(i)
+            return true
+        end
+    end
+    return told(name, "not there")
+end
+
+function ClientE2E_Fly(name)
+    for i = 1, visible("TaxiFrame") and NumTaxiNodes() or 0 do
+        if string.find(TaxiNodeName(i), name, 1, true) == 1 then return press(getglobal("TaxiButton" .. i), name) end
+    end
+    return told(name, "not there")
+end
+
+-- The own pet into the first free place, or the pet of that place back.
+function ClientE2E_Stable(place)
+    if not visible("PetStableFrame") then return told("stable", "not there") end
+    told(place and "place " .. place or "stable")
+    if place then UnstablePet(place) else StablePet() end
+end
+
+-- Bidding is the one thing here that the client only takes from a key press or a click; a helper key is one.
+function ClientE2E_Buyout(name)
+    for i = 1, visible("AuctionFrame") and (GetNumAuctionItems("list")) or 0 do
+        local one, _, _, _, _, _, _, _, buyout = GetAuctionItemInfo("list", i)
+        if one == name and buyout > 0 then
+            told(name)
+            PlaceAuctionBid("list", i, buyout)
+            return true
+        end
+    end
+    return told(name, "not there")
+end

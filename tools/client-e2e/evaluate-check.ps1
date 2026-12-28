@@ -2160,7 +2160,7 @@ ExpectSetup 'no blow on a Myrmidon' (Verdict ('0.00|ready|Ashbearer', '40.00|set
 # --- The definitions themselves: the observer knows every condition and the runner every key.
 $scenarios = Import-Csv -LiteralPath (Join-Path $PSScriptRoot 'scenarios.csv') -Delimiter ';'
 foreach ($row in $scenarios) { if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot "tests\$($row.test).ps1"))) { throw "scenarios.csv: no test $($row.test)" } }
-$observer = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'ClientE2E\ClientE2E.lua') -Raw
+$observer = ('ClientE2E.lua', 'Windows.lua' | ForEach-Object { Get-Content -LiteralPath (Join-Path $PSScriptRoot "ClientE2E\$_") -Raw }) -join "`n"
 $refused = ''
 try { [void] (& (Join-Path $PSScriptRoot 'scenario.ps1') -Test '6.13') } catch { $refused = "$_" }
 if ($refused -notmatch '6.13 may not run') { throw 'a test that failed the check before a round is not refused' }
@@ -2187,7 +2187,7 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     $first = $definition.Steps[0].Observe; $loading = if ($definition.Loading) { $definition.Loading } else { 12 }
     if ($definition.Steps[0].Keys.Count -and $first.cond -eq 'wait' -and $first.wait -lt $loading + 4) { throw "$test : the first step ends during the loading screen, before its keys" }
     foreach ($step in $definition.Steps) {
-        if ($observer -notmatch "(?m)^    $($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
+        if ($observer -notmatch "(?m)^(    |observer\.conditions\.)$($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
         # Run 20261227-060812 of 6.222: after the turn the walk had to wait for a minute, and the shaman stood still.
         if ($step.Every * ($step.Keys.Count - 1) -ge 1000 * $step.Observe.seconds) { throw "$test : step $($step.Observe.name) is over before its last key" }
         foreach ($key in $step.Keys) {
@@ -2888,6 +2888,25 @@ ExpectFail 'pet window' (Verdict ($good -replace 'shown=1;name=Cat', 'shown=0;na
 ExpectFail 'pet bar' (Verdict ($good -replace 'drawn=1;bar=1', 'drawn=1;bar=0')) 'the bar stays away'
 ExpectFail 'Outfitter is still' (Verdict ((@($good | Where-Object { $_ -notmatch 'other|end$|done' })) + (Late 'other' 44.2 54.2) + '54.30|done|hits=0')) 'the companion is gone'
 Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'tame' 18.1 88.1) + '25.00|ally|SWING_DAMAGE;spell=Attack;by=Outfitter;to=Young Stranglethorn Tiger;amount=300;crit=0' + '88.20|done|hits=0')) 'Outfitter fought'
+
+$test = '6.421'
+$cat = '0.10|pet|name=Cat;health=100;max=1100', '0.10|petbar|level=30;names=Attack/Follow', '0.10|portrait|shown=1;name=Cat;drawn=0;bar=1'
+$hits = { param($who, $from, $to = 'Young Stranglethorn Tiger') foreach ($i in 0..2) { "$($from + 2 * $i).00|ally|SWING_DAMAGE;spell=Attack;by=$who;to=$to;amount=40;crit=0" } }
+$start = @('0.00|ready|Tamer') + $cat + (Met 'summon' 0.1 3) + (Met 'calm' 3.1 5.6) + (Met 'select' 5.7 6) + (Met 'stay' 6.1 8.6)
+$one = (& $hits 'Cat' 10) + (Met 'tiger' 8.7 10) + (Met 'first' 10.1 16.1) + (Met 'back' 16.2 20.2)
+$two = (& $hits 'Outfitter' 22) + (Met 'warrior' 20.3 22) + (Met 'second' 22.1 28.1) + (Met 'end' 28.2 30.2) + '30.30|done|hits=0'
+$good = $start + $one + $two
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good + '17.00|ally|SWING_DAMAGE;spell=Attack;by=Cat;to=Young Stranglethorn Tiger;amount=40;crit=0')) 'a blow that was under way'
+Expect 'PASS' (Verdict ($good + (& $hits 'Young Stranglethorn Tiger' 11 'Cat'))) 'the wild tiger strikes back'
+ExpectFail 'the tiger attacks' (Verdict ($start + (Late 'tiger' 8.7 28.7) + '28.80|done|hits=0')) 'the pet does not listen'
+ExpectFail 'on Stay' (Verdict ($good + (& $hits 'Outfitter' 11))) 'the companion goes along with the order for the pet'
+ExpectFail 'bar is of the tiger' (Verdict ($start + $one[0..5] + '12.00|petbar|level=39;names=Attack/Heroic Strike' + $one[6..99] + '17.00|petbar|level=30;names=Attack/Follow' + $two)) 'the companion takes the bar'
+ExpectFail 'own order' (Verdict ($start + $one + (Late 'warrior' 20.3 40.3) + '40.40|done|hits=0')) 'the companion does not listen'
+ExpectFail 'called back' (Verdict ($good + (& $hits 'Cat' 23))) 'the pet goes along with the order for the companion'
+ExpectFail 'still of the tiger' (Verdict ($good + '24.00|portrait|shown=1;name=Outfitter;drawn=0;bar=0')) 'the pet window is of the companion'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'name=Cat', 'name=none')) 'no pet'
+Expect 'INCONCLUSIVE' (Verdict ($start + $one + '19.00|death|Young Stranglethorn Tiger' + (Late 'warrior' 20.3 40.3) + '40.40|done|hits=0')) 'the enemy died too soon'
 
 $test = '6.422'
 $good = @('0.00|ready|Demonist', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'imp' 14.1 26) + '26.00|petbar|level=36;names=Attack/Firebolt/Passive' + '26.10|portrait|shown=1;name=Piprai;drawn=1;bar=1' + (Met 'first' 26.1 29.1) +
@@ -4417,6 +4436,268 @@ $line = PaceLine 3 $answer
 if ($line -ne 'pace step=3 at=123456 who=me=10.00/20.50,Raidtank=13.00/24.00,pet=-1.25/0.00') { throw "pace line: $line" }
 $cases += 4
 # --- end of round 25
+
+# --- Conversations with an NPC (talk.ps1). The first two steps of every one: the NPC is selected, and its window opens.
+function Talked([string] $npc, [string] $window, [double] $at, [string] $number = '', [string] $says = 'Hello') {
+    @(Met "npc$number" $at ($at + 1)) + "$($at + 1.5)|window|name=$window;by=$npc;text=$says" + @(Met "talk$number" ($at + 1.1) ($at + 2))
+}
+function Hand([double] $at, [string] $what, [string] $why = '') { "$at|pressed|what=$what;done=$(if ($why) { "0;why=$why" } else { 1 })" }
+function Spell([double] $at, [string] $kind, [string] $name, [string] $rank = '', [int] $cost = 0, [int] $level = 0) { "$at|entry|window=trainer;kind=$kind;name=$name;rank=$rank;cost=$cost;level=$level" }
+# A line of the trainer that turns from one colour into another.
+function Turns([double] $at, [string] $from, [string] $to, [string] $name, [string] $rank = '', [int] $cost = 0, [int] $level = 0) {
+    (Spell $at $from $name $rank $cost $level) -replace '\|entry\|', '|entrygone|'; Spell $at $to $name $rank $cost $level
+}
+
+$test = '2.10'
+$option = 'window=gossip;kind=gossip;name=Can you send me to Theramore? I have an urgent message to Lady Jaina from Highlord Bolvar.'
+$other = "window=gossip;kind=available;name=[5] Malin's Request"
+$good = @('0.00|ready|Gossip') + (Talked 'Archmage Malin' 'gossip' 15) + "16.50|entry|$option" + "16.50|entry|$other" + (Met 'option' 17.1 17.2) + '18.00|windowgone|name=gossip' + (Met 'closed' 17.3 18.1) +
+    (Hand 19 'Return to Jaina') + (Met 'abandon' 18.2 21.2) + (Talked 'Archmage Malin' 'gossip' 22 2) + "23.50|entry|$other" + (Met 'look' 24.1 26.1) + '26.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'option to Theramore' (Verdict ($good + "23.50|entry|$option")) 'the option stays'
+ExpectFail 'other quest of Malin' (Verdict (Without $good "23.50|entry|*")) 'the new conversation is empty'
+ExpectSetup 'not given up: the button was not there' (Verdict ((Without $good '*Return to Jaina*') + (Hand 19 'Return to Jaina' 'not there'))) 'no such quest'
+ExpectSetup 'not there at the start' (Verdict ('0.00|ready|Gossip', '23.00|setup|the option is not there at the start', '23.00|done|hits=0')) 'done before'
+# A window that did not open, and the add-on that breaks, say nothing about the NPC.
+ExpectSetup "no window 'gossip'" (Verdict ('0.00|ready|Gossip', "37.00|setup|no window 'gossip' of Archmage Malin", '37.00|done|hits=0')) 'the command did nothing'
+ExpectSetup 'add-on broke' (Verdict ($good + '20.00|lua|Interface\\AddOns\\ClientE2E\\Windows.lua:12: attempt to index nil')) 'an error in the window part'
+
+$test = '4.6'
+$line = 'You have 525 XP. A spell costs 2 XP per required level, at least 10. Next: levels 10-19, 100 XP.'
+$good = @('0.00|ready|Herotrain', '0.50|xp|now=525;max=2000;level=18') + (Talked 'Ilsa Corbin' 'trainer' 15 '' $line) + (Spell 16.5 'used' 'Battle Shout' 'Rank 1' 0 1) + (Spell 16.5 'used' 'Charge' 'Rank 1' 0 4) +
+    (Spell 16.5 'used' 'Rend' 'Rank 1' 0 4) + (Spell 16.5 'available' 'Heroic Strike' 'Rank 2' 0 8) + (Met 'look' 17.1 20.1) + '20.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'level 10 or higher' (Verdict ($good + (Spell 16.5 'available' 'Rend' 'Rank 2' 0 10))) 'a spell of level 10'
+ExpectFail 'own XP' (Verdict ($good -replace 'now=525', 'now=500')) 'the line has other XP'
+ExpectFail 'own XP' (Verdict ($good -replace 'text=You have.*', 'text=Hello')) 'an ordinary greeting'
+ExpectFail 'next tier' (Verdict ($good -replace 'levels 10-19, 100 XP', 'levels 10-19, 200 XP')) 'another price'
+ExpectFail 'spells of a warrior' (Verdict (Without $good '*|entry|*')) 'an empty list'
+ExpectSetup 'bought already' (Verdict ($good -replace 'levels 10-19, 100 XP', 'levels 20-29, 200 XP')) 'after 4.7'
+
+$test = '4.7'
+$good = @('0.00|ready|Herotrain', '0.50|xp|now=525;max=2000;level=18', '0.50|money|copper=0') + (Talked 'Ilsa Corbin' 'gossip' 15) + '16.50|entry|window=gossip;kind=trainer;name=Open training for levels 10-19 (100 XP)' + (Met 'offer' 17.1 17.2) +
+    '18.00|window|name=popup;by=Ilsa Corbin;text=Open training for levels 10-19 (100 XP)?' + (Met 'question' 17.3 18.1) + (Hand 18.5 'StaticPopup1Button1') + '18.80|xp|now=425;max=2000;level=18' + '18.90|window|name=trainer;by=Ilsa Corbin;text=You have 425 XP.' +
+    (Spell 18.9 'used' 'Charge' 'Rank 1' 0 4) + @(foreach ($level in 10, 12, 14, 16, 18) { Spell 18.9 'available' "Spell $level" 'Rank 2' 0 $level }) + (Met 'buy' 18.2 22.2) + '22.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'costs 100 XP' (Verdict ($good -replace 'now=425', 'now=325')) 'too dear'
+ExpectFail 'costs 100 XP' (Verdict (Without $good '18.80*')) 'for nothing'
+ExpectFail 'no copper' (Verdict ($good -replace '^0.50\|money\|copper=0', '0.50|money|copper=500' | ForEach-Object { $_ } | ForEach-Object { $_; if ($_ -like '18.80*') { '18.80|money|copper=0' } })) 'copper too'
+ExpectFail 'level 10 to 18' (Verdict (Without $good '*|entry|*Spell 1*')) 'the list stays short'
+ExpectFail 'level 20 or higher' (Verdict ($good + (Spell 18.9 'available' 'Slam' 'Rank 1' 0 30))) 'the list is too long'
+ExpectFail 'asks before' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 17.25 }) + (Late 'question' 17.3 27.3) + '27.40|done|hits=0')) 'no question'
+ExpectSetup 'bought already' (Verdict ('0.00|ready|Herotrain', '23.00|setup|the tier is not for sale: it was bought already', '23.00|done|hits=0')) 'done before'
+
+$test = '4.8'
+$good = @('0.00|ready|Herotrain', '0.50|xp|now=425;max=2000;level=18', '0.50|money|copper=0') + (Talked 'Ilsa Corbin' 'trainer' 15) + (Spell 16.5 'available' 'Battle Shout' 'Rank 2' 0 12) + (Spell 16.5 'used' 'Battle Shout' 'Rank 1' 0 1) + (Met 'offer' 17.1 17.2) +
+    (Hand 17.5 'Battle Shout') + '17.80|xp|now=401;max=2000;level=18' + (Turns 17.9 'available' 'used' 'Battle Shout' 'Rank 2' 0 12) + (Met 'learn' 17.3 21.3) + '21.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'costs 24 XP' (Verdict ($good -replace 'now=401', 'now=415')) 'too cheap'
+ExpectFail 'it is learned' (Verdict (Without $good '17.9|*')) 'nothing learned'
+ExpectFail 'Train button' (Verdict ((Without $good '*|pressed|*') + (Hand 17.5 'Battle Shout' 'grey'))) 'a grey button'
+ExpectSetup 'run 4.7 first' (Verdict ('0.00|ready|Herotrain', '23.00|setup|Battle Shout rank 2 cannot be learned: run 4.7 first', '23.00|done|hits=0')) 'without the tier'
+$test = '4.8-relog'
+$rows = @(foreach ($level in 10, 12, 14, 16, 18) { Spell 16.5 'available' "Spell $level" 'Rank 2' 0 $level })
+$good = @('0.00|ready|Herotrain', '0.05|previous|character=Herotrain;learned=Battle Shout (Rank 2);xp=401', '0.50|xp|now=401;max=2000;level=18') + (Talked 'Ilsa Corbin' 'trainer' 15) + (Spell 16.5 'used' 'Battle Shout' 'Rank 2' 0 12) + $rows + (Met 'look' 17.1 20.1) + '20.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'XP is the same' (Verdict ($good -replace 'now=401', 'now=425')) 'the XP is back'
+ExpectFail 'still learned' (Verdict ($good -replace 'kind=used;name=Battle', 'kind=available;name=Battle')) 'the spell is gone'
+ExpectFail 'tier is still open' (Verdict (Without $good '*Spell 1*')) 'the tier is gone'
+ExpectSetup 'run 4.8 first' (Verdict ($good -replace 'learned=Battle Shout \(Rank 2\)', 'learned=nil')) 'another run before'
+
+$test = '4.9'
+$good = @('0.00|ready|Heropoor', '0.50|xp|now=85;max=2000;level=18') + (Talked 'Ilsa Corbin' 'gossip' 15) + '18.00|window|name=popup;by=Ilsa Corbin;text=Open training for levels 10-19 (100 XP)?' + (Met 'question' 17.1 18.1) + (Hand 18.5 'StaticPopup1Button1') +
+    '18.80|chat|Levels 10-19 cost 100 XP; you have 85.' + (Met 'buy' 18.2 22.2) + '22.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'chat says' (Verdict ($good -replace 'you have 85', 'you have 60')) 'another number than the bar'
+ExpectFail 'chat says' (Verdict (Without $good '*|chat|*')) 'silence'
+ExpectFail 'No XP' (Verdict ($good + '18.80|xp|now=0;max=2000;level=18')) 'it is paid all the same'
+ExpectFail 'No list' (Verdict ($good + '18.90|window|name=trainer;by=Ilsa Corbin;text=You have 85 XP.')) 'the list opens'
+ExpectSetup 'XP enough' (Verdict ($good -replace 'now=85', 'now=185')) 'too rich'
+ExpectSetup 'not answered' (Verdict ((Without $good '*|pressed|*') + (Hand 18.5 'StaticPopup1Button1' 'not there'))) 'the question went away'
+
+$test = '4.10'
+$good = @('0.00|ready|Herocap', '0.50|money|copper=1000000') + (Talked 'Ilsa Corbin' 'gossip' 15) + (Met 'offer' 17.1 17.2) + (Met 'question' 17.3 18.1) + (Hand 18.5 'StaticPopup1Button1') + '18.80|money|copper=900000' + '18.90|window|name=trainer;by=Ilsa Corbin;text=Hello' +
+    (Spell 18.9 'available' 'Battle Shout' 'Rank 2' 1000 12) + (Met 'buy' 18.2 22.2) + (Hand 23 'Battle Shout') + '23.30|money|copper=899000' + (Turns 23.4 'available' 'used' 'Battle Shout' 'Rank 2' 1000 12) + (Met 'learn' 22.3 26.3) + '26.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '10 gold' (Verdict ($good -replace 'copper=900000', 'copper=990000')) 'one gold'
+ExpectFail 'what the list says' (Verdict (Without $good '23.30*')) 'the spell is free'
+ExpectFail 'for copper' (Verdict ($good -replace 'cost=1000;', 'cost=0;')) 'no price in the list'
+ExpectFail 'is learned' (Verdict (Without $good '23.4|*')) 'paid for nothing'
+
+$test = '6.326'
+$good = @('0.00|ready|Stranger', '0.50|money|copper=1000000', '0.50|bag|i23601=0') + (Talked 'Quartermaster Endarin' 'merchant' 15) + '17.00|chat|Talk: CMSG_LIST_INVENTORY to Quartermaster Endarin.' + (Met 'offer' 17.1 17.2) + (Hand 17.5 'Plans: Flamebane Bracers') +
+    '17.80|error|You don''t have the required reputation for that item' + (Met 'buy' 17.3 22.3) + '22.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'reputation is too low' (Verdict (Without $good '*|error|*')) 'silence'
+ExpectFail 'reputation is too low' (Verdict ($good -replace 'You don''t have the required reputation for that item', 'You don''t have enough money.')) 'another refusal'
+ExpectFail 'money stays' (Verdict ($good + '17.80|money|copper=940000')) 'it is paid'
+ExpectFail 'not in the bags' (Verdict ($good + '17.80|bag|i23601=1')) 'it is sold'
+ExpectSetup 'nothing was asked' (Verdict ((Without $good '*|pressed|*') + (Hand 17.5 'Plans: Flamebane Bracers' 'not there'))) 'no such item'
+
+$test = '6.359'
+$all = 'Two-Handed Swords', 'Two-Handed Maces', 'One-Handed Axes', 'Two-Handed Axes', 'Daggers', 'Fist Weapons', 'Polearms', 'Staves', 'Bows', 'Crossbows', 'Guns', 'Thrown', 'Wands'
+$learnt = 'One-Handed Swords', 'One-Handed Maces', 'Shield'
+$good = @('0.00|ready|Novice', '0.50|money|copper=5000') + (Talked 'Woo Ping' 'trainer' 15) + @($all + $learnt | ForEach-Object { Spell 16.5 'available' $_ '' 950 }) + (Met 'list' 17.1 20.1) +
+    (Hand 20.5 'One-Handed Swords') + '20.80|money|copper=4050' + (Turns 20.9 'available' 'used' 'One-Handed Swords' '' 950) + '20.90|skill1|name=Swords;rank=1;bonus=0;max=5' + (Met 'swords' 20.2 24.2) +
+    (Hand 24.5 'One-Handed Maces') + '24.80|money|copper=3100' + (Turns 24.9 'available' 'used' 'One-Handed Maces' '' 950) + '24.90|skill2|name=Maces;rank=1;bonus=0;max=5' + (Met 'maces' 24.3 28.3) +
+    (Hand 28.5 'Shield') + '28.80|money|copper=2150' + (Turns 28.9 'available' 'used' 'Shield' '' 950) + (Met 'shield' 28.4 32.4) + '32.50|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'All 15 kinds' (Verdict (Without $good '*name=Wands*')) 'a kind is missing'
+ExpectFail 'Shield is learned' (Verdict (Without $good '28.9|*')) 'no shield'
+ExpectFail 'Maces is among' (Verdict (Without $good '*|skill2|*')) 'learned without a skill'
+ExpectFail 'costs 10 silver' (Verdict ($good -replace 'cost=950', 'cost=9500')) 'the price of 2.4.3 for polearms'
+ExpectFail 'prices are paid' (Verdict (Without $good '28.80*')) 'the shield is free'
+ExpectSetup 'learned them already' (Verdict ($good -replace '^16.5\|entry\|window=trainer;kind=available;name=Shield', '16.5|entry|window=trainer;kind=used;name=Shield')) 'done before'
+
+$test = '6.369'
+$good = @('0.00|ready|Shieldmage', '0.50|money|copper=50000', '0.50|off|item=none', '0.50|known|names=') + (Talked 'Jennea Cannon' 'trainer' 15) + (Spell 16.5 'available' 'War Caster' '' 9500 40) + (Met 'list' 17.1 20.1) +
+    (Hand 20.5 'War Caster') + '20.80|money|copper=40500' + (Turns 20.9 'available' 'used' 'War Caster' '' 9500 40) + '21.00|known|names=War Caster' + (Met 'learn' 20.2 24.2) + '24.60|off|item=2362' + (Met 'shield' 24.3 28.3) +
+    '29.00|cast|succeeded;spell=Frost Armor' + (Met 'cast' 28.4 29.1) + '29.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'works with the shield' (Verdict ((Without $good '29*') + (Late 'cast' 28.4 40.4) + '29.00|error|You cannot cast with a shield before you learn War Caster.' + '40.50|done|hits=0')) 'still refused'
+ExpectFail 'can be learned' (Verdict (Without $good '*|entry|*War Caster*')) 'not in the list'
+ExpectFail 'level 40' (Verdict ($good -replace 'level=40', 'level=1')) 'for everybody'
+ExpectFail 'costs 1 gold' (Verdict (Without $good '20.80*')) 'for nothing'
+ExpectFail 'in the spellbook' (Verdict (Without $good '21.00*')) 'not in the book'
+ExpectSetup 'knows War Caster already' (Verdict ($good -replace '^16.5\|entry\|window=trainer;kind=available', '16.5|entry|window=trainer;kind=used')) 'done before'
+ExpectSetup 'shield is not worn' (Verdict (Without $good '*item=2362*')) 'no shield'
+
+$test = '6.389'
+$recipes = @("Elixir of Lion's Strength", 'Minor Healing Potion', 'Elixir of Minor Defense' | ForEach-Object { "21.00|entry|window=trade;kind=optimal;name=$_" })
+$good = @('0.00|ready|Brewnovice', '0.50|money|copper=10000') + (Talked 'Lilyssia Nightbreeze' 'trainer' 15) + (Spell 16.5 'available' 'Alchemy' 'Apprentice' 9 5) + (Met 'offer' 17.1 17.2) + (Hand 17.5 'Alchemy') + '17.80|money|copper=9991' +
+    '17.90|skill|name=Alchemy;rank=1;bonus=0;max=75' + (Met 'learn' 17.3 18) + '21.00|window|name=trade;by=none;text=Alchemy' + $recipes + (Met 'open' 18.1 21.1) + (Met 'look' 21.2 23.2) + '23.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '1 of 75' (Verdict ($good -replace 'max=75', 'max=0')) 'a skill without an end'
+ExpectFail '1 of 75' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 17.25 }) + (Hand 17.5 'Alchemy' 'grey') + (Late 'learn' 17.3 29.3) + '29.40|done|hits=0')) 'a grey button'
+ExpectFail 'Minor Healing Potion is known' (Verdict (Without $good '*Minor Healing*')) 'a recipe is missing'
+ExpectFail 'paid' (Verdict (Without $good '17.80*')) 'for nothing'
+$test = '6.389-relog'
+$good = @('0.00|ready|Brewnovice', '0.05|previous|character=Brewnovice;learned=Alchemy (Apprentice);xp=nil', '0.50|skill|name=Alchemy;rank=1;bonus=0;max=75', '21.00|window|name=trade;by=none;text=Alchemy') + $recipes + (Met 'open' 0.1 21.1) + (Met 'look' 21.2 23.2) + '23.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'still at 1 of 75' (Verdict (@($good | Where-Object { $_ -notlike '*|skill|*' -and [double] ($_ -split '\|')[0] -lt 0.1 }) + (Late 'open' 0.1 20.1) + '20.20|done|hits=0')) 'all is gone'
+ExpectFail "Lion's Strength is still known" (Verdict (Without $good '*Lion*')) 'a recipe is gone'
+ExpectSetup 'run 6.389 first' (Verdict ($good -replace 'character=Brewnovice', 'character=Clothgiver')) 'another login in between'
+
+$test = '6.392'
+$wool = 'window=gossip;kind=active;name=[9] A Donation of Wool'; $rune = 'window=gossip;kind=active;name=[9] Additional Runecloth'
+function Handed([string] $name, [double] $at, [string] $bag) { @(Met "$name-items" $at ($at + 1)) + @(Met "$name-reward" ($at + 1.1) ($at + 2)) + "$($at + 2.5)|bag|$bag" + @(Met "$name-done" ($at + 2.1) ($at + 3)) }
+$good = @('0.00|ready|Clothgiver', '0.50|bag|i2592=60;i14047=40') + (Talked 'Clavicus Knavingham' 'gossip' 15) + "16.50|entry|$wool" + "16.50|entry|$rune" + (Met 'offer' 17.1 17.2) + '18.00|windowgone|name=gossip' + (Handed 'wool' 17.3 'i2592=0;i14047=40') +
+    (Talked 'Clavicus Knavingham' 'gossip' 21 2) + "22.50|entry|$rune" + (Met 'after' 23.1 25.1) + '25.50|windowgone|name=gossip' + (Handed 'first' 25.2 'i2592=0;i14047=20') + (Talked 'Clavicus Knavingham' 'gossip' 29 3) + "30.50|entry|$rune" + '31.50|windowgone|name=gossip' +
+    (Handed 'second' 31.1 'i2592=0;i14047=0') + (Talked 'Clavicus Knavingham' 'gossip' 35 4) + "36.50|entry|$rune" + (Met 'look' 37.1 39.1) + '39.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'wool is gone from the list' (Verdict ($good + "22.50|entry|$wool")) 'the wool can be handed in again'
+ExpectFail '60 Wool Cloth' (Verdict ($good -replace 'i2592=0', 'i2592=60')) 'the wool stays'
+ExpectFail 'other 20' (Verdict ($good -replace 'i14047=0', 'i14047=20')) 'the second time takes nothing'
+ExpectFail 'first time takes 20' (Verdict ($good -replace 'i2592=0;i14047=20', 'i2592=0;i14047=0')) 'the first time takes all'
+ExpectFail 'still in the list' (Verdict (Without $good '36.50*')) 'only once'
+ExpectFail 'Every window' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 18.35 }) + (Late 'wool-reward' 18.4 28.4) + '28.50|done|hits=0')) 'no reward'
+ExpectSetup 'the bags hold' (Verdict ($good -replace 'i2592=60', 'i2592=20')) 'too little wool'
+
+$test = '6.445'
+$two = '0.50|skill2|name=Blacksmithing;rank=40;bonus=0;max=75', '0.50|skill3|name=Leatherworking;rank=40;bonus=0;max=75'
+$good = @('0.00|ready|Threetrades') + $two + (Talked 'Lilyssia Nightbreeze' 'trainer' 15) + (Spell 16.5 'available' 'Alchemy' 'Apprentice' 9 5) + (Met 'list' 17.1 20.1) + (Hand 20.5 'Alchemy') + '20.80|skill1|name=Alchemy;rank=1;bonus=0;max=75' + (Met 'learn' 20.2 25.2) + '25.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'not grey' (Verdict ((Without (Without $good '*|pressed|*') '*skill1*') + (Hand 20.5 'Alchemy' 'grey'))) 'a grey button'
+ExpectFail 'does not ask' (Verdict ((Without $good '*skill1*') + '20.60|window|name=popup;by=none;text=You can only learn two professions')) 'a question'
+ExpectFail 'Alchemy is among' (Verdict (Without $good '*skill1*')) 'nothing learned'
+ExpectSetup 'learned already' (Verdict ($good -replace 'kind=available', 'kind=used')) 'done before'
+ExpectSetup 'two professions' (Verdict (Without $good '*skill3*')) 'only one at the start'
+
+$test = '6.456'
+$names = 'Ironforge, Dun Morogh', 'Sentinel Hill, Westfall', 'Lakeshire, Redridge', 'Darkshire, Duskwood', 'Menethil Harbor, Wetlands', 'Thelsamar, Loch Modan', 'Southshore, Hillsbrad', 'Refuge Pointe, Arathi', 'Aerie Peak, The Hinterlands', 'Nethergarde Keep, Blasted Lands',
+    'Chillwind Camp, Western Plaguelands', 'Thorium Point, Searing Gorge', "Morgan's Vigil, Burning Steppes", 'Booty Bay, Stranglethorn'
+$good = @('0.00|ready|Fledgling', '0.50|money|copper=100000', '0.50|control|on=1', '0.50|inside|on=0;zone=Stormwind City') + (Talked 'Dungar Longdrink' 'taxi' 15) + '16.50|entry|window=taxi;kind=current;name=Stormwind, Elwynn;cost=0' +
+    @($names | ForEach-Object { "16.50|entry|window=taxi;kind=reachable;name=$_;cost=50" }) + "16.50|entry|window=taxi;kind=reachable;name=Light's Hope Chapel, Eastern Plaguelands;cost=1100" + (Met 'map' 17.1 20.1) + (Hand 20.5 "Light's Hope Chapel") +
+    '20.80|money|copper=98900' + '20.90|control|on=0' + '20.90|windowgone|name=taxi' + (Met 'off' 20.2 21) + '300.00|control|on=1' + '299.00|inside|on=0;zone=Eastern Plaguelands' + (Met 'flight' 21.1 300) + (Met 'look' 300.1 303.1) + '303.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'All 16' (Verdict (Without $good '*Booty Bay*')) 'a point is missing'
+ExpectFail 'No point of the Horde' (Verdict ($good + '16.50|entry|window=taxi;kind=reachable;name=Kargath, Badlands;cost=50')) 'a point of the Horde'
+ExpectFail 'No point of the Horde' (Verdict ($good + '16.50|entry|window=taxi;kind=reachable;name=;cost=50')) 'a point without a name'
+ExpectFail 'takes off' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 20.7 }) + (Late 'off' 20.2 35.2) + '35.30|done|hits=0')) 'it stays on the ground'
+ExpectFail 'lands in the Eastern' (Verdict (Without $good '299.00*')) 'another place'
+ExpectFail 'price is the one' (Verdict ($good -replace 'copper=98900', 'copper=98000')) 'another price'
+
+$test = '6.458'
+$good = @('0.00|ready|Defector') + (Met 'npc' 0.1 15) + '15.50|chat|Talk: CMSG_GOSSIP_HELLO to Doras.' + '15.60|chat|Doras only flies for the Horde.' + (Met 'talk' 15.1 21.1) + '21.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'only flies for the Horde' (Verdict (Without $good '15.60*')) 'silence'
+ExpectFail 'No map' (Verdict ($good + '15.70|window|name=taxi;by=Doras;text=Doras')) 'a map all the same'
+ExpectSetup 'No talk: too far away' (Verdict ((Without $good '*|chat|*') + '15.50|chat|No talk: too far away (7.3 yards).')) 'too far away'
+
+$test = '6.459'
+$good = @('0.00|ready|Goblinfare', '0.50|money|copper=100000', '0.50|control|on=1', '0.50|inside|on=0;zone=Netherstorm') + (Talked 'Krexcil' 'taxi' 15) + '16.50|entry|window=taxi;kind=current;name=Area 52, Netherstorm;cost=0' + '16.50|entry|window=taxi;kind=reachable;name=Shattrath, Terokkar Forest;cost=1200' +
+    (Met 'map' 17.1 20.1) + (Hand 20.5 'Shattrath') + '20.80|money|copper=98800' + '20.90|control|on=0' + (Met 'off' 20.2 21) + '200.00|control|on=1' + '199.00|inside|on=0;zone=Shattrath City' + (Met 'flight' 21.1 200) + (Met 'look' 200.1 203.1) + '203.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'stands at Area 52' (Verdict ($good -replace 'kind=current;name=Area 52, Netherstorm', 'kind=current;name=Quest - Netherstorm - Manaforge Ultris (Start)')) 'the start of a quest flight'
+ExpectFail 'can be reached' (Verdict ($good -replace 'kind=reachable;name=Shattrath', 'kind=distant;name=Shattrath')) 'no way there'
+ExpectFail 'takes off' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 20.7 }) + (Late 'off' 20.2 35.2) + '35.30|done|hits=0')) 'it stays on the ground'
+ExpectFail 'lands in Shattrath' (Verdict ((Without $good '20[03]*') + (Late 'flight' 21.1 381.1) + (Met 'look' 381.2 384.2) + '384.30|done|hits=0')) 'it never lands'
+
+$test = '6.464'
+$welcome = 'Welcome, Haircut! My knife is sharp and my hand is steady. Mostly.'
+$good = @('0.00|ready|Haircut') + (Talked 'Shav Cutiss' 'gossip' 15 '' $welcome) + @('A trim, please.', 'What would suit me?', 'Not today.' | ForEach-Object { "16.50|entry|window=gossip;kind=gossip;name=$_" }) + "16.50|entry|window=gossip;kind=available;name=[5] The Barber's Riddle" +
+    (Met 'welcome' 17.1 19.1) + '19.50|window|name=gossip;by=Shav Cutiss;text=You are young, Haircut. Let it grow until something with claws grabs it.' + (Met 'advice' 19.2 19.6) + "20.50|window|name=gossip;by=Shav Cutiss;text=$welcome" + (Met 'back' 19.7 20.6) +
+    '21.00|windowgone|name=gossip' + '21.10|said|by=Shav Cutiss;text=There. You look splendid, Haircut.' + (Met 'trim' 20.7 24.7) + '24.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'name of the player' (Verdict ($good -replace 'Welcome, Haircut!', 'Welcome, $N!')) 'no name'
+ExpectFail 'three choices' (Verdict (Without $good '*Not today*')) 'two choices'
+ExpectFail 'window closes' (Verdict (Without $good '*|windowgone|*')) 'the window stays'
+ExpectFail 'says how it looks' (Verdict (Without $good '*|said|*')) 'he says nothing'
+ExpectFail 'young character' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 19.15 }) + (Late 'advice' 19.2 29.2) + '29.30|done|hits=0')) 'no answer'
+
+$test = '6.465'
+$ask = 'window|name=gossip;by=Shav Cutiss;text=What has many teeth, and never bites?'
+$good = @('0.00|ready|Haircut', '0.50|money|copper=0') + (Talked 'Shav Cutiss' 'gossip' 15) + (Met 'quest' 17.1 18) + "18.50|$ask" + (Met 'riddle' 18.1 19) + '19.50|window|name=gossip;by=Shav Cutiss;text=No, no. That one bites. Try again when you have thought about it.' + (Met 'wrong' 19.1 20) +
+    '20.50|entry|window=gossip;kind=gossip;name=About your riddle...' + (Met 'again' 20.1 21) + "21.50|$ask" + (Met 'riddle2' 21.1 22) + '22.50|said|by=Shav Cutiss;text=A comb! You have a head on those shoulders, Haircut.' + (Met 'right' 22.1 26.1) + (Talked 'Shav Cutiss' 'gossip' 26.2 2) +
+    "29.50|window|name=reward;by=Shav Cutiss;text=The Barber's Riddle: A comb. So simple, and so few who find it. Here, you earned this." + (Met 'reward' 28.3 29.6) + '30.00|money|copper=500' + (Met 'paid' 29.7 33.7) + '33.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'asks his riddle' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 18.05 }) + (Late 'riddle' 18.1 28.1) + '28.20|done|hits=0')) 'no riddle'
+ExpectFail 'saw is wrong' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 19.05 }) + (Late 'wrong' 19.1 29.1) + '29.20|done|hits=0')) 'no answer to the saw'
+ExpectFail 'still open' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 20.05 }) + (Late 'again' 20.1 35.1) + '35.20|done|hits=0')) 'the quest is gone'
+ExpectFail 'comb is right' (Verdict (Without $good '*|said|*')) 'silence after the comb'
+ExpectFail 'with his thanks' (Verdict ($good -replace "Riddle: A comb.*", 'Riddle: ')) 'a reward without words'
+ExpectFail '5 silver' (Verdict (Without $good '30.00*')) 'no money'
+
+$test = '6.466'
+$good = @('0.00|ready|Unschooled', '0.50|known|names=Seal of Righteousness') + (Talked 'Lord Grayson Shadowbreaker' 'trainer' 15) + (Spell 16.5 'available' 'Judgement' '' 95 4) + (Spell 16.5 'unavailable' 'Seal of Righteousness' 'Rank 2' 285 10) + (Spell 16.5 'unavailable' 'Seal of Righteousness' 'Rank 3' 3325 18) + (Met 'list' 17.1 20.1) +
+    (Hand 20.5 'Judgement') + (Turns 20.9 'available' 'used' 'Judgement' '' 95 4) + (Turns 20.9 'unavailable' 'available' 'Seal of Righteousness' 'Rank 2' 285 10) + '21.00|known|names=Seal of Righteousness/Judgement' + (Met 'judgement' 20.2 24.2) +
+    '25.00|cast|succeeded;spell=Seal of Righteousness' + (Met 'seal' 24.3 25.1) + (Hand 25.5 'Seal of Righteousness') + (Turns 25.9 'available' 'used' 'Seal of Righteousness' 'Rank 2' 285 10) + (Turns 25.9 'unavailable' 'available' 'Seal of Righteousness' 'Rank 3' 3325 18) + (Met 'rank2' 25.2 29.2) +
+    (Hand 29.5 'Seal of Righteousness') + (Turns 29.9 'available' 'used' 'Seal of Righteousness' 'Rank 3' 3325 18) + (Met 'rank3' 29.3 33.3) + '33.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Judgement can be learned' (Verdict ($good -replace '^(16.5\|entry\|window=trainer;kind=)available', '$1unavailable')) 'Judgement is red'
+ExpectFail 'red before' (Verdict ($good -replace '^(16.5\|entry\|window=trainer;kind=)unavailable;name=Seal of Righteousness;rank=Rank 2', '$1available;name=Seal of Righteousness;rank=Rank 2')) 'green at once'
+ExpectFail 'one Seal' (Verdict ($good -replace 'names=Seal of Righteousness/Judgement', 'names=Seal of Righteousness/Seal of Righteousness/Judgement')) 'twice in the book'
+ExpectFail 'one Seal' (Verdict ($good -replace 'names=Seal of Righteousness/Judgement', 'names=Judgement')) 'gone from the book'
+ExpectFail 'button on the bar' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 24.25 }) + (Late 'seal' 24.3 34.3) + '34.40|done|hits=0')) 'a dead button'
+ExpectFail 'level 18 is green' (Verdict (Without $good '25.9*Rank 3*')) 'the next one stays red'
+ExpectFail 'level 18 is learned' (Verdict (Without $good '29.9*')) 'not learned'
+ExpectSetup 'learned already' (Verdict ($good -replace '^(16.5\|entry\|window=trainer;kind=)available', '$1used')) 'done before'
+$test = '6.466-relog'
+$good = @('0.00|ready|Unschooled', '0.05|previous|character=Unschooled;learned=Seal of Righteousness (Rank 3);xp=nil') + (Talked 'Lord Grayson Shadowbreaker' 'trainer' 15) + (Spell 16.5 'used' 'Judgement' '' 95 4) + (Spell 16.5 'used' 'Seal of Righteousness' 'Rank 2' 285 10) + (Spell 16.5 'used' 'Seal of Righteousness' 'Rank 3' 3325 18) +
+    (Met 'look' 17.1 20.1) + '20.50|cast|succeeded;spell=Seal of Righteousness' + (Met 'seal' 20.2 20.6) + '20.70|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'Rank 3 is still learned' (Verdict ($good -replace 'kind=used;name=Seal of Righteousness;rank=Rank 3', 'kind=available;name=Seal of Righteousness;rank=Rank 3')) 'the last one is gone'
+ExpectFail 'button on the bar' (Verdict ((Without $good '20.[567]*') + (Late 'seal' 20.2 30.2) + '30.30|done|hits=0')) 'a dead button'
+ExpectSetup 'run 6.466 first' (Verdict ($good -replace 'Rank 3\);xp', 'Rank 2);xp')) 'the run before stopped halfway'
+
+$test = '6.467'
+$good = @('0.00|ready|Pitworker', '0.50|skill|name=Mining;rank=60;bonus=0;max=75') + (Talked 'Gelman Stonehand' 'trainer' 15) + (Spell 16.5 'available' 'Journeyman Miner' '' 475) + (Met 'list' 17.1 20.1) + (Hand 20.5 'Journeyman Miner') + '20.80|skill|name=Mining;rank=60;bonus=0;max=150' +
+    (Turns 20.9 'available' 'used' 'Journeyman Miner' '' 475) + (Met 'learn' 20.2 25.2) + '25.30|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail '60 of 150' (Verdict ($good -replace 'rank=60;bonus=0;max=150', 'rank=1;bonus=0;max=150')) 'the skill begins again'
+ExpectFail '60 of 150' (Verdict (Without $good '20.80*')) 'nothing learned'
+ExpectFail 'grey in the window' (Verdict (Without $good '20.9*')) 'still green'
+ExpectSetup 'does not begin at 60 of 75' (Verdict ($good -replace 'max=75', 'max=150')) 'done before'
+$test = '6.467-relog'
+$good = @('0.00|ready|Pitworker', '0.05|previous|character=Pitworker;learned=Journeyman Miner;xp=nil', '0.50|skill|name=Mining;rank=60;bonus=0;max=150') + (Met 'look' 0.1 8.1) + '8.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'still at 60 of 150' (Verdict ($good -replace 'max=150', 'max=75')) 'an apprentice again'
+ExpectSetup 'run 6.467 first' (Verdict ($good -replace 'learned=Journeyman Miner', 'learned=nil')) 'another run before'
+
+# The plan writes the windows down by itself, with the chat that tells why there is none.
+$plan = & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test '6.445' -RunId 'r1'
+if ($plan -notmatch '(?m)^    watch = .*windows = true' -or $plan -notmatch '(?m)^    watch = .*chat = true') { throw 'a conversation without its windows in the plan' }
+# --- end of the conversations
 
 # The same distance at another pace.
 . (Join-Path $PSScriptRoot 'pace.ps1')

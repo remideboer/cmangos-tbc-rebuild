@@ -18,6 +18,7 @@ De tests draaien tegen de echte client (`p0_client`) en horen niet bij `mvn test
 - **Scenario**: een testcase met beginsituatie (`Gegeven`), handeling (`Als`) en verwachting (`Dan`).
 - **`@TC-6.19`**: het vaste nummer, gelijk aan het rijnummer in de testlijst. Een letter erachter splitst een rij in losse testcases. `TC-O` is ouder werk, `TC-A` is aanvullend. Hernummer nooit.
 - **`@auto`**: er is een script in `tools/client-e2e`. **`@handmatig`**: iemand voert de stappen zelf uit.
+- **`@zonder-klik`**: het script opent het venster van de NPC met `.tester talk` (`docs/features/tester-talk.md`) en bedient het venster met de functies van de client. De klik met de rechtermuisknop is dan niet getest; het rapport zegt dat bij de testcase.
 
 De bestaande `TP-`cases in `../test-cases.yaml` beschrijven protocol en server; hun Cucumber-scenario's draaien met een nagebootste client.
 

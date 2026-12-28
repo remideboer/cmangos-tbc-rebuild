@@ -21,6 +21,7 @@ LABEL = {
     "blocked": "⛔ geblokkeerd",
     "skip": "⬜ niet uitgevoerd",
 }
+NO_CLICK = "Klik op de NPC zelf niet getest"
 SCENARIO = re.compile(r"(?:Abstract Scenario|Scenario): (.+)")
 
 
@@ -46,7 +47,8 @@ def read_features():
                     errors.append(f"{path.name}: {ids[0]} bestaat al")
                 else:
                     cases[ids[0]] = dict(name=match[1], feature=feature, rule=rule, file=path.name,
-                                         mode="automatisch" if modes[0] == "@auto" else "handmatig")
+                                         mode="automatisch" if modes[0] == "@auto" else "handmatig",
+                                         no_click="@zonder-klik" in tags)
                 tags = []
     return cases, errors
 
@@ -119,6 +121,7 @@ def main():
                 status, run = state[i]
                 run = run or {}
                 notes = [run.get("opmerking", "")]
+                notes += [NO_CLICK] * cases[i]["no_click"]
                 notes += [f"{d['defect']}: {'hersteld in `' + d['hersteld_in'] + '`' if d['hersteld_in'] else 'open'}"
                           for d in bugs[i] if status in ("fail", "retest", "skip", "inconclusive")]
                 out.append(f"| {i} | {cell(cases[i]['name'])} | {cases[i]['mode']} | {LABEL[status]} | "

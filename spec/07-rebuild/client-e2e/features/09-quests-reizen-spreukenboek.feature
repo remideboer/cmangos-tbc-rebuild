@@ -32,7 +32,7 @@ Functionaliteit: Quests, gesprekken, reizen en het spreukenboek
 
   Regel: Een gespreksoptie volgt haar voorwaarde
 
-    @TC-2.10 @handmatig
+    @TC-2.10 @auto @zonder-klik
     Scenario: De optie naar Theramore
       Gegeven personage "Gossip" heeft de quest "Return to Jaina" en ziet bij Archmage Malin de optie naar Theramore
       Als ik de quest verlaat

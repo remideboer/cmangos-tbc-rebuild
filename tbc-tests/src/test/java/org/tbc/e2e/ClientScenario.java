@@ -18,10 +18,11 @@ import java.util.Map;
  * spell that the script casts on the character when it is wounded, or with {@code always} behind it as often as it is ready.
  * With {@code on Punchbag} behind it that companion gets it when it is wounded.
  * {@code companions} may be left out: who comes along, {@code Verger/Almoner healer}. They attack the target from the first contact on, also when the character itself keeps away.
+ * {@code talk} may be left out too: the NPC that the script speaks to with {@code .tester talk}, and the packet that opens its window.
  */
 record ClientScenario(String test, String round, String character, String start, List<String> enemies, int within, int by,
                       Contact contact, int contactAt, int alive, int seconds, Map<Integer, Integer> casts, Map<Integer, Integer> carries,
-                      int heals, boolean always, String healed, boolean kills, boolean moves, String remark, List<String> companions) {
+                      int heals, boolean always, String healed, boolean kills, boolean moves, String remark, List<String> companions, String talk) {
     /** The runner presses its first key about 12 seconds after the login. */
     static final int FIRST_KEY_SECONDS = 12;
     private static final int FIRST_CONTACT_SECONDS = 14;
@@ -70,8 +71,8 @@ record ClientScenario(String test, String round, String character, String start,
 
     static ClientScenario parse(String line) {
         String[] c = line.split(";", -1);
-        if (c.length != 16 && c.length != 17) {
-            throw new IllegalArgumentException("16 or 17 columns expected: " + line);
+        if (c.length < 16 || c.length > 18) {
+            throw new IllegalArgumentException("16 to 18 columns expected: " + line);
         }
         String[] contact = c[7].split(" ");
         return new ClientScenario(c[0], c[1], c[2], c[3], c[4].isEmpty() ? List.of() : Arrays.asList(c[4].split("/")),
@@ -79,7 +80,8 @@ record ClientScenario(String test, String round, String character, String start,
                 contact.length > 1 ? number(contact[1]) : FIRST_CONTACT_SECONDS, number(c[8]), number(c[9]),
                 amounts(c[10]), amounts(c[11]), number(c[12].split(" ")[0]), c[12].endsWith(" always"),
                 c[12].contains(" on ") ? c[12].substring(c[12].indexOf(" on ") + 4) : "", c[13].equals("yes"), c[14].equals("yes"), c[15],
-                c.length < 17 || c[16].isEmpty() ? List.of() : Arrays.asList(c[16].split("/")));
+                c.length < 17 || c[16].isEmpty() ? List.of() : Arrays.asList(c[16].split("/")),
+                c.length < 18 ? "" : c[17]);
     }
 
     private static int number(String text) {

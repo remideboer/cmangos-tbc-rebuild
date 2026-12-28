@@ -11,6 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'facing.ps1')
 . (Join-Path $PSScriptRoot 'company.ps1')
+. (Join-Path $PSScriptRoot 'talk.ps1')
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
 $text = Get-Content -LiteralPath $Record -Raw
 $checks = New-Object System.Collections.ArrayList
@@ -190,7 +191,7 @@ if ($text -notmatch [regex]::Escape("`"$RunId`"")) {
     # First whether the test could be done at all; that is no verdict about the ability.
     $said = First (Lines 'setup')
     # Only an error of the add-on itself: after it the record has holes. Those of the client are reported beside the verdict.
-    $broken = First @($lines | Where-Object { $_.Kind -eq 'lua' -and $_.Text -match 'ClientE2E\.lua' })
+    $broken = First @($lines | Where-Object { $_.Kind -eq 'lua' -and $_.Text -match '(ClientE2E|Windows)\.lua' })
     if (!$Setup -and $broken) { $Setup = "the add-on broke: $($broken.Text)" }
     if (!$Setup -and $said) { $Setup = $said.Text }
     if (!$Setup -and $definition.Problem) { $Setup = [string] (. $definition.Problem) }

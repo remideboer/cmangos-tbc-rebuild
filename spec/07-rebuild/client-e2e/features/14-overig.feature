@@ -1734,7 +1734,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een Short Spear bij Gunther Weller koop
       Dan staat hij te koop voor 96 zilver en 37 koper, vijf procent onder de volle prijs, en gaat precies dat bedrag van mijn geld af
 
-    @TC-6.326 @handmatig
+    @TC-6.326 @auto @zonder-klik
     Scenario: Een quartermaster weigert wie nog geen aanzien heeft
       Gegeven "Stranger" op tester12 is Neutral bij The Aldor en staat bij Quartermaster Endarin in Shattrath
       Als ik Plans: Flamebane Bracers probeer te kopen
@@ -2145,7 +2145,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En is de quest voltooid na vijftig geredde boeren
       En mislukt de quest na vijftien doden
 
-    @TC-6.389 @handmatig
+    @TC-6.389 @auto @zonder-klik
     Scenario: Een beroep leren
       Gegeven "Brewnovice" op tester20 staat bij Lilyssia Nightbreeze in Stormwind
       Als ik Alchemy (Apprentice) koop
@@ -2170,7 +2170,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de Captain's Footlocker aanklik en de quest inlever
       Dan biedt de kist het volgende deel van de quest aan
 
-    @TC-6.392 @handmatig
+    @TC-6.392 @auto @zonder-klik
     Scenario: Stof inleveren, één keer en steeds opnieuw
       Gegeven "Clothgiver" op tester20 staat bij Clavicus Knavingham in Stormwind
       Als ik A Donation of Wool inlever
@@ -2232,12 +2232,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En verschijnen de petbalk en het petvenster met de naam en het gezicht van de tijger
       En kan ik hem een stuk vlees voeren
 
-    @TC-6.421 @handmatig
+    @TC-6.421 @auto @companion
     Scenario: Pet en companion krijgen elk hun eigen bevelen
       Gegeven "Tamer" heeft zijn tijger en "Outfitter" bij zich
-      Als ik de tijger met de petbalk laat aanvallen en Outfitter via zijn portret op Stay zet
+      Als ik de tijger met de petbalk laat aanvallen en Outfitter op Stay zet met het bericht dat het menu van zijn portret stuurt
       Dan valt alleen de tijger aan
-      Als ik de tijger met de petbalk terugroep en Outfitter via zijn portret laat aanvallen
+      Als ik de tijger met de petbalk terugroep en Outfitter met zo'n bericht laat aanvallen
       Dan valt alleen Outfitter aan en blijft de petbalk van de tijger
 
     @TC-6.422 @auto
@@ -2486,7 +2486,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een trainer leert alles wat bij een spell hoort
 
-    @TC-6.466 @handmatig
+    @TC-6.466 @auto @zonder-klik
     Scenario: Een paladin leert Seal of Righteousness verder
       Gegeven "Unschooled" op tester29 staat voor Lord Grayson Shadowbreaker in Stormwind
       En hij kent alleen Seal of Righteousness en Holy Light
@@ -2499,13 +2499,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan wordt ook die van level 18 groen en kan ik hem leren
       En blijft alles na uitloggen en inloggen staan
 
-    @TC-6.467 @handmatig
+    @TC-6.467 @auto @zonder-klik
     Scenario: Een leerling wordt gezel in zijn beroep
       Gegeven "Pitworker" op tester29 staat voor Gelman Stonehand in Stormwind, met Mining op 60 van 75
       Als ik Journeyman Miner leer
       Dan staat Mining in mijn vaardigheden op 60 van 150
       En is Journeyman Miner grijs in het trainervenster
-      Als ik bij Tannysa en Simon Tanner hetzelfde doe voor Herbalism en Leatherworking
+      En blijft dat na uitloggen en inloggen zo
+
+    @TC-6.467b @handmatig
+    Scenario: Een leerling wordt gezel in Herbalism en Leatherworking
+      Gegeven "Pitworker" op tester29 staat in Stormwind, met Herbalism en Leatherworking op 60 van 75
+      Als ik bij Tannysa en Simon Tanner de rang Journeyman leer
       Dan staan ook die op 60 van 150
       En blijft dat na uitloggen en inloggen zo
 
@@ -2652,7 +2657,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Bewuste afwijkingen van 2.4.3 hebben elk een vinkje in de launcher
 
-    @TC-6.445 @handmatig
+    @TC-6.445 @auto @zonder-klik
     Scenario: Een derde beroep leren
       Gegeven "Threetrades" op tester31 kent Blacksmithing en Leatherworking en staat bij Lilyssia Nightbreeze in Stormwind
       Als ik Alchemy (Apprentice) koop
@@ -2698,7 +2703,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het vinkje weer aanzet en de worldserver opnieuw start
       Dan heeft hij een geel uitroepteken en kan ik The Fargodeep Mine aannemen
 
-    @TC-6.456 @handmatig
+    @TC-6.456 @auto @zonder-klik
     Scenario: Alle flight paths meteen bekend
       Gegeven "Fledgling" op tester31, level 1, staat bij Dungar Longdrink in Stormwind
       Als ik hem voor het eerst aanspreek en de kaart met flight paths open
@@ -2715,13 +2720,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik uitlog, weer inlog en Thor aanspreek
       Dan toont de kaart alleen Sentinel Hill en Stormwind
 
-    @TC-6.458 @handmatig
+    @TC-6.458 @auto @zonder-klik
     Scenario: Een flight master van de andere factie
       Gegeven "Defector" op tester31, een human, staat bij Doras in Orgrimmar en de facties zijn neutraal
       Als ik zijn kaart met flight paths wil openen
       Dan staat in de chat "Doras only flies for the Horde." en komt er geen kaart
 
-    @TC-6.459 @handmatig
+    @TC-6.459 @auto @zonder-klik
     Scenario: Opstijgen in Area 52 als Horde
       Gegeven "Goblinfare" op tester31, een orc, staat bij Krexcil in Area 52
       Als ik zijn kaart met flight paths open
@@ -2831,32 +2836,46 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En roept hij "You, too, shall serve!" met zijn stem en blijft hij op afstand
       En werpt hij elke 3 tot 5 seconden Void Bolt en verspringt hij na ongeveer 25 seconden
 
-    @TC-6.464 @handmatig
+    @TC-6.464 @auto @zonder-klik
     Scenario: Een gesprek met Shav Cutiss uit een script
       Gegeven de worldserver draait met Scripts.Enable = 1
       En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
-      Als ik hem met rechts aanklik
+      Als ik een gesprek met hem open
       Dan opent een venster met "Welcome, Haircut! My knife is sharp and my hand is steady. Mostly.", drie keuzes en de quest "The Barber's Riddle"
       Als ik "What would suit me?" kies
       Dan begint de volgende tekst in hetzelfde venster met "You are young, Haircut."
       Als ik "About something else..." kies en daarna "A trim, please."
-      Dan sluit het venster, buigt Shav Cutiss en zegt hij "There. You look splendid, Haircut."
+      Dan sluit het venster en zegt Shav Cutiss "There. You look splendid, Haircut."
+
+    @TC-6.464b @handmatig
+    Scenario: De buiging van Shav Cutiss, en een gewijzigde tekst zonder herstart
+      Gegeven de worldserver draait met Scripts.Enable = 1
+      En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
+      Als ik hem met rechts aanklik en "A trim, please." kies
+      Dan buigt hij
       Als ik in content/scripts/shav_cutiss.lua de welkomsttekst wijzig, .reload scripts typ en hem weer aanklik
       Dan toont het venster de nieuwe tekst
 
-    @TC-6.465 @handmatig
+    @TC-6.465 @auto @zonder-klik
     Scenario: Een eigen quest uit een bestand, met een script
       Gegeven de worldserver draait met Scripts.Enable = 1
       En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
-      Dan heeft Shav Cutiss een geel uitroepteken
-      Als ik hem aanklik en de quest "The Barber's Riddle" aanneem
+      Als ik een gesprek met hem open en de quest "The Barber's Riddle" aanneem
       Dan opent meteen een venster met "What has many teeth, and never bites?"
       Als ik "A saw." kies
       Dan zegt het venster "No, no. That one bites."
       En staat de quest nog open in het questlogboek
-      Als ik hem weer aanklik en "About your riddle..." en "A comb." kies
-      Dan juicht hij, is de quest voltooid en heeft hij een geel vraagteken
+      Als ik hem weer aanspreek en "About your riddle..." en "A comb." kies
+      Dan zegt hij "A comb!" en is de quest voltooid
       Als ik de quest inlever
       Dan zie ik "A comb. So simple, and so few who find it. Here, you earned this." en krijg ik 5 silver
+
+    @TC-6.465b @handmatig
+    Scenario: De tekens boven Shav Cutiss, en een quest die verdwijnt
+      Gegeven de worldserver draait met Scripts.Enable = 1
+      En "Haircut" op tester26 staat in Orgrimmar voor Shav Cutiss
+      Dan heeft Shav Cutiss een geel uitroepteken
+      Als ik de quest "The Barber's Riddle" aanneem en "A comb." kies
+      Dan juicht hij en heeft hij een geel vraagteken
       Als ik content/scripts/shav_cutiss.yaml tijdelijk ergens anders neerzet en .reload scripts typ
       Dan biedt Shav Cutiss de quest niet meer aan

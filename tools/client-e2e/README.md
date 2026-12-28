@@ -357,6 +357,38 @@ and of the scripts everything in `NotProven`. `Penitent` and `Bookworm` have lev
 makes seven percent more of its spells miss, so a level 70 never sees Silence, Polymorph or Dominate Mind. In `9.7` more than forty Scarlets
 join the two leaders. `Penitent` lives through that with two healers, as long as Consecration and Righteous Fury keep them off the healers.
 
+### New in round twenty-seven
+
+Conversations; the world needs a new start before the round, because most of them can be done once. `Scripts.Enable = 1` for `6.464` and `6.465`,
+`FreeEquipment.Enable = 1` for `6.359` and `6.369`, `Hero.TrainerXp.Enable = 1` for `4.6` to `4.10`.
+
+| Test | What | Seconds | Order |
+|---|---|---|---|
+| `2.10` | The option to Theramore of Archmage Malin goes away with the quest | 100 | |
+| `4.6` | The list of the trainer before a tier is bought | 70 | first of the four |
+| `4.7` | The tier of level 10 to 19 for XP | 80 | after `4.6` |
+| `4.8`, `4.8-relog` | Battle Shout rank 2 for XP, and all of it is there after a new login | 80, 70 | after `4.7` |
+| `4.9` | Not enough XP for the tier | 80 | |
+| `4.10` | On level 70 tier and spell cost copper | 90 | |
+| `6.326` | A quartermaster refuses who is Neutral | 70 | |
+| `6.359` | A mage of level 1 learns weapons and Shield from Woo Ping | 100 | after `6.358` |
+| `6.369` | War Caster from the class trainer, and Frost Armor with a shield | 100 | after `6.361` |
+| `6.389`, `6.389-relog` | Alchemy with its first recipes | 80, 50 | |
+| `6.392` | Wool once, Runecloth again and again | 150 | |
+| `6.445` | A third profession without a question of the client | 70 | |
+| `6.456` | The whole flight map of the Alliance, and the flight to Light's Hope Chapel | up to 780 | |
+| `6.458` | A flight master of the other side says why he does not fly | 60 | |
+| `6.459` | From Area 52 to Shattrath as a Horde character | up to 480 | |
+| `6.464` | The conversation with Shav Cutiss from a script | 100 | first of the two |
+| `6.465` | His riddle, a quest from a file | 150 | after `6.464` |
+| `6.466`, `6.466-relog` | A paladin learns Judgement and two ranks of Seal of Righteousness | 110, 80 | |
+| `6.467`, `6.467-relog` | Journeyman Miner | 70, 30 | |
+| `6.421` | The tiger attacks on its order while Outfitter stays, and the other way round; the pet bar stays of the tiger | 200 | after `6.206`, which tames the tiger without Outfitter, so that no earlier test can lose the companion; at least 5 minutes later, for the wild tiger is back then |
+
+Again, with another script since round 26: `6.34`, `6.251`, `6.439`, `6.468`, `6.469`, `7.5`, `7.7`, `9.13` and `9.7`, each after a new start of the world.
+
+A case with a `-relog` script passes only when both pass. The second refuses to judge when another login came in between.
+
 ### New in round twenty-six
 
 | Test | What | Seconds | Again without a restart |
@@ -841,6 +873,23 @@ character, steps and a judgement of its own, and each has its own row in `scenar
 - `KeysWithFocus` in `result.json` tells how many keys were sent while the client had the focus.
 - A new crash report in `Errors` makes the run fail. Do not resize the window while a companion is out.
 
+## Conversations with an NPC
+
+`TalkTo` in `talk.ps1` gives a test its first two steps: F11 selects the NPC, F12 says `.tester talk`. The server then does with the selected NPC
+what a right click does, by the same handler and with the same checks (`docs/features/tester-talk.md`); a window that a click would not open
+stays closed, and the chat says why. **The click itself is not tested**, and every such test says so in `NotProven`; its scenario has the tag
+`@zonder-klik` and the report repeats it.
+
+From there on it is the client. `ClientE2E/Windows.lua` writes down which window is open (`window`, `windowgone`), its lines (`entry`, `entrygone`)
+and what a helper key pressed (`pressed`, with the reason when it could not). The functions for the helper keys are in the table of
+`docs/features/tester-talk.md`. A key presses the button that a player would press, and does nothing when that button is grey or not there.
+
+- `PressOnce` presses one time and then looks; a key that is pressed again would buy or hand in twice.
+- An NPC with one thing to choose and no quest shows no conversation: the client chooses by itself. Wait for the next window then.
+- Every question that costs something is a window named `popup`; answer it with `ClientE2E_Press("StaticPopup1Button1")`.
+- Compare XP and money with what they were before: a character gets XP for the place where it stands at its first login.
+- `Rows`, `Row` and `TextOf` give the judge a window as it was at a moment.
+
 ## Walking up to an enemy
 
 An add-on cannot read the place of an enemy, but the nameplate of the target tells its direction within 20 yards. The runner
@@ -881,19 +930,22 @@ By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a c
 
 ## The cases that never ran
 
-202 of the 563 cases have no result yet, and of 12 it is not decided. Before round 26 there were 221. Those, sorted by what a script needs; which group a case is in is an estimate until somebody tries it:
+205 of the 566 cases have no result yet, and of 12 it is not decided. The table sorts the 224 that had none before round 26 by what a script needs; which group a case is in is an estimate until somebody tries it:
 
 | Group | Cases | Which |
 |---|---|---|
 | Script written for round 26 | 22 | `5.7`, `6.279`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.34`, `6.439`, `6.468`, `6.469`, `6.54`, `9.2`, `7.5`, `7.7`, `9.7`, `9.8`, `9.9`, `9.10`, `9.11`, `9.13`, `9.14` |
-| Possible with what the runner has now | 55 | `6.470`, `3.3`, `6.6`, `6.31`, `6.38`, `5.2`, `5.5`, `6.229`, `6.237`, `6.238b`, `6.247`, `6.252`, `6.262b`, `6.263`, `6.267`, `6.268`, `6.269`, `6.270`, `6.274`, `6.275b`, `6.276`, `6.286`, `6.289`, `6.301b`, `6.307`, `6.333`, `6.335`, `6.345`, `6.349`, `6.356`, `6.378`, `6.406b`, `6.419`, `6.421`, `6.438`, `6.175`, `6.176`, `6.187b`, `6.199`, `6.46b`, `6.55b`, `7.8`, `7.9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9`, `6.73`, `6.463`, `6.432`, `6.410`, `6.366`, `6.207`, `6.210` |
-| By hand: a conversation with an NPC (quest, trainer, shop, stable, auction, flight) | 58 | `6.8`, `6.9`, `2.10`, `6.10`, `6.11`, `6.24`, `6.359`, `6.369`, `4.6`, `4.7`, `4.8`, `4.9`, `4.10`, `6.108`, `6.153`, `6.178`, `6.180`, `6.181`, `6.272`, `6.273`, `6.308`, `6.325`, `6.326`, `6.370`, `6.371`, `6.372`, `6.373`, `6.374`, `6.375`, `6.379`, `6.380`, `6.381`, `6.382`, `6.383`, `6.384`, `6.385`, `6.386`, `6.387`, `6.388`, `6.389`, `6.392`, `6.393`, `6.445`, `6.446`, `6.448`, `6.450`, `6.454`, `6.455`, `6.456`, `6.457`, `6.458`, `6.459`, `6.464`, `6.465`, `6.466`, `6.467`, `7.3`, `7.4` |
+| Possible with what the runner has now | 54 | `6.470`, `3.3`, `6.6`, `6.31`, `6.38`, `5.2`, `5.5`, `6.229`, `6.237`, `6.238b`, `6.247`, `6.252`, `6.262b`, `6.263`, `6.267`, `6.268`, `6.269`, `6.270`, `6.274`, `6.275b`, `6.276`, `6.286`, `6.289`, `6.301b`, `6.307`, `6.333`, `6.335`, `6.345`, `6.349`, `6.356`, `6.378`, `6.406b`, `6.419`, `6.438`, `6.175`, `6.176`, `6.187b`, `6.199`, `6.46b`, `6.55b`, `7.8`, `7.9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9`, `6.73`, `6.463`, `6.432`, `6.410`, `6.366`, `6.207`, `6.210` |
+| Script written for round 27, orders as the menu of the portrait sends them | 1 | `6.421` |
+| Script written for round 27, the window of the NPC opened by `.tester talk` | 19 | `2.10`, `4.6`, `4.7`, `4.8`, `4.9`, `4.10`, `6.326`, `6.359`, `6.369`, `6.389`, `6.392`, `6.445`, `6.456`, `6.458`, `6.459`, `6.464`, `6.465`, `6.466`, `6.467` |
+| A conversation with an NPC without a script (quest, trainer, shop, stable, auction, flight) | 42 | `6.8`, `6.9`, `6.10`, `6.11`, `6.24`, `6.108`, `6.153`, `6.178`, `6.180`, `6.181`, `6.272`, `6.273`, `6.308`, `6.325`, `6.370`, `6.371`, `6.372`, `6.373`, `6.374`, `6.375`, `6.379`, `6.380`, `6.381`, `6.382`, `6.383`, `6.384`, `6.385`, `6.386`, `6.387`, `6.388`, `6.393`, `6.446`, `6.448`, `6.450`, `6.454`, `6.455`, `6.457`, `7.3`, `7.4`, `6.464b`, `6.465b`, `6.467b` |
 | By hand: a click on an object, a corpse, a mailbox or a door | 26 | `6.72`, `3.1`, `3.6`, `3.7`, `6.130`, `6.131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144`, `6.145`, `6.146`, `6.182`, `6.183`, `6.188`, `6.203`, `6.129`, `6.209`, `6.391`, `6.412b`, `6.413b`, `6.436`, `6.437`, `7.2`, `9.15` |
 | By hand: only to be seen, a click on the ground, a restart, another setting, or too long for a round | 60 | `7.15`, `6.67`, `2.11b`, `6.13a`, `6.13b`, `6.47`, `6.51`, `6.52`, `O.1`, `O.2`, `O.3`, `6.75`, `3.2`, `3.4`, `3.5`, `3.11`, `3.12`, `3.13`, `7.6`, `7.13`, `7.14`, `5.3`, `5.4`, `5.6`, `5.8`, `5.9`, `5.10`, `5.11`, `5.12`, `5.13`, `O.4`, `O.10`, `A.1`, `A.2`, `6.109`, `6.179`, `6.194`, `6.257`, `6.260`, `6.271`, `6.293`, `6.305`, `6.334`, `6.346`, `6.353`, `6.354`, `6.357`, `6.401`, `6.404`, `6.405`, `6.376`, `6.411`, `6.400`, `6.447`, `6.449`, `6.442`, `6.443`, `6.444`, `9.1`, `9.12` |
 
-The group with conversations has one cause. Once the window of an NPC is open an add-on can do the rest: `SelectGossipOption`, `AcceptQuest`,
-`GetQuestReward`, `BuyTrainerService`, `BuyMerchantItem`, `TakeTaxiNode`, `ClickStablePet` and the like. Only opening it takes a right click.
-A command of the test server that opens the window of the selected NPC, as if that click had come in, would do for all of them.
+The conversations had one cause: only opening the window of an NPC takes a right click, and an add-on can do the rest. `.tester talk`
+opens it now; see "Conversations with an NPC". What is left of that group needs more than the window: a companion or an escort that walks
+along, a stay of several minutes, a file of the server that changes, or a second NPC in another place.
+`6.446` cannot be done as it is written: Grumnus Steelshaper offers a beginner nothing to choose, so its window never comes.
 
 The add-on reads the character window (`sheet`), a tooltip (`tips`), talents, spells in the book (`known`), items in the bags
 (`bag`), money, the kind of power, a skill (`skill`), the bars for breath and fatigue (`timers`) and whether the player has the control
@@ -913,7 +965,8 @@ reach of every place on the ship, so such a character dies before he is at half 
 
 **Why a click is not possible:** the client takes the place of the real mouse for every mouse message and ignores the place in the
 message, so a click that is sent to the window lands where the mouse of the user is. The client has no command for an add-on
-to talk to somebody or to open an object either. That needs the mouse itself, or a Windows session of its own.
+to talk to somebody or to open an object either. That needs the mouse itself, or a Windows session of its own. For an NPC the test server
+helps (`.tester talk`); for an object, a corpse, a mailbox or a door nothing does.
 
 ## What stays manual
 

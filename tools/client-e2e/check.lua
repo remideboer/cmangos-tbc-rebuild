@@ -63,6 +63,7 @@ CastingBarFrame = { IsVisible = function() return bartext ~= nil end }
 function getglobal(frame)
     if frame == "CastingBarFrameText" then return { GetText = function() return bartext end } end
     if frames[frame] then return frames[frame] end
+    if ClientE2EPlan.watch.windows then return nil end
     assert(string.find(frame, "^ActionButton%d+Icon$"), frame)
     return { GetVertexColor = function() return color, color, color end }
 end
@@ -163,7 +164,9 @@ local function run(plan, previous)
         TargetFrameHealthBar = { GetValue = function() return window.bar end, GetMinMaxValues = function() return 0, 200 end },
         TargetDeadText = { IsVisible = function() return window.dead end } }
     handler = function(message) table.insert(shown, message); return message end
+    ClientE2E = nil
     dofile("ClientE2E/ClientE2E.lua")
+    dofile("ClientE2E/Windows.lua")
     started = true
     if plan then
         unit.player.name = plan.character
@@ -845,6 +848,109 @@ assert(has("helper|SPELL_DAMAGE;spell=Fire Nova;by=Greater Fire Elemental;to=Boa
 log("SWING_MISSED", "Boar", unit.player.name, "ABSORB", 40); assert(has("how=ABSORB;missed=40"))
 log("SWING_MISSED", "Boar", unit.player.name, "DODGE"); assert(has("how=DODGE") and not has("how=DODGE;"))
 standing = {}
+
+-- The windows of an NPC, and the hands that work them.
+do
+    local pressed, trainer, wares, routes, filter = {}, {}, {}, {}, nil
+    local function widget(name, text, grey)
+        local w = { shown = true, text = text, grey = grey }
+        w.IsVisible = function() return w.shown and 1 or nil end
+        w.GetText = function() return w.text end
+        w.IsEnabled = function() return w.grey and 0 or 1 end
+        w.Click = function() table.insert(pressed, name) end
+        frames[name] = w
+        return w
+    end
+    local function count(text)
+        local n = 0
+        for _, l in ipairs(ClientE2EResult.lines) do if l:find(text, 1, true) then n = n + 1 end end
+        return n
+    end
+    local available, active, options = {}, {}, {}
+    function GetGossipAvailableQuests() return unpack(available) end
+    function GetGossipActiveQuests() return unpack(active) end
+    function GetGossipOptions() return unpack(options) end
+    function GetTitleText() return "The Barber's Riddle" end
+    function GetRewardText() return "A comb;\nso simple." end
+    function GetTrainerServiceLevelReq(i) return trainer[i][5] end
+    function GetNumTrainerServices() return #trainer end
+    function GetTrainerServiceInfo(i) return trainer[i][1], trainer[i][2], trainer[i][3], 1 end
+    function GetTrainerServiceCost(i) return trainer[i][4] end
+    function SetTrainerServiceTypeFilter(kind, on) filter = kind .. on end
+    function ClassTrainer_SetSelection(i) table.insert(pressed, "select" .. i) end
+    function ClassTrainerFrame_Update() end
+    function GetMerchantNumItems() return #wares end
+    function GetMerchantItemInfo(i) return wares[i][1], "", wares[i][2], 1 end
+    function BuyMerchantItem(i) table.insert(pressed, "buy" .. i) end
+    function NumTaxiNodes() return #routes end
+    function TaxiNodeGetType(i) return routes[i][2] end
+    function TaxiNodeName(i) return routes[i][1] end
+    function TaxiNodeCost(i) return routes[i][3] end
+
+    run(plan({ { name = "open", cond = "window", window = "gossip", text = "Welcome", seconds = 60 },
+        { name = "lesson", cond = "entry", window = "trainer", entry = "Heroic Strike", kind = "available", rank = "Rank 2", seconds = 60 },
+        { name = "closed", cond = "nowindow", window = "trainer", seconds = 60 } }, { windows = true }))
+    tick(4); assert(not has("window|") and not has("met|"))
+    -- A conversation: colours, line ends and the marks of the record itself never spoil a line.
+    unit.npc = blank(); unit.npc.name = "Shav Cutiss"
+    widget("GossipFrame"); widget("GossipGreetingText", "Hail,\nHaircut; |cffff0000sit|r.")
+    options = { "What would suit me?", "gossip", "Train me.", "trainer" }; available = { "The Barber's Riddle", 5, nil }
+    tick(4)
+    assert(has("window|name=gossip;by=Shav Cutiss;text=Hail, Haircut, sit.") and not has("met|open"))
+    assert(has("entry|window=gossip;kind=gossip;name=What would suit me?") and has("kind=available;name=The Barber's Riddle"))
+    frames.GossipGreetingText.text = "Welcome"; options = { "Train me.", "trainer" }; tick(4)
+    assert(has("met|open") and has("entrygone|window=gossip;kind=gossip;name=What would suit me?") and count("name=Train me.") == 1)
+    -- A button by the words it begins with; a hidden one and a grey one are not pressed.
+    widget("GossipTitleButton1", "The Barber's Riddle"); widget("GossipTitleButton2", "Train me.").shown = false
+    assert(ClientE2E_Choose("The Barber") and pressed[1] == "GossipTitleButton1" and has("pressed|what=The Barber;done=1"))
+    assert(not ClientE2E_Choose("Train me.") and #pressed == 1 and has("pressed|what=Train me.;done=0;why=not there"))
+    widget("QuestFrameCompleteButton", "Continue", true)
+    assert(not ClientE2E_Quest() and has("pressed|what=QuestFrameCompleteButton;done=0;why=grey") and #pressed == 1)
+    frames.QuestFrameCompleteButton.grey = false
+    assert(ClientE2E_Quest() and pressed[2] == "QuestFrameCompleteButton")
+    -- The level that the server puts before a title is no part of it; other brackets are.
+    frames.GossipTitleButton1.text = "|cff000000[5] The Barber's Riddle|r"
+    assert(ClientE2E_Choose("The Barber") and not ClientE2E_Choose("Barber") and #pressed == 3)
+    table.remove(pressed)
+    widget("QuestFrameRewardPanel"); tick(4); assert(has("window|name=reward;by=Shav Cutiss;text=The Barber's Riddle: A comb, so simple.")); frames.QuestFrameRewardPanel.shown = false
+    -- A trainer: what is known shows too, and a line that turns from red to green is a new line.
+    frames.GossipFrame.shown = false
+    trainer = { { "Fury", nil, "header" }, { "Heroic Strike", "Rank 2", "unavailable", 100, 8 }, { "Heroic Strike", "Rank 3", "unavailable", 900 } }
+    widget("ClassTrainerFrame"); widget("ClassTrainerGreetingText", "Hello"); widget("ClassTrainerTrainButton", "Train", true)
+    tick(4)
+    assert(filter == "used1" and has("windowgone|name=gossip") and has("kind=unavailable;name=Heroic Strike;rank=Rank 2;cost=100;level=8") and not has("name=Fury"))
+    assert(not has("met|lesson") and not ClientE2E_Learn("Heroic Strike", "Rank 2") and pressed[3] == "select2")
+    trainer[2][3] = "available"; frames.ClassTrainerTrainButton.grey = false; tick(4)
+    assert(has("met|lesson") and has("entrygone|window=trainer;kind=unavailable;name=Heroic Strike;rank=Rank 2") and not has("met|closed"))
+    assert(ClientE2E_Learn("Heroic Strike", "Rank 3") and pressed[4] == "select3" and pressed[5] == "ClassTrainerTrainButton")
+    assert(not ClientE2E_Learn("Fury") and not ClientE2E_Learn("Slam"))
+    -- Learned only counts when the window says so, and for the rank that was chosen.
+    assert(ClientE2EResult.learned == nil); trainer[2][3] = "used"; tick(4); assert(ClientE2EResult.learned == nil)
+    trainer[3][3] = "used"; tick(4); assert(ClientE2EResult.learned == "Heroic Strike (Rank 3)")
+    -- Without its window no hand reaches anything.
+    frames.ClassTrainerFrame.shown = false; tick(4)
+    assert(has("met|closed") and not ClientE2E_Learn("Heroic Strike") and not ClientE2E_Buy("Bread") and not ClientE2E_Fly("Booty Bay"))
+    wares = { { "Bread", 25 } }; widget("MerchantFrame"); widget("MerchantNameText", "Shav Cutiss"); tick(4)
+    assert(has("window=merchant;kind=item;name=Bread;price=25;count=1") and ClientE2E_Buy("Bread") and pressed[#pressed] == "buy1" and not ClientE2E_Buy("Milk"))
+    routes = { { "Stormwind, Elwynn", "CURRENT", 0 }, { "Nowhere", "NONE", 0 }, { "Booty Bay, Stranglethorn", "REACHABLE", 730 } }
+    widget("TaxiFrame"); widget("TaxiMerchant", "Dungar"); widget("TaxiButton3"); tick(4)
+    assert(has("window=taxi;kind=reachable;name=Booty Bay, Stranglethorn;cost=730") and has("kind=current;name=Stormwind") and not has("name=Nowhere"))
+    assert(ClientE2E_Fly("Booty Bay") and pressed[#pressed] == "TaxiButton3" and not ClientE2E_Fly("Ironforge"))
+    -- What a profession can make, and a quest that leaves the log.
+    function GetTradeSkillLine() return "Alchemy", 1, 75 end
+    function GetNumTradeSkills() return 2 end
+    function GetTradeSkillInfo(i) if i == 1 then return "Potion", "header" end return "Minor Healing Potion", "optimal" end
+    widget("TradeSkillFrame"); tick(4); assert(has("window|name=trade;") and has("text=Alchemy") and has("window=trade;kind=optimal;name=Minor Healing Potion") and not has("name=Potion"))
+    local logged = { "Stormwind City", "[40] Return to Jaina" }
+    function GetNumQuestLogEntries() return #logged, 1 end
+    function GetQuestLogTitle(i) return logged[i] end
+    function SelectQuestLogEntry(i) table.insert(pressed, "log" .. i) end
+    function SetAbandonQuest() table.insert(pressed, "set") end
+    function AbandonQuest() table.insert(pressed, "abandon"); table.remove(logged) end
+    assert(ClientE2E_Abandon("Return to Jaina") and pressed[#pressed - 2] == "log2" and pressed[#pressed] == "abandon" and has("pressed|what=Return to Jaina;done=1"))
+    assert(not ClientE2E_Abandon("Return to Jaina") and has("pressed|what=Return to Jaina;done=0;why=not there"))
+    widget("StaticPopup1Button1", "Accept"); assert(ClientE2E_Press("StaticPopup1Button1") and pressed[#pressed] == "StaticPopup1Button1")
+end
 
 -- 6.358 to 6.363: skills that begin, red lines of an item in the bags, words of the server, two companions.
 do

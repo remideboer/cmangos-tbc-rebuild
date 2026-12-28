@@ -28,6 +28,7 @@ import org.tbc.world.tester.TestCharacter;
 import org.tbc.world.tester.TestRoster;
 import org.tbc.world.world.World;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -149,6 +150,8 @@ class ClientScenarioTest {
                 refused("an empty bag", "x;;Shiv;;;;;none;1;60;;5140*21;;;;", "carries 20 of item 5140, needs 21"),
                 refused("too little mana", "x;;Zealous;;;;;none;1;60;33072*90;;;;;", "mana and has"),
                 refused("an unknown spell", "x;;Zealous;;;;;none;1;60;133*1;;;;;", "does not know spell 133"),
+                refused("an NPC that is not there", "x;;Threetrades;;;;;none;1;60;;;;;;;;Nobody SMSG_TRAINER_LIST", "Nobody is not there"),
+                refused("an NPC with another window", "x;;Threetrades;;;;;none;1;60;;;;;;;;Lilyssia Nightbreeze SMSG_LIST_INVENTORY", "does not answer with"),
                 refused("a companion of another login", "x;;Zealous;;;;;none;1;60;;;;;;;Verger", "no companion Verger"));
     }
 
@@ -319,6 +322,7 @@ class ClientScenarioTest {
             checkBags();
             checkSpells();
             callCompanions();
+            talk();
             for (int second = 0; second < Math.max(row.alive(), row.by()) && p.alive(); second++) {
                 if (target == null && row.needsEnemy() && second >= Math.min(row.by(), ClientScenario.FIRST_KEY_SECONDS)) {
                     findEnemy(second);
@@ -445,6 +449,32 @@ class ClientScenarioTest {
                 } else if (who.length > 1) {
                     client.say(world, ".companion role " + i + " " + who[1]);
                 }
+            }
+        }
+
+        /** The command of the script opens the window of its NPC from where the character stands. */
+        private void talk() {
+            if (row.talk().isEmpty()) {
+                return;
+            }
+            int cut = row.talk().lastIndexOf(' ');
+            String name = row.talk().substring(0, cut);
+            Creature npc = map.creatures.values().stream().filter(c -> c.name.equals(name)).min(Comparator.comparingDouble(p::distance2d)).orElse(null);
+            if (npc == null) {
+                problems.add(name + " is not there");
+                return;
+            }
+            p.selection = npc.guid;
+            client.clear();
+            client.say(world, ".tester talk");
+            try {
+                int wanted = (int) Opcodes.class.getField(row.talk().substring(cut + 1)).get(null);
+                if (!client.saw(wanted)) {
+                    problems.add(name + " does not answer with " + row.talk().substring(cut + 1) + ": "
+                            + new String(client.payload(Opcodes.SMSG_MESSAGECHAT), StandardCharsets.UTF_8).replaceAll("\\p{Cntrl}", ""));
+                }
+            } catch (ReflectiveOperationException e) {
+                problems.add("no such packet: " + row.talk());
             }
         }
 

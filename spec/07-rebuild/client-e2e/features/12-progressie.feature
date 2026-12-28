@@ -24,35 +24,35 @@ Functionaliteit: XP-progressie en de Hero-trainer
 
   Regel: Een Hero betaalt tiers en spells met XP
 
-    @TC-4.6 @handmatig
+    @TC-4.6 @auto @zonder-klik
     Scenario: De lijst van de trainer
-      Gegeven personage "Herotrain" heeft 500 XP
+      Gegeven personage "Herotrain" heeft genoeg XP voor de eerste tier
       Als ik de training van Ilsa Corbin open
       Dan staan er alleen spells tot level 9
       En noemt de regel boven de lijst mijn XP, de prijs per spell en de volgende tier
 
-    @TC-4.7 @handmatig
+    @TC-4.7 @auto @zonder-klik
     Scenario: Een tier kopen
-      Gegeven personage "Herotrain" heeft 500 XP
+      Gegeven personage "Herotrain" heeft genoeg XP voor de eerste tier
       Als ik de tier voor level 10 tot 19 koop en bevestig
-      Dan heb ik 400 XP
+      Dan gaat er 100 XP af en geen koper
       En toont de lijst ook spells van level 10 tot 18
 
-    @TC-4.8 @handmatig
+    @TC-4.8 @auto @zonder-klik
     Scenario: Een spell kopen
-      Gegeven personage "Herotrain" heeft de tier voor level 10 tot 19 en 400 XP
+      Gegeven personage "Herotrain" heeft de tier voor level 10 tot 19
       Als ik Battle Shout rang 2 leer
-      Dan heb ik 376 XP en is er geen koper betaald
+      Dan gaat er 24 XP af en is er geen koper betaald
       En blijven de tier en de XP na opnieuw inloggen bewaard
 
-    @TC-4.9 @handmatig
+    @TC-4.9 @auto @zonder-klik
     Scenario: Te weinig XP
-      Gegeven personage "Heropoor" heeft 60 XP
+      Gegeven personage "Heropoor" heeft minder dan 100 XP
       Als ik de tier van 100 XP kies
-      Dan staat er "Levels 10-19 cost 100 XP; you have 60."
+      Dan staat er "Levels 10-19 cost 100 XP; you have", met daarachter mijn eigen XP
       En gaat er geen XP af
 
-    @TC-4.10 @handmatig
+    @TC-4.10 @auto @zonder-klik
     Scenario: Betalen op level 70
       Gegeven personage "Herocap" is level 70
       Als ik de tier voor level 10 tot 19 en daarna een spell koop
@@ -68,12 +68,13 @@ Functionaliteit: XP-progressie en de Hero-trainer
       Dan weigert het spel geen van de drie en staat geen item in het rood om zijn soort
       En staat Swords met 1/5 in het skillvenster, en Two-Handed Swords ook
 
-    @TC-6.359 @handmatig
+    @TC-6.359 @auto @zonder-klik
     Scenario: Elke weapon master leert elke klasse alle wapensoorten vanaf level 1
       Gegeven de clientpatch is opnieuw geïnstalleerd en "Novice" staat bij Woo Ping
       Als ik de training open
       Dan staan alle wapensoorten en Shield in de lijst, hoewel ik een mage ben, ook maces, axes, bows, guns en wands, die Woo Ping in 2.4.3 niet heeft
-      En kan ik One-Handed Swords, One-Handed Maces en Shield elk voor 10 silver leren, en staan ze daarna in mijn spreukenboek
+      En kan ik One-Handed Swords, One-Handed Maces en Shield elk voor 10 silver leren
+      En staan Swords en Maces daarna in mijn vaardigheden, want de client toont deze spreuken niet in het spreukenboek
 
     @TC-6.360 @auto
     Scenario: Een ongetraind wapen blijft op 5 en geeft geen crits
@@ -97,7 +98,7 @@ Functionaliteit: XP-progressie en de Hero-trainer
       Dan lukt dat
       En staat War Caster in het spreukenboek
 
-    @TC-6.369 @handmatig
+    @TC-6.369 @auto @zonder-klik
     Scenario: De class trainer leert War Caster vanaf level 40
       Gegeven "Shieldmage" op tester17 staat bij Jennea Cannon en heeft 5 gold
       Als ik War Caster voor 1 gold leer en Worn Wooden Shield aantrek

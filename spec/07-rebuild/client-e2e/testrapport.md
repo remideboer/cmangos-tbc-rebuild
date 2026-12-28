@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-28.
 | Shadowfang Keep als eigen dungeon | 15 | 5 | 0 | 0 | 2 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 367 | 232 | 0 | 0 | 5 | 130 |
+| Overig werk zonder eigen testpersonage | 370 | 232 | 0 | 0 | 5 | 133 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 1 | 0 | 2 | 6 |
-| **Totaal** | 563 | 348 | 1 | 0 | 12 | 202 |
+| **Totaal** | 566 | 348 | 1 | 0 | 12 | 205 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -423,7 +423,7 @@ Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-2.10 | De optie naar Theramore | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-2.10 | De optie naar Theramore | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 
 **Vluchten volgen hun route**
 
@@ -545,22 +545,22 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.6 | De lijst van de trainer | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.7 | Een tier kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.8 | Een spell kopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.9 | Te weinig XP | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-4.10 | Betalen op level 70 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-4.6 | De lijst van de trainer | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-4.7 | Een tier kopen | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-4.8 | Een spell kopen | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-4.9 | Te weinig XP | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-4.10 | Betalen op level 70 | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 
 **Met vrij dragen draagt iedereen alles, en training maakt het bruikbaar**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ✅ pass | c0c1821 | Novice draagt Espadon, Shortsword en Worn Wooden Shield; Two-Handed Swords en Swords staan op 1/5 | FreeEquipment aan. Rood in de tooltip is alleen "Requires Level 16" |
-| TC-6.359 | Elke weapon master leert elke klasse alle wapensoorten vanaf level 1 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.359 | Elke weapon master leert elke klasse alle wapensoorten vanaf level 1 | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ✅ pass | c0c1821 | Swords groeit naar 5/5 en blijft daar; geen crit in 35 treffers; de critkans gaat van 5% naar 0%; met de boog komt er een Shoot bij | FreeEquipment aan. |
 | TC-6.361 | Een mage met een schild kan niet casten | automatisch | ✅ pass | c0c1821 | Frost Armor mislukt met "You cannot cast with a shield before you learn War Caster." en lukt zonder schild | FreeEquipment aan. De client toont er ook "Must have the proper item equipped" bij |
 | TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ✅ pass | c0c1821 | War Caster staat in het spreukenboek en Frost Armor lukt met het schild | FreeEquipment aan. De naam komt uit de nieuwe clientpatch |
-| TC-6.369 | De class trainer leert War Caster vanaf level 40 | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.369 | De class trainer leert War Caster vanaf level 40 | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.362 | Plate kost een mage hit, crit en schade | automatisch | ✅ pass | c0c1821 | Scorch gaat van gemiddeld 61,9 naar 46,4 en de critkans van 2,74% naar 0,55% | FreeEquipment aan. |
 | TC-6.363 | Een companion volgt dezelfde regels | automatisch | ✅ pass | c0c1821 | Fireball van Platemage doet 0,73 van die van Clothmage | FreeEquipment aan. |
 
@@ -986,7 +986,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ✅ pass | 39c59e2 | De piraat sterft en het venster met reputatie toont de nieuwe standen |  |
 | TC-6.324 | Reputatie blijft na uitloggen | automatisch | ✅ pass | 39c59e2 | Na opnieuw inloggen zijn alle vijf de standen gelijk |  |
 | TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ✅ pass | c9e0407 | Drie drankjes geven 845, 768 en 738 mana |  |
 | TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | automatisch | ✅ pass | 1de728d | Mangle geeft een combo point (0 naar 1); een Shred erna doet gemiddeld 28 procent meer schade | FreeEquipment aan. |
 | TC-6.329 | Devastate legt Sunder Armor aan en Shield Slam rekent met het schild | automatisch | ✅ pass | 45fbb0e | Sunder Armor staat na zes keer Devastate op vijf; Devastate gaat van 158 naar 278 en Shield Slam doet 603 |  |
@@ -1049,10 +1049,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.386 | Kanati Greycloud wordt aangevallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.387 | Slag om de Barrens | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.388 | Boeren op de vlucht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.389 | Een beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.389 | Een beroep leren | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.390 | Een hogere rang en een recept | automatisch | ✅ pass | 9a4c04b | Het recept is weg en de client zegt "You have learned how to create a new item: Elixir of Minor Agility." |  |
 | TC-6.391 | Een quest uit een voorwerp, die bij een kist eindigt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.392 | Stof inleveren, één keer en steeds opnieuw | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.392 | Stof inleveren, één keer en steeds opnieuw | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.393 | Een dagelijkse quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.394 | Winter Veil in Ironforge | automatisch | ✅ pass | 9a4c04b | Greatfather Winter komt en gaat met Winter Veil |  |
 | TC-6.395 | De Darkmoon Faire bij Goldshire | automatisch | ✅ pass | 9a4c04b | Gelvas Grimegate komt en gaat met de Darkmoon Faire |  |
@@ -1060,7 +1060,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.402 | Volle tassen geven een melding | automatisch | ✅ pass | 9a4c04b | "Inventory is full.", 13 Soul Shards blijven 13, en de kill geeft ervaring |  |
 | TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ✅ pass | 9a4c04b | De Young Stranglethorn Tiger wordt het huisdier naast Outfitter, met venster en balk | D-64 is hersteld |
-| TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Venster en balk tonen de imp en daarna de voidwalker; na het wegsturen zijn ze weg en staat Outfitter er nog |  |
 | TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ✅ pass | 98cf7b6 | De imp kwam in het gevecht, vuurde vijf keer Firebolt en had daarna venster en balk | Eerst als fout beoordeeld: de controle keek niet naar de casts van het huisdier. Hersteld, zelfde opname opnieuw beoordeeld |
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ✅ pass | 9a4c04b | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  |
@@ -1137,8 +1137,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.466 | Een paladin leert Seal of Righteousness verder | handmatig | ⬜ niet uitgevoerd |  |  | D-76: hersteld in `6d5faf37` |
-| TC-6.467 | Een leerling wordt gezel in zijn beroep | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.466 | Een paladin leert Seal of Righteousness verder | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest. D-76: hersteld in `6d5faf37` |
+| TC-6.467 | Een leerling wordt gezel in zijn beroep | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.467b | Een leerling wordt gezel in Herbalism en Leatherworking | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1191,16 +1192,16 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.445 | Een derde beroep leren | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.445 | Een derde beroep leren | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.446 | Blacksmithing leren bij een armorsmithtrainer | handmatig | ⬜ niet uitgevoerd |  |  | D-69: hersteld in `f94631fc` |
 | TC-6.447 | De vinkjes staan aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.448 | Met de limiet op beroepen aan | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.449 | Een zegel dat na Judgement verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.450 | Quests met een minimumlevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.456 | Alle flight paths meteen bekend | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.456 | Alle flight paths meteen bekend | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
 | TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: hersteld in `ddf368d7` |
-| TC-6.458 | Een flight master van de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: hersteld in `ddf368d7` |
+| TC-6.458 | Een flight master van de andere factie | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.459 | Opstijgen in Area 52 als Horde | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest. D-73: hersteld in `ddf368d7` |
 | TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ✅ pass | eb8a8af | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  |
 | TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ✅ pass | eb8a8af | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  |
 | TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | a3c6597 | Bij 4,9 yards per seconde blijft de companion binnen 4,1 yards en de imp binnen 10; beiden lopen door zonder stops of sprintjes | Bevestigt de reparatie van D-80 |
@@ -1224,8 +1225,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.442 | Een script wijzigen terwijl de server draait | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.443 | Met scripts uit verandert er niets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.444 | Arugal in Lua vecht als de Arugal van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.464 | Een gesprek met Shav Cutiss uit een script | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.465 | Een eigen quest uit een bestand, met een script | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.464 | Een gesprek met Shav Cutiss uit een script | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.464b | De buiging van Shav Cutiss, en een gewijzigde tekst zonder herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.465 | Een eigen quest uit een bestand, met een script | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.465b | De tekens boven Shav Cutiss, en een quest die verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Scarlet Monastery als eigen dungeon
 
