@@ -1111,10 +1111,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.415 | Alleen een raid van tien vormen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.416 | Een aura bereikt alleen de eigen party | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.417 | Een bewaarde raid komt terug | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.418 | Een raid met een tweede speler | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.415 | Alleen een raid van tien vormen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.416 | Een aura bereikt alleen de eigen party | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.417 | Een bewaarde raid komt terug | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.418 | Een raid met een tweede speler | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.419 | Wie een raid verlaat, vertrekt alleen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een groep deelt de buit**
@@ -1167,9 +1167,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.451 | De ezel blijft tot ik zelf afstijg | handmatig | ⬜ niet uitgevoerd |  |  | D-71: hersteld in `95622bc9` |
-| TC-6.452 | Een companion rijdt mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.453 | Een companion vecht te voet | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.451 | De ezel blijft tot ik zelf afstijg | automatisch | ⬜ niet uitgevoerd |  |  | D-71: hersteld in `95622bc9` |
+| TC-6.452 | Een companion rijdt mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.453 | Een companion vecht te voet | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.454 | Companions zijn mee na een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.455 | Uitloggen tijdens een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1187,9 +1187,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: hersteld in `ddf368d7` |
 | TC-6.458 | Een flight master van de andere factie | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.459 | Opstijgen in Area 52 als Horde | handmatig | ⬜ niet uitgevoerd |  |  | D-73: hersteld in `ddf368d7` |
-| TC-6.460 | Rustiger rennen buiten gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.462 | Companions en de eigen pet houden de pas erin | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.463 | Het vinkje voor rustiger rennen uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**

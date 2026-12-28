@@ -59,7 +59,6 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiConsumer;
 
 public final class World implements Runnable {
@@ -108,9 +107,7 @@ public final class World implements Runnable {
     private final Map<Integer, GameMap> maps = new ConcurrentHashMap<>();
     private final Map<Long, WorldSession> sessions = new ConcurrentHashMap<>();
     private final Queue<WorldSession> addQueue = new ConcurrentLinkedQueue<>();
-    private final AtomicLong nowMs = new AtomicLong(System.currentTimeMillis());
-    /** advanceMs offset so a ticked clock stays ahead of wall time (tests; 0 in production). */
-    private final AtomicLong clockOffsetMs = new AtomicLong();
+    public final WorldClock clock = new WorldClock();
     private volatile boolean running = true;
     private long nextInstanceId = 1;
     public final Map<String, Account> testAccounts = new ConcurrentHashMap<>();
@@ -159,7 +156,7 @@ public final class World implements Runnable {
     }
 
     public long nowMs() {
-        return nowMs.get();
+        return clock.now();
     }
 
     /**
@@ -189,8 +186,7 @@ public final class World implements Runnable {
 
     /** Test / domain clock advance (logout delay, BG capture timers). */
     public void advanceMs(long deltaMs) {
-        nowMs.addAndGet(deltaMs);
-        clockOffsetMs.addAndGet(deltaMs);
+        clock.advance(deltaMs);
         DeathHandler.tickDeathTimers(this);
     }
 
@@ -546,7 +542,7 @@ public final class World implements Runnable {
     }
 
     public void tick(int diff) {
-        nowMs.set(System.currentTimeMillis() + clockOffsetMs.get());
+        clock.tick();
         maps.values().forEach(GameMap::invalidateCreaturesNearPlayers);
         timers.advance(diff);
         ticker.tick(diff);

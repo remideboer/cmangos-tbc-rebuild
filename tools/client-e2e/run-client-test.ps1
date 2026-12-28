@@ -93,7 +93,11 @@ function Key([IntPtr] $window, [int] $vk, [int] $hold = 60) {
     if ([E2E.Win]::GetForegroundWindow() -eq $window) { $script:focused++ }
     $scan = [int64] ([E2E.Win]::MapVirtualKey($vk, 0)) -shl 16
     [void] [E2E.Win]::PostMessage($window, 0x100, [IntPtr] $vk, [IntPtr] ($scan -bor 1))
-    Start-Sleep -Milliseconds $hold
+    # During a long walk as well.
+    $until = (Get-Date).AddMilliseconds($hold)
+    if ($hold -ge 700) { while (($until - (Get-Date)).TotalMilliseconds -gt 250) { LookAtCompany; Start-Sleep -Milliseconds 100 } }
+    $left = ($until - (Get-Date)).TotalMilliseconds
+    if ($left -gt 0) { Start-Sleep -Milliseconds $left }
     [void] [E2E.Win]::PostMessage($window, 0x101, [IntPtr] $vk, [IntPtr] ($scan -bor 0xC0000001L))
     Start-Sleep -Milliseconds 60
 }
@@ -111,6 +115,12 @@ function WaitUntil([int] $seconds, [scriptblock] $condition) {
     while ((Get-Date) -lt $end) { if (& $condition) { return $true }; Start-Sleep -Milliseconds 500 }
     return $false
 }
+# Twice a second, for a test with Company; $script:doing is the step.
+function LookAtCompany {
+    if (!$definition.Company -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt 0.5) { return }
+    $script:counted = Get-Date
+    $script:company += CompanyLine $script:doing (Place)
+}
 function Place { Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom-Json }
 
 $build = RunningBuild
@@ -121,6 +131,7 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 . (Join-Path $PSScriptRoot 'blows.ps1')
 . (Join-Path $PSScriptRoot 'facing.ps1')
 . (Join-Path $PSScriptRoot 'pace.ps1')
+. (Join-Path $PSScriptRoot 'company.ps1')
 # The refresh at the start of the world says so; such a character can fall out of the world.
 $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
@@ -171,6 +182,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         }
         # Normally the observer is first, with a reason in the record.
         if ($now -gt $deadline) { return "no sign of the observer after step $current" }
+        $script:doing = $current; LookAtCompany
         $turn = Turn $Meet $Role $(if ($current -lt $Steps.Count) { $Steps[$current] })
         if ($turn -eq 'gone') { return "the other client stopped before '$($Steps[$current].WaitFor)'" }
         $keys = @(if ($turn -eq 'go' -and $current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
@@ -213,6 +225,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 
 function OneRun([string] $id, [string] $dir) {
     $script:keys = 0; $script:focused = 0; $script:turned = 0; $script:packets = ''
+    $script:company = @(); $script:doing = -1; $script:counted = [datetime]::MinValue
     $script:rows = @(); $script:blows = @(); $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
     $began = Get-Date; $ticks = BrokenTicks
     $saves = if ($definition.Saves) { Saves }
@@ -284,6 +297,7 @@ function OneRun([string] $id, [string] $dir) {
         $script:packets += "`nserver log new=$((LinesInLog) - $told)"
     }
     if ($definition.Blows) { $script:packets += "`nserver blows=$($script:blows.Count) lengths=$(@($script:blows | Group-Object | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ',') $(@($script:aim | Select-Object -Unique) -join ', ')" }
+    if ($script:company.Count) { $script:packets += "`n" + ($script:company -join "`n") }
     [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $script:packets)
     foreach ($f in @(NewFiles $shots $began) + @(NewFiles $errorsDir $began)) { Copy-Item -LiteralPath $f.FullName -Destination $dir }
     $crashed = @(NewFiles $errorsDir $began).Count -gt 0

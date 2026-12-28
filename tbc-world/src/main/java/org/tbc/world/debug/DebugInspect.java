@@ -83,6 +83,7 @@ public final class DebugInspect {
                 + ",\"y\":" + p.y
                 + ",\"z\":" + p.z
                 + ",\"runSpeed\":" + p.runSpeed()
+                + ",\"mount\":" + p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID)
                 + ",\"skillBeastMastery\":" + p.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)
                 + ",\"hitBonus\":" + p.weaponHitChance(Unit.BASE_ATTACK)
                 + ",\"missOnVictim\":" + missOnVictim(world, p)
@@ -127,6 +128,7 @@ public final class DebugInspect {
                             .append(",\"y\":").append(body.y)
                             .append(",\"z\":").append(body.z)
                             .append(",\"health\":").append(body.health())
+                            .append(",\"mount\":").append(body.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID))
                             .append(",\"inCombat\":").append(body.inCombat);
                 }
                 out.append('}');

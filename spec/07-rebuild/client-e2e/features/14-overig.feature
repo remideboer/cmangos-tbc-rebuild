@@ -2396,7 +2396,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een raid heeft plaats voor meer dan vijf
 
-    @TC-6.415 @handmatig
+    @TC-6.415 @auto
     Scenario: Alleen een raid van tien vormen
       Gegeven "Raidlead" op tester30 staat in Theramore met vier companions
       Als ik via het rechtermuismenu van een portret Form raid kies
@@ -2406,20 +2406,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik End raid kies
       Dan blijven de vier companions van de eerste rij over
 
-    @TC-6.416 @handmatig
+    @TC-6.416 @auto
     Scenario: Een aura bereikt alleen de eigen party
       Gegeven "Raidlead" op tester30 is in een raid met negen companions
       Als ik Devotion Aura gebruik
       Dan hebben de vier companions van de eerste rij de buff
       En hebben de vijf van de tweede rij hem niet
 
-    @TC-6.417 @handmatig
+    @TC-6.417 @auto
     Scenario: Een bewaarde raid komt terug
       Gegeven "Raidlead" op tester30 is in een raid met negen companions
       Als ik Save party kies, daarna Dismiss all, en in de lijst Summon party
       Dan zijn alle negen companions terug
 
-    @TC-6.418 @handmatig
+    @TC-6.418 @auto
     Scenario: Een raid met een tweede speler
       Gegeven "Raidlead" op tester30 zit in een groep met een tweede speler
       Als ik de groep omzet in een raid
@@ -2568,7 +2568,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het vinkje weer aanzet en de worldserver opnieuw start
       Dan staat Travel Donkey weer in het spreukenboek
 
-    @TC-6.451 @handmatig
+    @TC-6.451 @auto
     Scenario: De ezel blijft tot ik zelf afstijg
       Gegeven "Donkeyrider" op tester23 staat buiten in Goldshire
       Als ik op Travel Donkey klik en daarna 2 minuten niets doe
@@ -2578,18 +2578,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik "/dismount" typ
       Dan sta ik op de grond
 
-    @TC-6.452 @handmatig
+    @TC-6.452 @auto
     Scenario: Een companion rijdt mee
-      Gegeven "Donkeyrider" op tester23 heeft "Horserider" als companion bij zich
+      Gegeven "Wayfarer" op tester23 staat ten noorden van Goldshire met "Outrider" als companion
       Als ik op Travel Donkey klik en 3 seconden stilsta
       Dan zit ook de companion op een ezel
       En blijft hij bij me als ik 20 seconden rijd
       Als ik "/dismount" typ
       Dan staat ook de companion op de grond
 
-    @TC-6.453 @handmatig
+    @TC-6.453 @auto
     Scenario: Een companion vecht te voet
-      Gegeven ik rijd als "Donkeyrider" op de ezel met "Horserider" als companion
+      Gegeven ik rijd als "Wayfarer" op de ezel met "Outrider" als companion
       Als een vijand ons aanvalt
       Dan stijgt de companion af en vecht hij, terwijl ik blijf zitten
       En zit hij na het gevecht weer op een ezel
@@ -2684,32 +2684,32 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik zijn kaart met flight paths open
       Dan sta ik op de kaart bij Area 52 en kan ik naar Shattrath vliegen
 
-    @TC-6.460 @handmatig
+    @TC-6.460 @auto
     Scenario: Rustiger rennen buiten gevecht
-      Gegeven "Stroller" op tester31 staat op de weg bij Goldshire
+      Gegeven "Stroller" op tester31 staat ten noorden van Goldshire
       Als ik een halve minuut rechtdoor ren
       Dan gaat dat duidelijk sneller dan lopen en langzamer dan voorheen, en springt mijn personage nooit terug
       Als ik een vijand aanval
       Dan ren ik meteen op volle snelheid, en na het gevecht weer rustiger
 
-    @TC-6.461 @handmatig
+    @TC-6.461 @auto
     Scenario: Wat voor reizen bedoeld is, houdt zijn snelheid
-      Gegeven "Strider" op tester31, een hunter, staat op de weg bij Goldshire
+      Gegeven "Strider" op tester31, een hunter, staat ten noorden van Goldshire
       Als ik Aspect of the Cheetah aanzet
       Dan ren ik sneller dan een personage zonder deze instelling
       Als ik de ezel oproep
       Dan rijd ik op dezelfde snelheid als voorheen
 
-    @TC-6.462 @handmatig
+    @TC-6.462 @auto
     Scenario: Companions en de eigen pet houden de pas erin
-      Gegeven "Strider" op tester31 heeft de eigen pet en een companion bij zich
-      Als ik een halve minuut over de weg ren
+      Gegeven "Rambler" op tester23, een warlock, heeft de eigen imp en "Outrider" als companion bij zich
+      Als ik een halve minuut heen en weer ren
       Dan blijven beide naast of vlak achter mij, zonder telkens vooruit te schieten en te wachten
 
     @TC-6.463 @handmatig
     Scenario: Het vinkje voor rustiger rennen uit
       Gegeven het vinkje "Calm running speed out of combat" staat uit en de worldserver is opnieuw gestart
-      Als ik met "Stroller" op tester31 over de weg bij Goldshire ren
+      Als ik met "Stroller" op tester31 ten noorden van Goldshire ren
       Dan ren ik op de volle snelheid van 2.4.3
 
   Regel: Companions reizen mee met de Hearthstone van hun baas

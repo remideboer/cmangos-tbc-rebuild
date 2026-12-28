@@ -29,6 +29,8 @@ import org.tbc.world.world.World;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -46,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Before a round in the real client: does every script find what it needs? The world of the lab runs here without a client, and
  * the character of each row in {@code tools/client-e2e/scenarios.csv} stands in it for as long as its test takes. It has to find
  * its enemy, live, and carry what it uses. Spells and keys of the script are not played, so this proves nothing about the test
- * itself. The data is not in the repository: without it every row is skipped and says why.
+ * itself. Every row has a chance of its own that is the same in each run. The data is not in the repository: without it every row is skipped and says why.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ClientScenarioTest {
@@ -85,7 +87,10 @@ class ClientScenarioTest {
         Files.writeString(conf, "TestAccount.Enable = 1\nTestAccount.RosterDir = " + testers + "\nDataDir = " + data
                 + "\nScripts.BossDir = " + above("content/bosses")
                 + "\nmmap.enabled = 0\n");
+        FixedChance.from("the start of the world");
         world = new World(Conf.load(conf, null), null, db, null);
+        // Noon of this day, for the holidays that are on. From there every tick is as long as the next.
+        world.clock.standStillAt(LocalDate.now().atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli());
         helpers = new PullHelpers(world, db);
         int id = 7;
         for (String login : TestRoster.read(testers).logins()) {
@@ -240,6 +245,7 @@ class ClientScenarioTest {
     }
 
     private List<String> rehearse(ClientScenario row) {
+        FixedChance.from(row.test());
         List<String> problems = new ArrayList<>();
         Rehearsal last = null;
         // A walker passes once per start of the world, so there is one attempt.

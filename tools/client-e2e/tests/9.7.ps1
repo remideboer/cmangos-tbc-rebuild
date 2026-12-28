@@ -8,7 +8,7 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'; $frie
     Seconds = 330
     Patience = 5 # more than forty Scarlets are left: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F2 = "/say .companion $friend"; F4 = "/target $she"; F5 = "/target $she`n/startattack"; F6 = "/target $enemy`n/startattack"; F7 = '/startattack'; F8 = '/stopattack'; F9 = "/target $enemy" }
+    Helpers = @{ F2 = "/say .companion summon $friend"; F4 = "/target $she"; F5 = "/target $she`n/startattack"; F6 = "/target $enemy`n/startattack"; F7 = '/startattack'; F8 = '/stopattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; chat = $true; said = $true; auras = $true; enemyCast = $true; deaths = $true; control = $true; own = $true; healer = $enemy; ally = $friend; enemy = $she }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 40; setup = 'companion was not summoned' } }

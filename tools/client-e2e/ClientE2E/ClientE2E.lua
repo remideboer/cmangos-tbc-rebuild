@@ -373,6 +373,17 @@ local function timers()
     return names, seconds
 end
 
+-- Everybody in the raid as name=group, in the order of the names.
+local function raid()
+    local names = {}
+    for i = 1, GetNumRaidMembers() do
+        local name, _, group = GetRaidRosterInfo(i)
+        names[i] = string.format("%s=%d", tostring(name), group or 0)
+    end
+    table.sort(names)
+    return table.concat(names, "/")
+end
+
 local conditions = {
     -- Hurt by a fall, lava or water, so many times.
     env = function(s)
@@ -430,6 +441,9 @@ local conditions = {
         return false
     end,
     member = function(s) return UnitName("party1") == s.unit end,
+    raid = function(s) return string.find("/" .. raid() .. "/", "/" .. s.unit .. "=" .. s.group .. "/", 1, true) ~= nil end,
+    -- A blow of this enemy on the player or on a watched companion.
+    foul = function(s) return happened("log", "SWING_", ";by=" .. s.by .. ";") or happened("ally", "SWING_", ";by=" .. s.by .. ";") end,
     -- The client writes some refusals in the chat window.
     error = function(s) return happened("error", s.text) or happened("chat", s.text) end,
     unit = function(s) return UnitName(s.who) == s.unit end,
@@ -663,6 +677,8 @@ local function sample(now)
     if watch.member then
         fact("member", string.format("name=%s;health=%d;max=%d", UnitName("party1") or "none", UnitHealth("party1") or 0, UnitHealthMax("party1") or 0))
     end
+    if watch.raid then fact("raid", "names=" .. raid()) end
+    if watch.targetBuffs then fact("targetbuffs", string.format("of=%s;names=%s", UnitName("target") or "none", (select(2, auras(UnitBuff, "target"))))) end
     if watch.room then
         local free = 0
         for bag = 0, 4 do
@@ -1003,6 +1019,11 @@ events:RegisterEvent("LOOT_CLOSED")
 events:RegisterEvent("CHAT_MSG_SAY")
 events:RegisterEvent("CHAT_MSG_YELL")
 events:RegisterEvent("CHAT_MSG_PARTY")
+events:RegisterEvent("CHAT_MSG_RAID")
+events:RegisterEvent("CHAT_MSG_RAID_LEADER")
+events:RegisterEvent("CHAT_MSG_RAID_WARNING")
+events:RegisterEvent("READY_CHECK")
+events:RegisterEvent("READY_CHECK_CONFIRM")
 events:RegisterEvent("PARTY_INVITE_REQUEST")
 events:RegisterEvent("CONFIRM_SUMMON")
 events:RegisterEvent("CHAT_MSG_MONSTER_SAY")
@@ -1051,11 +1072,20 @@ events:SetScript("OnEvent", function(_, name, ...)
         if plan.watch.factions then event("reputation", tostring((...))) end
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
-    elseif name == "CHAT_MSG_SAY" or name == "CHAT_MSG_YELL" or name == "CHAT_MSG_PARTY" then
+    elseif name == "CHAT_MSG_SAY" or name == "CHAT_MSG_YELL" or name == "CHAT_MSG_PARTY"
+        or name == "CHAT_MSG_RAID" or name == "CHAT_MSG_RAID_LEADER" or name == "CHAT_MSG_RAID_WARNING" then
         -- What players say, word for word, also the own words.
         if plan.watch.talk then
             local text, from, language = ...
             event("talk", string.format("kind=%s;from=%s;language=%s;text=%s", string.lower(string.sub(name, 10)), tostring(from), tostring(language), tostring(text)))
+        end
+    elseif name == "READY_CHECK" then
+        if plan.watch.talk then event("talk", "kind=readycheck;from=" .. tostring((...))) end
+    elseif name == "READY_CHECK_CONFIRM" then
+        -- As the frames of the client do: they ask for everybody and use nothing that comes with the event. Only the leader gets an answer.
+        for i = 1, GetNumRaidMembers() do
+            local who, status = GetRaidRosterInfo(i), GetReadyCheckStatus("raid" .. i)
+            if plan.watch.talk and (status == "ready" or status == "notready") then event("talk", string.format("kind=ready;from=%s;text=%d", tostring(who), flag(status == "ready"))) end
         end
     elseif name == "PARTY_INVITE_REQUEST" then
         if plan.watch.talk then event("talk", "kind=invite;from=" .. tostring((...))) end

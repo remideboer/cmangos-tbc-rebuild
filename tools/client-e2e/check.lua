@@ -243,6 +243,36 @@ do
     fire("CONFIRM_SUMMON"); tick(1); assert(has("met|asked") and has("talk|kind=summon;from=Ritualist;text=Theramore Isle"))
 end
 
+-- A raid: who is in which group, its chat, a warning and a ready check.
+do
+    local function fire(...) onEvent(nil, ...) end
+    local members = { { "Raidlead", 1 }, { "Commoner", 1 } }
+    function GetNumRaidMembers() return #members end
+    function GetRaidRosterInfo(i) if members[i] then return members[i][1], 0, members[i][2] end end
+    local answers = { raid1 = "ready", raid2 = "waiting" }
+    function GetReadyCheckStatus(u) return answers[u] end
+    local words = { name = "words", cond = "talk", say = "raid", from = "Raidlead", text = "Go.", seconds = 9 }
+    run(plan({ { name = "in", cond = "raid", unit = "Commoner", group = 1, seconds = 9 }, { name = "moved", cond = "raid", unit = "Commoner", group = 2, seconds = 9 }, words,
+        { name = "asked", cond = "talk", say = "readycheck", from = "Raidlead", seconds = 9 }, { name = "ready", cond = "talk", say = "ready", from = "Commoner", seconds = 9 } }, { talk = true, raid = true }))
+    tick(2); assert(has("met|in") and has("raid|names=Commoner=1/Raidlead=1") and not has("met|moved"))
+    members[2][2] = 2; tick(2); assert(has("met|moved") and has("raid|names=Commoner=2/Raidlead=1"))
+    fire("CHAT_MSG_RAID_LEADER", "Stop.", "Raidlead", ""); tick(1); assert(not has("met|words"))
+    fire("CHAT_MSG_RAID_WARNING", "Go.", "Raidlead", ""); tick(1); assert(has("met|words") and has("talk|kind=raid_warning;from=Raidlead;"))
+    fire("READY_CHECK", "Raidlead", 30); tick(1); assert(has("met|asked") and not has("met|ready"))
+    fire("READY_CHECK_CONFIRM"); tick(1); assert(has("talk|kind=ready;from=Raidlead;text=1") and not has("met|ready"))
+    answers.raid2 = "notready"; fire("READY_CHECK_CONFIRM"); tick(1); assert(has("met|ready") and has("talk|kind=ready;from=Commoner;text=0"))
+    members = {}
+end
+
+-- The buffs of the target with its name, and an enemy that strikes the companion.
+do
+    local kept, buffs = unit.target, worn.buff.target
+    run(plan({ { name = "foul", cond = "foul", by = "Kobold", seconds = 9 } }, { targetBuffs = true, log = true, ally = "Raidtank" })); unit.target = blank(); unit.target.name = "Raidtank"; worn.buff.target = { "Devotion Aura" }; tick(2)
+    assert(has("targetbuffs|of=Raidtank;names=Devotion Aura") and not has("met|foul"))
+    onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "SWING_DAMAGE", "K", "Kobold", 0, "R", "Raidtank", 0, 5, 1, 0, 0, 0, nil, nil, nil); tick(2); assert(has("met|foul"))
+    unit.target, worn.buff.target = kept, buffs
+end
+
 -- A pet of the own, and not the companion that the client calls the pet.
 do
     local kept = unit.pet

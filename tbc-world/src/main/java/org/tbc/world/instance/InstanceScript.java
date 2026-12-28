@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 
 /** What one copy of a dungeon remembers and does (CMaNGOS ScriptedInstance). One object per {@link GameMap}. */
 public abstract class InstanceScript {
@@ -160,7 +161,7 @@ public abstract class InstanceScript {
 
     private static List<Integer> beyond(int limit, int... dbGuids) {
         List<Integer> all = new ArrayList<>(Arrays.stream(dbGuids).boxed().toList());
-        Collections.shuffle(all);
+        Collections.shuffle(all, ThreadLocalRandom.current());
         return all.subList(Math.min(limit, all.size()), all.size());
     }
 

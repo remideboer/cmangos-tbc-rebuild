@@ -10,6 +10,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'facing.ps1')
+. (Join-Path $PSScriptRoot 'company.ps1')
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
 $text = Get-Content -LiteralPath $Record -Raw
 $checks = New-Object System.Collections.ArrayList
@@ -133,6 +134,21 @@ function CheckReactive([object[]] $causes, [string] $spell, [switch] $Stays) {
     $again = @($causes | Where-Object { $hit -and $_.At -gt $used.At -and (!$dark -or $_.At -le $dark.At) }).Count
     # Only when it is dark before the time that would have put it out anyway.
     Check 'Button goes out after use' $(if ($again -or !$hit -or !$last) { $null } elseif ($dark) { $dark.At - $used.At -le 1 -and $dark.At - $last.At -lt 3.8 } else { $false }) $(if ($dark) { '{0:0.0} s after use' -f ($dark.At - $used.At) } elseif ($hit) { 'still lit' })
+}
+# What the world said of the companions during a step; see company.ps1.
+function Company([string] $name) { CompanyIn $Packets $definition.Steps $name }
+# How many yards the character went back at most on a way in one direction. A server that corrects it makes it jump back.
+function FellBack([double] $from, [double] $to, [double] $wide, [double] $high) {
+    $path = @(Lines 'position' | Where-Object { $_.At -ge $from -and $_.At -le $to })
+    if ($path.Count -lt 2) { return 0 }
+    $x = ($path[-1].F.x - $path[0].F.x) * $wide / 1e6; $y = ($path[-1].F.y - $path[0].F.y) * $high / 1e6; $long = [math]::Sqrt($x * $x + $y * $y)
+    if (!$long) { return 0 }
+    $most = 0.0; $back = 0.0
+    foreach ($p in $path) {
+        $at = (($p.F.x - $path[0].F.x) * $wide / 1e6 * $x + ($p.F.y - $path[0].F.y) * $high / 1e6 * $y) / $long
+        $most = [math]::Max($most, $at); $back = [math]::Max($back, $most - $at)
+    }
+    $back
 }
 # Highest speed in yards per second between two moments; stops between two key presses do not count.
 function PeakSpeed([double] $from, [double] $to, [double] $wide, [double] $high) {

@@ -79,19 +79,22 @@ characters:
     zone: 3523
     money: 100000
 
-  # A calm pace on foot, on the road at Goldshire.
+  # A calm pace on foot, north of Goldshire: 94 yards of even ground to the left, and a Defias Cutpurse (level 5) 28 yards ahead, alone.
   - name: Stroller
     tests: "6.460 6.463"
     race: human
     class: warrior
     level: 10
-    near: {npc: 240, distance: 4}                         # Marshal Dughan
+    at: {map: 0, x: -9196.9, y: 223.2, z: 71.5, o: 2.44}
     zone: 12
+    items: [1194]                                         # Bastard Sword
+    bar: [6603]                                           # Attack
 
   - name: Strider
-    tests: "6.461 6.462"
+    tests: "6.461"
     race: dwarf
     class: hunter
     level: 20
-    near: {npc: 240, distance: 6}                         # Marshal Dughan
+    at: {map: 0, x: -9196.9, y: 223.2, z: 71.5, o: 2.44}
     zone: 12
+    bar: [5118, 60002]                                    # Aspect of the Cheetah, Travel Donkey

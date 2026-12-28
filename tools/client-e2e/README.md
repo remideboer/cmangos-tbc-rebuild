@@ -25,6 +25,8 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
 | `pace.ps1` | How long the runner holds `W`, `Q` and `E`: `W:1400` is the distance of 1.4 seconds at 7 yards a second, whatever `runSpeed` of `inspect_player` is |
+| `company.ps1` | For a test with `Company = $true`: what the world says of the companions twice a second (yards away, mount, in a fight), behind the packets |
+| `raid-of-ten.ps1` | The first steps of `6.415` to `6.417`: four companions, a raid, five more |
 | `scenarios.csv`, `scenario.ps1` | What each test needs from the world, and the refusal of a test that failed the check before a round |
 | `navigation.ps1` | Reads the `Navigation:` line of the last start |
 | `setting.ps1` | Reads the `Setting:` line of the last start; a test with `Setting` refuses to run when that is not on |
@@ -713,6 +715,9 @@ server, the spawns of `database_backup` and the levels of `tbc-db`, and lets eve
 A row with `no` in the column `round` may not run; `run-client-test.ps1` refuses it with the reason. Without the two database
 files or the maps the check is skipped with the reason: that is not a pass. Such a test must not enter a round either.
 
+Every row begins with a fixed chance of its own (`FixedChance`) and the clock of the world stands still between two ticks, so a red row is
+red again and not bad luck. `9.3` still differs a little from run to run once the trainees come; it keeps more than 80% of its health.
+
 The check plays no keys and no script: a wrong key, a turn that goes wrong or bad luck with a dodge shows only in the client. The
 database file is a snapshot, so a spawn that changed later is not in it.
 
@@ -797,6 +802,15 @@ does not spoil the test.
 - `recent_packets` keeps 64 packets. The runner stops looking after the first `CMSG_CAST_SPELL`, so `packets.json` proves
   that one cast reached the server and says nothing about later ones.
 
+## The calm pace
+
+Since fa93dadf a character on foot runs at 4.75 yards a second out of combat, at 7 in a fight, and faster than 7 on a mount or with a travel
+form. A script does not count on it: the runner holds `W`, `Q` and `E` as long as the distance asks for (`pace.ps1`), and what judges a speed
+compares a bonus with 7 and not with the speed before it. `6.460` and `6.461` judge the pace itself, `6.462` who follows.
+
+By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a click on a flight master) and `6.419` (three clients).
+`9.7`, `9.10` and `9.13` are not in round 25; the chapel of `9.7` and `9.10` kills their character before the script is over.
+
 ## The cases that never ran
 
 204 of the 513 cases have no result yet: 20 with a script and 184 by hand. The table is of 456 cases and does not have the later ones. Sorted by what a script needs (`6.8-11` means 6.8 up to 6.11):
@@ -804,6 +818,7 @@ does not spoil the test.
 | Group | Cases | Which |
 |---|---|---|
 | Script written for round 24 | 19 | `2.6d`, `2.9`, `6.187`, `6.233`, `6.238`, `6.251`, `6.261`, `6.262`, `6.275`, `6.277`, `6.278`, `6.294`, `6.301`, `6.348`, `6.412-414`, `6.440`, `6.441` |
+| Script written for round 25, later than the 456 | 10 | `6.415-418`, `6.451-453`, `6.460-462` |
 | New, no script yet | 33 | `6.229`, `6.237`, `6.247`, `6.252`, `6.257`, `6.260`, `6.263`, `6.267-274`, `6.276`, `6.279`, `6.286`, `6.289`, `6.293`, `6.295`, `6.296`, `6.298`, `6.299`, `6.302`, `6.305`, `6.307`, `6.333-335`, `6.345`, `6.349`, `6.359` |
 | Possible, no script yet | 22 | `3.3`, `5.2`, `5.5`, `5.7`, `6.6`, `6.31`, `6.34`, `6.38`, `6.54`, `6.175`, `6.176`, `6.199`, `6.356`, `7.5`, `7.7-9`, `6.1a`, `6.1c`, `O.8`, `O.6`, `O.9` |
 | By hand: a mouse click on somebody, an object, a corpse or the ground | 53 | `2.10`, `3.1`, `3.6`, `3.7`, `4.6-10`, `6.8-11`, `6.24`, `6.67`, `6.72`, `6.73`, `6.75`, `6.108`, `6.129-131`, `6.134`, `6.137`, `6.138`, `6.142`, `6.144-146`, `6.153`, `6.178-183`, `6.188`, `6.203`, `6.209`, `6.308`, `6.325`, `6.326`, `6.366`, `6.370-375`, `7.2-4`, `6.13b` |

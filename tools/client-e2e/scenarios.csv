@@ -295,8 +295,19 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.414-a;;Ritualist;;;;;none;60;420;698*1;;;;;Two clients: run-two-clients.ps1 -Test 6.414
 6.414-b;;Commoner;;;;;none;1;290;;;;;yes;Two clients
 6.348;8;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
-9.3;;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
-9.5;;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
-9.7;;Heretic;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard;22;12;meet;60;390;;;;;yes;The whole chapel joins, more than forty, and the check has no companion
-9.10;;Avenger;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard;22;12;meet;60;330;;;;yes;yes;The whole chapel joins, more than forty
+9.3;19;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
+9.5;20;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
+9.7;no;Heretic;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard;22;12;meet;60;390;;;;;yes;For round 26: the chapel, more than forty, kills the character after 41 seconds, and the check has no companion
+9.10;no;Avenger;189 1168 1412;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard;22;12;meet;60;330;;;;yes;yes;For round 26: the chapel, more than forty, kills the character after 50 seconds
 9.13;;Ashbearer;189 1010 1399.3;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;460;;;;;yes;Two Myrmidons stand before the door
+6.451;9;Donkeyrider;;;;;none;60;310;60002*1;;;;;
+6.452;10;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
+6.453;11;Wayfarer;;Defias Cutpurse;34;12;none;60;170;60002*1;;;yes;yes;With Outrider as companion
+6.461;12;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
+6.462;13;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
+6.460;14;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
+6.415;15;Raidlead;;Theramore Combat Dummy;20;12;none;60;190;;;;;yes;With nine companions
+6.416;16;Raidlead;any;;;;none;60;190;27149*1;;;;;With nine companions
+6.417;17;Raidlead;any;;;;none;60;160;;;;;;With nine companions
+6.418-a;18;Raidlead;any;;;;none;60;400;;;;;;Two clients: run-two-clients.ps1 -Test 6.418
+6.418-b;;Commoner;;;;;none;1;270;;;;;;Two clients

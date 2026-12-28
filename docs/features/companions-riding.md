@@ -3,7 +3,7 @@
 **Status:** built on 2026-12-27, green in `mvn test`, not yet tested in the client. Wish of Rémi of the same day: when the main
 mounts, the companions have to mount too. Backlog W-21. (C) marks a choice of Claude.
 **Code:** `companion/CompanionRiding`, `CompanionBehavior.tickOne` and `followSpeed`. **Tests:** `TP-SL34-946` to `949`, client 6.452
-and 6.453 with `Donkeyrider` and `Horserider` on `tester23`.
+and 6.453 with `Wayfarer` and `Outrider` on `tester23`.
 
 ## Why
 

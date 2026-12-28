@@ -31,7 +31,8 @@
         Check 'Travel Donkey is in the spellbook' ([bool] ($book -and $book.Text -match 'Travel Donkey')) "$($book.Text)"
         Check 'The button gives the donkey, with its name on the buff' $mount.Met $(if ($mount.Met) { "$((Held 'buffs' $mount.To).F.names)" } else { (Lines 'error' | ForEach-Object Text) -join ', ' })
         if (!$mount.Met) { return }
-        Check 'It is 30 percent faster than walking' $(if ($speed['walk'] -gt 4 -and $speed['ride'] -gt 4) { $speed['ride'] / $speed['walk'] -ge 1.22 -and $speed['ride'] / $speed['walk'] -le 1.38 }) $told
+        # A bonus counts from running, 7 yards a second. On foot the character goes 7 or calmly 4.75.
+        Check 'It is 30 percent faster than running' $(if ($speed['walk'] -gt 4 -and $speed['ride'] -gt 4) { $speed['ride'] / 7 -ge 1.22 -and $speed['ride'] / 7 -le 1.38 }) $told
         if (!$down) { return }
         Check '/dismount ends it' $down.Met "$((Held 'buffs' $down.To).F.names)"
         Check 'and the speed is as before' $(if ($speed['walk'] -gt 4 -and $speed['walk again'] -gt 4) { [math]::Abs($speed['walk again'] / $speed['walk'] - 1) -le 0.08 }) $told

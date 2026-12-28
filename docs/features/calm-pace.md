@@ -4,7 +4,7 @@
 between running and walking, to enjoy the world more without getting slow; the donkey is for travelling.
 **Code:** `world/CalmPace`, `Unit.footPace`. **Settings:** `CalmPace.Enable` (default 1, a checkbox in the launcher, see
 [deviation settings](deviation-settings.md)) and `CalmPace.Speed` (default 4.75), read at world start.
-**Tests:** `TP-SL34-1036` to `1041`, client 6.460 to 6.463, account `tester31`.
+**Tests:** `TP-SL34-1036` to `1041`, client 6.460 to 6.463, account `tester31`, 6.462 with `Rambler` and `Outrider` on `tester23`.
 
 Choices marked (C) are Claude's.
 

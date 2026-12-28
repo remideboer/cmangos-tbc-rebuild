@@ -11,6 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -286,7 +287,7 @@ public final class AreaTargets {
             units = around(PartyMembers.of(caster, target == RAID, map), caster, reach);
         }
         if (row.maxTargets > 0 && units.size() > row.maxTargets) {
-            Collections.shuffle(units);
+            Collections.shuffle(units, ThreadLocalRandom.current());
             return List.copyOf(units.subList(0, row.maxTargets));
         }
         return units;

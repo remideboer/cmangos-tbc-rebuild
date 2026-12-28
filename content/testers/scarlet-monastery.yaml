@@ -36,7 +36,7 @@ characters:
     level: 40
     at: {map: 189, x: 132.0, y: -429.5, z: 18.8, o: 0.0}
     zone: 796
-    spells: [199]
+    spells: [199, 21084]                                  # Two-Handed Maces, Seal of Righteousness rank 2: the trainer goes on from there
     items: [13045, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
     bar: [6603, 20290, 20271, 1042, 5589, 642, 2800]
 
@@ -48,7 +48,7 @@ characters:
     level: 42
     at: {map: 189, x: 1168.0, y: 1412.0, z: 32.9, o: 3.91}
     zone: 796
-    spells: [199, 202]
+    spells: [199, 202, 21084]                             # Swords and Maces for two hands, Seal of Righteousness rank 2
     items: [30902, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985, 34178, 34190, 33500, 32261, 34473, 37128]
     bar: [6603, 20291, 20271, 3472, 5589, 642, 2800]
 

@@ -24,7 +24,7 @@
         $other = OtherAttacker 'Defias Rogue Wizard'
         $cold = Carried 'debuffs' 'Frostbolt'
         if ($other) { $other }
-        elseif ($cold -and (PeakSpeed ($cold.From - 4) $cold.From 3470.83 2314.58) -lt 6) { 'the paladin did not run before the Frostbolt' }
+        elseif ($cold -and (PeakSpeed ($cold.From - 4) $cold.From 3470.83 2314.58) -lt 4.2) { 'the paladin did not run before the Frostbolt' }
     }
     Judge = {
         $wide = 3470.83; $high = 2314.58 # yards, WorldMapArea.dbc Elwynn Forest
@@ -39,14 +39,15 @@
         $before = PeakSpeed ($cold.From - 4) $cold.From $wide $high
         $end = if ($cold.To) { $cold.To } else { $cold.From + 2 }
         $slow = PeakSpeed ($cold.From + 0.3) ($end - 0.05) $wide $high
-        $share = if ($before) { $slow / $before } else { 0 }
+        # The Frostbolt begins the fight, and there running is 7 yards a second; before it the paladin goes calmly.
+        $share = $slow / 7
         $said = '{0:0.0} yards per second, {1:0.0} before' -f $slow, $before
         # Below a quarter the paladin stood against something.
         Check 'Slower with the debuff' $(if ($share -ge 0.25) { $share -le 0.7 }) $said
         $next = First @(Lines 'debuffs' 'Frostbolt' | Where-Object At -gt $end)
         $until = if ($next) { [math]::Min($next.At, $end + 3) } else { $end + 3 }
         $after = PeakSpeed ($end + 0.3) $until $wide $high
-        $share = if ($before) { $after / $before } else { 0 }
+        $share = $after / 7
         Check 'Full speed afterwards' $(if ($share -ge 0.85) { $true } elseif ($share -ge 0.25) { $false }) ('{0:0.0} yards per second' -f $after)
     }
 }

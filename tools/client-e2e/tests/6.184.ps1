@@ -36,7 +36,8 @@ $enemy = 'Theramore Combat Dummy'
         $began = if ($on) { Last @(Lines 'cast' 'start;' | Where-Object At -lt $on.From) }
         if ($mount -and $mount.Met) {
             Check 'after 3 seconds' $(if ($began) { [math]::Abs($on.From - $began.At - 3) -le 0.5 }) $(if ($began) { '{0:0.0} s' -f ($on.From - $began.At) } else { 'no cast bar seen' })
-            Check 'It is twice as fast' $(if ($slow -gt 4 -and $fast -gt 4) { $fast / $slow -ge 1.8 -and $fast / $slow -le 2.2 }) ('{0:0.0} and {1:0.0} yards a second' -f $slow, $fast)
+            # A bonus counts from running, 7 yards a second. On foot the character goes 7 or calmly 4.75.
+            Check 'It is twice as fast as running' $(if ($slow -gt 4 -and $fast -gt 4) { $fast / 7 -ge 1.8 -and $fast / 7 -le 2.2 }) ('{0:0.0} and {1:0.0} yards a second' -f $slow, $fast)
             Check '/dismount ends it' $(if ($down) { $down.Met }) $(if ($down.Met) { 'yes' } else { 'no' })
         }
         $sprint = Step 'sprint'; $strike = First (Lines 'log' 'SPELL_', 'spell=Sinister Strike', 'by=Skulker')

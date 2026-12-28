@@ -1,0 +1,31 @@
+# 6.462 The own pet and a companion keep up with the calm pace, half a minute long.
+$friend = 'Outrider'
+@{
+    Account = 'tester23'; Character = 'Rambler'; NeedsCommit = 'fa93dadf'
+    Seconds = 140
+    Patience = 30
+    Company = $true
+    Helpers = @{ F2 = "/say .companion summon $friend" }
+    Watch = @{ position = $true; cast = $true; chat = $true; petbar = $true; pet = $true }
+    Steps = @(
+        @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 35; setup = 'companion was not summoned' } }
+        # The client calls a companion the pet as long as there is no own one.
+        @{ Keys = @('1'); Every = 14000; Observe = @{ name = 'imp'; cond = 'petother'; unit = $friend; seconds = 40; setup = 'no imp' } }
+        @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 3; seconds = 5 } }
+        @{ Keys = @('Q:10000'); Every = 60000; Observe = @{ name = 'there'; cond = 'wait'; wait = 16; seconds = 18 } }
+        @{ Keys = @('E:10000'); Every = 60000; Observe = @{ name = 'back'; cond = 'wait'; wait = 16; seconds = 18 } }
+    )
+    NotProven = 'That they do not shoot forward and wait: see the pictures', 'The pet of a hunter: here it is the imp of a warlock'
+    Judge = {
+        $friend = 'Outrider'
+        $there = Step 'there'; $back = Step 'back'
+        if (!$there -or !$back) { return }
+        $speed = PeakSpeed $there.From $back.To 3470.83 2314.58 # yards, WorldMapArea.dbc Elwynn
+        $ran = $speed -ge 4.4 -and $speed -le 5.2
+        $far = @(foreach ($name in 'there', 'back') { Company $name | Where-Object { $_.Who[$friend] } | ForEach-Object { $_.Who[$friend].Away } }) | Measure-Object -Maximum
+        Check 'The companion stays close' $(if ($ran -and $far.Count -ge 20) { $far.Maximum -le 10 }) ('at most {0:0.0} yards away, {1} looks, {2:0.0} yards a second' -f $far.Maximum, $far.Count, $speed)
+        # About ten yards; the client gives no distance.
+        $lost = @(Lines 'petnear' 'ten=0' | Where-Object { $_.At -gt $there.From -and $_.At -le $back.To }).Count
+        Check 'and the imp too' $(if ($ran -and (Held 'petnear' $there.From).F.ten -eq 1) { !$lost }) "out of ten yards $lost times"
+    }
+}

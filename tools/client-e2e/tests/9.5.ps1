@@ -7,7 +7,7 @@ $enemy = 'Arcanist Doan'; $friend = 'Postulant'
     Seconds = 300
     Patience = 5
     Casts = $false
-    Helpers = @{ F2 = "/say .companion $friend"; F7 = '/startattack'; F8 = '/stopattack'; F9 = "/target $enemy" }
+    Helpers = @{ F2 = "/say .companion summon $friend"; F7 = '/startattack'; F8 = '/stopattack'; F9 = "/target $enemy" }
     Watch = @{ log = $true; chat = $true; said = $true; auras = $true; enemyCast = $true; deaths = $true; ally = $friend; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 40; setup = 'companion was not summoned' } }

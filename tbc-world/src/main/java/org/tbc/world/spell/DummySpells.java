@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 
@@ -409,7 +410,7 @@ public final class DummySpells {
 
     private static void righteousDefense(SpellEngine e, Unit body, Unit friend, long nowMs, CastWire wire) {
         List<Creature> attackers = attackersOf(e.effectMap, friend);
-        Collections.shuffle(attackers);
+        Collections.shuffle(attackers, ThreadLocalRandom.current());
         SpellInfo taunt = e.info(RIGHTEOUS_DEFENSE_TAUNT);
         for (Creature c : attackers.subList(0, Math.min(RIGHTEOUS_DEFENSE_TARGETS, attackers.size()))) {
             boolean resisted = e.rules.resists.whole(e, body, c, taunt);

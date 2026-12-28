@@ -27,8 +27,9 @@
         $told = '{0:0.0} on foot, {1:0.0} on the donkey and {2:0.0} on the horse, yards a second' -f $speed['walk'], $speed['donkey'], $speed['horse']
         $saddle = Step 'saddle'
         if (!$saddle) { return }
-        Check 'The donkey is 30 percent faster than walking' $(if ($speed['walk'] -gt 4 -and $speed['donkey'] -gt 4) { $speed['donkey'] / $speed['walk'] -ge 1.22 -and $speed['donkey'] / $speed['walk'] -le 1.38 }) $told
+        # A bonus counts from running, 7 yards a second. On foot the character goes 7 or calmly 4.75.
+        Check 'The donkey is 30 percent faster than running' $(if ($speed['walk'] -gt 4 -and $speed['donkey'] -gt 4) { $speed['donkey'] / 7 -ge 1.22 -and $speed['donkey'] / 7 -le 1.38 }) $told
         Check 'The bridle gives the horse' $saddle.Met $(if ($saddle.Met) { "$((Held 'buffs' $saddle.To).F.names)" } else { (Lines 'error' | ForEach-Object Text) -join ', ' })
-        if ($saddle.Met) { Check 'and that is 60 percent faster' $(if ($speed['walk'] -gt 4 -and $speed['horse'] -gt 4) { $speed['horse'] / $speed['walk'] -ge 1.52 -and $speed['horse'] / $speed['walk'] -le 1.68 }) $told }
+        if ($saddle.Met) { Check 'and that is 60 percent faster' $(if ($speed['walk'] -gt 4 -and $speed['horse'] -gt 4) { $speed['horse'] / 7 -ge 1.52 -and $speed['horse'] / 7 -le 1.68 }) $told }
     }
 }

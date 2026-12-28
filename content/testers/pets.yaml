@@ -43,7 +43,8 @@ characters:
     zone: 33
     # Enamelled Broadsword, Large Round Shield (both worn); Bastard Sword (two hands), Shortsword,
     # Jouster's Chestplate (plate, level 40), Torchlight Wand (not for warriors) in the backpack.
-    items: [4765, 2129, {id: 1194, carried: true}, {id: 2131, carried: true}, {id: 8157, carried: true}, {id: 5240, carried: true}]
+    # Skullsplitter Helm, Mithril Scale Gloves, Dusty Mail Boots: without them the tiger leaves less than a tenth of the health.
+    items: [4765, 2129, 1624, 7925, 19509, {id: 1194, carried: true}, {id: 2131, carried: true}, {id: 8157, carried: true}, {id: 5240, carried: true}]
     spells: [12328, 29801]                                # Sweeping Strikes and Rampage, talents
     bar: [6603, 12328, 29801]                             # Attack, Sweeping Strikes, Rampage
 
