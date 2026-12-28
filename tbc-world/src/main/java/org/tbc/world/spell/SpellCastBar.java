@@ -71,6 +71,7 @@ final class SpellCastBar {
 
     void arm(PendingCast cast) {
         pending.put(cast.caster.guid, cast);
+        cast.caster.castBar = true;
     }
 
     /** Spell::update while SPELL_STATE_PREPARING: count the timer down, then cast(). */
@@ -82,12 +83,14 @@ final class SpellCastBar {
             // Seeded timed spells (Fireball, Lesser Heal) carry SPELL_INTERRUPT_FLAG_MOVEMENT in Spell.dbc.
             if (pc.casterMoved()) {
                 it.remove();
+                pc.caster.castBar = false;
                 cancel(eng, pc);
                 continue;
             }
             pc.timerMs[0] -= diff;
             if (pc.timerMs[0] <= 0) {
                 it.remove();
+                pc.caster.castBar = false;
                 due.add(pc);
             }
         }
@@ -123,6 +126,7 @@ final class SpellCastBar {
             return;
         }
         pending.remove(caster.guid);
+        caster.castBar = false;
         cancel(eng, pc);
     }
 

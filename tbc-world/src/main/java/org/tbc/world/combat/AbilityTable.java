@@ -1,7 +1,6 @@
 package org.tbc.world.combat;
 
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 /**
@@ -17,8 +16,6 @@ public final class AbilityTable {
     public static final int BLOCK = 5;
     public static final int EVADE = 6;
     public static final int IMMUNE = 7;
-
-    private static final int CANNOT_REACT = Unit.UNIT_FLAG_STUNNED | Unit.UNIT_FLAG_CONFUSED | Unit.UNIT_FLAG_FLEEING;
 
     /**
      * What the ability's own attributes allow the victim to do about it. {@code resist}: the chance, from 0 to 1, that
@@ -42,23 +39,19 @@ public final class AbilityTable {
         if (roll < edge) {
             return RESIST;
         }
-        if (!canReact(victim)) {
-            return LANDED;
-        }
-        boolean front = Combat.hasInArc(victim, attacker, (float) Math.PI);
-        if (rules.canDodge() && (front || !(victim instanceof Player))) {
+        if (rules.canDodge() && Avoidance.dodges(attacker, victim)) {
             edge += MeleeTable.dodgeChance(attacker, victim, offhand);
             if (roll < edge) {
                 return DODGE;
             }
         }
-        if (rules.canParry() && front) {
+        if (rules.canParry() && Avoidance.parries(attacker, victim)) {
             edge += MeleeTable.parryChance(attacker, victim, offhand);
             if (roll < edge) {
                 return PARRY;
             }
         }
-        if (rules.canBlockFully() && front) {
+        if (rules.canBlockFully() && Avoidance.blocks(attacker, victim)) {
             edge += MeleeTable.blockChance(attacker, victim);
             if (roll < edge) {
                 return BLOCK;
@@ -86,12 +79,8 @@ public final class AbilityTable {
 
     /** Chance of a partial block. Only players and companions carry a block value. */
     public static double partialBlockChance(Unit attacker, Unit victim) {
-        return victim.holder() != null && canReact(victim) && Combat.hasInArc(victim, attacker, (float) Math.PI)
+        return victim.holder() != null && Avoidance.blocks(attacker, victim)
                 ? MeleeTable.blockChance(attacker, victim) : 0;
-    }
-
-    private static boolean canReact(Unit victim) {
-        return (victim.getInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_FLAGS) & CANNOT_REACT) == 0;
     }
 
     /** The SpellMissInfo of a next-swing ability that used the white table; 0 when it connected. */

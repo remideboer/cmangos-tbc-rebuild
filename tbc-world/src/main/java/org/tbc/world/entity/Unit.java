@@ -3950,6 +3950,11 @@ public class Unit extends Entity {
     public ChargeProc chargeProc;
     public Seed seed;
 
+    /** Unit::IsNonMeleeSpellCasted: behind a cast bar or in a channel. */
+    public boolean busyCasting() {
+        return false;
+    }
+
     /** Whose weapons it strikes with: a player, or the character of a companion. Null for anyone else. */
     public Player holder() {
         return null;

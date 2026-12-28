@@ -101,15 +101,16 @@ public final class MeleeTable {
                 && !FreeEquipment.untrained(attacker.holder(), offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK)) {
             return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax, offhand));
         }
-        acc += dodgeChance(attacker, victim, offhand);
+        acc += Avoidance.dodges(attacker, victim) ? dodgeChance(attacker, victim, offhand) : 0;
         if (r < acc) {
             return new Result(Outcome.DODGE, 0, 0);
         }
-        acc += parryChance(attacker, victim, offhand);
+        acc += Avoidance.parries(attacker, victim) ? parryChance(attacker, victim, offhand) : 0;
         if (r < acc) {
             return new Result(Outcome.PARRY, 0, 0);
         }
-        acc += blockChance(attacker, victim);
+        // Fire and frost go through a shield.
+        acc += school(attacker) == SCHOOL_MASK_NORMAL && Avoidance.blocks(attacker, victim) ? blockChance(attacker, victim) : 0;
         if (r < acc) {
             int raw = weaponDamage(attacker, victim, weaponMin, weaponMax, offhand);
             int shield = shieldBlock(victim);

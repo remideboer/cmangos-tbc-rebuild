@@ -186,6 +186,7 @@ public final class Creature extends Unit {
     }
 
     /** Unit::IsNonMeleeSpellCasted: no second spell and no melee swing. */
+    @Override
     public boolean busyCasting() {
         return castingSpell() != 0;
     }

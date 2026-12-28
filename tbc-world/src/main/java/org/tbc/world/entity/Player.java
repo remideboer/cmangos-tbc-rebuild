@@ -656,6 +656,8 @@ public final class Player extends Unit {
     /** CMaNGOS LfgInfo.autojoin — CMSG_LFG_SET_AUTOJOIN / CLEAR_AUTOJOIN. */
     public boolean lfgAutoJoin;
     public boolean channeling;
+    /** A cast bar runs; see SpellCastBar. */
+    public boolean castBar;
     /** The channeled spell while {@link #channeling}. */
     public int channelSpell;
     /** CMaNGOS Unit::GetChannelObject — Tame Beast 13481 TARGET_UNIT_CHANNEL_TARGET. */
@@ -2164,6 +2166,11 @@ public final class Player extends Unit {
 
     public boolean isWandUser() {
         return clazz == CLASS_PRIEST || clazz == CLASS_MAGE || clazz == CLASS_WARLOCK;
+    }
+
+    @Override
+    public boolean busyCasting() {
+        return castBar || channeling;
     }
 
     @Override
