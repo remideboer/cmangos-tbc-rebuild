@@ -39,6 +39,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL10-047..065: Scarlet Monastery as the 8606 client is told about it. spec/05-domain/scripts/scarlet-monastery.md */
@@ -546,6 +547,58 @@ class ScarletMonasteryInstanceTest {
         assertTrue(charmed);
         ticks(1_000);
         assertTrue(one(WHITEMANE).inCombat);
+    }
+
+    /** TP-SL10-066, D-83: the creatures of every copy have the same guids. */
+    @Test
+    void mograineWhenACompanionStrikesFirstShouldCallTheChapelOfHisOwnCopy() {
+        npc(60, MONK, SCARLET, "", 1175f, 1440f, Z);
+        WowClientDouble one = client;
+        WowClientDouble other = new WowClientDouble();
+        other.connect(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        other.login(world, world.characters.create(2, "Second", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
+        Creature[] mine = moveInWithCompanion(one, "Helpera");
+        Creature[] theirs = moveInWithCompanion(other, "Helperb");
+        assertNotEquals(one.session().player().instanceId, other.session().player().instanceId);
+        for (WowClientDouble struck : List.of(one, other)) {
+            Creature[] here = struck == one ? mine : theirs;
+            Creature[] there = struck == one ? theirs : mine;
+            WowClientDouble quiet = struck == one ? other : one;
+            one.clear();
+            other.clear();
+            boolean before = there[1].inCombat;
+            world.engage(here[0], here[2]);
+            ticks(200);
+            assertTrue(here[1].inCombat, "the monk of this copy helps");
+            assertEquals(before, there[1].inCombat, "nobody in the other copy");
+            client = struck;
+            assertTrue(lines().getFirst().startsWith("Infidels!"));
+            client = quiet;
+            assertTrue(lines().isEmpty());
+            one.clear();
+            other.clear();
+            world.creatureMeleeHit(here[0], here[2]);
+            assertTrue(struck.opcodes.contains(Opcodes.SMSG_ATTACKERSTATEUPDATE));
+            assertFalse(quiet.opcodes.contains(Opcodes.SMSG_ATTACKERSTATEUPDATE));
+            assertSame(world.map(189, struck.session().player().instanceId), world.mapOf(here[0]));
+        }
+    }
+
+    /** @return Mograine, the monk and the companion in the copy of this player */
+    private Creature[] moveInWithCompanion(WowClientDouble who, String companion) {
+        client = who;
+        p = who.session().player();
+        strong(p, 1_000_000);
+        enter(CATHEDRAL);
+        ticks(100);
+        Creature boss = one(MOGRAINE);
+        strong(boss, 1_000_000);
+        move(boss.x - 2);
+        world.characters.create(p.accountId, companion, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.companions.summon(world, p, companion);
+        Creature body = p.companion.worldBody();
+        strong(body, 1_000_000);
+        return new Creature[] {boss, one(MONK), body};
     }
 
     private void carryAshbringer() {

@@ -3334,6 +3334,20 @@ cases:
       - "the client gets the Highlord as he comes within 90 yards, and he walks up to Mograine"
     automation: "ScarletMonasteryInstanceTest.highlordWhenCalledShouldWalkAllTheWayIntoTheChapel"
 
+  - id: TP-SL10-066
+    slice: 10
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/scarlet-monastery.md]
+    preconditions: ["Two copies of the monastery are open, each with a player and a companion"]
+    steps: ["In each copy the companion strikes Mograine first"]
+    expect:
+      - "he yells and calls the chapel in his own copy, not in the other"
+      - "only the players in his copy get the blows"
+    automation: "ScarletMonasteryInstanceTest.mograineWhenACompanionStrikesFirstShouldCallTheChapelOfHisOwnCopy"
+
   - id: TP-SL11-001
     slice: 11
     severity: P0
@@ -11507,6 +11521,19 @@ cases:
     steps: ["Read Akil'zon"]
     expect: ["ScriptName boss_akilzon; SPELL_STATIC_DISRUPTION 43622"]
     automation: "Grep"
+
+  - id: TP-SL31-010
+    slice: 31
+    severity: P1
+    method: [packet]
+    fr: []
+    us: []
+    spec: [05-domain/scripts/gruuls_lair.md]
+    preconditions: ["Gruul stands near a player with a companion"]
+    steps: ["Strike him first, once as the player and once as the companion"]
+    expect:
+      - "after half a minute he has Growth, and the client gets the aura"
+    automation: "Slice31P0Test.gruulWhenStruckShouldGrowAfterHalfAMinute"
 
   # ---------------------------------------------------------------------------
   # Slice 32 — TBC 5-man + CoT

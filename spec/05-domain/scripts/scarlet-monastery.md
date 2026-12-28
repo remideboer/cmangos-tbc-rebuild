@@ -72,4 +72,4 @@ No other spell and no swing while the bubble is up.
 
 ## Tests
 
-`ScarletMonasteryInstanceTest` (`TP-SL10-047`–`065`).
+`ScarletMonasteryInstanceTest` (`TP-SL10-047`–`066`).

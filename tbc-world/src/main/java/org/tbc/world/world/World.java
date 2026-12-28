@@ -441,12 +441,13 @@ public final class World implements Runnable {
         EngageService.creatureVsCreature(this, attacker, victim);
     }
 
+    /** The copy of the map with this very creature: the same spawn has one guid in every copy of a dungeon. */
     GameMap mapContaining(Creature c) {
         if (c == null) {
             return map(0, 0);
         }
         for (GameMap m : maps.values()) {
-            if (m.mapId == c.mapId && m.creatures.containsKey(c.guid)) {
+            if (m.creatures.get(c.guid) == c) {
                 return m;
             }
         }
