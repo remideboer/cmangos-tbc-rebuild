@@ -21,8 +21,8 @@ Laatste resultaat: 2026-12-28.
 | XP-progressie en de Hero-trainer | 16 | 9 | 0 | 0 | 0 | 7 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
 | Overig werk zonder eigen testpersonage | 375 | 232 | 0 | 0 | 5 | 138 |
-| Scarlet Monastery als eigen dungeon | 15 | 6 | 1 | 0 | 2 | 6 |
-| **Totaal** | 571 | 348 | 1 | 0 | 12 | 210 |
+| Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
+| **Totaal** | 571 | 348 | 0 | 1 | 12 | 210 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1275,7 +1275,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.7 | Mograine roept de kapel op | automatisch | ❌ fail | a3c6597 | Mograine zegt niets en niemand uit de kapel komt hem helpen, nadat een companion hem als eerste sloeg | D-83: het begin van zijn gevecht kwam terecht in de kopie van de kapel waar 9.13 net was geweest. D-83: open |
+| TC-9.7 | Mograine roept de kapel op | automatisch | 🔁 fail, hersteld, hertest nodig | a3c6597 | Mograine zegt niets en niemand uit de kapel komt hem helpen, nadat een companion hem als eerste sloeg | D-83: het begin van zijn gevecht kwam terecht in de kopie van de kapel waar 9.13 net was geweest. D-83: hersteld in `cd2238fb`. D-85: hersteld in `cd2238fb` |
 | TC-9.8 | Mograine valt | automatisch | ✅ pass | a3c6597 | Whitemane roept na zijn val, valt na 7,6 s aan met Holy Smite, en ik blijf in gevecht | In de opname van 9.7 gemeten. De deur, en dat hij niet te looten is, zijn niet gecontroleerd |
 | TC-9.9 | Whitemane brengt Mograine terug | automatisch | ❔ onbeslist | a3c6597 | Niet bereikt: het script stopte voordat Whitemane onder 50% kwam | In de opname van 9.7 |
 | TC-9.10 | Beiden verslaan | automatisch | ⬜ niet uitgevoerd |  |  |  |
@@ -1375,8 +1375,9 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-80 | TC-6.462 | Bij het rustige tempo rennen companions en stoppen ze telkens (gezien door Rémi, 28 december). Een companion liep elke weg op 7 yard per seconde en kreeg er bij 4,75 maar eens per seconde een: nagespeeld stond hij 11 van de 20 seconden stil. De eigen pet stopte ook, en bleef achter bij een rijdier. 6.462 gaf PASS omdat die test alleen de afstand meet | eb8a8af | 8cbb7c25 | bevestigd in de client |
 | D-81 | TC-6.471 | Een companion krijgt na Shadow Word: Death geen schade terug: CompanionBehavior.finishOne riep ShadowWordDeath.landed niet aan, zoals SpellCastFinish dat voor een speler doet. Bij een speler klopte het al. Gevonden bij het naspelen, niet in het spel gezien | ccb15e8b | d8b06ba6 | hersteld, nog niet bevestigd |
 | D-82 | TC-6.475 | Prioriteit minor: de vensters van een NPC vroegen alleen de afstand. Een dode, vijandige of vechtende NPC, een speler tijdens een vlucht, zonder controle of dood: gesprek, trainer, winkel, bank, stal, veiling, vluchten en quests werkten toch. CMSG_SPIRIT_HEALER_ACTIVATE wekte zelfs iedereen op zonder spirit healer. CMaNGOS vraagt altijd Player::GetNPCIfCanInteractWith (Player.cpp:2463). Hersteld met NpcAccess in de commit die deze regel toevoegt | a3c6597a |  | open |
-| D-83 | TC-9.7 | Begint een companion het gevecht in een dungeon waarvan nog een andere kopie openstaat, dan kan het begin van dat gevecht in de andere kopie terechtkomen: de baas roept daar en haalt daar zijn helpers. World.mapContaining (World.java:444-454) neemt de eerste kopie met een wezen met dezelfde guid, en elke kopie gebruikt dezelfde guids (CreatureSpawner.java:60). EngageService.creatureVsCreature (EngageService.java:111), MeleeHitService.applyCreatureVsCreature (MeleeHitService.java:291) en alles met World.mapOf voor een wezen (World.java:217) gebruiken die functie. Slaat de speler zelf als eerste, dan gaat het goed. Bewezen met een servertest met twee kopieën | a3c6597 |  | open |
+| D-83 | TC-9.7 | Begint een companion het gevecht in een dungeon waarvan nog een andere kopie openstaat, dan kan het begin van dat gevecht in de andere kopie terechtkomen: de baas roept daar en haalt daar zijn helpers. World.mapContaining (World.java:444-454) neemt de eerste kopie met een wezen met dezelfde guid, en elke kopie gebruikt dezelfde guids (CreatureSpawner.java:60). EngageService.creatureVsCreature (EngageService.java:111), MeleeHitService.applyCreatureVsCreature (MeleeHitService.java:291) en alles met World.mapOf voor een wezen (World.java:217) gebruiken die functie. Slaat de speler zelf als eerste, dan gaat het goed. Bewezen met een servertest met twee kopieën | a3c6597 | cd2238fb | hersteld, nog niet bevestigd |
 | D-84 | TC-6.472 | Vijanden zien door muren en zakken door vloeren, met drie oorzaken in org.tbc.world.vmap. GroupModel.read sloeg bij water 4 bytes te weinig over, dus 77 van de 4951 gebouwen waren onleesbaar (Stormwind, Ironforge, Undercity, Orgrimmar, de Deadmines). Een objectnaam met een NUL aan het eind brak het lezen van het kaartvak af: op de twee continenten viel zo 44 procent van de objecten weg. En bij vloeren boven elkaar telde de eerste treffer, niet de dichtstbijzijnde. Hangt samen met D-59 en D-60. Nagerekend op de echte kaarten, niet in het spel gezien | 52a9ed75 | 781e3c10 | hersteld, nog niet bevestigd |
+| D-85 | TC-9.7 | Slaat een companion als eerste, dan starten de vaardigheden van een baas met een Java-script niet: EngageService.creatureVsCreature riep script.aggro() niet aan, EngageService.start (de speler) wel. Bewezen met een servertest: Gruul kreeg na een halve minuut geen Growth. Mograine (Lua) had er geen last van | a3c6597 | cd2238fb | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 

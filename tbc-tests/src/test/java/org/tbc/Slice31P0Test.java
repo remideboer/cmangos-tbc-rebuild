@@ -6,15 +6,28 @@ import org.tbc.world.script.BossScript;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.tbc.bdd.WowClientDouble;
+import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.content.Spawn;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraTargets;
+import org.tbc.world.spell.SpellEngine;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL31-002 P1 — boss_curator Hateful Bolt after Gruul template. */
 class Slice31P0Test {
+    private static final int GRUUL = 19044;
+    private static final int GROWTH = 36300;
+
     @Test
     void tpSl31CuratorHatefulBolt() {
         World w = World.inMemory();
@@ -78,5 +91,50 @@ class Slice31P0Test {
         assertEquals(564, boss.mapId);
         assertTrue(boss.actions.stream().anyMatch(a -> a.spellId() == 39837),
                 "SPELL_IMPALING_SPINE 39837 from black_temple.md");
+    }
+
+    /** TP-SL31-010, D-85: who strikes first does not matter for the timers of the boss. */
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void gruulWhenStruckShouldGrowAfterHalfAMinute(boolean companionFirst) {
+        World w = World.inMemory();
+        w.objectMgr.creatures.put(GRUUL,
+                new CreatureTemplate(GRUUL, "Gruul the Dragonkiller", 100, 14, 100, 73, 0, "boss_gruul", "", 0));
+        w.objectMgr.spawns.add(new Spawn(9001, GRUUL, 0, -8940f, -132f, 83.5f, 0f));
+        w.spells.putTemplate(GROWTH, SpellEngine.EFFECT_APPLY_AURA, 79, 5, 0, 15, 15, 0f, 0, 0, 0, 30_000,
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        w.spells.rules.auraTargets.put(GROWTH, new AuraTargets.Row(0, 0, 0,
+                new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {1, 0, 0}, new int[3]));
+        w.map(0, 0).spawnsPlaced = false;
+        w.ensureMapSpawns(0, 0);
+        WowClientDouble client = new WowClientDouble();
+        World.Account account = new World.Account(1, "RAIDER", new byte[40], 0, 1, "Win", "x86");
+        client.connect(account);
+        client.login(w, w.characters.create(1, "Raider", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr).guid);
+        Player p = client.session().player();
+        w.characters.create(1, "Helper", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
+        w.companions.summon(w, p, "Helper");
+        Creature body = p.companion.worldBody();
+        Creature gruul = w.map(0, 0).creatures.values().stream().filter(c -> c.entry == GRUUL).findFirst().orElseThrow();
+        for (Unit u : List.<Unit>of(p, body, gruul)) {
+            u.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 10_000_000);
+            u.setHealth(10_000_000);
+        }
+        if (companionFirst) {
+            w.engage(gruul, body);
+        } else {
+            w.engage(gruul, p);
+        }
+        for (int ms = 0; ms < 29_000; ms += 50) {
+            w.advanceMs(50);
+            w.tick(50);
+        }
+        assertFalse(gruul.hasAura(GROWTH));
+        for (int ms = 0; ms < 2_000; ms += 50) {
+            w.advanceMs(50);
+            w.tick(50);
+        }
+        assertTrue(gruul.inCombat);
+        assertTrue(gruul.hasAura(GROWTH));
     }
 }

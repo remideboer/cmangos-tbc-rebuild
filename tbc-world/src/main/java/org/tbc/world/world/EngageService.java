@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -73,10 +74,7 @@ public final class EngageService {
         if (!fresh) {
             return;
         }
-        NpcEvents.aggro(c, p, new CreatureCasts(world, m));
-        if (c.script != null) {
-            c.script.aggro();
-        }
+        begins(world, m, c, p);
         byte[] you = world.combat.encodeAttackStart(p.guid, c.guid);
         byte[] them = world.combat.encodeAttackStart(c.guid, p.guid);
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
@@ -121,7 +119,7 @@ public final class EngageService {
         if (!fresh) {
             return;
         }
-        NpcEvents.aggro(attacker, victim, new CreatureCasts(world, m));
+        begins(world, m, attacker, victim);
         byte[] atk = world.combat.encodeAttackStart(attacker.guid, victim.guid);
         byte[] def = world.combat.encodeAttackStart(victim.guid, attacker.guid);
         var visAtk = UpdateBuilder.maybeCompress(UpdateBuilder.values(attacker,
@@ -141,5 +139,13 @@ public final class EngageService {
                 visAtk.opcode(), visAtk.payload(), world::playerByGuid);
         Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
                 visVic.opcode(), visVic.payload(), world::playerByGuid);
+    }
+
+    /** The scripts of {@code c} hear of the enemy, whether that is a player, a companion or another NPC. */
+    private static void begins(World world, GameMap m, Creature c, Unit enemy) {
+        NpcEvents.aggro(c, enemy, new CreatureCasts(world, m));
+        if (c.script != null) {
+            c.script.aggro();
+        }
     }
 }

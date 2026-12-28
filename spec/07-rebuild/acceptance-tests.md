@@ -538,6 +538,8 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 - [x] `TP-SL10-065` — Relay 9001 has summoned the Highlord 100 yards away. Stand still at Mograine: the client gets the Highlord as he comes within 90 yards, and he walks up to Mograine. (**p0_junit** `ScarletMonasteryInstanceTest`; not client-tested)
 
+- [x] `TP-SL10-066` — Two copies of the monastery are open, each with a player and a companion; in each copy the companion strikes Mograine first. In both, he yells and calls the chapel in his own copy, and only the players there see the blows (D-83). (**p0_junit** `ScarletMonasteryInstanceTest`)
+
 
 
 ## Slice 11
@@ -1268,6 +1270,8 @@ P1 (not a slice gate): `TP-SL04-009` account-data round-trip. (**p0_junit** `Sli
 
 
 P1 (one named boss per file): `TP-SL31-002`â€“`TP-SL31-009` in YAML.
+
+- [x] `TP-SL31-010` — Strike Gruul first, once as the player and once as a companion. After half a minute he has Growth, and the client sees it: the abilities of a boss start whoever strikes first (D-85). (**p0_junit** `Slice31P0Test`; not client-tested)
 
 
 

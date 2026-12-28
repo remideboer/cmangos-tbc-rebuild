@@ -452,7 +452,7 @@ of D-77, D-78, D-79 and D-80. None of the new scripts below has run since it was
 
 | Test | What went wrong | Now |
 |---|---|---|
-| `9.7` | The warrior struck Mograine first, and his yell and his helpers went to the copy of the chapel that `9.13` had just left (D-83) | The paladin walks up first and strikes first; the warrior first is for the server test of D-83 |
+| `9.7` | The warrior struck Mograine first, and his yell and his helpers went to the copy of the chapel that `9.13` had just left (D-83) | After cd2238fb the warrior strikes first again, as in round 26. Then he takes a monk, so that Mograine turns to the paladin |
 | `9.13` | The script held `W` after the first blow, ran past the second Myrmidon and stood with its back to him | No `W` any more after the first blow |
 | `6.296` | The script clicked the wrong button: Attack has none on the bar of a companion | Passes in the same round; the script says so when the spell is on another button |
 | `6.468` | The client does not tell the end of a cast of somebody else, and the first cast began before the companion was selected | The damage tells the end, and the first cast counts |

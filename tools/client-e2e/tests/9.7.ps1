@@ -4,13 +4,14 @@
 # Scarlets on it, or they go for the healers. In eight rehearsals it never had less than 58% of its health.
 $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
 @{
-    Account = 'tester33'; Character = 'Penitent'; NeedsCommit = '4f24308a'
+    Account = 'tester33'; Character = 'Penitent'; NeedsCommit = 'cd2238fb'
     Place = @{ map = 189; x = 1165.5; y = 1409.5; radius = 4; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 440
     Patience = 5 # Scarlets can be left: no logout, the client is closed
     Casts = $false
+    Chase = $true
     Helpers = @{ F2 = "/say .companion summon Verger`n/say .companion summon Almoner`n/say .companion summon Chaplain`n/say .companion summon Sexton"; F3 = "/say .companion role 1 healer`n/say .companion role 2 healer`n/say .companion role 3 healer"
-        F4 = "/target $she"; F5 = "/target $she`n/startattack"; F6 = "/target $enemy`n/startattack"; F7 = '/startattack'; F8 = '/petattack'; F9 = "/target $enemy"; F10 = "/stopattack`n/petfollow" }
+        F4 = "/target $she"; F5 = "/target $she`n/startattack"; F6 = "/target $enemy`n/startattack"; F7 = '/startattack'; F8 = '/petattack'; F9 = "/target $enemy"; F10 = "/stopattack`n/petfollow"; F11 = "/target Scarlet Monk`n/petattack`n/target $enemy" }
     Watch = @{ log = $true; chat = $true; said = $true; auras = $true; enemyCast = $true; deaths = $true; control = $true; own = $true; healer = $enemy; ally = 'Verger'; enemy = $she }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
@@ -18,10 +19,12 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('F3'); Every = 5000; Observe = @{ name = 'roles'; cond = 'chat'; text = 'role set'; seconds = 20; setup = 'no role for the healers' } }
         @{ Keys = @('3'); Every = 2000; Observe = @{ name = 'fury'; cond = 'buff'; who = 'player'; spell = 'Righteous Fury'; seconds = 12; setup = 'no Righteous Fury' } }
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 20; setup = 'no Mograine with full health' } }
-        # The first blow is of the paladin: with /startattack from afar the warrior runs ahead and keeps him (round 26).
-        @{ Keys = @('W:200'); Every = 600; Observe = @{ name = 'up'; cond = 'near'; seconds = 30; setup = 'could not walk up to Mograine' } }
-        @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
-        @{ Keys = @('2', 'F7', 'F8'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'debuff'; who = 'player'; spell = 'Hammer of Justice'; seconds = 40 } }
+        # The warrior strikes first, as in round 26: D-83 sent his fight to another copy of the chapel, and D-85 left the boss without spells.
+        @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'pull'; cond = 'ally'; kind = 'SWING_'; by = 'by=Verger'; to = "to=$enemy"; seconds = 30; setup = 'Verger did not strike Mograine first' } }
+        # Then he takes a monk, so that Mograine turns to the paladin: only on the player does the client show how long the hammer lasts.
+        @{ Keys = @('F11'); Every = 60000; Observe = @{ name = 'monk'; cond = 'wait'; wait = 1; seconds = 3 } }
+        @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
+        @{ Keys = @('2', 'F7'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'wait'; wait = 22; seconds = 25 } }
         @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; seconds = 150; setup = 'Mograine did not fall' } }
         @{ Keys = @('F4', '2'); Every = 1200; Observe = @{ name = 'smite'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Smite'; by = "by=$she"; seconds = 30 } }
         @{ Keys = @('F5', 'W:250', '2'); Every = 700; Observe = @{ name = 'reach'; cond = 'log'; kind = 'SWING_'; to = "to=$she"; seconds = 45; setup = 'no blow on Whitemane' } }
@@ -39,17 +42,21 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
     NotProven = 'That he lies on the ground and cannot be selected or looted, and the open door; see the pictures', 'His voice and hers', 'What the two carry', 'That she never uses Dominate Mind on a player alone', 'The way back after a lost fight (9.12)'
     Judge = {
         $he = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
-        $pull = First (Lines 'log' "to=$he")
+        $pull = First @(Lines 'ally' @('SWING_', 'by=Verger', "to=$he"))
+        $mine = First @(Lines 'log' @('by=Penitent', "to=$he"))
+        Check '9.7: a companion strikes first' $(if ($pull -and (!$mine -or $mine.At -gt $pull.At)) { $true }) $(if ($pull) { 'Verger' } else { 'not seen' })
         $call = First (Lines 'said' @("by=$he", 'must be purified'))
         Check '9.7: he says "They must be purified!"' $(if ($call) { $true } elseif ($pull -and $finished.At - $pull.At -gt 3) { $false }) $(if ($call) { 'at the pull' } else { 'not a word' })
         $fallen = First (Lines 'said' @("by=$she", 'Mograine has fallen'))
         $end = if ($fallen) { $fallen.At } else { $finished.At }
         $struck = @(Lines 'log' 'to=Penitent' | Where-Object { $_.F.by -like 'Scarlet *' -and $_.F.by -ne $he -and $_.At -le $end } | ForEach-Object { $_.F.by } | Select-Object -Unique)
         Check '9.7: the Scarlets of the chapel join him' $(if ($struck.Count -ge 3) { $true } elseif ($pull -and $end - $pull.At -gt 12) { $false }) ($struck -join ', ')
-        $crusader = First (Lines 'log' @('spell=Crusader Strike', "by=$he"))
+        # On whom he uses them is up to who has his attention: the player or the warrior.
+        $crusader = First @(@(Lines 'log' @('spell=Crusader Strike', "by=$he")) + @(Lines 'ally' @('spell=Crusader Strike', "by=$he")) | Where-Object { $_ } | Sort-Object At)
         Check '9.7: he uses Crusader Strike' $(if ($crusader) { $true } elseif ($pull -and $end - $pull.At -gt 16) { $false }) $(if ($crusader) { 'after {0:0.0} s' -f ($crusader.At - $pull.At) } else { 'not seen' })
         $hammer = First @(Spans 'debuffs' 'Hammer of Justice')
-        Check '9.7: and Hammer of Justice, 5 seconds' $(if ($hammer -and $hammer.To) { $hammer.To - $hammer.From -le 5.6 } elseif (!$hammer -and $pull -and $end - $pull.At -gt 18) { $false }) $(if ($hammer -and $hammer.To) { '{0:0.0} s' -f ($hammer.To - $hammer.From) } else { 'not seen' })
+        $other = First @(Lines 'ally' @('spell=Hammer of Justice', "by=$he"))
+        Check '9.7: and Hammer of Justice, 5 seconds' $(if ($hammer -and $hammer.To) { $hammer.To - $hammer.From -le 5.6 } elseif (!$hammer -and !$other -and $pull -and $end - $pull.At -gt 18) { $false }) $(if ($hammer -and $hammer.To) { '{0:0.0} s' -f ($hammer.To - $hammer.From) } elseif ($other) { 'only on a companion, and there it does not show how long' } else { 'not seen' })
         # 9.8
         if (!$fallen) { return }
         $arise = First (Lines 'said' @("by=$she", 'Arise, my champion!'))
@@ -61,6 +68,10 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         Check '9.8: the fight goes on' (!$calm) $(if ($calm) { 'over after {0:0.0} s' -f ($calm.At - $fallen.At) } else { 'in combat' })
         $smite = First (Lines 'log' @('spell=Holy Smite', "by=$she"))
         Check '9.8: Whitemane comes with Holy Smite' $(if ($smite) { $smite.At -gt $fallen.At } elseif ($down - $fallen.At -gt 25) { $false }) $(if ($smite) { '{0:0.0} s after her words' -f ($smite.At - $fallen.At) } else { 'no Holy Smite' })
+        # The door stands at x 1173 and her own room is behind it. The world tells her place while she is after the player.
+        $hers = @([regex]::Matches($Packets, '=High Inquisitor Whitemane/([-\d.]+)/([-\d.]+)/') | ForEach-Object { [double]::Parse($_.Groups[1].Value, [cultureinfo]::InvariantCulture) })
+        $deep = ($hers | Measure-Object -Minimum).Minimum
+        Check '9.8: she walks through her door into the chapel' $(if ($hers.Count) { if ($deep -lt 1171) { $true } elseif ($finished.At - $fallen.At -gt 25) { $false } }) $(if ($hers.Count) { "to x $deep, the door is at 1173" } else { 'the world never had her after the player' })
         # 9.9
         $low = @(Lines 'enemy' | Where-Object { $_.F.dead -eq 0 -and $_.F.health -gt 0 -and $_.F.health -lt 40 }).Count
         $sleep = First @(Spans 'debuffs' 'Deep Sleep')

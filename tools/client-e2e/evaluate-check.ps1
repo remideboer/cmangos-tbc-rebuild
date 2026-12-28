@@ -2120,36 +2120,44 @@ ExpectSetup 'no Doan' (Verdict ('0.00|ready|Bookworm', '30.00|setup|no Doan with
 # --- 9.7 Mograine and Whitemane with three companions
 $test = '9.7'
 $he = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
-$good = @('0.00|ready|Penitent', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'four' 0.1 6.1) + (Met 'roles' 6.2 8) + (Met 'fury' 8.1 11) + (Met 'select' 11.1 15) + '18.00|combat|on=1' + "18.00|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=300;crit=0" +
-    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Penitent;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Penitent;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Penitent;amount=50;crit=0' +
-    "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Penitent;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + (Met 'hammer' 18.2 28.6) + '33.50|debuffs|names=' + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 28.7 50.1) +
+$good = @('0.00|ready|Penitent', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'four' 0.1 6.1) + (Met 'roles' 6.2 8) + (Met 'fury' 8.1 11) + (Met 'select' 11.1 15) + '18.00|combat|on=1' + "18.00|ally|SWING_DAMAGE;spell=Attack;by=Verger;to=$he;amount=300;crit=0" + "20.50|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=100;crit=0" +
+    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + (Met 'monk' 18.2 19.2) + (Met 'blow' 19.3 20.6) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Penitent;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Penitent;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Penitent;amount=50;crit=0' +
+    "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Penitent;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + '33.50|debuffs|names=' + (Met 'hammer' 20.7 42.7) + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 42.8 50.1) +
     '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + (Met 'reach' 56.2 62) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
     '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 62.1 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
     "82.00|heal|spell=Lay on Hands;to=$she;amount=4000" + "84.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Penitent;amount=90;crit=0" + "85.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" +
     '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) +
     "125.00|death|$she" + (Met 'her end' 110.3 125.1) + "140.00|death|$he" + (Met 'his end' 125.2 140.1) + (Met 'stay' 140.2 150.3) + '150.40|done|hits=0'
-Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'must be purified' (Verdict (Without $good '*purified!')) 'no call'
-ExpectFail 'chapel join him' (Verdict (Without (Without $good '*by=Scarlet Monk*') '*by=Scarlet Abbot*')) 'only one comes'
-ExpectFail 'Crusader Strike' (Verdict (Without $good '*Crusader Strike*')) 'never'
-ExpectFail 'Hammer of Justice' (Verdict ($good -replace '^33.50', '38.00')) 'too long'
-ExpectFail 'nobody strikes him' (Verdict ($good + "60.00|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=300;crit=0")) 'the player strikes the fallen man'
-ExpectFail 'the fight goes on' (Verdict ($good + '51.00|combat|on=0')) 'out of combat'
-ExpectFail 'below half her health' (Verdict ($good -replace 'health=46', 'health=70')) 'too early'
-ExpectFail 'brings him back' (Verdict ((@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 72 }) -replace 'health=46', 'health=20') + '110.00|done|hits=0')) 'he stays down'
-ExpectFail 'falls asleep' (Verdict ($good -replace 'names=Deep Sleep', 'names=')) 'nobody sleeps'
-ExpectFail 'At your side' (Verdict (Without $good '*milady!')) 'he says nothing'
-ExpectFail 'selected again' (Verdict ($good -replace '80.50\|target\|health=100', '80.50|target|health=10')) 'hardly any health'
-ExpectFail 'both fight on' (Verdict (Without $good '85.00*')) 'she does nothing any more'
-ExpectFail 'takes the player over' (Verdict (Without ((Without ($good -replace 'names=Dominate Mind', 'names=') '1*|control|*') -replace '^125', '165' -replace '^140', '180' -replace '^150', '190') '*mind')) 'no Dominate Mind'
-ExpectFail 'keys do nothing' (Verdict (Without (Without $good '100.10*') '110.10*')) 'the player keeps the control'
-ExpectFail 'control back' (Verdict ((Without $good '110.10*') -replace '^150.40', '150.50')) 'never free'
-Expect 'INCONCLUSIVE' (Verdict (Without $good '*Lay on Hands*')) 'no Lay on Hands in the combat log'
-ExpectSetup 'did not fall' (Verdict ('0.00|ready|Penitent', '120.00|setup|Mograine did not fall', '120.00|done|hits=0')) 'he lives on'
-ExpectFail 'dies once' (Verdict ($good + "147.00|death|$he")) 'he dies twice'
-ExpectFail 'second scene' (Verdict ($good + "141.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!")) 'she begins again'
-ExpectFail 'neither of them fights on' (Verdict ($good + "145.00|log|SWING_DAMAGE;spell=Attack;by=$she;to=Penitent;amount=90;crit=0")) 'a blow of a dead woman'
-Expect 'INCONCLUSIVE' (Verdict ((Without (Without $good '14?.*') '15*') + '215.00|setup|Mograine lived on' + '215.00|done|hits=0')) 'he lives on to the end'
+$inside = 'chase step=9 at=1 me=1158.0/1400.0 who=f1=High Inquisitor Whitemane/1163.1/1398.9/0.0'
+function Chapel([string[]] $lines, [string] $packets = $inside) { Verdict $lines 20 $packets }
+Expect 'PASS' (Chapel $good) 'good record'
+ExpectFail 'through her door' (Chapel $good ($inside -replace '1163.1', '1190.0')) 'she stays in her room'
+Expect 'INCONCLUSIVE' (Chapel $good 'CMSG_CAST_SPELL') 'the world never told where she was'
+Expect 'INCONCLUSIVE' (Chapel ($good -replace '^18.00\|ally', '21.00|ally')) 'the paladin strikes first'
+$tank = (Without $good '*names=Hammer of Justice') -replace 'log\|(SPELL_DAMAGE;spell=Crusader Strike;by=.*);to=Penitent', 'ally|$1;to=Verger'
+Expect 'INCONCLUSIVE' (Chapel ($tank + "28.50|ally|SPELL_MISSED;spell=Hammer of Justice;by=$he;to=Verger")) 'the warrior keeps him: no time for the hammer'
+ExpectFail 'Hammer of Justice' (Chapel $tank) 'no hammer on anybody (D-85)'
+ExpectFail 'must be purified' (Chapel (Without $good '*purified!')) 'no call'
+ExpectFail 'chapel join him' (Chapel (Without (Without $good '*by=Scarlet Monk*') '*by=Scarlet Abbot*')) 'only one comes'
+ExpectFail 'Crusader Strike' (Chapel (Without $good '*Crusader Strike*')) 'never'
+ExpectFail 'Hammer of Justice' (Chapel ($good -replace '^33.50', '38.00')) 'too long'
+ExpectFail 'nobody strikes him' (Chapel ($good + "60.00|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=300;crit=0")) 'the player strikes the fallen man'
+ExpectFail 'the fight goes on' (Chapel ($good + '51.00|combat|on=0')) 'out of combat'
+ExpectFail 'below half her health' (Chapel ($good -replace 'health=46', 'health=70')) 'too early'
+ExpectFail 'brings him back' (Chapel ((@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 72 }) -replace 'health=46', 'health=20') + '110.00|done|hits=0')) 'he stays down'
+ExpectFail 'falls asleep' (Chapel ($good -replace 'names=Deep Sleep', 'names=')) 'nobody sleeps'
+ExpectFail 'At your side' (Chapel (Without $good '*milady!')) 'he says nothing'
+ExpectFail 'selected again' (Chapel ($good -replace '80.50\|target\|health=100', '80.50|target|health=10')) 'hardly any health'
+ExpectFail 'both fight on' (Chapel (Without $good '85.00*')) 'she does nothing any more'
+ExpectFail 'takes the player over' (Chapel (Without ((Without ($good -replace 'names=Dominate Mind', 'names=') '1*|control|*') -replace '^125', '165' -replace '^140', '180' -replace '^150', '190') '*mind')) 'no Dominate Mind'
+ExpectFail 'keys do nothing' (Chapel (Without (Without $good '100.10*') '110.10*')) 'the player keeps the control'
+ExpectFail 'control back' (Chapel ((Without $good '110.10*') -replace '^150.40', '150.50')) 'never free'
+Expect 'INCONCLUSIVE' (Chapel (Without $good '*Lay on Hands*')) 'no Lay on Hands in the combat log'
+ExpectSetup 'did not fall' (Chapel ('0.00|ready|Penitent', '120.00|setup|Mograine did not fall', '120.00|done|hits=0')) 'he lives on'
+ExpectFail 'dies once' (Chapel ($good + "147.00|death|$he")) 'he dies twice'
+ExpectFail 'second scene' (Chapel ($good + "141.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!")) 'she begins again'
+ExpectFail 'neither of them fights on' (Chapel ($good + "145.00|log|SWING_DAMAGE;spell=Attack;by=$she;to=Penitent;amount=90;crit=0")) 'a blow of a dead woman'
+Expect 'INCONCLUSIVE' (Chapel ((Without (Without $good '14?.*') '15*') + '215.00|setup|Mograine lived on' + '215.00|done|hits=0')) 'he lives on to the end'
 
 # --- 9.13 The Corrupted Ashbringer
 $test = '9.13'
