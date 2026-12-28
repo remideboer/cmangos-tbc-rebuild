@@ -13,6 +13,8 @@ Levelling one by hand takes longer than the test.
   characters from `content/testers/*.yaml` are deleted and built again in their start state.
 - `.tester refresh` does the same without a restart. With a test character in the world it waits until the
   tester is back at the character screen. Only the test account itself and administrators may use it.
+- `.tester talk` opens the window of the selected NPC as a right click would, for client tests that cannot use the
+  mouse. Only the test accounts have it: docs/features/tester-talk.md.
 - A new account is an ordinary player (`gmlevel` 0), because the password is weak and the world listens on all
   interfaces. A `gmlevel` set by hand stays.
 - Only characters of these accounts whose name is in the roster (or under `retired`) are replaced. A name that

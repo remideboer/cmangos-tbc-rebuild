@@ -26,6 +26,9 @@ public final class TestAccountService {
     private static final String DEFAULT_ROSTER_DIR = "content/testers";
     private static final Logger log = LoggerFactory.getLogger(TestAccountService.class);
 
+    private static final String OFF = "The test account is off (" + ENABLE + " in mangosd.conf).";
+    private static final String NO_ACCESS = "You do not have access to that command.";
+
     private volatile boolean pending;
 
     /** World start: off unless mangosd.conf turns it on. */
@@ -38,11 +41,11 @@ public final class TestAccountService {
     /** {@code .tester refresh}: now, or at the character screen while a test character is in the world. */
     public String handleCommand(World world, Player p) {
         if (!enabled(world)) {
-            return "The test account is off (" + ENABLE + " in mangosd.conf).";
+            return OFF;
         }
         List<World.Account> accounts = accounts(world, roster(world));
         if (!mayTest(p, accounts)) {
-            return "You do not have access to that command.";
+            return NO_ACCESS;
         }
         if (inWorld(world, accounts)) {
             pending = true;
@@ -51,14 +54,25 @@ public final class TestAccountService {
         return refresh(world);
     }
 
+    /** {@code .tester talk}: only for the test accounts, so not for an administrator either. */
+    public String talk(World world, Player p) {
+        if (!enabled(world)) {
+            return OFF;
+        }
+        return owns(p, accounts(world, roster(world))) ? TesterTalk.click(world, p) : NO_ACCESS;
+    }
+
     /** Commands that shorten a client test: administrators, and the test accounts while they are on. */
     public boolean mayTest(World world, Player p) {
         return mayTest(p, enabled(world) ? accounts(world, roster(world)) : List.of());
     }
 
     private static boolean mayTest(Player p, List<World.Account> accounts) {
-        return p.gmLevel >= GmCommands.SEC_ADMINISTRATOR
-                || accounts.stream().anyMatch(account -> account.id() == p.accountId);
+        return p.gmLevel >= GmCommands.SEC_ADMINISTRATOR || owns(p, accounts);
+    }
+
+    private static boolean owns(Player p, List<World.Account> accounts) {
+        return accounts.stream().anyMatch(account -> account.id() == p.accountId);
     }
 
     /** Before the character list is sent. */

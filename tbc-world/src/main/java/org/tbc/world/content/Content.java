@@ -300,6 +300,11 @@ public final class Content {
     public void sendQuestGiverStatus(Player p, Creature c, BiConsumer<Integer, byte[]> send) {
         quests.sendQuestGiverStatus(p, c, send);
     }
+    /** The mark above the head of a quest giver, as in SMSG_QUESTGIVER_STATUS. */
+    public int questMark(Player p, Creature c) {
+        return quests.dialogStatus(p, c);
+    }
+
     public void questGiverStatusMultiple(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
         quests.questGiverStatusMultiple(p, map, send);
     }
