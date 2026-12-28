@@ -23,6 +23,7 @@ class TalentsTest {
 
     @BeforeEach
     void warrior() {
+        p.setHealth(100);
         p.clazz = Player.CLASS_WARRIOR;
         p.level = 12;
     }
@@ -69,6 +70,7 @@ class TalentsTest {
     void choosingToUnlearnShouldCloseTheMenuAndAskThePrice() {
         Creature trainer = new Creature();
         trainer.guid = 0xF13000000000000AL;
+        trainer.setHealth(1);
         trainer.entry = 60_001;
         trainer.npcFlags = 1 | 16;
         mgr.trainerClass.put(trainer.entry, p.clazz);

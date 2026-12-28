@@ -258,15 +258,17 @@ public final class Content {
 
     private final ObjectMgr mgr;
     private final Vendor vendor;
+    public final NpcAccess npcs;
     private final QuestGiver quests;
     private final Gossip gossip;
     public final ScriptedQuests scriptedQuests;
 
     public Content(ObjectMgr mgr) {
         this.mgr = mgr;
-        this.quests = new QuestGiver(mgr);
-        this.vendor = new Vendor(mgr, quests::itemAddedQuestCheck);
-        this.gossip = new Gossip(mgr, quests, vendor);
+        this.npcs = new NpcAccess(mgr);
+        this.quests = new QuestGiver(mgr, npcs);
+        this.vendor = new Vendor(mgr, npcs, quests::itemAddedQuestCheck);
+        this.gossip = new Gossip(mgr, npcs, quests, vendor);
         this.scriptedQuests = new ScriptedQuests(mgr, quests, gossip);
     }
 
@@ -342,19 +344,6 @@ public final class Content {
 
     public void destroyItemCount(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {
         quests.destroyItemCount(p, itemId, count, send);
-    }
-
-    /**
-     * Player::GetNPCIfCanInteractWith → IsWithinDistInMap(INTERACTION_DISTANCE): 3D distance
-     * against INTERACTION_DISTANCE plus both combat reaches.
-     */
-    public static boolean outOfRange(Player p, Creature c) {
-        float maxDist = INTERACT_RANGE + p.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
-                + c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
-        double dx = p.x - c.x;
-        double dy = p.y - c.y;
-        double dz = p.z - c.z;
-        return dx * dx + dy * dy + dz * dz >= (double) maxDist * maxDist;
     }
 
     public static Creature creature(GameMap map, long guid) {

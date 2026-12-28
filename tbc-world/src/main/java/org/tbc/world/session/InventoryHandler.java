@@ -54,7 +54,7 @@ public final class InventoryHandler {
                 .register(Opcodes.CMSG_CANCEL_TEMP_ENCHANTMENT, (s, w, in) -> cancelTempEnchantment(s, in))
                 .register(Opcodes.CMSG_SWAP_ITEM, InventoryHandler::swapItem)
                 .register(Opcodes.CMSG_SELL_ITEM, InventoryHandler::sellItem)
-                .register(Opcodes.CMSG_BUYBACK_ITEM, (s, w, in) -> buybackItem(s, in))
+                .register(Opcodes.CMSG_BUYBACK_ITEM, InventoryHandler::buybackItem)
                 .register(Opcodes.CMSG_REPAIR_ITEM, InventoryHandler::repairItem)
                 .register(Opcodes.CMSG_SOCKET_GEMS, SocketHandler::socketGems)
                 .register(Opcodes.CMSG_USE_ITEM, InventoryHandler::useItem)
@@ -562,8 +562,9 @@ public final class InventoryHandler {
             return;
         }
         long guid = in.getU64();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), guid);
-        if (npc == null || Content.outOfRange(p, npc)) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), guid,
+                Content.UNIT_NPC_FLAG_BANKER);
+        if (npc == null) {
             return;
         }
         Banker.sendShowBank(npc, s::send);
@@ -576,8 +577,9 @@ public final class InventoryHandler {
             return;
         }
         long guid = in.getU64();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), guid);
-        if (npc == null || Content.outOfRange(p, npc) || (npc.npcFlags & Content.UNIT_NPC_FLAG_BANKER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), guid,
+                Content.UNIT_NPC_FLAG_BANKER);
+        if (npc == null) {
             return;
         }
         int slot = p.bankBagSlotCount() + 1;
@@ -1226,9 +1228,9 @@ public final class InventoryHandler {
         if (itemGuid == 0) {
             return;
         }
-        Creature vendor = Content.creature(world.map(p.mapId, p.instanceId), vendorGuid);
-        if (vendor == null || Content.outOfRange(p, vendor)
-                || (vendor.npcFlags & Content.UNIT_NPC_FLAG_VENDOR) == 0) {
+        Creature vendor = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), vendorGuid,
+                Content.UNIT_NPC_FLAG_VENDOR);
+        if (vendor == null) {
             sendSellError(s, 0, itemGuid, SELL_ERR_CANT_FIND_VENDOR);
             return;
         }
@@ -1316,10 +1318,12 @@ public final class InventoryHandler {
         s.send(Opcodes.SMSG_SELL_ITEM, err.array());
     }
 
-    public static void buybackItem(WorldSession s, WowBuffer in) {
+    public static void buybackItem(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        if (in.remaining() >= 8) {
-            in.getU64();
+        long vendor = in.remaining() >= 8 ? in.getU64() : 0;
+        if (world.content.npcs.find(p, world.map(p.mapId, p.instanceId), vendor, Content.UNIT_NPC_FLAG_VENDOR) == null) {
+            sendSellError(s, 0, 0, SELL_ERR_CANT_FIND_VENDOR);
+            return;
         }
         int slot = in.remaining() >= 4 ? in.getU32() : BUYBACK_SLOT_START;
         Item it = p.buyback.remove(slot);
@@ -1348,9 +1352,9 @@ public final class InventoryHandler {
         if (in.remaining() >= 1) {
             in.getU8();
         }
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), npcGuid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_REPAIR) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), npcGuid,
+                Content.UNIT_NPC_FLAG_REPAIR);
+        if (npc == null) {
             return;
         }
         float discount = ReputationPrices.rate(world.objectMgr, p, npc);

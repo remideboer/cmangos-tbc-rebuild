@@ -278,6 +278,7 @@ class DbScriptWorldCommandsTest {
         route(150);
         Creature master = npc(NPC, 2);
         master.npcFlags |= Content.UNIT_NPC_FLAG_FLIGHTMASTER;
+        master.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 35); // a friend of everybody
         p.learnTaxi(41);
         p.learnTaxi(42);
         p.setMoney(100);
@@ -366,6 +367,7 @@ class DbScriptWorldCommandsTest {
     void gossipMenuOfAScriptShouldReplaceTheOneOfTheTemplate() {
         Creature c = npc(NPC, 3);
         c.npcFlags |= 1;
+        c.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 35); // a friend of everybody
         world.objectMgr.gossipMenuIds.put(NPC, 4_400);
         world.objectMgr.gossipOptions.put(6_688, List.of(
                 new GossipMenuItem(6_688, 0, 0, "The new menu", 1, 1, 0, 0, "", -1, 0, 0, 0)));

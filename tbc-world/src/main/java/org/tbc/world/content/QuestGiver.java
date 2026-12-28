@@ -32,6 +32,7 @@ import org.tbc.world.spell.SpellReagents;
 final class QuestGiver {
 
     private final ObjectMgr mgr;
+    private final NpcAccess npcs;
     private final QuestCredits credits;
     final QuestTerms terms;
     private final QuestWindows windows;
@@ -39,7 +40,12 @@ final class QuestGiver {
     private final QuestDesk desk;
 
     QuestGiver(ObjectMgr mgr) {
+        this(mgr, new NpcAccess(mgr));
+    }
+
+    QuestGiver(ObjectMgr mgr, NpcAccess npcs) {
         this.mgr = mgr;
+        this.npcs = npcs;
         this.credits = new QuestCredits(mgr, this);
         this.terms = new QuestTerms(mgr);
         this.windows = new QuestWindows(mgr);
@@ -324,11 +330,16 @@ final class QuestGiver {
         copyOwnerQuests(p, nextItemGuid, send, persist);
     }
 
+    /** WorldSession::CanInteractWithQuestGiver. */
+    private boolean mayAsk(Player p, GameMap map, long guid) {
+        return npcs.find(p, map, guid, UNIT_NPC_FLAG_QUESTGIVER) != null;
+    }
+
     /** The creature, object or item that starts this quest, 0 when it does not. */
     private long giverOf(Player p, GameMap map, long guid, int questId) {
         Creature c = creature(map, guid);
         if (c != null) {
-            return !outOfRange(p, c) && gives(c.entry, questId) ? c.guid : 0;
+            return mayAsk(p, map, guid) && gives(c.entry, questId) ? c.guid : 0;
         }
         GameObject go = map.gameObjects.get(guid);
         if (go != null) {
@@ -718,7 +729,7 @@ final class QuestGiver {
         }
         long giver = resolveQuestGiverGuid(p, map, guid, questId, false);
         QuestTemplate q = giver == 0 ? null : mgr.quest(questId);
-        if (q == null || HeroClassUnlock.isHeroOnly(questId) && !p.alive()) {
+        if (q == null) {
             return false;
         }
         int slot = slotOf(p, questId);
@@ -917,7 +928,7 @@ final class QuestGiver {
     private long resolveQuestGiverGuid(Player p, GameMap map, long guid, int questId, boolean offer) {
         Creature c = creature(map, guid);
         if (c != null) {
-            if (outOfRange(p, c) || !questNpcRelated(c.entry, questId, offer, false)) {
+            if (!mayAsk(p, map, guid) || !questNpcRelated(c.entry, questId, offer, false)) {
                 return 0;
             }
             return c.guid;

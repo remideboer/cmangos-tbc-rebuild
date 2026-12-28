@@ -35,6 +35,8 @@ public final class Forms {
     private static final int FLAGS = 19;
     /** SpellShapeshiftForm.dbc m_flags: spells work as without a form. */
     private static final int LIKE_NORMAL = 1;
+    /** SpellShapeshiftForm.dbc m_flags: SHAPESHIFT_FLAG_CAN_NPC_INTERACT. */
+    private static final int TALKS = 8;
     private static final int ATTACK_SPEED = 22;
     private static final int MODEL = 23;
 
@@ -86,9 +88,19 @@ public final class Forms {
     /** Model of the file, then the race. */
     private final Map<Integer, Map<Integer, Integer>> racial = new HashMap<>();
     private final Set<Integer> bound = new HashSet<>();
+    private final Set<Integer> mute = new HashSet<>();
 
     public void put(int form, Form about) {
         forms.put(form, about);
+    }
+
+    /** Nobody can talk to an NPC in this form. */
+    public void mute(int form) {
+        mute.add(form);
+    }
+
+    public boolean talks(int form) {
+        return !mute.contains(form);
     }
 
     /** The horde has models of its own. */
@@ -117,6 +129,9 @@ public final class Forms {
                 put(row[0], new Form(row[ATTACK_SPEED], row[MODEL]));
                 if ((row[FLAGS] & LIKE_NORMAL) != 0) {
                     posture.likeNormal(row[0]);
+                }
+                if ((row[FLAGS] & (LIKE_NORMAL | TALKS)) == 0) {
+                    mute(row[0]);
                 }
             }
         } catch (Exception e) {

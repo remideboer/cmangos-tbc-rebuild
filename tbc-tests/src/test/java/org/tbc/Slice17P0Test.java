@@ -756,8 +756,13 @@ class Slice17P0Test {
         gear.maxDurability = 100;
         gear.durability = 100;
         p.items.put((int) gear.guid, gear);
+        Creature healer = world.objectMgr.spawnCreature(Content.NPC_MARSHAL_MCBRIDE, p.mapId, p.x, p.y, p.z, 0f, world.scripts);
+        healer.npcFlags = Content.UNIT_NPC_FLAG_SPIRITHEALER;
+        world.map(p.mapId, p.instanceId).add(healer);
+        WowBuffer activate = new WowBuffer(8);
+        activate.putU64(healer.guid);
         client.clear();
-        client.handle(world, Opcodes.CMSG_SPIRIT_HEALER_ACTIVATE, new byte[8]);
+        client.handle(world, Opcodes.CMSG_SPIRIT_HEALER_ACTIVATE, activate.array());
         assertEquals(p.maxHealth() / 2, p.health());
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == PvpObjectives.SICKNESS));
         assertEquals(75, gear.durability);

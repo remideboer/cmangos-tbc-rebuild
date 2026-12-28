@@ -159,15 +159,14 @@ class EscortQuestTest extends NpcScriptFixture {
     }
 
     @Test
-    void acceptWhenTheNpcIsInAFightShouldStartTheWalkAfterIt() {
+    void aFightRightAfterTheAcceptShouldDelayTheWalk() {
         int kaya = 11856;
         int quest = 6523;
         Creature npc = escort(kaya, quest, 19);
         Creature foe = npc(MONSTER, 3);
+        client.acceptQuest(world, npc.guid, quest);
         world.engage(foe, npc);
         world.engage(npc, foe);
-        run(500);
-        client.acceptQuest(world, npc.guid, quest);
         run(6_000);
         assertEquals(npc.spawnX, npc.x, 3);
         kill(foe);

@@ -38,6 +38,7 @@ class QuestTermsTest {
 
     @BeforeEach
     void giver() {
+        p.setHealth(100);
         p.guid = 1;
         p.race = 1;
         p.clazz = WARRIOR;

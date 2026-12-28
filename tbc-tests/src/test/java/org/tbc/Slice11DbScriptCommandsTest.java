@@ -323,6 +323,7 @@ class Slice11DbScriptCommandsTest {
     void questGiverShouldSpeakWhenItsQuestIsAcceptedAndRewarded() {
         Creature c = npc(NPC, 3);
         c.npcFlags |= 2;
+        c.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 35); // a friend of everybody
         quest(702, 0, 0);
         world.objectMgr.questGivers.put(NPC, List.of(702));
         world.objectMgr.questInvolved.put(NPC, List.of(702));
@@ -347,6 +348,7 @@ class Slice11DbScriptCommandsTest {
     void gossipOptionShouldStartItsScript() {
         Creature c = npc(NPC, 3);
         c.npcFlags |= 1;
+        c.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 35); // a friend of everybody
         world.objectMgr.dbScriptData.put(new Condition(900, Condition.LEVEL, 60, 1, 0, 0, 0));
         world.objectMgr.gossipMenuIds.put(NPC, 4_400);
         world.objectMgr.gossipOptions.put(4_400, List.of(

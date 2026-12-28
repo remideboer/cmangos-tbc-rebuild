@@ -21,11 +21,13 @@ import org.tbc.world.session.TrainerHandler;
 final class Gossip {
 
     private final ObjectMgr mgr;
+    private final NpcAccess npcs;
     private final QuestGiver quests;
     private final Vendor vendor;
 
-    Gossip(ObjectMgr mgr, QuestGiver quests, Vendor vendor) {
+    Gossip(ObjectMgr mgr, NpcAccess npcs, QuestGiver quests, Vendor vendor) {
         this.mgr = mgr;
+        this.npcs = npcs;
         this.quests = quests;
         this.vendor = vendor;
     }
@@ -34,11 +36,8 @@ final class Gossip {
             return;
         }
         long guid = in.getU64();
-        Creature c = creature(map, guid);
-        if (c == null || outOfRange(p, c)) {
-            return;
-        }
-        if (p.ghost && (c.npcFlags & (UNIT_NPC_FLAG_SPIRITHEALER | UNIT_NPC_FLAG_SPIRITGUIDE)) == 0) {
+        Creature c = npcs.find(p, map, guid, NpcAccess.ANY);
+        if (c == null) {
             return;
         }
         // Player::PrepareGossipMenu: a flight master first teaches its own node, and then only quests need a menu.
@@ -58,8 +57,8 @@ final class Gossip {
         long guid = in.getU64();
         int menuId = in.getU32();
         int gossipListId = in.getU32();
-        Creature c = creature(map, guid);
-        if (c == null || outOfRange(p, c)) {
+        Creature c = npcs.find(p, map, guid, NpcAccess.ANY);
+        if (c == null) {
             return;
         }
         if (!p.hasGossipOption(menuId, gossipListId)) {
@@ -94,9 +93,6 @@ final class Gossip {
             }
             AuctionHandler.sendHello(c, send);
         } else if (option == GOSSIP_OPTION_SPIRITHEALER) {
-            if (!p.ghost && p.alive()) {
-                return;
-            }
             WowBuffer confirm = new WowBuffer(8);
             confirm.putU64(c.guid);
             send.accept(Opcodes.SMSG_SPIRIT_HEALER_CONFIRM, confirm.array());

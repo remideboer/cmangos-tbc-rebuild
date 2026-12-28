@@ -45,6 +45,7 @@ class ContentTest {
         map = new GameMap(0, 0);
         p = new Player();
         p.guid = 1;
+        p.setHealth(100);
         p.relocate(0, 0, 0, 0);
         map.add(p);
         ops.clear();
@@ -775,6 +776,7 @@ class ContentTest {
         water.entry = Content.ITEM_REFRESHING_SPRING_WATER;
         water.displayId = 180;
         mgr.items.put(Content.ITEM_REFRESHING_SPRING_WATER, water);
+        farley.npcFlags |= Content.UNIT_NPC_FLAG_QUESTGIVER;
         content.acceptQuest(p, map, quest(farley.guid, Content.QUEST_REST_AND_RELAXATION), () -> 0L, this::capture);
         ops.clear();
         last.clear();
@@ -797,6 +799,9 @@ class ContentTest {
     @Test
     void gossipMobHasEmptyMenu() {
         Creature kobold = spawn(6, 0, 0);
+        content.gossipHello(p, map, u64(kobold.guid), this::capture);
+        assertFalse(ops.contains(Opcodes.SMSG_GOSSIP_MESSAGE), "no npc flags, nothing to say");
+        kobold.npcFlags = Content.UNIT_NPC_FLAG_GOSSIP;
         content.gossipHello(p, map, u64(kobold.guid), this::capture);
         WowBuffer b = gossipBody();
         b.getU64();
@@ -1162,13 +1167,11 @@ class ContentTest {
     }
 
     @Test
-    void gossipSelectSpiritHealerWhenCorpseShouldConfirm() {
+    void gossipHelloSpiritHealerWhenCorpseShouldStaySilent() {
         Creature healer = spiritHealer();
         p.setHealth(0);
         content.gossipHello(p, map, u64(healer.guid), this::capture);
-        ops.clear();
-        content.gossipSelect(p, map, select(healer.guid, 0, 0), this::capture);
-        assertTrue(ops.contains(Opcodes.SMSG_SPIRIT_HEALER_CONFIRM));
+        assertFalse(ops.contains(Opcodes.SMSG_GOSSIP_MESSAGE));
     }
 
     @Test
@@ -1184,15 +1187,11 @@ class ContentTest {
     }
 
     @Test
-    void gossipHelloSpiritHealerWhenAliveShouldOmitOption() {
+    void gossipHelloSpiritHealerWhenAliveShouldStaySilent() {
         Creature healer = spiritHealer();
         p.setHealth(50);
         content.gossipHello(p, map, u64(healer.guid), this::capture);
-        WowBuffer b = gossipBody();
-        b.getU64();
-        b.getU32();
-        b.getU32();
-        assertEquals(0, b.getU32());
+        assertFalse(ops.contains(Opcodes.SMSG_GOSSIP_MESSAGE));
     }
 
     @Test
@@ -1210,6 +1209,7 @@ class ContentTest {
     void gossipSelectIgnoresBadInput() {
         Creature vendor = spawn(Content.NPC_CORINA_STEELE, 0, 0);
         Creature kobold = spawn(6, 0, 0);
+        kobold.npcFlags = Content.UNIT_NPC_FLAG_GOSSIP;
         Creature banker = spawn(Content.NPC_OLIVIA_BURNSIDE, 0, 0);
         content.gossipSelect(p, map, new WowBuffer(3), this::capture);
         content.gossipSelect(p, map, select(vendor.guid, 0, 0), this::capture);
@@ -1537,8 +1537,9 @@ class ContentTest {
         assertEquals(-1, Content.freeSlot(p));
         p.questLogId[0] = 0;
         assertEquals(0, Content.freeSlot(p));
-        assertTrue(Content.outOfRange(p, farCreature()));
-        assertFalse(Content.outOfRange(p, emptyVendor));
+        assertEquals(emptyVendor, content.npcs.find(p, map, emptyVendor.guid, NpcAccess.ANY));
+        emptyVendor.relocate(40, 0, 0, 0);
+        assertNull(content.npcs.find(p, map, emptyVendor.guid, NpcAccess.ANY));
         assertNull(Content.creature(map, 0));
     }
 
@@ -1684,6 +1685,9 @@ class ContentTest {
 
     private Creature spawn(int entry, float x, float y) {
         Creature c = mgr.spawnCreature(entry, 0, x, y, 0, 0, null);
+        if (mgr.questGivers.containsKey(entry) || mgr.questInvolved.containsKey(entry)) {
+            c.npcFlags |= Content.UNIT_NPC_FLAG_QUESTGIVER;
+        }
         map.add(c);
         return c;
     }
@@ -1698,13 +1702,6 @@ class ContentTest {
         mgr.creatures.put(entry, new CreatureTemplate(entry, "Vendor", 0, 12, 100, 1,
                 Content.UNIT_NPC_FLAG_VENDOR, "", "", 0));
         return spawn(entry, 0, 0);
-    }
-
-    private Creature farCreature() {
-        Creature c = new Creature();
-        c.guid = 8;
-        c.relocate(40, 0, 0, 0);
-        return c;
     }
 
     private void fillBackpack() {

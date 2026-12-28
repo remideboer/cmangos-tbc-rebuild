@@ -31,7 +31,7 @@ public final class QuestHandler {
     public static void gossipHello(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         GameMap map = world.map(p.mapId, p.instanceId);
-        if (!ScriptedTalks.hello(p, map, in)) {
+        if (!ScriptedTalks.hello(world, p, map, in)) {
             world.content.gossipHello(p, map, in, s::send);
         }
     }
@@ -39,7 +39,7 @@ public final class QuestHandler {
     public static void gossipSelect(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         GameMap map = world.map(p.mapId, p.instanceId);
-        if (!ScriptedTalks.select(p, map, in)) {
+        if (!ScriptedTalks.select(world, p, map, in)) {
             TalkScripts.gossip(world, p, in, () -> world.content.gossipSelect(p, map, in, s::send));
         }
     }

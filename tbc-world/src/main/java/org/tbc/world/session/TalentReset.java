@@ -30,9 +30,9 @@ final class TalentReset {
             return;
         }
         Player p = s.player();
-        Creature trainer = Content.creature(world.map(p.mapId, p.instanceId), in.getU64());
-        if (trainer == null || Content.outOfRange(p, trainer) || !p.alive()
-                || (trainer.npcFlags & Content.UNIT_NPC_FLAG_TRAINER) == 0
+        Creature trainer = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), in.getU64(),
+                Content.UNIT_NPC_FLAG_TRAINER);
+        if (trainer == null || !p.alive()
                 || !Talents.canReset(world.objectMgr, p, trainer)) {
             return;
         }

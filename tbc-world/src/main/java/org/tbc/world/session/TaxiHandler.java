@@ -67,9 +67,9 @@ public final class TaxiHandler {
             return;
         }
         long guid = in.getU64();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), guid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), guid,
+                Content.UNIT_NPC_FLAG_FLIGHTMASTER);
+        if (npc == null) {
             return;
         }
         if (discover(p, npc, world.objectMgr, s::send)) {
@@ -149,9 +149,9 @@ public final class TaxiHandler {
         long guid = in.getU64();
         int from = in.getU32();
         int to = in.getU32();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), guid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), guid,
+                Content.UNIT_NPC_FLAG_FLIGHTMASTER);
+        if (npc == null) {
             return;
         }
         if (!FlightPaths.known(world.objectMgr, p, from) || !FlightPaths.known(world.objectMgr, p, to)) {
@@ -180,10 +180,11 @@ public final class TaxiHandler {
         if (in.remaining() < 16) {
             return;
         }
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), in.getU64());
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), in.getU64(),
+                Content.UNIT_NPC_FLAG_FLIGHTMASTER);
         in.getU32();
         int count = in.getU32();
-        if (npc == null || Content.outOfRange(p, npc) || (npc.npcFlags & Content.UNIT_NPC_FLAG_FLIGHTMASTER) == 0
+        if (npc == null
                 || count < 2 || in.remaining() < count * 4L) {
             return;
         }

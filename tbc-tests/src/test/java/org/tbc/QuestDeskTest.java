@@ -47,6 +47,7 @@ class QuestDeskTest extends NpcScriptFixture {
     @BeforeEach
     void giver() {
         giver = npc(FRIENDLY, 2);
+        giver.npcFlags = Content.UNIT_NPC_FLAG_QUESTGIVER;
         for (int item = GIFT; item < GIFT + 10; item++) {
             item(item, 1);
         }

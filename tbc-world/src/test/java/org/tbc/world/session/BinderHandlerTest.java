@@ -51,7 +51,7 @@ class BinderHandlerTest {
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
         p.areaId = AreaTable.GOLDSHIRE;
         AreaTable areas = AreaTable.seeded();
-        BinderHandler.activate(p, map, new Terrain(null), areas, guid(inn.guid), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), areas, guid(inn.guid), this::capture,
                 nextItem::getAndIncrement, mgr);
         assertTrue(ops.contains(Opcodes.SMSG_BINDPOINTUPDATE));
         assertTrue(ops.contains(Opcodes.SMSG_PLAYERBOUND));
@@ -98,7 +98,7 @@ class BinderHandlerTest {
     @Test
     void activateWhenMissingHearthstoneShouldCreateItem6948() {
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), AreaTable.seeded(), guid(inn.guid), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), AreaTable.seeded(), guid(inn.guid), this::capture,
                 nextItem::getAndIncrement, mgr);
         assertEquals(1, countEntry(Content.ITEM_HEARTHSTONE));
         assertTrue(ops.contains(Opcodes.SMSG_ITEM_PUSH_RESULT));
@@ -125,7 +125,7 @@ class BinderHandlerTest {
         hs.count = 1;
         p.items.put(42, hs);
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), AreaTable.seeded(), guid(inn.guid), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), AreaTable.seeded(), guid(inn.guid), this::capture,
                 nextItem::getAndIncrement, mgr);
         assertTrue(ops.contains(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
         assertEquals(1, countEntry(Content.ITEM_HEARTHSTONE));
@@ -137,18 +137,18 @@ class BinderHandlerTest {
         Creature inn = spawn(Content.NPC_INNKEEPER_FARLEY, 0, 0);
         Creature kobold = spawn(6, 0, 0);
         AreaTable areas = AreaTable.seeded();
-        BinderHandler.activate(p, map, new Terrain(null), areas, new WowBuffer(3), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), areas, new WowBuffer(3), this::capture,
                 nextItem::getAndIncrement, mgr);
-        BinderHandler.activate(p, map, new Terrain(null), areas, guid(0), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), areas, guid(0), this::capture,
                 nextItem::getAndIncrement, mgr);
-        BinderHandler.activate(p, map, new Terrain(null), areas, guid(kobold.guid), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), areas, guid(kobold.guid), this::capture,
                 nextItem::getAndIncrement, mgr);
         p.relocate(40, 0, 0, 0);
-        BinderHandler.activate(p, map, new Terrain(null), areas, guid(inn.guid), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), areas, guid(inn.guid), this::capture,
                 nextItem::getAndIncrement, mgr);
         p.relocate(0, 0, 0, 0);
         p.setHealth(0);
-        BinderHandler.activate(p, map, new Terrain(null), areas, guid(inn.guid), this::capture,
+        BinderHandler.activate(p, new Content(mgr).npcs, map, new Terrain(null), areas, guid(inn.guid), this::capture,
                 nextItem::getAndIncrement, mgr);
         assertFalse(ops.contains(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
         assertFalse(ops.contains(Opcodes.SMSG_BINDPOINTUPDATE));

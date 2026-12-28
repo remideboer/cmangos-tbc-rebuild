@@ -43,6 +43,7 @@ class ContentQuestLoopTest {
         map = new GameMap(0, 0);
         p = new Player();
         p.guid = 1;
+        p.setHealth(100);
         p.race = 1;
         p.level = 1;
         p.team = ReputationMgr.TEAM_ALLIANCE;
@@ -525,6 +526,9 @@ class ContentQuestLoopTest {
 
     private Creature spawn(int entry) {
         Creature c = mgr.spawnCreature(entry, 0, 0, 0, 0, 0, null);
+        if (entry != Content.NPC_KOBOLD_VERMIN) {
+            c.npcFlags |= Content.UNIT_NPC_FLAG_QUESTGIVER;
+        }
         map.add(c);
         return c;
     }

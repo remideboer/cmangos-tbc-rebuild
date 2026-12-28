@@ -55,11 +55,10 @@ public final class AuctionHandler {
 
     public static void hello(WorldSession s, World world, WowBuffer in) {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
-        WowBuffer out = new WowBuffer(12);
-        out.putU64(guid);
         Creature auctioneer = auctioneerOf(world, s.player(), guid);
-        out.putU32(auctioneer == null ? AuctionHouses.STORMWIND : AuctionHouses.of(auctioneer));
-        s.send(Opcodes.MSG_AUCTION_HELLO, out.array());
+        if (auctioneer != null) {
+            sendHello(auctioneer, s::send);
+        }
     }
 
     public static void sendHello(Creature c, BiConsumer<Integer, byte[]> send) {
@@ -298,12 +297,7 @@ public final class AuctionHandler {
     }
 
     static Creature auctioneerOf(World world, Player p, long guid) {
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), guid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_AUCTIONEER) == 0) {
-            return null;
-        }
-        return npc;
+        return world.content.npcs.find(p, world.map(p.mapId, p.instanceId), guid, Content.UNIT_NPC_FLAG_AUCTIONEER);
     }
 
     static int depositCopper(ItemTemplate t, int count, int etimeSec, int house) {

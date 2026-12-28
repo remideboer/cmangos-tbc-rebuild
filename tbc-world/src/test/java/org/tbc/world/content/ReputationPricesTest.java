@@ -38,6 +38,8 @@ class ReputationPricesTest {
 
     @BeforeEach
     void shop() {
+        p.setHealth(100);
+        npc.setHealth(100);
         mgr.load(null, null);
         mgr.factions = Factions.seeded();
         ItemTemplate tabard = new ItemTemplate();

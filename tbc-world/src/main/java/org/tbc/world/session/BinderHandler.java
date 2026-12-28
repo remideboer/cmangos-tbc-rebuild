@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.NpcAccess;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
@@ -36,11 +37,11 @@ public final class BinderHandler {
         if (p == null) {
             return;
         }
-        activate(p, world.map(p.mapId, p.instanceId), world.terrain, world.areas, in, s::send,
+        activate(p, world.content.npcs, world.map(p.mapId, p.instanceId), world.terrain, world.areas, in, s::send,
                 world::nextItemGuid, world.objectMgr);
     }
 
-    public static void activate(Player p, GameMap map, Terrain terrain, AreaTable areas, WowBuffer in,
+    public static void activate(Player p, NpcAccess npcs, GameMap map, Terrain terrain, AreaTable areas, WowBuffer in,
                                 BiConsumer<Integer, byte[]> send, LongSupplier nextItemGuid,
                                 ItemCatalog mgr) {
         if (!p.alive()) {
@@ -50,9 +51,9 @@ public final class BinderHandler {
             return;
         }
         long guid = in.getU64();
-        Creature npc = Content.creature(map, guid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_INNKEEPER) == 0) {
+        Creature npc = npcs.find(p, map, guid,
+                Content.UNIT_NPC_FLAG_INNKEEPER);
+        if (npc == null) {
             return;
         }
         sendBindPoint(p, npc, terrain, areas, send, nextItemGuid, mgr);

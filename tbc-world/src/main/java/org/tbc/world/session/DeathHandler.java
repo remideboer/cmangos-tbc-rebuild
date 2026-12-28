@@ -43,7 +43,7 @@ public final class DeathHandler {
                 .register(Opcodes.CMSG_RECLAIM_CORPSE, DeathHandler::reclaim)
                 .register(Opcodes.CMSG_SELF_RES, (s, w, in) -> selfRes(s, w))
                 .register(Opcodes.CMSG_RESURRECT_RESPONSE, DeathHandler::resurrectResponse)
-                .register(Opcodes.CMSG_SPIRIT_HEALER_ACTIVATE, (s, w, in) -> spiritHealer(s, w))
+                .register(Opcodes.CMSG_SPIRIT_HEALER_ACTIVATE, DeathHandler::spiritHealerActivate)
                 .register(Opcodes.CMSG_AREA_SPIRIT_HEALER_QUEUE, (s, w, in) -> spiritHealer(s, w))
                 .register(Opcodes.CMSG_AREA_SPIRIT_HEALER_QUERY, DeathHandler::areaSpiritQuery);
     }
@@ -326,6 +326,15 @@ public final class DeathHandler {
             p.auras.add(new Unit.Aura(PvpObjectives.SICKNESS, 0, 1));
             s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
                     p.guid, p.guid, PvpObjectives.SICKNESS, world.nowMs(), new SpellCastTargets()));
+        }
+    }
+
+    /** HandleSpiritHealerActivateOpcode: the yes in the window of the healer. */
+    private static void spiritHealerActivate(WorldSession s, World world, WowBuffer in) {
+        Player p = s.player();
+        if (in.remaining() >= Long.BYTES && world.content.npcs.find(p, world.map(p.mapId, p.instanceId), in.getU64(),
+                Content.UNIT_NPC_FLAG_SPIRITHEALER) != null) {
+            spiritHealer(s, world);
         }
     }
 

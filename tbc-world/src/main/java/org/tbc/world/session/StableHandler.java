@@ -40,9 +40,9 @@ final class StableHandler {
 
     private static Creature master(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        Creature c = in.remaining() < 8 ? null : Content.creature(world.map(p.mapId, p.instanceId), in.getU64());
-        return c == null || !p.alive() || p.clazz != Player.CLASS_HUNTER || Content.outOfRange(p, c)
-                || (c.npcFlags & Stables.UNIT_NPC_FLAG_STABLEMASTER) == 0 ? null : c;
+        Creature c = in.remaining() < 8 ? null : world.content.npcs.find(p, world.map(p.mapId, p.instanceId), in.getU64(),
+                Stables.UNIT_NPC_FLAG_STABLEMASTER);
+        return p.alive() && p.clazz == Player.CLASS_HUNTER ? c : null;
     }
 
     private static void list(WorldSession s, World world, WowBuffer in) {

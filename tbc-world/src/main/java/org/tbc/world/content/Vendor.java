@@ -7,7 +7,6 @@ import static org.tbc.world.content.Content.UNIT_NPC_FLAG_VENDOR;
 import static org.tbc.world.content.Content.creature;
 import static org.tbc.world.content.Content.encodeEquipErr;
 import static org.tbc.world.content.Content.encodePush;
-import static org.tbc.world.content.Content.outOfRange;
 import static org.tbc.world.content.Content.slotOccupied;
 
 import java.util.List;
@@ -35,10 +34,16 @@ final class Vendor {
     static final int BUY_ERR_REPUTATION_REQUIRE = 12;
 
     private final ObjectMgr mgr;
+    private final NpcAccess npcs;
     private final ItemAddedHook onItemAdded;
 
     Vendor(ObjectMgr mgr, ItemAddedHook onItemAdded) {
+        this(mgr, new NpcAccess(mgr), onItemAdded);
+    }
+
+    Vendor(ObjectMgr mgr, NpcAccess npcs, ItemAddedHook onItemAdded) {
         this.mgr = mgr;
+        this.npcs = npcs;
         this.onItemAdded = onItemAdded;
     }
 
@@ -47,8 +52,8 @@ final class Vendor {
             return;
         }
         long guid = in.getU64();
-        Creature c = creature(map, guid);
-        if (c == null || outOfRange(p, c) || (c.npcFlags & UNIT_NPC_FLAG_VENDOR) == 0) {
+        Creature c = npcs.find(p, map, guid, UNIT_NPC_FLAG_VENDOR);
+        if (c == null) {
             return;
         }
         send.accept(Opcodes.SMSG_LIST_INVENTORY, encodeVendorList(p, c));
@@ -69,8 +74,8 @@ final class Vendor {
             }
         }
         int count = in.remaining() > 0 ? Math.max(1, in.getU8()) : 1;
-        Creature c = creature(map, vendor);
-        if (c == null || outOfRange(p, c) || (c.npcFlags & UNIT_NPC_FLAG_VENDOR) == 0) {
+        Creature c = npcs.find(p, map, vendor, UNIT_NPC_FLAG_VENDOR);
+        if (c == null) {
             return;
         }
         List<Integer> stock = mgr.itemsForVendor(c.entry);

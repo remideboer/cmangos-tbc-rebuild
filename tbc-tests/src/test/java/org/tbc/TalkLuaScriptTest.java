@@ -2,7 +2,9 @@ package org.tbc;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.net.wow8606.Opcodes;
 
 import java.nio.file.Files;
@@ -16,6 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** docs/features/lua-scripts.md: conversations with an NPC that a script leads (TP-SL34-1046 to 1050). */
 class TalkLuaScriptTest extends LuaScriptFixture {
+    private static final int FRIENDLY = 35;
+
     private static final String TWO_PAGES = """
             creature(60050, {
               on_gossip = function(self, player)
@@ -117,6 +121,15 @@ class TalkLuaScriptTest extends LuaScriptFixture {
         pick(c, again, 0);
         assertEquals(List.of("There. You look splendid, Hero."), chat(c));
         assertEquals(1, closed());
+    }
+
+    /** Somebody to talk to. */
+    @Override
+    Creature scripted(int entry, float away) {
+        Creature c = super.scripted(entry, away);
+        c.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, FRIENDLY);
+        c.npcFlags = Content.UNIT_NPC_FLAG_GOSSIP;
+        return c;
     }
 
     private Page hello(Creature c) {

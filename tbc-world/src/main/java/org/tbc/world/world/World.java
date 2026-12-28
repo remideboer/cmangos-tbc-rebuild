@@ -136,6 +136,7 @@ public final class World implements Runnable {
         this.graveyards = boot.graveyards();
         this.factions = boot.factions();
         spells.rules.factions = factions.knowing(this::playerByGuid);
+        content.npcs.judgeBy(factions::reaction, spells.rules.forms::talks);
         spells.rules.scripts = new org.tbc.world.dbscript.SpellScripts(this);
         ThreatPullService.wire(this);
         objectMgr.loot.activeEvent = events::isActive;

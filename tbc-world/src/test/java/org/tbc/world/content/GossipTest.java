@@ -20,6 +20,8 @@ class GossipTest {
     void encodeBinderConfirmShouldSendRawGuid() {
         Creature c = new Creature();
         c.guid = 0xF13000000000000AL;
+        c.setHealth(1);
+        c.npcFlags = Content.UNIT_NPC_FLAG_GOSSIP;
 
         byte[] out = Gossip.encodeBinderConfirm(c);
 
@@ -49,11 +51,13 @@ class GossipTest {
         Content gossip = new Content(mgr);
         Player p = new Player();
         p.guid = 7;
-        p.setInt(UpdateFields.UNIT_FIELD_HEALTH, 100);
+        p.setHealth(100);
         p.clazz = Player.CLASS_HUNTER;
         GameMap map = new GameMap(0, 0);
         Creature c = new Creature();
         c.guid = 0xF13000000000000AL;
+        c.setHealth(1);
+        c.npcFlags = Content.UNIT_NPC_FLAG_GOSSIP;
         map.creatures.put(c.guid, c);
         List<Integer> seen = new ArrayList<>();
 

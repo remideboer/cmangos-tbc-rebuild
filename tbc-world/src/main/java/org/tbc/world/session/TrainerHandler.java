@@ -64,8 +64,9 @@ public final class TrainerHandler {
         }
         Player player = s.player();
         long guid = in.getU64();
-        Creature npc = Content.creature(world.map(player.mapId, player.instanceId), guid);
-        if (npc == null || Content.outOfRange(player, npc)) {
+        Creature npc = world.content.npcs.find(player, world.map(player.mapId, player.instanceId), guid,
+                Content.UNIT_NPC_FLAG_TRAINER);
+        if (npc == null) {
             return;
         }
         sendList(player, npc, world.objectMgr, s::send);
@@ -252,9 +253,9 @@ public final class TrainerHandler {
         Player p = s.player();
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
         int spell = in.remaining() >= 4 ? in.getU32() : 0;
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), guid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_TRAINER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), guid,
+                Content.UNIT_NPC_FLAG_TRAINER);
+        if (npc == null) {
             return;
         }
         if (!isTrainerOf(p, npc, world.objectMgr)) {

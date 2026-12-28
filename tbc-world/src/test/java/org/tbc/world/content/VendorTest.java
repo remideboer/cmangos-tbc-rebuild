@@ -76,9 +76,11 @@ class VendorTest {
         GameMap map = new GameMap(0, 0);
         Creature c = vendorCreature();
         c.npcFlags = Content.UNIT_NPC_FLAG_VENDOR;
+        c.setHealth(1);
         map.add(c);
         Player buyer = new Player();
         buyer.guid = 1;
+        buyer.setHealth(100);
         buyer.setMoney(10);
         WowBuffer buy = new WowBuffer(16);
         buy.putU64(c.guid);

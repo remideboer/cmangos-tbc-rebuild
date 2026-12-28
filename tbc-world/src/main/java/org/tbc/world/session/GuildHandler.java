@@ -591,9 +591,9 @@ public final class GuildHandler {
         int borderColor = in.getU32();
         int backgroundColor = in.getU32();
         Player p = s.player();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), vendorGuid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_TABARDDESIGNER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), vendorGuid,
+                Content.UNIT_NPC_FLAG_TABARDDESIGNER);
+        if (npc == null) {
             sendEmblem(s, ERR_GUILDEMBLEM_INVALIDVENDOR);
             return;
         }

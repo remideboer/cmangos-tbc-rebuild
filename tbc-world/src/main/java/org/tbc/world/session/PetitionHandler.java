@@ -72,9 +72,9 @@ public final class PetitionHandler {
             in.getU32();
         }
         Player p = s.player();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), npcGuid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_PETITIONER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), npcGuid,
+                Content.UNIT_NPC_FLAG_PETITIONER);
+        if (npc == null) {
             return;
         }
         if ((npc.npcFlags & Content.UNIT_NPC_FLAG_TABARDDESIGNER) == 0) {
@@ -247,9 +247,9 @@ public final class PetitionHandler {
         }
         long npcGuid = in.getU64();
         Player p = s.player();
-        Creature npc = Content.creature(world.map(p.mapId, p.instanceId), npcGuid);
-        if (npc == null || Content.outOfRange(p, npc)
-                || (npc.npcFlags & Content.UNIT_NPC_FLAG_PETITIONER) == 0) {
+        Creature npc = world.content.npcs.find(p, world.map(p.mapId, p.instanceId), npcGuid,
+                Content.UNIT_NPC_FLAG_PETITIONER);
+        if (npc == null) {
             return;
         }
         boolean tabard = (npc.npcFlags & Content.UNIT_NPC_FLAG_TABARDDESIGNER) != 0;
