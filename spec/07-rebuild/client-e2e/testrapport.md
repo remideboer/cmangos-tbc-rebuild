@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 386 | 257 | 0 | 0 | 9 | 120 |
+| Overig werk zonder eigen testpersonage | 387 | 257 | 0 | 0 | 9 | 121 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 582 | 384 | 1 | 1 | 14 | 182 |
+| **Totaal** | 583 | 384 | 1 | 1 | 14 | 183 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1067,6 +1067,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
 | TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ✅ pass | 98cf7b6 | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  |
 | TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | automatisch | ❔ onbeslist | c225acd | Geen naam gevraagd | Fout van het script: de eerste stappen waren voorbij voor de eerste toets. D-87: hersteld in `bf84de33` |
+| TC-6.489 | Een getemd dier komt na zijn respawntijd terug in de wereld | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 

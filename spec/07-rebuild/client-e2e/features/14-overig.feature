@@ -2288,6 +2288,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het met Dismiss Pet wegstuur en met Call Pet terugroep
       Dan heet het nog steeds "Mimi" en staat hernoemen niet in het menu
 
+    @TC-6.489 @handmatig
+    Scenario: Een getemd dier komt na zijn respawntijd terug in de wereld
+      Gegeven "Tamer" heeft geen dier bij zich
+      Als ik de Young Stranglethorn Tiger voor mij tem
+      Dan is de wilde tijger meteen weg en staat er een tijger naast mij
+      Als er een uur voorbij is
+      Dan staat er weer één wilde Young Stranglethorn Tiger op dezelfde plek
+      En is mijn eigen tijger er nog
+
   Regel: In de neutrale modus praten en groeperen beide facties met elkaar
 
     @TC-6.397 @auto

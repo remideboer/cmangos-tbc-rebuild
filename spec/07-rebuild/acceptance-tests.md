@@ -2211,6 +2211,10 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-937` — A tamed beast is called after its family ("Cat"), not after the creature; without a family name it keeps the creature's (D-87).
 - [x] `TP-SL34-938` — A hunter names a beast once; everybody near sees the name, and it stays, without a second chance, after Dismiss Pet and Call Pet.
 - [x] `TP-SL34-939` — The names of the families come from `CreatureFamily.dbc`.
+- [x] `TP-SL34-1146` — A tamed beast is gone for everybody, and after its respawn time another one stands at its spawn while the hunter keeps theirs (D-90).
+- [x] `TP-SL34-1147` — However often a spawn is tamed, no more than one comes back; one that a script summoned does not come back at all.
+- [x] `TP-SL34-1148` — A creature that was despawned hates nobody when it comes back, and holds nobody in combat.
+- [x] `TP-SL34-1149` — A creature that kills itself with a spell of its own leaves a corpse that decays, and comes back.
 - [x] `TP-SL34-940` — Custom: a character of level 1 without the riding skill has Travel Donkey **60002** in `SMSG_INITIAL_SPELLS`; after 3 seconds it sits on display 60002 (the pack mule without its load, `CreatureModelDeltaTest`) and `SMSG_FORCE_RUN_SPEED_CHANGE` says 9.1; `CMSG_CANCEL_MOUNT_AURA` ends all of it. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-941` — Brown Horse **458** still gives 11.2. (**p0_junit** `TravelDonkeyTest`; not client-tested)
 - [x] `TP-SL34-942` — The donkey is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelDonkeyTest`; not client-tested)

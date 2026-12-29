@@ -106,7 +106,8 @@ class HunterTameBeastTest {
         assertEquals(hunter.guid, body.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
         assertTrue(body.getInt(UpdateFields.UNIT_FIELD_PETNUMBER) != 0, "UNIT_FIELD_PETNUMBER");
         assertTrue(hunter.isControllingPet(), "PLAYER_FIELD_BYTE_CONTROLLING_PET");
-        assertFalse(world.map(hunter.mapId, hunter.instanceId).creatures.containsKey(wolfGuid),
+        assertTrue(org.tbc.world.content.SpawnGroupRotation.away(
+                world.map(hunter.mapId, hunter.instanceId).creatures.get(wolfGuid)),
                 "ForcedDespawn the tamed beast");
     }
 

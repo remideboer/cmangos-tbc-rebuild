@@ -197,7 +197,8 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
         world.spells.tameCreature(p, wild);
         run(200);
 
-        assertFalse(map.creatures.containsKey(wild.guid));
+        assertFalse(wild.alive());
+        assertFalse(client.session().hasSeen(wild.guid));
         assertEquals(BOAR, p.ownPet().entry);
         assertHasTheBar(p.ownPet().guid);
         assertNotNull(p.companion);

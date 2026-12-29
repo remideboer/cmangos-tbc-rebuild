@@ -2,8 +2,13 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -18,6 +23,21 @@ class SpellEngineTameCreatureTest {
     @Test
     void applyTameCreatureWhenHunterShouldCreatePetAndDespawnBeast() {
         SpellEngine eng = new SpellEngine();
+        List<Creature> despawned = new ArrayList<>();
+        eng.rules.scripts = new SpellRules.ScriptStart() {
+            @Override
+            public void spell(Unit caster, Unit target, int spellId) {
+            }
+
+            @Override
+            public void event(Unit caster, Unit target, int eventId) {
+            }
+
+            @Override
+            public void despawn(GameMap on, Creature c, int delayMs) {
+                despawned.add(c);
+            }
+        };
         assertTrue(eng.knownEffect(SpellEngine.EFFECT_TAME_CREATURE));
         Player hunter = new Player();
         hunter.clazz = Player.CLASS_HUNTER;
@@ -33,7 +53,7 @@ class SpellEngineTameCreatureTest {
         assertEquals(26037, hunter.pet.entry);
         assertEquals(10, hunter.pet.level);
         assertTrue(hunter.pet.summoned);
-        assertEquals(0, beast.health());
+        assertEquals(List.of(beast), despawned, "ForcedDespawn, which also brings it back later");
     }
 
     @Test

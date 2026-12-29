@@ -35,7 +35,7 @@ flowchart TB
 
 ## Summon / dismiss / death
 
-`Spell::EffectSummonPet`: create or reload `character_pet` for that owner. Hunter tame creates `HUNTER_PET` with rename flag.
+`Spell::EffectSummonPet`: create or reload `character_pet` for that owner. Hunter tame creates `HUNTER_PET` with rename flag. The wild beast is despawned (`ForcedDespawn`): it is gone for everybody at once, its spawn fills again after its own respawn time, and one that a script summoned stays away.
 
 A tamed beast is called after its family, as named in column 8 (enUS) of `CreatureFamily.dbc` ("Cat"), and after the creature itself only when that family has no name (`Pet::CreateBaseAtCreature`). A beast that was saved keeps the name it was saved with. The hunter names it once: the server sets the name, clears `UNIT_CAN_BE_RENAMED` and renews `UNIT_FIELD_PET_NAME_TIMESTAMP` on the body in the world, and tells everybody near, whose client then asks for the name again.
 

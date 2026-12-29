@@ -186,6 +186,10 @@ public final class SpawnCommands {
         map.reindex(c, x, y);
         c.inCombat = false;
         c.victim = 0;
+        // The one that comes back hates nobody, or it would hold its old enemies in combat.
+        c.threatManager.reset();
+        c.threat = 0;
+        c.combatStartMs = 0;
         boolean unkillable = c.unkillable;
         c.unkillable = false;
         c.setHealth(0);

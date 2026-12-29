@@ -229,7 +229,8 @@ final class HunterTame {
         pet.petType = Pet.HUNTER_PET;
         pet.canRename = true;
         hunter.setOwnPet(pet);
-        despawnBeast(engine, hunter, beast);
+        // Creature::ForcedDespawn: gone for everybody, and another one stands there after its respawn time.
+        engine.rules.scripts.despawn(engine.effectMap, beast, 0);
         spawnPetBody(engine, hunter, pet, beast);
         engine.rules.petCare.tamed(engine, hunter, pet);
         if (pet.asUnit() instanceof Creature body) {
@@ -371,20 +372,6 @@ final class HunterTame {
     private static CreatureTemplate template(SpellEngine engine, int entry) {
         ObjectMgr mgr = engine.wiring().objectMgr();
         return mgr == null ? null : mgr.creature(entry);
-    }
-
-    private static void despawnBeast(SpellEngine engine, Player hunter, Creature beast) {
-        beast.setHealth(0);
-        GameMap map = engine.effectMap;
-        if (map != null) {
-            map.remove(beast);
-        }
-        BiConsumer<Integer, byte[]> send = sendOf(engine, hunter);
-        if (send != null) {
-            WowBuffer gone = new WowBuffer(8);
-            gone.putU64(beast.guid);
-            send.accept(Opcodes.SMSG_DESTROY_OBJECT, gone.array());
-        }
     }
 
     private static void spawnPetBody(SpellEngine engine, Player hunter, Pet pet, Creature beast) {

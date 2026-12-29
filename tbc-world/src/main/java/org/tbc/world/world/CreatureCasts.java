@@ -528,8 +528,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
                     AuraSlots.sendApply(unit, cr, spell, a.durationMs(), a.durationMs(), toSet));
         }
         sheets.forEach(s -> s.send(m));
-        if (cr instanceof Creature own && !own.alive() && living.contains(own)
-                && reached.values().stream().anyMatch(x -> x.blow() != null && x.blow().reflected())) {
+        // Its own spell killed it, sent back or meant for itself: a death like any other, with a corpse and a return.
+        if (cr instanceof Creature own && !own.alive() && living.contains(own)) {
             SpellHits.diedByScript(world, m, own, target);
         }
         for (Unit unit : living) {
