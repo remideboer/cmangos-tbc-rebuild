@@ -106,6 +106,9 @@ public final class Player extends Unit {
     /** character_declinedname five cases; null if unset. */
     public String[] declinedNames;
     public long selection;
+    /** The NPC whose window it opened last, and until when that one waits. */
+    public long talkingTo;
+    public long talkUntilMs;
     /** Unit guid Auto Shot keeps firing at. Updated from the cast and from {@link #selection}. */
     public long autoShotTarget;
     public final RangedRepeat repeat = new RangedRepeat();

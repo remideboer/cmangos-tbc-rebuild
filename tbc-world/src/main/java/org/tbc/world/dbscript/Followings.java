@@ -19,7 +19,7 @@ public final class Followings {
     public static void tick(World world, GameMap map, Creature c) {
         HelpCall own = c.helpCall;
         long now = world.nowMs();
-        if (now < own.nextWalkMs || c.evading || c.staysBehind || c.motion.type() == MotionMaster.HOME) {
+        if (now < own.nextWalkMs || c.evading || c.staysBehind || c.talk != null || c.motion.type() == MotionMaster.HOME) {
             return;
         }
         own.nextWalkMs = now + WALK_EVERY_MS;

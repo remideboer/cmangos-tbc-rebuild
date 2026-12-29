@@ -26,6 +26,11 @@ public final class Escorts {
         return !running.isEmpty() && running.values().stream().anyMatch(e -> e.hurries(p));
     }
 
+    /** This NPC is on its way with a player, or follows one. */
+    public boolean leads(Creature c) {
+        return running.containsKey(c.guid);
+    }
+
     /** A quest was accepted from this NPC. In the middle of a fight it sets off once that is over. */
     public static void accepted(World world, GameMap map, Creature giver, Player p, int quest) {
         if (giver == null) {

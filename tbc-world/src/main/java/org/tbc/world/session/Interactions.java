@@ -1,8 +1,10 @@
 package org.tbc.world.session;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEndings;
+import org.tbc.world.world.NpcTalks;
 import org.tbc.world.world.World;
 
 import java.util.Set;
@@ -20,10 +22,13 @@ final class Interactions {
     private Interactions() {
     }
 
-    static void begin(WorldSession s, World world, int opcode) {
+    static void begin(WorldSession s, World world, int opcode, WowBuffer in) {
         int flags = TALKS.contains(opcode) ? AuraEndings.INTERACTING
                 : opcode == Opcodes.CMSG_LOOT ? AuraEndings.LOOTING : 0;
         Player p = s.player();
+        if (p != null) {
+            NpcTalks.heard(world, p, opcode, in);
+        }
         if (flags != 0 && p != null) {
             world.spells.rules.endings.end(world.spells, p, flags);
         }

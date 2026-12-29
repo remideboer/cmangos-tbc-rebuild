@@ -17,6 +17,8 @@ public final class CreatureModels {
     public final Map<Integer, Integer> unitClasses = new HashMap<>();
     /** creature_template StaticFlags1 by entry (non-zero only). */
     public final Map<Integer, Integer> staticFlags = new HashMap<>();
+    /** creature_template InteractionPauseTimer where it is not -1: how long it stands still for a talk, 0 for not at all. */
+    public final Map<Integer, Integer> talkPauseMs = new HashMap<>();
     /** creature_template DynamicFlags by entry (non-zero only). */
     public final Map<Integer, Integer> dynamicFlags = new HashMap<>();
     /** creature_addon and creature_template_addon: pose, mount, emote and auras. */

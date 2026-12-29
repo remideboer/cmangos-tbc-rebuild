@@ -94,3 +94,14 @@ characters:
     near: {npc: 913, distance: 3}
     zone: 12
     bar: [6603, 78]                                       # Attack, Heroic Strike
+
+  # Kira Songshine sells bread on a round through Goldshire.
+  - name: Loiterer
+    tests: "6.480"
+    race: human
+    class: warrior
+    level: 10
+    money: 10000
+    near: {npc: 3937, distance: 3}
+    zone: 12
+    bar: [6603]                                           # Attack

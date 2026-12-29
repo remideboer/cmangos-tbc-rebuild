@@ -385,6 +385,11 @@ public final class MotionMaster {
         return monsterMoveStop(c, nextSplineId++);
     }
 
+    /** The path it walks or will go on with. */
+    public List<WaypointNode> path() {
+        return wpPath;
+    }
+
     /** CMaNGOS AddToWaypointPauseTime. */
     public void addWaypointWait(int ms) {
         wpWaitMs = Math.max(0, wpWaitMs + ms);

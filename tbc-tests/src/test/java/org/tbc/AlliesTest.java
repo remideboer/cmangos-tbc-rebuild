@@ -207,6 +207,28 @@ class AlliesTest extends NpcScriptFixture {
         assertTrue(guard.corpseRemoved);
     }
 
+    /** TP-SL34-1117: a bodyguard who is spoken to stays behind, and catches up with its master afterwards. */
+    @Test
+    void aBodyguardWhoIsSpokenToCatchesUpLater() {
+        Creature master = spawn(FIRST, FRIENDLY, 10);
+        Creature guard = spawn(FIRST + 1, FRIENDLY, 13);
+        guard.npcFlags = 1;
+        link(guard, master, CreatureLinks.FOLLOWS);
+        run(2_000);
+        master.motion.moveWaypointOnce(List.of(new WaypointNode(p.x + 10, p.y + 1, p.z, 100f, 0, 0),
+                new WaypointNode(p.x + 10, p.y + 40, p.z, 100f, 60_000, 0)));
+        run(6_000);
+        client.heartbeat(world, guard.x + 2, guard.y, guard.z, 0);
+        client.gossipHello(world, guard.guid);
+        float there = guard.y;
+        run(6_000);
+        assertEquals(there, guard.y, 0.01);
+        assertTrue(master.y > there + 10);
+        client.heartbeat(world, guard.x + 20, guard.y, guard.z, 0);
+        run(15_000);
+        assertEquals(3, guard.distance2d(master), 1);
+    }
+
     private void due(Creature c) {
         c.corpseExpireAtMs = world.nowMs();
         c.respawnAtMs = world.nowMs();

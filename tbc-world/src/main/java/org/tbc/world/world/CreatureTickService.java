@@ -44,6 +44,7 @@ public final class CreatureTickService {
         Allies.tick(world, m, c);
         Guardians.tick(world, m, c);
         NpcBearing.tick(world, m, c);
+        boolean listens = NpcTalks.listens(world, m, c, diff);
         LineOfSight los = world.surfaces().lineOfSight();
         if (c.eventAi != null) {
             c.eventAi.lineOfSight(los::canEngage);
@@ -137,7 +138,7 @@ public final class CreatureTickService {
                 }
             });
         }
-        if ((c.inCombat || roaming || c.motion.type() == MotionMaster.HOME)
+        if (!listens && (c.inCombat || roaming || c.motion.type() == MotionMaster.HOME)
                 && (c.motion.frightened() || !CrowdControl.held(c) && !NpcCastBar.rooted(world, c))) {
             float ox = c.x;
             float oy = c.y;

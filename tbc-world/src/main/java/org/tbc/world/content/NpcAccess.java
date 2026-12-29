@@ -40,7 +40,7 @@ public final class NpcAccess {
     public Creature find(Player p, GameMap map, long guid, int flag) {
         Creature npc = Content.creature(map, guid);
         boolean may = npc != null && (flag == ANY || (npc.npcFlags & flag) != 0) && refusal(p, npc) == null
-                && !outOfRange(p, npc);
+                && inReach(p, npc, 0f);
         return may ? npc : null;
     }
 
@@ -48,13 +48,13 @@ public final class NpcAccess {
      * Player::GetNPCIfCanInteractWith → IsWithinDistInMap(INTERACTION_DISTANCE): 3D distance
      * against INTERACTION_DISTANCE plus both combat reaches.
      */
-    private static boolean outOfRange(Player p, Creature c) {
-        float maxDist = Content.INTERACT_RANGE + p.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
+    public static boolean inReach(Player p, Creature c, float slack) {
+        float maxDist = Content.INTERACT_RANGE + slack + p.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
                 + c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
         double dx = p.x - c.x;
         double dy = p.y - c.y;
         double dz = p.z - c.z;
-        return dx * dx + dy * dy + dz * dz >= (double) maxDist * maxDist;
+        return dx * dx + dy * dy + dz * dz < (double) maxDist * maxDist;
     }
 
     /** Unit::CanInteractNow and CanInteract, without the distance. @return why not, null when it may */

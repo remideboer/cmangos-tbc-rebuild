@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 379 | 257 | 0 | 0 | 9 | 113 |
+| Overig werk zonder eigen testpersonage | 380 | 257 | 0 | 0 | 9 | 114 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 575 | 384 | 1 | 1 | 14 | 175 |
+| **Totaal** | 576 | 384 | 1 | 1 | 14 | 176 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1158,6 +1158,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.466 | Een paladin leert Seal of Righteousness verder | automatisch | ✅ pass | 7b4b15d | Judgement en Seal of Righteousness 2 en 3 geleerd, één Seal in het boek, de knop op de balk werkt, ook na opnieuw inloggen | Klik op de NPC zelf niet getest |
 | TC-6.467 | Een leerling wordt gezel in zijn beroep | automatisch | ✅ pass | 7b4b15d | Mining 60 van 150 en Journeyman Miner grijs, ook na opnieuw inloggen | Klik op de NPC zelf niet getest |
 | TC-6.467b | Een leerling wordt gezel in Herbalism en Leatherworking | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Een NPC die loopt, staat stil voor wie met hem praat**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.480 | Kira Songshine blijft staan zolang haar winkel open is | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

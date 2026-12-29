@@ -28,6 +28,7 @@ final class CreatureLoader {
         l.loadDisplayChances(c);
         l.loadUnitFlags(c);
         l.loadStaticFlags(c);
+        l.loadTalkPauses(c);
         l.loadUnitClasses(c);
         l.loadEquipment(c);
         l.loadCreatureMana(c);
@@ -277,6 +278,19 @@ final class CreatureLoader {
             log.info("loaded StaticFlags1 for {} creature_template rows", m.models.staticFlags.size());
         } catch (Exception e) {
             log.warn("creature_template StaticFlags1 not loaded: {}", e.getMessage());
+        }
+    }
+
+    private void loadTalkPauses(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT Entry, InteractionPauseTimer FROM creature_template WHERE InteractionPauseTimer >= 0");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                m.models.talkPauseMs.put(rs.getInt(1), rs.getInt(2));
+            }
+            log.info("loaded InteractionPauseTimer for {} creature_template rows", m.models.talkPauseMs.size());
+        } catch (Exception e) {
+            log.warn("creature_template InteractionPauseTimer not loaded: {}", e.getMessage());
         }
     }
 

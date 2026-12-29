@@ -57,6 +57,11 @@ public final class GuardPostService {
         }
     }
 
+    /** Walks between its post and its place of rest. */
+    public boolean employs(Creature c) {
+        return posts.stream().anyMatch(post -> post.spec.map() == c.mapId && post.spec.guards().contains((int) c.guid));
+    }
+
     /** {@code .guardpost} and {@code .guardpost relieve}. */
     public String handleCommand(World world, Player p, boolean relieve) {
         if (posts.isEmpty()) {

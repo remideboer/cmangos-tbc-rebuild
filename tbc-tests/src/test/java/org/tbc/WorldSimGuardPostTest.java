@@ -115,6 +115,43 @@ class WorldSimGuardPostTest {
         assertAt(0, REST_Y);
     }
 
+    /** TP-SL34-1119: on his way and at his post he stands still for a player, and the shift goes on afterwards. */
+    @Test
+    void guardWhoIsSpokenToShouldStandStillAndGoOnAfterwards() {
+        guard(0).setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 35);
+        guard(1).setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 35);
+        pass(30_000);
+        p.gmLevel = GmCommands.SEC_ADMINISTRATOR;
+        say(".guardpost relieve");
+        pass(4_000);
+        Creature relief = guard(1);
+        talk(relief);
+        float halfway = relief.y;
+        assertTrue(halfway > REST_Y + 2 && halfway < Y - 4, "on his way: " + halfway);
+        pass(30_000);
+        assertEquals(halfway, relief.y, 0.01);
+        assertAt(0, Y);
+        moveTo(X + 20);
+        pass(WALK_MS - 4_000);
+        talk(guard(0));
+        pass(20_000);
+        assertAt(0, Y);
+        assertAt(1, Y);
+        moveTo(X + 20);
+        pass(WALK_MS + 4_000);
+        assertAt(0, REST_Y);
+    }
+
+    private void talk(Creature guard) {
+        guard.npcFlags = 1;
+        float ox = p.x;
+        float oy = p.y;
+        p.relocate(guard.x + 2, guard.y, 80f, 0f);
+        world.map(0, 0).reindex(p, ox, oy);
+        client.gossipHello(world, guard.guid);
+        assertTrue(client.saw(Opcodes.SMSG_GOSSIP_MESSAGE), world.content.npcs.refusal(p, guard));
+    }
+
     @Test
     void shiftWithNobodyNearShouldChangeWithoutAWalk() {
         pass(30_000);

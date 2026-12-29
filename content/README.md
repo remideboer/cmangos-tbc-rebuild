@@ -168,6 +168,10 @@ Internal id remains class 6 / `CLASS_CLASSLESS`.
 
 Install with `build.bat` or [`install-addons.bat`](install-addons.bat). That copy is the recreate step for a fresh lab client. To roll back, disable the AddOn or delete `Interface\AddOns\CompanionPartyBar\`; no MPQ, FrameXML, or client binary restore is needed.
 
+## Npc Farewell AddOn
+
+[`addons/NpcFarewell`](addons/NpcFarewell/) has no window. It tells the server that you closed the window of an NPC, so that one who stood still to talk walks on at once ([npc-stands-still-to-talk.md](../docs/features/npc-stands-still-to-talk.md)). Enable **Npc Farewell** on the character AddOns list and `/reload`.
+
 ## Sell Junk AddOn
 
 [`addons/SellJunk`](addons/SellJunk/) adds a **Sell Junk** button inside the vendor frame, at the bottom right above the coins. Clicking it sells every gray item in the backpack and bags through the normal merchant sell.

@@ -70,12 +70,24 @@ public final class Creature extends Unit {
     public long spawner;
     /** Where it walked in its formation when the fight began: it goes back there and not to its spawn. */
     public Post post;
+    /** Not null while it stands still because a player talks to it. */
+    public Talk talk;
     /** UNIT_STAT_NO_FOLLOW_MOVEMENT: its script lets the formation walk on without it. */
     public boolean staysBehind;
     /** UNIT_STAT_AI_ROOT: its script nails it to the ground. */
     public boolean immobilized;
 
     public record Post(float x, float y, float z, float o) {
+    }
+
+    /**
+     * What it was doing when a player began to talk to it.
+     *
+     * @param motion a MotionMaster type
+     * @param path   its walk, by identity: another one means that a script sent it on
+     * @param back   heading to turn back to, NaN when it was walking
+     */
+    public record Talk(int motion, Object path, float back) {
     }
     public boolean totem;
     /** The shaman whose totem this is, whose spell power, hit and crit it has; null for anything else. */

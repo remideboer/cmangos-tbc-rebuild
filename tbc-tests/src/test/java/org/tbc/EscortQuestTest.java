@@ -70,6 +70,24 @@ class EscortQuestTest extends NpcScriptFixture {
     }
 
     /** TP-SL34-1036: docs/features/calm-pace.md; nobody stays behind an NPC that runs. */
+    /** TP-SL34-1118: it stood still for the talk, and leaves with the player who takes its quest. */
+    @Test
+    void acceptWhenTheNpcStoodStillToTalkShouldLetItLeave() {
+        int erland = 1978;
+        Creature npc = escort(erland, 435, 27);
+        npc.motion.moveRandom(5);
+        run(2_000);
+        client.heartbeat(world, npc.x + 2, npc.y, npc.z, 0);
+        client.gossipHello(world, npc.guid);
+        float x = npc.x;
+        float y = npc.y;
+        run(3_000);
+        assertEquals(0, Math.hypot(npc.x - x, npc.y - y), 0.01);
+        client.acceptQuest(world, npc.guid, 435);
+        run(6_000);
+        assertTrue(Math.hypot(npc.x - x, npc.y - y) > 3, "on its way");
+    }
+
     @Test
     void walkWhenTheNpcRunsShouldLetThePlayerRunToo() {
         int daphne = 6182;

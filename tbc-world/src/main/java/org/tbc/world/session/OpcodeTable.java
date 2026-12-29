@@ -29,7 +29,7 @@ public final class OpcodeTable {
         if (op == null) {
             return false;
         }
-        Interactions.begin(session, world, opcode);
+        Interactions.begin(session, world, opcode, in);
         op.handle(session, world, in);
         return true;
     }

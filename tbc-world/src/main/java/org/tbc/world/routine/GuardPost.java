@@ -103,6 +103,9 @@ final class GuardPost {
             stand(guard, show, due == spec.rest() ? Unit.UNIT_STAND_STATE_SIT : Unit.UNIT_STAND_STATE_STAND);
             return;
         }
+        if (guard.talk != null) {
+            return;
+        }
         stand(guard, show, Unit.UNIT_STAND_STATE_STAND);
         if (!seen) {
             float x = guard.x;

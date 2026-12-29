@@ -1,0 +1,7 @@
+## Interface: 20400
+## Title: Npc Farewell
+## Notes: An NPC that stood still to talk walks on as soon as you close its window
+## Author: tbc-server
+## Version: 1.0
+
+NpcFarewell.lua

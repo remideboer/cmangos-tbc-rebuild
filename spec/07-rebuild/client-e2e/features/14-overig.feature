@@ -2591,6 +2591,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staan ook die op 60 van 150
       En blijft dat na uitloggen en inloggen zo
 
+  Regel: Een NPC die loopt, staat stil voor wie met hem praat
+
+    @TC-6.480 @handmatig
+    Scenario: Kira Songshine blijft staan zolang haar winkel open is
+      Gegeven de add-on "Npc Farewell" staat aan
+      En "Loiterer" op tester34 staat in Goldshire bij Kira Songshine, die een ronde loopt
+      Als ik haar aanspreek terwijl ze loopt
+      Dan blijft ze staan en kijkt ze mij aan
+      En opent haar winkel, die na dertig seconden nog open is
+      Als ik het venster sluit en blijf staan
+      Dan loopt ze binnen een paar seconden verder
+      Als ik haar weer aanspreek en met het venster open wegloop
+      Dan sluit het venster en loopt ze verder
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

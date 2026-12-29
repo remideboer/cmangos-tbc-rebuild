@@ -243,6 +243,11 @@ public final class MoveCommands {
         sendMove(map, c, c.motion.pauseWaypoints(c, pause));
     }
 
+    /** It stands still where it is now, and goes on later with what it was doing. */
+    public static void hold(World world, GameMap map, Creature c) {
+        sendMove(map, c, c.motion.hold(c, world.surfaces()));
+    }
+
     /** It stands still where it is now. */
     public static void halt(World world, GameMap map, Creature c) {
         sendMove(map, c, c.motion.stop(c, world.surfaces()));

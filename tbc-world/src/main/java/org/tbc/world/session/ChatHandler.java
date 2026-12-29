@@ -49,6 +49,9 @@ public final class ChatHandler {
                 && org.tbc.world.classless.ClasslessPowerAddon.handleInbound(s, world, msg)) {
             return;
         }
+        if (lang == LANG_ADDON && FarewellAddon.handleInbound(player, msg)) {
+            return;
+        }
         if (msg.startsWith(".") || msg.startsWith("!")) {
             String r = world.gm.handle(world, player, msg);
             // CMaNGOS ChatHandler::SendSysMessage: one packet per line.

@@ -108,7 +108,7 @@ public final class Formation {
             place++;
             if (!c.alive()) {
                 c.post = null;
-            } else if (!c.inCombat && !c.evading && !c.staysBehind && c.motion.type() != MotionMaster.HOME) {
+            } else if (!c.inCombat && !c.evading && !c.staysBehind && c.talk == null && c.motion.type() != MotionMaster.HOME) {
                 keepUp(world, map, c, leader, spot(place, members.size() - 1), at);
                 c.post = new Creature.Post(c.x, c.y, c.z, c.o);
             }
