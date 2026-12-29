@@ -14,20 +14,25 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.DummySpells;
+import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 
 /**
  * Builds a {@link CompanionCombatContext} and delegates to the companion's role strategy.
  */
 public final class CompanionActionSelector {
+    private static final Set<AbilityTag> HEALS = Set.of(AbilityTag.HEAL, AbilityTag.HOT);
+
     private CompanionActionSelector() {}
 
     public static Optional<CompanionAction> decideHeal(World world, Player owner, Creature body) {
@@ -145,29 +150,63 @@ public final class CompanionActionSelector {
             if (NpcCastCheck.prevented(world, owner.companion.worldBody(), spellId)) {
                 continue;
             }
-            // Hellfire burns the one who casts it: only what is meant for an enemy counts beyond the first effect.
-            boolean meantForEnemy = !world.spells.rules.auraTargets.known(spellId)
-                    || world.spells.rules.auraTargets.harmful(spellId);
-            Set<AbilityTag> tags = CompanionAbilityTags.tags(sp,
-                    meantForEnemy ? world.spells.extraEffectsOf(spellId) : null);
-            if (meantForEnemy && world.spells.rules.channeled(spellId)) {
-                // Mind Flay takes the time of a Mind Blast, so it is no curse to keep up.
-                tags.remove(AbilityTag.PERIODIC_DAMAGE);
-                if (CompanionChannel.hurts(world, sp)) {
-                    tags.add(AbilityTag.SCHOOL_DAMAGE);
-                }
-            }
-            if (DummySpells.attacks(spellId)) {
-                tags.add(AbilityTag.WEAPON_DAMAGE);
-            }
-            if (DummySpells.healOf(spellId) != 0) {
-                tags.add(AbilityTag.HEAL);
-            }
-            if (world.spells.rules.onlyOnTheWeak(spellId)) {
-                tags.add(AbilityTag.ON_THE_WEAK);
-            }
-            out.add(new CompanionCombatContext.BarSpell(spellId, sp, tags));
+            out.add(new CompanionCombatContext.BarSpell(spellId, sp, tagsOf(world, spellId, sp)));
         }
         return out;
+    }
+
+    private static Set<AbilityTag> tagsOf(World world, int spellId, SpellEngine.SpellInfo sp) {
+        // Hellfire burns the one who casts it: only what is meant for an enemy counts beyond the first effect.
+        boolean meantForEnemy = !world.spells.rules.auraTargets.known(spellId)
+                || world.spells.rules.auraTargets.harmful(spellId);
+        Set<AbilityTag> tags = CompanionAbilityTags.tags(sp,
+                meantForEnemy ? world.spells.extraEffectsOf(spellId) : null);
+        if (meantForEnemy && world.spells.rules.channeled(spellId)) {
+            // Mind Flay takes the time of a Mind Blast, so it is no curse to keep up.
+            tags.remove(AbilityTag.PERIODIC_DAMAGE);
+            if (CompanionChannel.hurts(world, sp)) {
+                tags.add(AbilityTag.SCHOOL_DAMAGE);
+            }
+        }
+        if (DummySpells.attacks(spellId)) {
+            tags.add(AbilityTag.WEAPON_DAMAGE);
+        }
+        if (DummySpells.healOf(spellId) != 0) {
+            tags.add(AbilityTag.HEAL);
+        }
+        if (world.spells.rules.onlyOnTheWeak(spellId)) {
+            tags.add(AbilityTag.ON_THE_WEAK);
+        }
+        return tags;
+    }
+
+    /** Whether something on the bar hurts an enemy without an order, ready or not. */
+    public static boolean attacks(World world, Player owner) {
+        Set<AbilityTag> hurts = Set.copyOf(RoleProfileLoader.profile(owner.companion.role()).damagePriority());
+        return enabledOnBar(owner).anyMatch(id -> {
+            SpellEngine.SpellInfo sp = world.spells.info(id);
+            return sp != null && (Judgement.isJudgement(id) || !Collections.disjoint(tagsOf(world, id, sp), hurts));
+        });
+    }
+
+    /** How far the longest heal on the bar goes, ready or not; 0 without one. */
+    public static float healReach(World world, Player owner) {
+        CompanionCombatContext ctx = context(world, owner, owner.companion.worldBody(), null);
+        return (float) enabledOnBar(owner).mapToObj(id -> new CompanionCombatContext.BarSpell(id, world.spells.info(id)))
+                .filter(bs -> bs.spell() != null && !Collections.disjoint(tagsOf(world, bs.spellId(), bs.spell()), HEALS))
+                .mapToDouble(bs -> HealChoice.reach(ctx, bs)).max().orElse(0);
+    }
+
+    /** Who needs a heal that this healer can pay for, but stands out of its sight or its range. */
+    public static Optional<Unit> friendOutOfReach(World world, Player owner, Creature body, float within) {
+        CompanionCombatContext ctx = context(world, owner, body, null);
+        return ctx == null || RoleStrategies.bestHeal(ctx).isPresent() ? Optional.empty()
+                : RoleStrategies.woundedFarAway(ctx, within);
+    }
+
+    private static IntStream enabledOnBar(Player owner) {
+        return IntStream.range(PetHandlerBar.SPELL_SLOT_START, PetHandlerBar.SPELL_SLOT_END)
+                .map(i -> owner.pet.actionBar[i]).filter(packed -> (packed >>> 24 & 0xFF) == PetHandler.ACT_ENABLED)
+                .map(packed -> packed & 0xFFFFFF).filter(id -> id != 0 && owner.pet.spells.contains(id));
     }
 }

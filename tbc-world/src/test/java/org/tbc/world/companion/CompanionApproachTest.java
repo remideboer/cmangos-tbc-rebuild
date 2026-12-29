@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.tbc.common.Conf;
@@ -8,11 +9,13 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.Waypoint;
+import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PacketSink;
+import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
@@ -33,6 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CompanionApproachTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final int HEAL = 75_161;
+    private static final int WOUNDED = 3_500;
     private static final float X = -100f;
     private static final float Y = 200f;
     private static final float WALL = X + 4f;
@@ -48,6 +53,7 @@ class CompanionApproachTest {
     private Player owner;
     private Creature body;
     private Creature mob;
+    private Creature friend;
     private int searches;
 
     @BeforeEach
@@ -105,6 +111,64 @@ class CompanionApproachTest {
         way(around(60f));
         think(20);
         assertStays();
+    }
+
+    @Test
+    @DisplayName("TP-SL34-1159: a healer walks to where it sees the wounded friend, and heals there")
+    void theHealerWalksToAHiddenFriend() {
+        healerWithHiddenFriend();
+        way(around(7f));
+        CompanionBehavior.tick(world, owner, 50);
+        assertFalse(sink.ops.contains(Opcodes.SMSG_SPELL_START), "not through the wall");
+        think(200);
+        assertTrue(sink.count(TaxiHandler.MONSTER_MOVE_NORMAL) > 0, "the client sees it run");
+        assertTrue(sink.ops.contains(Opcodes.SMSG_SPELL_START));
+        assertTrue(friend.health() > WOUNDED + 500, "healed: " + friend.health());
+        assertTrue(body.distance2d(friend) > 3f, "it stopped where it could see the friend");
+        assertFalse(sink.ops.contains(Opcodes.SMSG_ATTACKSTART));
+    }
+
+    @Test
+    @DisplayName("TP-SL34-1159: a healer that has to stay does not walk to a hidden friend")
+    void theHealerThatStaysDoesNotWalk() {
+        healerWithHiddenFriend();
+        way(around(7f));
+        owner.companion.pet().commandState = PetHandlerBar.COMMAND_STAY;
+        think(40);
+        assertEquals(X, body.x, 0.01f);
+    }
+
+    @Test
+    @DisplayName("TP-SL34-1158: a hidden friend does not keep a healer from the one it sees")
+    void aHiddenFriendDoesNotCount() {
+        healerWithHiddenFriend();
+        way(List.of());
+        // The hidden friend is worse off, so it would come first.
+        owner.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 10_000);
+        owner.setHealth(5_000);
+        think(20);
+        assertTrue(owner.health() > 5_500, "healed: " + owner.health());
+    }
+
+    /** The second companion lies wounded beyond the wall, where the enemy is. */
+    private void healerWithHiddenFriend() {
+        world.spells.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 10, 1_000, 1_000, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0);
+        Player second = world.characters.create(ACC.id(), "Fallen", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        world.characters.save(second);
+        summon(Player.CLASS_PRIEST, HEAL);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Fallen"));
+        owner.companions[0].setRole(CompanionRole.HEALER);
+        owner.companions[0].pet().actionBar[3] = HEAL | PetHandler.ACT_ENABLED << 24;
+        owner.companions[1].pet().reactState = PetHandlerBar.REACT_PASSIVE;
+        owner.companions[1].pet().commandState = PetHandlerBar.COMMAND_STAY;
+        friend = owner.companions[1].worldBody();
+        friend.relocate(PREY + 1f, Y, 0f, 0f);
+        friend.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 10_000);
+        friend.setHealth(WOUNDED);
+        mob.victim = friend.guid;
+        sink.ops.clear();
+        sink.moves.clear();
     }
 
     private void assertStays() {

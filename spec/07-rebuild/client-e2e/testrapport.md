@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 385 | 257 | 0 | 0 | 9 | 119 |
+| Overig werk zonder eigen testpersonage | 386 | 257 | 0 | 0 | 9 | 120 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 581 | 384 | 1 | 1 | 14 | 181 |
+| **Totaal** | 582 | 384 | 1 | 1 | 14 | 182 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1169,6 +1169,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.486 | Een companion leert vechten door te vechten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.487 | Een buff op spirit versnelt het herstel van mana | handmatig | ⬜ niet uitgevoerd |  |  | D-88: hersteld in `78705646` |
 | TC-6.488 | Frenzied Regeneration zet rage om in health | handmatig | ⬜ niet uitgevoerd |  |  | D-89: hersteld in `78705646` |
+| TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

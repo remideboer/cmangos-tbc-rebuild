@@ -136,6 +136,7 @@ public final class PetHandler {
             if (prey != null && prey.alive()) {
                 p.pet.victim = target;
                 if (acting(p) != null && p.companion.worldBody() != null) {
+                    p.companion.orderedFoe = target;
                     // Companion: first swing via World.companionAssistMelee on next tick — no raw setHealth.
                     world.companionAssistMelee(p, p.companion.worldBody(), prey);
                 } else if (org.tbc.world.world.PetCombat.body(world, p, p.pet) == null) {
@@ -184,6 +185,7 @@ public final class PetHandler {
             return;
         }
         p.companion.clearRequestedSpell();
+        p.companion.orderedFoe = 0;
         if (p.companion.worldBody() == null) {
             return;
         }

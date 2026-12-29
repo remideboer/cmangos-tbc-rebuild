@@ -184,7 +184,7 @@ public final class CompanionBehavior {
         return 0;
     }
 
-    private static boolean defends(Player owner, long victimGuid) {
+    static boolean defends(Player owner, long victimGuid) {
         if (victimGuid == owner.guid || owner.controlledPet() != null && owner.controlledPet().guid == victimGuid) {
             return true;
         }
@@ -298,7 +298,10 @@ public final class CompanionBehavior {
 
         long target = assistTarget(world, owner);
         boolean detour = false;
-        if (target != 0) {
+        Unit hidden = target == 0 ? null : HealerPlace.wounded(world, owner, body, target);
+        boolean back = target != 0 && HealerPlace.staysBack(world, owner, target);
+        // Who does not go for the enemy does not have to see it.
+        if (target != 0 && hidden == null && (!back || companion.requestedSpellId() != 0)) {
             Creature sight = world.map(owner.mapId, owner.instanceId).creatures.get(target);
             LineOfSight los = world.surfaces() == null ? null : world.surfaces().lineOfSight();
             if (sight != null && sight.alive() && !sight.evading && !mayChase(los, body, sight)
@@ -356,13 +359,26 @@ public final class CompanionBehavior {
         }
         owner.pet.victim = target;
         CompanionEatDrink.breakForCombat(world, owner, body);
-        enterCombatIfNeeded(world, owner, companion.snapshot(), body, prey);
+        if (back) {
+            HealerPlace.enter(world, owner, companion, body, prey);
+        } else {
+            if (companion.standsBack) {
+                // Now it does attack, and the client has not been told yet.
+                companion.standsBack = false;
+                body.victim = 0;
+            }
+            enterCombatIfNeeded(world, owner, companion.snapshot(), body, prey);
+        }
         markCombatTarget(body, prey);
         if (companion.isCasting()) {
             updatePendingCast(world, owner, body, prey, diff);
             return;
         }
         if (CompanionChannel.holds(world, body, prey)) {
+            return;
+        }
+        if (hidden != null) {
+            HealerPlace.walkTo(world, owner, companion, body, hidden, diff);
             return;
         }
         if (detour) {
@@ -439,6 +455,11 @@ public final class CompanionBehavior {
             // Next-swing queued on snapshot — fall through to assist melee for yellow CLEU.
         }
 
+        if (back) {
+            HealerPlace.keep(world, owner, companion, body, prey, diff);
+            return;
+        }
+
         // Imp-style: while a ranged damage spell is known/ready, do not close to melee.
         // A hunter with no bow or no ammo cannot shoot, so that hold would leave them idle.
         if (isRangedCaster(world, owner) && !dryHunter) {
@@ -503,7 +524,7 @@ public final class CompanionBehavior {
     }
 
     /** Owner plus players near the body, each once. */
-    private static void sendToViewers(World world, Player owner, Creature body, int opcode, byte[] payload) {
+    static void sendToViewers(World world, Player owner, Creature body, int opcode, byte[] payload) {
         LinkedHashMap<Long, Player> viewers = new LinkedHashMap<>();
         if (owner.session != null) {
             viewers.put(owner.guid, owner);
@@ -550,7 +571,7 @@ public final class CompanionBehavior {
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
     }
 
-    private static void advanceChase(World world, Player owner, Creature body, int diff) {
+    static void advanceChase(World world, Player owner, Creature body, int diff) {
         byte[] spline = world.advanceCompanionMotion(owner, body, diff);
         if (spline != null) {
             broadcastMove(world, owner, body, spline);
@@ -563,7 +584,7 @@ public final class CompanionBehavior {
         body.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0);
         body.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~Unit.UNIT_FLAG_IN_COMBAT);
-        if (body.motion.type() == MotionMaster.CHASE) {
+        if (body.motion.type() == MotionMaster.CHASE || body.motion.type() == MotionMaster.POINT) {
             body.motion.moveIdle();
         }
     }
@@ -672,6 +693,9 @@ public final class CompanionBehavior {
         }
         if (c != null) {
             c.fleeing = false;
+            c.orderedFoe = 0;
+            HealerPlace.halt(world, owner, body);
+            c.standsBack = false;
             Creature prey = preyGuid != 0
                     ? world.map(owner.mapId, owner.instanceId).creatures.get(preyGuid) : null;
             as(owner, c, () -> interruptPendingCast(world, owner, body, prey));
@@ -1389,6 +1413,7 @@ public final class CompanionBehavior {
     private static void startAllyCast(World world, Player owner, Creature body, Unit ally,
             AutoCastChoice choice) {
         CompanionChannel.stop(world, body);
+        HealerPlace.halt(world, owner, body);
         Companion companion = owner.companion;
         Player snap = companion.snapshot();
         int spellId = choice.spellId();

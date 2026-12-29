@@ -8,10 +8,12 @@ import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.HealsUnderway;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellLosRules;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -51,9 +53,25 @@ final class HealChoice {
         if (DummySpells.healOf(bs.spellId()) != 0 && !ctx.inCombat()) {
             return Optional.empty();
         }
-        return Optional.ofNullable(CompanionHealPolicy.decide(bs.spell(), amount(ctx, bs), reach(ctx, bs), ctx.body(),
-                ctx.owner(), ctx.mana(), ctx.inCombat(), ctx.nearbyHostiles(), ctx.groupMembers(),
-                friend -> underway(ctx, friend)));
+        // Nobody is healed through a wall, so a wound that it does not see is not for this healer.
+        return needs(ctx, bs, reach(ctx, bs), friend -> sees(ctx, bs, friend) ? underway(ctx, friend) : friend.maxHealth());
+    }
+
+    /** The friend {@code within} yards that one of {@code heals} would go to if the healer stood elsewhere. */
+    static Optional<Unit> farAway(CompanionCombatContext ctx, List<BarSpell> heals, float within) {
+        return heals.stream().filter(bs -> !area(ctx, bs))
+                .flatMap(bs -> needs(ctx, bs, within, friend -> underway(ctx, friend)).stream())
+                .filter(friend -> friend != ctx.body()).findFirst();
+    }
+
+    private static Optional<Unit> needs(CompanionCombatContext ctx, BarSpell bs, float reach, ToIntFunction<Unit> closed) {
+        return Optional.ofNullable(CompanionHealPolicy.decide(bs.spell(), amount(ctx, bs), reach, ctx.body(),
+                ctx.owner(), ctx.mana(), ctx.inCombat(), ctx.nearbyHostiles(), ctx.groupMembers(), closed));
+    }
+
+    private static boolean sees(CompanionCombatContext ctx, BarSpell bs, Unit friend) {
+        return friend == ctx.body() || ctx.world() == null || ctx.world().surfaces() == null
+                || SpellLosRules.ignoresLos(bs.spellId()) || ctx.world().surfaces().lineOfSight().clear(ctx.body(), friend);
     }
 
     /** Covering the wound counts first, then the least waste. */
@@ -98,7 +116,7 @@ final class HealChoice {
     }
 
     /** Prayer of Healing has no range, but a radius. */
-    private static float reach(CompanionCombatContext ctx, BarSpell bs) {
+    static float reach(CompanionCombatContext ctx, BarSpell bs) {
         float range = bs.spell().maxRange();
         return range <= 0f && area(ctx, bs) ? ctx.world().spells.rules.area.radius(bs.spellId()) : range;
     }

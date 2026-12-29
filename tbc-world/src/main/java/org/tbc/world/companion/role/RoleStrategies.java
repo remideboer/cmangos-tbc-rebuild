@@ -129,6 +129,10 @@ public final class RoleStrategies {
         return HealChoice.best(ctx, taggedSpells(ctx, ctx.profile().healPriority()));
     }
 
+    static Optional<Unit> woundedFarAway(CompanionCombatContext ctx, float within) {
+        return HealChoice.farAway(ctx, taggedSpells(ctx, ctx.profile().healPriority()), within);
+    }
+
     static Optional<CompanionAction> firstDamageByPriority(CompanionCombatContext ctx) {
         if (ctx.prey() == null) {
             return Optional.empty();

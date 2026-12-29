@@ -6,6 +6,7 @@ import org.tbc.world.ai.PathType;
 import org.tbc.world.ai.Waypoint;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.world.World;
 
@@ -26,6 +27,11 @@ final class CompanionApproach {
         if (!los.sameFloor(body, prey)) {
             return false;
         }
+        return walksUpTo(world, companion, body, prey);
+    }
+
+    /** Whether there is a walk to {@code goal}; the one that the companion is on counts. */
+    static boolean walksUpTo(World world, Companion companion, Creature body, Unit goal) {
         long now = world.nowMs();
         if (now < companion.noWayUntilMs) {
             return false;
@@ -33,20 +39,23 @@ final class CompanionApproach {
         // The walk itself can find out that the way ends too early.
         boolean gaveUp = body.chaseUnreachable;
         body.chaseUnreachable = false;
-        if (!gaveUp && body.motion.type() == MotionMaster.CHASE && body.motion.target() == prey) {
+        if (!gaveUp && body.motion.type() == MotionMaster.CHASE && body.motion.target() == goal) {
             return true;
         }
-        if (gaveUp || !leadsTo(world, body, prey)) {
+        if (gaveUp || !leadsTo(world, body, goal.x, goal.y, goal.z, Combat.meleeRange(body, goal), MAX_DETOUR_YARDS)) {
             companion.noWayUntilMs = now + RETRY_MS;
             return false;
         }
         return true;
     }
 
-    private static boolean leadsTo(World world, Creature body, Creature prey) {
+    /** Along the mesh, or in a straight line where there is none, and ending {@code within} yards. */
+    static boolean leadsTo(World world, Creature body, float toX, float toY, float toZ, float within, float longest) {
         PathFinder.Result path = world.pathFinder().calculate(body.mapId, body.x, body.y, body.z,
-                prey.x, prey.y, prey.z, false, false);
-        if ((path.type() & PathType.NORMAL) == 0 || path.points().isEmpty()) {
+                toX, toY, toZ, false, false);
+        boolean straight = (path.type() & PathType.NOT_USING_PATH) != 0
+                && world.surfaces().lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, toX, toY, toZ);
+        if ((path.type() & PathType.NORMAL) == 0 && !straight || path.points().isEmpty()) {
             return false;
         }
         double length = 0;
@@ -57,6 +66,6 @@ final class CompanionApproach {
             x = p.x();
             y = p.y();
         }
-        return length <= MAX_DETOUR_YARDS && Math.hypot(prey.x - x, prey.y - y) <= Combat.meleeRange(body, prey);
+        return length <= longest && Math.hypot(toX - x, toY - y) <= within;
     }
 }

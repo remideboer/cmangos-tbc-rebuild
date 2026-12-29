@@ -2652,6 +2652,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan daalt mijn rage elke seconde met hooguit 10
       En stijgt mijn health elke seconde, met een groen getal, tot de rage op is, de tien seconden om zijn of mijn health vol is
 
+    @TC-6.490 @handmatig
+    Scenario: Healers blijven achter als ik de aanval open
+      Gegeven "Penitent" op tester33 staat in de kapel, 16 yard van Mograine, met "Verger", "Almoner", "Chaplain" en "Sexton" als companions
+      En Almoner, Chaplain en Sexton hebben de rol Healer en alleen heals op hun balk
+      Als ik Scarlet Commander Mograine selecteer, op toets 1 druk en naar hem toe loop
+      Dan loopt Verger mee en slaat hij
+      En blijven de drie healers achter, slaan ze niet en helen ze mij als ik gewond ben
+      En staat een healer die niet zelf wordt aangevallen nooit langer dan een paar seconden binnen 10 yard van Mograine
+      Als ik Almoner met de knop Attack op Mograine stuur
+      Dan loopt alleen Almoner naar hem toe en slaat hij
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
