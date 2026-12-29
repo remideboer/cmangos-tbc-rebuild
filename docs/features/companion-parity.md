@@ -54,4 +54,4 @@ The aura of the form is on the body. `CompanionSheet` sees every tick whether th
 `Forms.follow` changes the character while the sheet watches: what changes there goes to the body. `CompanionAppearance` shows the animal without the
 flag that makes the client draw a copy of a player, and without weapons.
 
-Tests: `CompanionFormsTest`, `CompanionSkillTest`, `SpiritRegenTest`. Client tests 6.484 to 6.487.
+Tests: `CompanionFormsTest`, `CompanionSkillTest`, `SpiritRegenTest`. Client tests 6.484 to 6.488.

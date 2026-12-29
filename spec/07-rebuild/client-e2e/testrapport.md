@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 384 | 257 | 0 | 0 | 9 | 118 |
+| Overig werk zonder eigen testpersonage | 385 | 257 | 0 | 0 | 9 | 119 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 580 | 384 | 1 | 1 | 14 | 180 |
+| **Totaal** | 581 | 384 | 1 | 1 | 14 | 181 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1168,6 +1168,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.485 | Een beer heelt niet uit zichzelf, maar wel op bevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.486 | Een companion leert vechten door te vechten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.487 | Een buff op spirit versnelt het herstel van mana | handmatig | ⬜ niet uitgevoerd |  |  | D-88: hersteld in `78705646` |
+| TC-6.488 | Frenzied Regeneration zet rage om in health | handmatig | ⬜ niet uitgevoerd |  |  | D-89: hersteld in `78705646` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1395,6 +1396,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-86 | TC-6.476 | Een companion die naast een muur wordt opgeroepen, kan achter die muur verschijnen en komt daar tijdens een gevecht niet vandaan. CompanionService.spawnWorldBody (CompanionService.java:969) zet de companion op de volgplek zonder naar muren te kijken; CompanionTravel.spot doet dat na een teleport wel. CompanionBehavior.unstickToOwner haalt de companion niet terug zolang een van beiden vecht. Gezien in een servertest met de kapel van de Scarlet Monastery: een healer stond het hele gevecht achter de muur met volle mana | 7b4b15d1 | b72b40b3 | bevestigd in de client |
 | D-87 | TC-6.478 | Een getemd dier krijgt de naam van het wezen, "Young Stranglethorn Tiger", en niet die van zijn familie, "Cat". HunterTame.java:227 neemt beast.name over; CMaNGOS neemt de naam uit CreatureFamily.dbc en alleen zonder familie die van het wezen (Pet::CreateBaseAtCreature, Pet.cpp:1212-1215). Een macro met de naam van een wild dier selecteert daardoor de eigen pet (6.421) | 7b4b15d1 | bf84de33 | hersteld, nog niet bevestigd |
 | D-88 | TC-6.487 | Mana en health herstellen met de kale stats van het level: spirit en intellect van gear, talenten en buffs tellen niet mee. Player.initStatsForLevel was de enige plek die het herstel berekende; CMaNGOS rekent bij elke wijziging van een stat opnieuw (Player::UpdateManaRegen) en leest spirit bij elk herstel van health. Trof spelers en companions. Gevonden bij het lezen van de code, niet in het spel gezien | c225acdf | 78705646 | hersteld, nog niet bevestigd |
+| D-89 | TC-6.488 | Frenzied Regeneration van een beer doet niets: de spells noemen geen spell die ze starten, en PeriodicAuraTicks sloeg de tik dan over. CMaNGOS zet elke seconde hooguit 10 rage om in health (Aura::TriggerSpell, 22842, 22895, 22896 en 26999). Gevonden bij het lezen van de code, niet in het spel gezien | c225acdf | 78705646 | hersteld, nog niet bevestigd |
 | D-90 | TC-6.421 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd |  | open |
 | D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd |  | open |
 

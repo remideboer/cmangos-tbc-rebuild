@@ -2640,6 +2640,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan komt er merkbaar meer mana per twee seconden bij
       En is Mana Regen op het karakterscherm gestegen
 
+    @TC-6.488 @handmatig
+    Scenario: Frenzied Regeneration zet rage om in health
+      Gegeven "Shifter" op tester12 staat bij een Theramore Combat Dummy
+      En ik heb het vest, de beenstukken en de laarzen van Heavy Clefthoof uit- en weer aangetrokken, zodat ruim duizend health ontbreekt
+      Als ik meteen Dire Bear Form gebruik en de dummy aanval tot ik minstens 50 rage heb
+      Dan blijft mijn health in dat gevecht gelijk
+      Als ik Frenzied Regeneration uit het spreukenboek gebruik en blijf slaan
+      Dan daalt mijn rage elke seconde met hooguit 10
+      En stijgt mijn health elke seconde, met een groen getal, tot de rage op is, de tien seconden om zijn of mijn health vol is
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig
