@@ -379,8 +379,9 @@ The world needs a new start before the round; most of these can be done once.
 | `6.379` | Calvin Montague gives up instead of dying, and has the reward | 140 | |
 | `6.10` | The Nether Drake flies a round and puts the player down again | 170 | |
 
-The column `round` of `scenarios.csv` has the order of round 28: 36 runs of 90 minutes together. First `6.420`, then what round 27 did not decide, the new
-ones, then what had to wait; `6.421` comes near the end, because the wild tiger is back an hour after `6.420`. A round is at most an hour and a half.
+The column `round` of `scenarios.csv` has the order of round 29: what round 28 did not decide and `6.379`, with `6.420` and
+`6.178-preparation` for what comes after them. `6.369` waits for a client patch (D-91). `6.421` waits for the repair of D-90, and then needs an hour after `6.420`. A round is at most an hour and a half. During this round a second client with somebody
+else is open, as the proof of "Playing during a round".
 
 **Nine out of ten.** A script that has to win its fight (`strike` in `scenarios.csv`) is played ten times by `ClientScenarioTest`, each time with other
 blows and with the pace of the runner, and has to win nine of them. Round 27 lost the chapel of `9.7` after two rehearsals that went well: without
@@ -471,6 +472,28 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
+### After round twenty-eight, 29 December on c225acdf
+
+Of the 36 runs 23 pass, one fails and twelve are not decided, with a second try for five of them. A run that a script, a route or the setup spoilt
+counts as not decided. `6.379` failed on a wrong expectation and passes on the same record. D-86 and D-87 are confirmed. New are D-90, a tamed
+animal never comes back into the wild (`6.421`), and D-91, the client leaves War Caster out of the window of the trainer (`6.369`).
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.34` | `/assist` made the priest strike too, which is threat as well | Selects the target of the companion; passes in the second try |
+| `6.472` | The warrior turned back too late and died | Back at the first sign of a fight, with the condition `fight` |
+| `6.439` | A bite that the paladin takes over whole was not counted; in the second try the companion was dead | It counts now; once per start of the world |
+| `6.473` | The cast had left the list of the last 200 packets | A Fireball that arrives is the proof, `Casts = $false` |
+| `6.475` | CrossFaction makes Drohn neutral; and the stall was in the way | Without the hostile NPC, which `NpcAccessTest` has; wide around the stall |
+| `7.7` | The fourth voidwalker ran down the stairs, 80 seconds up and down | Waits a hundred seconds |
+| `9.13`, `6.325` | The route was blocked | A step aside with Q or E from the second fruitless try |
+| `9.7` | The paladin died after half a minute, with three heals; why is not known. The healers walk along and strike (D-92). The rehearsal wins another fight: there the paladin stands beside Mograine and the companions stay on him | The runner writes down health, mana and distance of the companions; script and rehearsal have to play the same fight before round 29 |
+| `6.471` | The damage to the priest is an aura that ticks once | `SPELL_PERIODIC_DAMAGE`; once per start of the world |
+| `6.379` | The reward is 27 copper: 2 more in place of XP on level 70 | 27 |
+| `6.139` | A table in the way; then the key switched off Stealth, which was still on | Around the table, and `[nostealth]` |
+| `6.421` | The tamed tiger was not back after 74 minutes | Waits for the repair |
+| `6.478` | Three steps went by before the first key | Waits fourteen seconds first |
 
 ### After round twenty-seven, 28 December on 7b4b15d1
 
@@ -909,9 +932,8 @@ line there after a run.
 `run-two-clients.ps1 -Test 6.397` runs `tests\6.397-a.ps1` and `tests\6.397-b.ps1` at the same time. Each part is an ordinary test with a login, a
 character, steps and a judgement of its own, and each has its own row in `scenarios.csv`.
 
-- The second client has a folder of its own beside the first, with `-2` behind the name. It is made at the first run: own programs, `WTF`, `Interface`,
-  `Screenshots`, `Errors`, `Logs` and `Cache`, and a link to `Data`, so a client patch counts for both. Settings and add-ons are copied anew each time.
-  `run-two-clients.ps1 -Test x -RemoveSecond` takes the folder away: first the link itself, then the rest. A folder that the script did not make is refused.
+- Part `a` runs in the client folder with `-2` behind the name, part `b` in that with `-3`; see "Playing during a round".
+  `run-two-clients.ps1 -Test x -RemoveSecond` takes both folders away: first the link to `Data` itself, then the rest. A folder that the script did not make is refused.
 - The first one logs in; the second one starts when the first is in the world. The meeting folder `<batch>-<test>-meeting` in `logs\client-e2e` tells the two
   runners how far the other is: `a.world`, `b.hello`, `a.end`.
 - A step with `WaitFor = 'hello'` presses no key before the other one met its step `hello`; `WaitFor = 'world'` waits for the login.
@@ -920,8 +942,28 @@ character, steps and a judgement of its own, and each has its own row in `scenar
 - `Watch.talk` records say, yell, party and an invitation with the sender, the language and the exact text. The condition is
   `@{ cond = 'talk'; say = 'say'; from = 'Orcspeaker'; text = 'Well met.' }`; `say` is say, yell, party or invite. `Watch.member` records the name and
   health of party1, and the condition `member` waits for a name there. No `"` in a text.
-- Each runner only accepts the client and the character of the other one beside its own, and closes only its own client.
+- Each runner closes only its own client, and the character of the other one does not count as somebody else.
 - One verdict for both: FAIL only when neither had a setup problem.
+
+## Playing during a round
+
+The player can keep WoW open and play while the tests run. This needs a proof in the client with a second open client; round 29 has it.
+
+- A test runs in a client folder of its own, `WoW-2.4.3-client-2`: own programs, `WTF`, `Interface`, `Screenshots`, `Errors`, `Logs` and `Cache`, and a link to
+  `Data`. Settings and add-ons are copied from the client of the player at the start of each run; the runner writes nothing in that client.
+- The runner only looks at processes in its own folder, and sends keys to and closes only the process that it started. It never touches another client.
+- A client that starts puts its window in front for a moment. The runner gives the place back to the window that was there, during the first 22 seconds.
+  `InFront` in `result.json` is the number of milliseconds that this took. Keys typed in that moment go to the test client.
+- A login of the tests that somebody else uses makes the run `INCONCLUSIVE`. Characters that somebody made himself on such a login are not known to the runner.
+- `Others` in `result.json` names who else was in the world, and how near (`others.ps1`). Within 40 yards the run is `INCONCLUSIVE`: that player
+  can take a blow, a kill or an enemy from the test. Farther away it is only told. Inside a dungeon everybody has his own copy.
+
+What cannot run while somebody plays:
+
+- A new build or a restart of the world. First look at `list_online`; the player logs out, so that the character is saved.
+- A client patch: every client folder reads the same `Data`, and an open client keeps the files.
+- `6.394` and `6.395` start and stop a festival for the whole world. With somebody else there they are `INCONCLUSIVE` before the login.
+- Tests that count slow ticks or broken ticks of the whole world (`Ticks`, `Saves`) can suffer from what the player does.
 
 ## How a test goes
 
@@ -934,8 +976,8 @@ character, steps and a judgement of its own, and each has its own row in `scenar
 - Lua errors of the client are in `LuaErrors` of `result.json`; the player still sees them.
 - Critical hits are recorded; test 2.1 counts them for half.
 - `NotProven` in `result.json` lists what only a person can judge, such as animations. Use the pictures for that.
-- The add-on is in the client only during a run; `Config.wtf` is put back afterwards.
-- The script stops if a client is already open and closes only the client that it started.
+- The add-on is only in the client folder of the tests, and only during a run.
+- The script closes only the client that it started.
 - `KeysWithFocus` in `result.json` tells how many keys were sent while the client had the focus.
 - A new crash report in `Errors` makes the run fail. Do not resize the window while a companion is out.
 

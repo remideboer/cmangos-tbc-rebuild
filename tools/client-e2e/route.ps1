@@ -9,10 +9,22 @@ function RouteMove($me, [object[]] $points, [int] $index) {
         if ($far -gt 1.5) { break }
         $index++
     }
-    if ($index -ge $points.Count) { return [pscustomobject]@{ Index = $index; Turn = ''; Walk = ''; Yards = 0 } }
+    if ($index -ge $points.Count) { return [pscustomobject]@{ Index = $index; Turn = ''; Walk = ''; Yards = 0; Far = 0 } }
     $angle = [math]::IEEERemainder([math]::Atan2($dy, $dx) - $me.o, 2 * [math]::PI)
     # The client turns half a circle a second.
     $turn = if ([math]::Abs($angle) -gt 0.08) { '{0}:{1}' -f $(if ($angle -gt 0) { 'A' } else { 'D' }), [int] ([math]::Abs($angle) / [math]::PI * 1000) } else { '' }
     $yards = [math]::Min($far, 12)
-    [pscustomobject]@{ Index = $index; Turn = $turn; Walk = "W:$([int] ($yards / 7 * 1000))"; Yards = $yards }
+    [pscustomobject]@{ Index = $index; Turn = $turn; Walk = "W:$([int] ($yards / 7 * 1000))"; Yards = $yards; Far = $far }
+}
+
+# How often in a row the character came no nearer to its point. $try is the last answer.
+function RouteTry($try, [int] $index, [double] $far) {
+    if (!$try -or $try.Index -ne $index -or $far -lt $try.Near - 0.5) { return [pscustomobject]@{ Index = $index; Near = $far; Times = 0 } }
+    [pscustomobject]@{ Index = $index; Near = $try.Near; Times = $try.Times + 1 }
+}
+# Something in the way that the map does not show: a step to the left, a longer one to the right, and so on, then 'blocked'.
+function RouteAside([int] $times) {
+    if ($times -lt 2) { return '' }
+    if ($times -gt 6) { return 'blocked' }
+    '{0}:{1}' -f $(if ($times % 2) { 'E' } else { 'Q' }), (($times - 1) * 300)
 }

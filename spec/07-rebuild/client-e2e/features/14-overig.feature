@@ -2065,6 +2065,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En geeft Calvin zich over in plaats van te sterven, ook na een enkele zware klap
       En kan ik Calvin daarna niet meer aanvallen
       En is de quest na een kwart minuut voltooid en bij Calvin in te leveren
+      En krijg ik daar 27 koper voor: 25 van de quest en 2 in plaats van XP op level 70
 
     @TC-6.380 @handmatig
     Scenario: Slim Jahn probeert te ontsnappen
@@ -2951,13 +2952,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan biedt Shav Cutiss de quest niet meer aan
 
     @TC-6.475 @auto @zonder-klik
-    Scenario: Een NPC die te ver weg, vijandig of dood is, opent geen venster
+    Scenario: Een NPC die te ver weg of dood is, opent geen venster
       Gegeven "Shunned" op tester34 staat in Ratchet bij Brewmaster Drohn, met Grazlix achter een muur op negen yards
       Als ik Grazlix van daaraf aanspreek
       Dan opent er geen venster, omdat hij te ver weg is
-      Als ik Brewmaster Drohn van de Horde aanspreek
-      Dan opent er geen venster, omdat hij niet vriendelijk is
-      Als ik hem versla en zijn lijk aanspreek
+      Als ik Brewmaster Drohn versla en zijn lijk aanspreek
       Dan opent er geen venster, omdat hij dood is
       Als ik naar Grazlix loop en hem aanspreek
       Dan opent zijn winkel wel

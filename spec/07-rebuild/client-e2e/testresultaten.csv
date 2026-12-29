@@ -701,3 +701,37 @@ TC-6.458;2026-12-28;7b4b15d;automatisch;1;pass;"""Doras only flies for the Horde
 TC-6.421;2026-12-28;7b4b15d;automatisch;1;inconclusive;Niets gemeten: geen wilde tijger in bereik;De pet heet zelf Young Stranglethorn Tiger, dus het script selecteerde de pet;20261228-221522-6.421-1
 TC-6.439;2026-12-28;7b4b15d;automatisch;2;inconclusive;Niets gemeten;Fout van het script: het wachtte in het logboek van de speler op een beet in de companion, en die staat daar niet. De tweede keer was Consoler dood sinds de eerste;20261228-222833-6.439-1
 TC-6.469;2026-12-28;7b4b15d;automatisch;2;pass;"12 van 28 beten zijn crushing en doen 1,42 keer zoveel; 10 van 13 klappen van de companion zijn glancing en doen 0,22 keer zoveel";De eerste keer duurde de meting te kort: 8 klappen van de companion;20261228-223051-6.469-1
+TC-6.420;2026-12-29;c225acd;automatisch;1;pass;De tijger wordt de pet naast de companion, met venster en balk, en heet Cat;Bevestigt de reparatie van D-87;20261229-090603-6.420-1
+TC-6.34;2026-12-29;c225acd;automatisch;2;pass;156 threat voor 312 health, 562 ontbrak;De eerste keer sloeg de priest zelf mee door /assist, en dat gaf ook threat;20261229-102431-6.34-1
+TC-6.472;2026-12-29;c225acd;automatisch;1;inconclusive;Achter de hut valt niemand aan, aan de open kant valt VanCleef aan;Het lopen om de hoek is niet beoordeeld. Fout van het script: het draaide te laat om en het personage stierf voor het terug was;20261229-091037-6.472-1
+TC-6.439;2026-12-29;c225acd;automatisch;2;inconclusive;Geen beet gemeten;Fout van het script: het telde een beet die de paladin helemaal overneemt niet mee. In de herhaling was de companion al dood;20261229-091303-6.439-1
+TC-6.473;2026-12-29;c225acd;automatisch;1;inconclusive;Fireball en wand worden door de muur geweigerd en komen vanaf de open kant aan;Fout van het script: alleen de controle op CMSG_CAST_SPELL faalde, omdat de lijst van 200 pakketten vol was. De speler zag wat hij moest zien;20261229-091528-6.473-1
+TC-6.475;2026-12-29;c225acd;automatisch;2;inconclusive;Te ver weg en dood geven geen venster;Verkeerde verwachting: Drohn is door CrossFaction neutraal. In de herhaling liep het personage vast bij de kraam van Grazlix;20261229-091749-6.475-1
+TC-7.7;2026-12-29;c225acd;automatisch;1;inconclusive;"Arugal roept na 0,1 s, na 13,4 s zijn er voidwalkers; 3 van de 4 gedood";Fout van het script: de vierde liep de trap af en was niet op tijd terug;20261229-091931-7.7-1
+TC-9.13;2026-12-29;c225acd;automatisch;1;inconclusive;"Mograine zegt bij de ingang ""Kneel before the Ashbringer!""";De kapel is niet bereikt: het personage bleef onderweg ergens tegenaan lopen;20261229-092241-9.13-1
+TC-9.7;2026-12-29;c225acd;automatisch;1;inconclusive;De companion slaat eerst, Mograine roept, zes soorten Scarlets komen helpen en hij gebruikt Crusader Strike;"De paladin stierf 30 s na het begin; er kwamen maar drie heals aan. De oorzaak is niet bekend";20261229-092601-9.7-1
+TC-6.476;2026-12-29;c225acd;automatisch;1;pass;Een companion staat bij de muur en op het plein vrij, op 1 yard;Bevestigt de reparatie van D-86;20261229-092843-6.476-1
+TC-6.477;2026-12-29;c225acd;automatisch;1;pass;De lichte wond geneest alleen Nurse, de zware beiden;;20261229-093012-6.477-1
+TC-6.273;2026-12-29;c225acd;automatisch;2;pass;"Een plaats kost 5 silver; de wolf gaat de stal in en komt terug met naam en balk, ook na opnieuw inloggen";Met 6.273-relog erna (20261229-093435);20261229-093213-6.273-1
+TC-6.274;2026-12-29;c225acd;automatisch;1;pass;De wolf en zijn balk blijven als de companion komt en gaat;;20261229-093609-6.274-1
+TC-6.181;2026-12-29;c225acd;automatisch;1;pass;Trade Goods toont alleen Linen Cloth en een tweede klik draait de prijzen om;;20261229-093927-6.181-1
+TC-6.178;2026-12-29;c225acd;automatisch;2;pass;Vijf Shiny Baubles voor 1 gold, en er is post;Met 6.178-preparation ervoor (20261229-093746);20261229-094125-6.178-1
+TC-6.325;2026-12-29;c225acd;automatisch;1;inconclusive;Niets gemeten;Het personage kwam niet langs de uitgang van het veilinghuis;20261229-094311-6.325-1
+TC-6.153;2026-12-29;c225acd;automatisch;1;pass;61 punten vrij voor 1 gold, de volgende keer 5 gold;;20261229-094544-6.153-1
+TC-6.108;2026-12-29;c225acd;automatisch;1;pass;Armor van 6289 naar 1450 meer, wapen van 74-76 naar 231-344;;20261229-094741-6.108-1
+TC-6.24;2026-12-29;c225acd;automatisch;1;pass;Rank 2 staat op de balk en rank 1 is uit het boek;;20261229-094916-6.24-1
+TC-6.471;2026-12-29;c225acd;automatisch;2;inconclusive;Drie keer gebruikt bij 100, 83 en 67 procent, daarna bij 52 niet meer;Fout van het script: het zocht de schade aan de priest onder de verkeerde soort regel. De herhaling begon met 52 procent en kon niets beslissen;20261229-095054-6.471-1
+TC-6.379;2026-12-29;c225acd;automatisch;1;pass;"Calvin geeft zich over en de quest is klaar; de beloning is 27 koper";Eerst fail door een verkeerde verwachting van 25 koper: op level 70 komt er 2 koper bij in plaats van XP (QuestXp.java). Dezelfde opname opnieuw beoordeeld met 27;20261229-095412-6.379-1
+TC-6.10;2026-12-29;c225acd;automatisch;1;pass;De Nether Drake vliegt 60 s rond en zet de speler 8 yards van het begin neer;;20261229-095618-6.10-1
+TC-4.9;2026-12-29;c225acd;automatisch;1;pass;"""Levels 10-19 cost 100 XP; you have 85."" en geen lijst";;20261229-095856-4.9-1
+TC-4.10;2026-12-29;c225acd;automatisch;1;pass;De tier kost 10 gold en Battle Shout rank 2 kost 10 silver;;20261229-100033-4.10-1
+TC-6.358;2026-12-29;c225acd;automatisch;1;pass;Tweehandszwaard, zwaard en schild kunnen op level 1, met skill 1 van 5;;20261229-100215-6.358-1
+TC-6.359;2026-12-29;c225acd;automatisch;1;pass;15 soorten wapens en Shield, elk 950 koper;;20261229-100355-6.359-1
+TC-6.361;2026-12-29;c225acd;automatisch;1;pass;"Met schild weigert Frost Armor en zegt het spel waarom; zonder schild werkt het";;20261229-100543-6.361-1
+TC-6.369;2026-12-29;c225acd;automatisch;1;fail;War Caster staat niet in de lijst van Jennea Cannon;De client laat een spell zonder rij in SkillLineAbility.dbc weg uit het venster van een classtrainer. D-91, nog niet hersteld;20261229-100726-6.369-1
+TC-6.464;2026-12-29;c225acd;automatisch;1;pass;Naam in de begroeting, drie keuzes en het raadsel;;20261229-101016-6.464-1
+TC-6.465;2026-12-29;c225acd;automatisch;1;pass;Fout antwoord houdt de quest open, het goede levert 5 silver op;;20261229-101203-6.465-1
+TC-6.46a;2026-12-29;c225acd;automatisch;1;pass;Precies drie bodyguards, 3,0 s na het begin;;20261229-101352-6.46-1
+TC-6.139;2026-12-29;c225acd;automatisch;2;inconclusive;"Pick Pocket: ""Must be in Stealth""";Fout van het script: het zette Stealth uit, dat nog aanstond van de login ervoor. De eerste keer stond er een tafel in de weg;20261229-103513-6.139-1
+TC-6.421;2026-12-29;c225acd;automatisch;1;inconclusive;Niets gemeten: geen wilde tijger in bereik;De getemde tijger was na 74 minuten niet terug. Wijst op D-90: HunterTame.despawnBeast geeft hem geen respawn;20261229-101954-6.421-1
+TC-6.478;2026-12-29;c225acd;automatisch;1;inconclusive;Geen naam gevraagd;Fout van het script: de eerste stappen waren voorbij voor de eerste toets;20261229-102255-6.478-1

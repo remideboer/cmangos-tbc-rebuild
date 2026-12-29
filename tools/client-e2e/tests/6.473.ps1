@@ -5,6 +5,7 @@ $enemy = 'Edwin VanCleef'
     Account = 'tester34'; Character = 'Blindside'; NeedsCommit = '7b4767fb'
     Seconds = 150
     Patience = 5 # they fight on: no logout, the client is closed
+    Casts = $false # the pirates push the cast out of the list of packets; the Fireball that arrives is the proof
     Helpers = @{ F9 = "/target $enemy" }
     Watch = @{ log = $true; own = $true; combat = $true; cast = $true; position = $true; life = $true; enemy = $enemy }
     Steps = @(

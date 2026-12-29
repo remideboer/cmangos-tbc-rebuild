@@ -1009,6 +1009,10 @@ do
     assert(has("ally|SPELL_DAMAGE;spell=Fireball;by=Plate;to=Dummy;amount=75;crit=1;resisted=20") and has("ally|SWING_MISSED;spell=Attack;by=Cloth") and not has("by=Other"))
 end
 
+-- 6.472: as soon as a fight begins, before the first blow.
+run(plan({ { name = "front", cond = "fight", seconds = 9 } })); combat = nil
+tick(3); assert(not has("met|front")); combat = 1; tick(1); assert(has("met|front")); combat = nil
+
 -- 9.7: Mograine can fall while a step before it still runs.
 run(plan({ { name = "hammer", cond = "wait", wait = 3, seconds = 9 }, { name = "strict", cond = "said", text = "has fallen", seconds = 1 } }, { said = "Whitemane" }))
 tick(5); onEvent(nil, "CHAT_MSG_MONSTER_YELL", "Mograine has fallen!", "Whitemane"); tick(60); assert(has("met|hammer") and has("timeout|strict"))

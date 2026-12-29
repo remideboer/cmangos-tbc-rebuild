@@ -6,7 +6,7 @@ $enemy = 'Theramore Combat Dummy'
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Casts = $false
     Helpers = @{ F2 = '/say .companion summon Payback'; F9 = "/target $enemy"; F7 = '/petattack' }
-    Watch = @{ chat = $true; pet = $true; ally = 'Payback'; enemy = $enemy }
+    Watch = @{ chat = $true; pet = $true; ally = 'Payback'; allyPeriodic = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
         @{ Keys = @('F9'); Every = 1000; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 20; clear = 'F9'; setup = 'no dummy' } }
@@ -22,7 +22,7 @@ $enemy = 'Theramore Combat Dummy'
         $long = Step 'long'
         if (!$long) { return }
         $word = 'spell=Shadow Word: Death'
-        $hits = @(Lines 'ally' 'SPELL_DAMAGE', $word, "to=$enemy"); $back = @(Lines 'ally' 'SPELL_DAMAGE', $word, 'to=Payback')
+        $hits = @(Lines 'ally' 'SPELL_DAMAGE', $word, "to=$enemy"); $back = @(Lines 'ally' 'SPELL_PERIODIC_DAMAGE', $word, 'to=Payback') # an aura that ticks once
         $done = @($hits | Where-Object { $_.At -le $long.To - 2 })
         $paired = @(foreach ($hit in $done) { [pscustomobject]@{ Hit = $hit; Back = First @($back | Where-Object { $_.At -ge $hit.At - 0.2 -and $_.At -le $hit.At + 2 }) } })
         Check 'Every Shadow Word: Death strikes back within two seconds' $(if ($done.Count) { !@($paired | Where-Object { !$_.Back }).Count }) "$($done.Count) times, $($back.Count) back"

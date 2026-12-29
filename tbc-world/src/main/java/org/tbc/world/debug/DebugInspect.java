@@ -150,6 +150,7 @@ public final class DebugInspect {
                             .append(",\"y\":").append(body.y)
                             .append(",\"z\":").append(body.z)
                             .append(",\"health\":").append(body.health())
+                            .append(",\"mana\":").append(body.power())
                             .append(",\"mount\":").append(body.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID))
                             .append(",\"inCombat\":").append(body.inCombat);
                 }

@@ -552,6 +552,7 @@ local conditions = {
         calm = not UnitAffectingCombat("player") and (calm or now) or nil
         return calm ~= nil and now - calm >= 1.5
     end,
+    fight = function() return UnitAffectingCombat("player") end,
     -- Out of the combat, and that lasts.
     quiet = function(_, now)
         calm = not UnitAffectingCombat("player") and (calm or now) or nil

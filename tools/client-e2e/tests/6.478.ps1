@@ -2,12 +2,14 @@
 # After 6.420 and 6.421: those want a pet that is called Cat.
 @{
     Account = 'tester15'; Character = 'Tamer'; NeedsCommit = 'bf84de33'
-    Seconds = 100
+    Seconds = 120
     Patience = 30
     Casts = $false
     Helpers = @{ F2 = '/run ClientE2E_Rename("Mimi")'; F3 = '/run ClientE2E_Rename("Momo")' }
     Watch = @{ pet = $true; petbar = $true; portrait = $true }
     Steps = @(
+        # The runner presses its first key twelve seconds after the login.
+        @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         # The tiger comes along by itself after a login, and otherwise Call Pet brings it.
         @{ Keys = @('2'); Every = 6000; Observe = @{ name = 'pet'; cond = 'pet'; on = $true; seconds = 25; setup = 'the hunter has no pet: run 6.420 first' } }
         @{ Keys = @(); Observe = @{ name = 'before'; cond = 'wait'; wait = 3; seconds = 5 } }

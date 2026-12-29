@@ -5,12 +5,13 @@ $enemy = 'Defias Night Blade'
     Place = @{ map = 0; x = -11012; y = 178; radius = 5; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 150
     Patience = 30
-    Helpers = @{ F9 = "/target $enemy"; F5 = '/script for i = 1, GetNumLootItems() do LootSlot(i) end' }
+    Helpers = @{ F6 = '/cast [nostealth] Stealth'; F9 = "/target $enemy"; F5 = '/script for i = 1, GetNumLootItems() do LootSlot(i) end' }
     Watch = @{ loot = $true; money = $true; auras = $true; cast = $true; enemy = $enemy; log = $true }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; clear = 'F9'; setup = 'no Night Blade' } }
-        @{ Keys = @('1'); Every = 1700; Observe = @{ name = 'hide'; cond = 'buff'; who = 'player'; spell = 'Stealth'; seconds = 15; setup = 'no Stealth' } }
-        @{ Keys = @('W:200'); Every = 900; Observe = @{ name = 'close'; cond = 'reach'; range = 2; seconds = 25; setup = 'could not reach the Night Blade' } }
+        @{ Keys = @('F6'); Every = 1700; Observe = @{ name = 'hide'; cond = 'buff'; who = 'player'; spell = 'Stealth'; seconds = 15; setup = 'no Stealth' } }
+        # Around the table that lies between them (round 28).
+        @{ Route = @(@(-11011, 179), @(-11009.5, 180.5), @(-11010, 183), @(-11012.8, 183.6)); Keys = @('W:200'); Every = 900; Observe = @{ name = 'close'; cond = 'reach'; range = 2; seconds = 25; setup = 'could not reach the Night Blade' } }
         @{ Keys = @('2'); Every = 2500; Observe = @{ name = 'pick'; cond = 'loot'; seconds = 14 } }
         @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'take'; cond = 'closed'; seconds = 12 } }
         @{ Keys = @(); Observe = @{ name = 'rich'; cond = 'wait'; wait = 1.7; seconds = 4 } }
@@ -18,6 +19,10 @@ $enemy = 'Defias Night Blade'
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1.5; seconds = 3 } }
     )
     NotProven = 'That the pockets fill again after ten minutes', 'An enemy that resists: here the rogue is 45 levels higher'
+    Problem = {
+        $pick = Step 'pick'
+        if ($pick -and !@(Spans 'buffs' 'Stealth' | Where-Object { $_.From -le $pick.From -and (!$_.To -or $_.To -gt $pick.From) })) { 'no Stealth at the first try' }
+    }
     Judge = {
         $pick = Step 'pick'
         $loot = @(Lines 'loot' | Where-Object { $pick -and $_.At -ge $pick.From -and $_.At -le $pick.To + 0.2 -and $_.F.n -ne 0 })

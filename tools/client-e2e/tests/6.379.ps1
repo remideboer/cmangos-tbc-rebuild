@@ -35,6 +35,7 @@ $enemy = 'Calvin Montague'; $title = "A Rogue's Deal"
         Check 'He cannot be attacked after that' (!$late.Count) "$($late.Count) blows"
         if (!$reward) { return }
         Check 'The quest is done and he has the reward' $reward.Met $(if ($reward.Met) { TextOf 'reward' $reward.To } else { WhyNot $title })
-        if ($done) { Check 'The reward is 25 copper' ((Paid $rest.To $done.To) -eq -25) "$(-(Paid $rest.To $done.To)) copper" }
+        # 25 copper, and 2 for the experience that a level 70 does not get for a grey quest (QuestXp.moneyAtCap).
+        if ($done) { Check 'The reward is 27 copper' ((Paid $rest.To $done.To) -eq -27) "$(-(Paid $rest.To $done.To)) copper" }
     }
 }

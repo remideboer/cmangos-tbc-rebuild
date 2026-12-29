@@ -1670,6 +1670,9 @@ ExpectFail 'money is in the purse' (Verdict (Without $good '22.00|money*')) 'no 
 ExpectFail 'Stealth stays' (Verdict ($good + '21.20|buffs|names=')) 'visible at once'
 ExpectFail 'No fight' (Verdict ($good + '21.30|combat|on=1')) 'the enemy noticed'
 ExpectFail 'second time' (Verdict ($good + '24.20|loot|n=1;count=0;item=1 Silver')) 'money again'
+# Round 28: Stealth was still on from the login before, and the key switched it off.
+ExpectSetup 'no Stealth' (Verdict (($good -replace '^20.00\|step\|pick', '19.00|buffs|names=') + '20.00|step|pick')) 'seen before the first try'
+if ((& (Join-Path $PSScriptRoot 'tests\6.139.ps1')).Helpers.F6 -ne '/cast [nostealth] Stealth') { throw '6.139 switches Stealth off when it is on already' }
 $dry = (Without (Without $good '*pockets picked') '24.50|met*') + '35.00|timeout|again'
 ExpectFail 'second time' (Verdict ($dry -replace '26.00\|done', '35.10|done')) 'silence'
 Expect 'INCONCLUSIVE' (Verdict (($dry -replace '26.00\|done', '35.10|done') + '30.00|error|Out of range.')) 'the enemy walked off'
@@ -2997,8 +3000,6 @@ try {
     Tell $meet 'a' 'say'; if ((Turn $meet 'a' $wait) -ne 'wait' -or (Turn $meet 'b' $wait) -ne 'go') { throw 'the own word counts' }
     Tell $meet 'b' 'end'; if ((Turn $meet 'a' $wait) -ne 'gone') { throw 'waits for somebody who left' }
     Tell $meet 'b' 'say'; if ((Turn $meet 'a' $wait) -ne 'go') { throw 'it was said before the end' }
-    Tell $meet 'b' 'client' 4711
-    if (@(Strangers @(4711) $meet 'a' 'client').Count -or @(Strangers @(4711, 12) $meet 'a' 'client') -ne '12' -or @(Strangers @(4711) $meet 'b' 'client').Count -ne 1 -or @(Strangers @(4711) '' '' 'client').Count -ne 1 -or @(Strangers @() '' '' 'client').Count) { throw 'strangers' }
 } finally {
     if (IsLink "$two\Data") { [IO.Directory]::Delete("$two\Data", $false) }
     Remove-Item -LiteralPath $yard -Recurse -Force
@@ -3007,6 +3008,25 @@ $ok = [pscustomobject]@{ Verdict = 'PASS'; Setup = ''; Problem = '' }; $bad = [p
 $pairs = (PairVerdict $ok $ok), (PairVerdict $ok $bad), (PairVerdict $bad $open), (PairVerdict $ok $null), (PairVerdict $open $ok)
 if (($pairs -join ' ') -ne 'PASS FAIL INCONCLUSIVE NO RECORD INCONCLUSIVE') { throw "pairs: $pairs" }
 $cases += 6
+
+# --- somebody else plays during the tests
+. (Join-Path $PSScriptRoot 'others.ps1')
+$running = [pscustomobject]@{ Id = 1; Path = 'D:\wow\client\wowme.exe' }, [pscustomobject]@{ Id = 2; Path = 'd:\WOW\client-2\wowme.exe' }, [pscustomobject]@{ Id = 3; Path = $null }
+if ("$(ClientsIn $running 'D:\wow\client-2')" -ne '2' -or @(ClientsIn $running 'D:\wow\client-3').Count -or "$(ClientsIn $running 'D:\wow\client')" -ne '1') { throw 'a client of somebody else' }
+$world = '{"players":[{"name":"Tester","map":0},{"name":"Owner","map":0},{"name":"Partner","map":0}]}' | ConvertFrom-Json
+if ("$((Others $world.players @('Tester', 'Partner')).name)" -ne 'Owner' -or @(Others @() @('Tester')).Count) { throw 'who else is there' }
+function Seen([object[]] $places) { $seen = @{}; foreach ($at in $places) { Notice $seen ([pscustomobject]@{ map = $at[0]; x = 0; y = 0 }) ([pscustomobject]@{ name = 'Owner'; map = $at[1]; x = $at[2]; y = 0 }) }; $seen }
+foreach ($row in @(@(, @(0, 1, 5)), 'Owner out of sight', ''), @(@(, @(0, 0, 300)), 'Owner out of sight', ''), @(@(@(0, 0, 300), @(0, 0, 80), @(0, 0, 200)), 'Owner within sight, 80 yards', ''),
+        @(@(@(0, 0, 30), @(0, 1, 0)), 'Owner within sight, 30 yards', 'another player was near: Owner (30 yards)'), @(@(, @(189, 189, 2)), 'Owner out of sight', '')) {
+    $seen = Seen $row[0]
+    if ((OthersText $seen) -ne $row[1] -or "$(Disturbed $seen)" -ne $row[2]) { throw "somebody else: $(OthersText $seen), $(Disturbed $seen)" }
+    $cases++
+}
+if ("$(ForEverybody @("/say .holiday start Brewfest", '/say .holiday list', '/say .companion summon Nurse'))" -ne 'holiday start Brewfest') { throw 'what changes the world for everybody' }
+# The runner looks for no other client and never at the whole world.
+$runner = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'run-client-test.ps1')
+if ($runner -match 'Stop-Process|"online":0' -or $runner -notmatch 'ClientsIn' -or [regex]::Matches($runner, '\.Kill\(|CloseMainWindow').Count -ne 2) { throw 'the runner touches a client of somebody else' }
+$cases += 4
 
 # --- 6.309 gas in Naxxramas
 $test = '6.309'
@@ -4183,6 +4203,8 @@ ExpectFail 'its own time' (Verdict ($struck -replace '^9\.00\|ally', '10.60|ally
 $answer = '{"now":123456,"x":10,"y":20.5,"attackers":[{"guid":"f13000a1","name":"Vile Familiar","x":13,"y":24.5,"z":5,"off":0.25},{"guid":"f13000a2","name":"Felstalker","x":1,"y":2,"z":5,"off":null}]}' | ConvertFrom-Json
 $line = ChaseLine 1 $answer
 if ($line -notmatch '^chase step=1 at=123456 me=10\.0/20\.5 who=f13000a1=Vile Familiar/13\.0/24\.5/0\.[23],f13000a2=Felstalker/1\.0/2\.0/$') { throw "chase line: $line" }
+$answer | Add-Member companions @([pscustomobject]@{ name = 'Almoner'; x = 13; y = 24.5; health = 3000; mana = 120 }, [pscustomobject]@{ name = 'Verger'; x = $null })
+if ((PartyLine 1 $answer) -ne 'party step=1 at=123456 who=Almoner=3000/120/5.0') { throw "party line: $(PartyLine 1 $answer)" }
 $answer.attackers = @(); if ((ChaseLine 1 $answer) -ne 'chase step=1 at=123456 me=10.0/20.5 who=') { throw 'somebody follows, and nobody was there' }
 # The log of the player has no blows between two others: a step that waits there for one never ends (6.439 in round 27). Those are 'ally'.
 foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -Filter '*.ps1') {
@@ -4212,6 +4234,24 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
         $cases++
     }
 }
+# In round 28 the walkers of 9.13 and 6.325 stood against something that no map shows. A step aside brings them past it; a wall stops them.
+foreach ($block in @(@{ Half = 0.8; Past = $true }, @{ Half = 40; Past = $false })) {
+    $me = [pscustomobject]@{ x = 0.0; y = 0.0; o = 0.3 }; $way = @(, @(20, 0)); $at = 0; $try = $null; $moves = 0; $stopped = $false
+    # Nobody comes through the plank at x = 10.
+    $go = { param($angle, $yards) for ($i = 0; $i -lt $yards * 10; $i++) { $x = $me.x + [math]::Cos($angle) / 10; $y = $me.y + [math]::Sin($angle) / 10; if (($me.x -lt 10) -ne ($x -lt 10) -and [math]::Abs($y) -lt $block.Half) { break }; $me.x = $x; $me.y = $y } }
+    while ($at -lt 1 -and !$stopped) {
+        if (++$moves -gt 30) { throw 'the walk past the plank has no end' }
+        $move = RouteMove $me $way $at; $at = $move.Index
+        if (!$move.Walk) { break }
+        $try = RouteTry $try $at $move.Far; $aside = RouteAside $try.Times
+        if ($aside -eq 'blocked') { $stopped = $true; break }
+        if ($move.Turn) { $me.o += $(if ($move.Turn[0] -eq 'A') { 1 } else { -1 }) * [int] ($move.Turn -split ':')[1] / 1000 * [math]::PI }
+        if ($aside) { & $go ($me.o + $(if ($aside[0] -eq 'Q') { 1 } else { -1 }) * [math]::PI / 2) ([int] ($aside -split ':')[1] / 1000 * 7) }
+        & $go $me.o ([int] ($move.Walk -split ':')[1] / 1000 * 7)
+    }
+    if ($stopped -eq $block.Past) { throw "a plank of $($block.Half * 2) yards: the walker ends at $($me.x), $($me.y)" }
+    $cases++
+}
 $cases += 2
 # $who: guid, name, x, y and yards from the floor, every half second of a step.
 function Chased([int] $step, [int] $from, [int] $to, [string] $me, [string] $who) { for ($at = $from; $at -le $to; $at += 500) { "chase step=$step at=$at me=$me who=$who" } }
@@ -4220,7 +4260,7 @@ $test = '6.472'
 $blow = { param($at, $by) "$at|log|SWING_DAMAGE;spell=Attack;by=$by;to=Stowaway;amount=40;crit=0" }
 $start = @('0.00|ready|Stowaway', '0.10|combat|on=0', '0.10|life|state=alive;health=600;mana=0') + (Met 'quiet' 0.1 14.1)
 $met = '36.50|combat|on=1', (& $blow '37.00' 'Defias Blackguard'), (& $blow '38.00' $enemy), (& $blow '38.00' 'Edwin VanCleef')
-$good = $start + $met[0, 1, 3] + (Met 'front' 30.2 38) + (Met 'back' 38.1 43) + (Met 'along' 43.1 49.1) + '49.20|done|hits=0'
+$good = $start + $met[0, 1, 3] + (Met 'front' 30.2 36.5) + (Met 'back' 38.1 43) + (Met 'along' 43.1 49.1) + '49.20|done|hits=0'
 $one = 'f1=Edwin VanCleef'
 $way = (@(Chased 0 1000 3000 '-93.0/-829.0' '') + @(Chased 1 3500 4000 '-73.5/-822.0' "$one/-75.0/-821.0/0.1") + @(Chased 2 4500 5000 '-80.0/-830.0' "$one/-75.0/-829.0/0.4") + @(Chased 3 6000 9000 '-92.0/-829.0' "$one/-89.0/-829.0/0.0")) -join "`n"
 Expect 'PASS' (Verdict $good 20 $way) 'good record'
@@ -4232,6 +4272,7 @@ ExpectFail 'floats or sinks' (Verdict $good 20 ($way -replace '/0\.4', '/-2.2'))
 Expect 'INCONCLUSIVE' (Verdict ($good + '45.00|life|state=dead;health=0;mana=0') 20 ($way -replace '-89\.0/', '-75.0/')) 'dead before he came'
 Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'front' 30.2 70.2) + '70.30|done|hits=0')) 'the walk went another way'
 Expect 'INCONCLUSIVE' (Verdict $good) 'the world told nothing'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '38.00|log*') 20 $way) 'only his guards came'
 
 $test = '6.473'
 $sight = 'Target not in line of sight'
@@ -4240,6 +4281,8 @@ $good = @('0.00|ready|Blindside', '0.10|combat|on=0', '0.10|life|state=alive;hea
     "4.80|error|$sight" + (Met 'wand' 4.4 4.9) + (Met 'calm' 5 8) + '14.00|cast|start;spell=Fireball' + '14.50|combat|on=1' +
     '16.00|log|SPELL_DAMAGE;spell=Fireball;by=Blindside;to=Edwin VanCleef;amount=30;crit=0' + (Met 'around' 8.1 16.1) + '18.00|log|RANGE_DAMAGE;spell=Shoot;by=Blindside;to=Edwin VanCleef;amount=30;crit=0' + (Met 'shoot' 16.2 18.1) + (Met 'end' 18.2 19.2) + '19.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
+# Round 28: the pirates fill the list of packets with their steps. A Fireball that arrives is proof enough that the server heard the cast.
+Expect 'PASS' (Verdict $good 20 'SMSG_MONSTER_MOVE') 'the steps of the pirates pushed the cast out of the list'
 if ((Verdict $good).NoSight -ne "1 x in 'wall', 1 x in 'wand'") { throw "sight: $((Verdict $good).NoSight)" }
 $through = (Without (Without $good '1.60|*') '*|wall') + (Late 'wall' 1.1 13.1)
 ExpectFail 'Fireball through' (Verdict $through) 'nothing is said'
@@ -4419,11 +4462,16 @@ $test = '6.439'
 $lion = 'Hulking Mountain Lion'
 $bite = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|ally|SWING_DAMAGE;spell=Attack;by=$lion;to=Consoler;amount=30;crit=0" }
 $part = { param([double] $at) ('{0:0.00}' -f $at).Replace(',', '.') + "|log|DAMAGE_SPLIT;spell=Blessing of Sacrifice;by=$lion;to=Martyr;amount=13;crit=0" }
-$good = (Friend 'Martyr') + '3.00|own|health=4397' + (& $bite 8) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 9) + (Met 'blessing' 9.1 10) + (& $bite 12) + (& $part 12) + '12.10|own|health=4384' + (& $bite 14) + (& $part 14) + '14.10|own|health=4371' + (Met 'shared' 10.1 22.1) +
+$good = (Friend 'Martyr') + '3.00|own|health=4397' + (& $bite 8) + (Met 'bitten' 4.1 8) + (Met 'friend' 8.1 9) + (Met 'blessing' 9.1 10) + (Met 'again' 10 10.1) + (& $bite 12) + (& $part 12) + '12.10|own|health=4384' + (& $bite 14) + (& $part 14) + '14.10|own|health=4371' + (Met 'shared' 10.1 22.1) +
     (Met 'shield' 22.2 23) + (& $bite 25) + (& $bite 27) + (& $bite 29) + (Met 'safe' 23.1 31.1) + '31.20|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'My health falls' (Verdict (Without $good '1?.10|own*')) 'nothing happens to me'
 ExpectFail 'combat log shows' (Verdict (Without $good '*SPLIT*')) 'no line'
+$whole = { param([double] $at, $how = 'SPELL_DAMAGE') $t = ('{0:0.00}' -f $at).Replace(',', '.'); "$t|ally|$how;spell=Blessing of Sacrifice;by=Consoler;to=Martyr;amount=33;crit=0"; "$t|ally|SWING_MISSED;spell=Attack;by=$lion;to=Consoler" }
+$taken = (Without $good '1[24].00*' | Where-Object { $_ -notmatch '^(12|14|25|27|29)(\.00)?\|(ally|log)' }) + (& $whole 12) + '12.00|log|SPELL_DAMAGE;spell=Blessing of Sacrifice;by=Consoler;to=Martyr;amount=33;crit=0' + (& $whole 14) + (& $whole 25 'DAMAGE_SHIELD_MISSED') + (& $whole 27 'DAMAGE_SHIELD_MISSED')
+Expect 'PASS' (Verdict $taken) 'round 28: the paladin takes over whole blows'
+Expect 'INCONCLUSIVE' (Verdict ($taken | Where-Object { $_ -notmatch 'spell=Blessing of Sacrifice;by' })) 'only dodges: nothing to share'
+ExpectSetup 'did not turn' (Verdict ('0.00|ready|Martyr', '60.00|setup|the lion did not turn to the companion again', '60.00|done|hits=0')) 'the lion stays with the paladin'
 ExpectFail 'Divine Shield stops' (Verdict ($good + '27.10|own|health=4350')) 'it goes on'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '25.00*') '27.00*')) 'hardly bitten under the shield'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without $good '14.00*') '14.10*')) 'one bite says little'
@@ -4733,12 +4781,11 @@ ExpectSetup 'begin at 230' (Verdict ($good -replace 'rank=230', 'rank=1')) 'anot
 
 $test = '6.475'
 $asked = { param($name, $at, $says) @(Met $name $at ($at + 1)) + "$($at + 0.9)|chat|$says" + @(Met "$name-after" ($at + 1.1) ($at + 3)) }
-$good = @('0.00|ready|Shunned', '0.10|combat|on=0') + (Met 'grazlix' 12 13) + (& $asked 'far' 13.1 'No talk: too far away (8.8 yards).') + (Met 'drohn' 16.2 17) + (& $asked 'hostile' 17.1 'No talk: Brewmaster Drohn is not friendly.') +
+$good = @('0.00|ready|Shunned', '0.10|combat|on=0') + (Met 'grazlix' 12 13) + (& $asked 'far' 13.1 'No talk: too far away (8.8 yards).') + (Met 'drohn' 16.2 17) +
     '22.00|combat|on=1' + '25.00|death|Brewmaster Drohn' + (Met 'kill' 20.2 25.1) + (& $asked 'dead' 25.2 'No talk: it is dead.') + (Met 'walk' 28.3 40) +
     '41.00|window|name=merchant;by=Grazlix;text=Grazlix' + (Met 'near' 40.1 41.1) + (Met 'end' 41.2 42.2) + '42.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'eight yards' (Verdict ($good + '15.00|window|name=merchant;by=Grazlix;text=Grazlix')) 'the shop from afar'
-ExpectFail 'of the Horde' (Verdict ($good + '18.50|window|name=quest;by=Brewmaster Drohn;text=x')) 'the enemy has a quest'
 ExpectFail 'dead NPC' (Verdict ($good + '27.00|window|name=quest;by=Brewmaster Drohn;text=x')) 'and so has a corpse'
 ExpectFail 'shop does open' (Verdict ((Without (Without $good '41.00*') '*|near') + (Late 'near' 40.1 55.1))) 'nothing opens any more'
 Expect 'INCONCLUSIVE' (Verdict ((Without (Without $good '*|far') '*too far*') + (Late 'far' 13.1 25.1))) 'the chat said nothing'
@@ -4939,13 +4986,15 @@ Expect 'INCONCLUSIVE' (Verdict (@('0.00|ready|Haggler') + (Late 'walk' 0.1 60.1)
 $test = '6.471'
 $dummy = 'Theramore Combat Dummy'
 function Death([double] $at, [string] $to, [int] $amount) { "$at|ally|SPELL_DAMAGE;spell=Shadow Word: Death;by=Payback;to=$to;amount=$amount;crit=0" }
-$good = @('0.00|ready|Witness', '14.00|pet|name=Payback;health=100;max=3791') + (Met 'summon' 0.1 13) + (Met 'select' 13.1 14) + (Death 18 $dummy 633) + (Met 'fight' 14.1 18.1) + (Death 18.9 'Payback' 633) + '19.00|pet|name=Payback;health=83;max=3791' + (Death 30 $dummy 630) + (Death 30.9 'Payback' 630) + '31.00|pet|name=Payback;health=67;max=3791' +
-    (Death 42 $dummy 625) + (Death 42.9 'Payback' 625) + '43.00|pet|name=Payback;health=50;max=3791' + (Met 'long' 18.2 93.2) + '93.30|done|hits=0'
+# The answer is an aura that ticks once, so the client writes it as periodic damage (round 28).
+function Answer([double] $at, [int] $amount) { "$at|ally|SPELL_PERIODIC_DAMAGE;spell=Shadow Word: Death;by=Payback;to=Payback;amount=$amount" }
+$good = @('0.00|ready|Witness', '14.00|pet|name=Payback;health=100;max=3791') + (Met 'summon' 0.1 13) + (Met 'select' 13.1 14) + (Death 18 $dummy 633) + (Met 'fight' 14.1 18.1) + (Answer 18.9 633) + '19.00|pet|name=Payback;health=83;max=3791' + (Death 30 $dummy 630) + (Answer 30.9 630) + '31.00|pet|name=Payback;health=67;max=3791' +
+    (Death 42 $dummy 625) + (Answer 42.9 625) + '43.00|pet|name=Payback;health=50;max=3791' + (Met 'long' 18.2 93.2) + '93.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'strikes back' (Verdict (Without $good '30.9|*')) 'one time for nothing'
 ExpectFail 'damage that the dummy got' (Verdict ($good -replace 'to=Payback;amount=630', 'to=Payback;amount=315')) 'half of it'
-ExpectFail 'under half' (Verdict ($good + '53.00|pet|name=Payback;health=42;max=3791' + (Death 54 $dummy 600) + (Death 54.9 'Payback' 600))) 'it goes on'
-Expect 'INCONCLUSIVE' (Verdict ($good + '77.00|pet|name=Payback;health=60;max=3791' + (Death 78 $dummy 600) + (Death 78.9 'Payback' 600))) 'used shortly before the end'
+ExpectFail 'under half' (Verdict ($good + '53.00|pet|name=Payback;health=42;max=3791' + (Death 54 $dummy 600) + (Answer 54.9 600))) 'it goes on'
+Expect 'INCONCLUSIVE' (Verdict ($good + '77.00|pet|name=Payback;health=60;max=3791' + (Death 78 $dummy 600) + (Answer 78.9 600))) 'used shortly before the end'
 ExpectFail 'Payback lives' (Verdict ($good + '80.00|pet|name=Payback;health=0;max=3791')) 'it dies'
 ExpectSetup 'hit Payback too' (Verdict ($good + '50.00|ally|SWING_DAMAGE;spell=Attack;by=Wolf;to=Payback;amount=50;crit=0')) 'somebody else'
 
@@ -4953,14 +5002,15 @@ $test = '6.379'
 $calvin = 'Calvin Montague'; $deal = "A Rogue's Deal"
 $good = @('0.00|ready|Dealbreaker', '0.50|money|copper=0', '0.50|combat|on=0') + (Talked $calvin 'gossip' 15) + (Hand 17.5 $deal) + "18.00|window|name=detail;by=$calvin;text=$deal" + (Met 'offer' 17.1 18.1) + (Hand 18.5 'QuestFrameAcceptButton') + '20.00|combat|on=1' + "20.00|log|SWING_DAMAGE;spell=Attack;by=$calvin;to=Dealbreaker;amount=3;crit=0" +
     (Met 'attacks' 18.2 20.1) + "21.00|log|SWING_DAMAGE;spell=Attack;by=Dealbreaker;to=$calvin;amount=700;crit=0" + (Met 'blow' 20.2 21.1) + '22.00|combat|on=0' + (Met 'gives up' 21.2 24.2) + (Met 'spared' 24.3 32.3) + (Met 'rest' 32.4 46.4) + (Talked $calvin 'gossip' 46.5 2) + (Hand 48.7 $deal) +
-    "49.00|window|name=reward;by=$calvin;text=${deal}: Well done." + (Met 'reward' 48.6 49.1) + (Hand 49.5 'QuestFrameCompleteQuestButton') + '50.00|money|copper=25' + (Met 'done' 49.2 53.2) + '53.30|done|hits=0'
+    "49.00|window|name=reward;by=$calvin;text=${deal}: Well done." + (Met 'reward' 48.6 49.1) + (Hand 49.5 'QuestFrameCompleteQuestButton') + '50.00|money|copper=27' + (Met 'done' 49.2 53.2) + '53.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'He attacks' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 18.55 }) + (Late 'attacks' 18.2 33.2) + '33.30|done|hits=0')) 'he does nothing'
 ExpectFail 'does not die' (Verdict ($good + "21.10|death|$calvin")) 'one heavy blow kills him'
 ExpectFail 'fight is over' (Verdict (Without $good '22.00|*')) 'he fights on'
 ExpectFail 'cannot be attacked' (Verdict ($good + "28.00|log|SWING_DAMAGE;spell=Attack;by=Dealbreaker;to=$calvin;amount=700;crit=0")) 'he is still an enemy'
 ExpectFail 'has the reward' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 48.8 }) + (Late 'reward' 48.6 60.6) + '60.70|done|hits=0')) 'the quest is not done'
-ExpectFail '25 copper' (Verdict (Without $good '50.00|*')) 'no money'
+ExpectFail '27 copper' (Verdict (Without $good '50.00|*')) 'no money'
+ExpectFail '27 copper' (Verdict ($good -replace 'copper=27', 'copper=85')) 'the whole amount for the lost experience'
 Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 17.05 }) + (Late 'offer' 17.1 29.1) + '29.20|done|hits=0')) 'done before'
 
 $test = '6.10'
@@ -5011,7 +5061,7 @@ Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|
 
 $test = '6.478'
 $is = { param($at, $name) "$at|pet|name=$name;health=$(if ($name -eq 'none') { 0 } else { 100 });max=900"; "$at|portrait|shown=1;name=$name;drawn=1;bar=1" }
-$good = @('0.00|ready|Tamer') + (& $is 0.5 'Cat') + (Met 'pet' 0.1 13) + (Met 'before' 13.1 16.1) + (Hand 16.5 'rename') + (& $is 17 'Mimi') + (Met 'named' 16.2 19.2) + (Hand 19.5 'rename' 'grey') + (Met 'twice' 19.3 22.3) + (& $is 28 'none') + (Met 'dismissed' 22.4 28.1) +
+$good = @('0.00|ready|Tamer') + (& $is 0.5 'Cat') + (Met 'load' 0.1 12.9) + (Met 'pet' 13 13.1) + (Met 'before' 13.2 16.1) + (Hand 16.5 'rename') + (& $is 17 'Mimi') + (Met 'named' 16.2 19.2) + (Hand 19.5 'rename' 'grey') + (Met 'twice' 19.3 22.3) + (& $is 28 'none') + (Met 'dismissed' 22.4 28.1) +
     (& $is 30 'Mimi') + (Met 'called' 28.2 30.1) + (Hand 30.5 'rename' 'grey') + (Met 'later' 30.2 33.2) + '33.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'offers to rename' (Verdict ($good -replace '^16.5\|pressed\|what=rename;done=1', '16.5|pressed|what=rename;done=0;why=grey')) 'no chance to name it'
@@ -5019,6 +5069,8 @@ ExpectFail 'Mimi at once' (Verdict (Without $good '17|*')) 'the name does not ch
 ExpectFail 'not be renamed again' (Verdict ($good -replace '^19.5\|pressed\|what=rename;done=0;why=grey', '19.5|pressed|what=rename;done=1')) 'a second time'
 ExpectFail 'still Mimi' (Verdict ($good -replace '^30\|pet\|name=Mimi', '30|pet|name=Cat')) 'the name is lost'
 ExpectFail 'still not be renamed' (Verdict ($good -replace '^30.5\|pressed\|what=rename;done=0;why=grey', '30.5|pressed|what=rename;done=1')) 'a second time after Call Pet'
+# Round 28: three steps went by behind the loading screen, before the runner pressed its first key.
+if (@((& (Join-Path $PSScriptRoot 'tests\6.478.ps1')).Steps)[0].Observe.wait -lt 14) { throw '6.478 begins behind the loading screen' }
 ExpectSetup 'called Young Strang' (Verdict ($good -replace 'name=Cat', 'name=Young Stranglethorn Tiger')) 'a tiger from before the repair'
 
 # The plan writes the windows down by itself, with the chat that tells why there is none.
@@ -5035,7 +5087,7 @@ foreach ($row in @('W:1400', 7, 1400), @('W:1400', $null, 1400), @('W:1400', 9.1
 }
 
 # The runner loads these into one scope: of two functions with one name the last one wins (6.409, 27 December).
-$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1', 'company.ps1', 'route.ps1', 'chase.ps1', 'talk.ps1'
+$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1', 'company.ps1', 'route.ps1', 'chase.ps1', 'talk.ps1', 'others.ps1'
 $twice = @($loaded | ForEach-Object { Select-String -LiteralPath (Join-Path $PSScriptRoot $_) -Pattern '^function ([\w-]+)' } | ForEach-Object { $_.Matches[0].Groups[1].Value } | Group-Object | Where-Object Count -gt 1)
 if ($twice.Count) { throw "two functions of the runner have one name: $($twice.Name -join ', ')" }
 

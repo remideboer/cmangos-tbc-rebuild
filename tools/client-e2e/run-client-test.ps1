@@ -5,7 +5,8 @@ param(
     [int] $Runs = 1,
     [int] $PlaceOnScreen = -1, # when the selection screen has another order than content/testers
     [switch] $DryRun, # shows login, character, keys and plan; starts nothing
-    [string] $Client = (Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client'),
+    [string] $Client = (Join-Path $PSScriptRoot '..\..\..\WoW-2.4.3-client'), # the client of the player: only read
+    [string] $Own = '', # the folder in which the test runs; default: beside it, with -2 behind the name
     [string] $Out = (Join-Path $PSScriptRoot '..\..\logs\client-e2e'),
     [string] $Secret = '1234', # local test accounts, see docs/test-account.md
     [int] $LoginScreenSeconds = 20,
@@ -27,13 +28,15 @@ function Above([string] $path) {
     Join-Path $folder $path
 }
 # The server makes the characters file by file, so that is their place on the selection screen.
-function Slot([string] $account, [string] $character) {
-    $names = foreach ($file in Get-ChildItem -LiteralPath (Above 'content\testers') -Filter '*.yaml' | Sort-Object Name) {
+function CharactersOf([string] $account) {
+    foreach ($file in Get-ChildItem -LiteralPath (Above 'content\testers') -Filter '*.yaml' | Sort-Object Name) {
         $yaml = Get-Content -LiteralPath $file.FullName -Raw
         $owner = if ($yaml -match '(?m)^account:\s*(\w+)') { $Matches[1] } else { 'tester' }
         if ($owner -eq $account) { [regex]::Matches($yaml, '(?m)^\s+- name:\s*(\w+)') | ForEach-Object { $_.Groups[1].Value } }
     }
-    $slot = [array]::IndexOf(@($names), $character)
+}
+function Slot([string] $account, [string] $character) {
+    $slot = [array]::IndexOf(@(CharactersOf $account), $character)
     if ($slot -lt 0) { throw "$character is not a character of login $account." }
     $slot
 }
@@ -58,7 +61,9 @@ if ($DryRun) {
 }
 
 [void] (& (Join-Path $PSScriptRoot 'scenario.ps1') -Test $Test)
-$Client = (Resolve-Path -LiteralPath $Client).Path
+# The player may be in the game: the test has programs, settings, add-ons and pictures of its own, and only Data is shared.
+$Source = (Resolve-Path -LiteralPath $Client).Path.TrimEnd('\')
+$Client = if ($Own) { $Own.TrimEnd('\') } else { "$Source-2" }
 $exe = Join-Path $Client 'wowme.exe'
 $config = Join-Path $Client 'WTF\Config.wtf'
 $addon = Join-Path $Client 'Interface\AddOns\ClientE2E'
@@ -71,6 +76,7 @@ Add-Type -Namespace E2E -Name Win -MemberDefinition @'
 [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint type);
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+[DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint process);
 '@
 
 # The build line of the last world start. A run is worthless on a server without $NeedsCommit.
@@ -119,10 +125,39 @@ function WaitUntil([int] $seconds, [scriptblock] $condition) {
 function LookAtCompany {
     if ((!$definition.Company -and !$definition.Chase) -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt $(if ($definition.Company -eq 'pace') { 0.1 } else { 0.5 })) { return }
     $script:counted = Get-Date; $place = Place
-    if ($definition.Chase) { $script:company += ChaseLine $script:doing $place }
+    if ($definition.Chase) { $script:company += @(ChaseLine $script:doing $place) + @(PartyLine $script:doing $place) }
     if (!$definition.Company) { return }
     $script:company += CompanyLine $script:doing $place
     if ($definition.Company -eq 'pace') { $script:company += PaceLine $script:doing $place }
+}
+# A client that starts puts its window in front. For $seconds it goes back behind the window that was there before.
+# @return how many milliseconds it was in front
+function GiveBack([IntPtr] $before, $process, [int] $seconds) {
+    $end = (Get-Date).AddSeconds($seconds); $taken = 0
+    while ((Get-Date) -lt $end) {
+        $owner = [uint32] 0; [void] [E2E.Win]::GetWindowThreadProcessId([E2E.Win]::GetForegroundWindow(), [ref] $owner)
+        if ($owner -eq $process.Id -and $before -ne [IntPtr]::Zero) { $taken += 50; [void] [E2E.Win]::SetForegroundWindow($before) }
+        Start-Sleep -Milliseconds 50
+    }
+    $taken
+}
+function WhoIsOnline { (Tool 'list_online' | ConvertFrom-Json).players }
+# The character of this run, and that of the other client.
+function Mine {
+    $CHARACTER
+    if ($Meet) { $file = Join-Path $Meet "$(PartnerOf $Role).who"; if (Test-Path -LiteralPath $file) { [IO.File]::ReadAllText($file).Trim() } }
+}
+# Every three seconds: who else is in the world, and how near.
+function LookAtOthers {
+    if (((Get-Date) - $script:watched).TotalSeconds -lt 3) { return }
+    $script:watched = Get-Date
+    $strangers = @(Others @(WhoIsOnline) @(Mine))
+    if (!$strangers.Count) { return }
+    $me = Place
+    foreach ($other in $strangers) {
+        $at = if ($me.map -in $OPEN -and $other.map -eq $me.map) { Tool 'inspect_player' "{`"name`":`"$($other.name)`"}" | ConvertFrom-Json } else { $other }
+        if ($at.name) { Notice $script:others $me $at }
+    }
 }
 function Place { Tool 'inspect_player' "{`"name`":`"$CHARACTER`"}" | ConvertFrom-Json }
 
@@ -137,6 +172,7 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 . (Join-Path $PSScriptRoot 'company.ps1')
 . (Join-Path $PSScriptRoot 'route.ps1')
 . (Join-Path $PSScriptRoot 'chase.ps1')
+. (Join-Path $PSScriptRoot 'others.ps1')
 # The refresh at the start of the world says so; such a character can fall out of the world.
 $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
@@ -163,20 +199,16 @@ $world = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction Silentl
 if (!$world -or !((Get-Process -Id $world.OwningProcess).Modules | Where-Object ModuleName -eq 'tbcnav.dll')) { throw 'The running world has no tbcnav.dll, so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 . (Join-Path $PSScriptRoot 'two-clients.ps1')
 if ($Meet -and $Runs -ne 1) { throw 'Two clients do one run at a time.' }
-if (@(Strangers @(Get-Process wowme, Wow -ErrorAction SilentlyContinue | ForEach-Object Id) $Meet $Role 'client').Count) { throw 'A client is already running. Close it first; this script never touches it.' }
+if (@(ClientsIn @(Get-Process wowme, Wow -ErrorAction SilentlyContinue | Select-Object Id, Path) $Client).Count) { throw "A client of an earlier run is still open in $Client. Close it first." }
 # A character stays for a minute after its client was closed in a fight.
-# Of two clients the other one may be there.
-function WorldEmpty {
-    if (!$Meet) { return (Tool 'world_status') -match '"online":0\b' }
-    @(Strangers @([regex]::Matches((Tool 'list_online'), '"name":"(\w+)"') | ForEach-Object { $_.Groups[1].Value }) $Meet $Role 'who').Count -eq 0
-}
-if (!(WaitUntil 90 { WorldEmpty })) { throw 'Somebody is online. Try again when the world is empty.' }
-if (Test-Path -LiteralPath $addon) { throw "$addon already exists. Remove it first." }
+# Others may be there, but nobody on the login of this run.
+function LoginFree { !@(WhoIsOnline | Where-Object { $_.name -in @(CharactersOf $Account) }).Count }
+SecondClient $Source $Client
 
 # Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
 function PressSteps([IntPtr] $window, $process, [datetime] $began) {
     $current = -1; $next = 0; $due = $null; $deadline = $null; $asked = Get-Date
-    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $stuck = 0; $was = $null
+    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $try = $null
     while ($true) {
         if ($process.HasExited) { throw 'The client stopped during the test.' }
         $files = NewFiles $shots $began
@@ -186,7 +218,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $now = Get-Date
         if ($reached -ne $current) {
             for ($i = [math]::Max(0, $current); $i -lt $reached -and $i -lt $Steps.Count; $i++) { Tell $Meet $Role $Steps[$i].Observe.name }
-            $current = $reached; $next = 0; $due = $now; $point = 0; $stuck = 0; $was = $null
+            $current = $reached; $next = 0; $due = $now; $point = 0; $try = $null
             # Steering waits for a picture that is already on its way: one tap too many turns away again.
             if ($current -lt $Steps.Count -and $Steps[$current].After) { $due = $now.AddMilliseconds($Steps[$current].After) }
             $limit = if ($current -lt $Steps.Count) { $Steps[$current].Observe.seconds } else { 0 }
@@ -194,7 +226,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         }
         # Normally the observer is first, with a reason in the record.
         if ($now -gt $deadline) { return "no sign of the observer after step $current" }
-        $script:doing = $current; LookAtCompany
+        $script:doing = $current; LookAtCompany; LookAtOthers
         $turn = Turn $Meet $Role $(if ($current -lt $Steps.Count) { $Steps[$current] })
         if ($turn -eq 'gone') { return "the other client stopped before '$($Steps[$current].WaitFor)'" }
         $route = @(if ($turn -eq 'go' -and $current -lt $Steps.Count -and $Steps[$current].Route) { $Steps[$current].Route })
@@ -203,10 +235,10 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
             if ($null -eq $me.o) { throw 'The running world does not tell which way the player looks. Rebuild it first.' }
             $move = RouteMove $me $route $point; $point = $move.Index
             if ($move.Walk) {
-                $stuck = if ($was -and [math]::Abs($was.x - $me.x) + [math]::Abs($was.y - $me.y) -lt 0.5) { $stuck + 1 } else { 0 }
-                if ($stuck -ge 4) { return "the route of '$($Steps[$current].Observe.name)' is blocked at $($me.x), $($me.y)" }
-                $was = $me
+                $try = RouteTry $try $point $move.Far; $aside = RouteAside $try.Times
+                if ($aside -eq 'blocked') { return "the route of '$($Steps[$current].Observe.name)' is blocked at $($me.x), $($me.y)" }
                 if ($move.Turn) { Key $window (KeyCode $move.Turn) ([int] ($move.Turn -split ':')[1]) }
+                if ($aside) { Key $window (KeyCode $aside) (HoldFor $aside ([int] ($aside -split ':')[1]) $me.runSpeed) }
                 Key $window 0x57 (HoldFor $move.Walk ([int] ($move.Walk -split ':')[1]) $me.runSpeed)
                 Start-Sleep -Milliseconds 250 # the world hears where the character stopped
                 continue
@@ -253,6 +285,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 
 function OneRun([string] $id, [string] $dir) {
     $script:keys = 0; $script:focused = 0; $script:turned = 0; $script:packets = ''
+    $script:others = @{}; $script:watched = [datetime]::MinValue; $front = 0
     $script:company = @(); $script:doing = -1; $script:counted = [datetime]::MinValue
     $script:rows = @(); $script:blows = @(); $script:aim = @(); $script:looked = $script:inspected = [datetime]::MinValue
     $began = Get-Date; $ticks = BrokenTicks
@@ -262,6 +295,9 @@ function OneRun([string] $id, [string] $dir) {
     $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
     $savedConfig = [IO.File]::ReadAllBytes($config)
     try {
+        if (!(WaitUntil 90 { LoginFree })) { $setup = "login $Account is in use by somebody else"; throw 'setup' }
+        $wide = @(ForEverybody @($definition.Helpers.Values)); $there = @(Others @(WhoIsOnline) @(Mine) | ForEach-Object name)
+        if ($wide.Count -and $there.Count) { $setup = "it changes the world for everybody ($($wide -join ', ')), and $($there -join ', ') is there"; throw 'setup' }
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ClientE2E') -Destination $addon -Recurse
         [IO.File]::WriteAllText((Join-Path $addon 'Plan.lua'), (& (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $Test -RunId $id))
         $text = [Text.Encoding]::UTF8.GetString($savedConfig) -replace '(?m)^SET lastCharacterIndex .*?(\r?)$', "SET lastCharacterIndex `"$SLOT`"`$1"
@@ -272,9 +308,7 @@ function OneRun([string] $id, [string] $dir) {
         $process = Start-Process -FilePath $exe -WorkingDirectory $Client -PassThru
         Tell $Meet $Role 'who' $CHARACTER; Tell $Meet $Role 'client' $process.Id
         if (!(WaitUntil 60 { $process.Refresh(); $process.MainWindowHandle -ne [IntPtr]::Zero })) { throw 'No client window.' }
-        Start-Sleep -Seconds 2
-        [void] [E2E.Win]::SetForegroundWindow($before)
-        Start-Sleep -Seconds $LoginScreenSeconds
+        $front = GiveBack $before $process (2 + $LoginScreenSeconds)
         $process.Refresh(); $window = $process.MainWindowHandle
         Text $window $Account; Key $window 0x09; Text $window $Secret; Key $window 0x0D
         Start-Sleep -Seconds 10
@@ -333,6 +367,7 @@ function OneRun([string] $id, [string] $dir) {
     $verdict = if ($setup) { 'INCONCLUSIVE' } else { 'NO RECORD' }; $checks = @(); $lua = @(); $result = $null
     if ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) {
         Copy-Item -LiteralPath $record -Destination $kept
+        if (!$setup) { $setup = "$(Disturbed $script:others)" }
         # A wrong place comes from the runner; for all else the observer knows the reason.
         $result = & (Join-Path $PSScriptRoot 'evaluate.ps1') -Test $Test -Record $kept -RunId $id -Packets $script:packets -Setup $setup -TickErrors ([math]::Max(0, (BrokenTicks) - $ticks))
         $verdict = $result.Verdict; $checks = $result.Checks; $setup = $result.Setup; $lua = $result.LuaErrors
@@ -340,20 +375,21 @@ function OneRun([string] $id, [string] $dir) {
     }
     if ($result.NoSight) { $note = "$note Target not in line of sight: $($result.NoSight).".Trim() }
     if ($crashed) { $verdict = 'FAIL' }
+    $who = OthersText $script:others
     [pscustomobject]@{ Test = $Test; Run = $id; Verdict = $verdict; Setup = $setup; Build = $build.Text; Problem = $problem; Note = $note; Crashed = $crashed
-        Keys = $script:keys; KeysWithFocus = $script:focused; Seconds = [int] ((Get-Date) - $began).TotalSeconds; Checks = $checks
+        Keys = $script:keys; KeysWithFocus = $script:focused; InFront = $front; Others = $who; Seconds = [int] ((Get-Date) - $began).TotalSeconds; Checks = $checks
         LuaErrors = @($lua); NotProven = @($definition.NotProven) }
 }
 
 $batch = Get-Date -Format 'yyyyMMdd-HHmmss'
 $again = '' # a login that failed says nothing about the test (6.42, 24 December), so the client starts once more
 for ($i = 1; $i -le $Runs; $i++) {
-    if (!(WaitUntil 90 { WorldEmpty })) { throw 'The world is not empty between runs.' }
     $id = "$batch-$Test-$i$again"
     $dir = Join-Path $Out $id
     $r = OneRun $id $dir
     $r | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $dir 'result.json') -Encoding UTF8
     "Run $id : $($r.Verdict)  keys $($r.Keys), with focus $($r.KeysWithFocus), $($r.Seconds) s  $($r.Setup) $($r.Problem) $($r.Note)"
+    if ($r.Others) { "Also in the world: $($r.Others)" }
     $r.Checks | Format-Table -AutoSize | Out-String
     if ($r.LuaErrors) { "Lua errors: $($r.LuaErrors -join '; ')" }
     "Not proven: $($r.NotProven -join '; ')"

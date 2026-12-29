@@ -10,6 +10,16 @@ function ChaseLine([int] $step, $place) {
     'chase step={0} at={1} me={2}/{3} who={4}' -f $step, $place.now, ([double] $place.x).ToString('0.0', $c), ([double] $place.y).ToString('0.0', $c), ($who -join ',')
 }
 
+# The companions beside a fight: health, mana and yards from the player. A lost fight tells by it whether the healers were empty or away.
+function PartyLine([int] $step, $place) {
+    $c = [cultureinfo]::InvariantCulture
+    $who = foreach ($one in @($place.companions | Where-Object { $_ -and $null -ne $_.x })) {
+        $away = [math]::Sqrt([math]::Pow($one.x - $place.x, 2) + [math]::Pow($one.y - $place.y, 2))
+        '{0}={1}/{2}/{3}' -f $one.name, $one.health, $one.mana, $away.ToString('0.0', $c)
+    }
+    if ($who) { 'party step={0} at={1} who={2}' -f $step, $place.now, ($who -join ',') }
+}
+
 # How those who were after the player at the end of step $from came along to the end of step $to. For each: the least yards between it
 # and the player during $to, the longest time in seconds that it stood still at more than 6 yards, and the most yards from the floor.
 function Followed([string] $packets, [object[]] $steps, [string] $from, [string] $to) {

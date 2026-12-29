@@ -4,7 +4,7 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
 @{
     Account = 'tester23'; Character = 'Wolfslayer'; NeedsCommit = '4f24308a'
     Place = @{ map = 33; x = -145; y = 2171.4; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 220
+    Seconds = 260
     Patience = 5 # the walkers stay in the fight: no logout, the client is closed
     Casts = $false
     Helpers = @{ F6 = "/target $walker"; F8 = "/targetenemy [noexists][noharm][dead]`n/startattack"; F10 = "/cleartarget`n/targetenemy"; F7 = "/target $enemy`n/startattack"; F9 = "/target $enemy" }
@@ -16,7 +16,8 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         @{ Keys = @(); Observe = @{ name = 'call'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'walkers'; cond = 'unit'; who = 'target'; unit = $walker; seconds = 25 } }
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Wrath'; to = "to=$walker"; seconds = 15; setup = 'Holy Wrath struck no voidwalker' } }
-        @{ Keys = @('F8', 'A:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'wait'; wait = 40; seconds = 42 } }
+        # One that Holy Wrath missed walks down the stairs and is back after some eighty seconds (round 28).
+        @{ Keys = @('F8', 'A:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'wait'; wait = 100; seconds = 102 } }
         @{ Keys = @('F10'); Every = 1500; Observe = @{ name = 'left'; cond = 'wait'; wait = 4; seconds = 6 } }
     )
     NotProven = 'How Arugal comes and goes, and the flash of light; see the pictures'

@@ -1,7 +1,7 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-28.
+Laatste resultaat: 2026-12-29.
 
 ## Samenvatting
 
@@ -13,16 +13,16 @@ Laatste resultaat: 2026-12-28.
 | Spells van de priest en de warlock | 10 | 10 | 0 | 0 | 0 | 0 |
 | Spells van rogue, mage, hunter en druid | 26 | 20 | 0 | 0 | 1 | 5 |
 | Casts onderbreken, buffs en debuffs | 10 | 8 | 0 | 0 | 0 | 2 |
-| Dreiging (threat) | 8 | 6 | 0 | 0 | 1 | 1 |
+| Dreiging (threat) | 8 | 7 | 0 | 0 | 0 | 1 |
 | Gedrag van vijanden en NPC's | 24 | 13 | 0 | 0 | 1 | 10 |
-| Quests, gesprekken, reizen en het spreukenboek | 14 | 5 | 0 | 0 | 0 | 9 |
+| Quests, gesprekken, reizen en het spreukenboek | 14 | 7 | 0 | 0 | 0 | 7 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
-| XP-progressie en de Hero-trainer | 16 | 12 | 0 | 0 | 0 | 4 |
+| XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 378 | 246 | 0 | 0 | 5 | 127 |
+| Overig werk zonder eigen testpersonage | 378 | 257 | 0 | 0 | 9 | 112 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 574 | 367 | 0 | 1 | 11 | 195 |
+| **Totaal** | 574 | 384 | 1 | 1 | 14 | 174 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -342,7 +342,7 @@ Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.33 | Jezelf genezen | automatisch | ✅ pass | 4b68f28 | 102 dreiging bij 203 health, 0 bij een heal op volle health |  |
-| TC-6.34 | Een companion genezen | automatisch | ❔ onbeslist | 7b4b15d | Flash Heal van de speler zet de speler op de lijst van de leeuw; de helft is niet gemeten | Fout van het script: de leeuw was niet meer op naam te selecteren. Nu met /assist |
+| TC-6.34 | Een companion genezen | automatisch | ✅ pass | c225acd | 156 threat voor 312 health, 562 ontbrak | De eerste keer sloeg de priest zelf mee door /assist, en dat gaf ook threat |
 | TC-6.35 | Een genezende companion krijgt dreiging | automatisch | ✅ pass | f3b3ccd | 345 dreiging na 618 genezing en 36 eigen schade | De eerste keer telde het script de eigen schade van de companion niet; hersteld |
 
 **Houdingen en buffs vermenigvuldigen dreiging**
@@ -380,7 +380,7 @@ Scenario's: [`08-vijandgedrag.feature`](features/08-vijandgedrag.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.43 | Een Screecher roept een soortgenoot | automatisch | ✅ pass | 9523c11 | De tweede Screecher valt aan, 2,6 s nadat de eerste onder 30% is | Eerst kon het script zich niet naar de vijand draaien; hersteld |
-| TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ✅ pass | a4bda20 | Drie lijfwachten na 3,3, 3,3 en 3,5 s |  |
+| TC-6.46a | De Dockmaster roept lijfwachten op | automatisch | ✅ pass | c225acd | Precies drie bodyguards, 3,0 s na het begin |  |
 | TC-6.46b | De lijfwachten verdwijnen weer | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Niet elke NPC valt uit zichzelf aan**
@@ -429,14 +429,14 @@ Scenario's: [`09-quests-reizen-spreukenboek.feature`](features/09-quests-reizen-
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.10 | Vliegen op de Nether Drake | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.10 | Vliegen op de Nether Drake | automatisch | ✅ pass | c225acd | De Nether Drake vliegt 60 s rond en zet de speler 8 yards van het begin neer | Klik op de NPC zelf niet getest |
 | TC-6.11 | Vliegen via een flight master | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een hogere rang vervangt de oude rang**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.24 | Een hogere rang kopen | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.24 | Een hogere rang kopen | automatisch | ✅ pass | c225acd | Rank 2 staat op de balk en rank 1 is uit het boek | Klik op de NPC zelf niet getest |
 | TC-O.9 | Het maximum van wapenskills | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een teleport en een portaal brengen de speler weg**
@@ -510,7 +510,7 @@ Scenario's: [`11-shadowfang-keep.feature`](features/11-shadowfang-keep.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-7.7 | De dood van Fenrus | automatisch | ❔ onbeslist | 7b4b15d | Arugal roept meteen na de dood van Fenrus; de voidwalkers zijn niet beoordeeld | Het script stopte na de roep en keurde de test ten onrechte goed; de controle is strenger gemaakt |
+| TC-7.7 | De dood van Fenrus | automatisch | ❔ onbeslist | c225acd | Arugal roept na 0,1 s, na 13,4 s zijn er voidwalkers; 3 van de 4 gedood | Fout van het script: de vierde liep de trap af en was niet op tijd terug |
 | TC-7.8 | De vier voidwalkers | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.9 | Wolf Master Nandos | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -548,19 +548,19 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 | TC-4.6 | De lijst van de trainer | automatisch | ✅ pass | 7b4b15d | 7 spells, geen van level 10 of hoger; de regel noemt 525 XP, de prijs en de volgende tier | Klik op de NPC zelf niet getest |
 | TC-4.7 | Een tier kopen | automatisch | ✅ pass | 7b4b15d | De client vraagt het eerst; 100 XP eraf, geen koper, en de lijst gaat open tot level 18 | Klik op de NPC zelf niet getest |
 | TC-4.8 | Een spell kopen | automatisch | ✅ pass | 7b4b15d | Battle Shout rang 2 kost 24 XP en geen koper; na opnieuw inloggen nog geleerd, 401 XP en de tier open | Klik op de NPC zelf niet getest |
-| TC-4.9 | Te weinig XP | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
-| TC-4.10 | Betalen op level 70 | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-4.9 | Te weinig XP | automatisch | ✅ pass | c225acd | "Levels 10-19 cost 100 XP; you have 85." en geen lijst | Klik op de NPC zelf niet getest |
+| TC-4.10 | Betalen op level 70 | automatisch | ✅ pass | c225acd | De tier kost 10 gold en Battle Shout rank 2 kost 10 silver | Klik op de NPC zelf niet getest |
 
 **Met vrij dragen draagt iedereen alles, en training maakt het bruikbaar**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ✅ pass | c0c1821 | Novice draagt Espadon, Shortsword en Worn Wooden Shield; Two-Handed Swords en Swords staan op 1/5 | FreeEquipment aan. Rood in de tooltip is alleen "Requires Level 16" |
-| TC-6.359 | Elke weapon master leert elke klasse alle wapensoorten vanaf level 1 | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.358 | Een mage van level 1 draagt een zwaard en een schild | automatisch | ✅ pass | c225acd | Tweehandszwaard, zwaard en schild kunnen op level 1, met skill 1 van 5 |  |
+| TC-6.359 | Elke weapon master leert elke klasse alle wapensoorten vanaf level 1 | automatisch | ✅ pass | c225acd | 15 soorten wapens en Shield, elk 950 koper | Klik op de NPC zelf niet getest |
 | TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ✅ pass | c0c1821 | Swords groeit naar 5/5 en blijft daar; geen crit in 35 treffers; de critkans gaat van 5% naar 0%; met de boog komt er een Shoot bij | FreeEquipment aan. |
-| TC-6.361 | Een mage met een schild kan niet casten | automatisch | ✅ pass | c0c1821 | Frost Armor mislukt met "You cannot cast with a shield before you learn War Caster." en lukt zonder schild | FreeEquipment aan. De client toont er ook "Must have the proper item equipped" bij |
+| TC-6.361 | Een mage met een schild kan niet casten | automatisch | ✅ pass | c225acd | Met schild weigert Frost Armor en zegt het spel waarom; zonder schild werkt het |  |
 | TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ✅ pass | c0c1821 | War Caster staat in het spreukenboek en Frost Armor lukt met het schild | FreeEquipment aan. De naam komt uit de nieuwe clientpatch |
-| TC-6.369 | De class trainer leert War Caster vanaf level 40 | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.369 | De class trainer leert War Caster vanaf level 40 | automatisch | ❌ fail | c225acd | War Caster staat niet in de lijst van Jennea Cannon | De client laat een spell zonder rij in SkillLineAbility.dbc weg uit het venster van een classtrainer. D-91, nog niet hersteld. Klik op de NPC zelf niet getest. D-91: open |
 | TC-6.362 | Plate kost een mage hit, crit en schade | automatisch | ✅ pass | c0c1821 | Scorch gaat van gemiddeld 61,9 naar 46,4 en de critkans van 2,74% naar 0,55% | FreeEquipment aan. |
 | TC-6.363 | Een companion volgt dezelfde regels | automatisch | ✅ pass | c0c1821 | Fireball van Platemage doet 0,73 van die van Clothmage | FreeEquipment aan. |
 
@@ -659,7 +659,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.107 | Sinister Strike met een snel zwaard | automatisch | ✅ pass | e64441f | 286, 250, 240, critical 503 tot 592 |  |
-| TC-6.108 | Kapotte uitrusting repareren | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.108 | Kapotte uitrusting repareren | automatisch | ✅ pass | c225acd | Armor van 6289 naar 1450 meer, wapen van 74-76 naar 231-344 | Klik op de NPC zelf niet getest |
 | TC-6.109 | Vechten slijt de uitrusting | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een wapen met "Chance on hit" doet wat de tooltip zegt**
@@ -772,7 +772,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ✅ pass | 9523c11 | 61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij |  |
 | TC-6.152 | Mangle geeft de aanval voor beer en kat | automatisch | ✅ pass | 5d50b50 | Mangle (Bear) en Mangle (Cat) komen met het talent in het spreukenboek; 42 punten uit, 6 vrij |  |
-| TC-6.153 | De trainer zet de talenten terug | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.153 | De trainer zet de talenten terug | automatisch | ✅ pass | c225acd | 61 punten vrij voor 1 gold, de volgende keer 5 gold | Klik op de NPC zelf niet getest |
 
 **Een druïdevorm en een houding veranderen het personage**
 
@@ -789,10 +789,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.178 | Kopen voor de buyoutprijs | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.178 | Kopen voor de buyoutprijs | automatisch | ✅ pass | c225acd | Vijf Shiny Baubles voor 1 gold, en er is post | Met 6.178-preparation ervoor (20261229-093746). Klik op de NPC zelf niet getest |
 | TC-6.179 | Een veiling overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.180 | Een veiling intrekken na een bod | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.181 | Zoeken in het veilinghuis | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.181 | Zoeken in het veilinghuis | automatisch | ✅ pass | c225acd | Trade Goods toont alleen Linen Cloth en een tweede klik draait de prijzen om | Klik op de NPC zelf niet getest |
 | TC-6.182 | Een brief met tekst lezen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.183 | Een pakket onder rembours | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -933,8 +933,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.270 | Een pet voeren maakt hem blij | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.271 | Een pet iets leren kost trainingspunten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.272 | De pettrainer laat een pet alles vergeten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.273 | Een pet in de stal zetten en terughalen | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
-| TC-6.274 | Een companion wist de eigen pet niet | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.273 | Een pet in de stal zetten en terughalen | automatisch | ✅ pass | c225acd | Een plaats kost 5 silver; de wolf gaat de stal in en komt terug met naam en balk, ook na opnieuw inloggen | Met 6.273-relog erna (20261229-093435). Klik op de NPC zelf niet getest |
+| TC-6.274 | Een companion wist de eigen pet niet | automatisch | ✅ pass | c225acd | De wolf en zijn balk blijven als de companion komt en gaat |  |
 | TC-6.275 | De talenten van een companion werken mee | automatisch | ✅ pass | bf2d676 | Een kritieke Scorch van Pyrene liet Ignite achter, die 45 schade deed |  |
 | TC-6.275b | Een vijand sterft aan Ignite van een companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.276 | Judgement of Light geneest ook de companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -985,7 +985,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ✅ pass | 39c59e2 | De piraat sterft en het venster met reputatie toont de nieuwe standen |  |
 | TC-6.324 | Reputatie blijft na uitloggen | automatisch | ✅ pass | 39c59e2 | Na opnieuw inloggen zijn alle vijf de standen gelijk |  |
-| TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.325 | Een handelaar geeft korting aan wie bij zijn factie geliefd is | automatisch | ❔ onbeslist | c225acd | Niets gemeten | Het personage kwam niet langs de uitgang van het veilinghuis. Klik op de NPC zelf niet getest |
 | TC-6.326 | Een quartermaster weigert wie nog geen aanzien heeft | automatisch | ✅ pass | 7b4b15d | De melding over te weinig aanzien; geen geld weg en geen plannen in de tas | Klik op de NPC zelf niet getest |
 | TC-6.327 | Een manadrankje geeft niet telkens evenveel mana | automatisch | ✅ pass | c9e0407 | Drie drankjes geven 845, 768 en 738 mana |  |
 | TC-6.328 | Mangle geeft een combo point en maakt Shred sterker | automatisch | ✅ pass | 1de728d | Mangle geeft een combo point (0 naar 1); een Shred erna doet gemiddeld 28 procent meer schade | FreeEquipment aan. |
@@ -1039,7 +1039,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.374 | Ringo valt flauw en staat op door de veldfles | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.375 | Ranshalla wacht bij elk vuur op mij | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.378 | Dood kan ik geen spells of voorwerpen gebruiken | handmatig | ⬜ niet uitgevoerd |  |  | D-58: hersteld in `e5aed52a` |
-| TC-6.379 | Calvin Montague geeft zich over | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.379 | Calvin Montague geeft zich over | automatisch | ✅ pass | c225acd | Calvin geeft zich over en de quest is klaar; de beloning is 27 koper | Eerst fail door een verkeerde verwachting van 25 koper: op level 70 komt er 2 koper bij in plaats van XP (QuestXp.java). Dezelfde opname opnieuw beoordeeld met 27. Klik op de NPC zelf niet getest |
 | TC-6.380 | Slim Jahn probeert te ontsnappen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.381 | Hinderlaag in Pyrewood Village | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.382 | Vier kampioenen na elkaar | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1059,14 +1059,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.396 | De lijst van lopende feesten | automatisch | ✅ pass | 9a4c04b | De lijst toont nummers en namen; na het uitzetten staat nummer 2 er niet meer in |  |
 | TC-6.401 | Feestdagen uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.402 | Volle tassen geven een melding | automatisch | ✅ pass | 9a4c04b | "Inventory is full.", 13 Soul Shards blijven 13, en de kill geeft ervaring |  |
-| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ✅ pass | 9a4c04b | De Young Stranglethorn Tiger wordt het huisdier naast Outfitter, met venster en balk | D-64 is hersteld |
-| TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | automatisch | ❔ onbeslist | 7b4b15d | Niets gemeten: geen wilde tijger in bereik | De pet heet zelf Young Stranglethorn Tiger, dus het script selecteerde de pet |
+| TC-6.420 | Een dier temmen en voeren met een companion erbij | automatisch | ✅ pass | c225acd | De tijger wordt de pet naast de companion, met venster en balk, en heet Cat | Bevestigt de reparatie van D-87 |
+| TC-6.421 | Pet en companion krijgen elk hun eigen bevelen | automatisch | ❔ onbeslist | c225acd | Niets gemeten: geen wilde tijger in bereik | De getemde tijger was na 74 minuten niet terug. Wijst op D-90: HunterTame.despawnBeast geeft hem geen respawn. D-90: open |
 | TC-6.422 | Van demon wisselen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Venster en balk tonen de imp en daarna de voidwalker; na het wegsturen zijn ze weg en staat Outfitter er nog |  |
 | TC-6.423 | Een demon oproepen midden in een gevecht | automatisch | ✅ pass | 98cf7b6 | De imp kwam in het gevecht, vuurde vijf keer Firebolt en had daarna venster en balk | Eerst als fout beoordeeld: de controle keek niet naar de casts van het huisdier. Hersteld, zelfde opname opnieuw beoordeeld |
 | TC-6.424 | Uitloggen met pet en companion | automatisch | ✅ pass | 9a4c04b | Na het inloggen heeft de tijger venster en balk, ook met Outfitter erbij en als die weg is |  |
 | TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
 | TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ✅ pass | 98cf7b6 | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  |
-| TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | automatisch | ⬜ niet uitgevoerd |  |  | D-87: hersteld in `bf84de33` |
+| TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | automatisch | ❔ onbeslist | c225acd | Geen naam gevraagd | Fout van het script: de eerste stappen waren voorbij voor de eerste toets. D-87: hersteld in `bf84de33` |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
@@ -1109,17 +1109,17 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.471 | Shadow Word: Death kost de priest zelf health | automatisch | ⬜ niet uitgevoerd |  |  | D-81: hersteld in `d8b06ba6` |
+| TC-6.471 | Shadow Word: Death kost de priest zelf health | automatisch | ❔ onbeslist | c225acd | Drie keer gebruikt bij 100, 83 en 67 procent, daarna bij 52 niet meer | Fout van het script: het zocht de schade aan de priest onder de verkeerde soort regel. De herhaling begon met 52 procent en kon niets beslissen. D-81: hersteld in `d8b06ba6` |
 
 **Vijanden zien niet door muren**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.472 | VanCleef merkt je achter zijn hut niet op | automatisch | ❔ onbeslist | 7b4b15d | Veertien seconden achter de hut valt niemand aan; aan de open kant kwam VanCleef niet | Fout van het script: het eindpunt lag 14 yards van hem af, hij merkt level 28 op binnen 12. D-84: hersteld in `781e3c10` |
-| TC-6.473 | Spells en schoten gaan niet door een muur | automatisch | ❔ onbeslist | 7b4b15d | Fireball en de toverstok door de muur geven "Target not in line of sight", zonder castbalk, en VanCleef blijft staan | Fout van het script: aan de open kant keek het personage langs VanCleef heen, dus daar is niets aangekomen. D-60: hersteld in `7b4767fb` |
+| TC-6.472 | VanCleef merkt je achter zijn hut niet op | automatisch | ❔ onbeslist | c225acd | Achter de hut valt niemand aan, aan de open kant valt VanCleef aan | Het lopen om de hoek is niet beoordeeld. Fout van het script: het draaide te laat om en het personage stierf voor het terug was. D-84: hersteld in `781e3c10` |
+| TC-6.473 | Spells en schoten gaan niet door een muur | automatisch | ❔ onbeslist | c225acd | Fireball en wand worden door de muur geweigerd en komen vanaf de open kant aan | Fout van het script: alleen de controle op CMSG_CAST_SPELL faalde, omdat de lijst van 200 pakketten vol was. De speler zag wat hij moest zien. D-60: hersteld in `7b4767fb` |
 | TC-6.474 | Vijanden in een grot lopen over de grond | automatisch | ✅ pass | 7b4b15d | Twee Vile Familiars lopen 40 yards mee, de hoek om en de helling op, en staan aan het eind op 2,5 yards | Dezelfde opname opnieuw beoordeeld: de controle wilde een blik van voor de eerste aanval, en die kwam al na 2 s |
-| TC-6.476 | Een companion verschijnt niet achter een muur | automatisch | ⬜ niet uitgevoerd |  |  | D-86: hersteld in `b72b40b3` |
-| TC-6.477 | Twee healers genezen niet dezelfde lichte wond | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.476 | Een companion verschijnt niet achter een muur | automatisch | ✅ pass | c225acd | Een companion staat bij de muur en op het plein vrij, op 1 yard | Bevestigt de reparatie van D-86 |
+| TC-6.477 | Twee healers genezen niet dezelfde lichte wond | automatisch | ✅ pass | c225acd | De lichte wond geneest alleen Nurse, de zware beiden |  |
 
 **Companions helpen bij een ritueel**
 
@@ -1148,7 +1148,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.436 | Loten om een groen voorwerp | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.437 | Om de beurt plunderen en geld delen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.438 | Een companion blijft staan voor Cannibalize | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.439 | Blessing of Sacrifice doet pijn bij de paladin | automatisch | ❔ onbeslist | 7b4b15d | Niets gemeten | Fout van het script: het wachtte in het logboek van de speler op een beet in de companion, en die staat daar niet. De tweede keer was Consoler dood sinds de eerste |
+| TC-6.439 | Blessing of Sacrifice doet pijn bij de paladin | automatisch | ❔ onbeslist | c225acd | Geen beet gemeten | Fout van het script: het telde een beet die de paladin helemaal overneemt niet mee. In de herhaling was de companion al dood |
 
 **Een trainer leert alles wat bij een spell hoort**
 
@@ -1242,11 +1242,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.442 | Een script wijzigen terwijl de server draait | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.443 | Met scripts uit verandert er niets | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.444 | Arugal in Lua vecht als de Arugal van de server | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.464 | Een gesprek met Shav Cutiss uit een script | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.464 | Een gesprek met Shav Cutiss uit een script | automatisch | ✅ pass | c225acd | Naam in de begroeting, drie keuzes en het raadsel | Klik op de NPC zelf niet getest |
 | TC-6.464b | De buiging van Shav Cutiss, en een gewijzigde tekst zonder herstart | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.465 | Een eigen quest uit een bestand, met een script | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest |
+| TC-6.465 | Een eigen quest uit een bestand, met een script | automatisch | ✅ pass | c225acd | Fout antwoord houdt de quest open, het goede levert 5 silver op | Klik op de NPC zelf niet getest |
 | TC-6.465b | De tekens boven Shav Cutiss, en een quest die verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.475 | Een NPC die te ver weg, vijandig of dood is, opent geen venster | automatisch | ⬜ niet uitgevoerd |  |  | Klik op de NPC zelf niet getest. D-82: open |
+| TC-6.475 | Een NPC die te ver weg of dood is, opent geen venster | automatisch | ❔ onbeslist | c225acd | Te ver weg en dood geven geen venster | Verkeerde verwachting: Drohn is door CrossFaction neutraal. In de herhaling liep het personage vast bij de kraam van Grazlix. Klik op de NPC zelf niet getest. D-82: open |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1289,7 +1289,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.13 | De kapel knielt | automatisch | ❔ onbeslist | 7b4b15d | Beide Myrmidons vielen; Mograine zei niets en de deur bleef dicht | Fout van de opzet: de begroeting hoort bij de ingang van de kathedraal (area trigger 4089) en het personage begon daar voorbij. Begint nu bij de ingang |
+| TC-9.13 | De kapel knielt | automatisch | ❔ onbeslist | c225acd | Mograine zegt bij de ingang "Kneel before the Ashbringer!" | De kapel is niet bereikt: het personage bleef onderweg ergens tegenaan lopen |
 | TC-9.14 | Highlord Mograine | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ## Defecten
@@ -1381,8 +1381,10 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-83 | TC-9.7 | Begint een companion het gevecht in een dungeon waarvan nog een andere kopie openstaat, dan kan het begin van dat gevecht in de andere kopie terechtkomen: de baas roept daar en haalt daar zijn helpers. World.mapContaining (World.java:444-454) neemt de eerste kopie met een wezen met dezelfde guid, en elke kopie gebruikt dezelfde guids (CreatureSpawner.java:60). EngageService.creatureVsCreature (EngageService.java:111), MeleeHitService.applyCreatureVsCreature (MeleeHitService.java:291) en alles met World.mapOf voor een wezen (World.java:217) gebruiken die functie. Slaat de speler zelf als eerste, dan gaat het goed. Bewezen met een servertest met twee kopieën | a3c6597 | cd2238fb | hersteld, nog niet bevestigd |
 | D-84 | TC-6.472 | Vijanden zien door muren en zakken door vloeren, met drie oorzaken in org.tbc.world.vmap. GroupModel.read sloeg bij water 4 bytes te weinig over, dus 77 van de 4951 gebouwen waren onleesbaar (Stormwind, Ironforge, Undercity, Orgrimmar, de Deadmines). Een objectnaam met een NUL aan het eind brak het lezen van het kaartvak af: op de twee continenten viel zo 44 procent van de objecten weg. En bij vloeren boven elkaar telde de eerste treffer, niet de dichtstbijzijnde. Hangt samen met D-59 en D-60. Nagerekend op de echte kaarten, niet in het spel gezien | 52a9ed75 | 781e3c10 | hersteld, nog niet bevestigd |
 | D-85 | TC-9.7 | Slaat een companion als eerste, dan starten de vaardigheden van een baas met een Java-script niet: EngageService.creatureVsCreature riep script.aggro() niet aan, EngageService.start (de speler) wel. Bewezen met een servertest: Gruul kreeg na een halve minuut geen Growth. Mograine (Lua) had er geen last van | a3c6597 | cd2238fb | hersteld, nog niet bevestigd |
-| D-86 | TC-6.476 | Een companion die naast een muur wordt opgeroepen, kan achter die muur verschijnen en komt daar tijdens een gevecht niet vandaan. CompanionService.spawnWorldBody (CompanionService.java:969) zet de companion op de volgplek zonder naar muren te kijken; CompanionTravel.spot doet dat na een teleport wel. CompanionBehavior.unstickToOwner haalt de companion niet terug zolang een van beiden vecht. Gezien in een servertest met de kapel van de Scarlet Monastery: een healer stond het hele gevecht achter de muur met volle mana | 7b4b15d1 | b72b40b3 | hersteld, nog niet bevestigd |
+| D-86 | TC-6.476 | Een companion die naast een muur wordt opgeroepen, kan achter die muur verschijnen en komt daar tijdens een gevecht niet vandaan. CompanionService.spawnWorldBody (CompanionService.java:969) zet de companion op de volgplek zonder naar muren te kijken; CompanionTravel.spot doet dat na een teleport wel. CompanionBehavior.unstickToOwner haalt de companion niet terug zolang een van beiden vecht. Gezien in een servertest met de kapel van de Scarlet Monastery: een healer stond het hele gevecht achter de muur met volle mana | 7b4b15d1 | b72b40b3 | bevestigd in de client |
 | D-87 | TC-6.478 | Een getemd dier krijgt de naam van het wezen, "Young Stranglethorn Tiger", en niet die van zijn familie, "Cat". HunterTame.java:227 neemt beast.name over; CMaNGOS neemt de naam uit CreatureFamily.dbc en alleen zonder familie die van het wezen (Pet::CreateBaseAtCreature, Pet.cpp:1212-1215). Een macro met de naam van een wild dier selecteert daardoor de eigen pet (6.421) | 7b4b15d1 | bf84de33 | hersteld, nog niet bevestigd |
+| D-90 | TC-6.421 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd |  | open |
+| D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd |  | open |
 
 ## Uitvoeringen
 
@@ -2090,3 +2092,37 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.421 | 2026-12-28 | 7b4b15d | automatisch | 1 | ❔ onbeslist | Niets gemeten: geen wilde tijger in bereik | De pet heet zelf Young Stranglethorn Tiger, dus het script selecteerde de pet | 20261228-221522-6.421-1 |
 | TC-6.439 | 2026-12-28 | 7b4b15d | automatisch | 2 | ❔ onbeslist | Niets gemeten | Fout van het script: het wachtte in het logboek van de speler op een beet in de companion, en die staat daar niet. De tweede keer was Consoler dood sinds de eerste | 20261228-222833-6.439-1 |
 | TC-6.469 | 2026-12-28 | 7b4b15d | automatisch | 2 | ✅ pass | 12 van 28 beten zijn crushing en doen 1,42 keer zoveel; 10 van 13 klappen van de companion zijn glancing en doen 0,22 keer zoveel | De eerste keer duurde de meting te kort: 8 klappen van de companion | 20261228-223051-6.469-1 |
+| TC-6.420 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | De tijger wordt de pet naast de companion, met venster en balk, en heet Cat | Bevestigt de reparatie van D-87 | 20261229-090603-6.420-1 |
+| TC-6.34 | 2026-12-29 | c225acd | automatisch | 2 | ✅ pass | 156 threat voor 312 health, 562 ontbrak | De eerste keer sloeg de priest zelf mee door /assist, en dat gaf ook threat | 20261229-102431-6.34-1 |
+| TC-6.472 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Achter de hut valt niemand aan, aan de open kant valt VanCleef aan | Het lopen om de hoek is niet beoordeeld. Fout van het script: het draaide te laat om en het personage stierf voor het terug was | 20261229-091037-6.472-1 |
+| TC-6.439 | 2026-12-29 | c225acd | automatisch | 2 | ❔ onbeslist | Geen beet gemeten | Fout van het script: het telde een beet die de paladin helemaal overneemt niet mee. In de herhaling was de companion al dood | 20261229-091303-6.439-1 |
+| TC-6.473 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Fireball en wand worden door de muur geweigerd en komen vanaf de open kant aan | Fout van het script: alleen de controle op CMSG_CAST_SPELL faalde, omdat de lijst van 200 pakketten vol was. De speler zag wat hij moest zien | 20261229-091528-6.473-1 |
+| TC-6.475 | 2026-12-29 | c225acd | automatisch | 2 | ❔ onbeslist | Te ver weg en dood geven geen venster | Verkeerde verwachting: Drohn is door CrossFaction neutraal. In de herhaling liep het personage vast bij de kraam van Grazlix | 20261229-091749-6.475-1 |
+| TC-7.7 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Arugal roept na 0,1 s, na 13,4 s zijn er voidwalkers; 3 van de 4 gedood | Fout van het script: de vierde liep de trap af en was niet op tijd terug | 20261229-091931-7.7-1 |
+| TC-9.13 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Mograine zegt bij de ingang "Kneel before the Ashbringer!" | De kapel is niet bereikt: het personage bleef onderweg ergens tegenaan lopen | 20261229-092241-9.13-1 |
+| TC-9.7 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | De companion slaat eerst, Mograine roept, zes soorten Scarlets komen helpen en hij gebruikt Crusader Strike | De paladin stierf 30 s na het begin; er kwamen maar drie heals aan. De oorzaak is niet bekend | 20261229-092601-9.7-1 |
+| TC-6.476 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Een companion staat bij de muur en op het plein vrij, op 1 yard | Bevestigt de reparatie van D-86 | 20261229-092843-6.476-1 |
+| TC-6.477 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | De lichte wond geneest alleen Nurse, de zware beiden |  | 20261229-093012-6.477-1 |
+| TC-6.273 | 2026-12-29 | c225acd | automatisch | 2 | ✅ pass | Een plaats kost 5 silver; de wolf gaat de stal in en komt terug met naam en balk, ook na opnieuw inloggen | Met 6.273-relog erna (20261229-093435) | 20261229-093213-6.273-1 |
+| TC-6.274 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | De wolf en zijn balk blijven als de companion komt en gaat |  | 20261229-093609-6.274-1 |
+| TC-6.181 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Trade Goods toont alleen Linen Cloth en een tweede klik draait de prijzen om |  | 20261229-093927-6.181-1 |
+| TC-6.178 | 2026-12-29 | c225acd | automatisch | 2 | ✅ pass | Vijf Shiny Baubles voor 1 gold, en er is post | Met 6.178-preparation ervoor (20261229-093746) | 20261229-094125-6.178-1 |
+| TC-6.325 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Niets gemeten | Het personage kwam niet langs de uitgang van het veilinghuis | 20261229-094311-6.325-1 |
+| TC-6.153 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | 61 punten vrij voor 1 gold, de volgende keer 5 gold |  | 20261229-094544-6.153-1 |
+| TC-6.108 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Armor van 6289 naar 1450 meer, wapen van 74-76 naar 231-344 |  | 20261229-094741-6.108-1 |
+| TC-6.24 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Rank 2 staat op de balk en rank 1 is uit het boek |  | 20261229-094916-6.24-1 |
+| TC-6.471 | 2026-12-29 | c225acd | automatisch | 2 | ❔ onbeslist | Drie keer gebruikt bij 100, 83 en 67 procent, daarna bij 52 niet meer | Fout van het script: het zocht de schade aan de priest onder de verkeerde soort regel. De herhaling begon met 52 procent en kon niets beslissen | 20261229-095054-6.471-1 |
+| TC-6.379 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Calvin geeft zich over en de quest is klaar; de beloning is 27 koper | Eerst fail door een verkeerde verwachting van 25 koper: op level 70 komt er 2 koper bij in plaats van XP (QuestXp.java). Dezelfde opname opnieuw beoordeeld met 27 | 20261229-095412-6.379-1 |
+| TC-6.10 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | De Nether Drake vliegt 60 s rond en zet de speler 8 yards van het begin neer |  | 20261229-095618-6.10-1 |
+| TC-4.9 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | "Levels 10-19 cost 100 XP; you have 85." en geen lijst |  | 20261229-095856-4.9-1 |
+| TC-4.10 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | De tier kost 10 gold en Battle Shout rank 2 kost 10 silver |  | 20261229-100033-4.10-1 |
+| TC-6.358 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Tweehandszwaard, zwaard en schild kunnen op level 1, met skill 1 van 5 |  | 20261229-100215-6.358-1 |
+| TC-6.359 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | 15 soorten wapens en Shield, elk 950 koper |  | 20261229-100355-6.359-1 |
+| TC-6.361 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Met schild weigert Frost Armor en zegt het spel waarom; zonder schild werkt het |  | 20261229-100543-6.361-1 |
+| TC-6.369 | 2026-12-29 | c225acd | automatisch | 1 | ❌ fail | War Caster staat niet in de lijst van Jennea Cannon | De client laat een spell zonder rij in SkillLineAbility.dbc weg uit het venster van een classtrainer. D-91, nog niet hersteld | 20261229-100726-6.369-1 |
+| TC-6.464 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Naam in de begroeting, drie keuzes en het raadsel |  | 20261229-101016-6.464-1 |
+| TC-6.465 | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Fout antwoord houdt de quest open, het goede levert 5 silver op |  | 20261229-101203-6.465-1 |
+| TC-6.46a | 2026-12-29 | c225acd | automatisch | 1 | ✅ pass | Precies drie bodyguards, 3,0 s na het begin |  | 20261229-101352-6.46-1 |
+| TC-6.139 | 2026-12-29 | c225acd | automatisch | 2 | ❔ onbeslist | Pick Pocket: "Must be in Stealth" | Fout van het script: het zette Stealth uit, dat nog aanstond van de login ervoor. De eerste keer stond er een tafel in de weg | 20261229-103513-6.139-1 |
+| TC-6.421 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Niets gemeten: geen wilde tijger in bereik | De getemde tijger was na 74 minuten niet terug. Wijst op D-90: HunterTame.despawnBeast geeft hem geen respawn | 20261229-101954-6.421-1 |
+| TC-6.478 | 2026-12-29 | c225acd | automatisch | 1 | ❔ onbeslist | Geen naam gevraagd | Fout van het script: de eerste stappen waren voorbij voor de eerste toets | 20261229-102255-6.478-1 |

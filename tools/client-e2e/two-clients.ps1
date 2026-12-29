@@ -1,4 +1,4 @@
-# What two clients at the same time need: a second client folder, and a meeting folder in which the two runners tell each other
+# A client folder beside that of the player, and what two clients at the same time need: a meeting folder in which the two runners tell each other
 # how far they are. A file <role>.<word> in it means that this role got there: world, the name of a step that was met, or end.
 # One client folder does not do: both would write Config.wtf, the plan of the add-on and the pictures that the runner counts.
 
@@ -44,11 +44,6 @@ function Turn([string] $meet, [string] $role, $step) {
     if (!$meet -or !$step -or !$step.WaitFor) { return 'go' }
     $partner = PartnerOf $role
     if (Told $meet $partner $step.WaitFor) { 'go' } elseif (Told $meet $partner 'end') { 'gone' } else { 'wait' }
-}
-# Processes or characters that are neither of the two.
-function Strangers([string[]] $seen, [string] $meet, [string] $role, [string] $word) {
-    $known = if ($meet -and (Told $meet (PartnerOf $role) $word)) { [IO.File]::ReadAllText((Join-Path $meet "$(PartnerOf $role).$word")).Trim() }
-    @($seen | Where-Object { $_ -and $_ -ne $known })
 }
 # One verdict of the two. What one of them did not get says nothing when the other could not do its part.
 function PairVerdict($a, $b) {
