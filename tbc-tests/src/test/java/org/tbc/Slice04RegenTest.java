@@ -42,6 +42,7 @@ class Slice04RegenTest {
     void tpSl04RegenWhenFullShouldSendNothing() {
         World world = World.inMemory();
         WowClientDouble client = enter(world, HUMAN, MAGE, "Fullmage");
+        world.tick(2000);
         client.clear();
 
         world.tick(2000);

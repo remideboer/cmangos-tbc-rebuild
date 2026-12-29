@@ -4,6 +4,7 @@ import org.tbc.world.combat.AutoShot;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionBuffPolicy;
 import org.tbc.world.companion.CompanionChannel;
+import org.tbc.world.companion.CompanionForms;
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.entity.Creature;
@@ -124,7 +125,8 @@ public final class CompanionActionSelector {
             if (sp == null) {
                 continue;
             }
-            if (world.spells.rules.shieldStops(snap, sp)) {
+            if (world.spells.rules.shieldStops(snap, sp)
+                    || !CompanionForms.fits(world, snap, owner.companion.worldBody(), spellId)) {
                 continue;
             }
             if (!SpellEngine.hasPower(snap, sp)) {

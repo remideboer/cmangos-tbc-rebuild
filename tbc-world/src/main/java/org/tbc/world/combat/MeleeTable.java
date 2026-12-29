@@ -411,19 +411,24 @@ public final class MeleeTable {
             return FreeEquipment.skill(attacker.holder(), hand, attacker.level)
                     + skillRatings(attacker.holder(), hand);
         }
-        if (!(attacker instanceof Player p)) {
-            return attacker.level * 5 + (attacker.holder() == null ? 0 : skillRatings(attacker.holder(), hand));
+        Player p = attacker.holder();
+        if (p == null || p.attackTimes.claws()) {
+            return attacker.level * 5;
         }
-        if (p.attackTimes.claws()) {
-            return p.level * 5;
-        }
-        return skill(p, p.weaponSkillIdForAttack(hand), victim instanceof Player) + skillRatings(p, hand);
+        return skill(attacker, p.weaponSkillIdForAttack(hand), victim, WEAPON_SHORTFALL) + skillRatings(p, hand);
     }
 
     private static int skillRatings(Player p, int hand) {
         return (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL)
                 + (int) p.ratingBonus(CombatRatings.CR_WEAPON_SKILL_MAINHAND + hand);
     }
+
+    /**
+     * How far a companion can be short of the full skill of its level: as much as with a weapon that nobody taught, and
+     * so little defense that a normal enemy lands no crushing blows. docs/features/companion-parity.md.
+     */
+    private static final int WEAPON_SHORTFALL = 25;
+    private static final int DEFENSE_SHORTFALL = 10;
 
     private static boolean wandUser(Unit attacker) {
         return attacker.holder() != null && attacker.holder().isWandUser();
@@ -436,13 +441,19 @@ public final class MeleeTable {
                 ? full : Math.min(full, weaponSkill(attacker, victim, false));
     }
 
-    /** The skill itself; against another player a skill that is not yet full counts as full. */
-    private static int skill(Player p, int skillId, boolean full) {
+    /**
+     * The skill itself; against another player a skill that is not yet full counts as full.
+     *
+     * @param shortfall how far below the full skill of its level that of a companion can count
+     */
+    private static int skill(Unit unit, int skillId, Unit other, int shortfall) {
+        Player p = unit.holder();
         int max = p.skillMax(skillId);
         if (max == 0) {
-            return p.level * 5;
+            return unit.level * 5;
         }
-        return full ? Math.max(max, p.skillValue(skillId)) : p.skillValue(skillId);
+        int least = unit == p ? 0 : unit.level * 5 - shortfall;
+        return Math.max(other instanceof Player ? max : least, p.skillValue(skillId));
     }
 
     /**
@@ -450,11 +461,11 @@ public final class MeleeTable {
      * creatures use level×5. Unlearned falls back to level×5.
      */
     static int defenseSkill(Unit defender, Unit attacker) {
-        if (!(defender instanceof Player p)) {
-            return defender.level * 5 + (defender.holder() == null ? 0
-                    : (int) defender.holder().ratingBonus(CombatRatings.CR_DEFENSE_SKILL));
+        Player p = defender.holder();
+        if (p == null) {
+            return defender.level * 5;
         }
-        return skill(p, WeaponSkills.SKILL_DEFENSE, attacker instanceof Player)
+        return skill(defender, WeaponSkills.SKILL_DEFENSE, attacker, DEFENSE_SHORTFALL)
                 + (int) p.ratingBonus(CombatRatings.CR_DEFENSE_SKILL);
     }
 }

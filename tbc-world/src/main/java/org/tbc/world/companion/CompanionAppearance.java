@@ -59,6 +59,22 @@ public final class CompanionAppearance {
         copyMeleeStats(body, snap);
     }
 
+    /**
+     * The client draws a copy of a player for whoever has the flag. An animal is an ordinary creature without weapons in
+     * its claws.
+     */
+    static void dress(Creature body, Player snap, ItemCatalog mgr) {
+        int flags = body.getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS_2, body.showsForm() ? flags & ~UNIT_FLAG2_CLONED : flags | UNIT_FLAG2_CLONED);
+        if (body.showsForm()) {
+            for (int slot = 0; slot < 3; slot++) {
+                body.clearVirtualItem(slot);
+            }
+        } else {
+            applyVirtualWeapons(body, snap, mgr);
+        }
+    }
+
     static void applyVirtualWeapons(Creature body, Player snap, ItemCatalog mgr) {
         applyVirtualSlot(body, 0, snap.itemAt(0, Player.EQUIPMENT_SLOT_MAINHAND), mgr);
         applyVirtualSlot(body, 1, snap.itemAt(0, Player.EQUIPMENT_SLOT_OFFHAND), mgr);

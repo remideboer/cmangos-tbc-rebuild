@@ -11,7 +11,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /** Drop aura holders and their sheet modifiers. Interrupt flags follow CMaNGOS RemoveAurasWithInterruptFlags. */
-final class AuraRemoval {
+public final class AuraRemoval {
 
     private AuraRemoval() {
     }
@@ -107,14 +107,14 @@ final class AuraRemoval {
         }
     }
 
-    static boolean isForm(SpellEngine engine, int spellId) {
+    public static boolean isForm(SpellEngine engine, int spellId) {
         SpellInfo sp = engine.info(spellId);
         List<SpellInfo> extras = engine.extraEffectsOf(spellId);
         return sp != null && sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT
                 || extras != null && extras.stream().anyMatch(e -> e.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT);
     }
 
-    static void drop(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
+    public static void drop(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
         int slot = AuraSlots.slotOf(target, spellId);
         engine.cancelAura(target, spellId);
         engine.unapplyAura(target, spellId);

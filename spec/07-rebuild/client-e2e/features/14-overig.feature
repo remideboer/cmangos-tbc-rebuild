@@ -2605,6 +2605,41 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik haar weer aanspreek en met het venster open wegloop
       Dan sluit het venster en loopt ze verder
 
+    @TC-6.484 @handmatig
+    Scenario: Een companion-druïde wordt een beer en vecht als tank
+      Gegeven "Beastfriend" op tester35 heeft "Bruin" als companion opgeroepen
+      Als ik op de balk van Bruin op Bear Form klik
+      Dan zie ik een beer zonder staf, met een balk voor rage en meer health
+      Als ik de Starving Mountain Lion aanval en Bruin op dat doelwit stuur
+      Dan slaat de beer met zijn klauwen, loopt zijn rage op en gebruikt hij Growl en Maul
+      En valt de leeuw Bruin aan
+      Als ik na het gevecht nog een keer op Bear Form klik
+      Dan zie ik Bruin weer als night elf, met zijn staf en een balk voor mana
+
+    @TC-6.485 @handmatig
+    Scenario: Een beer heelt niet uit zichzelf, maar wel op bevel
+      Gegeven "Bruin" is een beer en "Beastfriend" is gewond
+      Dan blijft Bruin een beer en heelt hij niet
+      Als ik op de balk van Bruin op Healing Touch klik
+      Dan wordt Bruin weer een night elf en heelt hij mij
+      Als ik daarna op Growl klik
+      Dan verschijnt de melding dat dit een andere vorm vraagt
+
+    @TC-6.486 @handmatig
+    Scenario: Een companion leert vechten door te vechten
+      Gegeven "Beastfriend" heeft "Greenhorn" opgeroepen, die Unarmed en Defense 1 heeft
+      Als ik Greenhorn een Starving Mountain Lion laat verslaan
+      En ik uitlog en met Greenhorn zelf inlog
+      Dan staan Unarmed en Defense in het skillvenster hoger dan 1
+
+    @TC-6.487 @handmatig
+    Scenario: Een buff op spirit versnelt het herstel van mana
+      Gegeven "Wellspring" op tester35 heeft met Flash Heal een deel van haar mana verbruikt en is niet in gevecht
+      Als ik na vijf seconden kijk hoeveel mana er per twee seconden bijkomt
+      En daarna Divine Spirit op mezelf gebruik en weer vijf seconden wacht
+      Dan komt er merkbaar meer mana per twee seconden bij
+      En is Mana Regen op het karakterscherm gestegen
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

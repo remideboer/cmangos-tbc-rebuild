@@ -2091,6 +2091,10 @@ public final class AuraEngine {
     /** Aura 134 — HandleAuraModRegenInterrupt → UpdateManaRegen interrupt %. */
     private static void modManaRegenInterrupt(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
+            if (target instanceof Creature body) {
+                // Counts for the character of a companion; nobody asks this of an enemy.
+                body.manaAuras.whileCasting((sp.minDmg() + sp.maxDmg()) / 2, apply);
+            }
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -2103,6 +2107,10 @@ public final class AuraEngine {
     /** Aura 219 — HandleModManaRegen → UpdateManaRegen GetStat(misc)*amount/500. */
     private static void modManaRegenFromStat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
+            if (target instanceof Creature body) {
+                // Counts for the character of a companion; nobody asks this of an enemy.
+                body.manaAuras.fromStat(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2, apply);
+            }
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;

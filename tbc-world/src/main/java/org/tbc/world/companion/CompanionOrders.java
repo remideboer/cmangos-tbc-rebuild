@@ -36,6 +36,9 @@ public final class CompanionOrders {
         if (sp == null || body == null) {
             return;
         }
+        if (CompanionForms.click(world, companion, body, spell)) {
+            return;
+        }
         Unit unit = receiver(world, owner, body, sp, target);
         int refusal = refusal(world, owner, sp, unit);
         if (refusal != 0) {
@@ -45,6 +48,7 @@ public final class CompanionOrders {
             owner.session.send(Opcodes.SMSG_PET_CAST_FAILED, b.array());
             return;
         }
+        CompanionForms.leaveFor(world, companion, body, spell);
         companion.requestSpell(spell, unit.guid);
         if (!friend(owner, unit)) {
             owner.pet.retreating = false;
@@ -102,6 +106,10 @@ public final class CompanionOrders {
             return tool;
         }
         Creature body = owner.companion.worldBody();
+        int form = CompanionForms.refusal(world, snap, body, sp.id());
+        if (form != 0) {
+            return form;
+        }
         int state = harms(world, sp) ? world.spells.rules.stateError(world.spells, body, snap, unit, sp) : 0;
         if (state == 0) {
             state = DummySpells.companionError(world.spells, body, world.mapOf(body), unit, sp);

@@ -847,6 +847,33 @@ class MeleeTableTest {
         }
     }
 
+    /** TP-SL34-1138: a companion that never trained misses more, but not so much that it is useless. */
+    @Test
+    void theSkillOfACompanionCountsWithinLimits() {
+        Player character = new Player();
+        character.level = 20;
+        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 100, 100);
+        character.setSkill(1, WeaponSkills.SKILL_DEFENSE, 100, 100);
+        Creature body = leveled(20);
+        body.representedCharacter = character;
+        Creature v = leveled(20);
+        double trained = MeleeTable.missChance(body, v, false);
+        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 90, 100);
+        double less = MeleeTable.missChance(body, v, false);
+        assertTrue(less > trained);
+        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 1, 100);
+        double least = MeleeTable.missChance(body, v, false);
+        assertTrue(least > less);
+        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 75, 100);
+        assertEquals(least, MeleeTable.missChance(body, v, false), 0.0001);
+        character.attackTimes.form(2_500);
+        assertEquals(trained, MeleeTable.missChance(body, v, false), 0.0001, "claws need no training");
+        character.setSkill(1, WeaponSkills.SKILL_DEFENSE, 1, 100);
+        assertEquals(90, MeleeTable.defenseSkill(body, v));
+        assertEquals(100, MeleeTable.defenseSkill(body, new Player()));
+        assertEquals(1, MeleeTable.defenseSkill(character, v), "a player has no such limit");
+    }
+
     private static MeleeTable table(double r) {
         return new MeleeTable(() -> r, (min, max) -> min >= max ? min : min);
     }

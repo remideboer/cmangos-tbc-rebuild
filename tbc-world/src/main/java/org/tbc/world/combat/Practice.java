@@ -17,15 +17,22 @@ public final class Practice {
 
     /** {@code hand}: the attack type of the ability. The player who learned from it, or null. */
     public Player ability(Unit from, Unit victim, int hand) {
-        if (from instanceof Player p && teaches(victim)) {
-            return p.updateCombatSkills(false, hand, roll) ? p : null;
+        Player student = from.holder();
+        boolean defends = student == null || !teaches(victim);
+        if (defends) {
+            student = teaches(from) ? victim.holder() : null;
         }
-        return victim instanceof Player p && teaches(from) && p.updateCombatSkills(true, Unit.BASE_ATTACK, roll)
-                ? p : null;
+        if (student == null || !student.updateCombatSkills(defends, defends ? Unit.BASE_ATTACK : hand, roll)) {
+            return null;
+        }
+        if (student != from && student != victim) {
+            student.companionSavePending = true;
+        }
+        return student;
     }
 
-    /** Neither a player nor a critter teaches anything. */
+    /** Neither a player, a companion nor a critter teaches anything. */
     static boolean teaches(Unit other) {
-        return other instanceof Creature c && !c.isCritter();
+        return other instanceof Creature c && c.holder() == null && !c.isCritter();
     }
 }

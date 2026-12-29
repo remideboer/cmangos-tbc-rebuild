@@ -1871,7 +1871,7 @@ public class Unit extends Entity {
     }
 
     /** A stat with everything that counts for it. A companion has it in two parts: its character and the buffs on its body. */
-    protected int statWorth(int stat) {
+    public int statWorth(int stat) {
         return getInt(UpdateFields.UNIT_FIELD_STAT0 + stat);
     }
 
@@ -2927,9 +2927,24 @@ public class Unit extends Entity {
         ownShape();
     }
 
+    public final ManaAuras manaAuras = new ManaAuras();
+
+    private int formModel;
+
+    /** The model of a druid form or Ghost Wolf; 0 is the own body. */
+    public void showForm(int model) {
+        formModel = model;
+        ownShape();
+    }
+
+    /** Whether it looks like an animal, a tree or a moonkin. */
+    public boolean showsForm() {
+        return formModel != 0;
+    }
+
     /** RestoreDisplayId: what the unit looks like without a transform. */
-    void ownShape() {
-        setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
+    private void ownShape() {
+        setInt(UpdateFields.UNIT_FIELD_DISPLAYID, formModel != 0 ? formModel : getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
     }
 
     public void addDamageShield(int spellId, int amount, int schoolMask) {

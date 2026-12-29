@@ -45,7 +45,9 @@ final class PeriodicAuraTicks {
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL) {
-            tickPeriodicTriggerSpell(eng, caster, target, sp);
+            if (!FrenziedRegeneration.tick(eng, target, sp, send)) {
+                tickPeriodicTriggerSpell(eng, caster, target, sp);
+            }
             return true;
         }
         if (sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE) {

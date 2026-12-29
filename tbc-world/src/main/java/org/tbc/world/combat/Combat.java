@@ -79,6 +79,7 @@ public final class Combat {
 
     private final MeleeTable table;
     private final DoubleSupplier skillChanceRoll;
+    private final Practice practice = new Practice();
     /** The world replaces this with the rules of its own spells. */
     public DamageThreat threat = new DamageThreat();
 
@@ -93,6 +94,7 @@ public final class Combat {
     public Combat(MeleeTable table, DoubleSupplier skillChanceRoll) {
         this.table = table;
         this.skillChanceRoll = skillChanceRoll;
+        this.practice.roll(skillChanceRoll);
     }
 
     /** CMaNGOS GetCombinedCombatReach(forMeleeRange=true). */
@@ -641,6 +643,7 @@ public final class Combat {
         MeleeTable.Result r = land(attacker, victim, table.rollOne(attacker, victim,
                 offhand ? offhandMin(attacker) : meleeMin(attacker),
                 offhand ? offhandMax(attacker) : meleeMax(attacker), offhand));
+        practice.ability(attacker, victim, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK);
         if (r.damage() > 0) {
             victim.threatManager.add(attacker, threat.swing(attacker, r.threat(),
                     offhand ? 0 : DamageThreat.nextSwing(attacker)));

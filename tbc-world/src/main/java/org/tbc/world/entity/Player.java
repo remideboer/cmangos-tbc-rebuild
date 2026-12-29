@@ -797,18 +797,11 @@ public final class Player extends Unit {
     private int createHealth;
     private int createMana;
     private int nextLevelXp;
-    /** OCTRegenHPPerSpirit (health per second OOC) and PLAYER_FIELD_MOD_MANA_REGEN (mana per second). */
-    private float hpRegenPerSecond;
-    private float manaRegenPerSecond;
     /**
      * PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT — spirit×Meditation% + mp5 (0 without Meditation).
      * Used under the five-second rule and while in combat (same shared class pattern).
      */
     private float manaRegenInterruptPerSecond;
-    /** SPELL_AURA_MOD_MANA_REGEN_INTERRUPT — GetTotalAuraModifier (capped at 100 in UpdateManaRegen). */
-    private int manaRegenInterruptPct;
-    /** SPELL_AURA_MOD_MANA_REGEN_FROM_STAT — [stat, amount] for UpdateManaRegen mp5. */
-    private final java.util.ArrayList<int[]> manaRegenFromStatMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_EXPERTISE (240) item-neutral total for UpdateExpertise. */
     private int expertiseAuraMod;
     /** Weapon-gated MOD_EXPERTISE — [amount, equippedItemClass, subClassMask]. */
@@ -835,6 +828,12 @@ public final class Player extends Unit {
     /** CMaNGOS Player::m_spellMods — ADD_FLAT / ADD_PCT modifier lists. */
     private final org.tbc.world.spell.SpellModifiers spellMods = new org.tbc.world.spell.SpellModifiers();
     private int lastManaUseTimerMs;
+    /** What the character sheet says about it. */
+    private static final int[] MANA_REGEN = {UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN,
+        UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT};
+    private final float[] shownManaRegen = new float[MANA_REGEN.length];
+    private static final int INTELLECT = 3;
+    private static final int SPIRIT = 4;
 
     /** Passive spells that are in effect: one bit for each weapon they count for, or 0 when they are not about weapons. */
     public final java.util.Map<Integer, Integer> passives = new java.util.HashMap<>();
@@ -869,8 +868,6 @@ public final class Player extends Unit {
         for (int i = 0; i < 5; i++) {
             createStats[i] = st.stat(i);
         }
-        hpRegenPerSecond = ls.hpRegenPerSpirit(clazz, level, st.spi());
-        manaRegenPerSecond = (float) Math.sqrt(st.inte()) * ls.manaRegenPerSpirit(clazz, level, st.spi());
         // UpdateManaRegen: interrupt = mp5 + spirit×MOD_MANA_REGEN_INTERRUPT%; no Meditation → 0.
         manaRegenInterruptPerSecond = 0f;
         applyLevelStats();
@@ -1174,6 +1171,13 @@ public final class Player extends Unit {
         if (regenerateMana(d)) {
             changed.add(UpdateFields.UNIT_FIELD_POWER1);
         }
+        for (int i = 0; i < MANA_REGEN.length && session != null; i++) {
+            float now = getFloat(MANA_REGEN[i]);
+            if (now != shownManaRegen[i]) {
+                shownManaRegen[i] = now;
+                changed.add(MANA_REGEN[i]);
+            }
+        }
         return changed.stream().mapToInt(Integer::intValue).toArray();
     }
 
@@ -1208,7 +1212,7 @@ public final class Player extends Unit {
         if (cur >= maxHealth()) {
             return false;
         }
-        float add = hpRegenPerSecond;
+        float add = levelStats == null ? 0f : levelStats.hpRegenPerSpirit(clazz, level, statWorth(SPIRIT));
         if (!inCombat) {
             add *= healthRegenPctMultiplier();
         } else if (hasRegenDuringCombat()) {
@@ -1236,15 +1240,17 @@ public final class Player extends Unit {
      * or under the five-second rule (TakePower / noteManaUse).
      */
     private boolean regenerateMana(int diff) {
+        updateManaRegen();
         if (getInt(UpdateFields.UNIT_FIELD_POWER1) >= getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)) {
             return false;
         }
         boolean interrupted = lastManaUseTimerMs > 0 || inCombat;
         float fromStat = manaRegenFromStatPerSecond();
+        float percent = powerRegenPctMultiplier(0) * (standIn == null ? 1f : standIn.powerRegenPctMultiplier(0));
         // Spirit × MOD_POWER_REGEN_PERCENT; from-stat mp5 is additive (CMaNGOS UpdateManaRegen).
         float rate = interrupted
-                ? fromStat + (manaRegenInterruptPerSecond - fromStat) * powerRegenPctMultiplier(0)
-                : manaRegenPerSecond * powerRegenPctMultiplier(0) + fromStat;
+                ? fromStat + (manaRegenInterruptPerSecond - fromStat) * percent
+                : spiritMana() * percent + fromStat;
         int gain = (int) (rate * (diff / 1000));
         if (gain == 0) {
             return false;
@@ -1298,8 +1304,6 @@ public final class Player extends Unit {
             level = 1;
         }
         nextLevelXp = ls.xpForLevel(level);
-        hpRegenPerSecond = ls.hpRegenPerSpirit(CLASS_CLASSLESS, level, spi);
-        manaRegenPerSecond = (float) Math.sqrt(inte) * ls.manaRegenPerSpirit(CLASS_CLASSLESS, level, spi);
         manaRegenInterruptPerSecond = 0f;
         applyLevelStats();
         setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, POWER_RAGE_MAX);
@@ -1357,13 +1361,13 @@ public final class Player extends Unit {
         if (amount == 0) {
             return;
         }
-        manaRegenInterruptPct += apply ? amount : -amount;
+        manaAuras.whileCasting(amount, apply);
         updateManaRegen();
     }
 
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_MANA_REGEN_INTERRUPT). */
     public int manaRegenInterruptBonus() {
-        return manaRegenInterruptPct;
+        return manaAuras.whileCasting();
     }
 
     /**
@@ -1374,27 +1378,19 @@ public final class Player extends Unit {
         if (amount == 0 || stat < 0 || stat > 4) {
             return;
         }
-        if (apply) {
-            manaRegenFromStatMods.add(new int[]{stat, amount});
-        } else {
-            for (int i = 0; i < manaRegenFromStatMods.size(); i++) {
-                int[] m = manaRegenFromStatMods.get(i);
-                if (m[0] == stat && m[1] == amount) {
-                    manaRegenFromStatMods.remove(i);
-                    break;
-                }
-            }
-        }
+        manaAuras.fromStat(stat, amount, apply);
         updateManaRegen();
     }
 
     /** Mana per second of gear, plus {@code GetStat * amount / 500} from MOD_MANA_REGEN_FROM_STAT auras. */
     public float manaRegenFromStatPerSecond() {
-        float sum = gear.mp5 / 5.0f;
-        for (int[] m : manaRegenFromStatMods) {
-            sum += getInt(UpdateFields.UNIT_FIELD_STAT0 + m[0]) * m[1] / 500.0f;
-        }
-        return sum;
+        return gear.mp5 / 5.0f + manaAuras.perSecond(this) + (standIn == null ? 0f : standIn.manaAuras.perSecond(this));
+    }
+
+    /** OCTRegenMPPerSpirit: with the gear, the talents and the buffs of now. */
+    private float spiritMana() {
+        return levelStats == null ? 0f : (float) Math.sqrt(Math.max(0, statWorth(INTELLECT)))
+                * levelStats.manaRegenPerSpirit(clazz, level, statWorth(SPIRIT));
     }
 
     /**
@@ -1403,9 +1399,9 @@ public final class Player extends Unit {
      */
     public void updateManaRegen() {
         float fromStat = manaRegenFromStatPerSecond();
-        float spirit = manaRegenPerSecond;
+        float spirit = spiritMana();
         setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN, spirit + fromStat);
-        int pct = Math.min(100, manaRegenInterruptPct);
+        int pct = Math.min(100, manaAuras.whileCasting() + (standIn == null ? 0 : standIn.manaAuras.whileCasting()));
         manaRegenInterruptPerSecond = fromStat + spirit * pct / 100.0f;
         setFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT, manaRegenInterruptPerSecond);
     }
@@ -1915,8 +1911,6 @@ public final class Player extends Unit {
         createHealth = src.createHealth;
         createMana = src.createMana;
         nextLevelXp = src.nextLevelXp;
-        hpRegenPerSecond = src.hpRegenPerSecond;
-        manaRegenPerSecond = src.manaRegenPerSecond;
         manaRegenInterruptPerSecond = src.manaRegenInterruptPerSecond;
         System.arraycopy(src.createStats, 0, createStats, 0, 5);
         heroStats.copyFrom(src.heroStats);
@@ -2044,22 +2038,6 @@ public final class Player extends Unit {
         setInt(UpdateFields.PLAYER_FLAGS, flags);
     }
 
-    private int formModel;
-
-    /** The model of a druid form or Ghost Wolf; 0 is the own body. */
-    public void showForm(int model) {
-        formModel = model;
-        ownShape();
-    }
-
-    @Override
-    void ownShape() {
-        super.ownShape();
-        if (formModel != 0) {
-            setInt(UpdateFields.UNIT_FIELD_DISPLAYID, formModel);
-        }
-    }
-
     /** Unit::SetPowerType: the bar of a form starts empty. The mana of a druid stays underneath it. */
     public void usePower(int type) {
         for (int bar : new int[] {POWER_RAGE, POWER_ENERGY}) {
@@ -2185,7 +2163,7 @@ public final class Player extends Unit {
     public Creature standIn;
 
     @Override
-    protected int statWorth(int stat) {
+    public int statWorth(int stat) {
         return super.statWorth(stat) + (standIn == null ? 0 : standIn.getInt(UpdateFields.UNIT_FIELD_STAT0 + stat));
     }
 
@@ -3107,8 +3085,11 @@ public final class Player extends Unit {
             }
             int step = (getInt(base) >>> 16) & 0xFFFF;
             setSkill(slot, skillId, next, max, step);
-            dirtySkillFields.add(base);
-            dirtySkillFields.add(base + 1);
+            // The character of a companion has no client that takes them.
+            if (!dirtySkillFields.contains(base)) {
+                dirtySkillFields.add(base);
+                dirtySkillFields.add(base + 1);
+            }
             return true;
         }
         return false;

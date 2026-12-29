@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 380 | 257 | 0 | 0 | 9 | 114 |
+| Overig werk zonder eigen testpersonage | 384 | 257 | 0 | 0 | 9 | 118 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 576 | 384 | 1 | 1 | 14 | 176 |
+| **Totaal** | 580 | 384 | 1 | 1 | 14 | 180 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1164,6 +1164,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.480 | Kira Songshine blijft staan zolang haar winkel open is | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.484 | Een companion-druïde wordt een beer en vecht als tank | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.485 | Een beer heelt niet uit zichzelf, maar wel op bevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.486 | Een companion leert vechten door te vechten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.487 | Een buff op spirit versnelt het herstel van mana | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

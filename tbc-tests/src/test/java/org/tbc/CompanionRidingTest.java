@@ -154,7 +154,7 @@ class CompanionRidingTest extends NpcScriptFixture {
         p.pet.commandState = 1;
         run(200);
         assertTrue(body.isMounted());
-        helper.snapshot().setShapeshiftForm(FORM_BEAR);
+        body.setShapeshiftForm(FORM_BEAR);
         run(200);
         assertFalse(body.isMounted());
     }

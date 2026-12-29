@@ -1,0 +1,43 @@
+# A companion that shifts, trains and recovers like a player: docs/features/companion-parity.md. Login tester35, same password as tester.
+account: tester35
+characters:
+  # 18 yards from a Starving Mountain Lion of level 23 that stands alone, Hillsbrad Foothills: the spot of Bereaved (6.148).
+  - name: Beastfriend
+    tests: "6.484 - 6.486"
+    race: human
+    class: mage
+    level: 30
+    at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
+    zone: 267
+    bar: [133]                                            # Fireball, rank 1
+
+  - name: Bruin
+    tests: "companion of 6.484 and 6.485"
+    race: nightelf
+    class: druid
+    level: 30
+    at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
+    zone: 267
+    items: [35]                                           # Bent Staff: gone while it is an animal
+    spells: [6795]                                        # Growl, from the bear quest
+    bar: [5487, 6795, 6809, 5185]                         # Bear Form, Growl, Maul, Healing Touch: a companion has room for four
+
+  - name: Greenhorn
+    tests: "companion of 6.486"
+    race: human
+    class: warrior
+    level: 30
+    at: {map: 0, x: -317.7, y: -489.5, z: 57.0, o: 3.14}
+    zone: 267
+    skills: {162: 1, 95: 1}                               # Unarmed and defense never trained
+    bar: [6603]                                           # Attack
+
+  - name: Wellspring
+    tests: "6.487"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 6}                        # Theramore Combat Dummy
+    zone: 15
+    spells: [25312]                                       # Divine Spirit, rank 5
+    bar: [25312, 25235]                                   # Divine Spirit, Flash Heal

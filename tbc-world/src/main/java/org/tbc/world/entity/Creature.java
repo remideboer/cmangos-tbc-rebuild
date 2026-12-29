@@ -56,6 +56,8 @@ public final class Creature extends Unit {
     public boolean playerControlledPet;
     /** Offline character this companion body stands in for. World creatures leave this null. */
     public Player representedCharacter;
+    /** A companion that shifted by a spell since its character last looked; not one that came back in a form. */
+    public boolean justShifted;
     public boolean charmer;
     public boolean temporarySummon;
     /** WorldObject::SetActiveObjectState: it goes on when no player is near. Set it before it enters the map. */
@@ -378,7 +380,7 @@ public final class Creature extends Unit {
     }
 
     @Override
-    protected int statWorth(int stat) {
+    public int statWorth(int stat) {
         return super.statWorth(stat) + (holder() == null ? 0 : holder().getInt(UpdateFields.UNIT_FIELD_STAT0 + stat));
     }
 

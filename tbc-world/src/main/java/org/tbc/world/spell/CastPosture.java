@@ -118,6 +118,15 @@ public final class CastPosture {
         return row.attributes == GOUGE && !(seen && looking) ? SPELL_FAILED_NOT_INFRONT : 0;
     }
 
+    /**
+     * For a companion, that does not change form by itself. Only a druid keeps to its form: a warrior uses every ability
+     * in every stance. {@code form} is the one it is in or could be in.
+     */
+    public int companionError(Player character, int form, int spell) {
+        Row row = rows.get(spell);
+        return row == null || character.clazz != Player.CLASS_DRUID ? 0 : shapeError(row, form);
+    }
+
     /** Ambush, Garrote, Cheap Shot, Pounce, Ravage. */
     boolean stealthOnly(int spell) {
         Row row = rows.get(spell);

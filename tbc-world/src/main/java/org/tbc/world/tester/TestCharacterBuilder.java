@@ -144,6 +144,10 @@ final class TestCharacterBuilder {
             }
         }
         spec.skills().forEach((skill, value) -> {
+            if (SkillRange.isLevelRange(skill)) {
+                p.learnSkill(skill, value, FreeEquipment.skillMax(p, skill), 0);
+                return;
+            }
             int rank = (value + SKILLS_PER_RANK - 1) / SKILLS_PER_RANK;
             p.learnSkill(skill, value, rank * SKILLS_PER_RANK, rank);
             ProfessionSpells.grant(p, skill, mgr.skillLineAbilities, null);

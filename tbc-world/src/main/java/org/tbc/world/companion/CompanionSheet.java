@@ -6,8 +6,12 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.Forms;
 import org.tbc.world.spell.WeaponEnchants;
+import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.SheetDiff;
 import org.tbc.world.world.World;
 
 /**
@@ -47,6 +51,7 @@ final class CompanionSheet {
      */
     static void prepare(World world, Player snap) {
         snap.rememberPools();
+        Forms.forget(snap);
         snap.applyCreateFields();
         world.objectMgr.applyEquippedMelee(snap);
         int mostHealth = snap.maxHealth();
@@ -67,6 +72,10 @@ final class CompanionSheet {
         int[] fields = ints(snap);
         float[] damage = floats(snap);
         float[] speeds = speeds(snap);
+        SheetDiff shown = body.shapeshiftForm() == snap.shapeshiftForm() ? null : SheetDiff.of(body);
+        if (shown != null) {
+            shift(world, snap, body);
+        }
         WeaponEnchants.expire(snap, world.nowMs());
         if (snap.gearStale) {
             world.objectMgr.applyEquippedMelee(snap);
@@ -90,6 +99,25 @@ final class CompanionSheet {
         if (body.health() > body.maxHealth()) {
             body.setHealth(body.maxHealth());
         }
+        if (shown != null) {
+            shown.send(world.mapOf(body));
+        }
+    }
+
+    /** Another form: the claws or the weapons again, another power, and the look of it. What else changes, the sheet sees. */
+    private static void shift(World world, Player snap, Creature body) {
+        int[] before = {snap.attackTimes.weapon(Unit.BASE_ATTACK), snap.attackTimes.weapon(Unit.OFF_ATTACK)};
+        world.spells.rules.forms.follow(world.spells, snap, body,
+                Broadcaster.nearbyAndSelfSink(world.mapOf(body), body, GameMap.VISIBILITY));
+        for (int hand = 0; hand < before.length; hand++) {
+            int field = UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand;
+            body.setInt(field, Math.max(1, Math.round(body.getInt(field) * (float) snap.attackTimes.weapon(hand) / before[hand])));
+        }
+        for (int field : new int[] {UpdateFields.UNIT_FIELD_BYTES_0, UpdateFields.UNIT_FIELD_POWER2,
+            UpdateFields.UNIT_FIELD_MAXPOWER2, UpdateFields.UNIT_FIELD_POWER4}) {
+            body.setInt(field, snap.getInt(field));
+        }
+        CompanionAppearance.dress(body, snap, world.objectMgr);
     }
 
     private static void settle(World world, Player snap, Unit buffed) {

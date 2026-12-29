@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.DbcFile;
@@ -195,29 +196,31 @@ public final class Forms {
 
     /** Before the new form is on: the old one ends, and an animal slips out of roots and snares. */
     void change(SpellEngine e, Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        int rage = target instanceof Player p ? p.rage() : 0;
+        int rage = target.getInt(UpdateFields.UNIT_FIELD_POWER2);
         AuraRemoval.leaveOtherForms(e, target, sp.id(), send);
-        if (!(target instanceof Player p)) {
+        Player p = target.holder();
+        if (p == null) {
             return;
         }
         int form = sp.misc();
         if (STANCES.contains(form) && !ClasslessCharacterPolicy.isClassless(p)) {
             p.setRage(Math.min(rage, keptRage(e, p)));
+            target.setInt(UpdateFields.UNIT_FIELD_POWER2, p.rage());
         }
         boolean slips = SLIPS_AWAY.contains(form);
-        for (Unit.Aura a : List.copyOf(p.auras)) {
+        for (Unit.Aura a : List.copyOf(target.auras)) {
             if (slips && a.spellId() == NOGGENFOGGER
                     || (slips || form == Unit.FORM_GHOSTWOLF) && gives(e, a, AuraEngine.SPELL_AURA_WATER_WALK)) {
-                AuraRemoval.drop(e, p, a.spellId(), send);
+                AuraRemoval.drop(e, target, a.spellId(), send);
             }
         }
         if (slips) {
-            slipAway(e, p, send);
+            slipAway(e, target, send);
         }
     }
 
     /** Out of roots and snares. */
-    static void slipAway(SpellEngine e, Player p, BiConsumer<Integer, byte[]> send) {
+    static void slipAway(SpellEngine e, Unit p, BiConsumer<Integer, byte[]> send) {
         for (Unit.Aura a : List.copyOf(p.auras)) {
             if (gives(e, a, AuraEngine.SPELL_AURA_MOD_ROOT) || snares(e, a)) {
                 AuraRemoval.drop(e, p, a.spellId(), send);
@@ -243,15 +246,47 @@ public final class Forms {
                 || extras != null && extras.stream().anyMatch(x -> x.aura() == aura);
     }
 
-    /** The form is on; {@code cast} is false at login. The body of a companion keeps its own shape. */
+    /** The form is on; {@code cast} is false at login. The character of a companion follows in {@link #follow}. */
     void enter(SpellEngine e, Unit target, boolean cast) {
-        if (!(target instanceof Player p)) {
-            return;
+        if (target instanceof Player p) {
+            wear(e, p, p, cast);
+        } else if (target instanceof Creature body) {
+            body.justShifted = cast;
         }
+    }
+
+    /**
+     * Brings the character of a companion in the form that its body has: the auras are on the body, the talents and the
+     * claws belong to the character. True when that was another one.
+     */
+    public boolean follow(SpellEngine e, Player p, Creature body, BiConsumer<Integer, byte[]> send) {
+        int form = body.shapeshiftForm();
+        if (form == p.shapeshiftForm()) {
+            return false;
+        }
+        p.setShapeshiftForm(Unit.FORM_NONE);
+        takeOff(e, p, body, send);
+        if (form != Unit.FORM_NONE) {
+            p.setShapeshiftForm(form);
+            wear(e, p, body, body.justShifted);
+        }
+        body.justShifted = false;
+        return true;
+    }
+
+    /** Back in the own body without an aura that ends, as before a companion is summoned. */
+    public static void forget(Player p) {
+        p.setShapeshiftForm(Unit.FORM_NONE);
+        p.attackTimes.form(0);
+        ownPower(p);
+    }
+
+    /** {@code shape} is {@code p}, or the body that stands for it. */
+    private void wear(SpellEngine e, Player p, Unit shape, boolean cast) {
         int form = p.shapeshiftForm();
         Form about = forms.getOrDefault(form, PLAIN);
         int model = racial.getOrDefault(about.model(), Map.of()).getOrDefault(p.race, about.model());
-        p.showForm(model);
+        shape.showForm(model);
         p.attackTimes.form(about.attackMs());
         p.updateWeaponDamage();
         boolean cat = form == Unit.FORM_CAT;
@@ -265,23 +300,23 @@ public final class Forms {
                 furor(e, p, cat);
             }
             if (p.spells.contains(LEADER_OF_THE_PACK)) {
-                aura(e, p, LEADER_OF_THE_PACK_AURA, 0);
+                aura(e, shape, LEADER_OF_THE_PACK_AURA, 0);
             }
         }
-        if (cast && cat && p.spells.contains(TRACK_HUMANOIDS) && OTHER_TRACKING.stream().noneMatch(p::hasAura)) {
+        if (cast && cat && shape == p && p.spells.contains(TRACK_HUMANOIDS) && OTHER_TRACKING.stream().noneMatch(p::hasAura)) {
             aura(e, p, TRACK_HUMANOIDS, 0);
         }
         if (form == Unit.FORM_TREE) {
-            aura(e, p, TREE_OF_LIFE_AURA, p.getInt(UpdateFields.UNIT_FIELD_STAT0 + SPIRIT) / 4
+            aura(e, shape, TREE_OF_LIFE_AURA, p.statWorth(SPIRIT) / 4
                     + (p.gear.spells.contains(RAVEN_GODDESS) ? RAVEN_GODDESS_HEALING : 0));
         }
     }
 
-    private static void aura(SpellEngine e, Player p, int spell, int amount) {
+    private static void aura(SpellEngine e, Unit unit, int spell, int amount) {
         SpellInfo sp = e.info(spell);
         if (sp != null) {
-            TriggeredSpells.land(e, p, p, TriggeredSpells.worth(sp, amount), 0L);
-            if (p.session != null) {
+            TriggeredSpells.land(e, unit, unit, TriggeredSpells.worth(sp, amount), 0L);
+            if (unit instanceof Player p && p.session != null) {
                 p.auras.stream().filter(a -> a.spellId() == spell).findFirst().ifPresent(a ->
                         AuraSlots.sendApply(p, spell, a.durationMs(), p.session::send));
             }
@@ -304,21 +339,28 @@ public final class Forms {
 
     /** The form is off: its caster is back in the own shape, without what belonged to the form. */
     void leave(SpellEngine e, Unit target) {
-        if (!(target instanceof Player p)) {
-            return;
+        if (target instanceof Player p) {
+            takeOff(e, p, p, p.session == null ? null : p.session::send);
         }
-        p.showForm(0);
+    }
+
+    private void takeOff(SpellEngine e, Player p, Unit shape, BiConsumer<Integer, byte[]> send) {
+        shape.showForm(0);
         p.attackTimes.form(0);
         p.updateWeaponDamage();
-        if (p.clazz == Player.CLASS_DRUID) {
-            p.usePower(Player.POWER_MANA);
-        }
-        for (Unit.Aura a : List.copyOf(p.auras)) {
-            if (bound.contains(a.spellId()) && a.casterGuid() == p.guid) {
-                AuraRemoval.drop(e, p, a.spellId(), p.session == null ? null : p.session::send);
+        ownPower(p);
+        for (Unit.Aura a : List.copyOf(shape.auras)) {
+            if (bound.contains(a.spellId()) && a.casterGuid() == shape.guid) {
+                AuraRemoval.drop(e, shape, a.spellId(), send);
             }
         }
         e.rules.passives.refresh(e, p);
+    }
+
+    private static void ownPower(Player p) {
+        if (p.clazz == Player.CLASS_DRUID) {
+            p.usePower(Player.POWER_MANA);
+        }
     }
 
     private static int best(List<Integer> ranks, Player p) {

@@ -10,7 +10,7 @@ import java.util.Map;
  * @param tests rows of the test list this character is for (shown in the log only)
  * @param npc   creature template entry to stand in front of; 0 = use {@code place}
  * @param xp    XP already earned in the level
- * @param skills value per profession or other skill that no level sets
+ * @param skills value per profession, or of a weapon or defense that has to be below the maximum of the level
  * @param bar   spell ids for the main action bar, left to right
  * @param untrained knows only the weapons of its creation, not those of a weapon master
  * @param untaught knows only the spells of its creation and {@code spells}, nothing of its class trainer or class quests
