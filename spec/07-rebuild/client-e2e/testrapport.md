@@ -18,11 +18,11 @@ Laatste resultaat: 2026-12-29.
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 7 | 0 | 0 | 0 | 7 |
 | De Deadmines als eigen dungeon | 12 | 3 | 0 | 0 | 0 | 9 |
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
-| XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
+| XP-progressie en de Hero-trainer | 16 | 15 | 0 | 1 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
 | Overig werk zonder eigen testpersonage | 390 | 257 | 0 | 0 | 9 | 124 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 586 | 384 | 1 | 1 | 14 | 186 |
+| **Totaal** | 586 | 384 | 0 | 2 | 14 | 186 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -560,7 +560,7 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 | TC-6.360 | Een ongetraind wapen blijft op 5 en geeft geen crits | automatisch | ✅ pass | c0c1821 | Swords groeit naar 5/5 en blijft daar; geen crit in 35 treffers; de critkans gaat van 5% naar 0%; met de boog komt er een Shoot bij | FreeEquipment aan. |
 | TC-6.361 | Een mage met een schild kan niet casten | automatisch | ✅ pass | c225acd | Met schild weigert Frost Armor en zegt het spel waarom; zonder schild werkt het |  |
 | TC-6.368 | Met War Caster cast een mage met een schild | automatisch | ✅ pass | c0c1821 | War Caster staat in het spreukenboek en Frost Armor lukt met het schild | FreeEquipment aan. De naam komt uit de nieuwe clientpatch |
-| TC-6.369 | De class trainer leert War Caster vanaf level 40 | automatisch | ❌ fail | c225acd | War Caster staat niet in de lijst van Jennea Cannon | De client laat een spell zonder rij in SkillLineAbility.dbc weg uit het venster van een classtrainer. D-91, nog niet hersteld. Klik op de NPC zelf niet getest. D-91: open |
+| TC-6.369 | De class trainer leert War Caster vanaf level 40 | automatisch | 🔁 fail, hersteld, hertest nodig | c225acd | War Caster staat niet in de lijst van Jennea Cannon | De client laat een spell zonder rij in SkillLineAbility.dbc weg uit het venster van een classtrainer. D-91, nog niet hersteld. Klik op de NPC zelf niet getest. D-91: hersteld in `b0e5821d` |
 | TC-6.362 | Plate kost een mage hit, crit en schade | automatisch | ✅ pass | c0c1821 | Scorch gaat van gemiddeld 61,9 naar 46,4 en de critkans van 2,74% naar 0,55% | FreeEquipment aan. |
 | TC-6.363 | Een companion volgt dezelfde regels | automatisch | ✅ pass | c0c1821 | Fireball van Platemage doet 0,73 van die van Clothmage | FreeEquipment aan. |
 
@@ -1403,7 +1403,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-88 | TC-6.487 | Mana en health herstellen met de kale stats van het level: spirit en intellect van gear, talenten en buffs tellen niet mee. Player.initStatsForLevel was de enige plek die het herstel berekende; CMaNGOS rekent bij elke wijziging van een stat opnieuw (Player::UpdateManaRegen) en leest spirit bij elk herstel van health. Trof spelers en companions. Gevonden bij het lezen van de code, niet in het spel gezien | c225acdf | 78705646 | hersteld, nog niet bevestigd |
 | D-89 | TC-6.488 | Frenzied Regeneration van een beer doet niets: de spells noemen geen spell die ze starten, en PeriodicAuraTicks sloeg de tik dan over. CMaNGOS zet elke seconde hooguit 10 rage om in health (Aura::TriggerSpell, 22842, 22895, 22896 en 26999). Gevonden bij het lezen van de code, niet in het spel gezien | c225acdf | 78705646 | hersteld, nog niet bevestigd |
 | D-90 | TC-6.489 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd | 9fef2ee4 | hersteld, nog niet bevestigd |
-| D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd |  | open |
+| D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd | b0e5821d | hersteld, nog niet bevestigd |
 | D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. Waarom de healers in ronde 28 twaalf seconden niet heelden, is nog open | c225acdf | bcfa877c | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
