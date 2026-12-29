@@ -35,7 +35,30 @@ The chapel fight with the same three healers, ten times each (servertest, not th
 |---|------|---------|
 | Before | 7 of 10 | none ran out of mana |
 | Counting heals underway, by slot | 7 of 10 | two saved much mana, but the first one was at 10 percent or less after 167 to 247 seconds in 4 of 10 |
-| The one with the most mana first | not measured yet | |
+
+On 2026-12-29 by slot and by mana were replayed next to each other (servertest). The lowest mana of the three healers per fight, from the worst fight to the
+best:
+
+| Bar of the fighting companion | Order | Wins | Greater Heal | Flash Heal | Renew and shield | Fights with a healer at 10 percent or less |
+|---|---|---|---|---|---|---|
+| Mortal Strike and Whirlwind | by slot | 10 of 10 | 10-24% | 68-100% | 78-100% | 2 |
+| | most mana first | 10 of 10 | 45-89% | 46-90% | 65-94% | 0 |
+| The old bar | by slot | 13 of 20 | 10-67% | 0-100% | 81-100% | 6 |
+| | most mana first | 8 of 20 | 52-77% | 53-82% | 58-89% | 0 |
+
+The gain is in the mana, not in the fights won. The lost fights end after 300 seconds with Mograine alive: too little damage, not too little healing. 8 against
+13 can be chance: the first ten gave 3 against 9, a repeat 5 against 4.
+
+Whether the order slows the heals down was measured apart, in a simulation with the same blows for both orders (three healers of 2600, 1200 and 750 a
+heal, a friend with 7000 health, 25 or 30 fights of at most three minutes each). The heals per minute, the healing per second and the lowest health of the friend are
+the same within the noise:
+
+| Damage per second | Order | Heals per minute | Healing per second | Lowest health, average |
+|---|---|---|---|---|
+| 300 | by slot / most mana | 17.3 / 17.4 | 288 / 288 | 66% / 66% |
+| 400 | by slot / most mana | 19.9 / 19.8 | 383 / 384 | 54% / 52% |
+| 500 | by slot / most mana | 21.8 / 21.8 | 469 / 468 | 29% / 27% |
+| 1100, much mana | by slot / most mana | 47.1 / 48.0 | 1037 / 1035 | 6% / 6% |
 
 ## Undo
 
