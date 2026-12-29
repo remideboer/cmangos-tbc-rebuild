@@ -1169,7 +1169,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.486 | Een companion leert vechten door te vechten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.487 | Een buff op spirit versnelt het herstel van mana | handmatig | ⬜ niet uitgevoerd |  |  | D-88: hersteld in `78705646` |
 | TC-6.488 | Frenzied Regeneration zet rage om in health | handmatig | ⬜ niet uitgevoerd |  |  | D-89: hersteld in `78705646` |
-| TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ⬜ niet uitgevoerd |  |  | D-92: hersteld in `bcfa877c` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1400,6 +1400,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-89 | TC-6.488 | Frenzied Regeneration van een beer doet niets: de spells noemen geen spell die ze starten, en PeriodicAuraTicks sloeg de tik dan over. CMaNGOS zet elke seconde hooguit 10 rage om in health (Aura::TriggerSpell, 22842, 22895, 22896 en 26999). Gevonden bij het lezen van de code, niet in het spel gezien | c225acdf | 78705646 | hersteld, nog niet bevestigd |
 | D-90 | TC-6.421 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd |  | open |
 | D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd |  | open |
+| D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. De twaalf seconden zonder heals uit ronde 28 zijn vermoedelijk Deep Sleep (9256) van Whitemane: in de nagespeelde kapel slapen dan alle healers en de tank tien seconden | c225acdf | bcfa877c | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
