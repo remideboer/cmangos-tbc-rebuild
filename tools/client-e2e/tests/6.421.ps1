@@ -1,4 +1,5 @@
 # 6.421 The pet and the companion each follow their own orders. Run it after 6.206, which tames the tiger; 6.420 does too.
+# Row 6.489: the wild tiger that was tamed is back after an hour, and the own one is still there (D-90).
 $enemy = 'Young Stranglethorn Tiger'
 @{
     Account = 'tester15'; Character = 'Tamer'; NeedsCommit = 'bf84de33'
@@ -30,7 +31,7 @@ $enemy = 'Young Stranglethorn Tiger'
         @{ Keys = @(); Observe = @{ name = 'second'; cond = 'wait'; wait = 6; seconds = 8 } }
         @{ Keys = @('F3'); Every = 1000; Observe = @{ name = 'end'; cond = 'wait'; wait = 2; seconds = 4 } }
     )
-    NotProven = 'A click on the menu of the portrait of Outfitter; the script sends what that menu sends', 'A click on the pet bar; the script gives the same orders with /petattack and /petfollow'
+    NotProven = 'That no second wild tiger stands there (6.489)', 'A click on the menu of the portrait of Outfitter; the script sends what that menu sends', 'A click on the pet bar; the script gives the same orders with /petattack and /petfollow'
     Problem = {
         $stay = Step 'stay'; $warrior = Step 'warrior'
         if ($stay -and "$((Held 'pet' $stay.To).F.name)" -ne 'Cat') { 'the pet is not the tiger of 6.206 or 6.420' }
@@ -38,6 +39,11 @@ $enemy = 'Young Stranglethorn Tiger'
         elseif ($warrior -and !$warrior.Met -and @(Lines 'death' $enemy).Count) { 'the wild tiger died before the turn of Outfitter' }
     }
     Judge = {
+        $select = Step 'select'
+        if ($select -and $select.Met) {
+            $own = (Held 'pet' $select.To).F.name
+            Check '6.489: the wild tiger is back, and the own one is still there' ($own -eq 'Cat') "a wild one within range, own pet $own"
+        }
         $tiger = Step 'tiger'; $first = Step 'first'; $back = Step 'back'; $warrior = Step 'warrior'; $second = Step 'second'
         if (!$tiger) { return }
         $blows = { param($who, $from, $to) @(Lines 'ally' "by=$who", "to=$enemy" | Where-Object { $_.At -gt $from -and $_.At -le $to }).Count }

@@ -2132,7 +2132,7 @@ ExpectSetup 'no Doan' (Verdict ('0.00|ready|Bookworm', '30.00|setup|no Doan with
 $test = '9.7'
 $he = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
 $good = @('0.00|ready|Penitent', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'four' 0.1 6.1) + (Met 'roles' 6.2 8) + (Met 'fury' 8.1 11) + (Met 'select' 11.1 15) + '18.00|combat|on=1' + "18.00|ally|SWING_DAMAGE;spell=Attack;by=Verger;to=$he;amount=300;crit=0" + "20.50|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=100;crit=0" +
-    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + (Met 'monk' 18.2 19.2) + (Met 'blow' 19.3 20.6) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Penitent;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Penitent;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Penitent;amount=50;crit=0' +
+    "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + (Met 'hold' 18.2 19.2) + (Met 'blow' 19.3 20.6) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Penitent;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Penitent;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Penitent;amount=50;crit=0' +
     "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Penitent;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + '33.50|debuffs|names=' + (Met 'hammer' 20.7 42.7) + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 42.8 50.1) +
     '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + (Met 'reach' 56.2 62) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
     '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 62.1 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
@@ -2928,6 +2928,8 @@ Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good + '17.00|ally|SWING_DAMAGE;spell=Attack;by=Cat;to=Young Stranglethorn Tiger;amount=40;crit=0')) 'a blow that was under way'
 Expect 'PASS' (Verdict ($good + (& $hits 'Young Stranglethorn Tiger' 11 'Cat'))) 'the wild tiger strikes back'
 ExpectFail 'the tiger attacks' (Verdict ($start + (Late 'tiger' 8.7 28.7) + '28.80|done|hits=0')) 'the pet does not listen'
+if (!@((Verdict $good).Checks | Where-Object { $_.Check -match '^6\.489' -and $_.Result -eq 'pass' }).Count) { throw '6.421 says nothing about 6.489' }
+ExpectSetup 'no wild tiger' (Verdict (@('0.00|ready|Tamer') + $cat + (Met 'summon' 0.1 3) + (Met 'calm' 3.1 5.6) + '65.60|setup|no wild tiger within the range of Tame Beast' + '65.60|done|hits=0')) 'the wild tiger is not back: too early or never'
 ExpectFail 'on Stay' (Verdict ($good + (& $hits 'Outfitter' 11))) 'the companion goes along with the order for the pet'
 ExpectFail 'bar is of the tiger' (Verdict ($start + $one[0..5] + '12.00|petbar|level=39;names=Attack/Heroic Strike' + $one[6..99] + '17.00|petbar|level=30;names=Attack/Follow' + $two)) 'the companion takes the bar'
 ExpectFail 'own order' (Verdict ($start + $one + (Late 'warrior' 20.3 40.3) + '40.40|done|hits=0')) 'the companion does not listen'
@@ -4906,6 +4908,57 @@ ExpectFail 'Both heal' (Verdict (Without $good '48.1|*')) 'one heals the heavy w
 ExpectSetup 'before the wound' (Verdict ($good + (Healed 21 'Medica' 'Wounded'))) 'the role dps did not hold'
 ExpectSetup 'while the heavy' (Verdict ($good + (Healed 40 'Medica' 'Wounded'))) 'nor the second time'
 ExpectSetup 'only 354 health' (Verdict ($good -replace 'health=599', 'health=354')) 'another level'
+
+$test = '6.479'
+$turn = { param([string[]] $names) $at = 21; foreach ($name in $names) { Healed $at $name 'Wounded'; $at += 5 } }
+$begin = @('0.00|ready|Wounded', '0.50|sheet|health=599', '0.50|own|health=599') + (Met 'nurse' 0.1 13) + (Met 'medica' 13.1 16) + (Met 'roles' 16.1 19.1)
+$end = (Met 'work' 19.2 64.2) + '64.30|done|hits=0'
+Expect 'PASS' (Verdict ($begin + (& $turn 'Nurse', 'Medica', 'Nurse', 'Medica', 'Nurse', 'Medica', 'Nurse') + $end)) 'good record'
+Expect 'PASS' (Verdict ($begin + (& $turn 'Nurse', 'Medica', 'Medica', 'Nurse', 'Nurse', 'Medica') + $end)) 'twice the same one, and even'
+ExpectFail 'half of the heals' (Verdict ($begin + (& $turn 'Nurse', 'Nurse', 'Medica', 'Nurse', 'Nurse', 'Medica', 'Nurse') + $end)) 'Nurse does the most'
+ExpectFail 'take turns' (Verdict ($begin + (& $turn 'Nurse', 'Nurse', 'Nurse', 'Medica', 'Medica', 'Medica') + $end)) 'first one until her mana is gone, then the other'
+ExpectFail 'often enough' (Verdict ($begin + $end)) 'nobody heals'
+Expect 'INCONCLUSIVE' (Verdict ($begin + (& $turn 'Nurse', 'Medica', 'Nurse') + $end)) 'too few heals to compare'
+ExpectSetup 'died' (Verdict ($begin + (& $turn 'Nurse', 'Medica', 'Nurse') + '40.00|own|health=0' + $end)) 'dead by its own Life Tap'
+
+$test = '6.487'
+# The mana from a moment on, every two seconds so much more.
+$flow = { param($from, $times, $start, $more) for ($i = 0; $i -lt $times; $i++) { "$($from + 2 * $i).00|rage|now=$($start + $more * ($i + 1))" } }
+$drink = { param($calm = 30, $inspired = 45, $fighting = 45)
+    @('0.00|ready|Wellspring', '0.10|rage|now=6000', '0.10|combat|on=0') + '13.00|log|SPELL_HEAL;spell=Flash Heal;by=Wellspring;to=Wellspring;amount=0;crit=0' + '13.00|rage|now=3000' + (Met 'spend' 0.1 13) +
+    (& $flow 18 9 3000 $calm) + (Met 'rest' 13.1 21.1) + (Met 'plain' 21.2 33.2) + '35.10|rage|now=2600' + '35.20|debuffs|names=' + (Met 'spirit' 33.3 35.3) +
+    (& $flow 41 8 2600 $inspired) + (Met 'rest2' 35.4 43.4) + (Met 'inspired' 43.5 55.5) + '58.00|combat|on=1' + "58.00|log|SWING_DAMAGE;spell=Attack;by=Wellspring;to=Theramore Combat Dummy;amount=5;crit=0" + (Met 'blow' 55.6 58) +
+    (& $flow 59 6 4000 $fighting) + (Met 'fight' 58.1 70.1) + '70.20|done|hits=0' }
+Expect 'PASS' (Verdict (& $drink)) 'good record'
+Expect 'PASS' (Verdict (& $drink 30 45 44)) 'a point less by rounding'
+ExpectFail 'every two seconds' (Verdict (& $drink 0 45 45)) 'no mana comes back'
+ExpectFail 'With Divine Spirit' (Verdict (& $drink 30 30 30)) 'the buff does nothing (D-88)'
+ExpectFail 'With Divine Spirit' (Verdict (& $drink 30 0 0)) 'nothing comes any more'
+ExpectFail 'In a fight' (Verdict (& $drink 30 45 0)) 'a fight stops the mana'
+ExpectFail 'In a fight' (Verdict (& $drink 30 45 20)) 'a fight slows the mana'
+Expect 'INCONCLUSIVE' (Verdict ((& $drink) + '62.00|combat|on=0')) 'the fight was over'
+ExpectSetup 'less than five seconds' (Verdict ((& $drink) + '18.00|log|SPELL_HEAL;spell=Flash Heal;by=Wellspring;to=Wellspring;amount=0;crit=0')) 'a late heal'
+ExpectSetup 'spend 3000' (Verdict @('0.00|ready|Wellspring', '45.00|setup|the priest did not spend 3000 mana', '45.00|done|hits=0')) 'no heal at all'
+
+$test = '6.488'
+$mend = { param([double[]] $at, $rage = 10, $amount = 250)
+    $health = 7000; $now = 52
+    foreach ($moment in $at) { $health += $amount; $now -= $rage; "$moment|rage|now=$now"; "$moment|own|health=$health"; "$moment|log|SPELL_HEAL;spell=Frenzied Regeneration;by=Shifter;to=Shifter;amount=$amount;crit=0" } }
+$bear = @('0.00|ready|Shifter', '0.10|own|health=7000', '0.10|rage|now=0', '0.10|powertype|kind=0') + (Met 'no form' 0.1 13) + (Met 'off' 13.1 18.1) + (Met 'wound' 18.2 20) + '22.00|powertype|kind=1' + (Met 'bear' 20.1 22) +
+    '24.00|combat|on=1' + '24.00|log|SWING_DAMAGE;spell=Attack;by=Shifter;to=Theramore Combat Dummy;amount=100;crit=0' + (Met 'blow' 22.1 24) + '60.00|rage|now=52' + (Met 'fifty' 24.1 60)
+$end = (Met 'frenzy' 60.1 61) + (Met 'ten' 61.1 72.1) + '72.20|done|hits=0'
+$ticks = 62, 63, 64, 65, 66
+$good = $bear + (& $mend $ticks) + $end
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($bear + (& $mend $ticks[0..3]) + '65.40|rage|now=24' + '66.00|rage|now=14' + '66.00|log|SPELL_HEAL;spell=Frenzied Regeneration;by=Shifter;to=Shifter;amount=250;crit=0' + $end)) 'a blow brings rage meanwhile'
+ExpectFail 'does not come by itself' (Verdict ($good + '40.00|own|health=7300')) 'health comes back in the fight'
+ExpectFail 'can be used' (Verdict ($bear + (Late 'frenzy' 60.1 70.1) + '70.20|done|hits=0')) 'the spell does not work'
+ExpectFail 'heals every second' (Verdict ($bear + $end)) 'an icon and nothing else (D-89)'
+ExpectFail 'heals every second' (Verdict ($bear + (& $mend 62, 65, 68, 71) + $end)) 'every three seconds'
+ExpectFail 'health of the druid rises' (Verdict (Without $good '6?|own|*')) 'the log says so and the bar does not'
+ExpectFail 'at most 10 rage' (Verdict ($bear + (& $mend 62, 63, 64, 65 13) + $end)) '13 rage at once'
+ExpectFail 'at most 10 rage' (Verdict (Without $good '6?|rage|*')) 'no rage goes: health for nothing'
+ExpectSetup 'no wound' (Verdict @('0.00|ready|Shifter', '35.00|setup|the armor made no wound of 800 health', '35.00|done|hits=0')) 'the armor stays on'
 
 $test = '6.273'
 $pet = { param($at, $name) "$at|pet|name=$name;health=$(if ($name -eq 'none') { 0 } else { 100 });max=200"; "$at|petbar|level=5;names=$(if ($name -ne 'none') { 'Attack/Growl' })" }

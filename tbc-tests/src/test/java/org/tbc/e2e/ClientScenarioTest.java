@@ -21,6 +21,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.Terrain;
+import org.tbc.world.mmap.DetourNative;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
@@ -71,6 +72,13 @@ class ClientScenarioTest {
     private static final int HEAL_SECONDS = 5;
     /** ACT_COMMAND and COMMAND_ATTACK, what /petattack sends. */
     private static final int ORDER_ATTACK = 0x07000002;
+    /** COMMAND_FOLLOW, what /petfollow sends. */
+    private static final int ORDER_FOLLOW = 0x07000001;
+    /** ACT_REACTION, what /petpassive and /petdefensive send. */
+    private static final int ORDER_PASSIVE = 0x06000000;
+    private static final int ORDER_DEFENSIVE = 0x06000001;
+    private static final int CHAT_WHISPER = 7;
+    private static final int LANGUAGE_ADDON = -1;
     /** TARGET_FLAG_UNIT of the cast packet. */
     private static final int TARGET_UNIT = 2;
     private static final int LONGEST_ROUND_SECONDS = 5400;
@@ -106,10 +114,13 @@ class ClientScenarioTest {
             return;
         }
         db = DumpDatabase.open(dumps);
+        // The running server walks around walls; the rehearsal does so where java.library.path has the navigation library.
+        boolean paths = DetourNative.isLoaded();
+        System.out.println("REHEARSAL " + (paths ? "with paths around walls" : "without paths, tbcnav is not on java.library.path"));
         Path conf = dir.resolve("world.conf");
         Files.writeString(conf, "TestAccount.Enable = 1\nTestAccount.RosterDir = " + testers + "\nDataDir = " + data
                 + "\nScripts.BossDir = " + above("content/bosses")
-                + "\nmmap.enabled = 0\n");
+                + "\nmmap.enabled = " + (paths ? 1 : 0) + "\n");
         FixedChance.from("the start of the world");
         world = new World(Conf.load(conf, null), null, db, null);
         // Noon of this day, for the holidays that are on. From there every tick is as long as the next.
@@ -549,6 +560,9 @@ class ClientScenarioTest {
                 } else if (who.length > 1) {
                     client.say(world, ".companion role " + i + " " + who[1]);
                 }
+                if (who.length > 2) {
+                    makePassive(i + 1);
+                }
             }
             // The server puts a new companion beside its owner without looking for a wall; behind one it never heals.
             for (int i = 0; i < row.companions().size(); i++) {
@@ -557,6 +571,21 @@ class ClientScenarioTest {
                     problems.add(row.companions().get(i) + " appears behind a wall");
                 }
             }
+        }
+
+        /** The tenth button of the companion bar; the bar of the client says first that it is there. */
+        private void makePassive(int slot) {
+            tellBar("enable");
+            tellBar("Action;" + slot + ";10;0");
+        }
+
+        private void tellBar(String text) {
+            WowBuffer order = new WowBuffer(64);
+            order.putU32(CHAT_WHISPER);
+            order.putU32(LANGUAGE_ADDON);
+            order.putCString(p.name);
+            order.putCString("CompanionBar\t" + text);
+            client.handle(world, Opcodes.CMSG_MESSAGECHAT, order.array());
         }
 
         /** The command of the script opens the window of its NPC from where the character stands. */
@@ -585,11 +614,11 @@ class ClientScenarioTest {
             }
         }
 
-        private void sendCompanions() {
+        private void orderCompanions(int what, long whom) {
             WowBuffer order = new WowBuffer(20);
             order.putU64(p.pet.guid);
-            order.putU32(ORDER_ATTACK);
-            order.putU64(target.guid);
+            order.putU32(what);
+            order.putU64(whom);
             client.handle(world, Opcodes.CMSG_PET_ACTION, order.array());
         }
 
@@ -613,8 +642,19 @@ class ClientScenarioTest {
 
         /** Stands beside the enemy from here on; strikes once to be struck, or every second. */
         private void approach(int second) {
-            if (!row.companions().isEmpty() && p.pet != null && target.alive() && second % HEAL_SECONDS == 0) {
-                sendCompanions();
+            if (!row.companions().isEmpty() && p.pet != null && target.alive()) {
+                int fighting = second - row.contactAt();
+                if (fighting == row.followsUntil() && fighting > 0) {
+                    orderCompanions(ORDER_DEFENSIVE, 0);
+                }
+                if (!row.follows(fighting)) {
+                    if (second % HEAL_SECONDS == 0) {
+                        orderCompanions(ORDER_ATTACK, target.guid);
+                    }
+                } else if (fighting == row.followsFrom()) {
+                    orderCompanions(ORDER_PASSIVE, 0);
+                    orderCompanions(ORDER_FOLLOW, 0);
+                }
             }
             if (row.contact() != ClientScenario.Contact.MEET && row.contact() != ClientScenario.Contact.STRIKE) {
                 return;
@@ -636,7 +676,7 @@ class ClientScenarioTest {
                 p.relocate(target.x + 2, target.y, target.z, (float) Math.PI);
             }
             p.o = (float) Math.atan2(target.y - p.y, target.x - p.x);
-            boolean strike = row.contact() == ClientScenario.Contact.STRIKE || target.victim != p.guid;
+            boolean strike = row.contact() == ClientScenario.Contact.STRIKE ? !row.follows(second - row.contactAt()) : target.victim != p.guid;
             WowBuffer swing = new WowBuffer(8);
             swing.putU64(target.guid);
             client.handle(world, strike ? Opcodes.CMSG_ATTACKSWING : Opcodes.CMSG_ATTACKSTOP, strike ? swing.array() : new byte[0]);

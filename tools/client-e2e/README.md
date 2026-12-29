@@ -379,8 +379,17 @@ The world needs a new start before the round; most of these can be done once.
 | `6.379` | Calvin Montague gives up instead of dying, and has the reward | 140 | |
 | `6.10` | The Nether Drake flies a round and puts the player down again | 170 | |
 
+New for round 29:
+
+| Test | What | Seconds | Order |
+|---|---|---|---|
+| `6.479` | Two healers take turns for 45 seconds; Life Tap makes the wounds | 140 | |
+| `6.487` | Divine Spirit brings mana back faster, and a fight without spells does not slow it down (D-88) | 170 | |
+| `6.488` | Frenzied Regeneration turns at most 10 rage a second into health (D-89) | 210 | |
+| `6.421` | Also row 6.489: the wild tiger that `6.420` tamed is back (D-90) | 200 | an hour or more after `6.420` |
+
 The column `round` of `scenarios.csv` has the order of round 29: what round 28 did not decide and `6.379`, with `6.420` and
-`6.178-preparation` for what comes after them. `6.369` waits for a client patch (D-91). `6.421` waits for the repair of D-90, and then needs an hour after `6.420`. A round is at most an hour and a half. During this round a second client with somebody
+`6.178-preparation` for what comes after them. `6.369` needs the client patch of D-91 and is left out without it. `6.421` needs an hour after `6.420`. A round is at most an hour and a half. During this round a second client with somebody
 else is open, as the proof of "Playing during a round".
 
 **Nine out of ten.** A script that has to win its fight (`strike` in `scenarios.csv`) is played ten times by `ClientScenarioTest`, each time with other
@@ -388,6 +397,11 @@ blows and with the pace of the runner, and has to win nine of them. Round 27 los
 Consecration the group loses there ten times out of ten, with it seven out of ten were won, and since the warrior has Mortal Strike and Whirlwind ten
 out of ten. `mvn -f pom.xml test -pl tbc-tests -am -Dtest=ClientScenarioTest -Dclient.rows=9.7,7.7` plays the rows you name.
 The same seed does not always give the same fight; why is not found yet.
+
+The rehearsal walks around walls like the running server when it finds the navigation library: `-Djava.library.path=<folder of tbcnav.dll>` in
+`JAVA_TOOL_OPTIONS`, and on Windows without the `mingw64/bin` of Git in the PATH. Its line `REHEARSAL` says which of the two it is. Only for this class: `MMapManagerTest` expects that the library is not there. Without those paths the
+chapel is easier than in the client: fourteen of the 42 Scarlets go home after ten seconds. A script that has to win its fight needs nine of ten with paths.
+`-Dclient.pace=0.6` also walks as slowly as the runner does among many enemies.
 
 ### New in round twenty-seven
 
@@ -441,7 +455,7 @@ A case with a `-relog` script passes only when both pass. The second refuses to 
 | `6.469` | A lion five levels higher crushes a companion, which hits it with glancing blows | 130 | yes |
 | `7.5`, `7.7` | Both prisoners speak when Rethilgore dies; Arugal calls when Fenrus dies, and four voidwalkers come | 140, 220 | no |
 | `9.2` | Vorrel is glad that Vishas is dead | 160 | no |
-| `9.7` | Rows 9.7 to 9.11, now with four companions and to the end. `9.10` has no script of its own any more | 490 | no |
+| `9.7` | Rows 9.7 to 9.11, now with four companions and to the end. `9.10` has no script of its own any more | 520 | no |
 
 `6.251` has a character of its own, so it fits in one round with `6.294`. `6.415` types `.companion raid on`; `6.416` and `6.417` send what the menu sends.
 In `scenarios.csv` a last column names the companions that come along in the check before a round, with their role.
@@ -488,7 +502,7 @@ animal never comes back into the wild (`6.421`), and D-91, the client leaves War
 | `6.475` | CrossFaction makes Drohn neutral; and the stall was in the way | Without the hostile NPC, which `NpcAccessTest` has; wide around the stall |
 | `7.7` | The fourth voidwalker ran down the stairs, 80 seconds up and down | Waits a hundred seconds |
 | `9.13`, `6.325` | The route was blocked | A step aside with Q or E from the second fruitless try |
-| `9.7` | The paladin died after half a minute, with three heals; why is not known. The healers walk along and strike (D-92). The rehearsal wins another fight: there the paladin stands beside Mograine and the companions stay on him | The runner writes down health, mana and distance of the companions; script and rehearsal have to play the same fight before round 29 |
+| `9.7` | The paladin died after half a minute, with three heals; why is not known. The healers walk along and strike (D-92). The rehearsal wins another fight: there the paladin stands beside Mograine and the companions stay on him | The runner writes down health, mana and distance of the companions; for round 29 script and rehearsal play the same fight: the healers are passive and stay with the paladin, the warrior and the blows of the paladin wait for about 50 seconds |
 | `6.471` | The damage to the priest is an aura that ticks once | `SPELL_PERIODIC_DAMAGE`; once per start of the world |
 | `6.379` | The reward is 27 copper: 2 more in place of XP on level 70 | 27 |
 | `6.139` | A table in the way; then the key switched off Stealth, which was still on | Around the table, and `[nostealth]` |

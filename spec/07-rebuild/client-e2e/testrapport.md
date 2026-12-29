@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 0 | 1 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 390 | 257 | 0 | 0 | 9 | 124 |
+| Overig werk zonder eigen testpersonage | 391 | 257 | 0 | 0 | 9 | 125 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 586 | 384 | 0 | 2 | 14 | 186 |
+| **Totaal** | 587 | 384 | 0 | 2 | 14 | 187 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1067,7 +1067,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.425 | Een weggestuurd dier terugroepen met een companion erbij | automatisch | ✅ pass | 9a4c04b | Dismiss Pet stuurt de tijger weg en Call Pet haalt dezelfde terug; Outfitter blijft staan |  |
 | TC-6.426 | Call Pet en Revive Pet zonder dier | automatisch | ✅ pass | 98cf7b6 | Call Pet en Revive Pet zeggen allebei dat er geen huisdier is, zonder cast en zonder manaverbruik |  |
 | TC-6.478 | Een getemd dier heet naar zijn familie en krijgt één keer een eigen naam | automatisch | ❔ onbeslist | c225acd | Geen naam gevraagd | Fout van het script: de eerste stappen waren voorbij voor de eerste toets. D-87: hersteld in `bf84de33` |
-| TC-6.489 | Een getemd dier komt na zijn respawntijd terug in de wereld | handmatig | ⬜ niet uitgevoerd |  |  | D-90: hersteld in `9fef2ee4` |
+| TC-6.489 | Een getemd dier komt na zijn respawntijd terug in de wereld | automatisch | ⬜ niet uitgevoerd |  |  | D-90: hersteld in `9fef2ee4` |
 
 **In de neutrale modus praten en groeperen beide facties met elkaar**
 
@@ -1121,7 +1121,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.474 | Vijanden in een grot lopen over de grond | automatisch | ✅ pass | 7b4b15d | Twee Vile Familiars lopen 40 yards mee, de hoek om en de helling op, en staan aan het eind op 2,5 yards | Dezelfde opname opnieuw beoordeeld: de controle wilde een blik van voor de eerste aanval, en die kwam al na 2 s |
 | TC-6.476 | Een companion verschijnt niet achter een muur | automatisch | ✅ pass | c225acd | Een companion staat bij de muur en op het plein vrij, op 1 yard | Bevestigt de reparatie van D-86 |
 | TC-6.477 | Twee healers genezen niet dezelfde lichte wond | automatisch | ✅ pass | c225acd | De lichte wond geneest alleen Nurse, de zware beiden |  |
-| TC-6.479 | Twee healers verdelen het werk | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.479 | Twee healers verdelen het werk | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions helpen bij een ritueel**
 
@@ -1168,8 +1168,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.484 | Een companion-druïde wordt een beer en vecht als tank | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.485 | Een beer heelt niet uit zichzelf, maar wel op bevel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.486 | Een companion leert vechten door te vechten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.487 | Een buff op spirit versnelt het herstel van mana | handmatig | ⬜ niet uitgevoerd |  |  | D-88: hersteld in `78705646` |
-| TC-6.488 | Frenzied Regeneration zet rage om in health | handmatig | ⬜ niet uitgevoerd |  |  | D-89: hersteld in `78705646` |
+| TC-6.487 | Een buff op spirit versnelt het herstel van mana | automatisch | ⬜ niet uitgevoerd |  |  | D-88: hersteld in `78705646` |
+| TC-6.487b | Het karakterscherm toont dat er meer mana bijkomt | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.488 | Frenzied Regeneration zet rage om in health | automatisch | ⬜ niet uitgevoerd |  |  | D-89: hersteld in `78705646` |
 | TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ⬜ niet uitgevoerd |  |  | D-92: hersteld in `bcfa877c` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**

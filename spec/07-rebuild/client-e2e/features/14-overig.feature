@@ -2288,7 +2288,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik het met Dismiss Pet wegstuur en met Call Pet terugroep
       Dan heet het nog steeds "Mimi" en staat hernoemen niet in het menu
 
-    @TC-6.489 @handmatig
+    @TC-6.489 @auto
     Scenario: Een getemd dier komt na zijn respawntijd terug in de wereld
       Gegeven "Tamer" heeft geen dier bij zich
       Als ik de Young Stranglethorn Tiger voor mij tem
@@ -2454,12 +2454,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik op dezelfde manier onder de helft van mijn health kom
       Dan genezen ze me allebei
 
-    @TC-6.479 @handmatig
+    @TC-6.479 @auto
     Scenario: Twee healers verdelen het werk
-      Gegeven "Cornered" op tester34 roept "Nurse" en "Medica" op en geeft beide de rol healer
-      Als ik een lang gevecht voer waarin ik telkens tot ongeveer 70 procent health zak
+      Gegeven "Wounded" op tester34 roept "Nurse" en "Medica" op en geeft beide de rol healer
+      Als ik drie kwart minuut lang met Life Tap steeds health weggeef
       Dan genezen Nurse en Medica me om beurten
-      En blijft hun mana ongeveer gelijk
+      En doen ze allebei ongeveer de helft van de heals
 
   Regel: Companions helpen bij een ritueel
 
@@ -2641,17 +2641,22 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En ik uitlog en met Greenhorn zelf inlog
       Dan staan Unarmed en Defense in het skillvenster hoger dan 1
 
-    @TC-6.487 @handmatig
+    @TC-6.487 @auto
     Scenario: Een buff op spirit versnelt het herstel van mana
       Gegeven "Wellspring" op tester35 heeft met Flash Heal een deel van haar mana verbruikt en is niet in gevecht
       Als ik na vijf seconden kijk hoeveel mana er per twee seconden bijkomt
       En daarna Divine Spirit op mezelf gebruik en weer vijf seconden wacht
       Dan komt er merkbaar meer mana per twee seconden bij
-      En is Mana Regen op het karakterscherm gestegen
       Als ik de Theramore Combat Dummy met mijn wapen aanval en geen spell gebruik
       Dan komt er in dat gevecht evenveel mana bij als daarbuiten
 
-    @TC-6.488 @handmatig
+    @TC-6.487b @handmatig
+    Scenario: Het karakterscherm toont dat er meer mana bijkomt
+      Gegeven "Wellspring" op tester35 heeft het karakterscherm open op Spell
+      Als ik Divine Spirit op mezelf gebruik
+      Dan is Mana Regen op het karakterscherm gestegen
+
+    @TC-6.488 @auto
     Scenario: Frenzied Regeneration zet rage om in health
       Gegeven "Shifter" op tester12 staat bij een Theramore Combat Dummy
       En ik heb het vest, de beenstukken en de laarzen van Heavy Clefthoof uit- en weer aangetrokken, zodat ruim duizend health ontbreekt

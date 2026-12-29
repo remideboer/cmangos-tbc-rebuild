@@ -1,17 +1,18 @@
 # The chapel of the Scarlet Monastery with four companions, three of them healers. 9.7: Mograine calls everybody. 9.8: he falls and Whitemane comes.
 # 9.9: at half her health she puts everybody to sleep and brings him back. 9.11: Dominate Mind. 9.10: both die for good, she first.
 # The character has level 42: a level 70 resists every spell of them. Consecration and Righteous Fury keep more than forty
-# Scarlets on it, or they go for the healers. In eight rehearsals it never had less than 58% of its health.
+# Scarlets on it, or they go for the healers. The healers are passive: they stay with the paladin and heal, and do not walk along to strike.
+# The warrior waits for nearly a minute and the paladin only uses Consecration, so that the crowd gets thinner before Whitemane comes.
 $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
 @{
     Account = 'tester33'; Character = 'Penitent'; NeedsCommit = 'cd2238fb'
     Place = @{ map = 189; x = 1165.5; y = 1409.5; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 440
+    Seconds = 470
     Patience = 5 # Scarlets can be left: no logout, the client is closed
     Casts = $false
     Chase = $true
-    Helpers = @{ F2 = "/say .companion summon Verger`n/say .companion summon Almoner`n/say .companion summon Chaplain`n/say .companion summon Sexton"; F3 = "/say .companion role 1 healer`n/say .companion role 2 healer`n/say .companion role 3 healer"
-        F4 = "/target $she"; F5 = "/target $she`n/startattack"; F6 = "/target $enemy`n/startattack"; F7 = '/startattack'; F8 = '/petattack'; F9 = "/target $enemy"; F10 = "/stopattack`n/petfollow"; F11 = "/target Scarlet Monk`n/petattack`n/target $enemy" }
+    Helpers = @{ F2 = "/say .companion summon Verger`n/say .companion summon Almoner`n/say .companion summon Chaplain`n/say .companion summon Sexton"; F3 = "/say .companion role 1 healer`n/say .companion role 2 healer`n/say .companion role 3 healer`n/run for i=2,4 do SendAddonMessage('CompanionBar','Action;'..i..';10;0','WHISPER',UnitName('player'))end"
+        F4 = "/target $she"; F5 = "/target $she`n/startattack"; F6 = "/target $enemy`n/startattack"; F7 = '/startattack'; F8 = "/petdefensive`n/petattack"; F9 = "/target $enemy"; F10 = "/stopattack`n/petfollow"; F11 = "/petpassive`n/petfollow" }
     Watch = @{ log = $true; chat = $true; said = $true; auras = $true; enemyCast = $true; deaths = $true; control = $true; own = $true; healer = $enemy; ally = 'Verger'; enemy = $she }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
@@ -21,11 +22,12 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 20; setup = 'no Mograine with full health' } }
         # The warrior strikes first, as in round 26: D-83 sent his fight to another copy of the chapel, and D-85 left the boss without spells.
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'pull'; cond = 'ally'; kind = 'SWING_'; by = 'by=Verger'; to = "to=$enemy"; seconds = 30; setup = 'Verger did not strike Mograine first' } }
-        # Then he takes a monk, so that Mograine turns to the paladin: only on the player does the client show how long the hammer lasts.
-        @{ Keys = @('F11'); Every = 60000; Observe = @{ name = 'monk'; cond = 'wait'; wait = 1; seconds = 3 } }
+        # Then he comes back and waits, so that Mograine turns to the paladin: only on the player does the client show how long the hammer lasts.
+        @{ Keys = @('F11'); Every = 60000; Observe = @{ name = 'hold'; cond = 'wait'; wait = 1; seconds = 3 } }
         # Consecration from the start: without it they left the paladin for the healers, who died within half a minute (round 27).
         @{ Keys = @('2', 'F7', 'W:400'); Every = 900; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; to = "to=$enemy"; seconds = 40; setup = 'no blow on Mograine' } }
-        @{ Keys = @('2', 'F7'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'wait'; wait = 22; seconds = 25 } }
+        # From here to the next step the rehearsal plays the same: column follows of scenarios.csv.
+        @{ Keys = @('2', 'F10'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'wait'; wait = 52; seconds = 55 } }
         @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; ever = $true; seconds = 150; setup = 'Mograine did not fall' } }
         @{ Keys = @('F4', '2'); Every = 1200; Observe = @{ name = 'smite'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Smite'; by = "by=$she"; seconds = 30 } }
         @{ Keys = @('F5', 'W:250', '2'); Every = 700; Observe = @{ name = 'reach'; cond = 'log'; kind = 'SWING_'; to = "to=$she"; seconds = 45; setup = 'no blow on Whitemane' } }

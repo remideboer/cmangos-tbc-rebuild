@@ -17,13 +17,15 @@ import java.util.Map;
  * until {@code by} seconds; without {@code within} the test needs none, and those named may join. {@code contact} has the second at which the character stands beside it, and {@code heals} the
  * spell that the script casts on the character when it is wounded, or with {@code always} behind it as often as it is ready.
  * With {@code on Punchbag} behind it that companion gets it when it is wounded.
- * {@code companions} may be left out: who comes along, {@code Verger/Almoner healer}. They attack the target from the first contact on, also when the character itself keeps away.
+ * {@code companions} may be left out: who comes along, {@code Verger/Almoner healer passive}; one that is passive stays with the character and only heals. They attack the target from the first contact on, also when the character itself keeps away.
  * {@code talk} may be left out too: the NPC that the script speaks to with {@code .tester talk}, and the packet that opens its window.
  * {@code walks} may be left out: the points {@code x y/x y} of the {@code Route} steps of the script, all behind each other.
+ * {@code follows} may be left out: {@code 2-24}, from the second to the twenty-fourth second after the contact the companions stay
+ * with the character ({@code /petfollow}) and the character does not strike.
  */
 record ClientScenario(String test, String round, String character, String start, List<String> enemies, int within, int by,
                       Contact contact, int contactAt, int alive, int seconds, Map<Integer, Integer> casts, Map<Integer, Integer> carries,
-                      int heals, boolean always, String healed, boolean kills, boolean moves, String remark, List<String> companions, String talk, List<float[]> walks) {
+                      int heals, boolean always, String healed, boolean kills, boolean moves, String remark, List<String> companions, String talk, List<float[]> walks, int followsFrom, int followsUntil) {
     /** The runner presses its first key about 12 seconds after the login. */
     static final int FIRST_KEY_SECONDS = 12;
     private static final int FIRST_CONTACT_SECONDS = 14;
@@ -37,6 +39,11 @@ record ClientScenario(String test, String round, String character, String start,
 
     boolean inRound() {
         return !round.isEmpty() && !refused();
+    }
+
+    /** Whether the companions stay with the character so many seconds after the contact. */
+    boolean follows(int afterContact) {
+        return afterContact >= followsFrom && afterContact < followsUntil;
     }
 
     boolean needsEnemy() {
@@ -72,17 +79,19 @@ record ClientScenario(String test, String round, String character, String start,
 
     static ClientScenario parse(String line) {
         String[] c = line.split(";", -1);
-        if (c.length < 16 || c.length > 19) {
-            throw new IllegalArgumentException("16 to 19 columns expected: " + line);
+        if (c.length < 16 || c.length > 20) {
+            throw new IllegalArgumentException("16 to 20 columns expected: " + line);
         }
         String[] contact = c[7].split(" ");
+        String[] follows = c.length < 20 || c[19].isEmpty() ? new String[] {"0", "0"} : c[19].split("-");
         return new ClientScenario(c[0], c[1], c[2], c[3], c[4].isEmpty() ? List.of() : Arrays.asList(c[4].split("/")),
                 number(c[5]), number(c[6]), Contact.valueOf(contact[0].toUpperCase()),
                 contact.length > 1 ? number(contact[1]) : FIRST_CONTACT_SECONDS, number(c[8]), number(c[9]),
                 amounts(c[10]), amounts(c[11]), number(c[12].split(" ")[0]), c[12].endsWith(" always"),
                 c[12].contains(" on ") ? c[12].substring(c[12].indexOf(" on ") + 4) : "", c[13].equals("yes"), c[14].equals("yes"), c[15],
                 c.length < 17 || c[16].isEmpty() ? List.of() : Arrays.asList(c[16].split("/")),
-                c.length < 18 ? "" : c[17], c.length < 19 ? List.of() : points(c[18]));
+                c.length < 18 ? "" : c[17], c.length < 19 ? List.of() : points(c[18]),
+                number(follows[0]), number(follows[1]));
     }
 
     /** {@code -74.5 -830/-73.5 -820} */

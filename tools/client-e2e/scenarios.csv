@@ -1,4 +1,4 @@
-test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark;companions;talk;walks
+test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark;companions;talk;walks;follows
 2.1;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
 2.11;;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Alone with one bandit
 2.4;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;240;;;;;yes;Charge moves it
@@ -266,7 +266,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.474;;Caver;1 -93.5 -4294.8;Vile Familiar/Felstalker;30;12;leave;45;150;;;;;;;;;-106.7 -4288/-132 -4282.4
 6.446;;Smithling;;;;;none;1;80;;;;;;Once per start of the world;;Grumnus Steelshaper SMSG_GOSSIP_MESSAGE
 6.475;5;Shunned;1 -979 -3688.5;Brewmaster Drohn;6;12;strike 25;60;210;;;;yes;yes;Once per start of the world;;;-979 -3688.5/-970 -3686/-966 -3680/-968 -3674/-972 -3674.5/-980 -3679
-6.421;14;Tamer;any;Young Stranglethorn Tiger;34;12;none;60;200;;;;;;After 6.206 (or 6.420) and before 6.425. At least an hour after it, for the wild tiger to come back
+6.421;18;Tamer;any;Young Stranglethorn Tiger;34;12;none;60;200;;;;;;After 6.206 (or 6.420) and before 6.425. At least an hour after it, for the wild tiger to come back
 6.425;;Tamer;any;;;;none;1;140;;;;;;After 6.420, before a new start of the world
 6.423;;Midcaller;;Hulking Mountain Lion;30;12;none;60;230;688*1/7641*3;;;yes;yes;With Onlooker as companion
 6.403;;Packhunter;;Witherbark Troll/Witherbark Headhunter/Witherbark Shadowcaster;;;none;20;180;;;;;yes;Once per start of the world: the five trolls run past, and do not come back
@@ -303,7 +303,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.348;;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
 9.3;;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
 9.5;;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
-9.7;8;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;490;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer/Chaplain healer/Sexton healer
+9.7;8;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;520;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer passive/Chaplain healer passive/Sexton healer passive;;;2-60
 9.13;7;Ashbearer;189 864.6 1321.6;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;400;;;;;yes;The area trigger at the entrance makes them all friendly;;;874.7 1344/874 1385/874 1400/900 1401/949.6 1404.8/967.2 1415.5/983.2 1421.6/990.5 1428/1064 1399/1140 1399
 6.451;;Donkeyrider;;;;;none;60;310;60002*1;;;;;
 6.452;;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
@@ -326,7 +326,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.54;;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
 9.2;;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
 7.5;;Jailbreaker;33 -248 2134;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
-7.7;6;Wolfslayer;33 -145 2171.4;Fenrus the Devourer/Arugal's Voidwalker/Son of Arugal/Lupine Horror/Lupine Delusion/Shadowfang Ragetooth;20;12;strike;60;260;27139*1;;;yes;yes;Only after a new start of the world;
+7.7;6;Wolfslayer;33 -145 2171.4;Fenrus the Devourer/Arugal's Voidwalker/Son of Arugal/Lupine Horror/Lupine Delusion/Shadowfang Ragetooth/Bleak Worg/Slavering Worg/Wolfguard Worg;20;12;strike;60;260;27139*1;;;yes;yes;Only after a new start of the world. Which worgs stand in the hall is a throw of the world;
 5.7;;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
 6.468;;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
 6.469;;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag
@@ -339,7 +339,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 4.10;;Herocap;;;;;none;1;90;;;;;;Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
 6.326;;Stranger;;;;;none;1;70;;;;;;;;Quartermaster Endarin SMSG_LIST_INVENTORY
 6.359;;Novice;;;;;none;1;100;;;;;;After 6.358. Once per start of the world;;Woo Ping SMSG_GOSSIP_MESSAGE
-6.369;;Shieldmage;;;;;none;1;100;;;;;;After 6.361. Once per start of the world;;Jennea Cannon SMSG_GOSSIP_MESSAGE
+6.369;17;Shieldmage;;;;;none;1;100;;;;;;After 6.361, and only with the client patch of D-91. Once per start of the world;;Jennea Cannon SMSG_GOSSIP_MESSAGE
 6.389;;Brewnovice;;;;;none;1;80;;;;;;Once per start of the world;;Lilyssia Nightbreeze SMSG_GOSSIP_MESSAGE
 6.389-relog;;Brewnovice;;;;;none;1;50;;;;;;Right after 6.389;;
 6.392;;Clothgiver;;;;;none;1;150;;;;;;Once per start of the world;;Clavicus Knavingham SMSG_GOSSIP_MESSAGE
@@ -367,5 +367,8 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.325;10;Haggler;0 -8820.9 667.8;;;;none;1;130;;;;;yes;After 6.178-preparation. Once per start of the world;;;-8806.9 658.8/-8807.9 642.8/-8807.9 637.8/-8795.9 616.8/-8792.9 610.8
 6.471;11;Witness;;Theramore Combat Dummy;34;12;none;60;130;;;;;;;Payback
 6.379;12;Dealbreaker;;Calvin Montague;;;none;1;140;;;;;;Once per start of the world;;Calvin Montague SMSG_GOSSIP_MESSAGE
-6.478;15;Tamer;any;;;;none;1;120;;;;;;After 6.420 and 6.421
+6.478;19;Tamer;any;;;;none;1;120;;;;;;After 6.420 and 6.421
+6.479;14;Wounded;;;;;none;60;140;;;;;;Life Tap makes the wounds;Nurse/Medica;;;
+6.487;15;Wellspring;;Theramore Combat Dummy;20;12;none;60;170;25235*7/25312*1;;;;yes;;;;;
+6.488;16;Shifter;;Theramore Combat Dummy;20;12;none;60;210;9634*1;;;;yes;;;;;
 6.10;;Netherdrake;530 4271.6 2127.7;;;;none;1;170;;;;;;Flies a round of a minute;;Protectorate Nether Drake SMSG_GOSSIP_MESSAGE
