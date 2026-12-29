@@ -93,7 +93,7 @@ class Slice04RegenTest {
     }
 
     @Test
-    void tpSl04RegenWhenInCombatShouldNotHealOrSpiritMana() {
+    void tpSl04RegenWhenInCombatShouldGiveManaButNoHealth() {
         World world = World.inMemory();
         WowClientDouble client = enter(world, HUMAN, MAGE, "Fightmage");
         Player p = client.session().player();
@@ -104,9 +104,12 @@ class Slice04RegenTest {
 
         world.tick(2000);
 
-        // Combat: no spirit HP; mana uses MOD_MANA_REGEN_INTERRUPT (0 without Meditation).
+        // Combat stops the health of spirit. For mana only the last five seconds count.
         assertEquals(20, p.health());
-        assertEquals(100, p.power());
+        assertEquals(107, p.power());
+        p.noteManaUse();
+        world.tick(2000);
+        assertEquals(107, p.power());
     }
 
     @Test

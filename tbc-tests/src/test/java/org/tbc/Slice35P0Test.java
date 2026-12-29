@@ -456,7 +456,10 @@ class Slice35P0Test {
         client.clear();
         world.tick(2000);
         assertEquals(10, p.health(), "no spirit HP in combat");
-        assertEquals(50, p.power(), "combat mana uses interrupt rate (0 without Meditation)");
+        assertEquals(56, p.power(), "a fight does not stop mana");
+        p.noteManaUse();
+        world.tick(2000);
+        assertEquals(56, p.power(), "spending mana does, without Meditation");
     }
 
     /**

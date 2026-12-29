@@ -170,6 +170,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
     void lifeTapTurnsItsHealthIntoManaUnlessItWouldDie() {
         summon(Player.CLASS_WARLOCK, LIFE_TAP, 0);
         mana(1_000, 100);
+        snap.noteManaUse(); // no mana from spirit for five seconds
         fight(2_000);
         assertEquals(0, casts(body, LIFE_TAP), "never by itself");
         click(LIFE_TAP, p.guid);

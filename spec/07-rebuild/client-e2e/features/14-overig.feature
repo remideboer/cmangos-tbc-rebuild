@@ -2639,6 +2639,8 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En daarna Divine Spirit op mezelf gebruik en weer vijf seconden wacht
       Dan komt er merkbaar meer mana per twee seconden bij
       En is Mana Regen op het karakterscherm gestegen
+      Als ik de Theramore Combat Dummy met mijn wapen aanval en geen spell gebruik
+      Dan komt er in dat gevecht evenveel mana bij als daarbuiten
 
     @TC-6.488 @handmatig
     Scenario: Frenzied Regeneration zet rage om in health

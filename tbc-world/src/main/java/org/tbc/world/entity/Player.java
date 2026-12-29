@@ -799,7 +799,7 @@ public final class Player extends Unit {
     private int nextLevelXp;
     /**
      * PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT — spirit×Meditation% + mp5 (0 without Meditation).
-     * Used under the five-second rule and while in combat (same shared class pattern).
+     * Used in the five seconds after mana was spent, in combat and out of it.
      */
     private float manaRegenInterruptPerSecond;
     /** SPELL_AURA_MOD_EXPERTISE (240) item-neutral total for UpdateExpertise. */
@@ -1138,7 +1138,7 @@ public final class Player extends Unit {
 
     /**
      * CMaNGOS Player::Update → RegenerateAll every REGEN_TIME_FULL: health and rage decay only out of
-     * combat; mana uses MOD_MANA_REGEN OOC, MOD_MANA_REGEN_INTERRUPT in combat or under the five-second
+     * combat; mana uses MOD_MANA_REGEN, and MOD_MANA_REGEN_INTERRUPT under the five-second
      * rule. Returns the unit fields that changed. Ghosts/corpses skip regen.
      */
     public int[] regenerateAll(int diff) {
@@ -1236,15 +1236,15 @@ public final class Player extends Unit {
     }
 
     /**
-     * Player::Regenerate(POWER_MANA): MOD_MANA_REGEN OOC; MOD_MANA_REGEN_INTERRUPT while in combat
-     * or under the five-second rule (TakePower / noteManaUse).
+     * Player::Regenerate(POWER_MANA): MOD_MANA_REGEN; MOD_MANA_REGEN_INTERRUPT under the five-second
+     * rule (TakePower / noteManaUse). A fight makes no difference.
      */
     private boolean regenerateMana(int diff) {
         updateManaRegen();
         if (getInt(UpdateFields.UNIT_FIELD_POWER1) >= getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)) {
             return false;
         }
-        boolean interrupted = lastManaUseTimerMs > 0 || inCombat;
+        boolean interrupted = lastManaUseTimerMs > 0;
         float fromStat = manaRegenFromStatPerSecond();
         float percent = powerRegenPctMultiplier(0) * (standIn == null ? 1f : standIn.powerRegenPctMultiplier(0));
         // Spirit × MOD_POWER_REGEN_PERCENT; from-stat mp5 is additive (CMaNGOS UpdateManaRegen).

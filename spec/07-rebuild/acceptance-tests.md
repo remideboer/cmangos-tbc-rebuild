@@ -168,7 +168,7 @@ Vision-Out is not a v1 pass criterion.
 
 - [x] `TP-SL04-013` — XP bar: `PLAYER_NEXT_LEVEL_XP` **400** from `player_xp_for_level`, `PLAYER_XP` = `characters.xp` in the create-self block. (**p0_junit** `Slice04StatsTest`; not labbed)
 
-- [x] `TP-SL04-014` — Out-of-combat regen every 2000 ms: human mage 20→**23** HP (spirit × gtOCTRegenHP), 100→**107** mana (√int × spirit × gtRegenMPPerSpt); paused 5 s after a mana use; ×1.5 sitting; nothing sent at full; no spirit HP or spirit mana in combat (`MOD_MANA_REGEN_INTERRUPT` without Meditation). (**p0_junit** `Slice04RegenTest`; not labbed)
+- [x] `TP-SL04-014` — Out-of-combat regen every 2000 ms: human mage 20→**23** HP (spirit × gtOCTRegenHP), 100→**107** mana (√int × spirit × gtRegenMPPerSpt); paused 5 s after a mana use; ×1.5 sitting; nothing sent at full; no spirit HP in combat; mana only looks at the last five seconds, in combat too. (**p0_junit** `Slice04RegenTest`; not labbed)
 
 - [x] `TP-SL04-015` — Rage decays 2.5 per 2000 ms out of combat (`UNIT_FIELD_POWER2` 500→**475**, floor 0), not in combat. (**p0_junit** `Slice04RegenTest`; not labbed)
 
@@ -2294,7 +2294,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1141` — Companions like players: no skill goes above the maximum of the level. (**p0_junit** `CompanionSkillTest`; not client-tested)
 - [x] `TP-SL34-1142` — Companions like players: spirit of gear and buffs raises the mana and health a player recovers, and the client shows it. (**p0_junit** `SpiritRegenTest`; not client-tested)
 - [x] `TP-SL34-1143` — Companions like players: the buffs on the body of a companion count for its mana, Innervate too. (**p0_junit** `SpiritRegenTest`; not client-tested)
-- [x] `TP-SL34-1144` — Companions like players: Mage Armor lets a companion recover in a fight, only as long as it lasts. (**p0_junit** `SpiritRegenTest`; not client-tested)
+- [x] `TP-SL34-1144` — Companions like players: a fight itself does not stop mana; Mage Armor lets a companion that casts recover, only as long as it lasts. (**p0_junit** `SpiritRegenTest`; not client-tested)
 - [x] `TP-SL34-1145` — Companions like players: mana from a part of the intellect flows in a fight too. (**p0_junit** `SpiritRegenTest`; not client-tested)
 - [x] `TP-SL34-1091` — Custom, `.tester talk`: the selected NPC gets the packet of a right click and answers with its own window; the chat names the packet. (**p0_junit** `TesterTalkTest`; not client-tested)
 - [x] `TP-SL34-1092` — One packet by the first npc flag that fits, in the order of the client; a quest giver only when it has a mark. (**p0_junit** `TesterTalkTest`; not client-tested)

@@ -70,7 +70,7 @@ class SpiritRegenTest extends NpcScriptFixture {
     }
 
     @Test
-    @DisplayName("TP-SL34-1144: Mage Armor lets a companion recover in a fight, and only as long as it lasts")
+    @DisplayName("TP-SL34-1144: Mage Armor lets a companion that casts recover in a fight, and only as long as it lasts")
     void mageArmorWorksInAFight() {
         Creature body = companion();
         apply(body, SPIRIT_BUFF);
@@ -82,6 +82,17 @@ class SpiritRegenTest extends NpcScriptFixture {
     }
 
     @Test
+    @DisplayName("TP-SL34-1144: a fight itself does not stop the mana of a companion that spends none")
+    void aFightDoesNotStopMana() {
+        Creature body = companion();
+        apply(body, SPIRIT_BUFF);
+        int calm = gain(body, UpdateFields.UNIT_FIELD_POWER1, this::pass);
+        body.inCombat = true;
+        assertTrue(calm > 0);
+        assertEquals(calm, gain(body, UpdateFields.UNIT_FIELD_POWER1, this::pass), 1);
+    }
+
+    @Test
     @DisplayName("TP-SL34-1145: mana from a part of the intellect flows in a fight too")
     void manaFromIntellect() {
         Creature body = companion();
@@ -90,9 +101,10 @@ class SpiritRegenTest extends NpcScriptFixture {
         assertEquals(expected, gain(body, UpdateFields.UNIT_FIELD_POWER1, () -> fighting(body)), 2);
     }
 
-    /** Without an enemy the fight is over after every step. */
+    /** In a fight, and it has just spent mana. Without an enemy the fight is over after every step. */
     private void fighting(Creature body) {
         body.inCombat = true;
+        p.companions[0].snapshot().noteManaUse();
         pass();
     }
 

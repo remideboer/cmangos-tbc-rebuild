@@ -41,11 +41,12 @@ Rémi, 2026-12-29: companions equal to players: druid forms so that a bear can t
   regenerated as if they were naked and without buffs. Players get the same repair, because 2.4.3 works that way.
 - For a companion the stats of the buffs on its body count, and buffs that work on the regeneration itself, such as Mage Armor and Innervate.
 
+- In a fight spirit gives mana too, once five seconds have passed without spending any, as in 2.4.3. Rémi chose this on 2026-12-29; since commit
+  `9f527a5dd` a fight stopped it. Health from spirit still waits for the end of the fight.
+
 ## What stays as it was
 
 - Enemies, own pets and totems.
-- In a fight nobody regenerates mana from spirit without a talent or buff for it. 2.4.3 only looks at the last five seconds, but commit `9f527a5dd`
-  chose this on purpose, so it is not changed here.
 - Which target and which spell of its bar a companion chooses.
 
 ## How
