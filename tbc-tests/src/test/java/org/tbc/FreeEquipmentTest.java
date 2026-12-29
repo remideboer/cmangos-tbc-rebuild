@@ -24,12 +24,17 @@ import org.tbc.world.spell.Proficiencies;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.training.FreeEquipment;
+import org.yaml.snakeyaml.Yaml;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -428,6 +433,37 @@ class FreeEquipmentTest extends NpcScriptFixture {
         p.clazz = 1;
         world.objectMgr.trainerClass.put(trainer.entry, 1);
         assertEquals(List.of(FIREBALL), offered(trainer), "a warrior has no use for it");
+    }
+
+    /** TP-SL34-1153, D-91: what the server adds to a class trainer has a row for that class in the client patch, or nobody sees it. */
+    @Test
+    void theClientCanShowWhatIsAddedToAClassTrainer() throws Exception {
+        int added = 0;
+        for (int clazz : List.of(1, 2, 3, 4, 5, 7, 8, 9, 11)) {
+            p.clazz = clazz;
+            for (TrainerSpell row : FreeEquipment.offers(p, true, List.of())) {
+                Object classes = skillLineRow(row.spell()).get("ClassMask");
+                assertTrue(classes instanceof Integer mask && (mask & 1 << clazz - 1) != 0,
+                        "spell " + row.spell() + " for class " + clazz + ": " + classes);
+                added++;
+            }
+        }
+        assertEquals(4, added);
+    }
+
+    private static Map<?, ?> skillLineRow(int spell) throws Exception {
+        try (Stream<Path> files = Files.list(Path.of(System.getProperty("user.dir")).resolve("../content/spells"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".yaml")).toList()) {
+                for (Object doc : new Yaml().loadAll(Files.readString(file))) {
+                    if (doc instanceof Map<?, ?> delta && Integer.valueOf(spell).equals(delta.get("id"))
+                            && delta.get("client") instanceof Map<?, ?> client
+                            && client.get("SkillLineAbility") instanceof Map<?, ?> row) {
+                        return row;
+                    }
+                }
+            }
+        }
+        return Map.of();
     }
 
     private Creature trainer(int type, TrainerSpell... rows) {

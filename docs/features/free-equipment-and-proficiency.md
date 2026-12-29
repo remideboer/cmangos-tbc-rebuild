@@ -77,6 +77,9 @@ Training heavier armor than the class standard is not part of the first version 
 
 - Install the client patch again (`content/install-client-patch.bat`). It gives War Caster (60001) a name, and shows the weapon
   skills to every class: without it the client leaves them out of the list of the trainer and the skill window.
+- War Caster stands under the header Shield (D-91). A class trainer shows a spell only when `SkillLineAbility.dbc` of the client
+  has a row for it, for the class and race of the player, with a skill line that `SkillRaceClassInfo.dbc` opens for them. The
+  patch has that row for priest, mage, warlock and druid. A new spell for a class trainer needs `client.SkillLineAbility` too.
 - The server tells the client that every kind of weapon and armor is fine, so nothing is red for its kind.
 - Not known: whether the client refuses an item for level or class before it asks the server. Before `db5d8afb` the server
   asked nothing and everyone could wear everything, which suggests that it does not. TC-6.358 decides.

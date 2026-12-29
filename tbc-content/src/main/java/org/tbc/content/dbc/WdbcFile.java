@@ -167,6 +167,16 @@ public final class WdbcFile {
         return -1;
     }
 
+    /** Append a row that has only its id. */
+    public void appendEmptyRecord(int id) {
+        if (findRecordIndexById(id) >= 0) {
+            throw new IllegalArgumentException("record id=" + id + " is taken");
+        }
+        int[] row = new int[fieldCount];
+        row[0] = id;
+        records.add(row);
+    }
+
     /** Append a row when no identical row exists. */
     public void appendUniqueRecord(int... values) {
         if (values == null || values.length != fieldCount) {

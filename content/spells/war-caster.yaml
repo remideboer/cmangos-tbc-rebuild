@@ -9,3 +9,8 @@ client:
     EquippedItemSubClassMask: 0
     SpellName0: War Caster
     SpellDescription0: You can cast spells while you carry a shield, but your chance to hit is lower.
+  # Without a row the client leaves the spell out of the window of a class trainer. The header there is this skill line: Shield.
+  SkillLineAbility:
+    SkillLine: 433
+    ClassMask: 1424                                       # priest 16, mage 128, warlock 256, druid 1024
+    MinSkillLineRank: 1
