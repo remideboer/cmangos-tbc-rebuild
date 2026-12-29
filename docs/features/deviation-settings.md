@@ -25,6 +25,8 @@ All are read when the world starts. A key that is not in the file is on, so noth
 | `AllFlightPaths.Enable` | every flight master of the own side or a neutral one flies everywhere ([feature](all-flight-paths.md)) | only paths that the character has found |
 | `CalmPace.Enable` | on foot and out of combat a character runs at `CalmPace.Speed`, 4.75 yards per second ([feature](calm-pace.md)) | 7 yards per second |
 
+The walking speed is a number, not a checkbox: `CalmPace.WalkSpeed`, by default the 2.5 of 2.4.3 ([feature](calm-pace.md)).
+
 The launcher also has boxes for two older settings that stay off by default: `Hero.TrainerXp.Enable` and `WorldSim.Enable`.
 `CrossFactionNeutral`, `HunterBeastControlSpells`, `FreeEquipment.Enable`, `TravelDonkey.Enable` and `Holidays.Enable` already
 had one.

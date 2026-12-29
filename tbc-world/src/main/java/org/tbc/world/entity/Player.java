@@ -2895,6 +2895,19 @@ public final class Player extends Unit {
         session.send(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE, b.array());
     }
 
+    /** CMaNGOS SetSpeedRate MOVE_WALK for client-controlled: like the swimming speed, without the u8 of a run. */
+    @Override
+    protected void sendWalkSpeedChange() {
+        if (session == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(17);
+        b.putPackedGuid(guid);
+        b.putU32(moveOrderCounter++);
+        b.putFloat(walkSpeed());
+        session.send(Opcodes.SMSG_FORCE_WALK_SPEED_CHANGE, b.array());
+    }
+
     /**
      * CMaNGOS SetSpeedRate MOVE_SWIM for client-controlled: SMSG_FORCE_SWIM_SPEED_CHANGE
      * = packed guid + order counter + float GetSpeed (no u8 tracking byte; Unit.cpp).

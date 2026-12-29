@@ -471,6 +471,8 @@ public class Unit extends Entity {
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
     private float runSpeedRate = 1.0f;
+    public static final float BASE_WALK_SPEED = 2.5f;
+    private float walkSpeed = BASE_WALK_SPEED;
     /** Custom: the part of the running speed that is left on foot at peace; 1 = all of it. */
     private float footPace = 1.0f;
     /** Percent from which something is meant to get along faster: Aspect of the Cheetah, Ghost Wolf, Travel Form, Sprint. */
@@ -3394,6 +3396,18 @@ public class Unit extends Entity {
     public void restoreOriginalFaction() {
     }
 
+    public float walkSpeed() {
+        return walkSpeed;
+    }
+
+    /** Custom: docs/features/calm-pace.md. Nothing else changes how fast somebody walks (Unit::UpdateSpeed MOVE_WALK). */
+    public void walkSpeed(float yardsPerSecond) {
+        if (yardsPerSecond != walkSpeed) {
+            walkSpeed = yardsPerSecond;
+            sendWalkSpeedChange();
+        }
+    }
+
     public float runSpeed() {
         return runSpeedRate * BASE_RUN_SPEED;
     }
@@ -3579,6 +3593,10 @@ public class Unit extends Entity {
         b.putPackedGuid(guid);
         b.putFloat(runSpeed());
         messageToSet.accept(Opcodes.SMSG_SPLINE_SET_RUN_SPEED, b.array());
+    }
+
+    /** Only a player's client has to be told: a creature's path names its own pace. */
+    protected void sendWalkSpeedChange() {
     }
 
     /** Non-player: SMSG_SPLINE_SET_SWIM_SPEED packed guid + float speed. */

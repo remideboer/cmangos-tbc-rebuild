@@ -167,9 +167,10 @@ public final class StockPets {
         if (motion.type() != MotionMaster.CHASE || motion.target() != to) {
             motion.moveChase(to, to == owner ? FOLLOW_DISTANCE : CASTERS.contains(body.entry) ? CASTER_DISTANCE : -1f);
         }
+        body.walkSpeed(owner.walkSpeed());
         body.keepsUpWith = to == owner ? owner.runSpeed() : 0f;
         motion.chaseSpeed(to == owner && KeepingStep.moves(owner)
-                ? KeepingStep.speed(KeepingStep.pace(owner), (float) body.distance2d(owner) - FOLLOW_DISTANCE)
+                ? KeepingStep.speed(owner, KeepingStep.pace(owner), (float) body.distance2d(owner) - FOLLOW_DISTANCE)
                 : Unit.BASE_RUN_SPEED);
         float x = body.x;
         float y = body.y;

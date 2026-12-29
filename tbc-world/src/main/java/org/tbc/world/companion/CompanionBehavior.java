@@ -1587,6 +1587,7 @@ public final class CompanionBehavior {
         }
         float oldX = body.x;
         float oldY = body.y;
+        body.walkSpeed(owner.walkSpeed());
         SurfaceQuery surfaces = world.surfaces();
         int steps = CompanionService.followSteps(owner, c.snapshot(), slot);
         float[] slotPos = steps == CompanionService.flankSteps(slot)
@@ -1803,14 +1804,14 @@ public final class CompanionBehavior {
     static float followSpeed(Player owner, float distanceToGoal) {
         float pace = followPace(owner);
         if (!KeepingStep.moves(owner) && distanceToGoal <= FOLLOW_REPATH_RANGE) {
-            return UpdateBuilder.WALK;
+            return owner.walkSpeed();
         }
-        // The client shows more than a walk as a run.
-        return pace <= UpdateBuilder.WALK ? pace : KeepingStep.speed(pace, distanceToGoal);
+        return pace <= UpdateBuilder.WALK && !KeepingStep.walks(owner) ? pace
+                : KeepingStep.speed(owner, pace, distanceToGoal);
     }
 
     private static float followPace(Player owner) {
-        return CompanionRiding.rides(owner) ? CompanionRiding.speed(owner) : KeepingStep.pace(owner);
+        return CompanionRiding.rides(owner) && !KeepingStep.walks(owner) ? CompanionRiding.speed(owner) : KeepingStep.pace(owner);
     }
 
     /** How far its place moves before it gets a new way. */

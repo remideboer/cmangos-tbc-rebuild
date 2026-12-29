@@ -8,6 +8,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.Conf;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.Deviation;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -39,6 +40,7 @@ class CalmPaceTest extends NpcScriptFixture {
     void settingsBack() {
         Deviation.reset();
         CalmPace.speed(CalmPace.DEFAULT_SPEED);
+        CalmPace.walk(Unit.BASE_WALK_SPEED);
     }
 
     /** What the last speed packet tells the client. */
@@ -110,17 +112,28 @@ class CalmPaceTest extends NpcScriptFixture {
     }
 
     private float chosen(Path dir, String value) throws Exception {
+        configure(dir, "CalmPace.Speed = " + value);
+        return p.runSpeed();
+    }
+
+    private void configure(Path dir, String line) throws Exception {
         Path file = dir.resolve("mangosd.conf");
-        Files.writeString(file, "CalmPace.Speed = " + value + "\n");
+        Files.writeString(file, line + "\n");
         CalmPace.configure(Conf.load(file, null));
         run(100);
-        return p.runSpeed();
     }
 
     /** TP-SL34-1039: the block that creates a character has its real speeds, also for itself after a loading screen. */
     @Test
     void aLoadingScreenDoesNotBringTheFullSpeedBack() {
         run(100);
+        WowBuffer b = speeds();
+        assertEquals(UpdateBuilder.WALK, b.getFloat(), 0.001f);
+        assertEquals(CALM, b.getFloat(), 0.001f);
+    }
+
+    /** The create block of the character, from its speeds on. */
+    private WowBuffer speeds() {
         WowBuffer b = new WowBuffer(UpdateBuilder.createUnit(p, true, 0));
         b.getU32();
         b.getU8();
@@ -128,13 +141,16 @@ class CalmPaceTest extends NpcScriptFixture {
         b.getPackedGuid();
         b.skip(2);
         MovementInfo.readC2s(b);
-        assertEquals(UpdateBuilder.WALK, b.getFloat(), 0.001f);
-        assertEquals(CALM, b.getFloat(), 0.001f);
+        return b;
     }
 
     /** TP-SL34-1040: others see the character move at the speed that its client confirmed. */
     @Test
     void anotherPlayerGetsTheSpeedToo() {
+        assertWatcherSees(Opcodes.CMSG_FORCE_RUN_SPEED_CHANGE_ACK, Opcodes.SMSG_SPLINE_SET_RUN_SPEED, CALM);
+    }
+
+    private void assertWatcherSees(int confirmed, int shown, float speed) {
         WowClientDouble other = enter(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"), "Watcher", 1);
         other.session().player().relocate(p.x + 2, p.y, p.z, 0);
         run(100);
@@ -147,11 +163,65 @@ class CalmPaceTest extends NpcScriptFixture {
         m.y = p.y;
         m.z = p.z;
         m.write(ack, false, p.guid, 0);
-        ack.putFloat(CALM);
-        client.handle(world, Opcodes.CMSG_FORCE_RUN_SPEED_CHANGE_ACK, ack.array());
-        assertTrue(other.saw(Opcodes.SMSG_SPLINE_SET_RUN_SPEED));
-        WowBuffer b = new WowBuffer(other.payload(Opcodes.SMSG_SPLINE_SET_RUN_SPEED));
+        ack.putFloat(speed);
+        client.handle(world, confirmed, ack.array());
+        assertTrue(other.saw(shown));
+        WowBuffer b = new WowBuffer(other.payload(shown));
         assertEquals(p.guid, b.getPackedGuid());
-        assertEquals(CALM, b.getFloat(), 0.001f);
+        assertEquals(speed, b.getFloat(), 0.001f);
+    }
+
+    /** TP-SL34-1120: by default nobody hears of a walking speed; a chosen one reaches the client once, also in a fight. */
+    @Test
+    void theWalkingSpeedCanBeChosen(@TempDir Path dir) throws Exception {
+        client.clear();
+        run(1_000);
+        assertFalse(client.saw(Opcodes.SMSG_FORCE_WALK_SPEED_CHANGE), "2.5 is what the client has");
+        Deviation.CALM_PACE.set(false);
+        configure(dir, "CalmPace.WalkSpeed = 3.5");
+        WowBuffer b = new WowBuffer(client.payload(Opcodes.SMSG_FORCE_WALK_SPEED_CHANGE));
+        assertEquals(p.guid, b.getPackedGuid());
+        b.getU32();
+        assertEquals(3.5f, b.getFloat(), 0.001f, "no byte before the speed, as there is for a run");
+        assertEquals(0, b.remaining());
+        client.clear();
+        p.inCombat = true;
+        run(1_000);
+        assertFalse(client.saw(Opcodes.SMSG_FORCE_WALK_SPEED_CHANGE));
+    }
+
+    /** TP-SL34-1121: from 1 to 4.5, so that a walk is never faster than a run; what is no number counts as 2.5. */
+    @Test
+    void theWalkingSpeedHasLimits(@TempDir Path dir) throws Exception {
+        assertEquals(1f, walking(dir, "0"), 0.001f);
+        assertEquals(4.5f, walking(dir, "9"), 0.001f);
+        assertEquals(2.5f, walking(dir, "slow"), 0.001f);
+        assertEquals(2.5f, walking(dir, "NaN"), 0.001f);
+    }
+
+    private float walking(Path dir, String value) throws Exception {
+        configure(dir, "CalmPace.WalkSpeed = " + value);
+        return p.walkSpeed();
+    }
+
+    /** TP-SL34-1122: walking is no way out of a slow. */
+    @Test
+    void aSlowHoldsAFastWalkerToo() {
+        CalmPace.walk(4.5f);
+        aura(DAZED, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -40);
+        run(100);
+        assertEquals(CALM * 0.6f, p.walkSpeed(), 0.001f);
+        world.spells.unapplyAura(p, DAZED);
+        run(100);
+        assertEquals(4.5f, p.walkSpeed(), 0.001f);
+    }
+
+    /** TP-SL34-1123: after a loading screen, and for others that see the character walk. */
+    @Test
+    void theWalkingSpeedIsInTheCreateBlockAndForOthers() {
+        CalmPace.walk(3.5f);
+        run(100);
+        assertEquals(3.5f, speeds().getFloat(), 0.001f);
+        assertWatcherSees(Opcodes.CMSG_FORCE_WALK_SPEED_CHANGE_ACK, Opcodes.SMSG_SPLINE_SET_WALK_SPEED, 3.5f);
     }
 }

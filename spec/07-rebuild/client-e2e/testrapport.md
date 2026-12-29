@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-29.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 15 | 1 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 387 | 257 | 0 | 0 | 9 | 121 |
+| Overig werk zonder eigen testpersonage | 390 | 257 | 0 | 0 | 9 | 124 |
 | Scarlet Monastery als eigen dungeon | 15 | 6 | 0 | 1 | 2 | 6 |
-| **Totaal** | 583 | 384 | 1 | 1 | 14 | 183 |
+| **Totaal** | 586 | 384 | 1 | 1 | 14 | 186 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1238,6 +1238,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | a3c6597 | Bij 4,9 yards per seconde blijft de companion binnen 4,1 yards en de imp binnen 10; beiden lopen door zonder stops of sprintjes | Bevestigt de reparatie van D-80 |
 | TC-6.470 | Companions en de eigen pet zwemmen even snel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.463 | Het vinkje voor rustiger rennen uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.481 | Loop- en rensnelheid instellen in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.482 | Lopen en rennen op de ingestelde snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.483 | Companions en de eigen pet lopen mee op de ingestelde snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 

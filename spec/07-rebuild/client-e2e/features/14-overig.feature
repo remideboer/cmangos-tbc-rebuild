@@ -2925,6 +2925,30 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met "Stroller" op tester31 ten noorden van Goldshire ren
       Dan ren ik op de volle snelheid van 2.4.3
 
+    @TC-6.481 @handmatig
+    Scenario: Loop- en rensnelheid instellen in de launcher
+      Als ik in de launcher het tabblad Settings open
+      Dan staan er twee velden: lopen op 2.50 en rennen buiten gevecht op 4.75
+      Als ik lopen op 4.00 zet en rennen op 6.00, en de launcher opnieuw open
+      Dan staan die waarden er nog
+      Als ik het vinkje "Calm running speed out of combat" uitzet
+      Dan is het veld voor rennen grijs en dat voor lopen niet
+
+    @TC-6.482 @handmatig
+    Scenario: Lopen en rennen op de ingestelde snelheid
+      Gegeven lopen staat op 4.00 en rennen op 6.00, en de worldserver is opnieuw gestart
+      Als ik met "Stroller" op tester31 ten noorden van Goldshire loop
+      Dan gaat dat duidelijk sneller dan gewoon lopen, met de loopanimatie, en springt mijn personage nooit terug
+      Als ik ren
+      Dan gaat dat sneller dan lopen en iets langzamer dan in een gevecht
+
+    @TC-6.483 @handmatig
+    Scenario: Companions en de eigen pet lopen mee op de ingestelde snelheid
+      Gegeven lopen staat op 4.00 en de worldserver is opnieuw gestart
+      En "Rambler" op tester23 heeft de eigen imp en "Outrider" als companion bij zich
+      Als ik een halve minuut rechtdoor loop
+      Dan lopen beide naast of vlak achter mij, zonder te rennen en zonder telkens te wachten
+
   Regel: Companions reizen mee met de Hearthstone van hun baas
 
     @TC-6.433 @auto

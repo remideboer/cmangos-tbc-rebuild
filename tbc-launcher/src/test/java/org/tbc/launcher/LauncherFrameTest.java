@@ -7,6 +7,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import javax.swing.JButton;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
@@ -332,6 +333,61 @@ class LauncherFrameTest {
         } finally {
             onEdt(frame::dispose);
         }
+    }
+
+    /** TP-SL34-1126: both speeds show the default, are written as they are chosen and are there the next time. */
+    @Test
+    void speedsShouldBeWrittenToTheWorldConf() throws Exception {
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> {
+                assertEquals(2.5, frame.speedPanel().walkField().getValue());
+                assertEquals(4.75, frame.speedPanel().runField().getValue());
+                frame.speedPanel().walkField().setValue(3.0);
+                frame.speedPanel().runField().setValue(5.5);
+            });
+            String conf = Files.readString(home.resolve("conf/local-mangosd.conf"));
+            assertTrue(conf.contains("CalmPace.WalkSpeed = 3.0"), conf);
+            assertTrue(conf.contains("CalmPace.Speed = 5.5"), conf);
+        } finally {
+            onEdt(frame::dispose);
+        }
+        LauncherFrame next = constructFrame();
+        try {
+            onEdt(() -> assertEquals(3.0, next.speedPanel().walkField().getValue()));
+            onEdt(() -> assertEquals(5.5, next.speedPanel().runField().getValue()));
+        } finally {
+            onEdt(next::dispose);
+        }
+    }
+
+    /** TP-SL34-1127: typed text counts within the limits only; the running speed goes with the checkbox of the calm pace. */
+    @Test
+    void speedsShouldKeepToTheirLimits() throws Exception {
+        Path conf = home.resolve("conf/local-mangosd.conf");
+        Files.writeString(conf, "CalmPace.WalkSpeed = 40\nCalmPace.Speed = quick\n");
+        LauncherFrame frame = constructFrame();
+        try {
+            onEdt(() -> {
+                assertEquals(4.5, frame.speedPanel().walkField().getValue());
+                assertEquals(4.75, frame.speedPanel().runField().getValue());
+                type(frame.speedPanel().runField(), "9");
+                assertEquals(4.75, frame.speedPanel().runField().getValue());
+                type(frame.speedPanel().runField(), "6.25");
+                assertEquals(6.25, frame.speedPanel().runField().getValue());
+                assertTrue(frame.speedPanel().runField().isEnabled());
+                frame.deviationBox("CalmPace.Enable").doClick();
+                assertFalse(frame.speedPanel().runField().isEnabled());
+                assertTrue(frame.speedPanel().walkField().isEnabled());
+            });
+            assertTrue(Files.readString(conf).contains("CalmPace.Speed = 6.25"));
+        } finally {
+            onEdt(frame::dispose);
+        }
+    }
+
+    private static void type(JSpinner field, String text) {
+        ((JSpinner.DefaultEditor) field.getEditor()).getTextField().setText(text);
     }
 
     /** TP-SL34-841 */

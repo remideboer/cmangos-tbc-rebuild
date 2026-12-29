@@ -86,16 +86,22 @@ public final class MovementHandler {
             if (in.remaining() >= 4) {
                 Player p = s.player();
                 p.lastAckSpeed = in.getFloat();
+                // The others move this player along between two packets, so they need its speed too.
                 if (opcode == Opcodes.CMSG_FORCE_RUN_SPEED_CHANGE_ACK) {
-                    // The others move this player along between two packets, so they need its speed too.
-                    WowBuffer seen = new WowBuffer(13);
-                    seen.putPackedGuid(p.guid);
-                    seen.putFloat(p.runSpeed());
-                    broadcastToOthers(world, p, Opcodes.SMSG_SPLINE_SET_RUN_SPEED, seen.array());
+                    showSpeed(world, p, Opcodes.SMSG_SPLINE_SET_RUN_SPEED, p.runSpeed());
+                } else if (opcode == Opcodes.CMSG_FORCE_WALK_SPEED_CHANGE_ACK) {
+                    showSpeed(world, p, Opcodes.SMSG_SPLINE_SET_WALK_SPEED, p.walkSpeed());
                 }
             }
         } catch (RuntimeException ignored) {
         }
+    }
+
+    private static void showSpeed(World world, Player p, int opcode, float speed) {
+        WowBuffer seen = new WowBuffer(13);
+        seen.putPackedGuid(p.guid);
+        seen.putFloat(speed);
+        broadcastToOthers(world, p, opcode, seen.array());
     }
 
     /** HandleMovementOpcodes — apply, echo to nearby (same opcode), duel bounds, explore, reveal. */

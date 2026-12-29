@@ -37,7 +37,7 @@ record WorldSwitch(String key, boolean byDefault) {
         return Collections.unmodifiableMap(all);
     }
 
-    private static Path file(Path home) {
+    static Path file(Path home) {
         return home.resolve(ServerProcessService.LOCAL_MANGOSD);
     }
 
@@ -50,10 +50,15 @@ record WorldSwitch(String key, boolean byDefault) {
     }
 
     void write(Path home, boolean on) throws IOException {
+        put(home, key, on ? "1" : "0");
+    }
+
+    /** Sets one key of the world conf and leaves the rest of the file as it is. */
+    static void put(Path home, String key, String value) throws IOException {
         Path file = file(home);
         Files.createDirectories(file.getParent());
         List<String> lines = Files.exists(file) ? new ArrayList<>(Files.readAllLines(file)) : new ArrayList<>();
-        String row = key + " = " + (on ? "1" : "0");
+        String row = key + " = " + value;
         boolean found = false;
         for (int i = 0; i < lines.size(); i++) {
             String trimmed = lines.get(i).trim();

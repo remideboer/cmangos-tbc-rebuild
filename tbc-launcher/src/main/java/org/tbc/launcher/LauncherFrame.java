@@ -61,6 +61,7 @@ public final class LauncherFrame extends JFrame {
     private final Map<WorldSwitch, JCheckBox> deviations = new LinkedHashMap<>();
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
     private final RealmlistPanel realmlist;
+    private final SpeedPanel speed;
     private final JTabbedPane tabs = new JTabbedPane();
     private final ClientLauncher client;
     private final ClientPathDialogs dialogs;
@@ -82,6 +83,7 @@ public final class LauncherFrame extends JFrame {
         this.dialogs = dialogs != null ? dialogs : ClientPathDialogs.swing(this);
         this.build = build;
         this.realmlist = new RealmlistPanel(client, status::setText);
+        this.speed = new SpeedPanel(service.home(), status::setText);
         this.poller = new StatusPoller(service);
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         setSize(760, 560);
@@ -156,6 +158,10 @@ public final class LauncherFrame extends JFrame {
         settings.add(holidays);
         settings.add(travelDonkey);
         settings.add(deviationPanel());
+        JCheckBox calm = deviationBox("CalmPace.Enable");
+        speed.calm(calm.isSelected());
+        calm.addItemListener(e -> speed.calm(calm.isSelected()));
+        settings.add(speed);
         settings.add(debugMcp);
         JLabel mcpHint = new JLabel("Debug MCP binds 127.0.0.1 only. Cursor stdio proxy talks to that port.");
         mcpHint.setBorder(BorderFactory.createEmptyBorder(8, 4, 0, 0));
@@ -275,6 +281,10 @@ public final class LauncherFrame extends JFrame {
 
     JCheckBox debugMcpBox() {
         return debugMcp;
+    }
+
+    SpeedPanel speedPanel() {
+        return speed;
     }
 
     RealmlistPanel realmlistPanel() {

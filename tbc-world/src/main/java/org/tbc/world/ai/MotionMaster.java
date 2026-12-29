@@ -1447,7 +1447,7 @@ public final class MotionMaster {
         }
         // MoveSplineInit::SetWalk(true): no Runmode flag, the client plays the walk animation.
         boolean strolls = c instanceof Creature walker && walker.motion.type == POINT && walker.motion.strolling;
-        b.putU32(speed > UpdateBuilder.WALK && !strolls ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
+        b.putU32(speed > c.walkSpeed() && !strolls ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
         b.putU32(duration);
         writeLinearPath(b, c.x, c.y, c.z, points);
         return b.array();

@@ -7,13 +7,16 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.Deviation;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.CalmPace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,6 +36,8 @@ class FollowPaceTest extends NpcScriptFixture {
     private static final int FINS = 960_004;
 
     private Creature body;
+    /** Whether the client showed the last move as a run. */
+    private boolean asARun;
 
     @BeforeEach
     void setUp() {
@@ -47,6 +52,7 @@ class FollowPaceTest extends NpcScriptFixture {
     @AfterEach
     void settingsBack() {
         Deviation.reset();
+        CalmPace.walk(Unit.BASE_WALK_SPEED);
     }
 
     /** What the client shows: standing still between two moves, and how fast the moves are. */
@@ -54,7 +60,8 @@ class FollowPaceTest extends NpcScriptFixture {
     }
 
     private Seen runAhead(long guid, Creature who, int how) {
-        boolean swims = how != 0;
+        boolean swims = how == MovementInfo.MOVEFLAG_SWIMMING;
+        boolean walks = how == MovementInfo.MOVEFLAG_WALK_MODE;
         int stood = 0;
         int left = 0;
         int seen = client.opcodes.size();
@@ -66,7 +73,7 @@ class FollowPaceTest extends NpcScriptFixture {
             // The network brings every second packet a little late.
             boolean late = t % (2 * HEARTBEAT_MS) == HEARTBEAT_MS + LATE_MS;
             if (late || t % (2 * HEARTBEAT_MS) == 0) {
-                client.heartbeat(world, p.x + (swims ? p.swimSpeed() : p.runSpeed()) * HEARTBEAT_MS / 1000, p.y, p.z, 0);
+                client.heartbeat(world, p.x + (swims ? p.swimSpeed() : walks ? p.walkSpeed() : p.runSpeed()) * HEARTBEAT_MS / 1000, p.y, p.z, 0);
                 p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD | how;
             }
             world.advanceMs(STEP_MS);
@@ -88,7 +95,7 @@ class FollowPaceTest extends NpcScriptFixture {
                     left = 0;
                     continue;
                 }
-                b.getU32();
+                asARun = b.getU32() != 0;
                 left = b.getU32();
                 b.getU32();
                 float speed = (float) Math.hypot(b.getFloat() - x, b.getFloat() - y) / left * 1000;
@@ -151,6 +158,32 @@ class FollowPaceTest extends NpcScriptFixture {
         p.mount(100, true);
         p.setIncreaseMountedSpeedPct(60);
         assertKeepsStep(p.runSpeed(), runAhead(imp.guid, imp, 0));
+    }
+
+    /** TP-SL34-1124: beside a player that walks, slower or faster than 2.5, a follower walks as fast, and is seen to walk. */
+    @Test
+    void followersWalkAlong() {
+        assertWalksAlong(2.5f, body);
+        assertWalksAlong(4f, body);
+        assertWalksAlong(1.5f, body);
+        world.companions.dismiss(world, p);
+        assertWalksAlong(4f, imp());
+    }
+
+    private void assertWalksAlong(float speed, Creature who) {
+        CalmPace.walk(speed);
+        run(2_000);
+        assertKeepsStep(speed, runAhead(who.guid, who, MovementInfo.MOVEFLAG_WALK_MODE));
+        assertFalse(asARun, "the client shows a run at " + speed);
+    }
+
+    /** TP-SL34-1125: a follower that is far behind a walker runs to catch up. */
+    @Test
+    void whoIsFarBehindAWalkerRuns() {
+        p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_WALK_MODE;
+        client.heartbeat(world, p.x + 20, p.y, p.z, 0);
+        run(3_000);
+        assertTrue(body.distance2d(p) < 6, body.distance2d(p) + " yards behind");
     }
 
     /** TP-SL34-1080: when the player stops, it ends at its place and stands. */
