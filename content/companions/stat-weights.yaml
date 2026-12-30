@@ -1,0 +1,38 @@
+# How much one point of a stat is worth to a companion, for each way of fighting. It decides which gear is an upgrade and
+# which elixirs, scrolls and food are worth taking. A first estimate, not values of 2.4.3: change them and restart the world.
+# docs/features/companion-consumables-and-upgrades.md
+TANK:
+  stamina: 1
+  armor: 0.1
+  avoidance: 0.8       # defense, dodge, parry and block rating
+  attack_power: 0.2
+  hit: 0.4             # expertise counts as hit
+  crit: 0.2
+  weapon_dps: 1
+HEALER:
+  stamina: 0.3
+  armor: 0.01
+  crit: 0.5
+  haste: 0.5
+  healing: 0.45
+  intellect: 0.8
+  spirit: 0.6
+  mp5: 2
+WEAPONS:
+  stamina: 0.3
+  armor: 0.01
+  attack_power: 0.5
+  hit: 0.9             # expertise counts as hit
+  crit: 0.8
+  haste: 0.7
+  weapon_dps: 3
+CASTER:
+  stamina: 0.3
+  armor: 0.01
+  hit: 1
+  crit: 0.6
+  haste: 0.7
+  spell_damage: 0.85
+  intellect: 0.4
+  spirit: 0.2
+  mp5: 0.5

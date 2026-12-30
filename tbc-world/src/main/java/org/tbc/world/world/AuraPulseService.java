@@ -14,8 +14,10 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.WeaponEnchants;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
@@ -104,10 +106,14 @@ public final class AuraPulseService {
         boolean wasAlive = u.alive();
         Unit[] killer = new Unit[1];
         Map<Integer, Integer> lost = new HashMap<>();
+        // Well Fed is a new aura, and the list of auras is being walked here.
+        List<Runnable> fed = new ArrayList<>();
         AuraSlots.pulsePeriodic(u, now, a -> {
             SpellInfo sp = spells.catalog.info(a.spellId());
             if (EatDrink.is(spells, sp)) {
-                EatDrink.accrue(u, a, sp, now, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
+                var seen = Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY);
+                EatDrink.accrue(u, a, sp, now, seen);
+                fed.add(() -> EatDrink.feed(spells, u, a, now, seen));
                 return true;
             }
             Unit caster = m.players.get(a.casterGuid());
@@ -141,6 +147,7 @@ public final class AuraPulseService {
             lost.merge(a.spellId(), before - u.health(), Integer::sum);
             return false;
         });
+        fed.forEach(Runnable::run);
         spells.rules.procs.fireTicks(spells, m, now);
         AuraSlots.sendCharges(u, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
         lost.forEach((spell, damage) -> spells.rules.endings.hurt(spells, u, damage, spell));

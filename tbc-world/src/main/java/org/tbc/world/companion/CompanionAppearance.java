@@ -1,5 +1,6 @@
 package org.tbc.world.companion;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Creature;
@@ -129,6 +130,28 @@ public final class CompanionAppearance {
                 snap.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + Unit.OFF_ATTACK));
         body.setFloat(UpdateFields.UNIT_MOD_CAST_SPEED, snap.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED));
         body.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, snap.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER));
+    }
+
+    /**
+     * SMSG_MIRRORIMAGE_DATA: how to draw {@code clone}. The client also takes it without having asked, and then draws the
+     * body anew (Wow.exe 0x61B040). {@code who} null: the race alone.
+     */
+    public static byte[] encodeLook(Creature clone, Player who, ItemCatalog mgr) {
+        WowBuffer out = new WowBuffer(68);
+        out.putU64(clone.guid);
+        out.putU32(clone.getInt(UpdateFields.UNIT_FIELD_DISPLAYID));
+        int bytes0 = clone.getInt(UpdateFields.UNIT_FIELD_BYTES_0);
+        out.putU8(bytes0 & 0xFF);
+        out.putU8((bytes0 >> 16) & 0xFF);
+        int[] face = who == null ? new int[5] : new int[] {who.skin, who.face, who.hairStyle, who.hairColor, who.facialHair};
+        for (int part : face) {
+            out.putU8(part & 0xFF);
+        }
+        out.putU32(who == null ? 0 : who.guildId);
+        for (int display : mirrorEquipmentDisplays(who, mgr)) {
+            out.putU32(display);
+        }
+        return out.array();
     }
 
     /** Eleven equipment display ids for SMSG_MIRRORIMAGE_DATA (CMaNGOS slot order). */

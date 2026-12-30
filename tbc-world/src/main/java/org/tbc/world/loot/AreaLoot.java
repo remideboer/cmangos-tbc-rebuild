@@ -6,12 +6,16 @@ import org.tbc.world.world.CreatureSight;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.tbc.world.Deviation;
 import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionUpgrades;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemBinding;
 import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.StoredItemAnnounce;
 import org.tbc.world.content.ItemTemplate;
@@ -173,9 +177,10 @@ public final class AreaLoot {
         List<Player> who = recipients(owner);
         int turn = owner.companionLootTurn;
         for (Creature c : corpses) {
+            Set<Integer> waiting = shareBound(world, owner, map, c, who);
             Player dest = who.get(Math.floorMod(turn, who.size()));
             turn++;
-            takeCorpse(world, owner, map, c, dest, who);
+            takeCorpse(world, owner, map, c, dest, who, waiting);
         }
         owner.companionLootTurn = turn;
         for (Creature c : corpses) {
@@ -187,8 +192,47 @@ public final class AreaLoot {
         }
     }
 
+    /**
+     * Gear that binds to whoever picks it up goes to the one that it helps most, whoever's turn it is. What helps the player
+     * most stays on the corpse, because that is a choice of the player.
+     *
+     * @return the slots that wait for the player
+     */
+    private static Set<Integer> shareBound(World world, Player owner, GameMap map, Creature c, List<Player> who) {
+        Set<Integer> waiting = new HashSet<>();
+        for (LootSlot line : Deviation.COMPANION_UPGRADES.on() ? List.copyOf(c.lootItems) : List.<LootSlot>of()) {
+            ItemTemplate t = world.objectMgr.item(line.itemId());
+            if (t == null || !ItemBinding.bindsWhenPickedUp(t) || t.inventoryType == 0 || anyoneNeeds(world, who, t.entry)) {
+                continue;
+            }
+            Item sample = new Item(0, t.entry);
+            ItemStore.fill(sample, t);
+            Player best = null;
+            double most = 0;
+            for (Player p : who) {
+                boolean room = !choose(List.of(Offer.of(0, line, t, false)), List.of(Bag.of(p, world))).isEmpty();
+                double gain = room || p == owner ? CompanionUpgrades.gain(world, owner, p, sample) : 0;
+                if (gain > most) {
+                    best = p;
+                    most = gain;
+                }
+            }
+            if (best == owner) {
+                waiting.add(line.slot());
+                if (c.lootOffered.add(line.slot())) {
+                    say(owner, t.name + " is an upgrade for you. It stays on the corpse.");
+                }
+            } else if (best != null) {
+                store(world, owner, map, c, best, new Pick(0, line.slot(), t.entry, line.count(), 0));
+                world.characters.save(best);
+            }
+        }
+        return waiting;
+    }
+
     /** One corpse, one recipient. Quest items they do not need stay for a later turn. */
-    private static void takeCorpse(World world, Player owner, GameMap map, Creature c, Player dest, List<Player> who) {
+    private static void takeCorpse(World world, Player owner, GameMap map, Creature c, Player dest, List<Player> who,
+                                   Set<Integer> waiting) {
         if (c.lootGold > 0) {
             int copper = c.lootGold;
             c.lootGold = 0;
@@ -201,6 +245,9 @@ public final class AreaLoot {
         List<Offer> plain = new ArrayList<>();
         for (LootSlot line : c.lootItems) {
             ItemTemplate t = world.objectMgr.item(line.itemId());
+            if (waiting.contains(line.slot())) {
+                continue;
+            }
             if (t != null && t.maxCount > 0 && ItemStore.carried(owner, line.itemId()) >= t.maxCount) {
                 continue;
             }
@@ -216,32 +263,40 @@ public final class AreaLoot {
         picks.addAll(choose(plain, List.of(bag)));
         boolean stored = false;
         for (Pick pick : picks) {
-            List<StoredItem> got = world.objectMgr.storeNewItem(
-                    dest, pick.itemId, pick.count, world::nextItemGuid, propertyOf(c, pick.slot));
-            int added = 0;
-            for (StoredItem st : got) {
-                added += st.added();
-            }
-            if (added <= 0) {
-                continue;
-            }
-            consume(c, pick.slot, added);
-            stored = true;
-            String qty = added > 1 ? " x" + added : "";
-            say(owner, dest.name + " loots " + nameOf(world, pick.itemId) + qty + ".");
-            if (dest == owner && owner.session != null) {
-                sendBagUpdate(owner, got, added);
-                world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
-            } else {
-                world.content.itemAddedQuestCheck(dest, map, pick.itemId, added, (op, bytes) -> { });
-                if (owner.session != null) {
-                    world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
-                }
-            }
+            stored |= store(world, owner, map, c, dest, pick);
         }
         if (stored && dest != owner) {
             world.characters.save(dest);
         }
+    }
+
+    /** @return false when it did not fit */
+    private static boolean store(World world, Player owner, GameMap map, Creature c, Player dest, Pick pick) {
+        List<StoredItem> got = world.objectMgr.storeNewItem(
+                dest, pick.itemId, pick.count, world::nextItemGuid, propertyOf(c, pick.slot));
+        int added = 0;
+        for (StoredItem st : got) {
+            added += st.added();
+        }
+        if (added <= 0) {
+            return false;
+        }
+        consume(c, pick.slot, added);
+        for (StoredItem st : got) {
+            CompanionUpgrades.got(owner, dest, st.item());
+        }
+        String qty = added > 1 ? " x" + added : "";
+        say(owner, dest.name + " loots " + nameOf(world, pick.itemId) + qty + ".");
+        if (dest == owner && owner.session != null) {
+            sendBagUpdate(owner, got, added);
+            world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
+        } else {
+            world.content.itemAddedQuestCheck(dest, map, pick.itemId, added, (op, bytes) -> { });
+            if (owner.session != null) {
+                world.content.itemAddedQuestCheck(owner, map, pick.itemId, added, owner.session::send);
+            }
+        }
+        return true;
     }
 
     private static boolean anyoneNeeds(World world, List<Player> who, int itemId) {

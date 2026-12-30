@@ -194,11 +194,27 @@ public final class FreeEquipment {
         if (!applies(p) || p.armorProficiency() == 0) {
             return 0;
         }
+        return Math.max(0, p.worn.armor() - standardArmor(p));
+    }
+
+    /** The heaviest kind that the class can use, from cloth (1) to plate (4). */
+    private static int standardArmor(Player p) {
         int standard = CLOTH;
         for (int kind = CLOTH; kind <= PLATE; kind++) {
             standard = (p.armorProficiency() & 1 << kind) != 0 ? kind : standard;
         }
-        return Math.max(0, p.worn.armor() - standard);
+        return standard;
+    }
+
+    /** Whether the class can use this kind of armor without a penalty. A mask of 0: nobody told what it can use. */
+    public static boolean standardArmor(Player p, int kind) {
+        return p.armorProficiency() == 0 || kind < CLOTH
+                || (kind <= PLATE ? kind <= standardArmor(p) : (p.armorProficiency() & 1 << kind) != 0);
+    }
+
+    /** The same for a weapon, whether or not everybody may hold everything. */
+    public static boolean standardWeapon(Player p, int kind) {
+        return p.weaponProficiency() == 0 || (ALL_WEAPONS & 1 << kind) != 0 && (p.weaponProficiency() & 1 << kind) != 0;
     }
 
     /** Percent points that every blow, shot and spell loses. {@code holder} may be null. */

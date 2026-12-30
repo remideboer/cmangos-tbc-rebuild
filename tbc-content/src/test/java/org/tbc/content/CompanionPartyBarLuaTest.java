@@ -131,6 +131,15 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("ADDON .. \"TradeFrame\""));
     }
 
+    /** TP-SL34-1220 */
+    @Test
+    void companionPartyBarWhenActiveShouldExposeWearUpgrades() throws Exception {
+        String lua = Files.readString(addonLua());
+
+        assertTrue(lua.contains("addMenuButton(\"Wear upgrades\""));
+        assertTrue(lua.contains("\"WearUpgrades;\" .. tostring(row.index)"));
+    }
+
     @Test
     void companionPartyBarWhenActiveShouldExposeTankHealerDpsRoleButtons() throws Exception {
         String lua = Files.readString(addonLua());

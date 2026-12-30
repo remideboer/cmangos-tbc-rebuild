@@ -1,5 +1,6 @@
 package org.tbc.world.companion;
 
+import org.tbc.world.Deviation;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -44,6 +45,9 @@ public final class CompanionEatDrink {
         if (companion.isCasting()) {
             return;
         }
+        if (Deviation.COMPANION_CONSUMABLES.on() && full(world, body)) {
+            breakForCombat(world, owner, body);
+        }
         if (!resting(world, body) && body.posture.isSitState()) {
             body.posture.stand();
             broadcastStance(world, owner, body);
@@ -57,6 +61,20 @@ public final class CompanionEatDrink {
         if (resting(world, body)) {
             body.motion.moveIdle();
         }
+    }
+
+    /** Food for its buff: it gets up again as soon as that has landed and it is whole. */
+    static void sitDownWith(World world, Player owner, Companion companion, CompanionItemUse.Usable food) {
+        Creature body = companion.worldBody();
+        CompanionItemUse.use(world, owner, companion, food);
+        body.motion.moveIdle();
+        broadcastStance(world, owner, body);
+    }
+
+    /** Eating on gives nothing more. */
+    private static boolean full(World world, Creature body) {
+        return body.health() >= body.maxHealth() && !hasKind(world, body, false) && world.spells.rules.stacking.fed(body)
+                && body.auras.stream().anyMatch(a -> EatDrink.wellFed(world.spells, a.spellId()) != null);
     }
 
     /** Combat ends the meal so the pet can fight. */
@@ -81,7 +99,10 @@ public final class CompanionEatDrink {
     }
 
     private static void start(World world, Player owner, Player snap, Creature body, boolean food) {
-        Item it = best(world, snap, food);
+        Item it = best(world, snap, food, food && Deviation.COMPANION_CONSUMABLES.on());
+        if (it == null) {
+            it = best(world, snap, food, false);
+        }
         if (it == null) {
             return;
         }
@@ -99,8 +120,9 @@ public final class CompanionEatDrink {
         broadcastStance(world, owner, body);
     }
 
-    private static Item best(World world, Player snap, boolean food) {
-        Choice choice = new Choice();
+    /** {@code plain}: leaves food that gives Well Fed for when it is needed. */
+    private static Item best(World world, Player snap, boolean food, boolean plain) {
+        Choice choice = new Choice(plain);
         consider(world, snap, 0, Player.INVENTORY_SLOT_ITEM_START, Player.INVENTORY_SLOT_ITEM_END, food, choice);
         for (int bagSlot = Player.INVENTORY_SLOT_BAG_START; bagSlot < Player.INVENTORY_SLOT_BAG_END; bagSlot++) {
             Item holder = snap.itemAt(0, bagSlot);
@@ -119,7 +141,7 @@ public final class CompanionEatDrink {
                 continue;
             }
             SpellInfo sp = mealSpell(world, world.objectMgr.item(it.entry), food, snap.level);
-            if (sp == null) {
+            if (sp == null || choice.plain && EatDrink.wellFed(world.spells, sp.id()) != null) {
                 continue;
             }
             int amount = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -226,5 +248,10 @@ public final class CompanionEatDrink {
     private static final class Choice {
         private Item item;
         private int amount = -1;
+        private final boolean plain;
+
+        private Choice(boolean plain) {
+            this.plain = plain;
+        }
     }
 }

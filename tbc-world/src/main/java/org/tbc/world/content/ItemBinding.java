@@ -24,6 +24,15 @@ public final class ItemBinding {
         }
     }
 
+    /** Whoever puts it on can no longer sell or trade it. */
+    public static boolean bindsWhenWorn(Item it, ItemTemplate t) {
+        return !it.soulbound && t.bonding == WHEN_EQUIPPED;
+    }
+
+    public static boolean bindsWhenPickedUp(ItemTemplate t) {
+        return t.bonding == WHEN_PICKED_UP;
+    }
+
     /** Binds what is worn, equipped bags included. Returns the items that were not bound before. */
     public static List<Item> worn(Player p, Map<Integer, ItemTemplate> items) {
         List<Item> bound = new ArrayList<>();

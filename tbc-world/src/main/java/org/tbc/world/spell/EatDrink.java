@@ -5,11 +5,12 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Food and drink: which auras they are, and the health or mana they give bit by bit, so that the bar rises while
- * somebody sits.
+ * Food and drink: which auras they are, the health or mana they give bit by bit, so that the bar rises while somebody
+ * sits, and the Well Fed that some food leaves.
  *
  * <p>Changes when: eating or drinking gives something else, or at another pace.
  * <p>Works with: {@link AuraHolderRefresh} (starts the time), {@code AuraPulseService} (calls it at every step of the
@@ -87,6 +88,48 @@ public final class EatDrink {
             send.accept(pwr.opcode(), pwr.payload());
         }
         return true;
+    }
+
+    /** What {@code food} leaves on whoever keeps eating it, or null for plain food. */
+    public static SpellInfo wellFed(SpellEngine e, int food) {
+        SpellInfo bite = bite(e, food);
+        return bite == null ? null : e.catalog.info(e.catalog.triggerSpellId(food));
+    }
+
+    /** The effect of the food that casts Well Fed after a while, ten seconds in 2.4.3. */
+    private static SpellInfo bite(SpellEngine e, int food) {
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(food);
+        return extras == null ? null : extras.stream()
+                .filter(x -> x.aura() == AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL && x.amplitudeMs() > 0)
+                .findFirst().orElse(null);
+    }
+
+    /** Well Fed lands once in a meal. One that is left from an earlier meal starts over. */
+    public static void feed(SpellEngine e, Unit eater, Unit.Aura meal, long now, BiConsumer<Integer, byte[]> send) {
+        SpellInfo fed = wellFed(e, meal.spellId());
+        if (fed == null || !eater.alive()) {
+            return;
+        }
+        long due = meal.expireAtMs() - meal.durationMs() + bite(e, meal.spellId()).amplitudeMs();
+        if (now < due || since(eater, fed.id()) >= due) {
+            return;
+        }
+        e.apply(eater, eater, fed, now);
+        if (send == null || since(eater, fed.id()) < due) {
+            return;
+        }
+        AuraSlots.sendApply(eater, eater, fed.id(), fed.durationMs(), fed.durationMs(), send);
+        AuraStatPackets.send(eater, fed, send);
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(fed.id());
+        if (extras != null) {
+            extras.forEach(x -> AuraStatPackets.send(eater, x, send));
+        }
+    }
+
+    /** When the aura landed, or before everything when it is not there. */
+    private static long since(Unit unit, int spell) {
+        return unit.auras.stream().filter(a -> a.spellId() == spell)
+                .mapToLong(a -> a.expireAtMs() - a.durationMs()).max().orElse(Long.MIN_VALUE);
     }
 
     /** Whoever stands up stops eating and drinking. */

@@ -113,6 +113,7 @@ public final class SpellRules {
     public final SpellWatchers watchers = new SpellWatchers(this);
     public final Passives passives = new Passives();
     public final Proficiencies proficiencies = new Proficiencies();
+    public final SpellWeapons weapons = new SpellWeapons();
     public final OneTarget oneTarget = new OneTarget();
     public final Drains drains = new Drains();
     public final Diminishing diminishing = new Diminishing();
@@ -510,6 +511,7 @@ public final class SpellRules {
         growth.load(c);
         passives.load(c);
         proficiencies.load(c);
+        weapons.load(c);
         oneTarget.load(c);
         stacking.load(c);
         diminishing.load(c);

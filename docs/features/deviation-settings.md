@@ -22,6 +22,9 @@ All are read when the world starts. A key that is not in the file is on, so noth
 | `QuestsWithoutLevel.Enable` | no quest asks for a level | `MinLevel` counts; up to seven levels ahead the giver has a grey mark |
 | `LastingSeals.Enable` | a seal stays after Judgement | Judgement takes it, also from a companion |
 | `CompanionLoot.Enable` | with a companion out, corpses within 15 yards are looted without a click | the player loots by hand |
+| `CompanionConsumables.Enable` | a companion drinks potions in need, and takes elixirs, scrolls and food that suit its role ([feature](companion-consumables-and-upgrades.md)) | it only eats and drinks when it is hurt or out of mana |
+| `CompanionUpgrades.Enable` | a companion puts on better gear that it gets, and gear that binds on pickup goes to whom it helps most ([feature](companion-consumables-and-upgrades.md)) | gear stays in its bags; loot goes by turns |
+| `CompanionSellJunk.Enable` | companions sell their gray items when the player opens a vendor ([feature](companion-consumables-and-upgrades.md)) | they keep them |
 | `AllFlightPaths.Enable` | every flight master of the own side or a neutral one flies everywhere ([feature](all-flight-paths.md)) | only paths that the character has found |
 | `CalmPace.Enable` | on foot a character runs at `CalmPace.Speed`, by default the 7 yards per second of 2.4.3 ([feature](calm-pace.md)) | 7 yards per second |
 | `RunInCombat.Enable` | a character in walk mode runs as long as it is in combat ([feature](run-in-combat.md)) | it goes on walking |

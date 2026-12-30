@@ -1,0 +1,52 @@
+# Companions that drink, eat, dress and sell for themselves: docs/features/companion-consumables-and-upgrades.md. Login tester37, same
+# password as tester.
+account: tester37
+characters:
+  # Beside Brother Danil, who buys and sells, Northshire. Summons Rucksack.
+  - name: Provider
+    tests: "6.502 - 6.505, 6.507"
+    race: human
+    class: warrior
+    level: 60
+    near: {npc: 152, distance: 4}                         # Brother Danil
+    zone: 12
+    items:
+      - {id: 2153, carried: true}                         # Polished Scale Vest, does not bind
+      - {id: 2870, carried: true}                         # Shining Silver Breastplate, binds when worn
+      - {id: 27667, count: 5}                             # Spicy Crawdad, stamina and spirit after ten seconds
+    bar: [6603]                                           # Attack
+
+  - name: Rucksack
+    tests: "companion of 6.502 - 6.505"
+    race: human
+    class: paladin
+    level: 25
+    near: {npc: 152, distance: 4}
+    zone: 12
+    items:
+      - 2379                                              # Tarnished Chain Vest, worn
+      - {id: 3391, count: 3}                              # Elixir of Ogre's Strength
+      - {id: 2683, count: 5}                              # Crab Cake, stamina and spirit after ten seconds
+      - {id: 770, count: 7}                               # Pointy Crocolisk Tooth, gray, 3 silver 16 copper
+      - {id: 537, count: 5}                               # Dull Frenzy Scale, gray, 87 copper
+    bar: [6603]                                           # Attack
+
+  # Summons Swiller, 24 yards from a lone Hulking Mountain Lion (spawn 16739) five levels above it: the spot of Minder (6.469).
+  - name: Barkeep
+    tests: "6.501"
+    race: human
+    class: priest
+    level: 34
+    at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
+    zone: 36
+    bar: [6603]                                           # Attack
+
+  - name: Swiller
+    tests: "companion of 6.501"
+    race: human
+    class: warrior
+    level: 28
+    at: {map: 0, x: 336.8, y: -1538.3, z: 60.6, o: 6.02}
+    zone: 36
+    items: [30976, 30978, {id: 929, count: 2}]            # plate without strength, so that the fight lasts; Healing Potion
+    bar: [6603]                                           # Attack

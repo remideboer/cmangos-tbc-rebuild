@@ -3220,3 +3220,54 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat het voedsel in het venster en niet de tas
       Als ik de ruil accepteer
       Dan heeft Haversack het voedsel en draag ik de tas nog
+
+  Regel: Companions gebruiken wat in hun tassen zit
+
+    @TC-6.501 @handmatig @companion
+    Scenario: Een companion drinkt een potion in nood
+      Gegeven personage "Barkeep" op tester37 heeft companion "Swiller" met twee Healing Potions, op 24 yard van een Hulking Mountain Lion
+      Als ik Swiller laat aanvallen en niet genees
+      Dan drinkt Swiller een Healing Potion zodra zijn health onder 35 procent komt, en dat staat in het gevechtslog
+      En drinkt hij de tweede pas na de cooldown, met de melding "Swiller drinks the last Healing Potion."
+
+    @TC-6.502 @handmatig @companion
+    Scenario: Een companion neemt voor het gevecht een elixer en stat food
+      Gegeven personage "Provider" op tester37 staat bij Brother Danil
+      Als ik companion "Rucksack" oproep en vijf seconden stilsta
+      Dan heeft Rucksack de buff van Elixir of Ogre's Strength en gaat hij zitten eten
+      En heeft hij na tien seconden Well Fed en staat hij op
+
+    @TC-6.503 @handmatig @companion
+    Scenario: Een companion trekt betere gear aan en laat die zien
+      Gegeven personage "Provider" op tester37 heeft companion "Rucksack", die een Tarnished Chain Vest draagt
+      Als ik hem via Trade in het menu van zijn portret de Polished Scale Vest geef
+      Dan lees ik "Rucksack puts on Polished Scale Vest."
+      En zie ik het nieuwe vest op zijn lichaam zonder hem opnieuw op te roepen
+
+    @TC-6.504 @handmatig @companion
+    Scenario: Gear die soulbound wordt, wacht op mijn toestemming
+      Gegeven personage "Provider" op tester37 heeft Rucksack net de Polished Scale Vest gegeven
+      Als ik hem de Shining Silver Breastplate geef
+      Dan lees ik dat hij die kan gebruiken, maar dat die soulbound wordt, en houdt hij zijn vest aan
+      Als ik Wear upgrades kies in het menu van zijn portret
+      Dan draagt hij de Shining Silver Breastplate
+
+    @TC-6.505 @handmatig @companion
+    Scenario: Companions verkopen hun grijze spullen als ik een vendor open
+      Gegeven personage "Provider" op tester37 heeft companion "Rucksack" met twaalf grijze voorwerpen
+      Als ik het venster van Brother Danil open
+      Dan lees ik "Rucksack sells 12 gray items for 26 silver 47 copper."
+      En is mijn eigen geld gelijk gebleven
+
+    @TC-6.506 @handmatig @companion
+    Scenario: Soulbound buit gaat naar wie er het meest aan heeft
+      Gegeven een eigen personage met companions van andere rollen in een dungeon
+      Als een baas gear laat vallen die bij oprapen bindt
+      Dan krijgt de companion die er het meest aan heeft het voorwerp en trekt het na het gevecht aan
+      En blijft het op het lijk liggen, met een melding, als ik er zelf het meest aan heb
+
+    @TC-6.507 @handmatig
+    Scenario: Ik word zelf Well Fed
+      Gegeven personage "Provider" op tester37 heeft Spicy Crawdad
+      Als ik die eet en tien seconden blijf zitten
+      Dan heb ik Well Fed, met 30 stamina en 20 spirit

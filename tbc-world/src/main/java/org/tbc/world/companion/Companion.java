@@ -5,6 +5,7 @@ import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.companion.role.HealRestraint;
 import org.tbc.world.entity.CastClock;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -70,6 +71,9 @@ public final class Companion {
     boolean arriving;
     /** Low mana / health / ammo warnings to the owner (CompanionCallouts). */
     public final CompanionCallouts.State callouts = new CompanionCallouts.State();
+    final CompanionConsumables.State consumables = new CompanionConsumables.State();
+    /** Gear that it got and has not compared yet. */
+    final java.util.Set<Item> newGear = new java.util.LinkedHashSet<>();
     /** World time the AI last skipped a bar spell for lack of mana (CompanionCallouts "Out of mana!"). */
     public long manaShortAtMs;
     /** Pending non-instant cast (CMaNGOS PetAI SpellStart with real cast time). */

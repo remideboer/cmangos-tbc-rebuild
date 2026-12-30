@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionSpeech;
+import org.tbc.world.companion.CompanionUpgrades;
 import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
@@ -15,7 +16,8 @@ import org.tbc.world.world.World;
  *
  * <p>Changes when: it changes what a companion takes from its owner, or what it says when it does not.
  * <p>Works with: {@link ItemStore} (room, and the place in the bags), {@link ItemHandover} (out of the bags of the
- * owner), {@link CompanionSpeech} (the refusal), {@link TradeHandler} (reach, and saving both sides together).
+ * owner), {@link CompanionSpeech} (the refusal), {@link TradeHandler} (reach, and saving both sides together),
+ * {@link CompanionUpgrades} (looks whether the item is better gear).
  */
 public final class CompanionGift {
     static final String NO_ROOM = "No room in my bags for that.";
@@ -57,6 +59,7 @@ public final class CompanionGift {
         }
         ItemHandover.leave(owner, it);
         ItemStore.storeHanded(snap, world.objectMgr.items, it);
+        CompanionUpgrades.got(owner, snap, it);
         return true;
     }
 
@@ -69,6 +72,7 @@ public final class CompanionGift {
                 it.randomProperty)) {
             passed += stored.added();
             stored.item().soulbound |= it.soulbound;
+            CompanionUpgrades.got(s.player(), snap, stored.item());
         }
         s.player().dirty = true;
         InventoryHandler.remove(s, world, it, passed);

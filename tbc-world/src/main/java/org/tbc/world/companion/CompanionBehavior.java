@@ -120,6 +120,7 @@ public final class CompanionBehavior {
             owner.pet.retreating = false;
             return;
         }
+        CompanionConsumables.inNeed(world, owner, companion);
         HealerUnderAttack.look(world, owner, companion, body);
         if (CompanionRetreat.shouldFlee(body) && !HealerUnderAttack.staysNearTank(world, owner, companion, body)) {
             SpellInfo ordered = world.spells.catalog.info(companion.requestedSpellId());
@@ -200,6 +201,8 @@ public final class CompanionBehavior {
             if (CompanionChannel.onItself(body)) {
                 return;
             }
+            CompanionUpgrades.settle(world, owner, companion);
+            CompanionConsumables.outOfCombat(world, owner, companion);
             CompanionEatDrink.outOfCombat(world, owner, companion, body);
             if (CompanionEatDrink.resting(world, body)) {
                 return;

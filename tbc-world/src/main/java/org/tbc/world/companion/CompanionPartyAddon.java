@@ -96,10 +96,31 @@ public final class CompanionPartyAddon {
             action(session, world, body);
         } else if (body.startsWith("Autocast;")) {
             autocast(session, world, body);
+        } else if (body.startsWith("WearUpgrades;")) {
+            wearUpgrades(session, world, body);
         } else if (body.startsWith("Role;")) {
             setRole(session, world, body);
         }
         return true;
+    }
+
+    /** Inbound: {@code WearUpgrades;<wireSlot>} (1-based). */
+    private static void wearUpgrades(WorldSession session, World world, String body) {
+        Player owner = session.player();
+        if (!session.companionPartyAddonEnabled() || world == null || owner == null) {
+            return;
+        }
+        int slot;
+        try {
+            slot = Integer.parseInt(body.substring(body.indexOf(';') + 1)) - 1;
+        } catch (NumberFormatException e) {
+            return;
+        }
+        Companion companion = CompanionService.companionAt(owner, slot);
+        String answer = companion == null ? null : CompanionUpgrades.wearAll(world, owner, companion);
+        if (answer != null) {
+            system(session, answer);
+        }
     }
 
     /** Inbound: {@code Role;<wireSlot>;TANK|HEALER|DPS} (wireSlot 1-based). */

@@ -53,6 +53,11 @@ public final class SheetChances {
     private SheetChances() {
     }
 
+    /** Percent of dodge for one point of agility. */
+    public static float dodgePerAgility(LevelStats stats, int clazz, int level) {
+        return 100f * stats.meleeCritPerAgility(clazz, level) * CRIT_TO_DODGE[Math.min(clazz, CRIT_TO_DODGE.length - 1)];
+    }
+
     /** Brings the sheet up to date with level, agility, learned defenses and shield. Cheap when nothing changed. */
     public static void refresh(Player p, LevelStats stats, BiConsumer<Integer, byte[]> send) {
         refresh(p, p, stats, send);

@@ -81,6 +81,10 @@ public final class Instances {
         return DUNGEONS.contains(mapId) || RAIDS.contains(mapId);
     }
 
+    public static boolean isRaid(int mapId) {
+        return RAIDS.contains(mapId);
+    }
+
     /** The copy that is waiting for this player, or 0 when the next visit makes a new one. */
     public int idFor(Player p, int mapId) {
         Copy c = bound(p, mapId);

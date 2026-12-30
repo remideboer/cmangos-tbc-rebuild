@@ -19,6 +19,12 @@ public enum Deviation {
     QUESTS_WITHOUT_LEVEL("QuestsWithoutLevel.Enable"),
     /** With a companion out, corpses close by are looted without a click. */
     COMPANION_LOOT("CompanionLoot.Enable"),
+    /** Companions drink potions in need, and take elixirs, scrolls and food that suit their role. */
+    COMPANION_CONSUMABLES("CompanionConsumables.Enable"),
+    /** Companions put on better gear that they get, and gear that binds goes to whom it helps most. */
+    COMPANION_UPGRADES("CompanionUpgrades.Enable"),
+    /** Companions sell their gray items when the player opens a vendor. */
+    COMPANION_SELL_JUNK("CompanionSellJunk.Enable"),
     /** A new character knows Cooking, First Aid, Fishing and Riding, and a hunter Skinning. */
     STARTING_PROFESSIONS("StartingProfessions.Enable"),
     /** A smith turns ore into money at a forge. */

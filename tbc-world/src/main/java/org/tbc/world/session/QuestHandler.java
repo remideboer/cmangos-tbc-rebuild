@@ -41,7 +41,7 @@ public final class QuestHandler {
         Player p = s.player();
         GameMap map = world.map(p.mapId, p.instanceId);
         if (!ScriptedTalks.select(world, p, map, in)) {
-            TalkScripts.gossip(world, p, in, () -> world.content.gossipSelect(p, map, in, s::send));
+            TalkScripts.gossip(world, p, in, () -> world.content.gossipSelect(p, map, in, VendorHandler.window(s, world)));
         }
     }
 

@@ -202,8 +202,12 @@ final class EquippedItemBonuses {
         if (spells == null) {
             return;
         }
-        for (int id : new int[] {item.enchant, item.tempEnchant, item.gems[0], item.gems[1], item.gems[2],
-            item.socketBonus}) {
+        addEnchants(p, item, mods, gear, item.tempEnchant);
+    }
+
+    /** {@code temporary} is an oil, a stone or a poison on top of what stays; 0 for none. */
+    private void addEnchants(Player p, Item item, int[] mods, GearPower gear, int temporary) {
+        for (int id : new int[] {item.enchant, temporary, item.gems[0], item.gems[1], item.gems[2], item.socketBonus}) {
             ItemTemplate gives = spells.rules.enchants.gear(id);
             if (gives != null && spells.rules.gems.active(p, id, templates::get)) {
                 add(gives, mods, gear, 0);
@@ -229,13 +233,34 @@ final class EquippedItemBonuses {
         return sum;
     }
 
-    /** UpdateAllStats: every total goes to its field; what auras added to that field stays. */
-    private static void publish(Player p, int[] mods, GearPower gear) {
+    /** What {@code item} gives by itself, with its lasting enchants and gems, worn or not. */
+    ItemPower ofOne(Player p, Item item) {
+        ItemTemplate t = templates.get(item.entry);
+        GearPower gear = new GearPower();
+        int[] mods = new int[ITEM_MOD_COUNT];
+        add(t, mods, gear, 0);
+        if (spells != null) {
+            addEnchants(p, item, mods, gear, 0);
+        }
+        addRatings(mods, gear);
+        int[] stats = {ITEM_MOD_STRENGTH, ITEM_MOD_AGILITY, ITEM_MOD_STAMINA, ITEM_MOD_INTELLECT, ITEM_MOD_SPIRIT};
+        for (int i = 0; i < stats.length; i++) {
+            gear.stats[i] += mods[stats[i]];
+        }
+        return new ItemPower(gear, mods[ITEM_MOD_HEALTH]);
+    }
+
+    private static void addRatings(int[] mods, GearPower gear) {
         for (int[] rating : RATINGS) {
             for (int i = 1; i < rating.length; i++) {
                 gear.ratings[rating[i]] += mods[rating[0]];
             }
         }
+    }
+
+    /** UpdateAllStats: every total goes to its field; what auras added to that field stays. */
+    private static void publish(Player p, int[] mods, GearPower gear) {
+        addRatings(mods, gear);
         p.gear = gear;
         p.applyGearBonuses(mods[ITEM_MOD_STAMINA] + gear.stats[STAMINA], gear.resistances[0],
                 mods[ITEM_MOD_AGILITY] + gear.stats[AGILITY], mods[ITEM_MOD_STRENGTH] + gear.stats[STRENGTH],

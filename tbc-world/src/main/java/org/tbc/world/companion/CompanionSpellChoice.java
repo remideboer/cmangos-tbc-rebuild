@@ -18,6 +18,8 @@ import org.tbc.world.world.World;
 
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Says which spell of its bar a companion may cast at an enemy by itself right now, and from how far it fights.
@@ -52,28 +54,23 @@ public final class CompanionSpellChoice {
             return null;
         }
         Player snap = owner.companion != null ? owner.companion.snapshot() : null;
-        for (int i = PetHandlerBar.SPELL_SLOT_START; i < PetHandlerBar.SPELL_SLOT_END; i++) {
-            int packed = owner.pet.actionBar[i];
-            int act = (packed >>> 24) & 0xFF;
-            int spellId = packed & 0xFFFFFF;
-            if (spellId == 0 || act != PetHandler.ACT_ENABLED || !owner.pet.spells.contains(spellId)) {
-                continue;
-            }
-            // Auto Shot is fired from AutoShot.fire, not an Imp-style hold with no swing.
-            if (AutoShot.isAutoShot(spellId)) {
-                continue;
-            }
-            SpellInfo sp = world.spells.catalog.info(spellId);
-            if (sp == null || !damageAtRange(world, sp) || sp.maxRange() < RANGED_SPELL_RANGE) {
-                continue;
-            }
-            if (snap != null && (!SpellPowerCost.hasPower(snap, sp) || world.spells.rules.shieldStops(snap, sp)
-                    || !CompanionForms.fits(world, snap, owner.companion.worldBody(), spellId))) {
-                continue;
-            }
-            return sp;
-        }
-        return null;
+        return attackSpells(world, owner.pet).filter(sp -> snap == null || SpellPowerCost.hasPower(snap, sp)
+                && !world.spells.rules.shieldStops(snap, sp)
+                && CompanionForms.fits(world, snap, owner.companion.worldBody(), sp.id())).findFirst().orElse(null);
+    }
+
+    /** The first attack from a distance that it uses by itself, also when it lacks the mana now; null for none. */
+    static SpellInfo attackSpell(World world, Pet pet) {
+        return attackSpells(world, pet).findFirst().orElse(null);
+    }
+
+    private static Stream<SpellInfo> attackSpells(World world, Pet pet) {
+        // Auto Shot is fired from AutoShot.fire, not an Imp-style hold with no swing.
+        return IntStream.range(PetHandlerBar.SPELL_SLOT_START, PetHandlerBar.SPELL_SLOT_END).map(i -> pet.actionBar[i])
+                .filter(packed -> (packed >>> 24 & 0xFF) == PetHandler.ACT_ENABLED).map(packed -> packed & 0xFFFFFF)
+                .filter(id -> id != 0 && pet.spells.contains(id) && !AutoShot.isAutoShot(id))
+                .mapToObj(world.spells.catalog::info)
+                .filter(sp -> sp != null && sp.maxRange() >= RANGED_SPELL_RANGE && damageAtRange(world, sp));
     }
 
     /** Frostbolt slows first and hits second. An instant one, such as Frost Shock, does not keep its caster away. */

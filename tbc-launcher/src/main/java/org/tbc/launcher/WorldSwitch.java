@@ -30,6 +30,9 @@ record WorldSwitch(String key, boolean byDefault) {
         all.put("Quests without a minimum level", new WorldSwitch("QuestsWithoutLevel.Enable", true));
         all.put("A seal stays after Judgement", new WorldSwitch("LastingSeals.Enable", true));
         all.put("Automatic looting with a companion", new WorldSwitch("CompanionLoot.Enable", true));
+        all.put("Companions use potions, elixirs and food", new WorldSwitch("CompanionConsumables.Enable", true));
+        all.put("Companions put on better gear", new WorldSwitch("CompanionUpgrades.Enable", true));
+        all.put("Companions sell gray items at a vendor", new WorldSwitch("CompanionSellJunk.Enable", true));
         all.put("All flight paths known", new WorldSwitch("AllFlightPaths.Enable", true));
         all.put("Custom running speed", new WorldSwitch("CalmPace.Enable", true));
         all.put("A walking character runs in combat", new WorldSwitch("RunInCombat.Enable", true));

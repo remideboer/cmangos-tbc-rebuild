@@ -119,6 +119,12 @@ public final class AuraStacking {
         return true;
     }
 
+    /** Whether {@code unit} has the buff of a meal. */
+    public boolean fed(Unit unit) {
+        return unit.auras.stream().map(a -> groups.get(a.spellId()))
+                .anyMatch(g -> g != null && (g.mask & Groups.bit(WELL_FED)) != 0);
+    }
+
     public boolean passive(int spell) {
         return pairs.passive(spell);
     }

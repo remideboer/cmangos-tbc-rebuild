@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.companion.CompanionJunk;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.DurabilityCosts;
 import org.tbc.world.content.ItemStore;
@@ -14,6 +15,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
+
+import java.util.function.BiConsumer;
 
 /**
  * Trading with a vendor: the list, buying, selling, buying back, and having gear repaired. Layout:
@@ -44,7 +47,17 @@ public final class VendorHandler {
 
     public static void listInventory(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
-        world.content.listInventory(p, world.map(p.mapId, p.instanceId), in, s::send);
+        world.content.listInventory(p, world.map(p.mapId, p.instanceId), in, window(s, world));
+    }
+
+    /** What goes to the client, and once that opens a vendor's window, the companions sell their junk there. */
+    static BiConsumer<Integer, byte[]> window(WorldSession s, World world) {
+        return (opcode, payload) -> {
+            s.send(opcode, payload);
+            if (opcode == Opcodes.SMSG_LIST_INVENTORY) {
+                CompanionJunk.sell(world, s.player());
+            }
+        };
     }
 
     public static void buyItem(WorldSession s, World world, WowBuffer in) {

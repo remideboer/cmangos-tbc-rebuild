@@ -88,6 +88,13 @@ MaxHonorPoints = 75000
 # LastingSeals.Enable = 1
 #   With a companion out, corpses close by are looted without a click.
 # CompanionLoot.Enable = 1
+#   Companions drink potions in need, and take elixirs, scrolls and food that suit their role
+#   (docs/features/companion-consumables-and-upgrades.md; the weights are in content/companions/stat-weights.yaml).
+# CompanionConsumables.Enable = 1
+#   Companions put on better gear that they get, and gear that binds on pickup goes to whom it helps most.
+# CompanionUpgrades.Enable = 1
+#   Companions sell their gray items when the player opens a vendor.
+# CompanionSellJunk.Enable = 1
 #   Every flight path is known; 0 = only the ones that the character has found.
 # AllFlightPaths.Enable = 1
 #   On foot a character runs at CalmPace.Speed yards per second, also in combat (4.5 to 7; 7 is that of 2.4.3).

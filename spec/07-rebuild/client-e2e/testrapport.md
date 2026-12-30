@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 407 | 270 | 0 | 1 | 2 | 134 |
+| Overig werk zonder eigen testpersonage | 414 | 270 | 0 | 1 | 2 | 141 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 605 | 403 | 0 | 1 | 6 | 195 |
+| **Totaal** | 612 | 403 | 0 | 1 | 6 | 202 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1299,6 +1299,18 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.510 | Een companion met volle tassen weigert | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | handmatig | ⬜ niet uitgevoerd |  |  | D-99: hersteld in `32fd8bab`. D-100: hersteld in `32fd8bab` |
 
+**Companions gebruiken wat in hun tassen zit**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.501 | Een companion drinkt een potion in nood | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.503 | Een companion trekt betere gear aan en laat die zien | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.507 | Ik word zelf Well Fed | handmatig | ⬜ niet uitgevoerd |  |  | D-98: open |
+
 ### Scarlet Monastery als eigen dungeon
 
 Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.feature)
@@ -1444,6 +1456,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 3f64785a | hersteld, nog niet bevestigd |
 | D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded | b428dbe8 | hersteld, nog niet bevestigd |
+| D-98 | TC-6.507 | Well Fed kwam bij niemand, ook niet bij de speler. AuraPulseService.pulseUnit telde bij eten alleen de health en sloeg het tweede effect (aura 23, na tien seconden) over. Het gaat om 89 soorten voedsel in TBC-DB 1.11.0. Gevonden bij het bouwen van W-26 en nagespeeld in een test; niet in het spel gezien | 55b8bded |  | open |
 | D-99 | TC-6.511 | Heeft een companion geen ruimte voor wat ik in het ruilvenster aanbied, dan gebeurt er niets en zegt niemand waarom. Gemeld door Rémi | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
 | D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |

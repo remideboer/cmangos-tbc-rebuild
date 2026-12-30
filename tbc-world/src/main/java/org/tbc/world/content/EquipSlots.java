@@ -10,7 +10,7 @@ public final class EquipSlots {
     private EquipSlots() {}
 
     /** InventoryType → equipment or bag slots, without what Dual Wield adds. */
-    static int[] of(int inventoryType) {
+    public static int[] of(int inventoryType) {
         return switch (inventoryType) {
             case 1 -> new int[]{0};
             case 2 -> new int[]{1};
