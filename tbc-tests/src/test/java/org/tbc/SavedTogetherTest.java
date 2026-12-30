@@ -11,6 +11,7 @@ import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.content.Auction;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -34,10 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * TP-SL34-900 to 907, 911: what changes hands is saved with both sides at once, so that a restart never loses or doubles
- * it, and the world does not wait for the database.
+ * it, and the world does not wait for the database. TP-COMP-032 for what is dropped on a companion.
  */
 class SavedTogetherTest {
     private static final int SWORD = Content.ITEM_WORN_SHORTSWORD;
+    private static final int CLOTH = 990_001;
     private static final int AUCTIONEER_CHILTON = 8670;
     private static final int HALF_DAY = 720;
     private static final int PURSE = 10_000;
@@ -163,6 +165,92 @@ class SavedTogetherTest {
 
         assertTrue(has(load(1, altGuid), sword));
         assertFalse(has(load(1, ownerGuid), sword));
+    }
+
+    /** Cloth, twenty to a stack, in the first free place. */
+    private Item cloth(Player p, int count) {
+        ItemTemplate t = new ItemTemplate();
+        t.entry = CLOTH;
+        t.stackable = 20;
+        world.objectMgr.items.put(CLOTH, t);
+        Item it = new Item(world.nextItemGuid(), CLOTH);
+        it.slot = p.firstFreeBagSlot();
+        it.ownerGuid = Guid.low(p.guid);
+        it.count = count;
+        p.items.put(Guid.low(it.guid), it);
+        world.characters.save(p);
+        return it;
+    }
+
+    private static int clothOf(Player p) {
+        return p.items.values().stream().filter(it -> it.entry == CLOTH).mapToInt(it -> it.count).sum();
+    }
+
+    private Player summonAlt(WowClientDouble c) {
+        Player owner = c.session().player();
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
+        addon(c, "enable");
+        return CompanionService.companionAt(owner, 0).snapshot();
+    }
+
+    /** TP-COMP-032: the server is killed right after a soulbound sword was dropped on a companion. */
+    @Test
+    void giftWhenServerIsKilledShouldBeWithTheCompanionOnly() {
+        long ownerGuid = create(1, "Owner").guid;
+        long altGuid = create(1, "Alt").guid;
+        WowClientDouble c = enter(1, ownerGuid);
+        Item sword = give(c.session().player());
+        sword.soulbound = true;
+        summonAlt(c);
+        addon(c, "Give;1;0;" + sword.slot + ";0");
+
+        start();
+
+        Player alt = load(1, altGuid);
+        assertTrue(has(alt, sword));
+        assertTrue(alt.items.get(Guid.low(sword.guid)).soulbound);
+        assertFalse(has(load(1, ownerGuid), sword));
+    }
+
+    /** TP-COMP-032: stacks that melt together or are split keep their number, also when the owner logs out at once. */
+    @Test
+    void giftOfStacksWhenOwnerLogsOutShouldKeepTheNumber() {
+        long ownerGuid = create(1, "Owner").guid;
+        long altGuid = create(1, "Alt").guid;
+        WowClientDouble c = enter(1, ownerGuid);
+        Player owner = c.session().player();
+        Item whole = cloth(owner, 12);
+        Item split = cloth(owner, 10);
+        cloth(summonAlt(c), 15);
+        addon(c, "Give;1;0;" + whole.slot + ";0");
+        addon(c, "Give;1;0;" + split.slot + ";4");
+        c.session().logout(world, true);
+
+        start();
+
+        assertEquals(15 + 12 + 4, clothOf(load(1, altGuid)));
+        assertEquals(6, clothOf(load(1, ownerGuid)));
+    }
+
+    /** TP-COMP-032: a gift comes back in a trade; the item is in one place after each restart. */
+    @Test
+    void giftWhenHandedBackShouldBeWithTheOwnerOnly() {
+        long ownerGuid = create(1, "Owner").guid;
+        long altGuid = create(1, "Alt").guid;
+        WowClientDouble c = enter(1, ownerGuid);
+        Player owner = c.session().player();
+        Item sword = give(owner);
+        Player alt = summonAlt(c);
+        addon(c, "Give;1;0;" + sword.slot + ";0");
+        assertTrue(has(alt, sword));
+        assertEquals(CompanionService.OK_TRADE, world.companions.openTrade(world, owner));
+        alt.trade.slots[0] = sword;
+        addon(c, "TradeAccept");
+
+        start();
+
+        assertTrue(has(load(1, ownerGuid), sword));
+        assertFalse(has(load(1, altGuid), sword));
     }
 
     /** TP-SL34-902: logging out is over at once, also while the database is busy; the save still lands. */

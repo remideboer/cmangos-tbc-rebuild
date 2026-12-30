@@ -3,7 +3,7 @@
 **Status:** built on 2026-12-30, green in `mvn test`, not yet tested in the client. Wish of Rémi of the same day: drop an item on a
 companion as food is dropped on a pet, and hear it when the companion has no room, also in the trade window. (C) marks a choice of Claude.
 **Code:** `session/CompanionGift`, `session/TradeHandler`, `companion/CompanionSpeech`, `companion/CompanionPartyAddon` (`Give`), add-on
-`CompanionPartyBar`. **Tests:** `TP-COMP-030`, `TP-COMP-031`, client 6.508 to 6.511 with `Almsgiver`, `Haversack` and `Packmule` on `tester38`.
+`CompanionPartyBar`. **Tests:** `TP-COMP-030` to `TP-COMP-032`, client 6.508 to 6.511 with `Almsgiver`, `Haversack` and `Packmule` on `tester38`.
 
 ## Rules
 

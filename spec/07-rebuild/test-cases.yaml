@@ -11041,6 +11041,20 @@ cases:
       - "an item in a carried bag is offered itself, not the bag it lies in"
     automation: "CompanionGiftTest; CompanionTradeTest; CompanionPartyBarDropTest"
 
+  - id: TP-COMP-032
+    slice: 35
+    severity: P0
+    method: [junit]
+    fr: []
+    us: []
+    spec: [docs/features/give-to-companion.md]
+    preconditions: ["companion summoned", "a character database"]
+    steps: ["Give", "kill the server or log out at once", "load both characters again"]
+    expect:
+      - "the item is with the companion only, still soulbound when it was; handed back it is with the owner only"
+      - "stacks that merge or are split keep their total number"
+    automation: "SavedTogetherTest"
+
   - id: TP-COMP-UI-007
     slice: 35
     severity: P0
