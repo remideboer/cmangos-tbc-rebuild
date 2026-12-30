@@ -88,7 +88,7 @@ public final class CompanionEatDrink {
         ItemTemplate proto = world.objectMgr.item(it.entry);
         SpellInfo sp = mealSpell(world, proto, food, snap.level);
         long now = world.nowMs();
-        // Same item-use cooldown gate and registration as InventoryHandler.useItem for players.
+        // Same item-use cooldown gate and registration as ItemUseHandler.useItem for players.
         if (sp == null || !snap.cooldowns.isSpellReady(sp.id(), world.spells.categories.categoryForItem(proto, sp.id()),
                 now)) {
             return;

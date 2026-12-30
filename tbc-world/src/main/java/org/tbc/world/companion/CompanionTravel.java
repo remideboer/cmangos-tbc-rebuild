@@ -19,7 +19,7 @@ import java.util.List;
  * docs/features/companions-hearthstone.md and companions-flight-paths.md.
  *
  * <p>Changes when: a companion has to come along, or stay behind, on another kind of journey.
- * <p>Works with: {@code InventoryHandler} (the Hearthstone), {@code TaxiFlight} (the landing), {@code WorldSession}
+ * <p>Works with: {@code ItemUseHandler} (the Hearthstone), {@code TaxiFlight} (the landing), {@code WorldSession}
  * (arrival on another map), {@link CompanionService} (takes the body off the map and puts it back),
  * {@link SurfaceQuery} (a place to stand).
  */

@@ -2,7 +2,6 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -43,11 +42,11 @@ class InventoryHandlerSellTest {
         p.setMoney(0);
         sink.ops.clear();
         sink.last.clear();
-        InventoryHandler.sellItem(sink.session, world, sell(vendor.guid, UpdateBuilder.itemGuid(it), 0));
+        VendorHandler.sellItem(sink.session, world, sell(vendor.guid, UpdateBuilder.itemGuid(it), 0));
         assertEquals(t.sellPrice, p.money);
         assertNull(p.items.get((int) it.guid));
         assertEquals(0, p.getInt(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + slot * 2));
-        assertTrue(p.buyback.containsKey(InventoryHandler.BUYBACK_SLOT_START));
+        assertTrue(p.buyback.containsKey(VendorHandler.BUYBACK_SLOT_START));
         assertEquals(t.sellPrice, p.getInt(UpdateFields.PLAYER_FIELD_BUYBACK_PRICE_1));
         assertTrue(sink.ops.contains(Opcodes.SMSG_UPDATE_OBJECT)
                 || sink.ops.contains(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
@@ -64,7 +63,7 @@ class InventoryHandlerSellTest {
         world.objectMgr.items.get(Content.ITEM_WORN_SHORTSWORD).sellPrice = 0;
         sink.ops.clear();
         sink.last.clear();
-        InventoryHandler.sellItem(sink.session, world, sell(vendor.guid, UpdateBuilder.itemGuid(it), 1));
+        VendorHandler.sellItem(sink.session, world, sell(vendor.guid, UpdateBuilder.itemGuid(it), 1));
         assertTrue(sink.ops.contains(Opcodes.SMSG_SELL_ITEM));
         assertTrue(p.items.containsKey((int) it.guid));
         assertEquals(0, p.money);

@@ -1,7 +1,6 @@
 package org.tbc.world.profession;
 
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
@@ -10,8 +9,9 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.InventoryHandler;
+import org.tbc.world.session.ItemUseHandler;
 import org.tbc.world.session.PacketSink;
+import org.tbc.world.session.VendorHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.World;
@@ -301,7 +301,7 @@ class CoinFromOreTest {
         assertTrue(t.sellPrice > 0);
         p.setMoney(0);
         sink.ops.clear();
-        InventoryHandler.sellItem(sink.session, world, sell(vendor.guid, UpdateBuilder.itemGuid(it), 0));
+        VendorHandler.sellItem(sink.session, world, sell(vendor.guid, UpdateBuilder.itemGuid(it), 0));
         assertEquals(t.sellPrice, p.money);
         assertNull(p.items.get((int) it.guid));
     }
@@ -319,7 +319,7 @@ class CoinFromOreTest {
         give(world, p, CoinFromOre.ITEM_COAL, 1);
         p.setMoney(0);
         sink.ops.clear();
-        InventoryHandler.useItem(sink.session, world, use(ore));
+        ItemUseHandler.useItem(sink.session, world, use(ore));
         assertEquals(CoinFromOre.Tier.COPPER.copper, p.money);
         assertEquals(0, count(p, CoinFromOre.ITEM_COPPER_ORE));
         assertTrue(sink.ops.contains(Opcodes.SMSG_UPDATE_OBJECT)

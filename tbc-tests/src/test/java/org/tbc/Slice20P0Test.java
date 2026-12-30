@@ -9,7 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.InventoryHandler;
+import org.tbc.world.session.VendorHandler;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -43,13 +43,13 @@ class Slice20P0Test {
         sell.putU64(it.guid);
         sell.putU8(0);
         client.handle(world, Opcodes.CMSG_SELL_ITEM, sell.array());
-        assertEquals(it, p.buyback.get(InventoryHandler.BUYBACK_SLOT_START));
+        assertEquals(it, p.buyback.get(VendorHandler.BUYBACK_SLOT_START));
         assertEquals(sellPrice, p.getInt(UpdateFields.PLAYER_FIELD_BUYBACK_PRICE_1));
         assertEquals(10 + sellPrice, p.money);
         assertTrue(client.saw(Opcodes.SMSG_UPDATE_OBJECT) || client.saw(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
         WowBuffer back = new WowBuffer(12);
         back.putU64(vendor.guid);
-        back.putU32(InventoryHandler.BUYBACK_SLOT_START);
+        back.putU32(VendorHandler.BUYBACK_SLOT_START);
         client.handle(world, Opcodes.CMSG_BUYBACK_ITEM, back.array());
         assertTrue(p.items.containsKey((int) it.guid));
     }

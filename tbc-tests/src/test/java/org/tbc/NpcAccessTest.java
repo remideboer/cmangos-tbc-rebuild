@@ -13,7 +13,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.InventoryHandler;
+import org.tbc.world.session.VendorHandler;
 import org.tbc.world.world.World;
 
 import java.util.LinkedHashMap;
@@ -76,10 +76,10 @@ class NpcAccessTest {
     void aFarVendorSellsNothingBack() {
         meet(Content.UNIT_NPC_FLAG_VENDOR);
         Item sold = new Item(world.nextItemGuid(), Content.ITEM_WORN_SHORTSWORD);
-        player.buyback.put(InventoryHandler.BUYBACK_SLOT_START, sold);
+        player.buyback.put(VendorHandler.BUYBACK_SLOT_START, sold);
         WowBuffer back = new WowBuffer(12);
         back.putU64(npc.guid);
-        back.putU32(InventoryHandler.BUYBACK_SLOT_START);
+        back.putU32(VendorHandler.BUYBACK_SLOT_START);
         npc.x += 30;
         assertEquals(List.of(Opcodes.SMSG_SELL_ITEM), answer(Opcodes.CMSG_BUYBACK_ITEM, back.array()));
         assertFalse(player.items.containsValue(sold));

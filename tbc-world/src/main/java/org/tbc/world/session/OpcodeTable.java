@@ -44,6 +44,9 @@ public final class OpcodeTable {
         QueryHandler.register(t);
         SocialHandler.register(t);
         InventoryHandler.register(t);
+        ItemUseHandler.register(t);
+        BankHandler.register(t);
+        VendorHandler.register(t);
         BinderHandler.register(t);
         TrainerHandler.register(t);
         ChannelHandler.register(t);

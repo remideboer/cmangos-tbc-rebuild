@@ -15,7 +15,7 @@ import java.util.Map;
  * level 2, that of the Worn Shortsword.
  *
  * <p>Changes when: repairing gets another price.
- * <p>Works with: {@code InventoryHandler} (asks the price), {@link ObjectMgrLoad} (loads it), {@link DbcFile} (reads
+ * <p>Works with: {@code VendorHandler} (asks the price), {@link ObjectMgrLoad} (loads it), {@link DbcFile} (reads
  * the files).
  */
 public final class DurabilityCosts {

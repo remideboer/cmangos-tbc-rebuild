@@ -4,7 +4,6 @@ import static org.tbc.world.content.Content.BACKPACK_END;
 import static org.tbc.world.content.Content.BACKPACK_START;
 import static org.tbc.world.content.Content.EQUIP_ERR_NOT_ENOUGH_MONEY;
 import static org.tbc.world.content.Content.UNIT_NPC_FLAG_VENDOR;
-import static org.tbc.world.content.Content.creature;
 import static org.tbc.world.content.Content.encodeEquipErr;
 import static org.tbc.world.content.Content.encodePush;
 import static org.tbc.world.content.Content.slotOccupied;
@@ -24,7 +23,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 /**
  * Buying from a vendor: the list with prices and stock, and the purchase itself. Selling and repairing are in
- * {@code InventoryHandler}.
+ * {@code VendorHandler}.
  *
  * <p>Changes when: the list is shown, or a purchase is checked or paid, in another way.
  * <p>Works with: {@link Content} and {@link Gossip} (open it), {@link NpcAccess} (is the vendor near and willing),
