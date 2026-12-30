@@ -12,6 +12,8 @@ $enemy = 'Theramore Combat Dummy'
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; range = 3; seconds = 30; clear = 'F9'; setup = 'no dummy in range' } }
         @{ Keys = @('F7'); Every = 1500; Observe = @{ name = 'strike'; cond = 'log'; kind = 'SWING_'; by = 'by=Defender'; to = "to=$enemy"; seconds = 30; setup = 'no blow on the dummy' } }
+        # The dummy resets on its own clock, and that ends the attack: once after 53 seconds in round 30.
+        @{ Keys = @('F7'); Every = 700; Observe = @{ name = 'on and on'; cond = 'wait'; wait = 150; seconds = 153 } }
         @{ Keys = @('F8'); Every = 1000; WaitFor = 'ride'; Observe = @{ name = 'on'; cond = 'target'; unit = 'Defender'; full = 0; seconds = 330; setup = 'Horizon did not end the ride' } }
     )
     NotProven = , 'A longer pause of which world.log knows nothing: the client itself stood still then, and that is INCONCLUSIVE'

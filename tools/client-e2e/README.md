@@ -1003,7 +1003,8 @@ character, steps and a judgement of its own, and each has its own row in `scenar
 The player can keep WoW open and play while the tests run. Round 29 ran 16 times beside an open client at the login screen, which was left alone; with a player in the world it has not been tried yet.
 
 - A test runs in a client folder of its own, `WoW-2.4.3-client-2`: own programs, `WTF`, `Interface`, `Screenshots`, `Errors`, `Logs` and `Cache`, and a link to
-  `Data`. Settings and add-ons are copied from the client of the player at the start of each run; the runner writes nothing in that client.
+  `Data`. Settings and add-ons are copied from the client of the player at the start of each run; the runner writes nothing in that client. The
+  records of ClientE2E in the folder stay, one per login, for the tests with `previous`.
 - The runner only looks at processes in its own folder, and sends keys to and closes only the process that it started. It never touches another client.
 - A client that starts puts its window in front for a moment. The runner gives the place back to the window that was there, during the first 22 seconds.
   `InFront` in `result.json` is the number of milliseconds that this took. Keys typed in that moment go to the test client.

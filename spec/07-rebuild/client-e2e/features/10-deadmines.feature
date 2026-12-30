@@ -56,6 +56,14 @@ Functionaliteit: De Deadmines als eigen dungeon
       En deel ik geen klappen uit zolang ik gestund ben
       En vecht hij eerst met twee bijlen en later met een hamer
 
+    # Nog geen script. Bij TC-3.8 staat de speler zo na het inloggen (D-101).
+    @TC-6.512 @handmatig
+    Scenario: Een vijand op een vloer boven je slaat niet door die vloer heen
+      Gegeven ik vecht met Mr. Smite en hij staat op het dek, 7 yard boven mij
+      Als ik onder hem blijf staan, zo dat ik hem niet kan raken
+      Dan raakt hij mij ook niet
+      En komt hij langs een begaanbare weg naar me toe, of hij geeft het gevecht op
+
     @TC-3.9 @auto @companion
     Scenario: Mr. Smite met een companion
       Gegeven ik heb companion "Execute" opgeroepen

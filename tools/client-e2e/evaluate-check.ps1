@@ -2160,6 +2160,8 @@ ExpectFail 'falls asleep' (Chapel ($good -replace 'names=Deep Sleep', 'names='))
 ExpectFail 'At your side' (Chapel (Without $good '*milady!')) 'he says nothing'
 ExpectFail 'selected again' (Chapel ($good -replace '80.50\|target\|health=100', '80.50|target|health=10')) 'hardly any health'
 ExpectFail 'both fight on' (Chapel (Without $good '85.00*')) 'she does nothing any more'
+# Run 20261230-183041: she fought the warrior for a minute and a half, and never the player.
+Expect 'PASS' (Chapel ((Without $good '85.00*') + "85.00|ally|SWING_DAMAGE;spell=Attack;by=$she;to=Verger;amount=34;crit=0")) 'she fights the warrior'
 ExpectFail 'takes the player over' (Chapel (Without ((Without ($good -replace 'names=Dominate Mind', 'names=') '1*|control|*') -replace '^125', '165' -replace '^140', '180' -replace '^150', '190') '*mind')) 'no Dominate Mind'
 ExpectFail 'keys do nothing' (Chapel (Without (Without $good '100.10*') '110.10*')) 'the player keeps the control'
 ExpectFail 'control back' (Chapel ((Without $good '110.10*') -replace '^150.40', '150.50')) 'never free'
@@ -2995,7 +2997,13 @@ try {
     if (!(IsLink "$two\Data") -or !(Test-Path "$two\Data\enUS\patch.MPQ") -or !(Test-Path "$two\wowme.exe") -or (Test-Path "$two\maps")) { throw 'the second folder is not whole' }
     'two' | Set-Content "$two\WTF\Config.wtf"; [void] (New-Item -ItemType Directory "$two\Interface\AddOns\ClientE2E")
     if ((Get-Content "$one\WTF\Config.wtf") -ne 'one') { throw 'the settings are shared' }
+    # Round 30: the next test reads what the last one wrote for the same login, and only that.
+    $saved = 'WTF\Account\TESTER12\SavedVariables'
+    foreach ($folder in $one, $two) { [void] (New-Item -ItemType Directory -Force "$folder\$saved"); $folder | Set-Content "$folder\$saved\ClientE2E.lua"; $folder | Set-Content "$folder\$saved\Other.lua" }
+    $wrote = (Get-Item "$two\$saved\ClientE2E.lua").LastWriteTime
     SecondClient $one $two
+    if ((Get-Content "$two\$saved\ClientE2E.lua") -ne $two -or (Get-Item "$two\$saved\ClientE2E.lua").LastWriteTime -ne $wrote) { throw 'the record of the last test is gone' }
+    if ((Get-Content "$two\$saved\Other.lua") -ne $one -or (Get-Content "$one\$saved\ClientE2E.lua") -ne $one) { throw 'more than the record stayed' }
     if ((Get-Content "$two\WTF\Config.wtf") -ne 'one' -or (Test-Path "$two\Interface\AddOns\ClientE2E")) { throw 'something of the last time stayed' }
     if (!(Refused { SecondClient $two $one }) -or !(Refused { RemoveSecondClient $one })) { throw 'a folder of somebody else' }
     RemoveSecondClient $two
@@ -4551,6 +4559,9 @@ ExpectFail 'Four of them' (Verdict ($good + "41.00|death|$void")) 'five'
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '37.00*') -replace 'name=none', "name=$void")) 'one lives on'
 # Run 20261230-072919: the last target says nothing about a voidwalker that was seen a moment before.
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '37.00*') + "68.00|who|name=$void" + '69.00|who|name=Shadowfang Ragetooth')) 'one behind the player, then a wolf'
+# Run 20261230-182639: the last one was selected after the others fell, out of reach at the stairs, and let go before the look around.
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '37.00*') + "34.00|who|name=$void")) 'one that nobody could reach'
+ExpectFail 'Four of them' (Verdict ((Without $good '37.00*') + "30.00|who|name=$void")) 'three, the last one selected before it died'
 
 $test = '5.7'
 $walk = (Met 'select' 1 2) + (Met 'view' 2.1 3) + (Met 'rest' 3.1 4.6) + (Met 'turn' 4.7 8) + (Met 'near' 8.1 12) + (Met 'face' 12.1 13)
@@ -5144,6 +5155,11 @@ $good = @('0.00|ready|Bidder', '0.50|money|copper=1000000', '0.50|mail|waiting=0
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'costs 1 gold' (Verdict (Without $good '22.50|money*')) 'nothing happens'
 ExpectFail 'for sale any more' (Verdict (Without $good '28.50|*')) 'still for sale'
+# Run 20261230-190124: a lot of an earlier round stood there too.
+$other = $bauble -replace 'place=1', 'place=2'
+Expect 'PASS' (Verdict ((Without $good '28.50|*') + "17.50|entry|$other" + "28.50|entrygone|$other")) 'one of two is sold'
+ExpectFail 'for sale any more' (Verdict ((Without $good '28.50|*') + "17.50|entry|$other")) 'two, and both stay'
+ExpectFail 'for sale any more' (Verdict ($good + "17.50|entry|$other" + "28.50|entrygone|$other")) 'two for the price of one'
 ExpectFail 'Mail is waiting' (Verdict (Without $good '22.50|mail*')) 'no mail'
 ExpectFail 'sends the purchase' (Verdict ((Without $good '22|pressed*') + (Hand 22 'Shiny Bauble' 'not there'))) 'no line to buy'
 Expect 'INCONCLUSIVE' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 17.05 }) + (Late 'found' 17.1 32.1) + '32.20|done|hits=0')) 'nothing for sale'

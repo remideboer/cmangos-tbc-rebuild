@@ -12,12 +12,23 @@ function SecondClient([string] $first, [string] $second) {
     [IO.File]::WriteAllText((Join-Path $second $MARK), "Second client for two-clients.ps1. Data is a link to $first\Data.`r`n")
     Get-ChildItem -LiteralPath $first -File -Force | Where-Object { $_.Extension -in '.exe', '.dll', '.wtf' } | Copy-Item -Destination $second -Force
     foreach ($name in 'Screenshots', 'Errors', 'Logs', 'Cache') { [void] (New-Item -ItemType Directory -Force -Path (Join-Path $second $name)) }
-    # Settings and add-ons as the player has them now. Nothing of the last time stays, so a plan of an older run cannot be read.
+    # Settings and add-ons as the player has them now. Of the last time only the records of ClientE2E stay, one per login: some tests read what
+    # the login before them saw. A plan of an older run cannot be read.
+    $accounts = Join-Path $second 'WTF\Account'
+    $records = @(if (Test-Path -LiteralPath $accounts) {
+        Get-ChildItem -LiteralPath $accounts -Directory | ForEach-Object { Join-Path $_.FullName 'SavedVariables\ClientE2E.lua' } | Where-Object { Test-Path -LiteralPath $_ } |
+            ForEach-Object { @{ Path = $_; Bytes = [IO.File]::ReadAllBytes($_); Written = (Get-Item -LiteralPath $_).LastWriteTime } }
+    })
     foreach ($name in 'WTF', 'Interface') {
         $own = Join-Path $second $name
         if (IsLink $own) { throw "$own is a link." }
         if (Test-Path -LiteralPath $own) { Remove-Item -LiteralPath $own -Recurse -Force }
         if (Test-Path -LiteralPath (Join-Path $first $name)) { Copy-Item -LiteralPath (Join-Path $first $name) -Destination $own -Recurse }
+    }
+    foreach ($record in $records) {
+        [void] (New-Item -ItemType Directory -Force -Path (Split-Path $record.Path))
+        [IO.File]::WriteAllBytes($record.Path, $record.Bytes)
+        (Get-Item -LiteralPath $record.Path).LastWriteTime = $record.Written
     }
     $data = Join-Path $second 'Data'
     if (!(Test-Path -LiteralPath $data)) { [void] (New-Item -ItemType Junction -Path $data -Target (Join-Path $first 'Data')) }

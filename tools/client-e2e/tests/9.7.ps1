@@ -91,7 +91,7 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         Check '9.9: he can be selected again, with his health' $(if ($again) { $again.F.health -ge 50 } elseif ($finished.At - $side.At -ge 9) { $false }) $(if ($again) { "$($again.F.health)%" } else { 'not selected' })
         $lay = First (Lines 'heal' @('spell=Lay on Hands', "to=$she"))
         Check '9.9: Lay on Hands makes her whole' $(if ($lay) { $true }) $(if ($lay) { "$($lay.F.amount) health" } else { 'not in the combat log' })
-        $both = foreach ($who in $he, $she) { First @(Lines 'log' @("by=$who", 'to=Penitent') | Where-Object At -gt ($side.At + 1)) }
+        $both = foreach ($who in $he, $she) { First @(@(Lines 'log' @("by=$who", 'to=Penitent')) + @(Lines 'ally' "by=$who") | Where-Object At -gt ($side.At + 1)) }
         Check '9.9: and both fight on' $(if (@($both).Count -eq 2) { $true } elseif ($finished.At - $side.At -gt 25) { $false }) "$(@($both).Count) of 2"
         # 9.11: a chance every tenth of a second, 5 to 10 seconds after she fights again; one in three is resisted.
         $hers = First @(Lines 'death' $she | Where-Object At -gt $side.At)

@@ -33,9 +33,11 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         Check 'Voidwalkers come' $there.Met $(if ($there.Met) { '{0:0.0} s after the death' -f ($there.To - $death.At) } else { 'nobody to select' })
         if ($there.Met) { Check 'not before the flash' ($there.To - $death.At -ge 10) ('{0:0.0} s' -f ($there.To - $death.At)) }
         if (!$left) { return }
-        $dead = @(Lines 'death' $walker).Count
+        $fallen = @(Lines 'death' $walker); $dead = $fallen.Count
+        # Selected after the last one fell: that one lives, also when it is out of reach (round 30).
+        $alive = @(Lines 'who' "name=$walker" | Where-Object { $dead -and $_.At -gt $fallen[-1].At }).Count
         # Fewer than four proves something only when nobody is left to kill.
-        $more = "$((Held 'who' $left.To).F.name)" -eq $walker -or @(Lines 'who' "name=$walker" | Where-Object { $_.At -ge $left.From -and $_.At -le $left.To }).Count
+        $more = $alive -or "$((Held 'who' $left.To).F.name)" -eq $walker -or @(Lines 'who' "name=$walker" | Where-Object { $_.At -ge $left.From -and $_.At -le $left.To }).Count
         Check 'Four of them' $(if ($dead -gt 4) { $false } elseif ($dead -eq 4) { $true } elseif ($dead -and !$more) { $false }) "$dead dead, $(if ($more) { 'one or more left' } else { 'nobody left' })"
     }
 }

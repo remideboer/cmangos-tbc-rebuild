@@ -25,8 +25,9 @@
         Check 'It costs 1 gold' ((Paid $before.To $after.To) -eq 10000) "$(Paid $before.To $after.To) copper"
         $look = Step 'look'
         if ($look) {
-            $left = @(Rows 'auction' $look.To | Where-Object { $_.kind -eq 'list' -and $_.name -eq 'Shiny Bauble' })
-            Check 'The baubles are not for sale any more' (!$left.Count) "$($left.Count) in the list"
+            # A lot of an earlier round may stand there too: exactly one goes.
+            $was, $left = foreach ($when in $before.To, $look.To) { @(Rows 'auction' $when | Where-Object { $_.kind -eq 'list' -and $_.name -eq 'Shiny Bauble' }).Count }
+            Check 'The baubles are not for sale any more' ($was -and $left -eq $was - 1) "$left in the list, before that $was"
         }
         Check 'Mail is waiting' ((Held 'mail' $after.To).F.waiting -eq 1) "$((Held 'mail' $after.To).Text)"
     }

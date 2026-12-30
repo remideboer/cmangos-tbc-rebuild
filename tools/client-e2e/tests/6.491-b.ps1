@@ -12,7 +12,8 @@
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         @{ Keys = @('F2'); Every = 8000; Observe = @{ name = 'saddle'; cond = 'buff'; who = 'player'; spell = 'Brown Horse'; seconds = 25; setup = 'no horse' } }
-        @{ Keys = @('W:3000'); Every = 3010; Observe = @{ name = 'ride'; cond = 'wait'; wait = 80; seconds = 83 } }
+        # Every counts from the moment that the key goes up.
+        @{ Keys = @('W:5000'); Every = 50; Observe = @{ name = 'ride'; cond = 'wait'; wait = 80; seconds = 83 } }
         @{ Keys = @('F5'); Every = 2500; Observe = @{ name = 'end'; cond = 'faded'; who = 'player'; spell = 'Brown Horse'; seconds = 10 } }
     )
     NotProven = 'What the loading screen looks like', 'Enemies behind a wall: see 6.472 and 6.473', 'A longer pause of which world.log knows nothing: the client itself stood still then, and that is INCONCLUSIVE'
