@@ -34,6 +34,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Semaphore;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -43,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-1160 to 1163 (D-93): the world does not stand still while the files of buildings are read. */
+/** TP-SL34-1160 to 1163, 1240 and 1241 (D-93): the world does not stand still while the files of buildings are read. */
 @Timeout(60)
 class BuildingFilesTest extends NpcScriptFixture {
     private static final Account GUEST = new Account(2, "GUEST", new byte[40], 0, 1, "Win", "x86");
@@ -68,6 +69,8 @@ class BuildingFilesTest extends NpcScriptFixture {
     private final Set<String> readers = ConcurrentHashMap.newKeySet();
     private final Set<String> tilesRead = ConcurrentHashMap.newKeySet();
     private final ListAppender<ILoggingEvent> lines = new ListAppender<>();
+    private final List<String> routesLoaded = new CopyOnWriteArrayList<>();
+    private volatile boolean loadingRoutes;
     private long slowestTick;
 
     @Override
@@ -94,6 +97,12 @@ class BuildingFilesTest extends NpcScriptFixture {
             disk.acquireUninterruptibly();
             readers.add(Thread.currentThread().getName());
             files.read(mapId, x, y);
+            tiles.betweenTicks(() -> {
+                loadingRoutes = true;
+                routesLoaded.add(mapId + ":" + x + "," + y);
+                pause(3);
+                loadingRoutes = false;
+            });
             tilesRead.add(mapId + ":" + x + "," + y);
         });
         world.addSession(client.session());
@@ -247,6 +256,67 @@ class BuildingFilesTest extends NpcScriptFixture {
         Teleports.teleport(world, p, KALIMDOR, X, Y, Z, 0f);
         world.queuePacket(client.session(), Opcodes.MSG_MOVE_WORLDPORT_ACK, new byte[0]);
         until(() -> !p.teleportPending);
+    }
+
+    /** TP-SL34-1240: the library of the routes does one thing at a time, so no route is loaded while the world needs it. */
+    @Test
+    void routesAreLoadedBetweenTwoTicks() {
+        List<Boolean> seen = new ArrayList<>();
+        disk.drainPermits();
+        world.arrivals.whenRead(client.session(), KALIMDOR, X, Y, () -> {
+            // This is inside the tick, and the reader has the tiles ahead of the player in hand.
+            world.surfaces().tiles().ahead(EASTERN, X, Y);
+            disk.release(1_000);
+            for (int i = 0; i < 40; i++) {
+                seen.add(loadingRoutes);
+                pause(2);
+            }
+        });
+        p.mapId = KALIMDOR;
+        p.relocate(X, Y, Z, 0f);
+        disk.release(1);
+        until(() -> !seen.isEmpty());
+        assertEquals(40, seen.size());
+        assertFalse(seen.contains(true), "a route was loaded in the middle of a tick");
+        until(() -> tilesRead.contains(EASTERN + ":" + tile(X) + "," + tile(Y)));
+    }
+
+    /** TP-SL34-1241: what lies ahead goes one tile at a time, so that a tick never waits for two. */
+    @Test
+    void oneTileAheadPerTick() {
+        SurroundingTiles tiles = world.surfaces().tiles();
+        int before = routesLoaded.size();
+        tiles.ahead(EASTERN, X, Y);
+        pause(100);
+        assertTrue(routesLoaded.size() - before <= 1, "without a tick in between: " + (routesLoaded.size() - before));
+        for (int i = 1; i <= 3; i++) {
+            ticks(1);
+            pause(30);
+            assertTrue(routesLoaded.size() - before <= i + 1, (routesLoaded.size() - before) + " tiles after " + i + " ticks");
+        }
+        until(() -> routesLoaded.size() - before >= 9);
+    }
+
+    /** TP-SL34-1241: the loading screen does not last longer for it: where someone waits, all tiles come at once. */
+    @Test
+    void whoWaitsGetsAllTilesAtOnce() {
+        SurroundingTiles tiles = world.surfaces().tiles();
+        int before = routesLoaded.size();
+        assertFalse(tiles.ready(KALIMDOR, X, Y, GRID));
+        long start = System.nanoTime();
+        while (!tiles.ready(KALIMDOR, X, Y, GRID)) {
+            assertTrue(System.nanoTime() - start < UNTIL_MAX_NS, () -> "without a tick only " + (routesLoaded.size() - before));
+            pause(2);
+        }
+        assertEquals(9, routesLoaded.size() - before);
+    }
+
+    private static void pause(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            throw new AssertionError(e);
+        }
     }
 
     private Creature enemy(float away) {

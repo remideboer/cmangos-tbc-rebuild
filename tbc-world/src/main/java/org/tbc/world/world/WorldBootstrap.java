@@ -76,7 +76,7 @@ public final class WorldBootstrap {
             terrain.read(mapId, x, y);
             buildings.read(mapId, x, y);
             if (routes != null) {
-                routes.read(mapId, x, y);
+                routes.read(mapId, x, y, surfaces.tiles()::betweenTicks);
             }
         });
         AreaTable areas = AreaTable.seeded();

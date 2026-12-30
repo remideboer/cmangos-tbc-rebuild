@@ -1,6 +1,12 @@
 package org.tbc.world.content;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.slf4j.LoggerFactory;
 import org.tbc.common.DbPool;
 
 import java.sql.Connection;
@@ -57,6 +63,43 @@ class CreatureLoaderTest {
             assertEquals(2, loot.get(2).maxCount(), "maxcount below mincount is raised");
             assertTrue(m.gameObjectLoot.isEmpty());
             assertTrue(m.models.combatReach.isEmpty());
+        }
+    }
+
+    /** The world database calls it ModelId1, that of CMaNGOS DisplayId1. Both are whole, so the log warns of nothing. */
+    @ParameterizedTest
+    @ValueSource(strings = {"ModelId", "DisplayId"})
+    void loadShouldTakeTheColumnOfThisDatabaseWithoutAWarning(String model) throws Exception {
+        String url = "jdbc:h2:mem:creature_loader_model_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        ListAppender<ILoggingEvent> lines = new ListAppender<>();
+        lines.start();
+        Logger log = (Logger) LoggerFactory.getLogger(CreatureLoader.class);
+        log.addAppender(lines);
+        try (DbPool worldDb = new DbPool(url, "sa", "", "creature-loader-model-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                st.execute("CREATE TABLE creature_template (Entry INT, Name VARCHAR(64), SubName VARCHAR(64), "
+                        + "IconName VARCHAR(64), " + model + "1 INT, " + model + "2 INT, " + model + "3 INT, " + model
+                        + "4 INT, CreatureTypeFlags INT, CreatureType INT, Family INT, `Rank` INT, PetSpellDataId INT, "
+                        + "HealthMultiplier FLOAT, PowerMultiplier FLOAT, RacialLeader INT, Faction INT, "
+                        + "MinLevelHealth INT, MinLevel INT, NpcFlags INT, ScriptName VARCHAR(64), AIName VARCHAR(64), "
+                        + "ExtraFlags INT, MinMeleeDmg FLOAT, MaxMeleeDmg FLOAT, MeleeBaseAttackTime INT, LootId INT, "
+                        + "MinLootGold INT, MaxLootGold INT, InhabitType INT)");
+                st.execute("INSERT INTO creature_template VALUES (6, 'Kobold Vermin', 'Miner', '', 10913, 10914, 0, 0, "
+                        + "0, 7, 0, 0, 0, 1, 1, 0, 7, 42, 1, 0, '', 'EventAI', 0, 1, 2, 2000, 6, 1, 5, 3)");
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                CreatureLoader.load(m, c);
+            }
+            CreatureTemplate vermin = m.creatures.get(6);
+            assertEquals(10913, vermin.display());
+            assertEquals("Miner", vermin.subName());
+            assertEquals("EventAI", vermin.aiName());
+            assertEquals(List.of(), lines.list.stream().map(ILoggingEvent::getFormattedMessage)
+                    .filter(l -> l.contains("creature_template query failed")).toList());
+        } finally {
+            log.detachAppender(lines);
         }
     }
 

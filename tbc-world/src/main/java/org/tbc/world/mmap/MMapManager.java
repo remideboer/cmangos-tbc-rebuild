@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * The navmesh of the world, from the files in {@code mmaps}: where a creature can walk, around walls and over bridges.
@@ -121,9 +122,9 @@ public final class MMapManager implements NavQuery {
 
     /**
      * Reads the routes of a tile. The library holds up every other route meanwhile, so the file comes into the memory of
-     * the system first.
+     * the system first, and {@code quiet} picks the moment to load it.
      */
-    public void read(int mapId, int gx, int gy) {
+    public void read(int mapId, int gx, int gy, Consumer<Runnable> quiet) {
         if (!available(mapId)) {
             return;
         }
@@ -135,7 +136,7 @@ public final class MMapManager implements NavQuery {
         }
         float x = (32 - gx - 0.5f) * Terrain.SIZE_OF_GRIDS;
         float y = (32 - gy - 0.5f) * Terrain.SIZE_OF_GRIDS;
-        DetourNative.findPath(mapId, x, y, 0f, x, y, 0f, false);
+        quiet.accept(() -> DetourNative.findPath(mapId, x, y, 0f, x, y, 0f, false));
     }
 
     @Override

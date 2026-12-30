@@ -11,6 +11,8 @@ import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.Condition;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Reads the ground, buildings and routes around players on a thread of its own, so that the world tick does not wait for
@@ -39,6 +41,13 @@ public final class SurroundingTiles {
     private final Map<Integer, AtomicIntegerArray> maps = new ConcurrentHashMap<>();
     private final PriorityBlockingQueue<Job> jobs = new PriorityBlockingQueue<>();
     private final AtomicLong order = new AtomicLong();
+    /** Fair: a tick that begins comes before the next tile. */
+    private final ReentrantLock routes = new ReentrantLock(true);
+    private final Condition tickEnded = routes.newCondition();
+    private long ticks;
+    private long lastAhead;
+    /** Someone waits for the tile that the reader has in hand. */
+    private volatile boolean needed;
     private volatile boolean started;
 
     public SurroundingTiles(Source files) {
@@ -73,6 +82,37 @@ public final class SurroundingTiles {
     public void ahead(int mapId, float x, float y) {
         if (started) {
             ask(mapId, tile(x) - 1, tile(x) + 1, tile(y) - 1, tile(y) + 1, AHEAD);
+        }
+    }
+
+    /** The world tick has the routes to itself. It waits first for the one tile that is being loaded, if any. */
+    public void duringTick(Runnable tick) {
+        routes.lock();
+        try {
+            tick.run();
+        } finally {
+            ticks++;
+            tickEnded.signalAll();
+            routes.unlock();
+        }
+    }
+
+    /**
+     * For {@link Source}: loads the routes of a tile while the world does not use them. The library answers nobody during
+     * that time. What lies ahead waits for the end of a tick, one tile each time; where someone waits it goes on at once.
+     */
+    public void betweenTicks(Runnable load) {
+        routes.lock();
+        try {
+            while (!needed && ticks == lastAhead) {
+                tickEnded.awaitUninterruptibly();
+            }
+            if (!needed) {
+                lastAhead = ticks;
+            }
+            load.run();
+        } finally {
+            routes.unlock();
         }
     }
 
@@ -113,6 +153,7 @@ public final class SurroundingTiles {
         int at = job.x * SIDE + job.y;
         long start = System.nanoTime();
         if (states.get(at) != READ) {
+            needed = group.needed;
             try {
                 source.read(group.mapId, job.x, job.y);
             } catch (RuntimeException | Error e) {

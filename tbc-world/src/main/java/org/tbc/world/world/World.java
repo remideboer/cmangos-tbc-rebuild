@@ -324,7 +324,7 @@ public final class World implements Runnable {
         clock.tick();
         maps.all().forEach(GameMap::invalidateCreaturesNearPlayers);
         timers.advance(diff);
-        ticker.tick(diff);
+        surfaces.tiles().duringTick(() -> ticker.tick(diff));
         org.tbc.world.HunterBeastControl.tickLive(this);
     }
 

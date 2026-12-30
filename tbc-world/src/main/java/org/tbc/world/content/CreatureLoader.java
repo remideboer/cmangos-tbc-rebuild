@@ -69,73 +69,20 @@ final class CreatureLoader {
     }
 
     private void loadCreatures(Connection c) {
-        if (loadCreaturesSql(c,
-                "SELECT Entry, Name, SubName, IconName, DisplayId1, DisplayId2, DisplayId3, DisplayId4, "
-                        + "CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
-                        + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName, "
-                        + "AIName, ExtraFlags, MinMeleeDmg, MaxMeleeDmg, MeleeBaseAttackTime, LootId, MinLootGold, MaxLootGold, InhabitType "
-                        + "FROM creature_template",
-                true, true)) {
+        String models = displayColumns(c);
+        String about = "SELECT Entry, Name, SubName, IconName, " + models + "1, " + models + "2, " + models + "3, "
+                + models + "4, CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
+                + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName";
+        String fight = ", AIName, ExtraFlags, MinMeleeDmg, MaxMeleeDmg, MeleeBaseAttackTime, LootId, MinLootGold, "
+                + "MaxLootGold";
+        if (loadCreaturesSql(c, about + fight + ", InhabitType FROM creature_template", true, true)
+                || loadCreaturesSql(c, about + fight + " FROM creature_template", true, true)
+                || loadCreaturesSql(c, about + " FROM creature_template", true, false)) {
             log.info("loaded {} creature_template rows", m.creatures.size());
             return;
         }
-        if (loadCreaturesSql(c,
-                "SELECT Entry, Name, SubName, IconName, ModelId1, ModelId2, ModelId3, ModelId4, "
-                        + "CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
-                        + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName, "
-                        + "AIName, ExtraFlags, MinMeleeDmg, MaxMeleeDmg, MeleeBaseAttackTime, LootId, MinLootGold, MaxLootGold, InhabitType "
-                        + "FROM creature_template",
-                true, true)) {
-            log.info("loaded {} creature_template rows", m.creatures.size());
-            return;
-        }
-        if (loadCreaturesSql(c,
-                "SELECT Entry, Name, SubName, IconName, ModelId1, ModelId2, ModelId3, ModelId4, "
-                        + "CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
-                        + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName, "
-                        + "AIName, ExtraFlags, MinMeleeDmg, MaxMeleeDmg, MeleeBaseAttackTime, LootId, MinLootGold, MaxLootGold "
-                        + "FROM creature_template",
-                true, true)) {
-            log.info("loaded {} creature_template rows", m.creatures.size());
-            return;
-        }
-        if (loadCreaturesSql(c,
-                "SELECT Entry, Name, SubName, IconName, DisplayId1, DisplayId2, DisplayId3, DisplayId4, "
-                        + "CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
-                        + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName, "
-                        + "AIName, ExtraFlags, MinMeleeDmg, MaxMeleeDmg, MeleeBaseAttackTime, LootId, MinLootGold, MaxLootGold "
-                        + "FROM creature_template",
-                true, true)) {
-            log.info("loaded {} creature_template rows", m.creatures.size());
-            return;
-        }
-        if (loadCreaturesSql(c,
-                "SELECT Entry, Name, SubName, IconName, ModelId1, ModelId2, ModelId3, ModelId4, "
-                        + "CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
-                        + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName "
-                        + "FROM creature_template",
-                true, false)) {
-            log.info("loaded {} creature_template rows", m.creatures.size());
-            return;
-        }
-        if (loadCreaturesSql(c,
-                "SELECT Entry, Name, SubName, IconName, DisplayId1, DisplayId2, DisplayId3, DisplayId4, "
-                        + "CreatureTypeFlags, CreatureType, Family, `Rank`, PetSpellDataId, HealthMultiplier, "
-                        + "PowerMultiplier, RacialLeader, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName "
-                        + "FROM creature_template",
-                true, false)) {
-            log.info("loaded {} creature_template rows", m.creatures.size());
-            return;
-        }
-        if (loadCreaturesSimple(c,
-                "SELECT Entry, Name, ModelId1, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName "
-                        + "FROM creature_template")) {
-            log.info("loaded {} creature_template rows (simple)", m.creatures.size());
-            return;
-        }
-        if (loadCreaturesSimple(c,
-                "SELECT Entry, Name, DisplayId1, Faction, MinLevelHealth, MinLevel, NpcFlags, ScriptName "
-                        + "FROM creature_template")) {
+        if (loadCreaturesSimple(c, "SELECT Entry, Name, " + models + "1, Faction, MinLevelHealth, MinLevel, NpcFlags, "
+                + "ScriptName FROM creature_template")) {
             log.info("loaded {} creature_template rows (simple)", m.creatures.size());
             return;
         }
@@ -146,6 +93,21 @@ final class CreatureLoader {
             return;
         }
         log.warn("creature_template column mismatch, using seed templates");
+    }
+
+    /** CMaNGOS calls them DisplayId1-4, an older world database ModelId1-4. */
+    private static String displayColumns(Connection c) {
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM creature_template WHERE 1 = 0");
+             ResultSet rs = ps.executeQuery()) {
+            for (int i = 1; i <= rs.getMetaData().getColumnCount(); i++) {
+                if ("ModelId1".equalsIgnoreCase(rs.getMetaData().getColumnName(i))) {
+                    return "ModelId";
+                }
+            }
+        } catch (Exception e) {
+            log.debug("creature_template columns not known: {}", e.getMessage());
+        }
+        return "DisplayId";
     }
 
     /** creature_template MinLevelMana → {@link ObjectMgr#creatureMana} (CMaNGOS SelectLevel). */
