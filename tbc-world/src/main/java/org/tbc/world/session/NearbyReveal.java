@@ -1,12 +1,12 @@
 package org.tbc.world.session;
 
 import org.tbc.world.classless.CasterArmorPolicy;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -74,7 +74,7 @@ public final class NearbyReveal {
         var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(u, false, serverTime));
         s.send(pkt.opcode(), pkt.payload());
         if (u instanceof Creature c && !c.alive()) {
-            var loot = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, i -> Combat.dynamicFlagsFor(c, s.player()),
+            var loot = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, i -> CorpseLoot.dynamicFlagsFor(c, s.player()),
                     UpdateFields.UNIT_DYNAMIC_FLAGS));
             s.send(loot.opcode(), loot.payload());
         }

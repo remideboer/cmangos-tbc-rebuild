@@ -33,7 +33,7 @@ final class Avoidance {
 
     /** WorldObject::IsFacingTargetsFront. */
     private static boolean front(Unit attacker, Unit victim) {
-        return Combat.hasInArc(victim, attacker, HALF_CIRCLE) && Combat.hasInArc(attacker, victim, HALF_CIRCLE);
+        return MeleeReach.hasInArc(victim, attacker, HALF_CIRCLE) && MeleeReach.hasInArc(attacker, victim, HALF_CIRCLE);
     }
 
     private static int flags(Unit victim) {

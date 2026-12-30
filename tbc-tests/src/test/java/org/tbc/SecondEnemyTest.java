@@ -1,5 +1,6 @@
 package org.tbc;
 
+import org.tbc.world.combat.CombatPackets;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.combat.FactionTemplate;
@@ -160,7 +161,7 @@ class SecondEnemyTest extends NpcScriptFixture {
         if (!client.saw(Opcodes.SMSG_ATTACKSTOP)) {
             return false;
         }
-        return Arrays.equals(world.combat.encodeAttackStop(p.guid, foe.guid, false),
+        return Arrays.equals(CombatPackets.encodeAttackStop(p.guid, foe.guid, false),
                 client.payload(Opcodes.SMSG_ATTACKSTOP));
     }
 

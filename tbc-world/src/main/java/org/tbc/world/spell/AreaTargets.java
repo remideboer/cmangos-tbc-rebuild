@@ -16,7 +16,7 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
@@ -393,8 +393,8 @@ public final class AreaTargets {
     /** A negative angle is the cone behind the caster. The cone gets as high as half its length. */
     private static boolean inCone(Unit caster, Unit target, double radius, int degrees) {
         float arc = (float) Math.toRadians(Math.abs(degrees));
-        boolean faced = degrees >= 0 ? Combat.hasInArc(caster, target, arc)
-                : !Combat.hasInArc(caster, target, (float) (2 * Math.PI) - arc);
+        boolean faced = degrees >= 0 ? MeleeReach.hasInArc(caster, target, arc)
+                : !MeleeReach.hasInArc(caster, target, (float) (2 * Math.PI) - arc);
         double height = radius / 2 * Math.min(caster.distance2d(target), radius) / radius;
         return faced && caster.distance3d(target) - reach(caster) - reach(target) <= radius
                 && Math.abs(target.z - caster.z) - reach(target) <= height;

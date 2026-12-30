@@ -2,6 +2,8 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -60,18 +62,18 @@ public final class CombatHandler {
         }
         // Unit::Attack: not from a mount.
         if (player.mounted || !Relations.canAttackNow(player, c, world.factions)) {
-            s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, c.guid, !player.alive()));
+            s.send(Opcodes.SMSG_ATTACKSTOP, CombatPackets.encodeAttackStop(player.guid, c.guid, !player.alive()));
             return;
         }
-        if (!Combat.canReachWithMeleeAttack(player, c)) {
+        if (!MeleeReach.canReachWithMeleeAttack(player, c)) {
             beginPlayerAutoAttack(s, world, c);
             s.send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
             return;
         }
-        if (!Combat.hasMeleeFacing(player, c)) {
+        if (!MeleeReach.hasMeleeFacing(player, c)) {
             beginPlayerAutoAttack(s, world, c);
-            s.sendSwingError(Combat.SWING_ERROR_BAD_FACING);
-            s.retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
+            PlayerCombatTick.sendSwingError(s, Combat.SWING_ERROR_BAD_FACING);
+            PlayerCombatTick.retrySwingIn(s.player(), world, Combat.SWING_ERROR_RETRY_MS);
             return;
         }
         if (!c.inCombat) {
@@ -109,7 +111,7 @@ public final class CombatHandler {
     private static void armMeleeSwingReady(WorldSession s, World world) {
         Player player = s.player();
         player.lastMeleeMs = 0L;
-        int off = s.swingDelayMs(true);
+        int off = PlayerCombatTick.swingDelayMs(s.player(), true);
         player.lastOffhandMeleeMs = world.nowMs() - off / 2;
     }
 
@@ -122,13 +124,13 @@ public final class CombatHandler {
         if (player.duelOpponent != target) {
             return;
         }
-        if (!Combat.canReachWithMeleeAttack(player, target)) {
+        if (!MeleeReach.canReachWithMeleeAttack(player, target)) {
             s.send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
             return;
         }
-        if (!Combat.hasMeleeFacing(player, target)) {
-            s.sendSwingError(Combat.SWING_ERROR_BAD_FACING);
-            s.retrySwingIn(world, Combat.SWING_ERROR_RETRY_MS);
+        if (!MeleeReach.hasMeleeFacing(player, target)) {
+            PlayerCombatTick.sendSwingError(s, Combat.SWING_ERROR_BAD_FACING);
+            PlayerCombatTick.retrySwingIn(s.player(), world, Combat.SWING_ERROR_RETRY_MS);
             return;
         }
         if (!player.inCombat) {
@@ -139,7 +141,7 @@ public final class CombatHandler {
                 target.victim = player.guid;
             }
             player.setGuid(UpdateFields.UNIT_FIELD_TARGET, target.guid);
-            byte[] start = world.combat.encodeAttackStart(player.guid, target.guid);
+            byte[] start = CombatPackets.encodeAttackStart(player.guid, target.guid);
             s.send(Opcodes.SMSG_ATTACKSTART, start);
             if (target.session != null) {
                 target.session.send(Opcodes.SMSG_ATTACKSTART, start);
@@ -160,7 +162,7 @@ public final class CombatHandler {
         long victim = player.victim;
         boolean dead = !player.alive();
         world.combat.attackStop(player);
-        s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(player.guid, victim, dead));
+        s.send(Opcodes.SMSG_ATTACKSTOP, CombatPackets.encodeAttackStop(player.guid, victim, dead));
     }
 
     public static void setSheathed(WorldSession s, World world, WowBuffer in) {
@@ -240,8 +242,8 @@ public final class CombatHandler {
         } else {
             EngageService.playerStarts(world, foe, player);
         }
-        player.lastMeleeMs = world.nowMs() + travelMs - s.swingDelayMs(false);
-        player.lastOffhandMeleeMs = world.nowMs() + travelMs - s.swingDelayMs(true) / 2;
+        player.lastMeleeMs = world.nowMs() + travelMs - PlayerCombatTick.swingDelayMs(s.player(), false);
+        player.lastOffhandMeleeMs = world.nowMs() + travelMs - PlayerCombatTick.swingDelayMs(s.player(), true) / 2;
         player.lastSwingError = Combat.SWING_ERROR_NONE;
     }
 

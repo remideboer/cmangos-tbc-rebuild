@@ -6,9 +6,11 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -192,9 +194,9 @@ public class CombatSteps {
             off = WowClientDouble.skipPackedGuid(payload, off);
             off += 4 + 1 + 4 + 4 + 4 + 4 + 4;
             int victimState = WowClientDouble.u32le(payload, off);
-            if ((hitInfo & Combat.HITINFO_MISS) != 0
-                    && (hitInfo & Combat.HITINFO_SWINGNOHITSOUND) != 0
-                    && victimState == Combat.VICTIM_EVADES) {
+            if ((hitInfo & CombatPackets.HITINFO_MISS) != 0
+                    && (hitInfo & CombatPackets.HITINFO_SWINGNOHITSOUND) != 0
+                    && victimState == CombatPackets.VICTIM_EVADES) {
                 saw = true;
             }
         }
@@ -282,15 +284,15 @@ public class CombatSteps {
         byte[] p = client.payload(Opcodes.SMSG_ATTACKERSTATEUPDATE);
         assertTrue(p.length > 8);
         int hitInfo = WowClientDouble.u32le(p, 0);
-        assertTrue((hitInfo & (org.tbc.world.combat.Combat.HITINFO_NORMALSWING2
-                | org.tbc.world.combat.Combat.HITINFO_LEFTSWING
-                | org.tbc.world.combat.Combat.HITINFO_MISS
-                | org.tbc.world.combat.Combat.HITINFO_CRITICALHIT
-                | org.tbc.world.combat.Combat.HITINFO_BLOCK
-                | org.tbc.world.combat.Combat.HITINFO_GLANCING
-                | org.tbc.world.combat.Combat.HITINFO_CRUSHING
-                | org.tbc.world.combat.Combat.HITINFO_NOACTION
-                | org.tbc.world.combat.Combat.HITINFO_SWINGNOHITSOUND)) != 0
+        assertTrue((hitInfo & (org.tbc.world.combat.CombatPackets.HITINFO_NORMALSWING2
+                | org.tbc.world.combat.CombatPackets.HITINFO_LEFTSWING
+                | org.tbc.world.combat.CombatPackets.HITINFO_MISS
+                | org.tbc.world.combat.CombatPackets.HITINFO_CRITICALHIT
+                | org.tbc.world.combat.CombatPackets.HITINFO_BLOCK
+                | org.tbc.world.combat.CombatPackets.HITINFO_GLANCING
+                | org.tbc.world.combat.CombatPackets.HITINFO_CRUSHING
+                | org.tbc.world.combat.CombatPackets.HITINFO_NOACTION
+                | org.tbc.world.combat.CombatPackets.HITINFO_SWINGNOHITSOUND)) != 0
                 || hitInfo == 0);
     }
 
@@ -305,7 +307,7 @@ public class CombatSteps {
         byte[] p = client.payload(Opcodes.SMSG_LOOT_RESPONSE);
         assertTrue(p.length >= 14);
         assertEquals(kobold.guid, WowClientDouble.u64le(p, 0));
-        assertEquals(org.tbc.world.combat.Combat.LOOT_CORPSE, p[8] & 0xFF);
+        assertEquals(org.tbc.world.loot.CorpseLoot.LOOT_CORPSE, p[8] & 0xFF);
         lootWindowGold = WowClientDouble.u32le(p, 9);
         assertTrue((p[13] & 0xFF) >= 1, "empty loot window is not the slice 6 milestone");
     }
@@ -401,8 +403,8 @@ public class CombatSteps {
     public void corpseNotLootable() {
         assertFalse(kobold.lootable);
         int flags = client.valuesField(kobold.guid, UpdateFields.UNIT_DYNAMIC_FLAGS);
-        assertEquals(0, flags & org.tbc.world.combat.Combat.UNIT_DYNFLAG_LOOTABLE);
-        assertTrue(world.combat.lootResponse(client.session().player(), kobold) == null);
+        assertEquals(0, flags & org.tbc.world.loot.CorpseLoot.UNIT_DYNFLAG_LOOTABLE);
+        assertTrue(CorpseLoot.lootResponse(client.session().player(), kobold) == null);
     }
 
     @Then("the server has not sent SMSG_LOOT_MONEY_NOTIFY")
@@ -547,7 +549,7 @@ public class CombatSteps {
             if (client.opcodes.get(i) != Opcodes.SMSG_ATTACKERSTATEUPDATE) {
                 continue;
             }
-            if ((WowClientDouble.u32le(client.payloads.get(i), 0) & Combat.HITINFO_LEFTSWING) != 0) {
+            if ((WowClientDouble.u32le(client.payloads.get(i), 0) & CombatPackets.HITINFO_LEFTSWING) != 0) {
                 return true;
             }
         }

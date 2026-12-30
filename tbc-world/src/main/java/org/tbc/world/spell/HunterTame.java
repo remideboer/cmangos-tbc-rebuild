@@ -1,7 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ObjectMgr;
@@ -162,7 +162,7 @@ public final class HunterTame {
             send = hunter.session::send;
         }
         if (send != null) {
-            send.accept(Opcodes.SMSG_ATTACKSTART, new Combat().encodeAttackStart(beast.guid, hunter.guid));
+            send.accept(Opcodes.SMSG_ATTACKSTART, CombatPackets.encodeAttackStart(beast.guid, hunter.guid));
         }
     }
 

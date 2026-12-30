@@ -35,7 +35,7 @@ public final class StealthSight {
 
     /** Never from behind, and from closer by the better the target hides. */
     private static boolean finds(Creature c, Unit target) {
-        return Combat.hasInArc(c, target, (float) Math.PI)
+        return MeleeReach.hasInArc(c, target, (float) Math.PI)
                 && (c.hasDetectStealth() || c.distance3d(target) <= range(c, target));
     }
 
@@ -46,7 +46,7 @@ public final class StealthSight {
         }
         float distance = (float) viewer.distance3d(hidden);
         boolean stunned = (viewer.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) != 0;
-        if (!viewer.alive() || stunned || distance > PLAYER_SIGHT || !Combat.hasInArc(viewer, hidden, (float) Math.PI)) {
+        if (!viewer.alive() || stunned || distance > PLAYER_SIGHT || !MeleeReach.hasInArc(viewer, hidden, (float) Math.PI)) {
             return false;
         }
         float found = Math.max(viewer.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH), range(viewer, hidden));

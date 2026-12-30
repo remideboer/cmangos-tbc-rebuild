@@ -5,6 +5,7 @@ import org.tbc.world.dbscript.GoScripts;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -278,7 +279,7 @@ public final class InteractionHandler {
         if (go != null && world.content.useGameObject(player, map, go, s::send)) {
             return;
         }
-        s.send(Opcodes.SMSG_LOOT_RESPONSE, world.combat.encodeLoot(guid, 0, 0));
+        s.send(Opcodes.SMSG_LOOT_RESPONSE, CorpseLoot.encodeLoot(guid, 0, 0));
     }
 
     public static void inspect(WorldSession s, World world, WowBuffer in) {

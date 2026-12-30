@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.CompanionService;
@@ -367,7 +368,7 @@ public final class PetHandler {
             return;
         }
         pet.victim = 0;
-        s.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(pet.guid, victim, false));
+        s.send(Opcodes.SMSG_ATTACKSTOP, CombatPackets.encodeAttackStop(pet.guid, victim, false));
     }
 
     /** HandlePetCancelAuraOpcode — RemoveAurasDueToSpell; dead → FEEDBACK_PET_DEAD. */

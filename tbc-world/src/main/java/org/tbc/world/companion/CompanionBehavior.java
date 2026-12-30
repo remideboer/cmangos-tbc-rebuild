@@ -4,6 +4,8 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.companion.role.CompanionRole;
@@ -391,19 +393,19 @@ public final class CompanionBehavior {
         }
         if (detour) {
             // Nothing can be shot, cast or swung through the obstacle: first around it.
-            ensureChasing(body, prey, Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f));
+            ensureChasing(body, prey, Math.max(0.5f, MeleeReach.meleeRange(body, prey) * 0.85f));
             advanceChase(world, owner, body, diff);
             return;
         }
         // Armed hunter: Auto Shot from 5–35 yd. Raptor Strike must not close to melee first.
         Player snap = companion.snapshot();
         if (AutoShot.canShoot(world, snap)) {
-            if (Combat.canReachWithMeleeAttack(body, prey)) {
-                float meleeStop = Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f);
+            if (MeleeReach.canReachWithMeleeAttack(body, prey)) {
+                float meleeStop = Math.max(0.5f, MeleeReach.meleeRange(body, prey) * 0.85f);
                 ensureChasing(body, prey, meleeStop);
                 advanceChase(world, owner, body, diff);
-                if (!Combat.hasMeleeFacing(body, prey)) {
-                    float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
+                if (!MeleeReach.hasMeleeFacing(body, prey)) {
+                    float o = MeleeReach.angleTo(body.x, body.y, prey.x, prey.y);
                     body.relocate(body.x, body.y, body.z, o);
                     byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
                     broadcastMove(world, owner, body, face);
@@ -414,7 +416,7 @@ public final class CompanionBehavior {
                     body.rangedAutoShot = false;
                     AutoShot.setReadyStance(world, body, 0, ownerSink(world, owner, body));
                     sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTART,
-                            world.combat.encodeAttackStart(body.guid, prey.guid));
+                            CombatPackets.encodeAttackStart(body.guid, prey.guid));
                 }
                 shootSpell(world, owner, body, prey, sp -> outsideMinimum(world, body, prey, sp));
                 world.companionAssistMelee(owner, body, prey);
@@ -432,11 +434,11 @@ public final class CompanionBehavior {
                 // Leave melee (switchRange): ATTACKSTOP so the client drops the melee swing.
                 body.rangedAutoShot = true;
                 sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTOP,
-                        world.combat.encodeAttackStop(body.guid, prey.guid, false));
+                        CombatPackets.encodeAttackStop(body.guid, prey.guid, false));
             }
             AutoShot.setReadyStance(world, body, AutoShot.readyStanceEmote(world, snap),
                     ownerSink(world, owner, body));
-            boolean busy = shootSpell(world, owner, body, prey, sp -> sp.maxRange() > Combat.meleeRange(body, prey)
+            boolean busy = shootSpell(world, owner, body, prey, sp -> sp.maxRange() > MeleeReach.meleeRange(body, prey)
                     && dist <= sp.maxRange() && !world.spells.rules.nextSwing(sp.id())
                     && outsideMinimum(world, body, prey, sp));
             if (!busy && AutoShot.inBand(body, prey)) {
@@ -482,11 +484,11 @@ public final class CompanionBehavior {
         }
 
         // Hunter-pet style melee: stop inside the swing envelope (not on the meleeRange boundary).
-        float meleeStop = Math.max(0.5f, Combat.meleeRange(body, prey) * 0.85f);
+        float meleeStop = Math.max(0.5f, MeleeReach.meleeRange(body, prey) * 0.85f);
         ensureChasing(body, prey, meleeStop);
         advanceChase(world, owner, body, diff);
-        if (!Combat.hasMeleeFacing(body, prey) && Combat.canReachWithMeleeAttack(body, prey)) {
-            float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
+        if (!MeleeReach.hasMeleeFacing(body, prey) && MeleeReach.canReachWithMeleeAttack(body, prey)) {
+            float o = MeleeReach.angleTo(body.x, body.y, prey.x, prey.y);
             body.relocate(body.x, body.y, body.z, o);
             byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
             broadcastMove(world, owner, body, face);
@@ -517,10 +519,10 @@ public final class CompanionBehavior {
         // hunterShot). With an attack target the 8606 client picks its melee ready stance and melee
         // weapons for a non-local unit (Unit_C 0061b0c0); the ranged stance comes from the emote state.
         body.rangedAutoShot = AutoShot.canShoot(world, snap)
-                && !Combat.canReachWithMeleeAttack(body, prey);
+                && !MeleeReach.canReachWithMeleeAttack(body, prey);
         if (!body.rangedAutoShot) {
             sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTART,
-                    world.combat.encodeAttackStart(body.guid, prey.guid));
+                    CombatPackets.encodeAttackStart(body.guid, prey.guid));
         } else {
             AutoShot.setReadyStance(world, body, AutoShot.readyStanceEmote(world, snap),
                     ownerSink(world, owner, body));
@@ -742,7 +744,7 @@ public final class CompanionBehavior {
         if (owner == null || body == null) {
             return;
         }
-        byte[] stop = preyGuid != 0 ? world.combat.encodeAttackStop(body.guid, preyGuid, false) : null;
+        byte[] stop = preyGuid != 0 ? CombatPackets.encodeAttackStop(body.guid, preyGuid, false) : null;
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(body,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
                 UpdateFields.UNIT_FIELD_FLAGS));
@@ -795,7 +797,7 @@ public final class CompanionBehavior {
         int spent = takePowerSpent(snap, sp);
         world.spells.reagents.take(snap, spellId, null);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
-        float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
+        float o = MeleeReach.angleTo(body.x, body.y, prey.x, prey.y);
         body.relocate(body.x, body.y, body.z, o);
         byte[] face = MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID);
         broadcastMove(world, owner, body, face);
@@ -1204,7 +1206,7 @@ public final class CompanionBehavior {
     private static boolean outsideMinimum(World world, Creature body, Creature prey, SpellInfo sp) {
         var row = world.spells.rules.npc.of(sp.id());
         boolean ranged = (row.rangeFlags() & NpcSpellRules.RANGE_RANGED) != 0;
-        return body.distance2d(prey) >= row.minRange() + (ranged ? Combat.meleeRange(body, prey) : 0f);
+        return body.distance2d(prey) >= row.minRange() + (ranged ? MeleeReach.meleeRange(body, prey) : 0f);
     }
 
     /**
@@ -1429,7 +1431,7 @@ public final class CompanionBehavior {
         int spent = takePowerSpent(snap, sp);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
         if (ally != body) {
-            float o = Combat.angleTo(body.x, body.y, ally.x, ally.y);
+            float o = MeleeReach.angleTo(body.x, body.y, ally.x, ally.y);
             body.relocate(body.x, body.y, body.z, o);
             broadcastMove(world, owner, body, MotionMaster.monsterMoveFacingAngle(body, o, FACING_SPLINE_ID));
         }
@@ -1885,7 +1887,7 @@ public final class CompanionBehavior {
                 return;
             }
         }
-        byte[] log = world.combat.encodeAttack(body, prey, r, false, offhand);
+        byte[] log = CombatPackets.encodeAttack(body, prey, r, false, offhand);
         Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
                 Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world::playerByGuid);
         if (prey.alive()) {

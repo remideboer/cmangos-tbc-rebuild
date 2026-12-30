@@ -2,9 +2,9 @@ package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.Spawn;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -598,9 +598,9 @@ class Slice06P0Test {
             off = WowClientDouble.skipPackedGuid(payload, off);
             off += 4 + 1 + 4 + 4 + 4 + 4 + 4;
             int victimState = WowClientDouble.u32le(payload, off);
-            if ((hitInfo & org.tbc.world.combat.Combat.HITINFO_MISS) != 0
-                    && (hitInfo & org.tbc.world.combat.Combat.HITINFO_SWINGNOHITSOUND) != 0
-                    && victimState == org.tbc.world.combat.Combat.VICTIM_EVADES) {
+            if ((hitInfo & org.tbc.world.combat.CombatPackets.HITINFO_MISS) != 0
+                    && (hitInfo & org.tbc.world.combat.CombatPackets.HITINFO_SWINGNOHITSOUND) != 0
+                    && victimState == org.tbc.world.combat.CombatPackets.VICTIM_EVADES) {
                 sawEvade = true;
             }
         }

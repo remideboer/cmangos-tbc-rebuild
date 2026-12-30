@@ -1,8 +1,8 @@
 package org.tbc.world.content;
 
-import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.loot.CorpseLoot;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,9 +20,9 @@ class ObjectMgrLootTest {
         mgr.fillCorpseLoot(c);
         Player p = new Player();
         p.guid = 1;
-        byte[] loot = new Combat().lootResponse(p, c);
+        byte[] loot = CorpseLoot.lootResponse(p, c);
         assertNotNull(loot);
-        assertEquals(Combat.LOOT_CORPSE, loot[8] & 0xFF);
+        assertEquals(CorpseLoot.LOOT_CORPSE, loot[8] & 0xFF);
         int itemCount = loot[13] & 0xFF;
         assertTrue(itemCount >= 1);
         int itemId = (loot[15] & 0xFF) | (loot[16] & 0xFF) << 8 | (loot[17] & 0xFF) << 16 | (loot[18] & 0xFF) << 24;

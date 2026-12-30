@@ -92,6 +92,8 @@
               <includes>
                 <include>org/tbc/world/persist/PlayerPersist*</include>
                 <include>org/tbc/world/combat/Combat*</include>
+                <include>org/tbc/world/combat/MeleeReach*</include>
+                <include>org/tbc/world/loot/CorpseLoot*</include>
                 <include>org/tbc/world/combat/MeleeTable*</include>
                 <include>org/tbc/world/spell/SpellEngine*</include>
                 <include>org/tbc/world/spell/effects/*</include>
@@ -120,6 +122,9 @@
                   <includes>
                     <include>org.tbc.world.persist.PlayerPersist</include>
                     <include>org.tbc.world.combat.Combat</include>
+                    <include>org.tbc.world.combat.CombatPackets</include>
+                    <include>org.tbc.world.combat.MeleeReach</include>
+                    <include>org.tbc.world.loot.CorpseLoot</include>
                     <include>org.tbc.world.combat.MeleeTable</include>
                     <include>org.tbc.world.spell.SpellEngine</include>
                     <include>org.tbc.world.spell.effects.*</include>

@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.NpcEvents;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -83,8 +84,8 @@ public final class EngageService {
             return;
         }
         begins(world, m, c, p);
-        byte[] you = world.combat.encodeAttackStart(p.guid, c.guid);
-        byte[] them = world.combat.encodeAttackStart(c.guid, p.guid);
+        byte[] you = CombatPackets.encodeAttackStart(p.guid, c.guid);
+        byte[] them = CombatPackets.encodeAttackStart(c.guid, p.guid);
         var vis = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
         boolean hunterShot = world.spells.hasAutoRepeat(p.guid);
@@ -128,8 +129,8 @@ public final class EngageService {
             return;
         }
         begins(world, m, attacker, victim);
-        byte[] atk = world.combat.encodeAttackStart(attacker.guid, victim.guid);
-        byte[] def = world.combat.encodeAttackStart(victim.guid, attacker.guid);
+        byte[] atk = CombatPackets.encodeAttackStart(attacker.guid, victim.guid);
+        byte[] def = CombatPackets.encodeAttackStart(victim.guid, attacker.guid);
         var visAtk = UpdateBuilder.maybeCompress(UpdateBuilder.values(attacker,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
         var visVic = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim,

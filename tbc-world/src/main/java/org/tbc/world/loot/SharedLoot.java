@@ -358,7 +358,7 @@ public final class SharedLoot {
     private void close(Player p) {
         looking.remove(p.guid);
         p.lootGuid = p.lootGuid == corpse.guid ? 0 : p.lootGuid;
-        p.session.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(corpse.guid));
+        p.session.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, CorpseLoot.encodeLootRelease(corpse.guid));
     }
 
     /** The glitter, or the end of it: then the windows close and the hide can come off. */

@@ -3,7 +3,7 @@ package org.tbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -144,14 +144,14 @@ class CompanionUnderBlowsTest extends NpcScriptFixture {
         body.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 0);
         world.engage(foe, body);
         world.creatureMeleeHit(foe, body);
-        assertTrue(flagged(Combat.HITINFO_CRUSHING));
+        assertTrue(flagged(CombatPackets.HITINFO_CRUSHING));
         assertEquals(5_000 - 150, client.valuesField(body.guid, UpdateFields.UNIT_FIELD_HEALTH));
         client.clear();
         body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 100);
         body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 100);
         body.meleeCooldownMs = 0;
         world.companionAssistMelee(p, body, foe);
-        assertTrue(flagged(Combat.HITINFO_GLANCING));
+        assertTrue(flagged(CombatPackets.HITINFO_GLANCING));
         assertTrue(foe.health() < HEALTH && foe.health() > HEALTH - 100, "less than a whole blow");
     }
 

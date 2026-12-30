@@ -38,7 +38,7 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | `world` | `World` composition root, `WorldConfig` (record), `WorldTicker` (ordered tick steps), `Broadcaster` (`toPlayer`, `nearby`, `nearbyAndSelf`), `ChannelRegistry`, `WorldTimers`, `CreatureLifecycle` / `CreatureTickService`, `KillRewardService` (ADR-0002) | `World.inMemory()` is the test harness entry |
 | `content` | `ObjectMgr` (templates, relations, spawns) + `*Seed` (in-memory defaults) + `*Loader` (one SQL table each) + `SqlText`; `catalog/` read interfaces; `Content` facade over `QuestGiver`, `Gossip`, `Vendor`, `Banker` | consumers read through `catalog/*Catalog`; spawn mutation only via `addSpawnIfMissing` / `moveSpawn` (`RAW_CATALOG_MAP_READS_MAX = 0`) |
 | `spell` | `SpellEngine` (the course of a cast), `SpellCatalog` (what every spell is), `AuraLanding` / `PeriodicAuraTicks` / `AuraRemoval` (the life of an aura), `SpellCastTargets`, `effects/` (`EffectTable` → `<Family>Effects`) | each effect family does its own work and gets the `SpellEngine` handed; direct hits and heals are in `DirectDamage` and `DirectHeal`; `SMSG_CAST_RESULT = 0x130` |
-| `combat` | `Combat`, `MeleeTable`, threat | formulas from `docs/tbc-game-mechanics.md` |
+| `combat` | `Combat`, `MeleeReach`, `MeleeTable`, threat | formulas from `docs/tbc-game-mechanics.md` |
 | `entity` | `Unit`, `Player`, `Creature`, `GameObject`, `Item`, `Guid`, update-field storage | no SQL, no packets |
 | `persist` | `CharacterStore` (orchestrates `save`/`load`/`clearOnline`), `PlayerPersist` (snapshot copy), `InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` (one table family each) | SQL lives only here; `load` returns a new `Player`; null `DbPool` = in-memory |
 | `map`, `vmap`, `mmap` | `GameMap`, grids, visibility, graveyards, LoS / pathing | |
@@ -56,8 +56,8 @@ Arrows point from the depender to the dependency. The domain row must not depend
   raw catalog map reads. Current values are the constants at the top of `ArchitectureRulesTest`.
 - Sizes count code lines only, without blank and comment lines, so documentation never trips a ratchet.
 - No production class of more than 100 code lines without a header (`LARGE_CLASSES_WITHOUT_HEADER_MAX`).
-- JaCoCo `BRANCH` 1.00 on `PlayerPersist`, `Combat`, `MeleeTable`, `SpellEngine`,
-  `SpellCastTargets`, `spell/effects/*`, `DirectDamage`, `DirectHeal`, `SpellCatalog`, `SpellInfo`,
+- JaCoCo `BRANCH` 1.00 on `PlayerPersist`, `Combat`, `CombatPackets`, `MeleeReach`, `CorpseLoot`, `MeleeTable`,
+  `SpellEngine`, `SpellCastTargets`, `spell/effects/*`, `DirectDamage`, `DirectHeal`, `SpellCatalog`, `SpellInfo`,
   `AuraLanding`, `EatDrink`, `Content`, `QuestGiver` and the classes it holds, `Gossip`,
   `Vendor`, `Banker`.
   A new branch in a gated class needs a same-module JUnit for every outcome.

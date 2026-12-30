@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
@@ -76,7 +77,7 @@ public final class PetCombat {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         Unit source = body != null ? body : owner;
         Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKERSTATEUPDATE,
-                world.combat.encodeAttack(attacker, prey, hit), world::playerByGuid);
+                CombatPackets.encodeAttack(attacker, prey, hit), world::playerByGuid);
         if (prey.alive()) {
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
             Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, hp.opcode(), hp.payload(),

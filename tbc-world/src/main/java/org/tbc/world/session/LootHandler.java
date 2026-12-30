@@ -7,6 +7,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.spell.Harvest;
@@ -65,7 +66,7 @@ public final class LootHandler {
             c.shared.open(player);
             return;
         }
-        byte[] pkt = world.combat.lootResponse(player, c);
+        byte[] pkt = CorpseLoot.lootResponse(player, c);
         if (pkt != null) {
             player.lootGuid = guid;
             s.send(Opcodes.SMSG_LOOT_RESPONSE, pkt);
@@ -138,13 +139,13 @@ public final class LootHandler {
         }
         LootBag bag = LootBag.of(world, p, p.lootGuid);
         List<StoredItem> stored = bag != null ? bag.take(world, p, slot) : c != null
-                ? world.combat.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr)
+                ? CorpseLoot.takeItem(p, c, slot, world::nextItemGuid, world.objectMgr)
                 : Gathering.take(world, p,
                         world.map(p.mapId, p.instanceId).gameObjects.get(p.lootGuid), slot);
         if (stored.isEmpty()) {
             return;
         }
-        s.send(Opcodes.SMSG_LOOT_REMOVED, world.combat.encodeLootRemoved(slot));
+        s.send(Opcodes.SMSG_LOOT_REMOVED, CorpseLoot.encodeLootRemoved(slot));
         LootReceipt.show(world, p, stored);
         if (bag != null) {
             return;
@@ -170,7 +171,7 @@ public final class LootHandler {
             c.shared.takeMoney(p);
             return;
         }
-        if (!world.combat.takeMoney(p, c)) {
+        if (!CorpseLoot.takeMoney(p, c)) {
             return;
         }
         showPurse(p);
@@ -191,7 +192,7 @@ public final class LootHandler {
             return;
         }
         p.lootGuid = 0;
-        s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(c.guid));
+        s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, CorpseLoot.encodeLootRelease(c.guid));
         world.sendLootableFlags(c, p.instanceId);
         CorpseSkin.looted(world, c, p.instanceId);
     }
@@ -211,7 +212,7 @@ public final class LootHandler {
         }
         LootBag bag = LootBag.of(world, p, guid);
         p.lootGuid = 0;
-        s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, world.combat.encodeLootRelease(guid));
+        s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, CorpseLoot.encodeLootRelease(guid));
         if (bag != null) {
             closed(s, world, p, bag, guid);
             return;
@@ -227,7 +228,7 @@ public final class LootHandler {
             }
             return;
         }
-        if (c.lootItems.isEmpty() && c.lootGold > 0 && world.combat.takeMoney(p, c)) {
+        if (c.lootItems.isEmpty() && c.lootGold > 0 && CorpseLoot.takeMoney(p, c)) {
             showPurse(p);
             s.send(Opcodes.SMSG_LOOT_CLEAR_MONEY, new byte[0]);
         }

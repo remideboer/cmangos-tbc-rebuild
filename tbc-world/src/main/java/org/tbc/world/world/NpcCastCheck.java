@@ -1,7 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.EventAi.CastResult;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -97,7 +97,7 @@ public final class NpcCastCheck {
             return CastResult.OK;
         }
         if ((row.rangeFlags() & NpcSpellRules.RANGE_MELEE) != 0) {
-            return Combat.canReachWithMeleeAttack(c, target) ? CastResult.OK : CastResult.TOO_FAR;
+            return MeleeReach.canReachWithMeleeAttack(c, target) ? CastResult.OK : CastResult.TOO_FAR;
         }
         double dist = c.distance2d(target);
         float reach = c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
@@ -106,7 +106,7 @@ public final class NpcCastCheck {
             return CastResult.TOO_FAR;
         }
         boolean ranged = (row.rangeFlags() & NpcSpellRules.RANGE_RANGED) != 0;
-        float min = ranged ? row.minRange() + Combat.meleeRange(c, target) : row.minRange() > 0f ? row.minRange() + reach : 0f;
+        float min = ranged ? row.minRange() + MeleeReach.meleeRange(c, target) : row.minRange() > 0f ? row.minRange() + reach : 0f;
         return dist < min ? CastResult.TOO_CLOSE : CastResult.OK;
     }
 

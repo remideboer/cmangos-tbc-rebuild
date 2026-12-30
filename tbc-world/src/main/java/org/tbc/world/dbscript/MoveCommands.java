@@ -5,7 +5,7 @@ import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.DbScriptStore.Step;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.WaypointNode;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Unit;
@@ -196,7 +196,7 @@ public final class MoveCommands {
             if (target == c) {
                 return;
             }
-            distance = step.datalong3() + (additional || !(target instanceof Unit u) ? 0 : Combat.meleeRange(c, u) / 2);
+            distance = step.datalong3() + (additional || !(target instanceof Unit u) ? 0 : MeleeReach.meleeRange(c, u) / 2);
             angle = Math.atan2(c.y - target.y, c.x - target.x);
         } else {
             java.util.function.IntUnaryOperator random = world.objectMgr.dbScriptData.random;

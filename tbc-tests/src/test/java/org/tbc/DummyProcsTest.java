@@ -3,6 +3,7 @@ package org.tbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
@@ -301,7 +302,7 @@ class DummyProcsTest extends NpcScriptFixture {
         spell(RETALIATES, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 40, FOE, 0);
         buff(RETALIATION, ProcRules.TAKE_SWING | ProcRules.TAKE_ABILITY, 30);
         world.engage(foe, p);
-        p.o = org.tbc.world.combat.Combat.angleTo(p.x, p.y, foe.x, foe.y);
+        p.o = org.tbc.world.combat.MeleeReach.angleTo(p.x, p.y, foe.x, foe.y);
         world.creatureMeleeHit(foe, p);
         assertEquals(1, casts(p, RETALIATES));
         p.o += (float) Math.PI;

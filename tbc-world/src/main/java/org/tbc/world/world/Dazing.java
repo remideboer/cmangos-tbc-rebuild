@@ -1,6 +1,6 @@
 package org.tbc.world.world;
 
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -36,6 +36,6 @@ final class Dazing {
 
     /** WorldObject::IsFacingTargetsBack. */
     private static boolean inTheBack(Creature foe, Unit victim) {
-        return !Combat.hasInArc(victim, foe, HALF_CIRCLE) && Combat.hasInArc(foe, victim, HALF_CIRCLE);
+        return !MeleeReach.hasInArc(victim, foe, HALF_CIRCLE) && MeleeReach.hasInArc(foe, victim, HALF_CIRCLE);
     }
 }

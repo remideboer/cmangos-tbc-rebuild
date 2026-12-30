@@ -3,7 +3,8 @@ package org.tbc.world.world;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.ai.EventAi;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.dbscript.DbScriptData;
@@ -128,8 +129,8 @@ public final class CreatureCasts implements EventAi.SpellCast {
     @Override
     public void melee(Creature c, Unit victim, boolean on) {
         Broadcaster.nearby(map, c, GameMap.VISIBILITY, on ? Opcodes.SMSG_ATTACKSTART : Opcodes.SMSG_ATTACKSTOP,
-                on ? world.combat.encodeAttackStart(c.guid, victim.guid)
-                        : world.combat.encodeAttackStop(c.guid, victim.guid, false));
+                on ? CombatPackets.encodeAttackStart(c.guid, victim.guid)
+                        : CombatPackets.encodeAttackStop(c.guid, victim.guid, false));
     }
 
     @Override
@@ -233,7 +234,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
             return hated.isEmpty() ? null : hated.get(ThreadLocalRandom.current().nextInt(hated.size()));
         }
         if (targetType == EventAi.TARGET_HOSTILE_FARTHEST) {
-            return hated.stream().filter(u -> !Combat.canReachWithMeleeAttack(c, u))
+            return hated.stream().filter(u -> !MeleeReach.canReachWithMeleeAttack(c, u))
                     .max(Comparator.comparingDouble(c::distance2d)).orElse(null);
         }
         if (targetType == EventAi.TARGET_HOSTILE_LAST_AGGRO) {

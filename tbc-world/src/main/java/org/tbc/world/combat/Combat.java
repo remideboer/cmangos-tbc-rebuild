@@ -1,13 +1,8 @@
 package org.tbc.world.combat;
 
-import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.NpcEvents;
-import org.tbc.world.content.ObjectMgr;
-import org.tbc.world.content.StoredItem;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Guid;
-import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -16,17 +11,14 @@ import org.tbc.world.spell.DamageShields;
 import org.tbc.world.spell.DamageThreat;
 import org.tbc.world.spell.SchoolAbsorbs;
 
-import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
-import java.util.function.LongSupplier;
 
 /**
- * The course of an ordinary fight: who may attack whom from where, a swing, a kill, and a creature that gives up and
- * walks home. It also writes the packets that go with it, and those of the loot on a corpse.
+ * The course of an ordinary fight: who may attack whom, a swing, a kill, and a creature that gives up and walks home.
  *
- * <p>Changes when: the rules for starting, keeping up or ending a fight change; also when loot is taken from a corpse
- * in another way (docs/split-candidates.md). How a blow lands belongs in {@link MeleeTable}.
+ * <p>Changes when: the rules for starting, keeping up or ending a fight change. How a blow lands belongs in
+ * {@link MeleeTable}, whether it can reach in {@link MeleeReach}, and what a corpse holds in the {@code loot} package.
  * <p>Works with: {@link MeleeTable} (rolls a blow), {@link ThreatManager} (whom a creature attacks), {@link Relations}
  * (friend or enemy), {@link NpcEvents} (tells scripts about a fight), {@code MeleeHitService} (carries a blow out in
  * the world).
@@ -41,42 +33,14 @@ public final class Combat {
     public static final float COMBAT_START_LEASH = 90f;
     /** CMaNGOS CombatManager::StartEvadeTimer. */
     public static final int EVADE_TIMER_MS = 10_000;
-    /** CMaNGOS CREATURE_Z_ATTACK_RANGE_MELEE. */
-    public static final float CREATURE_Z_ATTACK_RANGE_MELEE = 3f;
-    public static final float ATTACK_DISTANCE = 5f;
     /** CMaNGOS Unit::UpdateMeleeAttackingState swingError timer. */
     public static final int SWING_ERROR_RETRY_MS = 100;
     public static final int SWING_ERROR_NONE = 0;
     public static final int SWING_ERROR_NOT_IN_RANGE = 1;
     public static final int SWING_ERROR_BAD_FACING = 2;
-    /** CMaNGOS UpdateMeleeAttackingState HasInArc(2π/3). */
-    public static final float MELEE_FACING_ARC = (float) (2.0 * Math.PI / 3.0);
-    /** CMaNGOS BASE_MELEERANGE_OFFSET */
-    public static final float BASE_MELEERANGE_OFFSET = 1.33f;
-    /** CMaNGOS MELEE_LEEWAY (8/3) when both units run. */
-    public static final float MELEE_LEEWAY = 8.0f / 3.0f;
     /** CMaNGOS Unit::GetDetectionRange default / same-level aggro. */
     public static final float DEFAULT_DETECTION = 18f;
     public static final int PURSUIT_MS = 15_000;
-    public static final int HITINFO_NORMALSWING2 = 0x00000002;
-    public static final int HITINFO_LEFTSWING = 0x00000004;
-    public static final int HITINFO_MISS = 0x00000010;
-    public static final int HITINFO_ABSORB = 0x00000020;
-    public static final int HITINFO_RESIST = 0x00000040;
-    public static final int HITINFO_CRITICALHIT = 0x00000080;
-    public static final int HITINFO_BLOCK = 0x00000800;
-    public static final int HITINFO_GLANCING = 0x00004000;
-    public static final int HITINFO_CRUSHING = 0x00008000;
-    public static final int HITINFO_NOACTION = 0x00010000;
-    public static final int HITINFO_SWINGNOHITSOUND = 0x00080000;
-    public static final int VICTIM_UNAFFECTED = 0;
-    public static final int VICTIM_NORMAL = 1;
-    public static final int VICTIM_DODGE = 2;
-    public static final int VICTIM_PARRY = 3;
-    public static final int VICTIM_BLOCKS = 5;
-    public static final int VICTIM_EVADES = 6;
-    public static final int VICTIM_IS_IMMUNE = 7;
-    public static final int LOOT_CORPSE = 1;
     /** CMaNGOS CONFIG_UINT32_CORPSE_DECAY_NORMAL (seconds → ms). */
     public static final int CORPSE_DECAY_NORMAL_MS = 300_000;
     public static final int CORPSE_DECAY_ELITE_MS = 600_000;
@@ -106,106 +70,6 @@ public final class Combat {
         this.practice.roll(skillChanceRoll);
     }
 
-    /** CMaNGOS GetCombinedCombatReach(forMeleeRange=true). */
-    public static float meleeRange(Unit attacker) {
-        return meleeRange(attacker, null, false);
-    }
-
-    public static float meleeRange(Unit attacker, Unit victim) {
-        return meleeRange(attacker, victim, false);
-    }
-
-    public static float meleeRange(Unit attacker, Unit victim, boolean movingLeeway) {
-        float reach = attacker.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
-        if (victim != null) {
-            reach += victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
-        }
-        reach += BASE_MELEERANGE_OFFSET;
-        if (reach < ATTACK_DISTANCE) {
-            reach = ATTACK_DISTANCE;
-        }
-        if (movingLeeway) {
-            reach += MELEE_LEEWAY;
-        }
-        return reach;
-    }
-
-    /**
-     * CMaNGOS Unit::CanReachWithMeleeAttack: height counts for whoever a player controls, as it does in the client,
-     * and not for a creature. Equality hits so chase-stop can swing.
-     */
-    public static boolean canReachWithMeleeAttack(Unit attacker, Unit victim) {
-        if (attacker == null || victim == null || !victim.alive()) {
-            return false;
-        }
-        double away = attacker.playerControlled() ? attacker.distance3d(victim) : attacker.distance2d(victim);
-        return away <= meleeRange(attacker, victim, meleeLeeway(attacker, victim));
-    }
-
-    /** CMaNGOS UpdateMeleeAttackingState HasInArc — stacked targets count as facing. */
-    public static boolean hasMeleeFacing(Unit attacker, Unit victim) {
-        if (attacker == null || victim == null) {
-            return false;
-        }
-        if (attacker.distance2d(victim) < 1e-4) {
-            return true;
-        }
-        return hasInArc(attacker, victim, MELEE_FACING_ARC);
-    }
-
-    /** CMaNGOS WorldObject::HasInArc. */
-    public static boolean hasInArc(Unit attacker, Unit victim, float arc) {
-        if (attacker == null || victim == null) {
-            return false;
-        }
-        if (attacker == victim) {
-            return true;
-        }
-        arc = normalizeOrientation(arc);
-        float angle = angleTo(attacker.x, attacker.y, victim.x, victim.y);
-        angle -= attacker.o;
-        angle = normalizeOrientation(angle);
-        if (angle > Math.PI) {
-            angle -= (float) (2.0 * Math.PI);
-        }
-        float half = arc / 2f;
-        return angle >= -half && angle <= half;
-    }
-
-    public static float angleTo(float x, float y, float ox, float oy) {
-        float ang = (float) Math.atan2(oy - y, ox - x);
-        return ang >= 0 ? ang : (float) (2.0 * Math.PI + ang);
-    }
-
-    static float normalizeOrientation(float o) {
-        double twoPi = Math.PI * 2.0;
-        if (o < 0) {
-            double mod = (-o) % twoPi;
-            return (float) (-mod + twoPi);
-        }
-        return (float) (o % twoPi);
-    }
-
-    /** CMaNGOS CanReachWithMeleeAttack leeway: both moving and not walking. */
-    public static boolean meleeLeeway(Unit a, Unit b) {
-        return movingNotWalking(a) && movingNotWalking(b);
-    }
-
-    private static boolean movingNotWalking(Unit u) {
-        if (u == null) {
-            return false;
-        }
-        int f = u.movement.moveFlags;
-        if ((f & org.tbc.world.net.wow8606.MovementInfo.MOVEFLAG_WALK_MODE) != 0) {
-            return false;
-        }
-        int moving = org.tbc.world.net.wow8606.MovementInfo.MOVEFLAG_FORWARD
-                | org.tbc.world.net.wow8606.MovementInfo.MOVEFLAG_BACKWARD
-                | org.tbc.world.net.wow8606.MovementInfo.MOVEFLAG_STRAFE_LEFT
-                | org.tbc.world.net.wow8606.MovementInfo.MOVEFLAG_STRAFE_RIGHT;
-        return (f & moving) != 0;
-    }
-
     /** CMaNGOS Unit::GetAttackDistance (rate 1; MOD_DETECT_RANGE on creature). */
     public static float attackDistance(Creature c, Unit target) {
         if (c == null || target == null) {
@@ -222,8 +86,8 @@ public final class Combat {
         dist -= levelDif;
         dist += c.detectRangeBonus();
         dist += target.detectedRangeBonus();
-        if (dist < ATTACK_DISTANCE) {
-            dist = ATTACK_DISTANCE;
+        if (dist < MeleeReach.ATTACK_DISTANCE) {
+            dist = MeleeReach.ATTACK_DISTANCE;
         }
         return dist;
     }
@@ -793,7 +657,7 @@ public final class Combat {
         if (z < 0f) {
             z = 0f;
         }
-        return z <= CREATURE_Z_ATTACK_RANGE_MELEE;
+        return z <= MeleeReach.CREATURE_Z_ATTACK_RANGE_MELEE;
     }
 
     private static void refreshCombatTimer(Creature c, long nowMs) {
@@ -868,186 +732,6 @@ public final class Combat {
         c.startOocMotion();
     }
 
-    public byte[] lootResponse(Player p, Creature c) {
-        if (!canLoot(p, c)) {
-            return null;
-        }
-        return encodeLoot(c.guid, c.lootGold, c.lootItems);
-    }
-
-    public Item takeItem(Player p, Creature c, int lootSlot, long itemGuid) {
-        if (itemGuid == 0) {
-            return null;
-        }
-        List<StoredItem> stored = takeItem(p, c, lootSlot, () -> itemGuid, null);
-        return stored.isEmpty() ? null : stored.get(0).item();
-    }
-
-    /**
-     * Loot::SendItem → CanStore/StoreNewItem. When {@code mgr} is set, merges into existing stacks
-     * up to ItemTemplate.stackable before opening a new bag slot.
-     */
-    public List<StoredItem> takeItem(Player p, Creature c, int lootSlot, LongSupplier nextGuid,
-                                               ObjectMgr mgr) {
-        if (!canLoot(p, c) || nextGuid == null) {
-            return List.of();
-        }
-        int idx = -1;
-        org.tbc.world.loot.LootSlot found = null;
-        for (int i = 0; i < c.lootItems.size(); i++) {
-            if (c.lootItems.get(i).slot() == lootSlot) {
-                found = c.lootItems.get(i);
-                idx = i;
-                break;
-            }
-        }
-        if (found == null) {
-            return List.of();
-        }
-        List<StoredItem> stored;
-        if (mgr != null) {
-            stored = mgr.storeNewItem(p, found.itemId(), found.count(), nextGuid, found.property());
-            if (stored.isEmpty()) {
-                return List.of();
-            }
-        } else {
-            int bagSlot = p.firstFreeBagSlot();
-            if (bagSlot < 0) {
-                return List.of();
-            }
-            Item it = new Item(nextGuid.getAsLong(), found.itemId());
-            it.ownerGuid = Guid.low(p.guid);
-            it.bag = 0;
-            it.slot = bagSlot;
-            it.count = found.count();
-            it.displayId = found.displayId();
-            p.items.put(Guid.low(it.guid), it);
-            p.setGuid(UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + bagSlot * 2,
-                    Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
-            p.dirty = true;
-            stored = List.of(new StoredItem(it, it.count, true));
-        }
-        c.lootItems.remove(idx);
-        finishLootIfEmpty(c);
-        return stored;
-    }
-
-    public boolean takeMoney(Player p, Creature c) {
-        if (!canLoot(p, c)) {
-            return false;
-        }
-        int gold = c.lootGold;
-        c.lootGold = 0;
-        if (gold > 0) {
-            p.setMoney(p.money + gold);
-        }
-        finishLootIfEmpty(c);
-        return true;
-    }
-
-    /** Loot::IsLootedForAll → Creature::SetLootStatus(LOOTED): sparkle off when nothing remains. */
-    static void finishLootIfEmpty(Creature c) {
-        if (c.lootItems.isEmpty() && c.lootGold == 0) {
-            c.lootable = false;
-        }
-    }
-
-    public byte[] encodeLootRemoved(int lootIndex) {
-        WowBuffer b = new WowBuffer(1);
-        b.putU8(lootIndex);
-        return b.array();
-    }
-
-    private static boolean canLoot(Player p, Creature c) {
-        if (p == null || c == null) {
-            return false;
-        }
-        // Corpse meat uses lootable. Skinning opens after that flag is already off.
-        if (!c.lootable && !(c.skinned && !c.lootItems.isEmpty())) {
-            return false;
-        }
-        return c.shared != null ? c.shared.canLoot(p) : c.taggedBy == 0 || c.taggedBy == p.guid;
-    }
-
-    /** UNIT_DYNFLAG_LOOTABLE (UnitDynFlags). */
-    public static final int UNIT_DYNFLAG_LOOTABLE = 0x0001;
-
-    /**
-     * Object::BuildValuesUpdate for UNIT_DYNAMIC_FLAGS: a dead creature shows LOOTABLE only to a viewer
-     * whose loot it is (m_loot->CanLoot); alive → never lootable.
-     */
-    public static int dynamicFlagsFor(Creature c, Player viewer) {
-        int flags = c.getInt(UpdateFields.UNIT_DYNAMIC_FLAGS) & ~UNIT_DYNFLAG_LOOTABLE;
-        if (!c.alive() && canLoot(viewer, c)) {
-            flags |= UNIT_DYNFLAG_LOOTABLE;
-        }
-        return flags;
-    }
-
-    public byte[] encodeAttack(Unit attacker, Unit victim, MeleeTable.Result r) {
-        return encodeAttack(attacker, victim, r, false);
-    }
-
-    public byte[] encodeAttack(Unit attacker, Unit victim, MeleeTable.Result r, boolean spellSwing) {
-        return encodeAttack(attacker, victim, r, spellSwing, false);
-    }
-
-    public byte[] encodeAttack(Unit attacker, Unit victim, MeleeTable.Result r, boolean spellSwing, boolean leftSwing) {
-        int hitInfo = leftSwing ? HITINFO_LEFTSWING : HITINFO_NORMALSWING2;
-        int victimState = VICTIM_NORMAL;
-        switch (r.outcome()) {
-            case MISS -> {
-                hitInfo |= HITINFO_MISS;
-                victimState = VICTIM_UNAFFECTED;
-            }
-            case DODGE -> victimState = VICTIM_DODGE;
-            case PARRY -> victimState = VICTIM_PARRY;
-            case BLOCK -> {
-                hitInfo |= HITINFO_BLOCK;
-                victimState = VICTIM_BLOCKS;
-            }
-            case IMMUNE -> victimState = VICTIM_IS_IMMUNE;
-            case GLANCE -> hitInfo |= HITINFO_GLANCING;
-            case CRIT -> hitInfo |= HITINFO_CRITICALHIT;
-            case CRUSH -> hitInfo |= HITINFO_CRUSHING;
-            case EVADE -> {
-                hitInfo |= HITINFO_MISS | HITINFO_SWINGNOHITSOUND;
-                victimState = VICTIM_EVADES;
-            }
-            default -> {
-            }
-        }
-        if (r.absorbed() > 0) {
-            hitInfo |= HITINFO_ABSORB;
-        }
-        if (r.resisted() != 0) {
-            hitInfo |= HITINFO_RESIST;
-        }
-        if (spellSwing) {
-            hitInfo |= HITINFO_NOACTION;
-        }
-        WowBuffer b = new WowBuffer(64);
-        b.putU32(hitInfo);
-        b.putPackedGuid(attacker.guid);
-        b.putPackedGuid(victim.guid);
-        b.putU32(r.damage());
-        b.putU8(1);
-        b.putU32(r.school());
-        b.putFloat(r.damage());
-        b.putU32(r.damage());
-        b.putU32(r.absorbed());
-        b.putU32(r.resisted());
-        b.putU32(victimState);
-        b.putU32(0);
-        b.putU32(0);
-        b.putU32(r.blocked());
-        return b.array();
-    }
-
-    public byte[] encodeAttackStart(long attacker, long victim) {
-        return attackStartPacket(attacker, victim);
-    }
-
     /**
      * CMaNGOS Unit::Attack for the player: victim and target field, plus the SMSG_ATTACKSTART
      * payload. The creature is not engaged until a hit lands.
@@ -1055,47 +739,6 @@ public final class Combat {
     public static byte[] beginPlayerAttack(Player player, long victimGuid) {
         player.victim = victimGuid;
         player.setGuid(UpdateFields.UNIT_FIELD_TARGET, victimGuid);
-        return attackStartPacket(player.guid, victimGuid);
-    }
-
-    private static byte[] attackStartPacket(long attacker, long victim) {
-        WowBuffer b = new WowBuffer(16);
-        b.putU64(attacker);
-        b.putU64(victim);
-        return b.array();
-    }
-
-    public byte[] encodeAttackStop(long attacker, long victim, boolean attackerDead) {
-        WowBuffer b = new WowBuffer(24);
-        b.putPackedGuid(attacker);
-        b.putPackedGuid(victim);
-        b.putU32(attackerDead ? 1 : 0);
-        return b.array();
-    }
-
-    public byte[] encodeLoot(long guid, int gold, int itemCount) {
-        return encodeLoot(guid, gold, java.util.List.of());
-    }
-
-    public byte[] encodeLoot(long guid, int gold, java.util.List<org.tbc.world.loot.LootSlot> items) {
-        if (items == null) {
-            items = java.util.List.of();
-        }
-        WowBuffer b = new WowBuffer(16 + items.size() * 26);
-        b.putU64(guid);
-        b.putU8(LOOT_CORPSE);
-        b.putU32(gold);
-        b.putU8(items.size());
-        for (org.tbc.world.loot.LootSlot it : items) {
-            it.write(b);
-        }
-        return b.array();
-    }
-
-    public byte[] encodeLootRelease(long guid) {
-        WowBuffer b = new WowBuffer(9);
-        b.putU64(guid);
-        b.putU8(1);
-        return b.array();
+        return CombatPackets.attackStartPacket(player.guid, victimGuid);
     }
 }

@@ -1,6 +1,6 @@
 package org.tbc.world.ai;
 
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 
@@ -81,7 +81,7 @@ public final class RangedMode {
             return;
         }
         if (atRange) {
-            if (Combat.canReachWithMeleeAttack(c, victim)) {
+            if (MeleeReach.canReachWithMeleeAttack(c, victim)) {
                 fightAtRange(c, victim, false);
             }
             return;
@@ -89,10 +89,10 @@ public final class RangedMode {
         if (!canShootAgain(c, cast)) {
             return;
         }
-        if (c.distance2d(victim) > Combat.meleeRange(c, victim) + OUT_OF_REACH) {
+        if (c.distance2d(victim) > MeleeReach.meleeRange(c, victim) + OUT_OF_REACH) {
             fightAtRange(c, victim, true);
         } else if (victim.rooted() && c.combatMovement && !c.rooted()) {
-            float reach = Combat.meleeRange(c, victim);
+            float reach = MeleeReach.meleeRange(c, victim);
             fightAtRange(c, victim, true);
             c.motion.stepBack(DISTANCING_CONSTANT + Math.max(reach * 1.5f, reach + cast.minRange(mainSpell())));
         }

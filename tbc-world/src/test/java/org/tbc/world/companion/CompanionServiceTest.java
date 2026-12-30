@@ -3,7 +3,6 @@ package org.tbc.world.companion;
 import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.role.CompanionRole;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
@@ -23,6 +22,8 @@ import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.Waypoint;
+import org.tbc.world.combat.MeleeReach;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.AfterEach;
@@ -1038,8 +1039,8 @@ class CompanionServiceTest {
         assertEquals(0, body.lootGold);
         assertFalse(owner.pet.alive);
         assertEquals(0, owner.companion.snapshot().health());
-        assertNull(world.combat.lootResponse(owner, body));
-        assertEquals(0, Combat.dynamicFlagsFor(body, owner) & Combat.UNIT_DYNFLAG_LOOTABLE);
+        assertNull(CorpseLoot.lootResponse(owner, body));
+        assertEquals(0, CorpseLoot.dynamicFlagsFor(body, owner) & CorpseLoot.UNIT_DYNFLAG_LOOTABLE);
     }
 
     /** TP-COMP-008 — companion OOC regen mirrors Player::RegenerateAll onto the pet body. */
@@ -2438,7 +2439,7 @@ class CompanionServiceTest {
             }
         }
         assertTrue(body.distance2d(mob) < startDist - 5f, "melee companion must close distance");
-        assertTrue(Combat.canReachWithMeleeAttack(body, mob)
+        assertTrue(MeleeReach.canReachWithMeleeAttack(body, mob)
                         || sink.last.containsKey(Opcodes.SMSG_ATTACKERSTATEUPDATE),
                 "melee companion reaches melee or has swung");
     }
@@ -2477,12 +2478,12 @@ class CompanionServiceTest {
             }
         }
 
-        float reach = Combat.meleeRange(body, mob);
+        float reach = MeleeReach.meleeRange(body, mob);
         double distance = body.distance2d(mob);
         assertTrue(distance < reach * 0.9f,
                 "OOM caster must park inside the swing envelope, not on the melee boundary, distance="
                         + distance + " range=" + reach);
-        assertTrue(Combat.canReachWithMeleeAttack(body, mob),
+        assertTrue(MeleeReach.canReachWithMeleeAttack(body, mob),
                 "OOM caster must be able to hit, distance=" + distance + " range=" + reach);
         assertTrue(sink.last.containsKey(Opcodes.SMSG_ATTACKERSTATEUPDATE),
                 "OOM caster must white-swing once in reach");
@@ -3060,7 +3061,7 @@ class CompanionServiceTest {
 
         assertTrue(mob.health() < before, "armed hunter companion must Auto Shot from 20 yards");
         assertEquals(arrows - 1, snap.itemAt(0, 20).count);
-        assertTrue(body.distance2d(mob) > Combat.ATTACK_DISTANCE,
+        assertTrue(body.distance2d(mob) > MeleeReach.ATTACK_DISTANCE,
                 "shot must land before the hunter closes to melee");
     }
 

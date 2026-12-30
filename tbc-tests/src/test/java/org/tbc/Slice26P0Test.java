@@ -2,11 +2,10 @@ package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Player;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
@@ -30,7 +29,7 @@ class Slice26P0Test {
         client.handle(world, Opcodes.CMSG_GAMEOBJ_USE, go.array());
         byte[] loot = lastPayload(client, Opcodes.SMSG_LOOT_RESPONSE);
         assertEquals(1L, WowClientDouble.u64le(loot, 0));
-        assertEquals(Combat.LOOT_CORPSE, loot[8] & 0xFF);
+        assertEquals(CorpseLoot.LOOT_CORPSE, loot[8] & 0xFF);
     }
 
     @Test

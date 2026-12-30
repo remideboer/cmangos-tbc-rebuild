@@ -4,7 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -63,7 +63,7 @@ class ImmunityTest extends NpcScriptFixture {
         int health = p.health();
         world.creatureMeleeHit(c, p);
         assertEquals(health, p.health());
-        assertEquals(Combat.VICTIM_IS_IMMUNE, victimState());
+        assertEquals(CombatPackets.VICTIM_IS_IMMUNE, victimState());
         world.creatureCast(c, p, FIREBALL);
         assertEquals(health, p.health());
         assertImmune(FIREBALL, c.guid, p.guid);

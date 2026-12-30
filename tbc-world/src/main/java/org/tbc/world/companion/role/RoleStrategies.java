@@ -1,6 +1,6 @@
 package org.tbc.world.companion.role;
 
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.companion.CompanionHealPolicy;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -182,7 +182,7 @@ public final class RoleStrategies {
         }
         double away = ctx.body().distance2d(ctx.prey());
         return taggedSpells(ctx, STOPS_A_CAST).stream()
-                .filter(bs -> away <= Math.max(Combat.meleeRange(ctx.body(), ctx.prey()), bs.spell().maxRange())
+                .filter(bs -> away <= Math.max(MeleeReach.meleeRange(ctx.body(), ctx.prey()), bs.spell().maxRange())
                         && spells.rules.immunity.endsCast(spells, ctx.body(), ctx.prey(), bs.spell()))
                 .findFirst()
                 .map(bs -> new CompanionAction(CompanionAction.Kind.DAMAGE, bs.spellId(), bs.spell(),

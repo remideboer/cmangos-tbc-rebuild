@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Helpless;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -17,7 +18,7 @@ import org.tbc.world.spell.SpellInfo;
  * the companions of the attacker join in (CMaNGOS Unit::AttackedBy).
  *
  * <p>Changes when: it changes how a hit draws a creature, or when companions help.
- * <p>Works with: {@link Combat} (whether a blow can reach), {@link EngageService} (starts the fight),
+ * <p>Works with: {@link org.tbc.world.combat.MeleeReach} (whether a blow can reach), {@link EngageService} (starts the fight),
  * {@code CompanionBehavior} and {@link CompanionBlows} (the swing of a companion), {@link Relations} (friend or
  * enemy).
  */
@@ -70,7 +71,7 @@ public final class ThreatPullService {
         if (!main && !off || Helpless.cannotStrike(body)) {
             return;
         }
-        if (!Combat.canReachWithMeleeAttack(body, prey) || !Combat.hasMeleeFacing(body, prey)) {
+        if (!MeleeReach.canReachWithMeleeAttack(body, prey) || !MeleeReach.hasMeleeFacing(body, prey)) {
             body.meleeCooldownMs = Math.max(body.meleeCooldownMs, Combat.SWING_ERROR_RETRY_MS);
             body.offhandCooldownMs = Math.max(body.offhandCooldownMs, Combat.SWING_ERROR_RETRY_MS);
             return;

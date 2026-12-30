@@ -16,8 +16,6 @@ import org.tbc.world.content.Content;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Group;
-import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.gm.GmCommands;
@@ -40,26 +38,22 @@ import org.tbc.world.session.DeathHandler;
 import org.tbc.world.session.GroupHandler;
 import org.tbc.world.session.WeatherHandler;
 import org.tbc.world.session.WorldSession;
-import org.tbc.world.spell.AuraSlots;
-import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellWiring;
 import org.tbc.world.events.GameEventMgr;
+import org.tbc.world.loot.CorpseLoot;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.BiConsumer;
 
 /**
  * The running game world: every map, every connected player and every service that the game rules share. One thread
@@ -396,7 +390,7 @@ public final class World implements Runnable {
                 continue;
             }
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
-                    i -> i == UpdateFields.UNIT_DYNAMIC_FLAGS ? Combat.dynamicFlagsFor(c, pl) : c.values[i],
+                    i -> i == UpdateFields.UNIT_DYNAMIC_FLAGS ? CorpseLoot.dynamicFlagsFor(c, pl) : c.values[i],
                     UpdateFields.UNIT_DYNAMIC_FLAGS));
             pl.session.send(upd.opcode(), upd.payload());
         }

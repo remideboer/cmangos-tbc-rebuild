@@ -2,6 +2,7 @@ package org.tbc.world.ai;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.CreatureGrounding;
@@ -620,7 +621,7 @@ public final class MotionMaster {
         if (backOff > 0f) {
             return updateStepBack(c, diffMs, sq);
         }
-        float reach = Combat.meleeRange(c, target);
+        float reach = MeleeReach.meleeRange(c, target);
         boolean melee = chaseDistance < 0f && shootDistance <= 0f;
         double flat = c.distance2d(target);
         // GetDynamicTargetDistance: it runs to half its reach, and stays there until the victim is well away.
@@ -769,10 +770,10 @@ public final class MotionMaster {
             if (hasDest && arrived(c)) {
                 hasDest = false;
             }
-            return Combat.meleeRange(c, target);
+            return MeleeReach.meleeRange(c, target);
         }
         float closer = Math.max(shootDistance * CHASE_MOVE_CLOSER + reaches(c, target) * CHASE_DEFAULT_RANGE,
-                Combat.meleeRange(c, target));
+                MeleeReach.meleeRange(c, target));
         boolean stands = !splineActive && dist <= shootDistance + reaches(c, target);
         return stands ? (float) dist + CHASE_MARGIN : closer;
     }

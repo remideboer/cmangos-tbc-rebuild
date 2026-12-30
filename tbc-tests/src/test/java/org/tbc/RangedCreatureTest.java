@@ -8,8 +8,8 @@ import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.EventAi.Action;
 import org.tbc.world.ai.EventAi.Script;
 import org.tbc.world.ai.EventCreatureAI;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.FactionTemplate;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -74,7 +74,7 @@ class RangedCreatureTest {
         Creature c = caster(25, 1_000, Action.none());
         engage(c);
         run(8_000);
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         assertTrue(hitBy(c));
     }
 
@@ -115,7 +115,7 @@ class RangedCreatureTest {
         engage(c);
         run(20_000);
         assertEquals(2, bolts(), "two bolts of 90 out of 200 mana");
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         assertTrue(hitBy(c));
     }
 
@@ -139,7 +139,7 @@ class RangedCreatureTest {
         engage(c);
         run(6_000);
         assertEquals(0, bolts());
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
 
         world.spells.rules.immunity.putCreature(nextEntry, 1 << 8, 0);
         Creature boss = caster(25, 1_000, mode(PROXIMITY, 25));
@@ -155,12 +155,12 @@ class RangedCreatureTest {
         Creature c = caster(2, 1_000, mode(PROXIMITY, 25));
         engage(c);
         run(1_000);
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         p.setRooted(true);
         run(4_000);
         double away = c.distance2d(p);
-        assertFalse(Combat.canReachWithMeleeAttack(c, p));
-        assertEquals(1 + 1.5 * Combat.meleeRange(c, p), away, 0.5);
+        assertFalse(MeleeReach.canReachWithMeleeAttack(c, p));
+        assertEquals(1 + 1.5 * MeleeReach.meleeRange(c, p), away, 0.5);
         client.clear();
         run(4_000);
         assertEquals(away, c.distance2d(p), 0.01);
@@ -174,7 +174,7 @@ class RangedCreatureTest {
         Creature c = caster(25, 100, mode(FULL_CASTER, 30));
         engage(c);
         run(10_000);
-        assertTrue(Combat.canReachWithMeleeAttack(c, p), "out of mana");
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p), "out of mana");
         client.clear();
         world.combat.evade(c, EventAi.NOOP);
         world.combat.finishEvade(c, EventAi.NOOP);

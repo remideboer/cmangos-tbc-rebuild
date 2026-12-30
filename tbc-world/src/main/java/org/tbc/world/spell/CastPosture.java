@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
@@ -107,7 +108,7 @@ public final class CastPosture {
     /** Also when the cast bar is full: who turned away in the meantime does not hit. */
     int facingError(Player caster, Unit target, int spell) {
         Row row = rows.get(spell);
-        return row != null && row.facing && target != caster && !Combat.hasInArc(caster, target, HALF_TURN)
+        return row != null && row.facing && target != caster && !MeleeReach.hasInArc(caster, target, HALF_TURN)
                 ? SPELL_FAILED_UNIT_NOT_INFRONT : 0;
     }
 
@@ -117,8 +118,8 @@ public final class CastPosture {
         if (row == null || target == caster) {
             return 0;
         }
-        boolean seen = Combat.hasInArc(target, caster, HALF_TURN);
-        boolean looking = Combat.hasInArc(caster, target, HALF_TURN);
+        boolean seen = MeleeReach.hasInArc(target, caster, HALF_TURN);
+        boolean looking = MeleeReach.hasInArc(caster, target, HALF_TURN);
         if (row.behind && (seen || !looking)) {
             return SPELL_FAILED_NOT_BEHIND;
         }

@@ -428,7 +428,7 @@ public final class AutoShot {
         if (!(target instanceof Creature creature) || !creature.alive()) {
             return RANGE_NONE;
         }
-        if (Combat.canReachWithMeleeAttack(hunter, creature)) {
+        if (MeleeReach.canReachWithMeleeAttack(hunter, creature)) {
             if (!hunter.rangedMeleeSwing || hunter.victim != creature.guid) {
                 byte[] start = Combat.beginPlayerAttack(hunter, creature.guid);
                 hunter.autoShotTarget = creature.guid;
@@ -440,7 +440,7 @@ public final class AutoShot {
             return RANGE_MELEE;
         }
         if (hunter.rangedMeleeSwing) {
-            byte[] stop = world.combat.encodeAttackStop(hunter.guid, creature.guid, false);
+            byte[] stop = CombatPackets.encodeAttackStop(hunter.guid, creature.guid, false);
             fan(world, hunter, creature, send).accept(Opcodes.SMSG_ATTACKSTOP, stop);
         }
         if (hunter.victim != creature.guid) {

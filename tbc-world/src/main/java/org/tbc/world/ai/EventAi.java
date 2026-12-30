@@ -1,6 +1,6 @@
 package org.tbc.world.ai;
 
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -825,7 +825,7 @@ public final class EventAi {
     private static boolean standsAt(Creature c, Unit victim, boolean behind) {
         double gap = c.distance2d(victim) - c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
                 - victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
-        return gap <= FACING_RANGE && Combat.hasInArc(victim, c, (float) Math.PI) != behind;
+        return gap <= FACING_RANGE && MeleeReach.hasInArc(victim, c, (float) Math.PI) != behind;
     }
 
     private boolean processRandomAction(Holder h, Creature c, Unit victim, Unit invoker, SpellCast cast, Runnable evadeAction) {

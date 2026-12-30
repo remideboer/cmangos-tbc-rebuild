@@ -1,7 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.MotionMaster;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -50,7 +50,7 @@ final class VictimFollow {
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, victim.guid);
         if (c.strikes()) {
             Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
-                    new Combat().encodeAttackStart(c.guid, victim.guid));
+                    CombatPackets.encodeAttackStart(c.guid, victim.guid));
         }
         var target = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1));

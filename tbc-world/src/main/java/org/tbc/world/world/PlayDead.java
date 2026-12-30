@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -29,7 +30,7 @@ public final class PlayDead {
         c.motion.moveIdle();
         if (c.victim != 0) {
             Broadcaster.nearby(map, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP,
-                    world.combat.encodeAttackStop(c.guid, c.victim, false));
+                    CombatPackets.encodeAttackStop(c.guid, c.victim, false));
         }
         c.playsDead = true;
         c.react = Creature.REACT_PASSIVE;

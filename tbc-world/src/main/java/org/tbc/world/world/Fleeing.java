@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -77,7 +78,7 @@ public final class Fleeing {
         show(m, c, UpdateFields.UNIT_FIELD_FLAGS, UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1);
         if (c.victim != 0) {
             Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP,
-                    world.combat.encodeAttackStop(c.guid, c.victim, false));
+                    CombatPackets.encodeAttackStop(c.guid, c.victim, false));
         }
     }
 
@@ -93,7 +94,7 @@ public final class Fleeing {
         show(m, c, UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1);
         if (c.strikes()) {
             Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTART,
-                    world.combat.encodeAttackStart(c.guid, victim.guid));
+                    CombatPackets.encodeAttackStart(c.guid, victim.guid));
         }
         if (c.chases()) {
             c.motion.moveChase(victim);

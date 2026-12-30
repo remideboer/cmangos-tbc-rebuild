@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -75,7 +76,7 @@ final class Enslaved {
         owner.setGuid(UpdateFields.UNIT_FIELD_CHARM, body.guid);
         if (fought != 0) {
             Broadcaster.nearby(map, body, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP,
-                    world.combat.encodeAttackStop(body.guid, fought, false));
+                    CombatPackets.encodeAttackStop(body.guid, fought, false));
         }
         Broadcaster.fields(map, body, SIDE);
         Broadcaster.ownValues(owner, UpdateFields.UNIT_FIELD_CHARM, UpdateFields.UNIT_FIELD_CHARM + 1);

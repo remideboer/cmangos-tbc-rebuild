@@ -1,6 +1,7 @@
 package org.tbc.world.companion;
 
 import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.companion.role.CompanionActionSelector;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.entity.Creature;
@@ -83,7 +84,7 @@ final class HealerPlace {
         }
         if (!companion.standsBack && body.inCombat && body.victim != 0) {
             CompanionBehavior.sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTOP,
-                    world.combat.encodeAttackStop(body.guid, body.victim, false));
+                    CombatPackets.encodeAttackStop(body.guid, body.victim, false));
         }
         companion.standsBack = true;
         CompanionBehavior.holdCombatFlags(body, prey);

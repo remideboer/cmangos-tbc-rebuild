@@ -9,7 +9,7 @@ import org.tbc.world.ai.EventAi.Action;
 import org.tbc.world.ai.EventAi.Script;
 import org.tbc.world.ai.EventCreatureAI;
 import org.tbc.world.ai.MotionMaster;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -116,7 +116,7 @@ class CrowdControlTest {
         assertEquals(0, from(c, Opcodes.SMSG_MONSTER_MOVE, 0));
         run(6_000);
         assertTrue(client.saw(Opcodes.SMSG_SPLINE_MOVE_UNROOT));
-        assertTrue(Combat.canReachWithMeleeAttack(c, p), "then it comes on");
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p), "then it comes on");
     }
 
     /** TP-SL34-082: longer than the 10 seconds after which an unreachable enemy goes home. */
@@ -198,7 +198,7 @@ class CrowdControlTest {
         assertFalse(hitBy(c));
         run(8_000);
         assertEquals((int) p.guid, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_TARGET));
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         assertTrue(hitBy(c));
     }
 
@@ -297,7 +297,7 @@ class CrowdControlTest {
         until(() -> client.castSpell(world, CHILL, 1, boss.guid), boss);
         assertFalse(boss.rooted());
         run(5_000);
-        assertTrue(Combat.canReachWithMeleeAttack(boss, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(boss, p));
     }
 
     /** TP-SL34-087: a school the creature is immune to does no damage; a spell that ignores immunity does. */

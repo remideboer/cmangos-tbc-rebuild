@@ -7,7 +7,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.EventAi.Action;
 import org.tbc.world.ai.EventAi.Script;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -100,7 +100,7 @@ class ReactStateTest {
         run(6_000);
         assertEquals(1, count(Opcodes.SMSG_ATTACKSTART, c, 0));
         assertEquals((int) p.guid, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_TARGET));
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         assertTrue(count(Opcodes.SMSG_ATTACKERSTATEUPDATE, c, 4) > 0);
     }
 

@@ -8,7 +8,7 @@ import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.EventAi.Action;
 import org.tbc.world.ai.EventAi.Script;
 import org.tbc.world.ai.EventCreatureAI;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -163,7 +163,7 @@ class NpcCastBarTest {
         assertTrue(c.distance2d(p) > 19, "it shoots from where it is");
         client.castSpell(world, KICK, 1, c.guid);
         run(LOCK_MS - 200);
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         client.clear();
         run(1_500);
         assertEquals(1, count(Opcodes.SMSG_SPELL_START, c));

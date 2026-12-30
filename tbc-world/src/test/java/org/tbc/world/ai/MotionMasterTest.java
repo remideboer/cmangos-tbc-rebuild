@@ -1,7 +1,7 @@
 package org.tbc.world.ai;
 
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -56,7 +56,7 @@ class MotionMasterTest {
             for (int t = 0; t < 4_000; t += 50) {
                 c.motion.update(c, 50);
             }
-            assertTrue(Combat.canReachWithMeleeAttack(c, p), "round " + i + " stands at " + c.distance2d(p));
+            assertTrue(MeleeReach.canReachWithMeleeAttack(c, p), "round " + i + " stands at " + c.distance2d(p));
         }
     }
 
@@ -193,9 +193,9 @@ class MotionMasterTest {
         p.relocate(2, 0, 0, 0);
         c.motion.moveChase(p);
         assertNotNull(c.motion.update(c, 50));
-        assertTrue(c.distance2d(p) <= Combat.meleeRange(c, p) + 0.05f);
+        assertTrue(c.distance2d(p) <= MeleeReach.meleeRange(c, p) + 0.05f);
         p.relocate(0, 2, 0, 0);
-        assertTrue(c.distance2d(p) <= Combat.meleeRange(c, p) + 0.05f);
+        assertTrue(c.distance2d(p) <= MeleeReach.meleeRange(c, p) + 0.05f);
         byte[] face = c.motion.update(c, MotionMaster.CHASE_REACTION_MS);
         assertNotNull(face);
         WowBuffer pkt = new WowBuffer(face);
@@ -232,7 +232,7 @@ class MotionMasterTest {
             }
         }
         assertNotNull(arrive, "melee arrive must MonsterMoveStop to finalize the chase run");
-        assertTrue(c.distance2d(p) <= Combat.meleeRange(c, p) + 0.05f);
+        assertTrue(c.distance2d(p) <= MeleeReach.meleeRange(c, p) + 0.05f);
     }
 
     /**
@@ -371,7 +371,7 @@ class MotionMasterTest {
         p.relocate(0, 0, 0, 0);
         c.motion.moveChase(p);
         c.motion.update(c, 3000);
-        assertEquals(Combat.meleeRange(c) / 2, c.distance2d(p), 0.05f);
+        assertEquals(MeleeReach.meleeRange(c) / 2, c.distance2d(p), 0.05f);
         assertEquals((float) Math.PI, c.o, 0.05f);
     }
 
@@ -381,7 +381,7 @@ class MotionMasterTest {
         for (float distance : new float[] {-1f, 4.25f}) {
             for (float steep : new float[] {0f, 0.5f, -0.5f, 1f}) {
                 Creature c = chaserOnSlope(steep, distance);
-                assertTrue(c.distance3d(c.motion.target()) <= Combat.ATTACK_DISTANCE, distance + " yards at " + steep);
+                assertTrue(c.distance3d(c.motion.target()) <= MeleeReach.ATTACK_DISTANCE, distance + " yards at " + steep);
                 assertEquals(null, c.motion.update(c, 1000, slope(steep)), "it stands");
             }
         }
@@ -447,7 +447,7 @@ class MotionMasterTest {
         p.relocate(0, 0, 0, 0);
         c.motion.moveChase(p);
         c.motion.update(c, 50);
-        assertTrue(c.distance2d(p) <= Combat.meleeRange(c, p) + 0.05f);
+        assertTrue(c.distance2d(p) <= MeleeReach.meleeRange(c, p) + 0.05f);
         p.relocate(20, 0, 0, 0);
         byte[] spline = c.motion.update(c, MotionMaster.CHASE_REACTION_MS);
         assertNotNull(spline);

@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -75,7 +76,7 @@ class RogueComboPointsTest {
     void sinisterStrikeThatAsksForTheBackOfTheTargetShouldBeRefusedBeforeItsCost() {
         Fixture f = new Fixture();
         f.spells.rules.posture.put(SINISTER_STRIKE, new CastPosture.Row(0, 0, 0, 0, true, false));
-        f.mob.o = org.tbc.world.combat.Combat.angleTo(f.mob.x, f.mob.y, f.rogue.x, f.rogue.y);
+        f.mob.o = org.tbc.world.combat.MeleeReach.angleTo(f.mob.x, f.mob.y, f.rogue.x, f.rogue.y);
         assertFalse(f.cast(0, SINISTER_STRIKE, f.mob.guid));
         assertEquals(CastPosture.SPELL_FAILED_NOT_BEHIND, f.lastFail());
         assertEquals(10_000, f.rogue.getInt(UpdateFields.UNIT_FIELD_POWER4));

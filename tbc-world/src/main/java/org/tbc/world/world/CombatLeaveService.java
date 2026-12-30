@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.world.combat.Combat;
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -38,7 +39,7 @@ public final class CombatLeaveService {
                 }
                 long victim = p.victim;
                 combat.stopAttack(p);
-                byte[] stop = victim != 0 ? combat.encodeAttackStop(p.guid, victim, !p.alive()) : null;
+                byte[] stop = victim != 0 ? CombatPackets.encodeAttackStop(p.guid, victim, !p.alive()) : null;
                 if (stop != null) {
                     Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, stop);
                 }

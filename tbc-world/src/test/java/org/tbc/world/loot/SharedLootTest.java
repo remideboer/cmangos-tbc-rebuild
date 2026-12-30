@@ -1,7 +1,6 @@
 package org.tbc.world.loot;
 
 import org.junit.jupiter.api.Test;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.content.LootRow;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
@@ -51,11 +50,11 @@ class SharedLootTest {
         SharedLoot.fill(world, corpse, second);
         assertNotNull(corpse.shared);
         corpse.lootGold = 0;
-        assertEquals(1, Combat.dynamicFlagsFor(corpse, first) & 1);
-        assertEquals(0, Combat.dynamicFlagsFor(corpse, second) & 1, "the one who hit first has to wait");
+        assertEquals(1, CorpseLoot.dynamicFlagsFor(corpse, first) & 1);
+        assertEquals(0, CorpseLoot.dynamicFlagsFor(corpse, second) & 1, "the one who hit first has to wait");
 
         corpse.clearLoot();
         assertNull(corpse.shared);
-        assertEquals(1, Combat.dynamicFlagsFor(corpse, second) & 1);
+        assertEquals(1, CorpseLoot.dynamicFlagsFor(corpse, second) & 1);
     }
 }

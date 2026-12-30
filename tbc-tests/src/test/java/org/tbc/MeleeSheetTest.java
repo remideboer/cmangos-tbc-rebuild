@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -87,13 +87,13 @@ class MeleeSheetTest extends NpcScriptFixture {
 
         MeleeHitService.applyCreatureVsPlayer(world, foe, p);
         assertEquals(health, p.health());
-        assertEquals(List.of(0, 30, Combat.HITINFO_ABSORB), swing());
+        assertEquals(List.of(0, 30, CombatPackets.HITINFO_ABSORB), swing());
         assertTrue(shown());
 
         client.clear();
         MeleeHitService.applyCreatureVsPlayer(world, foe, p);
         assertEquals(health - 10, p.health(), "20 of the 30 were left");
-        assertEquals(List.of(10, 20, Combat.HITINFO_ABSORB), swing());
+        assertEquals(List.of(10, 20, CombatPackets.HITINFO_ABSORB), swing());
         run(100);
         assertEquals(0, icon(), "the shield is gone");
         assertFalse(shown());
@@ -183,6 +183,6 @@ class MeleeSheetTest extends NpcScriptFixture {
         b.getU32();
         b.getFloat();
         b.getU32();
-        return List.of(total, (int) b.getU32(), info & Combat.HITINFO_ABSORB);
+        return List.of(total, (int) b.getU32(), info & CombatPackets.HITINFO_ABSORB);
     }
 }

@@ -2,7 +2,7 @@ package org.tbc.world.scripting;
 
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.NpcEvents;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.QuestExtras;
 import org.tbc.world.dbscript.BroadcastText;
@@ -112,7 +112,7 @@ public final class NpcApi {
             }
             case "in_melee" -> {
                 Unit other = given.unit(npc, 0);
-                yield other != null && Combat.canReachWithMeleeAttack(c, other);
+                yield other != null && MeleeReach.canReachWithMeleeAttack(c, other);
             }
             case "cast_around" -> {
                 int spell = spell(method, given.whole(0, 1, Integer.MAX_VALUE));

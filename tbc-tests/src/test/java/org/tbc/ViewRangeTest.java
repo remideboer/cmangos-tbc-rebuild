@@ -3,8 +3,8 @@ package org.tbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -88,7 +88,7 @@ class ViewRangeTest extends NpcScriptFixture {
         c.setHealth(0);
         world.combat.creatureDied(c, p, world.nowMs(), org.tbc.world.ai.EventAi.NOOP);
         assertTrue(c.corpseExpireAtMs > 0);
-        c.setInt(UpdateFields.UNIT_DYNAMIC_FLAGS, Combat.UNIT_DYNFLAG_LOOTABLE);
+        c.setInt(UpdateFields.UNIT_DYNAMIC_FLAGS, CorpseLoot.UNIT_DYNFLAG_LOOTABLE);
         c.taggedBy = p.guid;
         float home = p.x;
         walk(home - 100);
@@ -98,7 +98,7 @@ class ViewRangeTest extends NpcScriptFixture {
         client.clear();
         walk(home);
         assertTrue(client.sawCreateObject(c.guid));
-        assertEquals(Combat.dynamicFlagsFor(c, p), client.valuesField(c.guid, UpdateFields.UNIT_DYNAMIC_FLAGS));
+        assertEquals(CorpseLoot.dynamicFlagsFor(c, p), client.valuesField(c.guid, UpdateFields.UNIT_DYNAMIC_FLAGS));
     }
 
     /** TP-SL34-305: the player's own pet never drops out of the client. */

@@ -1,6 +1,7 @@
 package org.tbc.world.world;
 
 import org.tbc.world.ai.EventAi;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -30,7 +31,7 @@ public final class EvadeService {
             DeathAuras.clear(world, m, c);
         }
         world.combat.evade(c, sink);
-        byte[] stop = victimGuid != 0 ? world.combat.encodeAttackStop(c.guid, victimGuid, false) : null;
+        byte[] stop = victimGuid != 0 ? CombatPackets.encodeAttackStop(c.guid, victimGuid, false) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH,
                 UpdateFields.UNIT_FIELD_POWER1));
         for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {

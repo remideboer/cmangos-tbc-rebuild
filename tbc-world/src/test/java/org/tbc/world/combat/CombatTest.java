@@ -8,6 +8,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.loot.LootSlot;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -136,10 +137,10 @@ class CombatTest {
         assertEquals(0, p.victim);
         assertTrue(combat.shouldLeaveCombat(p, List.of(c)));
         assertEquals(org.tbc.world.ai.MotionMaster.IDLE, c.motion.type());
-        byte[] loot = combat.lootResponse(p, c);
+        byte[] loot = CorpseLoot.lootResponse(p, c);
         assertNotNull(loot);
         assertEquals(2L, guidAt(loot));
-        assertEquals(Combat.LOOT_CORPSE, loot[8] & 0xFF);
+        assertEquals(CorpseLoot.LOOT_CORPSE, loot[8] & 0xFF);
     }
 
     /** TP-SL07-011 — a spell kill on an untagged creature still tags, loots and schedules respawn (Unit::Kill). */
@@ -155,7 +156,7 @@ class CombatTest {
         // Cap corpse at 90% of respawn (CMaNGOS LoadFromDB), not the full 300s rank default.
         assertEquals(5_000 + 108_000, c.corpseExpireAtMs);
         assertFalse(c.inCombat);
-        assertNotNull(combat.lootResponse(p, c));
+        assertNotNull(CorpseLoot.lootResponse(p, c));
     }
 
     @Test
@@ -179,8 +180,8 @@ class CombatTest {
         combat.creatureDied(c, p, 5_000, null);
         assertFalse(c.lootable);
         assertEquals(0, c.respawnAtMs);
-        assertNull(combat.lootResponse(p, c));
-        assertEquals(0, Combat.dynamicFlagsFor(c, p) & Combat.UNIT_DYNFLAG_LOOTABLE);
+        assertNull(CorpseLoot.lootResponse(p, c));
+        assertEquals(0, CorpseLoot.dynamicFlagsFor(c, p) & CorpseLoot.UNIT_DYNFLAG_LOOTABLE);
         assertFalse(c.inCombat);
     }
 
@@ -192,7 +193,7 @@ class CombatTest {
         combat.creatureDied(c, p, 1_000, null);
         assertFalse(c.lootable);
         assertEquals(0, c.respawnAtMs);
-        assertNull(combat.lootResponse(p, c));
+        assertNull(CorpseLoot.lootResponse(p, c));
     }
 
     /** TP-COMP-009 — pet with unset corpse delay still gets a decay timer, never respawns. */
@@ -272,15 +273,15 @@ class CombatTest {
     /** TP-SL06-015 — BuildValuesUpdate: LOOTABLE only on a corpse and only for a viewer who may loot it. */
     @Test
     void dynamicFlagsForWhenAliveShouldNeverShowLootable() {
-        c.setInt(UpdateFields.UNIT_DYNAMIC_FLAGS, Combat.UNIT_DYNFLAG_LOOTABLE | 0x10);
-        assertEquals(0x10, Combat.dynamicFlagsFor(c, p));
+        c.setInt(UpdateFields.UNIT_DYNAMIC_FLAGS, CorpseLoot.UNIT_DYNFLAG_LOOTABLE | 0x10);
+        assertEquals(0x10, CorpseLoot.dynamicFlagsFor(c, p));
     }
 
     @Test
     void dynamicFlagsForWhenCorpseTappedByViewerShouldShowLootable() {
         c.setHealth(0);
         combat.creatureDied(c, p, 5_000, null);
-        assertEquals(Combat.UNIT_DYNFLAG_LOOTABLE, Combat.dynamicFlagsFor(c, p));
+        assertEquals(CorpseLoot.UNIT_DYNFLAG_LOOTABLE, CorpseLoot.dynamicFlagsFor(c, p));
     }
 
     @Test
@@ -289,7 +290,7 @@ class CombatTest {
         combat.creatureDied(c, p, 5_000, null);
         Player other = new Player();
         other.guid = p.guid + 1;
-        assertEquals(0, Combat.dynamicFlagsFor(c, other));
+        assertEquals(0, CorpseLoot.dynamicFlagsFor(c, other));
     }
 
     @Test
@@ -345,26 +346,26 @@ class CombatTest {
 
     @Test
     void encodeAttackWhenSpellSwingShouldSetHitInfoNoAction() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 3, 3), true);
-        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_NOACTION, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 3, 3), true);
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2 | CombatPackets.HITINFO_NOACTION, u32le(pkt));
     }
 
     @Test
     void encodeAttackWhenOffhandShouldSetHitInfoLeftSwing() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2), false, true);
-        assertEquals(Combat.HITINFO_LEFTSWING, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2), false, true);
+        assertEquals(CombatPackets.HITINFO_LEFTSWING, u32le(pkt));
     }
 
     @Test
     void encodeAttackWhenOffhandMissShouldKeepHitInfoLeftSwing() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0), false, true);
-        assertEquals(Combat.HITINFO_LEFTSWING | Combat.HITINFO_MISS, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0), false, true);
+        assertEquals(CombatPackets.HITINFO_LEFTSWING | CombatPackets.HITINFO_MISS, u32le(pkt));
     }
 
     @Test
     void encodeAttackWhenShieldTookPartShouldSetHitInfoAbsorb() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2).after(2, 5));
-        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_ABSORB, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2).after(2, 5));
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2 | CombatPackets.HITINFO_ABSORB, u32le(pkt));
     }
 
     @Test
@@ -470,7 +471,7 @@ class CombatTest {
         assertEquals(0f, c.x);
         assertFalse(c.inCombat);
         assertFalse(c.lootable);
-        assertNull(combat.lootResponse(p, c));
+        assertNull(CorpseLoot.lootResponse(p, c));
     }
 
     @Test
@@ -727,7 +728,7 @@ class CombatTest {
         c.skinned = true;
         c.taggedBy = p.guid;
         c.lootItems.add(new LootSlot(0, 2318, 1, 7));
-        Item it = combat.takeItem(p, c, 0, 100);
+        Item it = CorpseLoot.takeItem(p, c, 0, 100);
         assertNotNull(it);
         assertEquals(2318, it.entry);
         assertEquals(it, p.items.get(Guid.low(100)));
@@ -737,7 +738,7 @@ class CombatTest {
     void takeItemWhenSkinnedButEmptyShouldStayClosed() {
         c.lootable = false;
         c.skinned = true;
-        assertNull(combat.takeItem(p, c, 0, 1));
+        assertNull(CorpseLoot.takeItem(p, c, 0, 1));
     }
 
     @Test
@@ -745,7 +746,7 @@ class CombatTest {
         c.lootable = true;
         c.taggedBy = p.guid;
         c.lootItems.add(new LootSlot(0, 25, 1, 42));
-        Item it = combat.takeItem(p, c, 0, 100);
+        Item it = CorpseLoot.takeItem(p, c, 0, 100);
         assertNotNull(it);
         assertEquals(25, it.entry);
         assertEquals(100, it.guid);
@@ -765,7 +766,7 @@ class CombatTest {
         c.taggedBy = p.guid;
         c.lootGold = 1;
         c.lootItems.add(new LootSlot(0, 25, 1, 42));
-        assertNotNull(combat.takeItem(p, c, 0, 100));
+        assertNotNull(CorpseLoot.takeItem(p, c, 0, 100));
         assertTrue(c.lootItems.isEmpty());
         assertTrue(c.lootable);
     }
@@ -776,7 +777,7 @@ class CombatTest {
         c.taggedBy = p.guid;
         c.lootGold = 12;
         c.lootItems.add(new LootSlot(0, 25, 1, 42));
-        assertTrue(combat.takeMoney(p, c));
+        assertTrue(CorpseLoot.takeMoney(p, c));
         assertEquals(0, c.lootGold);
         assertTrue(c.lootable);
     }
@@ -787,7 +788,7 @@ class CombatTest {
         c.taggedBy = p.guid;
         c.lootGold = 12;
         p.setMoney(5);
-        assertTrue(combat.takeMoney(p, c));
+        assertTrue(CorpseLoot.takeMoney(p, c));
         assertEquals(17, p.money);
         assertEquals(0, c.lootGold);
         assertFalse(c.lootable);
@@ -795,40 +796,40 @@ class CombatTest {
 
     @Test
     void takeMoneyWhenCannotLootOrZeroGoldShouldNotPay() {
-        assertFalse(combat.takeMoney(p, null));
+        assertFalse(CorpseLoot.takeMoney(p, null));
         c.lootable = true;
         c.lootGold = 0;
         p.setMoney(3);
-        assertTrue(combat.takeMoney(p, c));
+        assertTrue(CorpseLoot.takeMoney(p, c));
         assertEquals(3, p.money);
         c.lootGold = 9;
         c.taggedBy = 99;
-        assertFalse(combat.takeMoney(p, c));
+        assertFalse(CorpseLoot.takeMoney(p, c));
         assertEquals(9, c.lootGold);
         assertEquals(3, p.money);
     }
 
     @Test
     void takeItemWhenWrongTaggerMissingSlotOrFullBagShouldReturnNull() {
-        assertNull(combat.takeItem(p, null, 0, 1));
-        assertNull(combat.takeItem(null, c, 0, 1));
+        assertNull(CorpseLoot.takeItem(p, null, 0, 1));
+        assertNull(CorpseLoot.takeItem(null, c, 0, 1));
         c.lootable = false;
-        assertNull(combat.takeItem(p, c, 0, 1));
+        assertNull(CorpseLoot.takeItem(p, c, 0, 1));
         c.lootable = true;
         c.taggedBy = p.guid;
-        assertNull(combat.takeItem(p, c, 0, 1));
+        assertNull(CorpseLoot.takeItem(p, c, 0, 1));
         c.taggedBy = 99;
         c.lootItems.add(new LootSlot(0, 25, 1, 0));
-        assertNull(combat.takeItem(p, c, 0, 1));
+        assertNull(CorpseLoot.takeItem(p, c, 0, 1));
         c.taggedBy = p.guid;
-        assertNull(combat.takeItem(p, c, 1, 1));
-        assertNull(combat.takeItem(p, c, 0, 0));
+        assertNull(CorpseLoot.takeItem(p, c, 1, 1));
+        assertNull(CorpseLoot.takeItem(p, c, 0, 0));
         for (int s = Player.INVENTORY_SLOT_ITEM_START; s < Player.INVENTORY_SLOT_ITEM_END; s++) {
             Item filler = new Item(2000 + s, 35);
             filler.slot = s;
             p.items.put(2000 + s, filler);
         }
-        assertNull(combat.takeItem(p, c, 0, 99));
+        assertNull(CorpseLoot.takeItem(p, c, 0, 99));
         assertEquals(1, c.lootItems.size());
     }
 
@@ -841,14 +842,14 @@ class CombatTest {
         c.lootItems.add(new LootSlot(0, org.tbc.world.content.Content.ITEM_TOUGH_HUNK_OF_BREAD, 3, 1));
         long[] guids = {50};
         List<org.tbc.world.content.StoredItem> first =
-                combat.takeItem(p, c, 0, () -> guids[0]++, mgr);
+                CorpseLoot.takeItem(p, c, 0, () -> guids[0]++, mgr);
         assertEquals(1, first.size());
         assertTrue(first.get(0).created());
         assertEquals(3, first.get(0).item().count);
         c.lootable = true;
         c.lootItems.add(new LootSlot(0, org.tbc.world.content.Content.ITEM_TOUGH_HUNK_OF_BREAD, 2, 1));
         List<org.tbc.world.content.StoredItem> second =
-                combat.takeItem(p, c, 0, () -> guids[0]++, mgr);
+                CorpseLoot.takeItem(p, c, 0, () -> guids[0]++, mgr);
         assertEquals(1, second.size());
         assertFalse(second.get(0).created());
         assertEquals(5, second.get(0).item().count);
@@ -868,7 +869,7 @@ class CombatTest {
             filler.count = 1;
             p.items.put((int) filler.guid, filler);
         }
-        assertTrue(combat.takeItem(p, c, 0, () -> 9L, mgr).isEmpty());
+        assertTrue(CorpseLoot.takeItem(p, c, 0, () -> 9L, mgr).isEmpty());
         assertEquals(1, c.lootItems.size());
     }
 
@@ -878,7 +879,7 @@ class CombatTest {
         c.lootable = true;
         c.taggedBy = p.guid;
         c.lootItems.add(new LootSlot(0, org.tbc.world.content.Content.ITEM_TOUGH_HUNK_OF_BREAD, 1, 1));
-        assertTrue(combat.takeItem(p, c, 0, null, mgr).isEmpty());
+        assertTrue(CorpseLoot.takeItem(p, c, 0, null, mgr).isEmpty());
         assertEquals(1, c.lootItems.size());
     }
 
@@ -888,13 +889,13 @@ class CombatTest {
         mgr.load(null, null);
         c.lootable = false;
         c.lootItems.add(new LootSlot(0, org.tbc.world.content.Content.ITEM_TOUGH_HUNK_OF_BREAD, 1, 1));
-        assertTrue(combat.takeItem(p, c, 0, () -> 9L, mgr).isEmpty());
+        assertTrue(CorpseLoot.takeItem(p, c, 0, () -> 9L, mgr).isEmpty());
         assertEquals(1, c.lootItems.size());
     }
 
     @Test
     void encodeLootRemovedShouldBeLootIndexByte() {
-        byte[] pkt = combat.encodeLootRemoved(3);
+        byte[] pkt = CorpseLoot.encodeLootRemoved(3);
         assertEquals(1, pkt.length);
         assertEquals(3, pkt[0] & 0xFF);
     }
@@ -903,37 +904,37 @@ class CombatTest {
     void lootRejectsWrongTagger() {
         c.lootable = true;
         c.taggedBy = 0;
-        assertNotNull(combat.lootResponse(p, c));
+        assertNotNull(CorpseLoot.lootResponse(p, c));
         c.taggedBy = 99;
-        assertNull(combat.lootResponse(p, c));
-        assertNull(combat.lootResponse(p, null));
-        assertNull(combat.lootResponse(null, c));
+        assertNull(CorpseLoot.lootResponse(p, c));
+        assertNull(CorpseLoot.lootResponse(p, null));
+        assertNull(CorpseLoot.lootResponse(null, c));
         c.lootable = false;
-        assertNull(combat.lootResponse(p, c));
+        assertNull(CorpseLoot.lootResponse(p, c));
     }
 
     @Test
     void encodesOutcomesAndStop() {
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.DODGE, 0, 0));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.PARRY, 0, 0));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.BLOCK, 0, 0));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.GLANCE, 1, 1));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.CRIT, 4, 4));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.CRUSH, 3, 3));
-        combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.EVADE, 0, 0));
-        byte[] stop = combat.encodeAttackStop(1, 2, true);
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.MISS, 0, 0));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.DODGE, 0, 0));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.PARRY, 0, 0));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.BLOCK, 0, 0));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.GLANCE, 1, 1));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.CRIT, 4, 4));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.CRUSH, 3, 3));
+        CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.EVADE, 0, 0));
+        byte[] stop = CombatPackets.encodeAttackStop(1, 2, true);
         assertTrue(stop.length > 2);
-        byte[] live = combat.encodeAttackStop(1, 2, false);
+        byte[] live = CombatPackets.encodeAttackStop(1, 2, false);
         assertTrue(live.length > 2);
         combat.stopAttack(p);
         assertFalse(p.inCombat);
-        byte[] rel = combat.encodeLootRelease(2);
+        byte[] rel = CorpseLoot.encodeLootRelease(2);
         assertEquals(9, rel.length);
-        assertNotNull(combat.encodeAttackStart(1, 2));
-        assertNotNull(combat.encodeLoot(2, 0, 0));
-        assertNotNull(combat.encodeLoot(2, 0, null));
+        assertNotNull(CombatPackets.encodeAttackStart(1, 2));
+        assertNotNull(CorpseLoot.encodeLoot(2, 0, 0));
+        assertNotNull(CorpseLoot.encodeLoot(2, 0, null));
     }
 
     @Test
@@ -1060,53 +1061,53 @@ class CombatTest {
 
     @Test
     void meleeRangeWhenDefaultReachesShouldBeAttackDistance() {
-        assertEquals(Combat.ATTACK_DISTANCE, Combat.meleeRange(p), 1e-6f);
-        assertEquals(Combat.ATTACK_DISTANCE, Combat.meleeRange(p, c), 1e-6f);
+        assertEquals(MeleeReach.ATTACK_DISTANCE, MeleeReach.meleeRange(p), 1e-6f);
+        assertEquals(MeleeReach.ATTACK_DISTANCE, MeleeReach.meleeRange(p, c), 1e-6f);
     }
 
     @Test
     void meleeRangeWhenCombinedReachExceedsFiveShouldUseBothReachesPlusOffset() {
         p.setFloat(UpdateFields.UNIT_FIELD_COMBATREACH, 2f);
         c.setFloat(UpdateFields.UNIT_FIELD_COMBATREACH, 2f);
-        assertEquals(2f + 2f + Combat.BASE_MELEERANGE_OFFSET, Combat.meleeRange(p, c), 1e-5f);
+        assertEquals(2f + 2f + MeleeReach.BASE_MELEERANGE_OFFSET, MeleeReach.meleeRange(p, c), 1e-5f);
     }
 
     @Test
     void meleeRangeWhenMovingLeewayShouldAddMeleeLeeway() {
         p.setFloat(UpdateFields.UNIT_FIELD_COMBATREACH, 2f);
         c.setFloat(UpdateFields.UNIT_FIELD_COMBATREACH, 2f);
-        float base = Combat.meleeRange(p, c, false);
-        assertEquals(base + Combat.MELEE_LEEWAY, Combat.meleeRange(p, c, true), 1e-5f);
+        float base = MeleeReach.meleeRange(p, c, false);
+        assertEquals(base + MeleeReach.MELEE_LEEWAY, MeleeReach.meleeRange(p, c, true), 1e-5f);
     }
 
     @Test
     void meleeLeewayWhenBothRunningShouldBeTrue() {
         p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
         c.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
-        assertTrue(Combat.meleeLeeway(p, c));
+        assertTrue(MeleeReach.meleeLeeway(p, c));
         p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_WALK_MODE;
-        assertFalse(Combat.meleeLeeway(p, c));
-        assertFalse(Combat.meleeLeeway(null, c));
-        assertFalse(Combat.meleeLeeway(p, null));
+        assertFalse(MeleeReach.meleeLeeway(p, c));
+        assertFalse(MeleeReach.meleeLeeway(null, c));
+        assertFalse(MeleeReach.meleeLeeway(p, null));
         p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
         c.movement.moveFlags = 0;
-        assertFalse(Combat.meleeLeeway(p, c));
+        assertFalse(MeleeReach.meleeLeeway(p, c));
     }
 
     @Test
     void canReachWithMeleeAttackWhenInRangeShouldReturnTrue() {
-        assertFalse(Combat.canReachWithMeleeAttack(null, p));
-        assertFalse(Combat.canReachWithMeleeAttack(c, null));
+        assertFalse(MeleeReach.canReachWithMeleeAttack(null, p));
+        assertFalse(MeleeReach.canReachWithMeleeAttack(c, null));
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         p.setHealth(50);
         c.relocate(0, 0, 0, 0);
         p.relocate(0, 0, 0, 0);
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
-        p.relocate(Combat.ATTACK_DISTANCE + 10f, 0, 0, 0);
-        assertFalse(Combat.canReachWithMeleeAttack(c, p));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
+        p.relocate(MeleeReach.ATTACK_DISTANCE + 10f, 0, 0, 0);
+        assertFalse(MeleeReach.canReachWithMeleeAttack(c, p));
         p.setHealth(0);
         p.relocate(0, 0, 0, 0);
-        assertFalse(Combat.canReachWithMeleeAttack(c, p));
+        assertFalse(MeleeReach.canReachWithMeleeAttack(c, p));
     }
 
     /** TP-SL34-791: Unit::CanReachWithMeleeAttack. */
@@ -1118,39 +1119,39 @@ class CombatTest {
         }
         p.relocate(0, 0, 0, 0);
         c.relocate(4, 0, 4, 0);
-        assertFalse(Combat.canReachWithMeleeAttack(p, c));
-        assertTrue(Combat.canReachWithMeleeAttack(c, p));
+        assertFalse(MeleeReach.canReachWithMeleeAttack(p, c));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         c.relocate(4, 0, 2, 0);
-        assertTrue(Combat.canReachWithMeleeAttack(p, c));
+        assertTrue(MeleeReach.canReachWithMeleeAttack(p, c));
     }
 
     @Test
     void hasMeleeFacingWhenVictimBehindShouldReturnFalse() {
-        assertFalse(Combat.hasMeleeFacing(null, p));
-        assertFalse(Combat.hasMeleeFacing(c, null));
+        assertFalse(MeleeReach.hasMeleeFacing(null, p));
+        assertFalse(MeleeReach.hasMeleeFacing(c, null));
         p.relocate(0, 0, 0, 0);
         c.relocate(0, 0, 0, 0);
-        assertTrue(Combat.hasMeleeFacing(p, c));
+        assertTrue(MeleeReach.hasMeleeFacing(p, c));
         c.relocate(2, 0, 0, 0);
         p.relocate(0, 0, 0, 0);
-        assertTrue(Combat.hasMeleeFacing(p, c));
+        assertTrue(MeleeReach.hasMeleeFacing(p, c));
         p.relocate(0, 0, 0, (float) Math.PI);
-        assertFalse(Combat.hasMeleeFacing(p, c));
+        assertFalse(MeleeReach.hasMeleeFacing(p, c));
         c.relocate(0, 2, 0, 0);
         p.relocate(0, 0, 0, 0);
-        assertFalse(Combat.hasMeleeFacing(p, c));
-        assertTrue(Combat.hasInArc(p, p, Combat.MELEE_FACING_ARC));
-        assertFalse(Combat.hasInArc(null, p, Combat.MELEE_FACING_ARC));
+        assertFalse(MeleeReach.hasMeleeFacing(p, c));
+        assertTrue(MeleeReach.hasInArc(p, p, MeleeReach.MELEE_FACING_ARC));
+        assertFalse(MeleeReach.hasInArc(null, p, MeleeReach.MELEE_FACING_ARC));
         p.relocate(0, 0, 0, (float) -0.1);
         c.relocate(2, 0, 0, 0);
-        assertTrue(Combat.hasMeleeFacing(p, c));
+        assertTrue(MeleeReach.hasMeleeFacing(p, c));
         p.relocate(0, 0, 0, 0);
         c.relocate(-1f, -0.01f, 0, 0);
-        assertFalse(Combat.hasMeleeFacing(p, c));
-        assertFalse(Combat.hasInArc(p, null, Combat.MELEE_FACING_ARC));
+        assertFalse(MeleeReach.hasMeleeFacing(p, c));
+        assertFalse(MeleeReach.hasInArc(p, null, MeleeReach.MELEE_FACING_ARC));
         c.relocate(2, 0, 0, 0);
         p.relocate(0, 0, 0, 0);
-        assertTrue(Combat.hasInArc(p, c, -Combat.MELEE_FACING_ARC));
+        assertTrue(MeleeReach.hasInArc(p, c, -MeleeReach.MELEE_FACING_ARC));
     }
 
     @Test
@@ -1194,7 +1195,7 @@ class CombatTest {
         p.level = 30;
         c.level = 1;
         c.detectionRange = Combat.DEFAULT_DETECTION;
-        assertEquals(Combat.ATTACK_DISTANCE, Combat.attackDistance(c, p), 1e-4f);
+        assertEquals(MeleeReach.ATTACK_DISTANCE, Combat.attackDistance(c, p), 1e-4f);
     }
 
     @Test
@@ -1883,7 +1884,7 @@ class CombatTest {
 
     @Test
     void encodeAttackWhenCreatureAttackerShouldPackCreatureGuid() {
-        byte[] pkt = combat.encodeAttack(c, p, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2));
+        byte[] pkt = CombatPackets.encodeAttack(c, p, new MeleeTable.Result(MeleeTable.Outcome.HIT, 2, 2));
         assertTrue(pkt.length > 8);
         int mask = pkt[4] & 0xFF;
         assertEquals(1, mask & 1, "packed guid low byte of creature guid 2");
@@ -1892,20 +1893,20 @@ class CombatTest {
 
     @Test
     void encodeAttackWhenCritShouldSetHitInfoCriticalHit() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.CRIT, 4, 4));
-        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_CRITICALHIT, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.CRIT, 4, 4));
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2 | CombatPackets.HITINFO_CRITICALHIT, u32le(pkt));
     }
 
     @Test
     void encodeAttackWhenCrushShouldSetHitInfoCrushing() {
-        byte[] pkt = combat.encodeAttack(c, p, new MeleeTable.Result(MeleeTable.Outcome.CRUSH, 3, 3));
-        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_CRUSHING, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(c, p, new MeleeTable.Result(MeleeTable.Outcome.CRUSH, 3, 3));
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2 | CombatPackets.HITINFO_CRUSHING, u32le(pkt));
     }
 
     @Test
     void encodeAttackWhenEvadeShouldSetVictimStateEvades() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.EVADE, 0, 0));
-        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_MISS | Combat.HITINFO_SWINGNOHITSOUND, u32le(pkt));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.EVADE, 0, 0));
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2 | CombatPackets.HITINFO_MISS | CombatPackets.HITINFO_SWINGNOHITSOUND, u32le(pkt));
         WowBuffer b = new WowBuffer(pkt);
         b.getU32();
         b.getPackedGuid();
@@ -1917,7 +1918,7 @@ class CombatTest {
         b.getU32();
         b.getU32();
         b.getU32();
-        assertEquals(Combat.VICTIM_EVADES, b.getU32());
+        assertEquals(CombatPackets.VICTIM_EVADES, b.getU32());
     }
 
     @Test
@@ -1927,8 +1928,8 @@ class CombatTest {
         MeleeTable.Result r = combat.swing(p, c, 0L);
         assertEquals(MeleeTable.Outcome.IMMUNE, r.outcome());
         assertEquals(health, c.health());
-        WowBuffer b = new WowBuffer(combat.encodeAttack(p, c, r));
-        assertEquals(Combat.HITINFO_NORMALSWING2, b.getU32());
+        WowBuffer b = new WowBuffer(CombatPackets.encodeAttack(p, c, r));
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2, b.getU32());
         b.getPackedGuid();
         b.getPackedGuid();
         assertEquals(0, b.getU32());
@@ -1936,7 +1937,7 @@ class CombatTest {
         for (int i = 0; i < 5; i++) {
             b.getU32();
         }
-        assertEquals(Combat.VICTIM_IS_IMMUNE, b.getU32());
+        assertEquals(CombatPackets.VICTIM_IS_IMMUNE, b.getU32());
     }
 
     /** TP-SL34-335: no armor against the fire of an elemental, but resistance; the client shows both. */
@@ -1957,8 +1958,8 @@ class CombatTest {
         assertEquals(80, r.damage() + r.absorbed());
         assertEquals(20, r.resisted());
         assertEquals(920, p.health());
-        WowBuffer b = new WowBuffer(sure.encodeAttack(c, p, r));
-        assertEquals(Combat.HITINFO_NORMALSWING2 | Combat.HITINFO_RESIST, b.getU32());
+        WowBuffer b = new WowBuffer(CombatPackets.encodeAttack(c, p, r));
+        assertEquals(CombatPackets.HITINFO_NORMALSWING2 | CombatPackets.HITINFO_RESIST, b.getU32());
         b.getPackedGuid();
         b.getPackedGuid();
         assertEquals(80, b.getU32());
@@ -1974,7 +1975,7 @@ class CombatTest {
 
     @Test
     void encodeAttackWhenBlockShouldWriteBlockedAmount() {
-        byte[] pkt = combat.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.BLOCK, 6, 6, 4));
+        byte[] pkt = CombatPackets.encodeAttack(p, c, new MeleeTable.Result(MeleeTable.Outcome.BLOCK, 6, 6, 4));
         WowBuffer b = new WowBuffer(pkt);
         b.getU32();
         b.getPackedGuid();

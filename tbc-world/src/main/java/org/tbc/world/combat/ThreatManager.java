@@ -174,7 +174,7 @@ public final class ThreatManager {
         if (current == suppressed) {
             return top;
         }
-        boolean far = actor != null && actor.guid == top && !Combat.canReachWithMeleeAttack(self, actor);
+        boolean far = actor != null && actor.guid == top && !MeleeReach.canReachWithMeleeAttack(self, actor);
         return threatOf(top) > threatOf(current) * (far ? RANGED_SWITCH : MELEE_SWITCH) ? top : current;
     }
 

@@ -3,7 +3,7 @@ package org.tbc.world.instance;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.RangedMode;
 import org.tbc.world.ai.UnitAI;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -111,7 +111,7 @@ final class ArugalAI implements UnitAI {
         if (boltMs <= 0 && tryCast(c, victim, victim, SPELL_VOID_BOLT, act)) {
             boltMs = random(2_900, 4_800);
         }
-        if (shockMs <= 0 && Combat.canReachWithMeleeAttack(c, victim)
+        if (shockMs <= 0 && MeleeReach.canReachWithMeleeAttack(c, victim)
                 && act.tryCastAround(c, THUNDERSHOCK_RANGE, SPELL_THUNDERSHOCK)) {
             shockMs = random(30_000, 38_000);
         }

@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -194,7 +195,7 @@ final class DummyProcs {
         }
         return switch (id) {
             case COMBUSTION -> List.of(new Cast(COMBUSTION_BONUS, 0, true));
-            case RETALIATION -> org.tbc.world.combat.Combat.hasInArc(owner, other, BEHIND)
+            case RETALIATION -> org.tbc.world.combat.MeleeReach.hasInArc(owner, other, BEHIND)
                     ? List.of(new Cast(RETALIATES, 0, false)) : List.of();
             case SEAL_OF_VENGEANCE -> JudgementAuras.holyVengeance(owner, other) < VENGEANCE_STACKS
                     ? List.of(new Cast(HOLY_VENGEANCE, 0, false))

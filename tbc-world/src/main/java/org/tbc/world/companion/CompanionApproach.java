@@ -4,7 +4,7 @@ import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.PathType;
 import org.tbc.world.ai.Waypoint;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.LineOfSight;
@@ -42,7 +42,7 @@ final class CompanionApproach {
         if (!gaveUp && body.motion.type() == MotionMaster.CHASE && body.motion.target() == goal) {
             return true;
         }
-        if (gaveUp || !leadsTo(world, body, goal.x, goal.y, goal.z, Combat.meleeRange(body, goal), MAX_DETOUR_YARDS)) {
+        if (gaveUp || !leadsTo(world, body, goal.x, goal.y, goal.z, MeleeReach.meleeRange(body, goal), MAX_DETOUR_YARDS)) {
             companion.noWayUntilMs = now + RETRY_MS;
             return false;
         }

@@ -6,7 +6,7 @@ import org.tbc.world.ai.EventAi.Script;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.Waypoint;
-import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
@@ -86,7 +86,7 @@ class NpcTacticsTest extends NpcScriptFixture {
         assertFalse(stranger.inCombat);
         assertEquals(caller.guid, p.victim, "the player keeps hitting the first one");
         run(6_000);
-        assertTrue(Combat.canReachWithMeleeAttack(near, p), "it ran up to the player");
+        assertTrue(MeleeReach.canReachWithMeleeAttack(near, p), "it ran up to the player");
     }
 
     /** TP-SL34-118: what a boss summons in a dungeon goes for the players by itself. */

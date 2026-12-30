@@ -5,6 +5,7 @@ import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Helpless;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.KeepingStep;
@@ -101,7 +102,7 @@ public final class StockPets {
         }
         body.meleeCooldownMs = Math.max(0, body.meleeCooldownMs - diff);
         if (foe != null && body.casting == null && !CASTERS.contains(body.entry) && body.meleeCooldownMs == 0) {
-            if (Combat.canReachWithMeleeAttack(body, foe) && Combat.hasMeleeFacing(body, foe)) {
+            if (MeleeReach.canReachWithMeleeAttack(body, foe) && MeleeReach.hasMeleeFacing(body, foe)) {
                 PetCombat.melee(world, owner, pet, foe);
             } else {
                 body.meleeCooldownMs = Combat.SWING_ERROR_RETRY_MS;

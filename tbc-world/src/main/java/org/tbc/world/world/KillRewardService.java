@@ -5,10 +5,12 @@ import org.tbc.world.ai.DbScriptStore;
 import org.tbc.world.content.ReputationGains;
 import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -103,7 +105,7 @@ public final class KillRewardService {
             if (p != null && p.victim == dead.guid) {
                 world.combat.attackStop(p);
                 Broadcaster.nearbyAndSelf(m, p, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP,
-                        world.combat.encodeAttackStop(p.guid, dead.guid, !p.alive()));
+                        CombatPackets.encodeAttackStop(p.guid, dead.guid, !p.alive()));
             }
         }
     }
@@ -115,7 +117,7 @@ public final class KillRewardService {
         if (stop != null) {
             Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, stop);
         }
-        byte[] atkStop = world.combat.encodeAttackStop(killer.guid, victim.guid, false);
+        byte[] atkStop = CombatPackets.encodeAttackStop(killer.guid, victim.guid, false);
         Broadcaster.nearby(m, victim, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKSTOP, atkStop);
         sendCorpseValues(m, victim);
         DbScripts.start(world, m, DbScriptStore.CREATURE_DEATH, victim.entry, victim, null);
@@ -166,7 +168,7 @@ public final class KillRewardService {
                 continue;
             }
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
-                    i -> i == UpdateFields.UNIT_DYNAMIC_FLAGS ? Combat.dynamicFlagsFor(c, pl) : c.values[i],
+                    i -> i == UpdateFields.UNIT_DYNAMIC_FLAGS ? CorpseLoot.dynamicFlagsFor(c, pl) : c.values[i],
                     UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_DYNAMIC_FLAGS,
                     UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
                     UpdateFields.UNIT_FIELD_FLAGS));

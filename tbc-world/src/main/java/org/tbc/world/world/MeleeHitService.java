@@ -3,7 +3,9 @@ package org.tbc.world.world;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.combat.Combat;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.Helpless;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -69,7 +71,7 @@ public final class MeleeHitService {
                 r = r.after(dealt, absorbed);
             }
         }
-        byte[] log = world.combat.encodeAttack(p, victim, r);
+        byte[] log = CombatPackets.encodeAttack(p, victim, r);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
         GameMap hitMap = world.map(p.mapId, p.instanceId);
         java.util.LinkedHashSet<Player> set = new java.util.LinkedHashSet<>();
@@ -137,7 +139,7 @@ public final class MeleeHitService {
                         p.session::send);
             } else {
                 // CMaNGOS Unit::SendAttackStateUpdate → SendMessageToSet(data, true): self + nearby.
-                sendAttackerStateUpdate(world, p, p, c, world.combat.encodeAttack(p, c, r, false, offhand), hitMap);
+                sendAttackerStateUpdate(world, p, p, c, CombatPackets.encodeAttack(p, c, r, false, offhand), hitMap);
             }
             sendDirtySkillValues(p);
             if (c.alive()) {
@@ -172,7 +174,7 @@ public final class MeleeHitService {
                 }
             }
             if (!c.alive()) {
-                p.session.send(Opcodes.SMSG_ATTACKSTOP, world.combat.encodeAttackStop(p.guid, c.guid, false));
+                p.session.send(Opcodes.SMSG_ATTACKSTOP, CombatPackets.encodeAttackStop(p.guid, c.guid, false));
             }
         }
         if (!c.alive()) {
@@ -224,12 +226,12 @@ public final class MeleeHitService {
             world.spells.rules.struck(world.spells, c, p, r.damage());
         }
         // SendAttackStateUpdate + the victim's public UNIT_FIELD_HEALTH go SendMessageToSet (victim included).
-        byte[] log = world.combat.encodeAttack(c, p, r);
+        byte[] log = CombatPackets.encodeAttack(c, p, r);
         // Mana Shield pays with mana.
         var hp = UpdateBuilder.maybeCompress(r.absorbed() > 0
                 ? UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_POWER1)
                 : UpdateBuilder.values(p, UpdateFields.UNIT_FIELD_HEALTH));
-        byte[] stop = p.alive() ? null : world.combat.encodeAttackStop(c.guid, p.guid, false);
+        byte[] stop = p.alive() ? null : CombatPackets.encodeAttackStop(c.guid, p.guid, false);
         List<Player> set = new ArrayList<>(hitMap.nearbyPlayers(p, GameMap.VISIBILITY));
         set.add(p);
         for (Player pl : set) {
@@ -300,7 +302,7 @@ public final class MeleeHitService {
         attacks(world, hitMap, c);
         MeleeTable.Result r = world.combat.swing(c, foe, world.nowMs(),
                 new CreatureCasts(world, hitMap));
-        byte[] log = world.combat.encodeAttack(c, foe, r);
+        byte[] log = CombatPackets.encodeAttack(c, foe, r);
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(foe, UpdateFields.UNIT_FIELD_HEALTH));
         // Include companion owners so the player sees pet combat log even out of nearby range.
         sendAttackerStateUpdate(world, null, c, foe, log, hitMap);
@@ -352,7 +354,7 @@ public final class MeleeHitService {
         if (c.ai == null || !c.ai.meleeEnabled() || !c.strikes() || victim == null || !victim.alive() || !c.alive() || c.evading) {
             return;
         }
-        if (c.extraAttacks() > 0 && org.tbc.world.combat.Combat.canReachWithMeleeAttack(c, victim)) {
+        if (c.extraAttacks() > 0 && org.tbc.world.combat.MeleeReach.canReachWithMeleeAttack(c, victim)) {
             c.useExtraAttacks(() -> {
                 swing(world, c, victim);
                 return victim.alive() && c.alive();
@@ -362,11 +364,11 @@ public final class MeleeHitService {
         if (c.meleeCooldownMs > 0) {
             return;
         }
-        if (!org.tbc.world.combat.Combat.canReachWithMeleeAttack(c, victim)) {
+        if (!org.tbc.world.combat.MeleeReach.canReachWithMeleeAttack(c, victim)) {
             c.meleeCooldownMs = org.tbc.world.combat.Combat.SWING_ERROR_RETRY_MS;
             return;
         }
-        if (!org.tbc.world.combat.Combat.hasMeleeFacing(c, victim)) {
+        if (!org.tbc.world.combat.MeleeReach.hasMeleeFacing(c, victim)) {
             c.meleeCooldownMs = org.tbc.world.combat.Combat.SWING_ERROR_RETRY_MS;
             return;
         }

@@ -7,7 +7,6 @@ import org.tbc.common.Srp6;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.ChrStatic;
 import org.tbc.world.content.Content;
-import org.tbc.world.combat.Combat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
@@ -241,56 +240,6 @@ public final class WorldSession {
             world.ey.advance(world.nowMs());
             flushWorldStates(world.ey.drainWorldStates());
         }
-    }
-
-    int swingDelayMs(boolean offhand) {
-        int delay = player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + (offhand ? 1 : 0));
-        return delay > 0 ? delay : 2000;
-    }
-
-    /**
-     * CMaNGOS isAttackReady(BASE): timer 0 means ready. We use {@code lastMeleeMs == 0} for the
-     * armed-ready state from CombatHandler; after a hit {@code lastMeleeMs} is the
-     * swing timestamp and the full weapon delay must elapse.
-     */
-    boolean isMainhandSwingDue(long nowMs) {
-        if (player.lastMeleeMs == 0L) {
-            return true;
-        }
-        return player.lastMeleeMs + swingDelayMs(false) <= nowMs;
-    }
-
-    void retrySwingIn(World world, int ms) {
-        long now = world.nowMs();
-        player.lastMeleeMs = now - swingDelayMs(false) + ms;
-        player.lastOffhandMeleeMs = now - swingDelayMs(true) + ms;
-    }
-
-    /** CMaNGOS Player::SendAttackSwingBadFacingAttack — only when the error changes. */
-    void sendSwingError(int error) {
-        if (error == player.lastSwingError) {
-            return;
-        }
-        player.lastSwingError = error;
-        if (error == Combat.SWING_ERROR_BAD_FACING) {
-            send(Opcodes.SMSG_ATTACKSWING_BADFACING, new byte[0]);
-        } else if (error == Combat.SWING_ERROR_NOT_IN_RANGE) {
-            send(Opcodes.SMSG_ATTACKSWING_NOTINRANGE, new byte[0]);
-        }
-    }
-
-    Creature meleeTarget(World world) {
-        GameMap map = world.map(player.mapId, player.instanceId);
-        Creature c = map.creatures.get(player.victim);
-        if (c != null && c.alive()) {
-            return c;
-        }
-        for (Creature near : map.nearbyCreatures(player, Combat.meleeRange(player) + Combat.MELEE_LEEWAY)) {
-            if (near.victim == player.guid || player.victim == near.guid) {
-                return near;
-            }
-        }
-        return null;
     }
 
     void flushWorldStates(java.util.List<int[]> updates) {
