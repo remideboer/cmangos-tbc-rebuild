@@ -36,8 +36,9 @@ public final class ThreatManager {
         if (threat != 0f && suppressed == attacker.guid && !attacker.immunities.isImmuneToDamage(1)) {
             suppressed = 0L;
         }
-        if (attacker instanceof Player p) {
-            p.registerHostileThreatManager(this);
+        Player character = attacker instanceof Creature body ? body.representedCharacter : (Player) attacker;
+        if (character != null) {
+            character.registerHostileThreatManager(this);
         }
     }
 

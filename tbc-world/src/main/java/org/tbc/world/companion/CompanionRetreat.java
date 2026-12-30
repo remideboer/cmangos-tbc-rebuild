@@ -144,6 +144,8 @@ public final class CompanionRetreat {
         if (c != null) {
             c.fleeing = false;
             c.orderedFoe = 0;
+            c.tankGuid = 0;
+            c.refuge = null;
             HealerPlace.halt(world, owner, body);
             c.standsBack = false;
             Creature prey = preyGuid != 0

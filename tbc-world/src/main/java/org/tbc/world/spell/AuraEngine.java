@@ -3321,21 +3321,23 @@ public final class AuraEngine {
     }
 
     /**
-     * HandleAuraModTotalThreat — player target + alive caster; fade amount on all hostile
+     * HandleAuraModTotalThreat — player (or companion) target + alive caster; fade amount on all hostile
      * ThreatManagers (CMaNGOS HostileRefManager::threatTemporaryFade).
      */
     private static void modTotalThreat(Unit caster, Unit target, SpellInfo sp, boolean apply) {
-        if (!(target instanceof Player player) || !player.alive()) {
+        Player player = spellModPlayer(target);
+        if (player == null || !target.alive()) {
             return;
         }
-        if (caster == null || !caster.alive()) {
+        // An aura that runs out has no caster any more, and still gives the threat back.
+        if (apply && (caster == null || !caster.alive())) {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
         }
-        player.threatTemporaryFadeAll(amount, apply);
+        player.threatTemporaryFadeAll(target, amount, apply);
     }
 
     /** HandleModPowerRegenPCT — misc = Powers; amount is percent points. */

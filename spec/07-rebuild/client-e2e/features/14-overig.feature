@@ -2681,6 +2681,29 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Almoner met de knop Attack op Mograine stuur
       Dan loopt alleen Almoner naar hem toe en slaat hij
 
+    @TC-6.494 @handmatig
+    Scenario: Een healer die wordt aangevallen, zoekt de tank op
+      Gegeven "Penitent" op tester33 staat in de kapel, met "Deacon", "Almoner", "Sexton" en "Verger" als companions
+      En Deacon, Almoner en Sexton hebben de rol Healer, en Deacon heeft Fade met autocast aan op zijn balk
+      Als ik Scarlet Commander Mograine aanval en de meeste vijanden mij slaan
+      En een vijand op Deacon af gaat
+      Dan gebruikt Deacon eerst Fade
+      En loopt Deacon, als de vijand hem blijft volgen, naar een plek op ongeveer 10 tot 14 yard van mij, buiten bereik van de andere vijanden
+      En blijft hij daar staan zolang de plek veilig is, zonder heen en weer te lopen
+      En geeft hij dan alleen korte heals, tenzij iemand bijna dood is
+      Als ik Deacon Stay geef en hij wordt aangevallen
+      Dan blijft hij staan waar hij staat
+
+    @TC-6.495 @handmatig
+    Scenario: Een tankende companion haalt een vijand van de healer af
+      Gegeven "Penitent" op tester33 staat in de kapel, met "Beadle", "Deacon", "Almoner" en "Sexton" als companions
+      En Beadle heeft de rol Tank en Taunt met autocast aan op zijn balk, en de andere drie hebben de rol Healer
+      Als ik Scarlet Commander Mograine aanval
+      En een vijand binnen 20 yard van Beadle een healer aanvalt
+      Dan gebruikt Beadle Taunt op die vijand, en die gaat Beadle slaan
+      En gebruikt Beadle Taunt niet op een vijand die hem al slaat
+      En gaat hij daarna verder met de vijand die ik aanval
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

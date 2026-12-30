@@ -17,7 +17,7 @@ Claude are marked (C).
 | Distance to the enemy | with an engaged enemy within 10 yards it runs to a place 18 yards from the enemy of the group (C) |
 | Which place | nearest to its own side; it can be walked to, it sees the friend under attack, that friend is within reach of its heals, and no enemy that is not fighting yet stands within 20 yards of it (C) |
 | No such place | it stays where it is |
-| An enemy is after the healer itself | it stays and heals: running would only take the enemy along (C) |
+| An enemy is after the healer itself | with a tank in the group, see `companion-healer-with-aggro.md`; otherwise it stays and heals: running would only take the enemy along (C) |
 | Distance to the group | the friend that most enemies hit, or else the player, stays within 90 percent of the reach of its longest heal and in sight; otherwise it walks there until 75 percent (C) |
 | Heal or walk | a heal always goes first |
 | Attack ordered on the pet bar or with `/petattack` | it goes and fights, until that enemy is dead or the order Follow, Stay or Passive; after Follow it comes to the player, as every companion does |

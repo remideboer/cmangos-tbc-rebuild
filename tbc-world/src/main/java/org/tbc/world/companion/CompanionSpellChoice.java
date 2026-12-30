@@ -2,6 +2,7 @@ package org.tbc.world.companion;
 
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.combat.MeleeReach;
+import org.tbc.world.companion.role.CompanionActionSelector;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -125,6 +126,9 @@ public final class CompanionSpellChoice {
             return false;
         }
         if (sp.maxRange() <= 0f && owner.companion.worldBody().distance2d(prey) > AROUND_ITSELF) {
+            return false;
+        }
+        if (CompanionActionSelector.onlyTaunts(world, sp) && !TankRescue.worthTaunting(world, owner, prey)) {
             return false;
         }
         Player snap = owner.companion.snapshot();

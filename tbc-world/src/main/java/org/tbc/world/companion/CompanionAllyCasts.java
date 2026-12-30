@@ -121,6 +121,15 @@ public final class CompanionAllyCasts {
                 map.nearbyCreatures(body, CompanionHealPolicy.HOSTILE_SCAN_YARDS));
     }
 
+    /** A spell that needs no choice of a friend: Fade. */
+    static void startOnItself(World world, Player owner, Creature body, SpellInfo sp) {
+        startOn(world, owner, body, body, sp);
+    }
+
+    static void startOn(World world, Player owner, Creature body, Unit friend, SpellInfo sp) {
+        startAllyCast(world, owner, body, friend, new CompanionSpellChoice.AutoCastChoice(sp.id(), sp, false));
+    }
+
     private static void startAllyCast(World world, Player owner, Creature body, Unit ally,
             CompanionSpellChoice.AutoCastChoice choice) {
         CompanionChannel.stop(world, body);

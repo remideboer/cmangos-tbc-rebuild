@@ -125,6 +125,11 @@ public final class DummySpells {
         return ClassScripts.isExecute(spellId) || HOLY_SHOCK.containsKey(spellId);
     }
 
+    /** Righteous Defense: cast on a friend, it taunts whoever attacks that friend. */
+    public static boolean drawsAttackers(int spellId) {
+        return spellId == RIGHTEOUS_DEFENSE;
+    }
+
     /** The spell that a rank of Holy Shock heals with, 0 for any other spell. */
     public static int healOf(int spellId) {
         int[] ranks = HOLY_SHOCK.get(spellId);

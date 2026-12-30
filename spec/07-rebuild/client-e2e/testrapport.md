@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 397 | 270 | 0 | 1 | 2 | 124 |
+| Overig werk zonder eigen testpersonage | 399 | 270 | 0 | 1 | 2 | 126 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 594 | 403 | 0 | 1 | 6 | 184 |
+| **Totaal** | 596 | 403 | 0 | 1 | 6 | 186 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1174,6 +1174,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.488 | Frenzied Regeneration zet rage om in health | automatisch | ✅ pass | c8fed60 | 10 keer 250 health, elke seconde, voor 10 rage per keer | Bevestigt de reparatie van D-89. De eerste keer deed het script de rusting niet uit. De tweede keer kwamen de heals 2,9 s te laat en daarna drie tegelijk in de client aan (20261230-080300), terwijl de server vlak doorliep (hoogste tick 16,5 ms) en er een zoekopdracht op de schijf liep; met dezelfde controle slaagde de derde keer |
 | TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ✅ pass | c8fed60 | De healers blijven achter, helen, en rennen weg als ze zelf worden aangevallen | Gespeeld en gemeld door Rémi. Bevestigt de reparatie van D-92. De knop Attack op Almoner is niet genoemd en staat nu apart in TC-6.490b |
 | TC-6.490b | Een healer die ik zelf op een vijand stuur, gaat wel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.495 | Een tankende companion haalt een vijand van de healer af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 

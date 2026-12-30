@@ -29,7 +29,8 @@ import java.util.stream.Stream;
  * <p>Changes when: the order in which a companion weighs what to do changes. On whose order it acts is in
  * {@link CompanionOrders}.
  * <p>Works with: {@link CompanionTargets} (whom to fight), {@link CompanionCasting} and {@link CompanionAllyCasts}
- * (spells at enemies and friends), {@link CompanionFollow} (walks along), {@link CompanionRetreat} (leaves a fight).
+ * (spells at enemies and friends), {@link CompanionFollow} (walks along), {@link HealerUnderAttack} (an
+ * enemy goes for the healer).
  */
 public final class CompanionBehavior {
 
@@ -119,7 +120,8 @@ public final class CompanionBehavior {
             owner.pet.retreating = false;
             return;
         }
-        if (CompanionRetreat.shouldFlee(body)) {
+        HealerUnderAttack.look(world, owner, companion, body);
+        if (CompanionRetreat.shouldFlee(body) && !HealerUnderAttack.staysNearTank(world, owner, companion, body)) {
             SpellInfo ordered = world.spells.catalog.info(companion.requestedSpellId());
             if (ordered != null && world.spells.rules.traits.castMs(body, ordered) <= 0) {
                 // Last Stand or Lay on Hands on the run.
@@ -146,6 +148,9 @@ public final class CompanionBehavior {
             CompanionFollow.followOwner(world, owner, body, diff);
             return;
         }
+        if (HealerUnderAttack.answers(world, owner, companion, body, diff) || TankRescue.defends(world, owner, companion, body)) {
+            return;
+        }
         // Positive EFFECT_HEAL autocast (self → owner → party and other companions) before hostile victim work.
         if (companion.isCasting()) {
             SpellInfo pendingSp = world.spells.catalog.info(companion.pendingSpellId());
@@ -161,7 +166,10 @@ public final class CompanionBehavior {
             return;
         }
 
-        long target = CompanionTargets.assistTarget(world, owner);
+        if (HealerUnderAttack.waits(companion)) {
+            return;
+        }
+        long target = TankRescue.foe(world, owner, companion, body, CompanionTargets.assistTarget(world, owner));
         boolean detour = false;
         Unit hidden = target == 0 ? null : HealerPlace.wounded(world, owner, body, target);
         boolean back = target != 0 && HealerPlace.staysBack(world, owner, target);

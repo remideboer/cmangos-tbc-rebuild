@@ -107,6 +107,12 @@ public final class GroundAreas {
                 SpellMods.radius(caster, sp.id(), widest));
     }
 
+    /** Whether a patch of an enemy of {@code unit} reaches this place. */
+    public boolean burns(SpellEngine e, GameMap map, Unit unit, float x, float y) {
+        return areas.stream().anyMatch(a -> !a.friendly && a.map == map && a.patch.radius > 0f
+                && Math.hypot(a.patch.x - x, a.patch.y - y) <= a.patch.radius && !e.rules.friendly(a.caster, unit));
+    }
+
     boolean atCaster(int spell) {
         Row row = rows.get(spell);
         return row != null && row.atCaster();

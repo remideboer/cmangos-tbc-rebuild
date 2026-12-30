@@ -13,6 +13,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
@@ -49,8 +50,49 @@ public final class CompanionActionSelector {
         if (ctx == null) {
             return Optional.empty();
         }
+        Optional<CompanionAction> heal = heal(ctx);
+        HealRestraint restraint = owner.companion.restraint;
+        if (restraint == HealRestraint.NONE || heal.filter(a -> allows(restraint, ctx, a)).isPresent()) {
+            return heal;
+        }
+        ctx.enabledSpells().removeIf(bs -> !HealRestraint.quick(bs.spell(), world.spells.rules.area.covers(bs.spellId())));
+        return heal(ctx).filter(a -> allows(restraint, ctx, a));
+    }
+
+    private static Optional<CompanionAction> heal(CompanionCombatContext ctx) {
         Optional<CompanionAction> roleHeal = RoleStrategies.forRole(ctx.role()).decideHeal(ctx);
         return roleHeal.isPresent() ? roleHeal : RoleStrategies.emergencyHeal(ctx);
+    }
+
+    private static boolean allows(HealRestraint restraint, CompanionCombatContext ctx, CompanionAction heal) {
+        Unit friend = heal.targetGuid() == ctx.body().guid ? ctx.body() : friend(ctx, heal.targetGuid());
+        return friend != null && restraint.allows(heal.spell(), ctx.world().spells.rules.area.covers(heal.spellId()), friend, ctx.body());
+    }
+
+    private static Unit friend(CompanionCombatContext ctx, long guid) {
+        Player player = ctx.world().maps.playerByGuid(guid);
+        return player != null ? player : ctx.world().mapOf(ctx.body()).creatures.get(guid);
+    }
+
+    /** A spell with autocast on that makes enemies care less about its caster, such as Fade; ready, and not running yet. */
+    public static Optional<SpellInfo> fade(World world, Player owner) {
+        Creature body = owner.companion.worldBody();
+        return enabledSpells(world, owner, null).stream().map(CompanionCombatContext.BarSpell::spell)
+                .filter(sp -> sp.aura() == AuraEngine.SPELL_AURA_MOD_TOTAL_THREAT && sp.minDmg() + sp.maxDmg() < 0
+                        && !world.spells.rules.auraTargets.harmful(sp.id()) && !body.hasAura(sp.id())).findFirst();
+    }
+
+    /** A taunt for one enemy, or Righteous Defense, with autocast on and ready. */
+    public static Optional<SpellInfo> taunt(World world, Player owner) {
+        return enabledSpells(world, owner, null).stream().map(CompanionCombatContext.BarSpell::spell)
+                .filter(sp -> DummySpells.drawsAttackers(sp.id()) || onlyTaunts(world, sp)).findFirst();
+    }
+
+    /** Taunt and Growl, but not Mocking Blow, which also hits, nor a shout at everyone around. */
+    public static boolean onlyTaunts(World world, SpellInfo sp) {
+        Set<AbilityTag> tags = tagsOf(world, sp.id(), sp);
+        return tags.contains(AbilityTag.TAUNT) && !tags.contains(AbilityTag.WEAPON_DAMAGE)
+                && !world.spells.rules.area.covers(sp.id());
     }
 
     /** One missing beneficial buff, or empty when none is worth casting. */

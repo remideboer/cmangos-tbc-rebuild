@@ -6,7 +6,7 @@ characters:
   # level 70 resists every spell of them. Consecration and Righteous Fury keep the Scarlets on the paladin, or they go for
   # the healers. Without healers it lives 38 seconds.
   - name: Penitent
-    tests: "9.7 - 9.11, 6.490"
+    tests: "9.7 - 9.11, 6.490, 6.494, 6.495"
     race: human
     class: paladin
     level: 42
@@ -58,6 +58,28 @@ characters:
     spells: [199]
     items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
     bar: [6603, 30330, 1680]                             # Attack, Mortal Strike, Whirlwind
+
+  # Fade and two heals: it takes its enemy to the tank.
+  - name: Deacon
+    tests: "companion of 6.494 and 6.495"
+    race: human
+    class: priest
+    level: 70
+    at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
+    zone: 85
+    items: [31063, 31069, 31066, 31067, 34562, 34527, 34435, 31061]
+    bar: [25429, 25235, 25213]                            # Fade, Flash Heal, Greater Heal
+
+  - name: Beadle
+    tests: "companion of 6.495"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
+    zone: 85
+    spells: [199]
+    items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
+    bar: [6603, 355, 25225]                               # Attack, Taunt, Sunder Armor
 
   # 25 yards from another lone lion (16727), which kills the priest within a minute.
   - name: Lastbreath

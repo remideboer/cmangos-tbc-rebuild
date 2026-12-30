@@ -1,10 +1,15 @@
 package org.tbc.world.companion;
 
+import org.tbc.world.ai.Waypoint;
 import org.tbc.world.companion.role.CompanionRole;
+import org.tbc.world.companion.role.HealRestraint;
 import org.tbc.world.entity.CastClock;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+
+import java.util.List;
 
 /**
  * One companion of a player: a character of the same account that is not logged in, and plays along through the pet
@@ -45,6 +50,18 @@ public final class Companion {
     public long orderedFoe;
     /** A healer that keeps out of the blows of this fight. */
     boolean standsBack;
+    /** The enemies that are after a healer now; see {@link HealerUnderAttack}. */
+    List<Creature> hunters = List.of();
+    /** Who keeps the enemies busy, or null. */
+    Unit tank;
+    /** The last tank of this fight. */
+    long tankGuid;
+    /** Where a healer waits until somebody frees it, or null. */
+    Waypoint refuge;
+    boolean onItsWay;
+    /** World ms until which it does not look for such a place again. */
+    long noRefugeUntilMs;
+    public HealRestraint restraint = HealRestraint.NONE;
     /** Near-death escape: already launched flee motion. */
     public boolean fleeing;
     /** Off the map: on the way with its owner, to the inn or on a flight path. A change of map does not send it home. */

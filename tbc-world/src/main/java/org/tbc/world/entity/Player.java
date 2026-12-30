@@ -582,10 +582,10 @@ public final class Player extends Unit {
         }
     }
 
-    /** CMaNGOS HostileRefManager::threatTemporaryFade over all hostile links. */
-    public void threatTemporaryFadeAll(float amount, boolean apply) {
+    /** CMaNGOS HostileRefManager::threatTemporaryFade over all hostile links. {@code self}: this, or its body as a companion. */
+    public void threatTemporaryFadeAll(Unit self, float amount, boolean apply) {
         for (ThreatManager tm : hostileThreatManagers) {
-            tm.threatTemporaryFade(this, amount, apply);
+            tm.threatTemporaryFade(self, amount, apply);
         }
     }
 
