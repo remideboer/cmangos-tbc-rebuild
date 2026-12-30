@@ -13,6 +13,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'company.ps1')
 . (Join-Path $PSScriptRoot 'talk.ps1')
 . (Join-Path $PSScriptRoot 'chase.ps1')
+. (Join-Path $PSScriptRoot 'building-files.ps1')
 $definition = & (Join-Path $PSScriptRoot "tests\$Test.ps1")
 $text = Get-Content -LiteralPath $Record -Raw
 $checks = New-Object System.Collections.ArrayList

@@ -25,7 +25,7 @@ characters:
 
   # 144 defense rating, 29 dodge rating and 86 parry rating.
   - name: Defender
-    tests: "6.97, 6.329, 6.377"
+    tests: "6.97, 6.329, 6.377, 6.491"
     race: human
     class: warrior
     level: 70

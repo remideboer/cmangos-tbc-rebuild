@@ -1,4 +1,5 @@
 # 6.409 Third of three logins: the tips for new players stay off (D-67). Right after 6.409-off, whose record says that there were tips before.
+# With a new start of the world between the two it also proves that the database has it: the world makes the characters new, but not what belongs to the login.
 @{
     Account = 'tester8'; Character = 'Firstbow'; NeedsCommit = '07295f05'
     Seconds = 90
@@ -12,7 +13,7 @@
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 18 } }
         @{ Keys = @('W:300', 'S:300'); Every = 2000; Observe = @{ name = 'look'; cond = 'wait'; wait = 31; seconds = 34 } }
     )
-    NotProven = 'The same after a restart of the server'
+    NotProven = 'The same after a restart of the server, unless there was one after 6.409-off'
     Problem = {
         $before = First (Lines 'previous')
         if (!$before -or $before.F.character -ne 'Firstbow' -or "$($before.F.tutorials)" -in '', 'nil', '0') { 'the last login showed no tip: run 6.409-off first' }

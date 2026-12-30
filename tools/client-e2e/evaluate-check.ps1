@@ -3765,7 +3765,11 @@ $log = '11:22:19.748 WARN  o.t.w.w.TickMetrics - slow tick 176.1 ms: auctions 0.
 $faults = SaveFaults $log
 if ($faults.Slow -ne 1 -or $faults.Lost -ne 1 -or $faults.Measured -ne 2) { throw "save faults: $faults" }
 if ((SaveFaults @()).Measured -ne 0) { throw 'save faults in an empty log' }
-$cases += 2
+# Since D-93 a world can go on for hours without a slow tick; the line of its start says that it measures.
+$start = '07:14:11.749 INFO  o.t.world.WorldMain - Build: c8fed60 (2026-12-29 14:09)'; $on = '07:14:48.292 INFO  o.t.w.w.TickMetrics - tick metrics on: warn > 100 ms, report every 60 s'
+if (!(SaveFaults @($start, $on)).Measured) { throw 'a world without slow ticks that does measure' }
+if ((SaveFaults (@($start, $on) + $log + $start)).Measured) { throw 'only the start before this one measured' }
+$cases += 4
 $test = '6.377'
 $all = '50000/25000/1000000/12584,28053x800'
 $first = @('0.00|ready|Defender', "3.00|kept|all=$all") + (Met 'look' 0.1 8.1) + '8.20|done|hits=0'
@@ -5133,6 +5137,70 @@ ExpectFail 'still not be renamed' (Verdict ($good -replace '^30.5\|pressed\|what
 if (@((& (Join-Path $PSScriptRoot 'tests\6.478.ps1')).Steps)[0].Observe.wait -lt 14) { throw '6.478 begins behind the loading screen' }
 ExpectSetup 'called Young Strang' (Verdict ($good -replace 'name=Cat', 'name=Young Stranglethorn Tiger')) 'a tiger from before the repair'
 
+# --- 6.491 The world goes on while it reads files (D-93)
+$start = '10:00:00.000 INFO  o.t.world.WorldMain - Build: 4547e41 (2026-12-30 10:14)'; $on = '10:00:30.000 INFO  o.t.w.w.TickMetrics - tick metrics on: warn > 100 ms, report every 60 s'
+$log = '10:01:00.000 INFO  o.t.w.m.SurroundingTiles - Building files: map 1, 4 tiles up to 43,39 where someone waits, read in 812 ms by building-files',
+    '10:01:00.010 INFO  o.t.w.w.Arrivals - Building files: a login waited 850 ms on map 1',
+    '10:01:01.000 INFO  o.t.w.m.SurroundingTiles - Building files: map 1, 5 tiles up to 44,40 ahead, read in 620 ms by building-files',
+    '10:01:02.000 INFO  o.t.w.w.Arrivals - Building files: Tamer waited 9000 ms on map 0',
+    '10:01:03.000 WARN  o.t.w.w.TickMetrics - slow tick 149.0 ms: auctions 0.0, save.flush.all 120.0, sessions 20.0, creatures 9.0'
+. (Join-Path $PSScriptRoot 'building-files.ps1')
+$told = BuildingFiles $log 'Horizon' $true
+if ($told -ne 'server files reads=1 ahead=1 waited=850 itself=0 slow=0 worst=0 measured=1') { throw "building files: $told" }
+$bad = '10:01:04.000 WARN  o.t.w.w.TickMetrics - slow tick 1288.9 ms: auctions 0.0, sessions.companionAi 0.1, sessions 189.5, taxi 0.0, creatures 1090.1',
+    '10:01:05.000 WARN  o.t.w.w.TickMetrics - slow tick 162.2 ms: auctions 0.0, sessions.companionAi 162.0, sessions 162.0, creatures 0.1',
+    '10:01:06.000 WARN  o.t.w.v.StaticMapTree - Building files: world itself had to wait 46 ms for map 1 tile 41,38', '10:01:07.000 INFO  o.t.w.w.Arrivals - Building files: Horizon waited 900 ms on map 1'
+$told = BuildingFiles ($log + $bad) 'Horizon' $false
+if ($told -ne 'server files reads=1 ahead=1 waited=900 itself=1 slow=2 worst=1289 measured=0') { throw "building files: $told" }
+if ((BuildingFiles @() 'Horizon' $true) -notmatch 'waited=-1 ') { throw 'building files in an empty log' }
+if (!(TicksMeasured @($start, $on)) -or (TicksMeasured @($start, $on, $start))) { throw 'measured ticks' }
+$cases += 5
+$fine = "{}`nserver files reads=1 ahead=2 waited=850 itself=0 slow=0 worst=0 measured=1"
+$slow = $fine -replace 'slow=0 worst=0', 'slow=1 worst=1289'; $waits = $fine -replace 'itself=0', 'itself=1'
+
+$test = '6.491-a'
+$blow = { param($at) '{0}|log|SWING_DAMAGE;spell=none;by=Defender;to=Theramore Combat Dummy;amount=210;crit=0' -f ([double] $at).ToString('0.00', [cultureinfo]::InvariantCulture) }
+$frame = @('0.00|ready|Defender') + (Met 'select' 0.1 1) + (Met 'strike' 1.1 2) + (Met 'on' 2.1 120) + '120.10|done|hits=0'
+$good = $frame + (0..44 | ForEach-Object { & $blow (2 + 2.6 * $_) })
+$hole = $frame + (0..20 + 22..44 | ForEach-Object { & $blow (2 + 2.6 * $_) })
+Expect 'PASS' (Verdict $good 20 $fine) 'good record'
+ExpectFail 'without a pause' (Verdict $hole 20 $slow) 'the world stood still, and he with it'
+Expect 'INCONCLUSIVE' (Verdict $hole 20 $fine) 'only the client stood still'
+ExpectFail 'No slow tick' (Verdict $good 20 $slow) 'a slow tick between two blows'
+ExpectFail 'never waits for a file' (Verdict $good 20 $waits) 'the world read a file itself'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (0..9 | ForEach-Object { & $blow (2 + 2.6 * $_) })) 20 $fine) 'hardly a blow'
+Expect 'INCONCLUSIVE' (Verdict $good 20 '{}') 'nobody read world.log'
+ExpectSetup 'does not measure' (Verdict $good 20 ($fine -replace 'measured=1', 'measured=0')) 'TickMetrics is off'
+ExpectSetup 'did not end the ride' (Verdict (@('0.00|ready|Defender') + (Met 'select' 0.1 1) + (Met 'strike' 1.1 2) + (Late 'on' 2.1 332.1) + '332.10|setup|Horizon did not end the ride' + '332.20|done|hits=0') 20 $fine) 'the other one is gone'
+
+$test = '6.491-b'
+$at = { param($second, $yards) '{0}|position|x=700000;y={1:0}' -f ([double] $second).ToString('0.00', [cultureinfo]::InvariantCulture), (600000 - $yards / 2933.33 * 1e6) }
+$frame = @('0.00|ready|Horizon', '0.10|combat|on=0') + (Met 'load' 0.1 14.1) + (Met 'saddle' 14.2 18) + (Met 'ride' 18.1 98.1) + (Met 'end' 98.2 99) + '99.10|done|hits=0'
+$good = $frame + (0..159 | ForEach-Object { & $at (18.2 + $_ / 2) (5 * $_) })
+Expect 'PASS' (Verdict $good 20 $fine) 'good record'
+ExpectFail 'at most five seconds' (Verdict $good 20 ($fine -replace 'waited=850', 'waited=9100')) 'a long wait'
+ExpectFail 'No slow tick' (Verdict $good 20 $slow) 'the world stands still at the login'
+ExpectFail 'never waits for a file' (Verdict $good 20 $waits) 'the world read a file itself'
+ExpectFail 'stands still nowhere' (Verdict ($frame + (0..60 + 70..159 | ForEach-Object { & $at (18.2 + $_ / 2) (5 * $_) })) 20 $slow) 'the ride stops with the world'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (0..60 + 70..159 | ForEach-Object { & $at (18.2 + $_ / 2) (5 * $_) })) 20 $fine) 'the ride stops, the world does not'
+Expect 'INCONCLUSIVE' (Verdict ($frame + (0..159 | ForEach-Object { & $at (18.2 + $_ / 2) (2 * $_) })) 20 $fine) 'a rock in the way'
+Expect 'INCONCLUSIVE' (Verdict $good 20 ($fine -replace 'ahead=2', 'ahead=0')) 'nothing to read on the way'
+ExpectSetup 'somebody was here' (Verdict $good 20 ($fine -replace 'waited=850', 'waited=-1')) 'not the first one'
+ExpectSetup 'does not measure' (Verdict $good 20 ($fine -replace 'measured=1', 'measured=0')) 'TickMetrics is off'
+
+# --- the client of the player after a round
+. (Join-Path $PSScriptRoot 'player-watch.ps1')
+$then = { [pscustomobject]@{ Clients = @([pscustomobject]@{ Id = 7; Started = '2026-12-30T10:00:00'; Answers = $true; Window = '0,0,800,600' }); Online = @('Hero')
+    Files = @([pscustomobject]@{ Path = 'WTF\Config.wtf'; Written = 'a' }, [pscustomobject]@{ Path = 'Interface\AddOns\X\X.lua'; Written = 'b' }) } }
+$told = { param($change) $now = & $then; . $change; @(PlayerDifferences (& $then) $now) -join '; ' }
+foreach ($row in @('', { }), @('client 7 is gone', { $now.Clients = @() }), @('client 7 is gone', { $now.Clients[0].Started = '2026-12-30T11:00:00' }), @('client 7 does not answer', { $now.Clients[0].Answers = $false }),
+    @('the window of client 7 went from 0,0,800,600 to 5,0,805,600', { $now.Clients[0].Window = '5,0,805,600' }), @('Hero is not in the world any more', { $now.Online = @('Execute') }),
+    @('WTF\Config.wtf was written', { $now.Files[0].Written = 'c' }), @('WTF\Config.wtf is gone; ClientE2E.lua is new', { $now.Files[0].Path = 'ClientE2E.lua' })) {
+    $seen = & $told $row[1]
+    if ($seen -ne $row[0]) { throw "the client of the player: '$seen', not '$($row[0])'" }
+    $cases++
+}
+
 # The plan writes the windows down by itself, with the chat that tells why there is none.
 $plan = & (Join-Path $PSScriptRoot 'write-plan.ps1') -Test '6.445' -RunId 'r1'
 if ($plan -notmatch '(?m)^    watch = .*windows = true' -or $plan -notmatch '(?m)^    watch = .*chat = true') { throw 'a conversation without its windows in the plan' }
@@ -5147,7 +5215,7 @@ foreach ($row in @('W:1400', 7, 1400), @('W:1400', $null, 1400), @('W:1400', 9.1
 }
 
 # The runner loads these into one scope: of two functions with one name the last one wins (6.409, 27 December).
-$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1', 'company.ps1', 'route.ps1', 'chase.ps1', 'talk.ps1', 'others.ps1'
+$loaded = 'run-client-test.ps1', 'two-clients.ps1', 'navigation.ps1', 'tick-errors.ps1', 'blows.ps1', 'facing.ps1', 'pace.ps1', 'company.ps1', 'route.ps1', 'chase.ps1', 'talk.ps1', 'others.ps1', 'building-files.ps1'
 $twice = @($loaded | ForEach-Object { Select-String -LiteralPath (Join-Path $PSScriptRoot $_) -Pattern '^function ([\w-]+)' } | ForEach-Object { $_.Matches[0].Groups[1].Value } | Group-Object | Where-Object Count -gt 1)
 if ($twice.Count) { throw "two functions of the runner have one name: $($twice.Name -join ', ')" }
 

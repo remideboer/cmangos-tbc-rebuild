@@ -42,7 +42,17 @@ characters:
     zone: 12
     bar: [60002]                                          # Travel Donkey
 
-  # The same ground, with a pet of its own.
+  # The Shimmering Flats in Thousand Needles, where no other test comes near: a kilometre of salt to the north without a stone.
+  - name: Horizon
+    tests: "6.491"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 1, x: -6640.0, y: -3760.0, z: -58.8, o: 0.0}
+    zone: 400
+    items: [5656]                                         # Brown Horse Bridle
+
+  # The same ground as Wayfarer, with a pet of its own.
   - name: Rambler
     tests: "6.462 6.483"
     race: human

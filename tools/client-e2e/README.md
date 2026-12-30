@@ -392,6 +392,24 @@ The column `round` of `scenarios.csv` has the order of round 29: what round 28 d
 `6.178-preparation` for what comes after them. `6.369` needs the client patch of D-91 and is left out without it. `6.421` needs an hour after `6.420`. A round is at most an hour and a half. During this round a second client with somebody
 else was open, see "After round twenty-nine".
 
+New for round 30:
+
+| Test | What | Seconds | Order |
+|---|---|---|---|
+| `6.491` | Two clients. Defender fights on in Theramore while Horizon logs in where nobody was since the start and rides 700 yards (D-93) | 430 | first, before anybody comes to the Shimmering Flats |
+
+Round 30 is the first one on the split spell code, so it goes through every system once. The column `round` of `scenarios.csv` has the order:
+
+1. `6.491` and what round 29 did not decide: `6.472`, `7.7`, `9.7`, `6.325`. The first four need a new start of the world.
+2. Away from Theramore, while `6.300` plays in Theramore as if it were the player (see "Playing during a round"): spells `6.225`, `6.214`; companions `6.476`,
+   `6.479`; a pet `6.206`; quests `6.464`, `6.465`, `6.379`; a trainer `6.24`; auction house and mail `6.178-preparation`, `6.181`, `6.178`; the Deadmines `3.8`.
+3. `6.473`, and in Theramore fights and spells: `2.1`, `6.63`, `6.107`, `6.115`, `6.487`, `6.301`; login and logout `6.173` and `6.377 -Runs 5`; the hearthstone `6.433`.
+4. `6.409-on`, `6.409-off`, a new start of the world, `6.409`: what the login of a player has comes from the database then.
+
+`building-files.ps1` reads for `6.491` what `world.log` says since the test began: which files were read and for whom, whether the world itself had to wait
+for one, and slow ticks that were more than half for creatures, sessions or companions. A definition with `Files = $true` gets that. A pause that only the client saw is
+`INCONCLUSIVE`: another client that starts takes the disk and the processor.
+
 **Nine out of ten.** A script that has to win its fight (`strike` in `scenarios.csv`) is played ten times by `ClientScenarioTest`, each time with other
 blows and with the pace of the runner, and has to win nine of them. Round 27 lost the chapel of `9.7` after two rehearsals that went well: without
 Consecration the group loses there ten times out of ten, with it seven out of ten were won, and since the warrior has Mortal Strike and Whirlwind ten
@@ -987,6 +1005,11 @@ The player can keep WoW open and play while the tests run. Round 29 ran 16 times
 - A client that starts puts its window in front for a moment. The runner gives the place back to the window that was there, during the first 22 seconds.
   `InFront` in `result.json` is the number of milliseconds that this took. Keys typed in that moment go to the test client.
 - A login of the tests that somebody else uses makes the run `INCONCLUSIVE`. Characters that somebody made himself on such a login are not known to the runner.
+- `player-watch.ps1 -Before before.json` writes down how the client of the player is, and `-After before.json` tells after the round what is not as it was: the
+  process, the place of the window, the files in `WTF`, `Interface` and `Errors`, and who is in the world. It only looks.
+- Without a player `6.300` can take that place for half an hour, with a login and a client folder of its own:
+  `run-client-test.ps1 -Test 6.300 -Own ..\..\..\WoW-2.4.3-client-4`. The tests beside it stay away from Theramore, or they are `INCONCLUSIVE`; their `Others` has to
+  name Readiness, and `6.300` has to pass itself.
 - `Others` in `result.json` names who else was in the world, and how near (`others.ps1`). Within 40 yards the run is `INCONCLUSIVE`: that player
   can take a blow, a kill or an enemy from the test. Farther away it is only told. Inside a dungeon everybody has his own copy.
 

@@ -173,6 +173,7 @@ if (!$build.Ok) { throw "The running world does not have commit $NeedsCommit. Re
 . (Join-Path $PSScriptRoot 'route.ps1')
 . (Join-Path $PSScriptRoot 'chase.ps1')
 . (Join-Path $PSScriptRoot 'others.ps1')
+. (Join-Path $PSScriptRoot 'building-files.ps1')
 # The refresh at the start of the world says so; such a character can fall out of the world.
 $last = @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'yards under the ground')
 $low = @($last | Where-Object { $_.LineNumber -gt @($last | Where-Object Line -match 'Build: ')[-1].LineNumber -and $_.Line -match "\b${CHARACTER}: starts" })
@@ -180,7 +181,9 @@ if ($low.Count) { throw "Wrong start place: $($low[-1].Line)" }
 function BrokenTicks { TickErrors @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'World - tick' | ForEach-Object Line) }
 # How many lines of world.log have the text that the test names in WorldLog.
 function LinesInLog { @(Select-String -LiteralPath (Above 'logs\world.log') -SimpleMatch -Pattern $definition.WorldLog).Count }
-function Saves { SaveFaults @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'slow tick', 'save of characters' | ForEach-Object Line) }
+function Saves { SaveFaults @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'slow tick', 'save of characters', 'tick metrics on', 'Build: ' | ForEach-Object Line) }
+# A test with Files judges the lines of these kinds that are new since it began.
+function FileLines { @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Building files: ', 'slow tick', 'tick metrics on', 'Build: ' | ForEach-Object Line) }
 $navigation = NavigationState @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', 'Navigation: ' | ForEach-Object Line)
 if ($navigation -eq 'missing') { throw 'The running world says "Navigation: NOT loaded", so enemies do not walk around obstacles. Start it with start-world.ps1.' }
 function Unread { @(UnreadBuildings @(Select-String -LiteralPath (Above 'logs\world.log') -Pattern 'Build: ', ' not loaded', 'read in part' | ForEach-Object Line)) }
@@ -291,6 +294,7 @@ function OneRun([string] $id, [string] $dir) {
     $began = Get-Date; $ticks = BrokenTicks
     $saves = if ($definition.Saves) { Saves }
     $told = if ($definition.WorldLog) { LinesInLog }
+    $read = if ($definition.Files) { @(FileLines).Count }
     $before = [E2E.Win]::GetForegroundWindow()
     $process = $null; $problem = ''; $note = [string] $definition.Moves; $setup = ''
     $savedConfig = [IO.File]::ReadAllBytes($config)
@@ -357,6 +361,10 @@ function OneRun([string] $id, [string] $dir) {
     if ($definition.WorldLog) {
         Start-Sleep -Seconds 3 # written after the logout
         $script:packets += "`nserver log new=$((LinesInLog) - $told)"
+    }
+    if ($definition.Files) {
+        $all = @(FileLines)
+        $script:packets += "`n$(BuildingFiles @($all | Select-Object -Skip $read) $CHARACTER (TicksMeasured $all))"
     }
     if ($definition.Blows) { $script:packets += "`nserver blows=$($script:blows.Count) lengths=$(@($script:blows | Group-Object | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ',') $(@($script:aim | Select-Object -Unique) -join ', ')" }
     if ($script:company.Count) { $script:packets += "`n" + ($script:company -join "`n") }

@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 394 | 267 | 0 | 0 | 3 | 124 |
+| Overig werk zonder eigen testpersonage | 395 | 268 | 0 | 0 | 3 | 124 |
 | Scarlet Monastery als eigen dungeon | 15 | 8 | 0 | 1 | 3 | 3 |
-| **Totaal** | 590 | 397 | 0 | 1 | 9 | 183 |
+| **Totaal** | 591 | 398 | 0 | 1 | 9 | 183 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1171,7 +1171,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.487 | Een buff op spirit versnelt het herstel van mana | automatisch | ✅ pass | c8fed60 | 37 mana per 2 s, met Divine Spirit 49, en in gevecht zonder spells ook 49 | Bevestigt de reparatie van D-88 |
 | TC-6.487b | Het karakterscherm toont dat er meer mana bijkomt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.488 | Frenzied Regeneration zet rage om in health | automatisch | ✅ pass | c8fed60 | 10 keer 250 health, elke seconde, voor 10 rage per keer | Bevestigt de reparatie van D-89. De eerste keer deed het script de rusting niet uit. De tweede keer kwamen de heals 2,9 s te laat en daarna drie tegelijk in de client aan (20261230-080300), terwijl de server vlak doorliep (hoogste tick 16,5 ms) en er een zoekopdracht op de schijf liep; met dezelfde controle slaagde de derde keer |
-| TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ⬜ niet uitgevoerd |  |  | D-92: hersteld in `bcfa877c` |
+| TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ✅ pass | c8fed60 | De healers blijven achter, helen, en rennen weg als ze zelf worden aangevallen | Gespeeld en gemeld door Rémi. Bevestigt de reparatie van D-92. De knop Attack op Almoner is niet genoemd en staat nu apart in TC-6.490b |
+| TC-6.490b | Een healer die ik zelf op een vijand stuur, gaat wel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1179,7 +1180,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 1de728d | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets |
-| TC-6.491 | De wereld staat niet stil als iemand ergens voor het eerst komt | handmatig | ⬜ niet uitgevoerd |  |  | D-93: hersteld in `5e480f15` |
+| TC-6.491 | De wereld staat niet stil als iemand ergens voor het eerst komt | automatisch | ⬜ niet uitgevoerd |  |  | D-93: hersteld in `5e480f15` |
 
 **Voorkeuren van de speler blijven bewaard**
 
@@ -1408,7 +1409,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-89 | TC-6.488 | Frenzied Regeneration van een beer doet niets: de spells noemen geen spell die ze starten, en PeriodicAuraTicks sloeg de tik dan over. CMaNGOS zet elke seconde hooguit 10 rage om in health (Aura::TriggerSpell, 22842, 22895, 22896 en 26999). Gevonden bij het lezen van de code, niet in het spel gezien | c225acdf | 78705646 | bevestigd in de client |
 | D-90 | TC-6.489 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd | 9fef2ee4 | bevestigd in de client |
 | D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd | b0e5821d | bevestigd in de client |
-| D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. Waarom de healers in ronde 28 twaalf seconden niet heelden, is nog open | c225acdf | bcfa877c | hersteld, nog niet bevestigd |
+| D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. Waarom de healers in ronde 28 twaalf seconden niet heelden, is nog open | c225acdf | bcfa877c | bevestigd in de client |
 | D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 | 5e480f15 | hersteld, nog niet bevestigd |
 | D-94 | TC-6.492 | Mislukte het lezen van items, quests of een ander deel bij het inloggen, dan kwam de speler toch binnen en wiste de volgende save die rijen. Gevonden bij de evaluatie van de databasecode en nagespeeld in een test; niet in het spel gezien | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
@@ -2177,3 +2178,4 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.421 | 2026-12-30 | c8fed60 | automatisch | 1 | ✅ pass | De pet volgt zijn eigen bevelen en Outfitter de zijne; de balk blijft die van de tijger | Een uur en een minuut na het temmen in 6.420 | 20261230-082018-6.421-1 |
 | TC-6.489 | 2026-12-30 | c8fed60 | automatisch | 1 | ✅ pass | De getemde wilde tijger is een uur later terug en de eigen pet Cat is er nog | In de opname van 6.421. Bevestigt de reparatie van D-90 | 20261230-082018-6.421-1 |
 | TC-6.478 | 2026-12-30 | c8fed60 | automatisch | 1 | ✅ pass | Cat wordt een keer hernoemd tot Mimi, en heet na Dismiss Pet en Call Pet nog zo |  | 20261230-082152-6.478-1 |
+| TC-6.490 | 2026-12-30 | c8fed60 | handmatig | 1 | ✅ pass | De healers blijven achter, helen, en rennen weg als ze zelf worden aangevallen | Gespeeld en gemeld door Rémi. Bevestigt de reparatie van D-92. De knop Attack op Almoner is niet genoemd en staat nu apart in TC-6.490b |  |

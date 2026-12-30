@@ -2674,6 +2674,10 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan loopt Verger mee en slaat hij
       En blijven de drie healers achter, slaan ze niet en helen ze mij als ik gewond ben
       En staat een healer die niet zelf wordt aangevallen nooit langer dan een paar seconden binnen 10 yard van Mograine
+
+    @TC-6.490b @handmatig
+    Scenario: Een healer die ik zelf op een vijand stuur, gaat wel
+      Gegeven "Penitent" op tester33 vecht in de kapel tegen Mograine, zoals in TC-6.490
       Als ik Almoner met de knop Attack op Mograine stuur
       Dan loopt alleen Almoner naar hem toe en slaat hij
 
@@ -2695,15 +2699,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
       En meldt world.log geen verloren opslag
 
-    @TC-6.491 @handmatig
+    @TC-6.491 @auto
     Scenario: De wereld staat niet stil als iemand ergens voor het eerst komt
       Gegeven de worldserver is net gestart, met TickMetrics = 1
-      En ik speel met "Defender" op tester9
-      Als een tweede client inlogt met "Tamer" op een plek waar sinds de start niemand was
-      Dan loopt en vecht "Defender" door zonder te haperen
-      En komt "Tamer" binnen na een laadscherm van hooguit een paar seconden
-      En vallen vijanden achter een muur "Tamer" niet aan
-      Als "Tamer" met een mount een kilometer rijdt
+      En ik vecht met "Defender" op tester9 tegen een Combat Dummy in Theramore
+      Als een tweede client inlogt met "Horizon" op tester23, op Shimmering Flats, waar sinds de start niemand was
+      Dan slaat "Defender" door zonder te haperen
+      En komt "Horizon" binnen na hooguit vijf seconden wachten op de bestanden
+      Als "Horizon" met een paard 700 yard naar het noorden rijdt
       Dan staat hij onderweg nergens stil
       En staat in world.log bij "Building files" de tijd per groep tegels en de thread building-files
       En staat er geen trage tick bij creatures, sessions of companionAi en geen regel met "itself had to wait"
