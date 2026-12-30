@@ -35,12 +35,13 @@ class CalmPaceTest extends NpcScriptFixture {
     @BeforeEach
     void theWorldTicksThisPlayer() {
         world.addSession(client.session());
+        CalmPace.speed(CALM);
     }
 
     @AfterEach
     void settingsBack() {
         Deviation.reset();
-        CalmPace.speed(CalmPace.DEFAULT_SPEED);
+        CalmPace.speed(Speeds.BASE_RUN_SPEED);
         CalmPace.walk(Speeds.BASE_WALK_SPEED);
     }
 
@@ -60,21 +61,31 @@ class CalmPaceTest extends NpcScriptFixture {
         assertTrue(p.hasAura(id));
     }
 
-    /** TP-SL34-1036: calm out of combat, the full speed from the first step of a fight, calm again after it. */
+    /** TP-SL34-1036: a chosen speed reaches the client once, and a fight does not change it. */
     @Test
-    void aFightBringsBackTheFullSpeed() {
-        run(100);
-        assertEquals(CALM, p.runSpeed(), 0.001f);
-        client.clear();
-        p.inCombat = true;
-        run(100);
-        assertEquals(7f, told(), 0.001f);
-        p.inCombat = false;
+    void aFightDoesNotChangeTheSpeed() {
         run(100);
         assertEquals(CALM, told(), 0.001f);
         client.clear();
+        p.inCombat = true;
         run(1_000);
+        p.inCombat = false;
+        run(1_000);
+        assertEquals(CALM, p.runSpeed(), 0.001f);
         assertFalse(client.saw(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE), "nothing to tell while nothing changes");
+    }
+
+    /** TP-SL34-1186: without a chosen speed a character runs as in 2.4.3, and its client hears nothing, in a fight either. */
+    @Test
+    void byDefaultARunIsANormalRun(@TempDir Path dir) throws Exception {
+        configure(dir, "");
+        client.clear();
+        p.inCombat = true;
+        run(1_000);
+        p.inCombat = false;
+        run(1_000);
+        assertEquals(7f, p.runSpeed(), 0.001f);
+        assertFalse(client.saw(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE));
     }
 
     /** TP-SL34-1037: a mount, Aspect of the Cheetah and a ghost keep their speed; boots and a slow count from the calm one. */
@@ -109,7 +120,7 @@ class CalmPaceTest extends NpcScriptFixture {
         assertEquals(6f, chosen(dir, "6"), 0.001f);
         assertEquals(4.5f, chosen(dir, "1"), 0.001f, "not slower than backwards");
         assertEquals(7f, chosen(dir, "20"), 0.001f);
-        assertEquals(CALM, chosen(dir, "fast"), 0.001f);
+        assertEquals(7f, chosen(dir, "fast"), 0.001f, "no number");
     }
 
     private float chosen(Path dir, String value) throws Exception {

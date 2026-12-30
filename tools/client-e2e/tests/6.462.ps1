@@ -1,4 +1,4 @@
-# 6.462 The own pet and a companion keep up with the calm pace, half a minute long.
+# 6.462 The own pet and a companion keep up with a running player, half a minute long.
 $friend = 'Outrider'
 @{
     Account = 'tester23'; Character = 'Rambler'; NeedsCommit = '8cbb7c25'

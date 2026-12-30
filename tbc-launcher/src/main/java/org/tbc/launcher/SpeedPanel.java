@@ -37,7 +37,7 @@ final class SpeedPanel extends JPanel {
         this.status = status;
         setBorder(BorderFactory.createTitledBorder("Speed in yards per second (next world start)"));
         walk = field(WALK, 2.5, SLOWEST_WALK, SLOWEST_RUN);
-        run = field(RUN, 4.75, SLOWEST_RUN, FASTEST_RUN);
+        run = field(RUN, 7, SLOWEST_RUN, FASTEST_RUN);
         add(new JLabel("Walking (1 to 4.5)"));
         add(walk);
         add(new JLabel("Running out of combat (4.5 to 7)"));

@@ -4329,19 +4329,19 @@ ExpectFail 'less damage' (Verdict ($start + (& $fight ';crushing=1' 90 ';glancin
 Expect 'INCONCLUSIVE' (Verdict ($start + @(& $fight)[0..5] + $end)) 'too few blows'
 Expect 'INCONCLUSIVE' (Verdict ($start + (& $fight '' 60) + $end)) 'twelve blows without a crushing one prove nothing'
 
-# --- 6.460 to 6.462 The calm pace
+# --- 6.460 to 6.462 The pace on foot
 $test = '6.460'
 $by = '{0}|log|SWING_DAMAGE;spell=Attack;by={1};to={2};amount=9;crit=0'
-function Stroll([double] $there = 4.75, [double] $fight = 7, [double] $after = 4.75) {
+function Stroll([double] $there = 7, [double] $fight = 7, [double] $after = 7) {
     @('0.00|ready|Stroller', '0.10|combat|on=0') + (Met 'load' 0.1 14.1) + (Along 14.5 $there 14.7) + (Met 'there' 14.2 30.2) + (Along 30.5 (-$there) 14.7 70) + (Met 'back' 30.3 46.3) + (Met 'select' 46.4 47) +
         '55.00|combat|on=1' + ($by -f '55.00', 'Defias Cutpurse', 'Stroller') + (Met 'pull' 47.1 55) + (Along 55.3 $fight 0.9) + (Met 'fight' 55.1 56.7) + '70.00|death|Defias Cutpurse' + (Met 'kill' 56.8 70) +
         '76.00|combat|on=0' + (Met 'calm' 70.1 76) + (Along 76.3 $after 1.3) + (Met 'after' 76.1 78.3) + '78.40|done|hits=0'
 }
 Expect 'PASS' (Verdict (Stroll)) 'good record'
-ExpectFail 'way there' (Verdict (Stroll 7)) 'as fast as before'
+ExpectFail 'way there' (Verdict (Stroll 4.75)) 'the slow run of before'
 ExpectFail 'way back' (Verdict (Stroll 2.5)) 'it walks'
-ExpectFail 'in a fight' (Verdict (Stroll 4.75 4.75)) 'calm in the fight too'
-ExpectFail 'calm again' (Verdict (Stroll 4.75 7 7)) 'still fast after the fight'
+ExpectFail 'in a fight' (Verdict (Stroll 7 4.75)) 'slower in the fight'
+ExpectFail 'and after it' (Verdict (Stroll 7 7 4.75)) 'slower after the fight'
 # The server puts the character three yards back in the middle of the way.
 $jump = (Stroll) -replace '^(2[0-9]\.\d+)\|position\|x=424000;', '$1|position|x=424000;'
 $jump = @($jump | ForEach-Object { if ($_ -match '^2[2-8]\.\d+\|position\|x=424000;y=(\d+)$') { $_ -replace 'y=\d+', "y=$([int] $Matches[1] - 1300)" } else { $_ } })
@@ -4350,15 +4350,15 @@ ExpectSetup 'over before' (Verdict ((Stroll) + '55.50|combat|on=0')) 'the thief 
 Expect 'INCONCLUSIVE' (Verdict (Without (Stroll) '*|position|*')) 'it never moved'
 
 $test = '6.461'
-function Stride([double] $walk = 4.75, [double] $cheetah = 9.1, [double] $donkey = 9.1) {
+function Stride([double] $walk = 7, [double] $cheetah = 9.1, [double] $donkey = 9.1) {
     @('0.00|ready|Strider', '0.10|buffs|names=') + (Met 'load' 0.1 14.1) + (Along 14.5 $walk 1.7) + (Met 'walk' 14.2 17) + '18.00|buffs|names=Aspect of the Cheetah' + (Met 'aspect' 17.1 18) + (Along 18.4 $cheetah 1.2) + (Met 'cheetah' 18.1 20.6) +
         '24.00|buffs|names=Travel Donkey' + (Met 'mount' 20.7 24) + (Along 24.4 $donkey 1.2) + (Met 'donkey' 24.1 26.6) + '28.00|buffs|names=' + (Met 'end' 26.7 28) + '28.10|done|hits=0'
 }
 Expect 'PASS' (Verdict (Stride)) 'good record'
-ExpectFail 'calm pace' (Verdict (Stride 7)) 'fast without anything'
-ExpectFail 'The cheetah' (Verdict (Stride 4.75 6.2)) 'the aspect counts from the calm pace'
-ExpectFail 'The donkey' (Verdict (Stride 4.75 9.1 6.2)) 'the donkey counts from the calm pace'
-ExpectFail 'The donkey' (Verdict (Stride 4.75 9.1 11.8)) 'aspect and donkey together'
+ExpectFail 'normal speed' (Verdict (Stride 4.75)) 'the slow run of before'
+ExpectFail 'The cheetah' (Verdict (Stride 7 6.2)) 'the aspect counts from a slow run'
+ExpectFail 'The donkey' (Verdict (Stride 7 9.1 6.2)) 'the donkey counts from a slow run'
+ExpectFail 'The donkey' (Verdict (Stride 7 9.1 11.8)) 'aspect and donkey together'
 
 $test = '6.462'
 # Looks of the world every 150 ms during one way; $behind: how far the follower is, in yards, after so many seconds. Out of step with the clock by a tick now and then.

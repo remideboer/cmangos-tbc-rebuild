@@ -1,5 +1,6 @@
 package org.tbc;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
@@ -12,6 +13,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.world.CalmPace;
 
 import java.util.Arrays;
 import java.util.List;
@@ -38,6 +40,11 @@ class CompanionRidingTest extends NpcScriptFixture {
         helper = p.companions[0];
         body = helper.worldBody();
         run(500);
+    }
+
+    @AfterEach
+    void settingsBack() {
+        CalmPace.speed(Speeds.BASE_RUN_SPEED);
     }
 
     private void mount() {
@@ -105,9 +112,10 @@ class CompanionRidingTest extends NpcScriptFixture {
         assertTrue(body.isMounted());
     }
 
-    /** TP-SL34-1041: off the animal it keeps the calm pace of its owner, and in a fight both run at full speed. */
+    /** TP-SL34-1041: off the animal it goes at the chosen speed of its owner, and in a fight it runs at full speed. */
     @Test
-    void afterTheRideTheyKeepTheCalmPace() {
+    void afterTheRideTheyGoAtTheChosenSpeed() {
+        CalmPace.speed(4.75f);
         mount();
         assertTrue(p.runSpeed() > Speeds.BASE_RUN_SPEED);
         dismount();
@@ -123,7 +131,6 @@ class CompanionRidingTest extends NpcScriptFixture {
         world.engage(foe, p);
         dismount();
         assertTrue(p.inCombat);
-        assertEquals(Speeds.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
         foe.relocate(p.x + 40, p.y, p.z, 0);
         WowBuffer attack = new WowBuffer(20);
         attack.putU64(body.guid);

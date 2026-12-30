@@ -2910,12 +2910,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan sta ik op de kaart bij Area 52 en kan ik naar Shattrath vliegen
 
     @TC-6.460 @auto
-    Scenario: Rustiger rennen buiten gevecht
+    Scenario: Rennen op de normale snelheid, in en buiten gevecht
       Gegeven "Stroller" op tester31 staat ten noorden van Goldshire
       Als ik een halve minuut rechtdoor ren
-      Dan gaat dat duidelijk sneller dan lopen en langzamer dan voorheen, en springt mijn personage nooit terug
+      Dan ren ik op de volle snelheid van 2.4.3, en springt mijn personage nooit terug
       Als ik een vijand aanval
-      Dan ren ik meteen op volle snelheid, en na het gevecht weer rustiger
+      Dan ren ik in het gevecht en erna op dezelfde snelheid
 
     @TC-6.461 @auto
     Scenario: Wat voor reizen bedoeld is, houdt zijn snelheid
@@ -2946,7 +2946,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.481 @handmatig
     Scenario: Loop- en rensnelheid instellen in de launcher
       Als ik in de launcher het tabblad Settings open
-      Dan staan er twee velden: lopen op 2.50 en rennen buiten gevecht op 4.75
+      Dan staan er twee velden: lopen op 2.50 en rennen op 7.00
       Als ik lopen op 4.00 zet en rennen op 6.00, en de launcher opnieuw open
       Dan staan die waarden er nog
       Als ik het vinkje "Calm running speed out of combat" uitzet
@@ -2958,7 +2958,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met "Stroller" op tester31 ten noorden van Goldshire loop
       Dan gaat dat duidelijk sneller dan gewoon lopen, met de loopanimatie, en springt mijn personage nooit terug
       Als ik ren
-      Dan gaat dat sneller dan lopen en iets langzamer dan in een gevecht
+      Dan gaat dat sneller dan lopen, en in een gevecht net zo snel
 
     @TC-6.483 @handmatig
     Scenario: Companions en de eigen pet lopen mee op de ingestelde snelheid

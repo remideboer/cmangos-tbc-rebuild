@@ -342,7 +342,7 @@ class LauncherFrameTest {
         try {
             onEdt(() -> {
                 assertEquals(2.5, frame.speedPanel().walkField().getValue());
-                assertEquals(4.75, frame.speedPanel().runField().getValue());
+                assertEquals(7.0, frame.speedPanel().runField().getValue());
                 frame.speedPanel().walkField().setValue(3.0);
                 frame.speedPanel().runField().setValue(5.5);
             });
@@ -370,9 +370,9 @@ class LauncherFrameTest {
         try {
             onEdt(() -> {
                 assertEquals(4.5, frame.speedPanel().walkField().getValue());
-                assertEquals(4.75, frame.speedPanel().runField().getValue());
+                assertEquals(7.0, frame.speedPanel().runField().getValue());
                 type(frame.speedPanel().runField(), "9");
-                assertEquals(4.75, frame.speedPanel().runField().getValue());
+                assertEquals(7.0, frame.speedPanel().runField().getValue());
                 type(frame.speedPanel().runField(), "6.25");
                 assertEquals(6.25, frame.speedPanel().runField().getValue());
                 assertTrue(frame.speedPanel().runField().isEnabled());

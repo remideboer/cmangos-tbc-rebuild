@@ -1,5 +1,6 @@
 package org.tbc;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
@@ -13,11 +14,13 @@ import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.entity.Posture;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.Account;
+import org.tbc.world.world.CalmPace;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -69,7 +72,6 @@ class EscortQuestTest extends NpcScriptFixture {
         assertEquals(QUEST_GIVER, npc.getInt(UpdateFields.UNIT_NPC_FLAGS), "ready for the next player");
     }
 
-    /** TP-SL34-1036: docs/features/calm-pace.md; nobody stays behind an NPC that runs. */
     /** TP-SL34-1118: it stood still for the talk, and leaves with the player who takes its quest. */
     @Test
     void acceptWhenTheNpcStoodStillToTalkShouldLetItLeave() {
@@ -88,8 +90,15 @@ class EscortQuestTest extends NpcScriptFixture {
         assertTrue(Math.hypot(npc.x - x, npc.y - y) > 3, "on its way");
     }
 
+    @AfterEach
+    void settingsBack() {
+        CalmPace.speed(Speeds.BASE_RUN_SPEED);
+    }
+
+    /** TP-SL34-1187: docs/features/calm-pace.md; who chose a slower run does not stay behind an NPC that runs. */
     @Test
     void walkWhenTheNpcRunsShouldLetThePlayerRunToo() {
+        CalmPace.speed(4.75f);
         int daphne = 6182;
         int quest = 1651;
         Creature npc = escort(daphne, quest, 20);

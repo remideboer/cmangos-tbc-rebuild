@@ -1,4 +1,4 @@
-# 6.461 What is meant for travelling keeps its speed with the calm pace: Aspect of the Cheetah and the donkey, 9.1 yards a second.
+# 6.461 What is meant for travelling has its own speed: Aspect of the Cheetah and the donkey, 9.1 yards a second.
 @{
     Account = 'tester31'; Character = 'Strider'; NeedsCommit = 'fa93dadf'
     Seconds = 110
@@ -19,7 +19,7 @@
         $speed = @{}
         foreach ($name in 'walk', 'cheetah', 'donkey') { $step = Step $name; if ($step) { $speed[$name] = PeakSpeed ($step.From - 0.1) ($step.To + 0.1) 3470.83 2314.58 } } # yards, WorldMapArea.dbc Elwynn
         if (!$speed['walk']) { return }
-        Check 'Without anything it is the calm pace' $(if ($speed['walk'] -gt 1) { $speed['walk'] -ge 4.4 -and $speed['walk'] -le 5.2 }) ('{0:0.0} yards a second' -f $speed['walk'])
+        Check 'Without anything it is the normal speed' $(if ($speed['walk'] -gt 1) { $speed['walk'] -ge 6.4 -and $speed['walk'] -le 7.8 }) ('{0:0.0} yards a second' -f $speed['walk'])
         foreach ($name in 'cheetah', 'donkey') {
             if ($speed.ContainsKey($name)) { Check "The $name has the speed of before, 9.1" $(if ($speed[$name] -gt 1) { $speed[$name] -ge 8.6 -and $speed[$name] -le 9.8 }) ('{0:0.0} yards a second' -f $speed[$name]) }
         }

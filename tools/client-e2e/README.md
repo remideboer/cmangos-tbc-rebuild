@@ -1059,11 +1059,11 @@ does not spoil the test.
 - `recent_packets` keeps 64 packets. The runner stops looking after the first `CMSG_CAST_SPELL`, so `packets.json` proves
   that one cast reached the server and says nothing about later ones.
 
-## The calm pace
+## The pace on foot
 
-Since fa93dadf a character on foot runs at 4.75 yards a second out of combat, at 7 in a fight, and faster than 7 on a mount or with a travel
-form. A script does not count on it: the runner holds `W`, `Q` and `E` as long as the distance asks for (`pace.ps1`), and what judges a speed
-compares a bonus with 7 and not with the speed before it. `6.460` and `6.461` judge the pace itself, `6.462` who follows.
+A character on foot runs at 7 yards a second, in a fight and out of it, unless `CalmPace.Speed` asks for less, and faster on a mount or with a
+travel form. From fa93dadf until 2026-12-30 it was 4.75 out of combat by default. A script does not count on either: the runner holds `W`, `Q` and `E` as long as the distance asks for (`pace.ps1`), and what judges a speed
+compares a bonus with 7 and not with the speed before it. `6.460` and `6.461` judge the pace itself and need the default of 7, `6.462` who follows.
 
 By hand stay `6.436` and `6.437` (a click on a corpse), `6.454` and `6.455` (a click on a flight master) and `6.419` (three clients).
 `9.7`, `9.10` and `9.13` are not in round 25; the chapel of `9.7` and `9.10` kills their character before the script is over.

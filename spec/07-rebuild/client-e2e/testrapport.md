@@ -1235,7 +1235,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.457 | Zelf ontdekte flight paths, ook na opnieuw inloggen | handmatig | ⬜ niet uitgevoerd |  |  | D-72: hersteld in `ddf368d7` |
 | TC-6.458 | Een flight master van de andere factie | automatisch | ✅ pass | 7b4b15d | "Doras only flies for the Horde." en geen kaart | Klik op de NPC zelf niet getest |
 | TC-6.459 | Opstijgen in Area 52 als Horde | automatisch | ✅ pass | 7b4b15d | Van Area 52 naar Shattrath voor 3060 koper, zoals de kaart zegt | Klik op de NPC zelf niet getest |
-| TC-6.460 | Rustiger rennen buiten gevecht | automatisch | ✅ pass | eb8a8af | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  |
+| TC-6.460 | Rennen op de normale snelheid, in en buiten gevecht | automatisch | ✅ pass | eb8a8af | 4,9 yards per seconde heen, terug en na het gevecht, 7,0 in het gevecht, zonder sprong terug |  |
 | TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ✅ pass | eb8a8af | Te voet 4,8 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 |  |
 | TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | a3c6597 | Bij 4,9 yards per seconde blijft de companion binnen 4,1 yards en de imp binnen 10; beiden lopen door zonder stops of sprintjes | Bevestigt de reparatie van D-80 |
 | TC-6.470 | Companions en de eigen pet zwemmen even snel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |

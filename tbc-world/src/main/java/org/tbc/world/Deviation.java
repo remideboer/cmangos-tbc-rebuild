@@ -25,7 +25,7 @@ public enum Deviation {
     COIN_FROM_ORE("CoinFromOre.Enable"),
     /** The flying animals know the way: every flight master of the own side or a neutral one flies everywhere. */
     ALL_FLIGHT_PATHS("AllFlightPaths.Enable"),
-    /** On foot and out of combat a character runs slower. */
+    /** On foot a character runs at the chosen speed, by default that of 2.4.3. */
     CALM_PACE("CalmPace.Enable");
 
     private static final Logger log = LoggerFactory.getLogger(Deviation.class);

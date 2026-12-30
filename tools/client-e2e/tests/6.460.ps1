@@ -1,4 +1,4 @@
-# 6.460 Out of combat a character runs at 4.75 yards a second, in a fight at 7, and after it calmly again. It never jumps back.
+# 6.460 A character runs at 7 yards a second, out of combat, in a fight and after it. It never jumps back. Needs CalmPace.Speed at its default of 7.
 $enemy = 'Defias Cutpurse'
 @{
     Account = 'tester31'; Character = 'Stroller'; NeedsCommit = 'fa93dadf'
@@ -30,12 +30,12 @@ $enemy = 'Defias Cutpurse'
         foreach ($name in 'there', 'back', 'fight', 'after') { $step = Step $name; if ($step) { $speed[$name] = PeakSpeed ($step.From - 0.1) ($step.To + 0.1) $wide $high } }
         if (!$speed['there'] -or !$speed['back']) { return }
         $told = { param($name) '{0:0.0} yards a second' -f $speed[$name] }
-        # Walking is 2.5, and running was 7 before. Without a step nothing can be said.
-        $calm = { param($name) if ($speed[$name] -gt 1) { $speed[$name] -ge 4.4 -and $speed[$name] -le 5.2 } }
-        foreach ($name in 'there', 'back') { Check "The way $name goes at the calm pace" (& $calm $name) (& $told $name) }
+        # Walking is 4.5 at most, and running out of combat was 4.75 before. Without a step nothing can be said.
+        $normal = { param($name) if ($speed[$name] -gt 1) { $speed[$name] -ge 6.4 -and $speed[$name] -le 7.8 } }
+        foreach ($name in 'there', 'back') { Check "The way $name goes at the normal speed" (& $normal $name) (& $told $name) }
         $jump = ('there', 'back' | ForEach-Object { $step = Step $_; FellBack ($step.From + 0.1) $step.To $wide $high } | Measure-Object -Maximum).Maximum
         Check 'It never jumps back' ($jump -le 1) ('at most {0:0.0} yards' -f $jump)
-        if ($speed.ContainsKey('fight')) { Check 'Full speed in a fight' $(if ($speed['fight'] -gt 1) { $speed['fight'] -ge 6.4 -and $speed['fight'] -le 7.8 }) (& $told 'fight') }
-        if ($speed.ContainsKey('after')) { Check 'and calm again after it' (& $calm 'after') (& $told 'after') }
+        if ($speed.ContainsKey('fight')) { Check 'The same speed in a fight' (& $normal 'fight') (& $told 'fight') }
+        if ($speed.ContainsKey('after')) { Check 'and after it' (& $normal 'after') (& $told 'after') }
     }
 }

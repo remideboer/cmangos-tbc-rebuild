@@ -90,10 +90,10 @@ MaxHonorPoints = 75000
 # CompanionLoot.Enable = 1
 #   Every flight path is known; 0 = only the ones that the character has found.
 # AllFlightPaths.Enable = 1
-#   On foot and out of combat a character runs at CalmPace.Speed yards per second (4.5 to 7; walking is 2.5, running 7).
+#   On foot a character runs at CalmPace.Speed yards per second, also in combat (4.5 to 7; 7 is that of 2.4.3).
 # CalmPace.Enable = 1
-# CalmPace.Speed = 4.75
-#   Walking, with or without the calm pace: 1 to 4.5 yards per second. Fields for both speeds are in the launcher.
+# CalmPace.Speed = 7
+#   Walking, with CalmPace.Enable on or off: 1 to 4.5 yards per second. Fields for both speeds are in the launcher.
 # CalmPace.WalkSpeed = 2.5
 # Everyone can wear everything, and training makes it work (docs/features/free-equipment-and-proficiency.md).
 #   Read at world start. The launcher has a checkbox for Enable. A Hero keeps rules of its own.

@@ -1,25 +1,27 @@
-# Feature: a calm pace on foot
+# Feature: the pace on foot
 
-**Status:** built on 2026-12-27, not yet tested in the client. Wish of Rémi of the same day: the normal running speed lies
-between running and walking, to enjoy the world more without getting slow; the donkey is for travelling.
+**Status:** built on 2026-12-27 as a run of 4.75 out of combat, which passed in the client on 2026-12-28. Rémi decided on
+2026-12-30 that a run is the normal run again: at a lower speed the running animation looks like a manic walk. Who wants to
+go calmly walks, at a higher walking speed. The run in combat has no speed of its own any more.
 **Code:** `world/CalmPace`, `Speeds.footPace`, `Speeds.walkSpeed`, launcher `SpeedPanel`. **Settings:** `CalmPace.Enable` (default 1, a checkbox in the launcher, see
-[deviation settings](deviation-settings.md)) and `CalmPace.Speed` (default 4.75), and `CalmPace.WalkSpeed`
+[deviation settings](deviation-settings.md)) and `CalmPace.Speed` (default 7), and `CalmPace.WalkSpeed`
 (default 2.5), read at world start. Both speeds have a field in the launcher (wish of Rémi, 2026-12-28).
-**Tests:** `TP-SL34-1036` to `1041`, `1076` to `1080` and `1120` to `1127`, client 6.460 to 6.463, 6.470 and 6.481 to 6.483, account `tester31`, 6.462 with `Rambler` and `Outrider` on `tester23`.
+**Tests:** `TP-SL34-1036` to `1041`, `1076` to `1080`, `1120` to `1127`, `1186` and `1187`, client 6.460 to 6.463, 6.470 and 6.481 to 6.483, account `tester31`, 6.462 with `Rambler` and `Outrider` on `tester23`.
 
 Choices marked (C) are Claude's.
 
 ## Rules
 
-- On foot and out of combat a character runs at 4.75 yards per second, halfway between walking (2.5) and running (7).
+- By default a character runs at 7 yards per second, as in 2.4.3, in combat and out of it, and the client is told nothing.
+- `CalmPace.Speed` still gives a slower run, if somebody wants one. It counts in combat as well. The rules below are about
+  such a chosen speed.
 - The speed can be 4.5 to 7 (C). Below 4.5, the speed of running backwards, going back would be the faster way.
-- In combat the speed is 7 from the first world step of the fight; the end of combat brings the calm pace back. Rémi agreed.
-- Full speed as well (C): on a mount, as a ghost, in a battleground or arena, and while an escort NPC of the player or its
+- Full speed (C): on a mount, as a ghost, in a battleground or arena, and while an escort NPC of the player or its
   group runs, because the quest fails when the NPC gets too far ahead.
 - A bonus of 30% or more is meant for travelling and counts from 7 (C): Aspect of the Cheetah, Ghost Wolf, Travel Form,
-  Sprint, Dash. Smaller ones, such as boots with 8%, count from the calm pace; so do slows.
+  Sprint, Dash. Smaller ones, such as boots with 8%, count from the chosen speed; so do slows.
 - Swimming (4.72), running backwards and flying stay as they are.
-- A follower, a companion as well as the own pet, goes exactly as fast as its player: at the calm pace, in a fight, with Aspect
+- A follower, a companion as well as the own pet, goes exactly as fast as its player: at any chosen speed, with Aspect
   of the Cheetah or a slow, on a mount and in the water (wish of Rémi, 2026-12-28). See "Keeping step".
 - Jumps get shorter, because the client takes the speed of the run into the jump.
 

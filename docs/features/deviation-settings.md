@@ -23,7 +23,7 @@ All are read when the world starts. A key that is not in the file is on, so noth
 | `LastingSeals.Enable` | a seal stays after Judgement | Judgement takes it, also from a companion |
 | `CompanionLoot.Enable` | with a companion out, corpses within 15 yards are looted without a click | the player loots by hand |
 | `AllFlightPaths.Enable` | every flight master of the own side or a neutral one flies everywhere ([feature](all-flight-paths.md)) | only paths that the character has found |
-| `CalmPace.Enable` | on foot and out of combat a character runs at `CalmPace.Speed`, 4.75 yards per second ([feature](calm-pace.md)) | 7 yards per second |
+| `CalmPace.Enable` | on foot a character runs at `CalmPace.Speed`, by default the 7 yards per second of 2.4.3 ([feature](calm-pace.md)) | 7 yards per second |
 
 The walking speed is a number, not a checkbox: `CalmPace.WalkSpeed`, by default the 2.5 of 2.4.3 ([feature](calm-pace.md)).
 

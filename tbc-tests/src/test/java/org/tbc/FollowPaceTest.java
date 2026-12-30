@@ -4,7 +4,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.Deviation;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Speeds;
@@ -52,7 +51,7 @@ class FollowPaceTest extends NpcScriptFixture {
 
     @AfterEach
     void settingsBack() {
-        Deviation.reset();
+        CalmPace.speed(Speeds.BASE_RUN_SPEED);
         CalmPace.walk(Speeds.BASE_WALK_SPEED);
     }
 
@@ -120,12 +119,13 @@ class FollowPaceTest extends NpcScriptFixture {
         assertTrue(seen.farthest < pace / 2 + 5, "it falls behind: " + seen);
     }
 
-    /** TP-SL34-1076: at the calm pace, and at the full speed with the setting off. */
+    /** TP-SL34-1076: at the normal speed, and at a slower one that was chosen. */
     @Test
     void aCompanionRunsAsFastAsItsPlayer() {
-        assertKeepsStep(4.75f, runAhead(body.guid, body, 0));
-        Deviation.CALM_PACE.set(false);
         assertKeepsStep(7f, runAhead(body.guid, body, 0));
+        CalmPace.speed(4.75f);
+        run(100);
+        assertKeepsStep(4.75f, runAhead(body.guid, body, 0));
     }
 
     /** TP-SL34-1077: Aspect of the Cheetah and Dazed. */
@@ -135,7 +135,7 @@ class FollowPaceTest extends NpcScriptFixture {
         assertKeepsStep(9.1f, runAhead(body.guid, body, 0));
         AuraRemoval.unapply(world.spells, p, CHEETAH);
         speedAura(SLOW, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -30);
-        assertKeepsStep(4.75f * 0.7f, runAhead(body.guid, body, 0));
+        assertKeepsStep(7f * 0.7f, runAhead(body.guid, body, 0));
     }
 
     /** TP-SL34-1078: in the water at the swimming speed, also with one that is raised. */
@@ -152,10 +152,8 @@ class FollowPaceTest extends NpcScriptFixture {
     void theOwnPetKeepsStepToo() {
         world.companions.dismiss(world, p);
         Creature imp = imp();
-        assertKeepsStep(4.75f, runAhead(imp.guid, imp, 0));
-        assertKeepsStep(p.speeds.swimSpeed(), runAhead(imp.guid, imp, MovementInfo.MOVEFLAG_SWIMMING));
-        Deviation.CALM_PACE.set(false);
         assertKeepsStep(7f, runAhead(imp.guid, imp, 0));
+        assertKeepsStep(p.speeds.swimSpeed(), runAhead(imp.guid, imp, MovementInfo.MOVEFLAG_SWIMMING));
         p.mount(100, true);
         p.speeds.setIncreaseMountedSpeedPct(60);
         assertKeepsStep(p.runSpeed(), runAhead(imp.guid, imp, 0));
