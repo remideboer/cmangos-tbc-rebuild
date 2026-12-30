@@ -789,6 +789,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_COMBAT_RESULT_CHANCE, victimState). */
     public int combatResultChanceBonus(int victimState) {
+        return BorrowedStats.plus(this, ownCombatResultChanceBonus(victimState), unit -> unit.combatResultChanceBonus(victimState));
+    }
+
+    private int ownCombatResultChanceBonus(int victimState) {
         int sum = 0;
         for (int[] m : combatResultChanceMods) {
             if (m[0] == victimState) {
@@ -1049,6 +1053,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_MECHANIC_RESISTANCE, mechanic). */
     public int mechanicResistanceBonus(int mechanic) {
+        return BorrowedStats.plus(this, ownMechanicResistanceBonus(mechanic), unit -> unit.mechanicResistanceBonus(mechanic));
+    }
+
+    private int ownMechanicResistanceBonus(int mechanic) {
         if (mechanic == 0) {
             return 0;
         }
@@ -1081,6 +1089,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MECHANIC_DURATION_MOD, mechanic). */
     public int mechanicDurationMod(int mechanic) {
+        return BorrowedStats.plus(this, ownMechanicDurationMod(mechanic), unit -> unit.mechanicDurationMod(mechanic));
+    }
+
+    private int ownMechanicDurationMod(int mechanic) {
         if (mechanic == 0) {
             return 0;
         }
@@ -1126,6 +1138,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetMaxNegativeAuraModifierByMiscValue(MECHANIC_DURATION_MOD_NOT_STACK). */
     public int mechanicDurationModNotStack(int mechanic) {
+        return BorrowedStats.least(this, ownMechanicDurationModNotStack(mechanic), unit -> unit.mechanicDurationModNotStack(mechanic));
+    }
+
+    private int ownMechanicDurationModNotStack(int mechanic) {
         if (mechanic == 0) {
             return 0;
         }
@@ -1175,6 +1191,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_DEBUFF_RESISTANCE, type). */
     public int debuffResistanceBonus(int dispelType) {
+        return BorrowedStats.plus(this, ownDebuffResistanceBonus(dispelType), unit -> unit.debuffResistanceBonus(dispelType));
+    }
+
+    private int ownDebuffResistanceBonus(int dispelType) {
         if (dispelType == 0) {
             return 0;
         }
@@ -1207,6 +1227,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, mask). */
     public int attackerSpellCritChanceBonus(int schoolMask) {
+        return BorrowedStats.plus(this, ownAttackerSpellCritChanceBonus(schoolMask), unit -> unit.attackerSpellCritChanceBonus(schoolMask));
+    }
+
+    private int ownAttackerSpellCritChanceBonus(int schoolMask) {
         if (schoolMask == 0) {
             return 0;
         }
@@ -1327,7 +1351,7 @@ public class Unit extends Entity {
     }
 
     public int attackerMeleeHitChanceBonus() {
-        return attackerMeleeHitChanceBonus;
+        return BorrowedStats.plus(this, attackerMeleeHitChanceBonus, unit -> unit.attackerMeleeHitChanceBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_ATTACKER_RANGED_HIT_CHANCE apply/unapply. */
@@ -1339,7 +1363,7 @@ public class Unit extends Entity {
     }
 
     public int attackerRangedHitChanceBonus() {
-        return attackerRangedHitChanceBonus;
+        return BorrowedStats.plus(this, attackerRangedHitChanceBonus, unit -> unit.attackerRangedHitChanceBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE apply/unapply. */
@@ -1362,6 +1386,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, mask). */
     public int attackerSpellHitChanceBonus(int schoolMask) {
+        return BorrowedStats.plus(this, ownAttackerSpellHitChanceBonus(schoolMask), unit -> unit.attackerSpellHitChanceBonus(schoolMask));
+    }
+
+    private int ownAttackerSpellHitChanceBonus(int schoolMask) {
         if (schoolMask == 0) {
             return 0;
         }
@@ -1383,7 +1411,7 @@ public class Unit extends Entity {
     }
 
     public int attackerMeleeCritChanceBonus() {
-        return attackerMeleeCritChanceBonus;
+        return BorrowedStats.plus(this, attackerMeleeCritChanceBonus, unit -> unit.attackerMeleeCritChanceBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_CHANCE apply/unapply. */
@@ -1395,7 +1423,7 @@ public class Unit extends Entity {
     }
 
     public int attackerRangedCritChanceBonus() {
-        return attackerRangedCritChanceBonus;
+        return BorrowedStats.plus(this, attackerRangedCritChanceBonus, unit -> unit.attackerRangedCritChanceBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_ATTACKER_SPELL_AND_WEAPON_CRIT_CHANCE apply/unapply. */
@@ -1430,6 +1458,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT, mask). */
     public int increasesSpellPctToHitBonus(int schoolMask) {
+        return BorrowedStats.plus(this, ownIncreasesSpellPctToHitBonus(schoolMask), unit -> unit.increasesSpellPctToHitBonus(schoolMask));
+    }
+
+    private int ownIncreasesSpellPctToHitBonus(int schoolMask) {
         int sum = 0;
         for (int[] m : increasesSpellPctToHitMods) {
             if ((m[0] & schoolMask) != 0) {
@@ -1465,7 +1497,7 @@ public class Unit extends Entity {
     }
 
     public int attackerMeleeCritDamageBonus() {
-        return attackerMeleeCritDamageBonus;
+        return BorrowedStats.plus(this, attackerMeleeCritDamageBonus, unit -> unit.attackerMeleeCritDamageBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE apply/unapply. */
@@ -1477,7 +1509,7 @@ public class Unit extends Entity {
     }
 
     public int attackerRangedCritDamageBonus() {
-        return attackerRangedCritDamageBonus;
+        return BorrowedStats.plus(this, attackerRangedCritDamageBonus, unit -> unit.attackerRangedCritDamageBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_DAMAGE apply/unapply. */
@@ -1526,6 +1558,10 @@ public class Unit extends Entity {
      * GetMax*AuraModifier(SPELL_AURA_MOD_HEALING_PCT); 1.0 when none.
      */
     public float healingTakenPctMultiplier() {
+        return BorrowedStats.times(this, ownHealingTakenPctMultiplier(), unit -> unit.healingTakenPctMultiplier());
+    }
+
+    private float ownHealingTakenPctMultiplier() {
         int maxNeg = 0;
         int maxPos = 0;
         for (int amount : healingTakenPctMods) {
@@ -1641,6 +1677,10 @@ public class Unit extends Entity {
      * Product of (100+amount)/100 for matching school masks; 1.0 when none.
      */
     public float damageTakenPctMultiplier(int schoolMask) {
+        return BorrowedStats.times(this, ownDamageTakenPctMultiplier(schoolMask), unit -> unit.damageTakenPctMultiplier(schoolMask));
+    }
+
+    private float ownDamageTakenPctMultiplier(int schoolMask) {
         if (schoolMask == 0) {
             return 1.0f;
         }
@@ -1670,6 +1710,13 @@ public class Unit extends Entity {
 
     /** Unit::SpellDamageBonusDone, and for a creature also UNIT_MOD_DAMAGE_MAINHAND TOTAL_PCT. */
     public float damageDonePctMultiplier(int schoolMask) {
+        int magic = schoolMask & ~1;
+        float own = ownDamageDonePctMultiplier(schoolMask);
+        // The weapon damage of a companion has the physical part of its character already.
+        return magic == 0 ? own : BorrowedStats.times(this, own, unit -> unit.damageDonePctMultiplier(magic));
+    }
+
+    private float ownDamageDonePctMultiplier(int schoolMask) {
         float mult = 1f;
         for (int[] m : damageDonePctMods) {
             mult *= (m[0] & schoolMask) != 0 ? Math.max(0f, (100f + m[1]) / 100f) : 1f;
@@ -1750,7 +1797,7 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_AOE_AVOIDANCE). */
     public int aoeAvoidanceBonus() {
-        return aoeAvoidanceBonus;
+        return BorrowedStats.plus(this, aoeAvoidanceBonus, unit -> unit.aoeAvoidanceBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT apply/unapply. */
@@ -1776,7 +1823,7 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifier(SPELL_AURA_MOD_CRIT_DAMAGE_BONUS). */
     public int critDamageBonus() {
-        return critDamageBonus;
+        return BorrowedStats.plus(this, critDamageBonus, unit -> unit.critDamageBonus());
     }
 
     /** CMaNGOS SPELL_AURA_MOD_DAMAGE_DONE_VERSUS apply/unapply. */
@@ -1799,6 +1846,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, mask). */
     public int damageDoneVersusBonus(int creatureTypeMask) {
+        return BorrowedStats.plus(this, ownDamageDoneVersusBonus(creatureTypeMask), unit -> unit.damageDoneVersusBonus(creatureTypeMask));
+    }
+
+    private int ownDamageDoneVersusBonus(int creatureTypeMask) {
         if (creatureTypeMask == 0) {
             return 0;
         }
@@ -1831,6 +1882,10 @@ public class Unit extends Entity {
 
     /** CMaNGOS GetTotalAuraModifierByMiscMask(SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, mask). */
     public int critPercentVersusBonus(int creatureTypeMask) {
+        return BorrowedStats.plus(this, ownCritPercentVersusBonus(creatureTypeMask), unit -> unit.critPercentVersusBonus(creatureTypeMask));
+    }
+
+    private int ownCritPercentVersusBonus(int creatureTypeMask) {
         if (creatureTypeMask == 0) {
             return 0;
         }
