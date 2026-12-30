@@ -1,6 +1,9 @@
 package org.tbc.world.script;
 
-/** ScriptName strings from spec/05-domain/scripts and class-spell-scripts.md. */
+/**
+ * All names of scripts that the database can use, from CMaNGOS. It only tells a name that has no script here from a
+ * typing error.
+ */
 public final class ScriptNames {
     private ScriptNames() {}
     public static final String[] ALL = {

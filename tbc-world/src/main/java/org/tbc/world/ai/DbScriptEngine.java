@@ -7,7 +7,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.PriorityQueue;
 
-/** Map::ScriptsStart / ScriptsProcess. spec/05-domain/scripting-plugin-contract.md */
+/**
+ * The clock of the database scripts on one map: starts a script, runs its steps when they are due, and prevents a
+ * second start while it runs. What a step does is up to its caller. CMaNGOS Map::ScriptsStart and ScriptsProcess.
+ */
 public final class DbScriptEngine {
     /** Runs one step (ScriptAction::ExecuteDbscriptCommand). */
     @FunctionalInterface

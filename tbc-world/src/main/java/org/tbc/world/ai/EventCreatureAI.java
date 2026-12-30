@@ -3,7 +3,7 @@ package org.tbc.world.ai;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 
-/** EventAI holder. Interpreter lives on Creature.eventAi. */
+/** The brain of a creature that follows rows of the database. The work is done by {@link EventAi}. */
 public final class EventCreatureAI implements UnitAI {
     @Override
     public String aiName() {

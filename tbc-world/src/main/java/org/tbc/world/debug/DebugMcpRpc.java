@@ -2,7 +2,13 @@ package org.tbc.world.debug;
 
 import org.tbc.world.world.World;
 
-/** MCP JSON-RPC for lab inspect tools. Read-only. */
+/**
+ * The debug tools by name, as an AI assistant calls them (MCP over JSON-RPC): reads the question and has it answered.
+ *
+ * <p>Changes when: there is a new tool, or the MCP protocol changes.
+ * <p>Works with: {@link DebugInspect}, {@link DebugJvm} and {@code TickMetrics} (the answers), {@link DebugMcpHttp}
+ * (brings the question).
+ */
 final class DebugMcpRpc {
     private DebugMcpRpc() {
     }

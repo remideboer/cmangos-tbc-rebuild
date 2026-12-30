@@ -1,6 +1,12 @@
 package org.tbc.world.vmap;
 
-/** WorldModel.cpp GroupModel: collision mesh + MBIH. Liquid chunk is skipped (height only). */
+/**
+ * One room or part of a building: its triangles, and where a ray hits them. Water in buildings is skipped. CMaNGOS
+ * GroupModel.
+ *
+ * <p>Changes when: the format of a part in the .vmo files changes.
+ * <p>Works with: {@link Bih} (which triangles to try), {@link WorldModel} (the whole building).
+ */
 final class GroupModel {
     private static final float EPS = 1e-5f;
 

@@ -5,7 +5,10 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** What the magic resistance of a unit does to a spell or to a blow of a school (CMaNGOS Unit.cpp). */
+/**
+ * What the magic resistance of a unit does to a spell or to a blow of a school: nothing, a part, or all of it (CMaNGOS
+ * Unit.cpp).
+ */
 public final class Resistance {
     public static final int HOLY = 0x02;
     /** Every school but physical. */

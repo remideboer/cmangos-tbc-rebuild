@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** In-memory guild. Slice 9 invite path; roster still encoded from the viewer. */
+/** A guild with its ranks, its members and its bank. It is only kept in memory. */
 public final class Guild {
     public int id;
     public String name = "";

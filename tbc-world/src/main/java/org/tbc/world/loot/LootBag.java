@@ -17,6 +17,10 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * What one player takes out of an item or out of the pockets of a living enemy. The contents are rolled once and stay
  * until they are taken.
+ *
+ * <p>Changes when: something else can be opened, or the contents are shown or taken in another way.
+ * <p>Works with: {@code LootHandler} (the clicks of the player), {@code Fishing}, {@code Harvest} and
+ * {@code Unlocking} (open one).
  */
 public final class LootBag {
     /** Where it comes from; that decides what happens when the window closes. */

@@ -29,7 +29,14 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Holidays, the Darkmoon Faire, day and night, and the random dailies. Spec: spec/05-domain/world-loop.md */
+/**
+ * Which holidays and other events run at this moment: it starts and stops them by the calendar or by command, and
+ * places and removes the creatures and objects that belong to them. spec/05-domain/world-loop.md
+ *
+ * <p>Changes when: an event changes something else in the world, or is started in another way.
+ * <p>Works with: {@link EventCalendar} (when), {@link EventTables} (the rows), {@link EventLooks} (creatures that
+ * dress up), {@code SpawnCommands} (places what belongs to it).
+ */
 public final class GameEventMgr {
     private static final Logger log = LoggerFactory.getLogger(GameEventMgr.class);
     private static final int CHECK_MS = 60_000;

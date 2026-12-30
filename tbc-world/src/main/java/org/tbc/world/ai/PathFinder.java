@@ -5,9 +5,13 @@ import java.util.List;
 import java.util.function.DoubleSupplier;
 
 /**
- * CMaNGOS PathFinder.calculate / ComputePathToRandomPoint.
- * When {@link NavQuery} is missing, returns {@link PathType#NOT_USING_PATH} shortcut
- * (in-memory CI). When query is present and findPath is empty → {@link PathType#NOPATH}.
+ * A way from one point to another around walls and gaps, or a random point that can be reached. CMaNGOS PathFinder.
+ *
+ * <p>Without a navmesh ({@link NavQuery}) it answers with a straight line, {@link PathType#NOT_USING_PATH}. With one,
+ * a point that cannot be reached gives {@link PathType#NOPATH}.
+ *
+ * <p>Changes when: the judgement of a path changes (too long, too far beside the target).
+ * <p>Works with: {@link NavQuery} (searches the navmesh), {@link MotionMaster} (walks the path).
  */
 public final class PathFinder {
     public record Result(int type, List<Waypoint> points) {

@@ -25,8 +25,12 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * The corpse of an enemy that a group killed: whose turn it is, what is rolled for and who shares the money. CMaNGOS Loot
- * with Group::GetLootMethod. A corpse of one player has none. Rules: docs/features/group-loot.md.
+ * The corpse of an enemy that a group killed: whose turn it is, what is rolled for and who shares the money. CMaNGOS
+ * Loot with Group::GetLootMethod. A corpse of one player has none. Rules: docs/features/group-loot.md.
+ *
+ * <p>Changes when: the rules for dividing loot change.
+ * <p>Works with: {@code Group} (the method and the members), {@link LootRoll} (one roll), {@code LootTables} (fills
+ * it), {@code LootHandler} (the clicks of the players).
  */
 public final class SharedLoot {
     public static final int FREE_FOR_ALL = 0;

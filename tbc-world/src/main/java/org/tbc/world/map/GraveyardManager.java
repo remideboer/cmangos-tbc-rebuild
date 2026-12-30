@@ -14,7 +14,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Closest spirit healer. CMaNGOS GraveyardManager + world_safe_locs / game_graveyard_zone.
+ * To which graveyard a dead player goes: the closest one of the zone that is open to the faction. CMaNGOS
+ * GraveyardManager.
+ *
+ * <p>Changes when: the choice of a graveyard changes, or the table it comes from.
+ * <p>Works with: {@link AreaTable} (the zone of an area), {@code DeathHandler} (sends the ghost there).
  */
 public final class GraveyardManager {
     private static final Logger log = LoggerFactory.getLogger(GraveyardManager.class);

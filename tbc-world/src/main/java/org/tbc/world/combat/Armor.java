@@ -4,7 +4,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** CMaNGOS Unit::CalcArmorReducedDamage. Armor is UNIT_FIELD_RESISTANCES[SPELL_SCHOOL_NORMAL]. */
+/** How much of a physical blow the armor of the victim takes away. CMaNGOS Unit::CalcArmorReducedDamage. */
 public final class Armor {
     private static final int SCHOOL_MASK_NORMAL = 1;
     private static final float MAX_REDUCTION = 0.75f;

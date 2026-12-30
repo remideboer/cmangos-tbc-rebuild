@@ -8,8 +8,11 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * UnitAI ranged mode (ACTION_T_SET_RANGED_MODE): a caster or shooter keeps its distance as long as its main spell
- * works, and otherwise walks up to its victim to fight there.
+ * A caster or shooter keeps its distance as long as its main spell works, and otherwise walks up to its victim to
+ * fight there. CMaNGOS UnitAI, ACTION_T_SET_RANGED_MODE.
+ *
+ * <p>Changes when: the reasons to come closer or to step back change.
+ * <p>Works with: {@link EventAi} (turns it on and tells how casts go), {@link MotionMaster} (keeps the distance).
  */
 public final class RangedMode {
     /** RangeModeType. */

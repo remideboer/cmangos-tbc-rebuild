@@ -12,8 +12,12 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import java.util.function.BiConsumer;
 
 /**
- * What a character shoots or throws with: the weapon in the ranged slot, and the arrows and bullets for it. The catalog
- * may be null; an item then speaks for itself.
+ * What a character shoots or throws with: the weapon in the ranged slot, and the arrows and bullets for it. The
+ * catalog may be null; an item then speaks for itself.
+ *
+ * <p>Changes when: other weapons or ammunition can be used, or the way they are used up.
+ * <p>Works with: {@link AutoShot} and {@code Shots} (ask what is in hand and spend it), {@link GearWear} (the wear of
+ * the weapon).
  */
 public final class RangedGear {
     /** ItemSubclass.h ITEM_SUBCLASS_WEAPON_THROWN. */

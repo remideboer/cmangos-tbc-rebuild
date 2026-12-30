@@ -25,8 +25,14 @@ import org.tbc.world.world.MeleeHitService;
 import org.tbc.world.world.World;
 
 /**
- * Spell 75 Auto Shot. CMaNGOS {@code CURRENT_AUTOREPEAT_SPELL}: a ranged swing while a bow,
- * gun, or crossbow has compatible ammo and the target is between 5 and 35 yards.
+ * The shots that a player with a bow, gun or crossbow keeps firing at a target between 5 and 35 yards: when the next
+ * one is due, whether it can be fired, and what it costs in ammunition. The spell is Auto Shot (75), in CMaNGOS
+ * {@code CURRENT_AUTOREPEAT_SPELL}.
+ *
+ * <p>Changes when: the rhythm or the conditions of a repeated shot change. What a shot does is up to
+ * {@code RangedWeapon}.
+ * <p>Works with: {@link RangedGear} (weapon and ammunition), {@code RangedRepeat} (the clock), {@code WandShot} (the
+ * same for a wand), {@code CompanionBehavior} (lets a companion shoot).
  */
 public final class AutoShot {
     public static final int SPELL_ID = 75;

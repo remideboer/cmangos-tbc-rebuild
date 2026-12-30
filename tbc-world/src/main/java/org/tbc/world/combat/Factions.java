@@ -16,7 +16,16 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.LongFunction;
 
-/** FactionTemplate.dbc store. Seed covers in-memory tests; DataDir overwrites. */
+/**
+ * All factions, and the answer to the question whether two of them, or a creature and a player, are friends or
+ * enemies. The reputation of a player counts too. It knows the most common factions by itself; FactionTemplate.dbc
+ * replaces them.
+ *
+ * <p>Changes when: the judgement between factions changes, or the source they come from.
+ * <p>Works with: {@link FactionTemplate} (one faction), {@code ReputationMgr} (the standing of a player),
+ * {@link CrossFaction} (makes Alliance and Horde neutral), {@link Relations} (turns the judgement into who may attack
+ * whom).
+ */
 public final class Factions {
     private static final Logger log = LoggerFactory.getLogger(Factions.class);
     private final Map<Integer, FactionTemplate> byId = new HashMap<>();

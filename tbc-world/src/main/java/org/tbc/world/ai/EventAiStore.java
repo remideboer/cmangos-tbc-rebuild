@@ -12,7 +12,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** creature_ai_scripts. spec/05-domain/scripting-plugin-contract.md */
+/**
+ * The rows of creature_ai_scripts, by creature entry and by single spawn, and the places where they summon helpers.
+ *
+ * <p>Changes when: those tables or their meaning change.
+ * <p>Works with: {@link EventAi} (carries the rows out), {@code CreatureBrains} (gives a creature its rows).
+ */
 public final class EventAiStore {
     private static final Logger log = LoggerFactory.getLogger(EventAiStore.class);
     private static final String SELECT = "SELECT id, creature_id, event_type, event_inverse_phase_mask, event_chance, event_flags, "

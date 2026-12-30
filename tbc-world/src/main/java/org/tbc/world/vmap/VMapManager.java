@@ -7,8 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.tbc.world.map.Terrain;
 
 /**
- * Pure-Java VMAP_7.0 height reader (VMapManager2::getHeight). Map trees, tiles and .vmo models load
- * lazily from {@code <DataDir>/vmaps}; any missing or malformed file yields {@link Terrain#INVALID}.
+ * What the server knows of buildings, trees and rocks: whether they block the sight, and the height of a floor in
+ * them. The files in {@code vmaps} are read when they are first needed; one that is missing or damaged gives
+ * {@link Terrain#INVALID}. CMaNGOS VMapManager2.
  */
 public final class VMapManager {
     static final String MAGIC = "VMAP_7.0";

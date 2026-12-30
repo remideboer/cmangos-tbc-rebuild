@@ -2,7 +2,9 @@ package org.tbc.world.combat;
 
 import java.util.Objects;
 
-/** FactionTemplate.dbc helpers. spec/03-protocol/dbc-files.md; CMaNGOS DBCStructure.h */
+/**
+ * How one faction template thinks of another: friend, enemy or neutral. FactionTemplate.dbc; CMaNGOS DBCStructure.h.
+ */
 public final class FactionTemplate {
     public static final int GROUP_PLAYER = 1;
     public static final int GROUP_ALLIANCE = 2;

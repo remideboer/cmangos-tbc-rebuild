@@ -13,8 +13,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DataDir {@code mmaps/%03d.mmap} + tiles. Native Detour via {@code tbcnav} when loaded;
- * otherwise {@link #available} is false so PathFinder stays conservative when required.
+ * The navmesh of the world, from the files in {@code mmaps}: where a creature can walk, around walls and over bridges.
+ * Without the files or the native library {@link #available} is false.
+ *
+ * <p>Changes when: the navmesh files or the native library change.
+ * <p>Works with: {@link DetourNative} (does the searching), {@code PathFinder} (asks for a path through
+ * {@link NavQuery}).
  */
 public final class MMapManager implements NavQuery {
     public static final int MMAP_MAGIC = 0x4d4d4150;

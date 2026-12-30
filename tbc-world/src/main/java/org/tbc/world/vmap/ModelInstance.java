@@ -1,6 +1,9 @@
 package org.tbc.world.vmap;
 
-/** ModelInstance.cpp: placed WorldModel; ray is moved into model space before the BIH walk. */
+/**
+ * A building or a tree at its place in the world. It turns a ray into the coordinates of the model before it looks for
+ * a hit. CMaNGOS ModelInstance.cpp.
+ */
 final class ModelInstance {
     private static final int MOD_HAS_BOUND = 1 << 2;
     private static final int MAX_NAME = 500;

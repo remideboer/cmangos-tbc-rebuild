@@ -9,7 +9,10 @@ import org.tbc.world.entity.Unit;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
-/** Per-creature brain. spec/05-domain/scripting-plugin-contract.md UnitAI. */
+/**
+ * The brain of a creature: what it does in a fight, and whom it attacks when it sees somebody. The defaults are those
+ * of an ordinary enemy. spec/05-domain/scripting-plugin-contract.md
+ */
 public interface UnitAI {
     String aiName();
 

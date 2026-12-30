@@ -6,8 +6,12 @@ import java.util.function.Function;
 import org.tbc.world.vmap.VMapManager;
 
 /**
- * Nearest supporting surface around a creature hint Z (map + vmap candidates).
- * Emulates CMaNGOS GetHeightInRange / GetHeightStatic selection spirit.
+ * The height of the floor under a creature. Of the ground and all floors of a building it chooses the one that belongs
+ * to the height at which the creature already is. CMaNGOS GetHeightInRange and GetHeightStatic.
+ *
+ * <p>Changes when: the choice between floors changes.
+ * <p>Works with: {@link Terrain} (the ground), {@code VMapManager} (buildings), {@link CreatureGrounding} (when to
+ * keep the height of the database), {@code MotionMaster} (asks at every step).
  */
 public final class SurfaceQuery {
     /** GridDefines.h DEFAULT_HEIGHT_SEARCH. */

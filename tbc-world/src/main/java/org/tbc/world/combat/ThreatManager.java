@@ -9,7 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Per-creature float threat per attacker. spec/05-domain/combat-and-threat.md */
+/**
+ * How much each enemy has angered one creature, and so whom it attacks next. spec/05-domain/combat-and-threat.md
+ *
+ * <p>Changes when: the choice of a victim changes, or the way threat adds up. How much threat a blow or a spell makes
+ * is decided by whoever adds it.
+ * <p>Works with: {@code Creature} (each has one), {@link Combat} and {@code SpellThreats} (add threat),
+ * {@code ThreatCommand} (shows it to a player).
+ */
 public final class ThreatManager {
     private static final float MELEE_SWITCH = 1.1f;
     private static final float RANGED_SWITCH = 1.3f;

@@ -12,7 +12,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Named WorldMapArea catalog for quest-editor region pick. */
+/**
+ * The zones and continents that the world map of the client shows, so that the quest editor can offer them by name.
+ *
+ * <p>Changes when: the editor offers other regions, or knows them from another source.
+ * <p>Works with: {@link WorldMapArea} (one region), {@link AreaTable} (its name), {@code QuestDomain} (offers the
+ * list).
+ */
 public final class WorldMapAreas {
     private static final Logger log = LoggerFactory.getLogger(WorldMapAreas.class);
 

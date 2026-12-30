@@ -10,8 +10,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * AreaTable.dbc. CMaNGOS GetAreaIdByAreaFlag / GetZoneIdByAreaFlag: maps store
- * exploreFlag; game_graveyard_zone uses AreaTable ID and parent zone.
+ * The names, the levels and the zones of all areas. It translates the number that the map files hold for an area into
+ * the area and the zone that the client knows. AreaTable.dbc.
+ *
+ * <p>Changes when: the server needs to know something else about an area.
+ * <p>Works with: {@code Terrain} (gives the number at a point), {@link GraveyardManager} (seeks by zone),
+ * {@link WorldMapAreas} (the names in the editor).
  */
 public final class AreaTable {
     private static final Logger log = LoggerFactory.getLogger(AreaTable.class);

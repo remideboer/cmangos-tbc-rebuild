@@ -13,8 +13,12 @@ import java.util.function.DoubleSupplier;
 import java.util.function.IntBinaryOperator;
 
 /**
- * One sequential melee roll. spec/05-domain/combat-and-threat.md
- * L1 vs same-level creature: miss 5%, dodge/parry/block 5% each; no glance (victim level ≤ 10).
+ * How one blow lands: one roll decides between miss, dodge, parry, block, glancing, crit, crushing and a normal hit,
+ * and then the damage follows. spec/05-domain/combat-and-threat.md
+ *
+ * <p>Changes when: the chances or the damage of a blow change.
+ * <p>Works with: {@link Avoidance} (who can dodge, parry or block now), {@link Armor} and {@link Resistance} (what is
+ * taken off), {@link CritRules} and {@link Versus} (what this victim changes), {@link Combat} (asks for the roll).
  */
 public final class MeleeTable {
     public enum Outcome { HIT, MISS, DODGE, PARRY, BLOCK, GLANCE, CRIT, CRUSH, EVADE, IMMUNE }

@@ -22,9 +22,14 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * WorldSim habitats (docs/features/worldsim). The habitat, not the creature's own timer, decides when a killed
- * member returns; the return itself is the ordinary respawn of {@code CreatureLifecycle}. Off unless
+ * WorldSim habitats (docs/features/worldsim). The habitat, not the creature's own timer, decides when a killed member
+ * returns; the return itself is the ordinary respawn of {@code CreatureLifecycle}. Off unless
  * {@code WorldSim.Enable = 1}; creatures outside a habitat never change.
+ *
+ * <p>Changes when: a habitat gets influence on something else in the world. The rules of recovery belong in
+ * {@link HabitatPopulation}.
+ * <p>Works with: {@link HabitatCatalog} (the authored habitats), {@link HabitatPopulation} (who returns when),
+ * {@link HabitatSpacing} (keeps members apart), {@code HabitatPersist} (survives a restart).
  */
 public final class HabitatService {
     public static final String ENABLE = "WorldSim.Enable";

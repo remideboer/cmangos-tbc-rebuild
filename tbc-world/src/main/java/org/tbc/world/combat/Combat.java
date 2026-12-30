@@ -21,7 +21,16 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 import java.util.function.LongSupplier;
 
-/** Auto-attack, evade, corpse loot. Packets: combat-log.md, loot.md. */
+/**
+ * The course of an ordinary fight: who may attack whom from where, a swing, a kill, and a creature that gives up and
+ * walks home. It also writes the packets that go with it, and those of the loot on a corpse.
+ *
+ * <p>Changes when: the rules for starting, keeping up or ending a fight change; also when loot is taken from a corpse
+ * in another way (docs/split-candidates.md). How a blow lands belongs in {@link MeleeTable}.
+ * <p>Works with: {@link MeleeTable} (rolls a blow), {@link ThreatManager} (whom a creature attacks), {@link Relations}
+ * (friend or enemy), {@link NpcEvents} (tells scripts about a fight), {@code MeleeHitService} (carries a blow out in
+ * the world).
+ */
 public final class Combat {
     /** CMaNGOS CONFIG_FLOAT_LEASH_RADIUS — victim 2d from last refresh after pursuit. */
     public static final float LEASH_RADIUS = 30f;

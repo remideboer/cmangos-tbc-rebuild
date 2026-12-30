@@ -9,8 +9,13 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * maps/*.map height. spec/05-domain/maps-grids-visibility.md.
- * Without DataDir, {@link #at} returns the hint Z (in-memory / CI).
+ * The ground of the world without its buildings: height, area and water at a point, from the files maps/*.map. Without
+ * those files {@link #at} returns the height that the caller already had, as in the tests.
+ * spec/05-domain/maps-grids-visibility.md
+ *
+ * <p>Changes when: the map files have another format, or the server needs more of what they hold.
+ * <p>Works with: {@link GridLiquid} (the water of a tile), {@link SurfaceQuery} (adds the buildings),
+ * {@link AreaTable} (what an area number means).
  */
 public final class Terrain {
     public static final float SIZE_OF_GRIDS = 533.33333f;

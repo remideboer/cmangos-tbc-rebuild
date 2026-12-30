@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** WorldModel.cpp readFile (.vmo): group meshes + group BIH. */
+/** A whole building, tree or rock from a .vmo file, made of one or more {@link GroupModel}s. CMaNGOS WorldModel.cpp. */
 final class WorldModel {
     private static final Logger log = LoggerFactory.getLogger(WorldModel.class);
 

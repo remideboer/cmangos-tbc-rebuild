@@ -7,8 +7,12 @@ import org.tbc.world.entity.Unit;
 import java.util.function.Consumer;
 
 /**
- * What happens to an NPC, for whoever listens: its EventAI first, then its {@link NpcScript}. The world reports every event
- * here and does not ask who listens.
+ * What happens to an NPC, for whoever listens: its EventAI first, then its {@link NpcScript}. The world reports every
+ * event here and does not ask who listens.
+ *
+ * <p>Changes when: scripts can hear about something new.
+ * <p>Works with: {@link EventAi} and {@link NpcScript} (listen), {@code Combat}, {@code SpellHits} and
+ * {@code CreatureTickService} (report).
  */
 public final class NpcEvents {
     private NpcEvents() {

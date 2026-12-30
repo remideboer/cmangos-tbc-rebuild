@@ -4,8 +4,9 @@ import org.tbc.world.entity.Entity;
 import org.tbc.world.vmap.VMapManager;
 
 /**
- * VMapManager2::isInLineOfSight. Missing vmaps stay clear (C++ LOS calc disabled).
- * Engagement uses the ground-step ray (WMO and M2) and a floor between two heights.
+ * Whether a unit can see another, or walk straight up to it, or whether something is in between. CMaNGOS
+ * VMapManager2::isInLineOfSight. Without vmaps nothing is ever in between. For starting a fight it looks along the
+ * ground too, and for a floor between two heights.
  */
 public final class LineOfSight {
     /** ObjectDefines.h DEFAULT_COLLISION_HEIGHT. Feet-level rays must not strike the floor stood on. */

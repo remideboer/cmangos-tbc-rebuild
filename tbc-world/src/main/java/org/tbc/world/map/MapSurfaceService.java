@@ -5,8 +5,12 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Read-only candidate floors at world XY for authoring. Does not replace
- * {@link SurfaceQuery#query(int, float, float, float, int)} creature grounding.
+ * On which floors an NPC can stand at a point, for the quest editor. The choice stays with the author; for creatures
+ * in the running world {@link SurfaceQuery} chooses.
+ *
+ * <p>Changes when: the editor asks something else about the ground.
+ * <p>Works with: {@link GeometryProvider} (heights of ground and buildings), {@link FloorCandidates} (the answer),
+ * {@code QuestService} (asks).
  */
 public final class MapSurfaceService {
     public static final float MANUAL_TOLERANCE = 2f;

@@ -6,7 +6,9 @@ import org.tbc.world.entity.Unit;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Boss template: timers + spell ids from spec. Do not invent ids. */
+/**
+ * The spells of a boss, each cast at its own fixed interval while it fights. For bosses that need no more than that.
+ */
 public class BossScript {
     public final String scriptName;
     public final int mapId;

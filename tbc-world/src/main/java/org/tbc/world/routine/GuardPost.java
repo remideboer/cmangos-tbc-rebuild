@@ -13,6 +13,10 @@ import org.tbc.world.world.World;
 /**
  * Two guards at one post. Exactly one is on duty; the relief takes over on arrival, not before. Every check compares
  * where each guard is with where he is due, so a fight, a death or a respawn needs no separate handling.
+ *
+ * <p>Changes when: the relief of the guard goes in another way.
+ * <p>Works with: {@link GuardPostSpec} (the authored post), {@code MotionMaster} (walks the guards),
+ * {@link GuardPostService} (has all posts).
  */
 final class GuardPost {
     /** The relief stops here and both salute. */

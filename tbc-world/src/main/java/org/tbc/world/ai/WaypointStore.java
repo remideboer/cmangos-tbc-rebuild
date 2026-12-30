@@ -17,9 +17,12 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Waypoint paths for MovementType 2 (CMaNGOS WaypointManager::Load / GetDefaultPath).
- * Path by spawn guid (creature_movement.Id) first, else by entry with PathId 0
- * (creature_movement_template). Points in ascending Point order; a path with Point 0 is skipped.
+ * The routes that creatures walk, from the tables creature_movement and creature_movement_template. The route of a
+ * single spawn goes before that of its entry. A route that holds a point 0 is skipped. CMaNGOS WaypointManager.
+ *
+ * <p>Changes when: routes come from another table, or are chosen in another way.
+ * <p>Works with: {@link WaypointNode} (one point), {@code CreatureSpawner} (gives a creature its route),
+ * {@code EscortPlan} (the route of an escort).
  */
 public final class WaypointStore {
     private static final Logger log = LoggerFactory.getLogger(WaypointStore.class);

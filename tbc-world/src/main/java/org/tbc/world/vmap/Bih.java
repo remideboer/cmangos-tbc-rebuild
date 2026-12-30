@@ -1,6 +1,13 @@
 package org.tbc.world.vmap;
 
-/** BIH.h/.cpp read + intersectRay: it stops when the callback says so. */
+/**
+ * A tree of boxes around the parts of a building or a map, so that a ray only tries the few parts that it can hit. It
+ * stops when the callback says so. CMaNGOS BIH.
+ *
+ * <p>Changes when: the format of the tree in the vmap files changes.
+ * <p>Works with: {@link StaticMapTree}, {@link WorldModel} and {@link GroupModel} (each search their parts with it),
+ * {@link Ray} (the line).
+ */
 final class Bih {
     private static final int MAX_STACK_SIZE = 64;
 

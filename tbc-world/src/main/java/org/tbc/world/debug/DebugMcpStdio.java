@@ -11,8 +11,12 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 /**
- * Stdio MCP bridge: newline-delimited JSON (MCP stdio transport, Claude) or Content-Length frames (Cursor),
- * detected per message; proxies JSON-RPC to the world inspect HTTP.
+ * Connects an AI assistant that talks over standard input and output to the HTTP address of the running world. It is a
+ * process of its own, started with {@code --mcp-stdio}. It understands both newline-delimited JSON (Claude) and
+ * Content-Length frames (Cursor).
+ *
+ * <p>Changes when: an assistant frames its messages in another way.
+ * <p>Works with: {@link DebugMcpHttp} (at the other end, in the world).
  */
 public final class DebugMcpStdio {
     private DebugMcpStdio() {

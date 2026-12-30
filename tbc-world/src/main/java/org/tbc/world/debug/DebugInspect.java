@@ -13,7 +13,14 @@ import org.tbc.world.world.World;
 import java.util.List;
 import java.util.Locale;
 
-/** Read-only snapshots of live world state for the lab debug MCP. */
+/**
+ * What the debug tools can tell about the running world: who is online, the state of a player with its companions and
+ * pet, the last packets. It only reads.
+ *
+ * <p>Changes when: a tool has to show something else.
+ * <p>Works with: {@link DebugMcpRpc} (the tools that ask), {@link DebugPacketRing} (the packets), {@link DebugJson}
+ * (writes the answer).
+ */
 public final class DebugInspect {
     private static final float FLOOR_YARDS = 8f;
 

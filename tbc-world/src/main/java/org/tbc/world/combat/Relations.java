@@ -6,8 +6,8 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 /**
- * CMaNGOS Relations.cpp CanAttack / CanAttackOnSight (starter-zone; no duel/FFA).
- * World and Combat call this; no TCP.
+ * Whether one unit may attack another, and whether it does so on sight. CMaNGOS Relations.cpp, without duels and
+ * free-for-all.
  */
 public final class Relations {
     private static final int UNATTACKABLE = Unit.UNIT_FLAG_SPAWNING | Unit.UNIT_FLAG_NOT_ATTACKABLE_1

@@ -10,7 +10,13 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 
-/** MapTree.cpp StaticMapTree: {map}.vmtree BIH of model instances, tiles loaded on demand. */
+/**
+ * All buildings of one map, loaded tile by tile when somebody asks. CMaNGOS StaticMapTree.
+ *
+ * <p>Changes when: the format of the .vmtree files changes, or the moment of loading.
+ * <p>Works with: {@link Bih} (which buildings to try), {@link ModelInstance} (one of them), {@link VMapManager} (has
+ * one per map).
+ */
 final class StaticMapTree {
     private static final Logger log = LoggerFactory.getLogger(StaticMapTree.class);
 

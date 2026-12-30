@@ -11,3 +11,4 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `entity` `Creature` | what a creature remembers; how a companion and a totem borrow the stats of their owner | the borrowed stats |
 | `world` `World` | the services and the tick; accounts; finding players and maps; teleporting | the accounts, and the register of maps |
 | `session` `WorldSession` | the course of a connection; the tick of a player; account data | the tick of a player |
+| `combat` `Combat` | the course of a fight; what is taken from a corpse | the loot packets, to the `loot` package |

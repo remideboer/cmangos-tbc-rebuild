@@ -1,6 +1,6 @@
 package org.tbc.world.ai;
 
-/** C++ GuardianAI. Melee in combat; no follow. */
+/** The brain of a helper that a player does not command. It never starts a fight by itself. */
 public final class GuardianAI implements UnitAI {
     @Override
     public String aiName() {

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
-/** spec/03-protocol/packets/addons.md */
+/** The list of add-ons that a client sends at login, and the answer to it. spec/03-protocol/packets/addons.md */
 public final class AddonInfo {
     public static final int STANDARD_CRC = 0x1c776d01;
     public static final byte[] PUBLIC_KEY = hex("""

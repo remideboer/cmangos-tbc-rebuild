@@ -3,9 +3,8 @@ package org.tbc.world.script;
 import java.util.Set;
 
 /**
- * Slice 34 — class spell scripts from spec/05-domain/class-spell-scripts.md.
- * Warrior Execute 5308 → 20647 rage-scaled then zero rage.
- * Warlock UA dispel → 31117 on dispeller.
+ * The spells of a few classes that do more than their row in Spell.dbc says: Execute, and the silence when Unstable
+ * Affliction is dispelled. spec/05-domain/class-spell-scripts.md
  */
 public final class ClassScripts {
     public static final int SPELL_EXECUTE = 5308;

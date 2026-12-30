@@ -11,8 +11,10 @@ import java.util.Set;
 import java.util.function.BiPredicate;
 
 /**
- * Injectable 2D occupancy grid for PathFinder tests (wall, ledge, disconnect).
- * Cell size 1 yard; blocked cells fail {@code walkable}.
+ * A small walkable grid for tests of {@link PathFinder}, with walls and ledges instead of a real map. A cell is one
+ * yard.
+ *
+ * <p>Changes when: a test needs another kind of obstacle. The server itself never uses it.
  */
 public final class GridNavQuery implements NavQuery {
     private final BiPredicate<Integer, Integer> walkable;

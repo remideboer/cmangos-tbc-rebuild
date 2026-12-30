@@ -3,7 +3,7 @@ package org.tbc.world.entity;
 import java.util.HashMap;
 import java.util.Map;
 
-/** In-memory arena team. ArenaTeam.cpp InspectStats / roster. */
+/** An arena team: its members and its results. It is only kept in memory. */
 public final class ArenaTeam {
     public int id;
     /** Slot 0=2v2, 1=3v3, 2=5v5 (ArenaTeam::GetSlot). */

@@ -10,7 +10,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
-/** Slice 30: ScriptName registry filled from spec/05-domain/scripts. Missing names log and fall back. */
+/**
+ * Which scripts this server has: by name from the database, a boss with its spells, or a file in Lua. A name without a
+ * script is reported once, and its creature falls back to an ordinary brain.
+ *
+ * <p>Changes when: a boss with fixed intervals is added. A boss with more to it is a file in {@code content/bosses}.
+ * <p>Works with: {@link ScriptNames} (the known names), {@link BossScript} (the simple bosses), {@link ScriptHost}
+ * (the files), {@code FactorySelector} (asks for the script of a creature).
+ */
 public final class ScriptRegistry {
     private static final Logger log = LoggerFactory.getLogger(ScriptRegistry.class);
     /** Scripts from {@code content/bosses} and {@code content/scripts}. */

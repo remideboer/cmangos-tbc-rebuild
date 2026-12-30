@@ -2,7 +2,7 @@ package org.tbc.world.entity;
 
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** TYPEID 6. CMaNGOS DynamicObject — persistent area aura / farsight focus. */
+/** A spot on the ground where a spell keeps working, such as Consecration, or the point that Far Sight looks from. */
 public final class DynamicObject extends Entity {
     public static final int TYPEID_DYNAMICOBJECT = 6;
     /** TYPEMASK_OBJECT | TYPEMASK_DYNAMICOBJECT */

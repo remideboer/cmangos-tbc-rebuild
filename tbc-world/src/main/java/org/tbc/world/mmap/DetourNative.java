@@ -1,8 +1,8 @@
 package org.tbc.world.mmap;
 
 /**
- * Optional JNI/Panama bridge to vendored Detour ({@code tbcnav}). Absent library is not an error —
- * {@link MMapManager#available} stays false and PathFinder uses the CI/lab policy.
+ * The bridge to the native library that searches the navmesh ({@code tbcnav}, with Detour in it). A missing library is
+ * no error: {@link MMapManager} then says that there is no navmesh.
  */
 public final class DetourNative {
     private static final boolean LOADED;

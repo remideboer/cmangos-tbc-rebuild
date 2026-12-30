@@ -5,7 +5,8 @@ import java.io.InputStream;
 import java.util.Properties;
 
 /**
- * Commit identity captured at Maven build time ({@code git.properties}). No runtime git.
+ * Which commit and which build this server is, so that a log or a player can tell whether it is the latest. Maven
+ * writes it into {@code git.properties}; git itself is not needed.
  */
 public final class BuildInfo {
     static final int SUBJECT_MAX = 100;

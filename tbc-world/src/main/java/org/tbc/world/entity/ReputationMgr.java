@@ -10,8 +10,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * CMaNGOS ReputationMgr — 128 ReputationListID slots for {@code SMSG_INITIALIZE_FACTIONS}.
- * Knows Booty Bay and the ten cities by itself, and every other faction after {@link #begin}.
+ * Where one player stands with every faction: the points, the rank, and what the reputation window shows of it, such
+ * as at war or inactive. CMaNGOS ReputationMgr. It knows Booty Bay and the ten cities by itself, and every other
+ * faction after {@link #begin}.
+ *
+ * <p>Changes when: standing is kept, counted or shown in another way.
+ * <p>Works with: {@link ReputationRules} (where one begins, and who shares in a gain), {@code ReputationGains} (what a
+ * kill or a quest gives), {@code Factions} (friend or enemy), {@code ReputationPersist} (saves it).
  */
 public final class ReputationMgr {
     public static final int SLOTS = 128;

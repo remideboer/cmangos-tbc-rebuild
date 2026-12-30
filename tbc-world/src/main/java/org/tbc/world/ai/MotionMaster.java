@@ -19,10 +19,13 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 
 /**
- * Straight-line chase and OOC random (navmesh PathFinder in later increment).
- * CMaNGOS: RandomMovementGenerator one spline until Finalized;
- * packet_builder WriteLinearPath last_idx = pointCount-3;
- * ChaseMovementGenerator GetNearPoint + SetInFront.
+ * Where one creature goes: after its victim, home, along a route, at random, in fear, or to a point that a script
+ * names. It moves the creature on the server, and tells the clients which way it walks and how fast.
+ *
+ * <p>Changes when: a creature has to move in a new way, or a way of moving changes.
+ * <p>Works with: {@link PathFinder} (a way around obstacles), {@code SurfaceQuery} (the height of the floor),
+ * {@code LineOfSight} (can it reach its victim from here), {@link WaypointNode} (the points of a route),
+ * {@code CreatureTickService} (moves it every tick).
  */
 public final class MotionMaster {
     private static final float CHASE_MARGIN = 0.005f;

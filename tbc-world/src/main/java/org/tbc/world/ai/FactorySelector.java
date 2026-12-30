@@ -5,7 +5,12 @@ import org.tbc.world.script.BossScript;
 import org.tbc.world.script.ScriptRegistry;
 
 /**
- * C++ FactorySelector::selectAI. spec/05-domain/scripting-plugin-contract.md
+ * Chooses the brain of a creature when it appears: a script of its own first, then what it is (pet, totem, guard),
+ * then what the database asks for. CMaNGOS FactorySelector::selectAI.
+ *
+ * <p>Changes when: there is a new kind of brain, or another order in which they are preferred.
+ * <p>Works with: {@link UnitAI} (what it returns), {@code ScriptRegistry} and {@code InstanceBosses} (the scripts),
+ * {@code CreatureBrains} and {@code PetBodies} (ask for a brain).
  */
 public final class FactorySelector {
     static final int PERMIT_BASE_NO = -1;

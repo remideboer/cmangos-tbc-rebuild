@@ -14,7 +14,15 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.IntSupplier;
 
-/** EventAI interpreter. spec/05-domain/eventai-catalog.md + scripting-plugin-contract.md */
+/**
+ * The behaviour of one creature by the rows of the database: when something happens or a time is up, it casts, speaks,
+ * flees or changes its phase. Most creatures with a will of their own are made this way.
+ * spec/05-domain/eventai-catalog.md
+ *
+ * <p>Changes when: a new kind of event, condition or action of the table creature_ai_scripts has to work.
+ * <p>Works with: {@link EventAiStore} (the rows), {@link NpcEvents} (tells what happened), {@code CreatureCasts} and
+ * {@code EventAiCommands} (carry out what it decides), {@link RangedMode} (keeps a caster at a distance).
+ */
 public final class EventAi {
     public static final int EVENT_UPDATE_TIME = 500;
     public static final int MAX_ACTIONS = 3;

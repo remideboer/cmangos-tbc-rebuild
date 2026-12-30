@@ -1,6 +1,6 @@
 package org.tbc.world.ai;
 
-/** C++ NullCreatureAI. UpdateAI empty; no melee. */
+/** The brain of a creature that does nothing: it neither attacks nor strikes back. */
 public final class NullCreatureAI implements UnitAI {
     @Override
     public String aiName() {

@@ -16,7 +16,15 @@ import java.util.stream.IntStream;
 import java.util.zip.Deflater;
 import java.io.ByteArrayOutputStream;
 
-/** SMSG_UPDATE_OBJECT / compressed. spec/03-protocol/packets/update-object.md */
+/**
+ * Writes SMSG_UPDATE_OBJECT, the packet that makes a unit, an item or an object appear at a client, or changes the
+ * values of one that it knows. It leaves out what only the owner may see, and compresses what is long.
+ * spec/03-protocol/packets/update-object.md
+ *
+ * <p>Changes when: the layout of that packet changes, or another kind of object is sent.
+ * <p>Works with: {@link UpdateFields} (the numbers of the fields), {@code Entity} (the values), {@code Broadcaster}
+ * (sends the packet to who is near).
+ */
 public final class UpdateBuilder {
     public static final int UPDATETYPE_VALUES = 0;
     public static final int UPDATETYPE_CREATE_OBJECT = 2;

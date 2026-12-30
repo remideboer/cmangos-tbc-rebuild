@@ -10,8 +10,13 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * GM `.`/`!` parser. P0: .help .dismount (SEC_PLAYER), .die SEC_ADMINISTRATOR,
- * .appear SEC_MODERATOR + GM.LowerSecurity, .additem SEC_ADMINISTRATOR, SQL overlay.
+ * The commands that somebody types in the chat with a dot or an exclamation mark: finds the command, checks whether
+ * this account may use it, and carries it out. The table {@code command} can change the texts and the rights.
+ *
+ * <p>Changes when: a command is added or changes. A command of some size gets a class of its own, as
+ * {@link ThreatCommand}.
+ * <p>Works with: {@code ChatHandler} (hands over the line), {@link GmMode} and {@link ThreatCommand} (larger
+ * commands).
  */
 public final class GmCommands {
     public static final int SEC_PLAYER = 0;

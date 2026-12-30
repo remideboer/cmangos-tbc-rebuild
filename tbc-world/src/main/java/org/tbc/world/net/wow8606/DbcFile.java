@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** WDBC loader. spec/03-protocol/dbc-files.md */
+/** Reads a DBC file of the client as rows of numbers and texts. spec/03-protocol/dbc-files.md */
 public final class DbcFile {
     public final int fieldCount;
     public final int recordSize;

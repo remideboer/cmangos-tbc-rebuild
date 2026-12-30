@@ -12,7 +12,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** dbscripts_on_*. spec/05-domain/scripting-plugin-contract.md */
+/**
+ * The scripts from the tables dbscripts_on_*: per occasion and id the steps to carry out.
+ * spec/05-domain/scripting-plugin-contract.md
+ */
 public final class DbScriptStore {
     private static final Logger log = LoggerFactory.getLogger(DbScriptStore.class);
 

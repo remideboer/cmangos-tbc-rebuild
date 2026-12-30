@@ -12,10 +12,15 @@ import org.tbc.world.training.FreeEquipment;
 import java.util.function.BiConsumer;
 
 /**
- * Crit, dodge, parry and block of the character sheet, without which a player never crits or avoids.
- * CMaNGOS StatSystem.cpp UpdateAllCritPercentages, UpdateDodgePercentage, UpdateParryPercentage and
- * UpdateBlockPercentage. Auras add to the same fields by themselves, so only the change of the base is written.
- * Ratings count, whether they come from gear or from an aura. Haste goes to the attack times and the cast speed.
+ * Crit, dodge, parry and block of the character sheet, without which a player never crits or avoids. CMaNGOS
+ * StatSystem.cpp UpdateAllCritPercentages, UpdateDodgePercentage, UpdateParryPercentage and UpdateBlockPercentage.
+ *
+ * <p>Auras add to the same fields by themselves, so only the change of the base is written. Ratings count, whether
+ * they come from gear or from an aura. Haste goes to the attack times and to the cast time.
+ *
+ * <p>Changes when: the sheet of a player counts a chance in another way.
+ * <p>Works with: {@code CombatRatings} (points to percentages), {@code LevelStats} (what a class gets from agility),
+ * {@code CompanionSheet} (the same for a companion).
  */
 public final class SheetChances {
     private static final int SPELL_PARRY = 3127;

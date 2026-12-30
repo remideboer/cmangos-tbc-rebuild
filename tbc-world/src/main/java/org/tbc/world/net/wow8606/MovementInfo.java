@@ -2,7 +2,14 @@ package org.tbc.world.net.wow8606;
 
 import org.tbc.common.WowBuffer;
 
-/** spec/03-protocol/packets/movement.md — fallTime is always present. */
+/**
+ * How a player moves, as the client tells it and as the server passes it on: position, direction, flags for walking,
+ * jumping and swimming, and the boat it stands on. The fall time is always present.
+ * spec/03-protocol/packets/movement.md
+ *
+ * <p>Changes when: the layout of the movement packets changes.
+ * <p>Works with: {@code MovementHandler} (receives it), {@code Falling} (reads the fall from it).
+ */
 public final class MovementInfo {
     public static final int MOVEFLAG_FORWARD = 0x00000001;
     public static final int MOVEFLAG_BACKWARD = 0x00000002;

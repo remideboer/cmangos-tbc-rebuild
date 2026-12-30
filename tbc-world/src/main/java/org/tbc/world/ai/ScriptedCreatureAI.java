@@ -4,7 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.script.BossScript;
 
-/** ScriptName factory hit. Boss timers + melee. */
+/** The brain of a boss whose {@link BossScript} casts a few spells at fixed intervals. */
 public final class ScriptedCreatureAI implements UnitAI {
     private final BossScript script;
 

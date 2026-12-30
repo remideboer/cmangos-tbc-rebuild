@@ -12,8 +12,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Optional hunter starter kit: Tame Beast, Feed Pet, Dismiss Pet, Beast Lore, Call Pet.
- * Default on. Launcher writes {@code HunterBeastControlSpells}; turning the flag off does not unlearn.
+ * Optional: hunters get their pet spells (tame, feed, dismiss, call, Beast Lore) without the quest for them. On by
+ * default, and it can be switched while the world runs. Turning it off does not unlearn anything.
+ *
+ * <p>Changes when: this starter kit gets other spells, or is switched in another way.
+ * <p>Works with: {@link Conf} ({@code HunterBeastControlSpells}, written by the launcher), {@code LoginBurst} (gives
+ * the spells at login), {@link Companion} (gets them too).
  */
 public final class HunterBeastControl {
     public static final int TAME_BEAST = 1515;

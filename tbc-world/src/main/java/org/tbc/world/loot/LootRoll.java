@@ -11,7 +11,13 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.LongFunction;
 import java.util.function.Predicate;
 
-/** Need, greed or pass on one item of a corpse. CMaNGOS GroupLootRoll; layout in spec/03-protocol/packets/loot.md. */
+/**
+ * Need, greed or pass on one item of a corpse: who voted what, and who wins. CMaNGOS GroupLootRoll; layout in
+ * spec/03-protocol/packets/loot.md.
+ *
+ * <p>Changes when: the rules or the packets of a roll change.
+ * <p>Works with: {@link SharedLoot} (starts it and gives the item to the winner).
+ */
 public final class LootRoll {
     public static final int TIMEOUT_MS = 60_000;
     public static final int PASS = 0;

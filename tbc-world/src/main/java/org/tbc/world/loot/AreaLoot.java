@@ -25,9 +25,13 @@ import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /**
- * While a companion is out, take tagged corpse loot within a short walk of the player. What a group shares is left alone.
- * Bags fill the player, then each companion in slot order. Higher rarity wins a slot;
- * inside a rarity the fitting stack worth the most copper wins.
+ * Custom: while a companion is out, the loot of the player's own kills nearby is picked up at once. What a group
+ * shares is left alone. Bags fill the player, then each companion in slot order. Higher rarity wins a slot; inside a
+ * rarity the fitting stack worth the most copper wins.
+ *
+ * <p>Changes when: what is picked up, from how far, or who gets it changes.
+ * <p>Works with: {@code CompanionBehavior} (asks every so often), {@link LootSlot} (what lies on a corpse),
+ * {@code Content} (puts items in bags), {@link Deviation} (whether it is on).
  */
 public final class AreaLoot {
     public static final float RANGE = 15f;
