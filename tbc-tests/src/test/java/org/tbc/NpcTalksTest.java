@@ -212,7 +212,8 @@ class NpcTalksTest extends NpcScriptFixture {
     void aWandererStandsStillToo() {
         npc.motion.moveRandom(10);
         run(3_000);
-        client.heartbeat(world, npc.x - 2, npc.y, npc.z, 0);
+        // Behind its back: it wanders in any direction, and one that already looks at the player does not turn.
+        client.heartbeat(world, npc.x - 2 * (float) Math.cos(npc.o), npc.y - 2 * (float) Math.sin(npc.o), npc.z, 0);
         moves();
         say(Opcodes.CMSG_GOSSIP_HELLO);
         assertEquals(toPlayer(), moves().getLast().angle(), 0.01);
