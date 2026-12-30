@@ -84,10 +84,10 @@ class MeleeTableTest {
         v.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         // Same-level NPC miss 5%; roll 0.045 is miss without hit.
         assertEquals(MeleeTable.Outcome.MISS, table(0.045).rollOne(a, v, 2, 2).outcome());
-        a.adjustWeaponHitChance(Unit.BASE_ATTACK, 1f);
+        a.chances.adjustWeaponHitChance(Unit.BASE_ATTACK, 1f);
         // +1% hit → miss 4%; same roll is dodge (next band).
         assertEquals(MeleeTable.Outcome.DODGE, table(0.045).rollOne(a, v, 2, 2).outcome());
-        a.adjustWeaponHitChance(Unit.OFF_ATTACK, 1f);
+        a.chances.adjustWeaponHitChance(Unit.OFF_ATTACK, 1f);
         assertEquals(MeleeTable.Outcome.DODGE, table(0.045).rollOne(a, v, 2, 2, true).outcome());
     }
 
@@ -114,10 +114,10 @@ class MeleeTableTest {
         pet.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         assertEquals(MeleeTable.Outcome.CRIT, table(0.22).rollOne(pet, pet(), 2, 2).outcome());
         assertEquals(MeleeTable.Outcome.HIT, table(0.27).rollOne(pet, pet(), 2, 2).outcome());
-        pet.adjustCritChance(10);
+        pet.chances.adjustCritChance(10);
         assertEquals(MeleeTable.Outcome.CRIT, table(0.27).rollOne(pet, pet(), 2, 2).outcome());
         Creature quick = pet();
-        quick.adjustDodge(9);
+        quick.chances.adjustDodge(9);
         assertEquals(MeleeTable.Outcome.DODGE, table(0.18).rollOne(pet, quick, 2, 2).outcome());
     }
 
@@ -309,14 +309,14 @@ class MeleeTableTest {
         Creature body = leveled(10);
         body.playerControlledPet = true;
         body.representedCharacter = new Player();
-        body.adjustDodge(3f);
-        body.adjustParry(3f);
+        body.chances.adjustDodge(3f);
+        body.chances.adjustParry(3f);
         assertEquals(0.03, MeleeTable.dodgeChance(foe, body, false), 0.0001);
         assertEquals(0, MeleeTable.parryChance(foe, body, false), 0.0001);
         body.representedCharacter.setFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE, 5f);
         assertEquals(0.08, MeleeTable.parryChance(foe, body, false), 0.0001);
         body.representedCharacter.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE, 12f);
-        body.adjustCritChance(4f);
+        body.chances.adjustCritChance(4f);
         assertEquals(0.16, MeleeTable.critChance(body, foe, false), 0.0001);
         assertEquals(0.04, MeleeTable.critChance(body, foe, true), 0.0001);
     }
@@ -510,10 +510,10 @@ class MeleeTableTest {
         v.setInt(UpdateFields.UNIT_FIELD_STAT0, 100);
         double parry = MeleeTable.parryChance(a, v, false);
         double block = MeleeTable.blockChance(a, v);
-        v.adjustParry(50);
+        v.chances.adjustParry(50);
         assertEquals(parry + 0.5, MeleeTable.parryChance(a, v, false), 0.0001);
-        v.adjustParry(-50);
-        v.adjustBlock(75);
+        v.chances.adjustParry(-50);
+        v.chances.adjustBlock(75);
         assertEquals(parry, MeleeTable.parryChance(a, v, false), 0.0001);
         assertEquals(block + 0.75, MeleeTable.blockChance(a, v), 0.0001);
         MeleeTable.Result r = table(0.7).rollOne(a, v, 100, 100);
@@ -530,12 +530,12 @@ class MeleeTableTest {
         Player v = new Player();
         v.level = 1;
         v.setHealth(100);
-        v.sit();
+        v.posture.sit();
         assertEquals(MeleeTable.Outcome.MISS, table(0.01).rollOne(a, v, 2, 2).outcome());
         MeleeTable.Result r = table(0.06).rollOne(a, v, 2, 2);
         assertEquals(MeleeTable.Outcome.CRIT, r.outcome());
         assertEquals(4, r.damage());
-        v.stand();
+        v.posture.stand();
         v.setFloat(org.tbc.world.net.wow8606.UpdateFields.PLAYER_DODGE_PERCENTAGE, 5f);
         assertEquals(MeleeTable.Outcome.DODGE, table(0.06).rollOne(a, v, 2, 2).outcome());
     }
@@ -700,7 +700,7 @@ class MeleeTableTest {
         Creature v = new Creature();
         v.level = 1;
         double base = MeleeTable.dodgeChance(a, v, false);
-        a.applyEnemyDodgeMod(-2, true);
+        a.chances.applyEnemyDodgeMod(-2, true);
         assertEquals(base - 0.02, MeleeTable.dodgeChance(a, v, false), 0.0001);
     }
 
@@ -749,7 +749,7 @@ class MeleeTableTest {
         rating(victim, CombatRatings.CR_CRIT_TAKEN_MELEE, 3_940);
         assertEquals(150, CritRules.damage(a, victim, 100, 2f, CritRules.Blow.MELEE, 1), "never more than a quarter off");
         assertEquals(200, CritRules.damage(a, victim, 100, 2f, CritRules.Blow.RANGED, 1));
-        victim.applyAttackerSpellCritChanceMod(4, 10, true);
+        victim.chances.applyAttackerSpellCritChanceMod(4, 10, true);
         assertEquals(10f, CritRules.chance(victim, CritRules.Blow.SPELL, 4));
         assertEquals(0f, CritRules.chance(victim, CritRules.Blow.SPELL, 2));
     }
@@ -774,17 +774,17 @@ class MeleeTableTest {
         double dodgeBase = MeleeTable.dodgeChance(a, v, false);
         double parryBase = MeleeTable.parryChance(a, v, false);
         double blockBase = MeleeTable.blockChance(a, v);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, -2, true);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_PARRY, -2, true);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 3, true);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, -2, true);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_PARRY, -2, true);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 3, true);
         assertEquals(dodgeBase - 0.02, MeleeTable.dodgeChance(a, v, false), 0.0001);
         assertEquals(parryBase - 0.02, MeleeTable.parryChance(a, v, false), 0.0001);
         assertEquals(blockBase + 0.03, MeleeTable.blockChance(a, v), 0.0001);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 3, false);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, -100, true);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 3, false);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, -100, true);
         assertEquals(0, MeleeTable.blockChance(a, v), 0.0001);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, -100, false);
-        a.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 200, true);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, -100, false);
+        a.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_BLOCKS, 200, true);
         assertEquals(1, MeleeTable.blockChance(a, v), 0.0001);
     }
 
@@ -833,7 +833,7 @@ class MeleeTableTest {
 
             Player sitting = new Player();
             sitting.level = 20;
-            sitting.sit();
+            sitting.posture.sit();
             assertEquals(MeleeTable.Outcome.HIT, table(0.99).rollOne(a, sitting, 2, 2, false).outcome());
             assertEquals(MeleeTable.Outcome.HIT, table(0.99).rollOne(a, sitting, 2, 2, true).outcome());
 

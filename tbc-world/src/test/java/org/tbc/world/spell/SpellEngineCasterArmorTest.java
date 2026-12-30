@@ -5,10 +5,10 @@ import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -74,7 +74,7 @@ class SpellEngineCasterArmorTest {
         stealthed.x = 0;
         stealthed.y = 0;
         equipSlot(stealthed, 4, 900_003);
-        stealthed.setVisibility(Unit.Visibility.GROUP_STEALTH);
+        stealthed.concealment.setVisibility(Concealment.Visibility.GROUP_STEALTH);
         Player observer = new Player();
         observer.guid = 99L;
         observer.x = 5;

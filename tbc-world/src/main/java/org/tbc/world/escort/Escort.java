@@ -12,6 +12,7 @@ import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -127,7 +128,7 @@ public final class Escort {
         npc.setInt(UpdateFields.UNIT_FIELD_FLAGS, npc.getInt(UpdateFields.UNIT_FIELD_FLAGS) & ~plan.exposed);
         show(UpdateFields.UNIT_NPC_FLAGS, UpdateFields.UNIT_FIELD_FLAGS);
         if (trail != null) {
-            stand(Unit.UNIT_STAND_STATE_STAND);
+            stand(Posture.UNIT_STAND_STATE_STAND);
             npc.scriptedMotion(MotionMaster.IDLE, 0, List.of());
             plan.start.run(this);
             return;
@@ -137,7 +138,7 @@ public final class Escort {
             return;
         }
         after(START_DELAY_MS, e -> {
-            npc.applyStandState(Unit.UNIT_STAND_STATE_STAND);
+            npc.posture.applyStandState(Posture.UNIT_STAND_STATE_STAND);
             show(UpdateFields.UNIT_FIELD_BYTES_1);
             npc.motion.moveWaypointOnce(way);
             npc.motion.running(plan.runs);
@@ -919,7 +920,7 @@ public final class Escort {
     }
 
     void stand(int state) {
-        npc.applyStandState(state);
+        npc.posture.applyStandState(state);
         show(UpdateFields.UNIT_FIELD_BYTES_1);
     }
 

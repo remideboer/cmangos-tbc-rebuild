@@ -23,7 +23,7 @@ class AuraEngineModAttackerMeleeHitChanceTest {
         victim.setHealth(100);
         eng.apply(victim, victim, HIT);
         assertTrue(victim.hasAura(999184));
-        assertEquals(-5, victim.attackerMeleeHitChanceBonus());
+        assertEquals(-5, victim.chances.attackerMeleeHitChanceBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModAttackerMeleeHitChanceTest {
         victim.setHealth(100);
         eng.apply(victim, victim, HIT);
         eng.auras().unapply(victim, HIT);
-        assertEquals(0, victim.attackerMeleeHitChanceBonus());
+        assertEquals(0, victim.chances.attackerMeleeHitChanceBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModAttackerMeleeHitChanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, HIT);
-        assertEquals(0, dead.attackerMeleeHitChanceBonus());
+        assertEquals(0, dead.chances.attackerMeleeHitChanceBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999291, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.attackerMeleeHitChanceBonus());
+        assertEquals(0, player.chances.attackerMeleeHitChanceBonus());
         new AuraEngine().apply(null, HIT);
         new AuraEngine().unapply(null, HIT);
     }

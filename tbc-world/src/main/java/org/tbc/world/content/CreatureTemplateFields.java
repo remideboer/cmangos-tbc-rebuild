@@ -1,5 +1,6 @@
 package org.tbc.world.content;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -90,7 +91,7 @@ public final class CreatureTemplateFields {
         if (c == null || c.corpseRemoved) {
             return false;
         }
-        boolean hidden = c.invisible || c.visibility() == Unit.Visibility.GROUP_STEALTH;
+        boolean hidden = c.invisible || c.concealment.visibility() == Concealment.Visibility.GROUP_STEALTH;
         if (viewer == null) {
             return !hidden;
         }

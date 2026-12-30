@@ -31,10 +31,10 @@ class AuraEngineDamageShieldTest {
         Player player = new Player();
         eng.apply(player, player, THORNS);
         assertTrue(player.hasAura(467));
-        assertEquals(1, player.damageShields().size());
-        assertEquals(467, player.damageShields().get(0).spellId());
-        assertEquals(10, player.damageShields().get(0).amount());
-        assertEquals(8, player.damageShields().get(0).schoolMask());
+        assertEquals(1, player.answers.damageShields().size());
+        assertEquals(467, player.answers.damageShields().get(0).spellId());
+        assertEquals(10, player.answers.damageShields().get(0).amount());
+        assertEquals(8, player.answers.damageShields().get(0).schoolMask());
     }
 
     @Test
@@ -70,7 +70,7 @@ class AuraEngineDamageShieldTest {
         shielded.guid = 2L;
         eng.apply(shielded, shielded, THORNS);
         eng.auras().unapply(shielded, THORNS);
-        assertTrue(shielded.damageShields().isEmpty());
+        assertTrue(shielded.answers.damageShields().isEmpty());
 
         Creature attacker = new Creature();
         attacker.guid = 10L;
@@ -103,6 +103,6 @@ class AuraEngineDamageShieldTest {
         eng.apply(zero, zero, new SpellInfo(
                 468, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DAMAGE_SHIELD,
                 8, 0, 0, 0, 0f));
-        assertTrue(zero.damageShields().isEmpty());
+        assertTrue(zero.answers.damageShields().isEmpty());
     }
 }

@@ -1,7 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,13 +24,13 @@ class AuraEngineDetectStealthTest {
         observer.guid = 1;
         Player stealthed = new Player();
         stealthed.guid = 2;
-        stealthed.setVisibility(Unit.Visibility.GROUP_STEALTH);
+        stealthed.concealment.setVisibility(Concealment.Visibility.GROUP_STEALTH);
 
-        assertFalse(stealthed.isVisibleTo(observer));
+        assertFalse(stealthed.concealment.isVisibleTo(observer));
         eng.apply(observer, observer, SHADOW_SIGHT);
         assertTrue(observer.hasAura(999228));
-        assertTrue(observer.hasDetectStealth());
-        assertTrue(stealthed.isVisibleTo(observer));
+        assertTrue(observer.concealment.hasDetectStealth());
+        assertTrue(stealthed.concealment.isVisibleTo(observer));
     }
 
     @Test
@@ -40,11 +40,11 @@ class AuraEngineDetectStealthTest {
         observer.guid = 1;
         Player stealthed = new Player();
         stealthed.guid = 2;
-        stealthed.setVisibility(Unit.Visibility.GROUP_STEALTH);
+        stealthed.concealment.setVisibility(Concealment.Visibility.GROUP_STEALTH);
         eng.apply(observer, observer, SHADOW_SIGHT);
         eng.auras().unapply(observer, SHADOW_SIGHT);
-        assertFalse(observer.hasDetectStealth());
-        assertFalse(stealthed.isVisibleTo(observer));
+        assertFalse(observer.concealment.hasDetectStealth());
+        assertFalse(stealthed.concealment.isVisibleTo(observer));
     }
 
     @Test
@@ -55,6 +55,6 @@ class AuraEngineDetectStealthTest {
         new AuraEngine().apply(player, new SpellInfo(
                 999229, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DETECT_STEALTH,
                 0, 0, 0, 0, 0f, 0));
-        assertFalse(player.hasDetectStealth());
+        assertFalse(player.concealment.hasDetectStealth());
     }
 }

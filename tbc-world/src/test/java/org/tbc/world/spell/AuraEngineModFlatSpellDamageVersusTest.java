@@ -25,8 +25,8 @@ class AuraEngineModFlatSpellDamageVersusTest {
         player.setHealth(100);
         eng.apply(player, player, FLAT_VERSUS);
         assertTrue(player.hasAura(999180));
-        assertEquals(25, player.flatSpellDamageVersusBonus(BEAST_MASK));
-        assertEquals(0, player.flatSpellDamageVersusBonus(2));
+        assertEquals(25, player.damageDone.flatSpellDamageVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.flatSpellDamageVersusBonus(2));
     }
 
     @Test
@@ -36,7 +36,7 @@ class AuraEngineModFlatSpellDamageVersusTest {
         player.setHealth(100);
         eng.apply(player, player, FLAT_VERSUS);
         eng.auras().unapply(player, FLAT_VERSUS);
-        assertEquals(0, player.flatSpellDamageVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.flatSpellDamageVersusBonus(BEAST_MASK));
     }
 
     @Test
@@ -45,7 +45,7 @@ class AuraEngineModFlatSpellDamageVersusTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, FLAT_VERSUS);
-        assertEquals(0, dead.flatSpellDamageVersusBonus(BEAST_MASK));
+        assertEquals(0, dead.damageDone.flatSpellDamageVersusBonus(BEAST_MASK));
 
         Player player = new Player();
         player.setHealth(100);
@@ -55,7 +55,7 @@ class AuraEngineModFlatSpellDamageVersusTest {
         eng.apply(player, player, new SpellInfo(
                 999190, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS,
                 0, 0, 25, 25, 0f, 0));
-        assertEquals(0, player.flatSpellDamageVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.flatSpellDamageVersusBonus(BEAST_MASK));
         new AuraEngine().apply(null, FLAT_VERSUS);
         new AuraEngine().unapply(null, FLAT_VERSUS);
     }

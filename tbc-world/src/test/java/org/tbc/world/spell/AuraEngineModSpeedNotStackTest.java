@@ -3,7 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
@@ -37,8 +37,8 @@ class AuraEngineModSpeedNotStackTest {
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(0, pkt.getU32());
         assertEquals(0, pkt.getU8());
-        assertEquals(Unit.BASE_RUN_SPEED * 1.5f, pkt.getFloat(), 0.001f);
-        assertEquals(Unit.BASE_RUN_SPEED * 1.5f, target.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 1.5f, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 1.5f, target.runSpeed(), 0.001f);
     }
 
     @Test
@@ -54,7 +54,7 @@ class AuraEngineModSpeedNotStackTest {
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());
         assertEquals(0, pkt.getU8());
-        assertEquals(Unit.BASE_RUN_SPEED, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED, pkt.getFloat(), 0.001f);
     }
 
     @Test
@@ -66,7 +66,7 @@ class AuraEngineModSpeedNotStackTest {
         new SpellEngine().apply(new Player(), mob, SPEED_NOT_STACK);
         WowBuffer pkt = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_SET_RUN_SPEED));
         assertEquals(mob.guid, pkt.getPackedGuid());
-        assertEquals(Unit.BASE_RUN_SPEED * 1.5f, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 1.5f, pkt.getFloat(), 0.001f);
     }
 
     @Test
@@ -76,7 +76,7 @@ class AuraEngineModSpeedNotStackTest {
         new AuraEngine().apply(p, new SpellInfo(
                 999172, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPEED_NOT_STACK,
                 0, 0, 0, 0, 0f));
-        assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
     }
 
     private static Sink login(World world, String name) {

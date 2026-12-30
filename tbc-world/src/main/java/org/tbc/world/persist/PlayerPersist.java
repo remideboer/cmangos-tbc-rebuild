@@ -177,7 +177,7 @@ public final class PlayerPersist {
             d.auras.add(new org.tbc.world.entity.Unit.Aura(
                     a.spellId(), a.durationMs(), a.stacks(), a.mechanic(),
                     a.expireAtMs(), a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
-            d.applied.remember(a.spellId(), src.worthOf(a));
+            d.applied.remember(a.spellId(), src.shields.worthOf(a));
         }
         d.charges.putAll(src.charges);
     }

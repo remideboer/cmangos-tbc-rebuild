@@ -11,6 +11,7 @@ import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -156,7 +157,7 @@ final class ShadowfangKeepInstance extends InstanceScript {
         Creature vincent = creature(NPC_VINCENT);
         if (vincent != null) {
             vincent.unkillable = true;
-            vincent.applyStandState(Unit.UNIT_STAND_STATE_STAND);
+            vincent.posture.applyStandState(Posture.UNIT_STAND_STATE_STAND);
         }
         Creature arugal = creature(NPC_ARUGAL);
         if (arugal != null) {
@@ -348,8 +349,8 @@ final class ShadowfangKeepInstance extends InstanceScript {
     }
 
     private void stand(Creature c, int state) {
-        if (c.standState() != state) {
-            c.applyStandState(state);
+        if (c.posture.standState() != state) {
+            c.posture.applyStandState(state);
             act().show(c, UpdateFields.UNIT_FIELD_BYTES_1);
         }
     }
@@ -368,7 +369,7 @@ final class ShadowfangKeepInstance extends InstanceScript {
             world.enterEvadeMode(map, vincent, act());
             act().say(vincent, null, VINCENT_FALLS);
         } else if (vincent.inCombat) {
-            stand(vincent, Unit.UNIT_STAND_STATE_STAND);
+            stand(vincent, Posture.UNIT_STAND_STATE_STAND);
         } else if (introDone && !vincent.evading) {
             stand(vincent, STAND_STATE_DEAD);
         }

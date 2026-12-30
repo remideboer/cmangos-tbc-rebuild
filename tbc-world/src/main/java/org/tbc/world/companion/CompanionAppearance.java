@@ -68,8 +68,8 @@ public final class CompanionAppearance {
      */
     static void dress(Creature body, Player snap, ItemCatalog mgr) {
         int flags = body.getInt(UpdateFields.UNIT_FIELD_FLAGS_2);
-        body.setInt(UpdateFields.UNIT_FIELD_FLAGS_2, body.showsForm() ? flags & ~UNIT_FLAG2_CLONED : flags | UNIT_FLAG2_CLONED);
-        if (body.showsForm()) {
+        body.setInt(UpdateFields.UNIT_FIELD_FLAGS_2, body.looks.showsForm() ? flags & ~UNIT_FLAG2_CLONED : flags | UNIT_FLAG2_CLONED);
+        if (body.looks.showsForm()) {
             for (int slot = 0; slot < 3; slot++) {
                 body.clearVirtualItem(slot);
             }

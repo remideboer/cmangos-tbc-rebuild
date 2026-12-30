@@ -52,7 +52,7 @@ class SpellResistTest extends NpcScriptFixture {
     @Test
     void aSlowAgainstFrostResistanceIsResistedAndStillStartsTheFight() {
         resist(enemy, FROST, 350);
-        enemy.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
+        enemy.resistance.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
         client.castSpell(world, CHILL, 1, enemy.guid);
 
         assertFalse(enemy.hasAura(CHILL));
@@ -99,7 +99,7 @@ class SpellResistTest extends NpcScriptFixture {
     @Test
     void theSlowOfAnEnemyIsResisted() {
         resist(p, FROST, 350);
-        p.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
+        p.resistance.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
         world.creatureCast(enemy, p, CHILL);
         assertFalse(p.hasAura(CHILL));
         assertEquals(RESIST, goMiss(CHILL, p.guid));
@@ -152,7 +152,7 @@ class SpellResistTest extends NpcScriptFixture {
     /** TP-SL34-336: ALWAYS_HIT, and Taunt with the hit chance of a weapon, need no spell hit. */
     @Test
     void anUnavoidableSpellIgnoresTheMissChanceButNotTheResistance() {
-        p.adjustSpellHitChance(-200f);
+        p.chances.adjustSpellHitChance(-200f);
         resist(enemy, FIRE, 350);
         client.castSpell(world, FIREBALL, 1, enemy.guid);
         assertEquals(RESIST, goMiss(FIREBALL, enemy.guid));
@@ -170,7 +170,7 @@ class SpellResistTest extends NpcScriptFixture {
     @Test
     void aTalentCanMakeSpellsOfASchoolHitMoreOften() {
         int talent = 99_204;
-        p.adjustSpellHitChance(-200f);
+        p.chances.adjustSpellHitChance(-200f);
         resist(enemy, FIRE, 350);
         resist(enemy, FROST, 350);
         world.spells.catalog.putTemplate(talent, SpellEngine.EFFECT_APPLY_AURA,
@@ -188,7 +188,7 @@ class SpellResistTest extends NpcScriptFixture {
     @Test
     void whatHelpsIsNeverResisted() {
         resist(enemy, FROST, 350);
-        enemy.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
+        enemy.resistance.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
         world.spells.rules.auraTargets.put(CHILL, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {21, 0, 0}, new int[3]));
         client.castSpell(world, CHILL, 1, enemy.guid);
@@ -210,7 +210,7 @@ class SpellResistTest extends NpcScriptFixture {
         petCast(FIREBALL);
         assertHurt(enemy, 80, 20);
         resist(enemy, FROST, 350);
-        enemy.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
+        enemy.resistance.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
         client.clear();
         petCast(CHILL);
         assertFalse(enemy.hasAura(CHILL));
@@ -237,7 +237,7 @@ class SpellResistTest extends NpcScriptFixture {
         world.spells.rules.resists.put(FIREBALL, MAGIC, DISPEL_MAGIC, 0, 0, 0,
                 new SpellResists.Effect(SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, ENEMY, 0, 0),
                 new SpellResists.Effect(SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, ENEMY, 0, 0));
-        enemy.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
+        enemy.resistance.applyDebuffResistanceMod(DISPEL_MAGIC, HALF, true);
         client.clear();
         companionActs();
         assertTrue(packets(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG).isEmpty());

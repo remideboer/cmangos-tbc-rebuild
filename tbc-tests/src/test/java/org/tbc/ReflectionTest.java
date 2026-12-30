@@ -59,7 +59,7 @@ class ReflectionTest extends NpcScriptFixture {
         world.creatureCast(mage, mage, REFLECTION);
         if (who == p) {
             mage.auras.clear();
-            mage.applyReflectSpells(100, false);
+            mage.answers.applyReflectSpells(100, false);
             client.castSpell(world, REFLECTION, 1, p.guid);
         }
         client.clear();

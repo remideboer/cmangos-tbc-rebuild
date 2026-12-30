@@ -31,9 +31,9 @@ class AuraEngineReflectSpellsSchoolTest {
         eng.apply(player, player, FIRE_REFLECT);
 
         assertTrue(player.hasAura(999174));
-        assertEquals(40, player.reflectChance(4));
-        assertEquals(0, player.reflectChance(1));
-        assertEquals(0, player.reflectChance());
+        assertEquals(40, player.answers.reflectChance(4));
+        assertEquals(0, player.answers.reflectChance(1));
+        assertEquals(0, player.answers.reflectChance());
     }
 
     @Test
@@ -43,9 +43,9 @@ class AuraEngineReflectSpellsSchoolTest {
         player.setHealth(100);
         eng.apply(player, player, REFLECT_ALL);
         eng.apply(player, player, FIRE_REFLECT);
-        assertEquals(140, player.reflectChance(4));
-        assertEquals(100, player.reflectChance(1));
-        assertEquals(100, player.reflectChance());
+        assertEquals(140, player.answers.reflectChance(4));
+        assertEquals(100, player.answers.reflectChance(1));
+        assertEquals(100, player.answers.reflectChance());
     }
 
     @Test
@@ -55,7 +55,7 @@ class AuraEngineReflectSpellsSchoolTest {
         player.setHealth(100);
         eng.apply(player, player, FIRE_REFLECT);
         eng.auras().unapply(player, FIRE_REFLECT);
-        assertEquals(0, player.reflectChance(4));
+        assertEquals(0, player.answers.reflectChance(4));
     }
 
     @Test
@@ -64,18 +64,18 @@ class AuraEngineReflectSpellsSchoolTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, FIRE_REFLECT);
-        assertEquals(0, dead.reflectChance(4));
+        assertEquals(0, dead.answers.reflectChance(4));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999175, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL,
                 0, 0, 0, 0, 0f, 4));
-        assertEquals(0, player.reflectChance(4));
+        assertEquals(0, player.answers.reflectChance(4));
         eng.apply(player, player, new SpellInfo(
                 999176, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(0, player.reflectChance(4));
+        assertEquals(0, player.answers.reflectChance(4));
         new AuraEngine().apply(null, FIRE_REFLECT);
         new AuraEngine().unapply(null, FIRE_REFLECT);
     }

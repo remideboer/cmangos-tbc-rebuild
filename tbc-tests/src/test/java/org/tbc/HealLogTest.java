@@ -75,7 +75,7 @@ class HealLogTest {
     /** A bonus makes a heal larger than its base; that alone is not a critical heal. */
     @Test
     void aHealAboveItsBaseIsNotCritical() {
-        p.applyHealingTakenPctMod(100, true);
+        p.healing.applyHealingTakenPctMod(100, true);
         assertHeal(FLASH, FLASH, 500, 730, false);
     }
 

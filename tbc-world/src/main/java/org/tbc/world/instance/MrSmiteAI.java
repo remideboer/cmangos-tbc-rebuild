@@ -6,6 +6,7 @@ import org.tbc.world.ai.UnitAI;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -99,7 +100,7 @@ final class MrSmiteAI implements UnitAI {
         if (step != Step.SWORD) {
             step = Step.SWORD;
             c.combatMovement = true;
-            posture(c, act, Unit.UNIT_STAND_STATE_STAND, SHEATH_MELEE);
+            posture(c, act, Posture.UNIT_STAND_STATE_STAND, SHEATH_MELEE);
             act.removeAura(c, SPELL_THRASH);
             act.removeAura(c, SPELL_HAMMER);
             act.equipDefault(c);
@@ -144,7 +145,7 @@ final class MrSmiteAI implements UnitAI {
     private void kneel(Creature c, CreatureCasts act) {
         step = Step.KNEELING;
         waitMs = KNEEL_MS;
-        posture(c, act, Unit.UNIT_STAND_STATE_KNEEL, SHEATH_UNARMED);
+        posture(c, act, Posture.UNIT_STAND_STATE_KNEEL, SHEATH_UNARMED);
         act.equip(c, 0, 0);
     }
 
@@ -157,7 +158,7 @@ final class MrSmiteAI implements UnitAI {
         } else {
             act.equip(c, ITEM_AXE, ITEM_AXE);
         }
-        posture(c, act, Unit.UNIT_STAND_STATE_STAND, SHEATH_UNARMED);
+        posture(c, act, Posture.UNIT_STAND_STATE_STAND, SHEATH_UNARMED);
     }
 
     private void resume(Creature c, Unit victim, CreatureCasts act, Runnable evade) {
@@ -166,7 +167,7 @@ final class MrSmiteAI implements UnitAI {
             evade.run();
             return;
         }
-        posture(c, act, Unit.UNIT_STAND_STATE_STAND, SHEATH_MELEE);
+        posture(c, act, Posture.UNIT_STAND_STATE_STAND, SHEATH_MELEE);
         step = c.health() * 100 / Math.max(1, c.maxHealth()) < HAMMER_PERCENT ? Step.HAMMER : Step.AXES;
         if (step == Step.AXES) {
             act.cast(c, c, SPELL_THRASH);

@@ -26,8 +26,8 @@ class AuraEngineStateImmunityTest {
         eng.apply(player, player, IMMUNE_STUN);
 
         assertTrue(player.hasAura(999138));
-        assertTrue(player.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_STUN));
-        assertFalse(player.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_ROOT));
+        assertTrue(player.immunities.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_STUN));
+        assertFalse(player.immunities.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_ROOT));
     }
 
     @Test
@@ -37,7 +37,7 @@ class AuraEngineStateImmunityTest {
         player.setHealth(100);
         eng.apply(player, player, IMMUNE_STUN);
         eng.auras().unapply(player, IMMUNE_STUN);
-        assertFalse(player.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_STUN));
+        assertFalse(player.immunities.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_STUN));
     }
 
     @Test
@@ -46,14 +46,14 @@ class AuraEngineStateImmunityTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, IMMUNE_STUN);
-        assertFalse(dead.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_STUN));
+        assertFalse(dead.immunities.isImmuneToAura(AuraEngine.SPELL_AURA_MOD_STUN));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999139, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_STATE_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
-        assertFalse(player.isImmuneToAura(0));
+        assertFalse(player.immunities.isImmuneToAura(0));
         new AuraEngine().apply(null, IMMUNE_STUN);
         new AuraEngine().unapply(null, IMMUNE_STUN);
     }

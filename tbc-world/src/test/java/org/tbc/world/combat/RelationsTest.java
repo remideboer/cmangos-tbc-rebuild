@@ -1,6 +1,7 @@
 package org.tbc.world.combat;
 
 import org.tbc.world.ai.FactorySelector;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -219,12 +220,12 @@ class RelationsTest {
     void canAggroOnSightWhenTargetHidesShouldBeFalse() {
         setFaction(c, 14);
         assertTrue(Combat.canAggroOnSight(c, p, factions));
-        p.setVisibility(Unit.Visibility.GROUP_INVISIBILITY);
+        p.concealment.setVisibility(Concealment.Visibility.GROUP_INVISIBILITY);
         assertFalse(Combat.canAggroOnSight(c, p, factions));
-        p.setVisibility(Unit.Visibility.GROUP_STEALTH);
-        p.addStealthStrength(0, 100);
+        p.concealment.setVisibility(Concealment.Visibility.GROUP_STEALTH);
+        p.concealment.addStealthStrength(0, 100);
         assertFalse(Combat.canAggroOnSight(c, p, factions));
-        c.applyDetectStealth(true);
+        c.concealment.applyDetectStealth(true);
         assertTrue(Combat.canAggroOnSight(c, p, factions));
     }
 }

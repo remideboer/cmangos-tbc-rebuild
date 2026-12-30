@@ -63,10 +63,10 @@ final class AuraHolderRefresh {
         if ((engine.catalog.auraInterruptFlags(spellId) & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) == 0) {
             return false;
         }
-        if (target.isSitState()) {
+        if (target.posture.isSitState()) {
             return false;
         }
-        target.sit();
+        target.posture.sit();
         engine.satFromStandingCancel = true;
         return true;
     }

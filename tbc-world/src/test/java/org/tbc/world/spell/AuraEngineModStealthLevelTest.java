@@ -1,7 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,8 +28,8 @@ class AuraEngineModStealthLevelTest {
         player.setHealth(100);
         eng.apply(player, player, STEALTH_LVL);
         assertTrue(player.hasAura(999302));
-        assertEquals(75, player.stealthStrength(STEALTH_NORMAL));
-        assertEquals(0, player.stealthStrength(STEALTH_TRAP));
+        assertEquals(75, player.concealment.stealthStrength(STEALTH_NORMAL));
+        assertEquals(0, player.concealment.stealthStrength(STEALTH_TRAP));
     }
 
     @Test
@@ -39,7 +39,7 @@ class AuraEngineModStealthLevelTest {
         player.setHealth(100);
         eng.apply(player, player, STEALTH_LVL);
         eng.auras().unapply(player, STEALTH_LVL);
-        assertEquals(0, player.stealthStrength(STEALTH_NORMAL));
+        assertEquals(0, player.concealment.stealthStrength(STEALTH_NORMAL));
     }
 
     @Test
@@ -48,18 +48,18 @@ class AuraEngineModStealthLevelTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, STEALTH_LVL);
-        assertEquals(0, dead.stealthStrength(STEALTH_NORMAL));
+        assertEquals(0, dead.concealment.stealthStrength(STEALTH_NORMAL));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999303, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH_LEVEL,
                 0, 0, 0, 0, 0f, STEALTH_NORMAL));
-        assertEquals(0, player.stealthStrength(STEALTH_NORMAL));
+        assertEquals(0, player.concealment.stealthStrength(STEALTH_NORMAL));
         eng.apply(player, player, new SpellInfo(
                 999304, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH_LEVEL,
-                0, 0, 75, 75, 0f, Unit.STEALTH_TYPE_MAX));
-        assertEquals(0, player.stealthStrength(STEALTH_NORMAL));
+                0, 0, 75, 75, 0f, Concealment.STEALTH_TYPE_MAX));
+        assertEquals(0, player.concealment.stealthStrength(STEALTH_NORMAL));
         new AuraEngine().apply(null, STEALTH_LVL);
         new AuraEngine().unapply(null, STEALTH_LVL);
     }

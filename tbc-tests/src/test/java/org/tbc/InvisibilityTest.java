@@ -1,5 +1,6 @@
 package org.tbc;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.spell.AuraRemoval;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,7 +11,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.content.CreatureAddon;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
@@ -122,7 +122,7 @@ class InvisibilityTest extends NpcScriptFixture {
                 0, 3_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         aura(INVISIBILITY, AuraEngine.SPELL_AURA_MOD_INVISIBILITY, 340, ORDINARY);
         give(FADING);
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
         AuraRemoval.cancel(p, FADING);
         AuraRemoval.unapply(world.spells, p, FADING);
         run(4_000);
@@ -131,7 +131,7 @@ class InvisibilityTest extends NpcScriptFixture {
         run(3_500);
         assertFalse(p.hasAura(FADING));
         assertTrue(p.hasAura(INVISIBILITY));
-        assertEquals(Unit.Visibility.GROUP_INVISIBILITY, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_INVISIBILITY, p.concealment.visibility());
     }
 
     /** It stands a few yards away, and the client has not been told about it. */

@@ -50,7 +50,7 @@ public final class SpiritOfRedemption {
         GameMap map = world.mapOf(p);
         p.redemption = Player.Redemption.SPIRIT;
         CastInterrupt.stop(world.spells, p);
-        p.stand();
+        p.posture.stand();
         DeathAuras.clear(world, p);
         DeathHandler.gearSuffers(p.session, p);
         MeleeHitService.haterLoses(world, map, null, p);

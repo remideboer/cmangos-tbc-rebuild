@@ -8,7 +8,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.Conf;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.Deviation;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -41,7 +41,7 @@ class CalmPaceTest extends NpcScriptFixture {
     void settingsBack() {
         Deviation.reset();
         CalmPace.speed(CalmPace.DEFAULT_SPEED);
-        CalmPace.walk(Unit.BASE_WALK_SPEED);
+        CalmPace.walk(Speeds.BASE_WALK_SPEED);
     }
 
     /** What the last speed packet tells the client. */
@@ -202,7 +202,7 @@ class CalmPaceTest extends NpcScriptFixture {
 
     private float walking(Path dir, String value) throws Exception {
         configure(dir, "CalmPace.WalkSpeed = " + value);
-        return p.walkSpeed();
+        return p.speeds.walkSpeed();
     }
 
     /** TP-SL34-1122: walking is no way out of a slow. */
@@ -211,10 +211,10 @@ class CalmPaceTest extends NpcScriptFixture {
         CalmPace.walk(4.5f);
         aura(DAZED, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -40);
         run(100);
-        assertEquals(CALM * 0.6f, p.walkSpeed(), 0.001f);
+        assertEquals(CALM * 0.6f, p.speeds.walkSpeed(), 0.001f);
         AuraRemoval.unapply(world.spells, p, DAZED);
         run(100);
-        assertEquals(4.5f, p.walkSpeed(), 0.001f);
+        assertEquals(4.5f, p.speeds.walkSpeed(), 0.001f);
     }
 
     /** TP-SL34-1123: after a loading screen, and for others that see the character walk. */

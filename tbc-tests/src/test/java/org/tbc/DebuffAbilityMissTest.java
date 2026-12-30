@@ -71,7 +71,7 @@ class DebuffAbilityMissTest extends NpcScriptFixture {
         assertEquals(0, cast(SUNDER));
         assertTrue(foe.hasAura(SUNDER));
         foe.auras.clear();
-        foe.applyMechanicResistanceMod(STUN, ALWAYS, true);
+        foe.resistance.applyMechanicResistanceMod(STUN, ALWAYS, true);
         assertEquals(AbilityTable.RESIST, cast(SUNDER));
         assertEquals(AbilityTable.RESIST, cast(STING));
         assertTrue(foe.auras.isEmpty());
@@ -108,7 +108,7 @@ class DebuffAbilityMissTest extends NpcScriptFixture {
         order(body);
         assertEquals(AbilityTable.DODGE, missed());
         assertFalse(foe.hasAura(SUNDER));
-        body.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, ALWAYS, false);
+        body.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, ALWAYS, false);
         order(body);
         assertTrue(foe.hasAura(SUNDER));
     }
@@ -127,7 +127,7 @@ class DebuffAbilityMissTest extends NpcScriptFixture {
     }
 
     private static void dodges(Unit attacker) {
-        attacker.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, ALWAYS, true);
+        attacker.chances.applyCombatResultChanceMod(Unit.VICTIMSTATE_DODGE, ALWAYS, true);
     }
 
     private int cast(int spell) {

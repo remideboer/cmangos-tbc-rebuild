@@ -23,7 +23,7 @@ public final class Falling {
         float drop = p.fall.drop(step.fromX(), step.fromY(), step.fromZ(), m.z);
         p.fall.moved(m.x, m.y, m.z, m.fallTime, step.landed() || (m.moveFlags & MovementInfo.MOVEFLAG_FLYING2) != 0);
         if (step.landed() && drop >= HARMLESS_YARDS && hurts(p, m)) {
-            int damage = damage(drop - p.safeFall(), p.maxHealth());
+            int damage = damage(drop - p.speeds.safeFall(), p.maxHealth());
             if (damage > 0) {
                 EnvironmentalDamage.deal(world, p, EnvironmentalDamage.FALL, damage);
             }
@@ -33,7 +33,7 @@ public final class Falling {
     private static boolean hurts(Player p, MovementInfo m) {
         return p.session != null && (m.moveFlags & MovementInfo.MOVEFLAG_ONTRANSPORT) == 0
                 && !p.applied.has(AuraEngine.SPELL_AURA_FEATHER_FALL) && !p.applied.has(AuraEngine.SPELL_AURA_HOVER)
-                && !p.applied.has(AuraEngine.SPELL_AURA_FLY) && !p.isImmuneToDamage(PHYSICAL);
+                && !p.applied.has(AuraEngine.SPELL_AURA_FLY) && !p.immunities.isImmuneToDamage(PHYSICAL);
     }
 
     private static int damage(float yards, int maxHealth) {

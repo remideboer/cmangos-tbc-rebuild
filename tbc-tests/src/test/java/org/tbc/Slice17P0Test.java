@@ -10,6 +10,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -84,9 +85,9 @@ class Slice17P0Test {
         assertEquals(1, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_HEALTH));
         assertTrue(client.saw(Opcodes.SMSG_FORCE_MOVE_UNROOT));
         int bytes1 = client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BYTES_1);
-        assertEquals(org.tbc.world.entity.Unit.UNIT_STAND_STATE_STAND, bytes1 & 0xFF);
-        assertEquals(org.tbc.world.entity.Unit.UNIT_BYTE1_FLAG_ALWAYS_STAND,
-                (bytes1 >>> 24) & org.tbc.world.entity.Unit.UNIT_BYTE1_FLAG_ALWAYS_STAND);
+        assertEquals(org.tbc.world.entity.Posture.UNIT_STAND_STATE_STAND, bytes1 & 0xFF);
+        assertEquals(org.tbc.world.entity.Posture.UNIT_BYTE1_FLAG_ALWAYS_STAND,
+                (bytes1 >>> 24) & org.tbc.world.entity.Posture.UNIT_BYTE1_FLAG_ALWAYS_STAND);
     }
 
     /**

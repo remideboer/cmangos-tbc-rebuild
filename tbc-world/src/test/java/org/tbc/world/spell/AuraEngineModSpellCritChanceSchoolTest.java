@@ -63,8 +63,8 @@ class AuraEngineModSpellCritChanceSchoolTest {
         Creature mob = new Creature();
         eng.apply(new Player(), mob, HOLY_POWER);
         assertTrue(mob.hasAura(SpellEngine.HOLY_POWER));
-        assertEquals(0f, mob.spellCritChance(0));
-        assertEquals(1f, mob.spellCritChance(1));
+        assertEquals(0f, mob.chances.spellCritChance(0));
+        assertEquals(1f, mob.chances.spellCritChance(1));
     }
 
     @Test

@@ -3,9 +3,9 @@ package org.tbc.world.world;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.StealthSight;
 import org.tbc.world.content.CreatureTemplateFields;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.session.NearbyReveal;
 
@@ -17,7 +17,7 @@ final class StealthDetection {
     private StealthDetection() {}
 
     static void tick(World world, GameMap m, Creature c) {
-        if (c.visibility() != Unit.Visibility.GROUP_STEALTH || !c.inCombat && world.nowMs() < c.stealthLookMs) {
+        if (c.concealment.visibility() != Concealment.Visibility.GROUP_STEALTH || !c.inCombat && world.nowMs() < c.stealthLookMs) {
             return;
         }
         c.stealthLookMs = world.nowMs() + LOOK_EVERY_MS;

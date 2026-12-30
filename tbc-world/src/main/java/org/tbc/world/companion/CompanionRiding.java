@@ -41,7 +41,7 @@ final class CompanionRiding {
     /** Yards a second that keep up with a rider, in the air too. */
     static float speed(Player owner) {
         boolean flies = owner.movement != null && (owner.movement.moveFlags & MovementInfo.MOVEFLAG_FLYING2) != 0;
-        return Math.max(UpdateBuilder.RUN, flies ? Math.max(owner.runSpeed(), owner.flightSpeed()) : owner.runSpeed());
+        return Math.max(UpdateBuilder.RUN, flies ? Math.max(owner.runSpeed(), owner.speeds.flightSpeed()) : owner.runSpeed());
     }
 
     private static void show(World world, Creature body) {

@@ -107,7 +107,7 @@ class SpellAmountTest {
             roll = r;
             spells.apply(p, p, spells.catalog.info(ABSORB), now);
             roll = 0.5;
-            assertEquals(r == 0 ? LOW : HIGH, p.absorbSchoolDamage(1, HEALTH));
+            assertEquals(r == 0 ? LOW : HIGH, p.shields.absorbSchoolDamage(1, HEALTH));
         }
     }
 

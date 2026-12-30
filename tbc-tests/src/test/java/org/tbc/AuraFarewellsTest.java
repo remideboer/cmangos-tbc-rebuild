@@ -175,7 +175,7 @@ class AuraFarewellsTest extends NpcScriptFixture {
         world.spells.rules.growth.put(RENEW, new SpellGrowth.Row(1, 1, 0, false, 1f));
         foe.level = 21;
         wear(foe, p, WARD);
-        p.absorbSchoolDamage(1, 120);
+        p.shields.absorbSchoolDamage(1, 120);
         wear(foe, p, RENEW);
 
         long guid = p.guid;
@@ -184,11 +184,11 @@ class AuraFarewellsTest extends NpcScriptFixture {
         p = client.session().player();
 
         assertEquals(bare - 20, armor(p), "both applications");
-        assertEquals(180, p.schoolAbsorbs().getFirst().amount(), "what was left of the shield");
+        assertEquals(180, p.shields.schoolAbsorbs().getFirst().amount(), "what was left of the shield");
         end(SUNDER);
         assertEquals(bare, armor(p));
         end(WARD);
-        assertEquals(List.of(), p.schoolAbsorbs());
+        assertEquals(List.of(), p.shields.schoolAbsorbs());
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 5_000);
         p.setHealth(1_000);
         client.clear();

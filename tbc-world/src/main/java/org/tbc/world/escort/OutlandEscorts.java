@@ -1,7 +1,7 @@
 package org.tbc.world.escort;
 
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 
 import java.util.List;
 
@@ -46,15 +46,15 @@ final class OutlandEscorts {
                 })
                 .at(20, e -> {
                     e.tell(-1000119);
-                    e.stand(Unit.UNIT_STAND_STATE_KNEEL);
+                    e.stand(Posture.UNIT_STAND_STATE_KNEEL);
                 })
-                .towards(21, e -> e.stand(Unit.UNIT_STAND_STATE_STAND))
+                .towards(21, e -> e.stand(Posture.UNIT_STAND_STATE_STAND))
                 .at(22, e -> {
                     e.tell(-1000120);
                     e.ambush(16966, -864.001f, 4253.191f, 43.894f, 5.27f);
                 })
                 .at(39, e -> e.tell(-1000121))
-                .at(40, e -> e.stand(Unit.UNIT_STAND_STATE_DEAD))
+                .at(40, e -> e.stand(Posture.UNIT_STAND_STATE_DEAD))
                 .at(41, e -> {
                     e.complete();
                     e.relay(talerisReplies);
@@ -102,7 +102,7 @@ final class OutlandEscorts {
         int slavebinder = 18042;
         return escort(9752).faction(EscortFactions.FRIEND_ACTIVE, 0)
                 .start(e -> e.tell(-1001243))
-                .at(1, e -> e.stand(Unit.UNIT_STAND_STATE_STAND))
+                .at(1, e -> e.stand(Posture.UNIT_STAND_STATE_STAND))
                 .at(5, e -> {
                     e.tell(-1001244);
                     e.ambush(slavebinder, -916.486f, 5355.635f, 18.252f, 5.0f);
@@ -145,7 +145,7 @@ final class OutlandEscorts {
     private static EscortPlan maghar() {
         return captive(9868, EscortFactions.HORDE_NEUTRAL_PASSIVE).healsSelf(EARTHBIND_TOTEM, 85, 12_000)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.speak(e.ambush(MURK_BRUTE, -1574.611f, 8547.862f, 2.084f, 2.32f), null, -1000483);
                     e.ambush(MURK_RAIDER, -1576.695f, 8546.507f, 2.084f, 1.90f);
                     e.say(-1000482);
@@ -166,7 +166,7 @@ final class OutlandEscorts {
     private static EscortPlan kurenai() {
         return captive(9879, EscortFactions.ALLIANCE_NEUTRAL_PASSIVE).healsSelf(EARTHBIND_TOTEM, 85, 12_000)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.speak(e.ambush(MURK_BRUTE, -1530.8f, 8455.717f, -4.019f, 0.084f), null, -1000483);
                     e.ambush(MURK_RAIDER, -1514.549f, 8477.511f, -4.016f, 4.43f);
                     e.say(-1001002);
@@ -216,7 +216,7 @@ final class OutlandEscorts {
         int skirmisher = 21661;
         return escort(10887).faction(EscortFactions.NEUTRAL_ACTIVE, 0).casts(39945, 1_000, 10_000)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.say(-1000477);
                 })
                 .at(6, e -> {

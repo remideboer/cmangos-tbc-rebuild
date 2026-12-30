@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import java.util.Arrays;
 import java.util.Map;
+
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -94,8 +95,8 @@ public final class PetScaling {
         float harder = due[1] / 14f - had[1] / 14f;
         body.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE) + harder);
         body.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, body.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE) + harder);
-        body.applyFlatSpellDamageDoneMod(MAGIC, had[2], false);
-        body.applyFlatSpellDamageDoneMod(MAGIC, due[2], true);
+        body.damageDone.applyFlatSpellDamageDoneMod(MAGIC, had[2], false);
+        body.damageDone.applyFlatSpellDamageDoneMod(MAGIC, due[2], true);
         for (int school = 0; school < SCHOOLS; school++) {
             add(body, UpdateFields.UNIT_FIELD_RESISTANCES + school, due[4 + school] - had[4 + school]);
         }
@@ -104,7 +105,7 @@ public final class PetScaling {
 
     /** The body goes back to the plain values of a level. */
     static void clear(Pet pet, Creature body) {
-        body.applyFlatSpellDamageDoneMod(MAGIC, pet.fromOwner[2], false);
+        body.damageDone.applyFlatSpellDamageDoneMod(MAGIC, pet.fromOwner[2], false);
         body.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS, 0);
         for (int school = HOLY + 1; school < SCHOOLS; school++) {
             add(body, UpdateFields.UNIT_FIELD_RESISTANCES + school, -pet.fromOwner[4 + school]);

@@ -11,7 +11,7 @@ final class SpellBonusScaling {
     static int damageBonus(SpellEngine e, Unit caster, Unit victim, SpellInfo spell) {
         int benefit = caster == null ? 0
                 : caster.spellBaseDamageBonusDone(spell.school()) + e.rules.watchers.power(caster, spell)
-                + (victim == null ? 0 : caster.flatSpellDamageVersusBonus(Versus.kind(victim)));
+                + (victim == null ? 0 : caster.damageDone.flatSpellDamageVersusBonus(Versus.kind(victim)));
         return coefficientBonus(caster, spell, benefit, true)
                 + (victim == null || caster == null ? 0 : (int) (Versus.power(caster, victim, e.rules.traits.ranged(spell.id()))
                 * Math.max(0f, spell.attackPowerCoefficient())));
@@ -52,9 +52,9 @@ final class SpellBonusScaling {
             heal = SpellMods.apply(caster, spell.id(), SpellModifiers.SPELLMOD_DAMAGE,
                     (int) (heal * caster.healingDonePctMultiplier()));
         }
-        heal += coefficientBonus(caster, spell, target.healingTakenBonus(spell.school())
+        heal += coefficientBonus(caster, spell, target.healing.healingTakenBonus(spell.school())
                 + BlessingOfLight.benefit(e, caster, target, spell), false);
-        return Math.max(0, e.rules.watchers.healing(e, target, spell, (int) (heal * target.healingTakenPctMultiplier())));
+        return Math.max(0, e.rules.watchers.healing(e, target, spell, (int) (heal * target.healing.healingTakenPctMultiplier())));
     }
 
     private static int coefficientBonus(Unit caster, SpellInfo spell, int benefit, boolean includeAp) {

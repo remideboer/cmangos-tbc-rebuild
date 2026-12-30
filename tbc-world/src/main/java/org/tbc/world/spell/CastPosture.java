@@ -142,7 +142,7 @@ public final class CastPosture {
     }
 
     static boolean stealthed(Unit unit) {
-        return unit.stealthAuraCount() > 0;
+        return unit.concealment.stealthAuraCount() > 0;
     }
 
     private static boolean unseenOnly(Row row) {

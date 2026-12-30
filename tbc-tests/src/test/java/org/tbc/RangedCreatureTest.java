@@ -136,7 +136,7 @@ class RangedCreatureTest {
         world.spells.rules.npc.put(BOLT, new NpcSpellRules.Row(0f, 0, NpcSpellRules.PREVENTED_BY_SILENCE, 0, false, 0,
                 false));
         Creature c = caster(25, 1_000, mode(PROXIMITY, 25));
-        c.setSilenced(true);
+        c.control.setSilenced(true);
         engage(c);
         run(6_000);
         assertEquals(0, bolts());
@@ -144,7 +144,7 @@ class RangedCreatureTest {
 
         world.spells.rules.immunity.putCreature(nextEntry, 1 << 8, 0);
         Creature boss = caster(25, 1_000, mode(PROXIMITY, 25));
-        boss.setSilenced(true);
+        boss.control.setSilenced(true);
         engage(boss);
         run(3_000);
         assertTrue(bolts() > 0);

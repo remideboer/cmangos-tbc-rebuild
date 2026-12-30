@@ -26,7 +26,7 @@ class CompanionSpellCritTest {
 
         int plain = healed(spells, body, mend);
         assertTrue(plain >= 100);
-        body.adjustSpellCritChance(1, 20f);
+        body.chances.adjustSpellCritChance(1, 20f);
         assertEquals(plain * 3 / 2, healed(spells, body, mend));
     }
 

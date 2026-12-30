@@ -316,11 +316,11 @@ public final class Totems {
 
     /** Unit::SelectMagnetTarget: a Grounding Totem takes the harmful spell that was meant for {@code target}. */
     public static Unit magnet(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
-        if (sp == null || caster == target || sp.school() <= 1 || !target.hasSpellMagnet()
+        if (sp == null || caster == target || sp.school() <= 1 || !target.answers.hasSpellMagnet()
                 || !e.rules.auraTargets.harmful(sp.id())) {
             return target;
         }
-        Unit magnet = target.takeSpellMagnet();
+        Unit magnet = target.answers.takeSpellMagnet();
         return magnet == null ? target : magnet;
     }
 

@@ -1,8 +1,8 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.entity.Speeds;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,12 +23,12 @@ class AuraEngineUseNormalMovementSpeedTest {
         Player player = new Player();
         player.setHealth(100);
         player.mounted = true;
-        player.setIncreaseMountedSpeedPct(100);
-        assertEquals(Unit.BASE_RUN_SPEED * 2.0f, player.runSpeed(), 0.001f);
+        player.speeds.setIncreaseMountedSpeedPct(100);
+        assertEquals(Speeds.BASE_RUN_SPEED * 2.0f, player.runSpeed(), 0.001f);
         eng.apply(player, player, NORMAL_SPEED);
         assertTrue(player.hasAura(999191));
-        assertEquals(7, player.useNormalMovementSpeed());
-        assertEquals(Unit.BASE_RUN_SPEED, player.runSpeed(), 0.001f);
+        assertEquals(7, player.speeds.useNormalMovementSpeed());
+        assertEquals(Speeds.BASE_RUN_SPEED, player.runSpeed(), 0.001f);
     }
 
     @Test
@@ -37,11 +37,11 @@ class AuraEngineUseNormalMovementSpeedTest {
         Player player = new Player();
         player.setHealth(100);
         player.mounted = true;
-        player.setIncreaseMountedSpeedPct(100);
+        player.speeds.setIncreaseMountedSpeedPct(100);
         eng.apply(player, player, NORMAL_SPEED);
         eng.auras().unapply(player, NORMAL_SPEED);
-        assertEquals(0, player.useNormalMovementSpeed());
-        assertEquals(Unit.BASE_RUN_SPEED * 2.0f, player.runSpeed(), 0.001f);
+        assertEquals(0, player.speeds.useNormalMovementSpeed());
+        assertEquals(Speeds.BASE_RUN_SPEED * 2.0f, player.runSpeed(), 0.001f);
     }
 
     @Test
@@ -50,14 +50,14 @@ class AuraEngineUseNormalMovementSpeedTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, NORMAL_SPEED);
-        assertEquals(0, dead.useNormalMovementSpeed());
+        assertEquals(0, dead.speeds.useNormalMovementSpeed());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999301, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.useNormalMovementSpeed());
+        assertEquals(0, player.speeds.useNormalMovementSpeed());
         new AuraEngine().apply(null, NORMAL_SPEED);
         new AuraEngine().unapply(null, NORMAL_SPEED);
     }

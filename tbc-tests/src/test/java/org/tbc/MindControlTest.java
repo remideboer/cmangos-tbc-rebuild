@@ -157,7 +157,7 @@ class MindControlTest extends NpcScriptFixture {
     void shouldNotMoveACreatureThatFlees() {
         control();
         float x = guard.x;
-        guard.setFleeing(true);
+        guard.control.setFleeing(true);
 
         client.heartbeat(world, x + 5, p.y, p.z, 0f);
 

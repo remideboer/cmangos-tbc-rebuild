@@ -35,10 +35,10 @@ public final class KeepingStep {
     /** Yards a second that this player makes on foot, on a mount or in the water. */
     public static float pace(Player p) {
         if (has(p, MovementInfo.MOVEFLAG_SWIMMING)) {
-            return has(p, MovementInfo.MOVEFLAG_BACKWARD) ? Math.min(UpdateBuilder.SWIM_BACK, p.swimSpeed()) : p.swimSpeed();
+            return has(p, MovementInfo.MOVEFLAG_BACKWARD) ? Math.min(UpdateBuilder.SWIM_BACK, p.speeds.swimSpeed()) : p.speeds.swimSpeed();
         }
         if (walks(p)) {
-            return p.walkSpeed();
+            return p.speeds.walkSpeed();
         }
         return has(p, MovementInfo.MOVEFLAG_BACKWARD) ? Math.min(UpdateBuilder.RUN_BACK, p.runSpeed()) : p.runSpeed();
     }

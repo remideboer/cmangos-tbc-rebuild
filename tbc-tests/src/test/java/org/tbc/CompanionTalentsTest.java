@@ -107,9 +107,9 @@ class CompanionTalentsTest extends NpcScriptFixture {
         assertEquals(hit + 3, body.weaponHitChance(Unit.BASE_ATTACK), 0.0001);
         forget();
         talent(AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, SCHOOLS, -10);
-        assertEquals(0.9f, body.damageTakenPctMultiplier(PHYSICAL), 0.0001);
+        assertEquals(0.9f, body.damageTaken.damageTakenPctMultiplier(PHYSICAL), 0.0001);
         forget();
-        assertEquals(1f, body.damageTakenPctMultiplier(PHYSICAL), 0.0001);
+        assertEquals(1f, body.damageTaken.damageTakenPctMultiplier(PHYSICAL), 0.0001);
     }
 
     /** TP-SL34-873: Improved Shadow Bolt and its like. The talent is on the character that casts. */

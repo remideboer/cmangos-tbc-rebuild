@@ -2,7 +2,9 @@ package org.tbc;
 
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -105,16 +107,16 @@ class Slice26P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Caster");
         Player p = client.session().player();
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
         client.clear();
         WowBuffer sit = new WowBuffer(4);
-        sit.putU32(org.tbc.world.entity.Unit.UNIT_STAND_STATE_SIT);
+        sit.putU32(org.tbc.world.entity.Posture.UNIT_STAND_STATE_SIT);
         client.handle(world, Opcodes.CMSG_STANDSTATECHANGE, sit.array());
-        assertEquals(org.tbc.world.entity.Unit.UNIT_STAND_STATE_SIT, p.standState());
+        assertEquals(org.tbc.world.entity.Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
         WowBuffer junk = new WowBuffer(4);
         junk.putU32(99);
         client.handle(world, Opcodes.CMSG_STANDSTATECHANGE, junk.array());
-        assertEquals(org.tbc.world.entity.Unit.UNIT_STAND_STATE_SIT, p.standState());
+        assertEquals(org.tbc.world.entity.Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
     }
 
     @Test
@@ -225,7 +227,7 @@ class Slice26P0Test {
         stealther.spells.add(org.tbc.world.spell.SpellEngine.SPELL_STEALTH);
         b.clear();
         a.castSpell(world, org.tbc.world.spell.SpellEngine.SPELL_STEALTH, 1, stealther.guid);
-        assertEquals(org.tbc.world.entity.Unit.Visibility.GROUP_STEALTH, stealther.visibility());
+        assertEquals(org.tbc.world.entity.Concealment.Visibility.GROUP_STEALTH, stealther.concealment.visibility());
         assertEquals(stealther.guid, WowClientDouble.u64le(lastPayload(b, Opcodes.SMSG_DESTROY_OBJECT), 0));
         assertFalse(b.session().hasSeen(stealther.guid));
     }
@@ -240,13 +242,13 @@ class Slice26P0Test {
         Player p = client.session().player();
         p.spells.add(org.tbc.world.spell.SpellEngine.SPELL_STEALTH);
         client.castSpell(world, org.tbc.world.spell.SpellEngine.SPELL_STEALTH, 1, p.guid);
-        assertEquals(org.tbc.world.entity.Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(org.tbc.world.entity.Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
         org.tbc.world.entity.Creature c = world.objectMgr.spawnCreature(6, 0, p.x, p.y, p.z, p.o, world.scripts);
         world.map(p.mapId, p.instanceId).add(c);
         client.clear();
         client.attackSwing(world, c.guid);
         world.tick(2000);
-        assertEquals(org.tbc.world.entity.Unit.Visibility.ON, p.visibility());
+        assertEquals(org.tbc.world.entity.Concealment.Visibility.ON, p.concealment.visibility());
         assertTrue(p.auras.stream().noneMatch(a -> a.spellId() == org.tbc.world.spell.SpellEngine.SPELL_STEALTH));
     }
 

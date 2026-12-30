@@ -30,7 +30,7 @@ class AuraEngineModResistanceOfStatPercentTest {
         player.setInt(UpdateFields.UNIT_FIELD_STAT3, 80);
         eng.apply(player, player, RESIST_OF_STAT);
         assertTrue(player.hasAura(999182));
-        assertEquals(20, player.resistanceOfStatPercentArmorBonus());
+        assertEquals(20, player.damageTaken.resistanceOfStatPercentArmorBonus());
     }
 
     @Test
@@ -41,7 +41,7 @@ class AuraEngineModResistanceOfStatPercentTest {
         player.setInt(UpdateFields.UNIT_FIELD_STAT3, 80);
         eng.apply(player, player, RESIST_OF_STAT);
         eng.auras().unapply(player, RESIST_OF_STAT);
-        assertEquals(0, player.resistanceOfStatPercentArmorBonus());
+        assertEquals(0, player.damageTaken.resistanceOfStatPercentArmorBonus());
     }
 
     @Test
@@ -51,13 +51,13 @@ class AuraEngineModResistanceOfStatPercentTest {
         mob.setHealth(100);
         mob.setInt(UpdateFields.UNIT_FIELD_STAT3, 80);
         eng.apply(mob, mob, RESIST_OF_STAT);
-        assertEquals(0, mob.resistanceOfStatPercentArmorBonus());
+        assertEquals(0, mob.damageTaken.resistanceOfStatPercentArmorBonus());
 
         Player dead = new Player();
         dead.setHealth(0);
         dead.setInt(UpdateFields.UNIT_FIELD_STAT3, 80);
         eng.apply(dead, dead, RESIST_OF_STAT);
-        assertEquals(0, dead.resistanceOfStatPercentArmorBonus());
+        assertEquals(0, dead.damageTaken.resistanceOfStatPercentArmorBonus());
 
         Player player = new Player();
         player.setHealth(100);
@@ -71,7 +71,7 @@ class AuraEngineModResistanceOfStatPercentTest {
         eng.apply(player, player, new SpellInfo(
                 999193, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT,
                 0, 0, 25, 25, 0f, SCHOOL_MASK_NORMAL));
-        assertEquals(0, player.resistanceOfStatPercentArmorBonus());
+        assertEquals(0, player.damageTaken.resistanceOfStatPercentArmorBonus());
         new AuraEngine().apply(null, RESIST_OF_STAT);
         new AuraEngine().unapply(null, RESIST_OF_STAT);
     }

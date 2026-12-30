@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Guid;
@@ -60,7 +61,7 @@ final class AuraPersist {
             long caster = a.casterGuid() != 0 ? a.casterGuid() : p.guid;
             Unit.Charges left = p.charges.get(a.spellId());
             int charges = left != null && left.expireAtMs() == a.expireAtMs() ? left.count() : 0;
-            AppliedAuras.Saved worth = p.worthOf(a);
+            AppliedAuras.Saved worth = p.shields.worthOf(a);
             int[] amounts = worth == null ? new int[EFFECTS] : worth.values();
             // character_aura.caster_guid is BIGINT UNSIGNED. A creature/pet guid has the high bit set.
             // Rows from before the amounts were kept have mask 1 and no amounts.

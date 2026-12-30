@@ -8,6 +8,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.GraveyardManager;
@@ -157,8 +158,8 @@ public final class DeathHandler {
         p.setGhost(true);
         p.ghostTimeMs = world.nowMs();
         p.setHealth(1);
-        p.stand();
-        p.setBytes1MiscFlags(Unit.UNIT_BYTE1_FLAG_ALWAYS_STAND);
+        p.posture.stand();
+        p.posture.setBytes1MiscFlags(Posture.UNIT_BYTE1_FLAG_ALWAYS_STAND);
         // BuildPlayerRepop: clear the release timer byte; unroot unless still immobilized
         // (UNIT_STAT_ROOT / stun from auras — KillPlayer's force-root packet alone does not set it).
         p.setInt(UpdateFields.PLAYER_FIELD_BYTES,
@@ -237,8 +238,8 @@ public final class DeathHandler {
         }
         p.setGhost(true);
         p.setHealth(1);
-        p.stand();
-        p.setBytes1MiscFlags(Unit.UNIT_BYTE1_FLAG_ALWAYS_STAND);
+        p.posture.stand();
+        p.posture.setBytes1MiscFlags(Posture.UNIT_BYTE1_FLAG_ALWAYS_STAND);
         if (p.auras.stream().noneMatch(a -> a.spellId() == PvpObjectives.GHOST_AURA)) {
             p.auras.add(new Unit.Aura(PvpObjectives.GHOST_AURA, 0, 1));
             AuraSlots.applyVisible(p, PvpObjectives.GHOST_AURA, Math.max(1, p.level), 1);
@@ -491,8 +492,8 @@ public final class DeathHandler {
         p.setInt(UpdateFields.PLAYER_FIELD_BYTES,
                 p.getInt(UpdateFields.PLAYER_FIELD_BYTES) & ~PLAYER_FIELD_BYTE_RELEASE_TIMER);
         p.setGhost(false);
-        p.stand();
-        p.setBytes1MiscFlags(0);
+        p.posture.stand();
+        p.posture.setBytes1MiscFlags(0);
         p.sendMoveRoot(false);
         WowBuffer hide = new WowBuffer(16);
         hide.putU32(0xFFFFFFFF);

@@ -37,7 +37,7 @@ public final class Reflection {
     /** One roll. True: {@code sp} goes back to {@code caster}, and a reflection with charges has lost one. */
     boolean reflects(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         if (caster == target || !target.alive() || !spells.contains(sp.id()) || !e.rules.auraTargets.harmful(sp.id())
-                || (1 - e.missRoll.getAsDouble()) * 100 >= target.reflectChance(sp.school())) {
+                || (1 - e.missRoll.getAsDouble()) * 100 >= target.answers.reflectChance(sp.school())) {
             return false;
         }
         for (int i = 0; i < target.auras.size(); i++) {

@@ -2,7 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
@@ -41,8 +41,8 @@ class AuraEngineModFlightSpeedMountedTest {
         WowBuffer speed = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_FLIGHT_SPEED_CHANGE));
         assertEquals(target.guid, speed.getPackedGuid());
         speed.getU32();
-        assertEquals(Unit.BASE_FLIGHT_SPEED * 2.0f, speed.getFloat(), 0.001f);
-        assertEquals(Unit.BASE_FLIGHT_SPEED * 2.0f, target.flightSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_FLIGHT_SPEED * 2.0f, speed.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_FLIGHT_SPEED * 2.0f, target.speeds.flightSpeed(), 0.001f);
     }
 
     @Test
@@ -60,7 +60,7 @@ class AuraEngineModFlightSpeedMountedTest {
         WowBuffer speed = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_FLIGHT_SPEED_CHANGE));
         assertEquals(target.guid, speed.getPackedGuid());
         speed.getU32();
-        assertEquals(Unit.BASE_FLIGHT_SPEED, speed.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_FLIGHT_SPEED, speed.getFloat(), 0.001f);
     }
 
     @Test
@@ -71,8 +71,8 @@ class AuraEngineModFlightSpeedMountedTest {
         victim.last.clear();
         new SpellEngine().apply(new Player(), target, MOUNTED_FLIGHT);
         assertTrue(victim.last.containsKey(Opcodes.SMSG_MOVE_SET_CAN_FLY));
-        assertEquals(Unit.BASE_FLIGHT_SPEED, target.flightSpeed(), 0.001f);
-        assertEquals(100, target.flightSpeedMountedPct());
+        assertEquals(Speeds.BASE_FLIGHT_SPEED, target.speeds.flightSpeed(), 0.001f);
+        assertEquals(100, target.speeds.flightSpeedMountedPct());
     }
 
     @Test
@@ -83,7 +83,7 @@ class AuraEngineModFlightSpeedMountedTest {
         new AuraEngine().apply(p, new SpellInfo(
                 999314, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, p.flightSpeedMountedPct());
+        assertEquals(0, p.speeds.flightSpeedMountedPct());
     }
 
     private static Sink login(World world, String name) {

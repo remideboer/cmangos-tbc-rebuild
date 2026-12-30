@@ -240,7 +240,7 @@ class AftermathTest extends NpcScriptFixture {
     }
 
     private static int worth(Unit unit, int spell) {
-        return unit.worthOf(unit.auras.stream().filter(a -> a.spellId() == spell).findFirst().orElseThrow()).values()[0];
+        return unit.shields.worthOf(unit.auras.stream().filter(a -> a.spellId() == spell).findFirst().orElseThrow()).values()[0];
     }
 
     private int sunders() {

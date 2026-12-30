@@ -1,7 +1,7 @@
 package org.tbc.world.escort;
 
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 
 import java.util.List;
 
@@ -76,7 +76,7 @@ final class Followers {
         e.sayOneOf(3, -1000435, -1000436, -1000437);
         e.sayOneOf(4, -1000438, -1000439, -1000440, -1000441);
         e.cast(e.npc, SLEEP_VISUAL);
-        e.stand(Unit.UNIT_STAND_STATE_SLEEP);
+        e.stand(Posture.UNIT_STAND_STATE_SLEEP);
     }
 
     private static void wakeUp(Escort e) {
@@ -84,7 +84,7 @@ final class Followers {
             return;
         }
         e.dropAura(SLEEP_VISUAL);
-        e.stand(Unit.UNIT_STAND_STATE_STAND);
+        e.stand(Posture.UNIT_STAND_STATE_STAND);
         e.say(-1000445);
         e.goOn();
         e.after(between(e, 25_000, 90_000), Followers::fallAsleep);
@@ -131,17 +131,17 @@ final class Followers {
         return follow(4491, spraggle, 5, e -> {
             e.complete();
             // He may have fainted right in front of Spraggle.
-            e.stand(Unit.UNIT_STAND_STATE_STAND);
+            e.stand(Posture.UNIT_STAND_STATE_STAND);
             e.after(1_000, x -> x.say(-1000426));
             e.after(4_000, x -> x.answer(spraggle, 15, -1000427));
             e.after(9_000, x -> x.say(-1000428));
             e.after(10_000, x -> {
                 x.say(-1000429);
-                x.stand(Unit.UNIT_STAND_STATE_SLEEP);
+                x.stand(Posture.UNIT_STAND_STATE_SLEEP);
             });
             e.after(19_000, x -> {
                 x.say(-1000430);
-                x.stand(Unit.UNIT_STAND_STATE_STAND);
+                x.stand(Posture.UNIT_STAND_STATE_STAND);
             });
             e.after(20_000, x -> x.say(-1000431));
             e.after(23_000, x -> x.answer(spraggle, 15, -1000432));
@@ -158,14 +158,14 @@ final class Followers {
         }
         e.pause();
         e.sayOneOf(4, -1000418, -1000419, -1000420, -1000421);
-        e.stand(Unit.UNIT_STAND_STATE_SLEEP);
+        e.stand(Posture.UNIT_STAND_STATE_SLEEP);
     }
 
     private static void revive(Escort e) {
         if (!e.waits() || e.arrived()) {
             return;
         }
-        e.stand(Unit.UNIT_STAND_STATE_STAND);
+        e.stand(Posture.UNIT_STAND_STATE_STAND);
         e.sayOneOf(4, -1000422, -1000423, -1000424, -1000425);
         e.goOn();
         e.after(between(e, 60_000, 120_000), Followers::faint);

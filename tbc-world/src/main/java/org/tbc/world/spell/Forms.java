@@ -291,7 +291,7 @@ public final class Forms {
         int form = p.shapeshiftForm();
         Form about = forms.getOrDefault(form, PLAIN);
         int model = racial.getOrDefault(about.model(), Map.of()).getOrDefault(p.race, about.model());
-        shape.showForm(model);
+        shape.looks.showForm(model);
         p.attackTimes.form(about.attackMs());
         p.updateWeaponDamage();
         boolean cat = form == Unit.FORM_CAT;
@@ -350,7 +350,7 @@ public final class Forms {
     }
 
     private void takeOff(SpellEngine e, Player p, Unit shape, BiConsumer<Integer, byte[]> send) {
-        shape.showForm(0);
+        shape.looks.showForm(0);
         p.attackTimes.form(0);
         p.updateWeaponDamage();
         ownPower(p);

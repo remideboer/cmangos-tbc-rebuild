@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.MeleeReach;
+import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -234,8 +235,8 @@ final class DummyProcs {
             return List.of();
         }
         boolean anew = by != null && (by.id() == WHIRLWIND
-                || e.rules.of(by.id()).targetAuraState() == Unit.AURA_STATE_HEALTHLESS_20_PERCENT
-                        && !next.hasAuraState(Unit.AURA_STATE_HEALTHLESS_20_PERCENT));
+                || e.rules.of(by.id()).targetAuraState() == AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT
+                        && !next.states.hasAuraState(AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT));
         return List.of(anew ? new Cast(SECOND_BLADE_NORMALIZED, 0, false, next)
                 : new Cast(SECOND_BLADE, blow.amount(), false, next));
     }

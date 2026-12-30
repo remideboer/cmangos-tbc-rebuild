@@ -23,7 +23,7 @@ class AuraEngineModHealthRegenInCombatTest {
         player.setHealth(100);
         eng.apply(player, player, REGEN);
         assertTrue(player.hasAura(999312));
-        assertEquals(12, player.healthRegenInCombatBonus());
+        assertEquals(12, player.regeneration.healthRegenInCombatBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModHealthRegenInCombatTest {
         player.setHealth(100);
         eng.apply(player, player, REGEN);
         eng.auras().unapply(player, REGEN);
-        assertEquals(0, player.healthRegenInCombatBonus());
+        assertEquals(0, player.regeneration.healthRegenInCombatBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModHealthRegenInCombatTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, REGEN);
-        assertEquals(0, dead.healthRegenInCombatBonus());
+        assertEquals(0, dead.regeneration.healthRegenInCombatBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999313, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.healthRegenInCombatBonus());
+        assertEquals(0, player.regeneration.healthRegenInCombatBonus());
         new AuraEngine().apply(null, REGEN);
         new AuraEngine().unapply(null, REGEN);
     }

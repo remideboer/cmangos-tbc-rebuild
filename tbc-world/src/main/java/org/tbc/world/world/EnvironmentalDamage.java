@@ -45,7 +45,7 @@ final class EnvironmentalDamage {
     }
 
     private static void deal(World world, Player p, int type, int amount, boolean hot, SpellLog spell) {
-        if (!p.alive() || p.gmMode || hot && p.isImmuneToDamage(FIRE)) {
+        if (!p.alive() || p.gmMode || hot && p.immunities.isImmuneToDamage(FIRE)) {
             return;
         }
         int resisted = hot ? Resistance.resisted(Resistance.percent(null, p, FIRE, false), amount,
@@ -56,8 +56,8 @@ final class EnvironmentalDamage {
             damage -= SpiritOfRedemption.spared(p, damage);
         }
         GameMap map = world.map(p.mapId, p.instanceId);
-        if (!p.isStanding()) {
-            p.stand();
+        if (!p.posture.isStanding()) {
+            p.posture.stand();
         }
         if (spell == null) {
             log(map, p, type, damage, absorbed, resisted);

@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.AuraAnswers;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -36,11 +37,11 @@ public final class DamageShields {
         if (victim == null || attacker == null || !attacker.alive()) {
             return;
         }
-        for (Unit.DamageShield shield : victim.damageShields()) {
+        for (AuraAnswers.DamageShield shield : victim.answers.damageShields()) {
             if (shield.amount() <= 0 || !attacker.alive()) {
                 continue;
             }
-            if (attacker.isImmuneToDamage(shield.schoolMask())) {
+            if (attacker.immunities.isImmuneToDamage(shield.schoolMask())) {
                 if (send != null) {
                     send.accept(Opcodes.SMSG_SPELLORDAMAGE_IMMUNE,
                             PeriodicAuraTicks.encodeImmune(victim.guid, attacker.guid, shield.spellId()));

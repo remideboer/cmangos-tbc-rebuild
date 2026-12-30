@@ -34,7 +34,7 @@ public final class Fleeing {
                 return false;
             }
         }
-        c.setFleeing(true);
+        c.control.setFleeing(true);
         c.panicUntilMs = world.nowMs() + PANIC_MS;
         return true;
     }
@@ -43,8 +43,8 @@ public final class Fleeing {
     static boolean tick(World world, GameMap m, Creature c, Unit victim) {
         if (c.panicUntilMs != 0 && (!c.inCombat || world.nowMs() >= c.panicUntilMs)) {
             c.panicUntilMs = 0;
-            if (c.fearAuraCount() == 0) {
-                c.setFleeing(false);
+            if (c.control.fearAuraCount() == 0) {
+                c.control.setFleeing(false);
                 show(m, c, UpdateFields.UNIT_FIELD_FLAGS);
             }
         }
@@ -62,7 +62,7 @@ public final class Fleeing {
     static void dead(GameMap m, Creature c) {
         c.panicUntilMs = 0;
         if ((c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_FLEEING) != 0) {
-            c.setFleeing(false);
+            c.control.setFleeing(false);
             show(m, c, UpdateFields.UNIT_FIELD_FLAGS);
         }
     }

@@ -18,6 +18,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -373,10 +374,10 @@ class ScarletMonasteryInstanceTest {
         assertTrue(whitemane.distance2d(mograine) < 5);
         ticks(2_500);
         assertEquals(mograine.maxHealth(), mograine.health());
-        assertEquals(STAND_DEAD, mograine.standState());
+        assertEquals(STAND_DEAD, mograine.posture.standState());
         ticks(3_000);
         assertTrue(lines().contains("At your side, milady!"));
-        assertEquals(Unit.UNIT_STAND_STATE_STAND,
+        assertEquals(Posture.UNIT_STAND_STATE_STAND,
                 client.valuesField(mograine.guid, UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF);
         assertEquals(whitemane.maxHealth(), whitemane.health(), "Lay on Hands");
         ticks(3_000);
@@ -421,7 +422,7 @@ class ScarletMonasteryInstanceTest {
         Creature mograine = one(MOGRAINE);
         assertTrue(mograine.alive());
         assertEquals(mograine.maxHealth(), mograine.health());
-        assertEquals(Unit.UNIT_STAND_STATE_STAND, mograine.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_STAND, mograine.posture.standState());
         assertEquals(0, mograine.getInt(UpdateFields.UNIT_FIELD_FLAGS) & OUT_OF_REACH);
         assertEquals(1202.13f, one(WHITEMANE).x);
         again(mograine);

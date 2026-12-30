@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -29,9 +30,9 @@ class SpellEngineFoodDrinkSitTest {
     void applyFoodWhenStandingShouldSit() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD));
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
     }
 
@@ -40,20 +41,20 @@ class SpellEngineFoodDrinkSitTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_DRINK));
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
     }
 
     @Test
     void standWhenEatingShouldDropFoodAura() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        p.leaveSeatedAuras = u -> AuraRemoval.removeWithInterruptFlags(eng,
+        p.posture.leaveSeatedAuras = u -> AuraRemoval.removeWithInterruptFlags(eng,
                 u, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS, null);
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD));
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
-        p.stand();
+        p.posture.stand();
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
     }
 
     @Test
@@ -69,9 +70,9 @@ class SpellEngineFoodDrinkSitTest {
     void applyFoodWhenAlreadySittingShouldKeepSit() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        p.sit();
+        p.posture.sit();
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD));
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
     }
 
     @Test
@@ -79,7 +80,7 @@ class SpellEngineFoodDrinkSitTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
     }
 
     @Test
@@ -172,7 +173,7 @@ class SpellEngineFoodDrinkSitTest {
         List<Captured> sent = new ArrayList<>();
         assertTrue(eng.castFromItem(p, new GameMap(0, 0), 10, SpellEngine.SPELL_FOOD, 1,
                 new WowBuffer(new byte[0]), (op, payload) -> sent.add(new Captured(op, payload))));
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, sitByte(sent, p.guid));
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, sitByte(sent, p.guid));
     }
 
     /** TP-SL07-022 — drink uses the same STANDING_CANCELS sit update. */
@@ -183,7 +184,7 @@ class SpellEngineFoodDrinkSitTest {
         List<Captured> sent = new ArrayList<>();
         assertTrue(eng.castFromItem(p, new GameMap(0, 0), 10, SpellEngine.SPELL_DRINK, 1,
                 new WowBuffer(new byte[0]), (op, payload) -> sent.add(new Captured(op, payload))));
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, sitByte(sent, p.guid));
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, sitByte(sent, p.guid));
     }
 
     /** Already seated: SetStandState is a no-op, so no fresh BYTES_1 update. */
@@ -191,7 +192,7 @@ class SpellEngineFoodDrinkSitTest {
     void castFoodWhenAlreadySittingShouldNotSendSitBytes() {
         SpellEngine eng = new SpellEngine();
         Player p = standingPlayer();
-        p.sit();
+        p.posture.sit();
         List<Captured> sent = new ArrayList<>();
         assertTrue(eng.castFromItem(p, new GameMap(0, 0), 10, SpellEngine.SPELL_FOOD, 1,
                 new WowBuffer(new byte[0]), (op, payload) -> sent.add(new Captured(op, payload))));
@@ -207,7 +208,7 @@ class SpellEngineFoodDrinkSitTest {
         List<Captured> sent = new ArrayList<>();
         assertTrue(eng.cast(p, new GameMap(0, 0), 10, SpellEngine.SPELL_STEALTH, 1,
                 new WowBuffer(new byte[0]), (op, payload) -> sent.add(new Captured(op, payload)), () -> { }, false));
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
         assertNull(sitByte(sent, p.guid));
     }
 

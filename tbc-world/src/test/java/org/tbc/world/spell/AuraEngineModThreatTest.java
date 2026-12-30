@@ -28,7 +28,7 @@ class AuraEngineModThreatTest {
 
         assertTrue(player.hasAura(1038));
         for (int school = 0; school < AuraEngine.MAX_SPELL_SCHOOL; school++) {
-            assertEquals(0.7f, player.threatModifier(school), 0.001f);
+            assertEquals(0.7f, player.threatMods.threatModifier(school), 0.001f);
         }
     }
 
@@ -40,7 +40,7 @@ class AuraEngineModThreatTest {
         eng.apply(player, player, SALVATION);
         eng.auras().unapply(player, SALVATION);
         for (int school = 0; school < AuraEngine.MAX_SPELL_SCHOOL; school++) {
-            assertEquals(1.0f, player.threatModifier(school), 0.001f);
+            assertEquals(1.0f, player.threatMods.threatModifier(school), 0.001f);
         }
     }
 
@@ -50,18 +50,18 @@ class AuraEngineModThreatTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, SALVATION);
-        assertEquals(1.0f, dead.threatModifier(0), 0.001f);
+        assertEquals(1.0f, dead.threatMods.threatModifier(0), 0.001f);
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999010, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_THREAT,
                 0, 0, 0, 0, 0f, 127));
-        assertEquals(1.0f, player.threatModifier(0), 0.001f);
+        assertEquals(1.0f, player.threatMods.threatModifier(0), 0.001f);
         eng.apply(player, player, new SpellInfo(
                 999011, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_THREAT,
                 0, 0, -30, -30, 0f, 0));
-        assertEquals(1.0f, player.threatModifier(0), 0.001f);
+        assertEquals(1.0f, player.threatMods.threatModifier(0), 0.001f);
         new AuraEngine().apply(null, SALVATION);
         new AuraEngine().unapply(null, SALVATION);
     }

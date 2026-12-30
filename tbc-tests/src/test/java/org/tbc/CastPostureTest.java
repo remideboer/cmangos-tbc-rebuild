@@ -77,7 +77,7 @@ class CastPostureTest extends NpcScriptFixture {
     void ambushNeedsStealth() {
         rule(ATTR_ONLY_STEALTHED, 0, 0, 0, false, false);
         assertEquals(ONLY_STEALTHED, cast());
-        p.addStealthAura();
+        p.concealment.addStealthAura();
         assertEquals(0, cast());
     }
 

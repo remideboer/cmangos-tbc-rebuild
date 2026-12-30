@@ -53,29 +53,29 @@ final class AuraImmunity {
 
     /** No part of the spell lands. */
     boolean toSpell(SpellEngine e, Unit target, SpellInfo sp) {
-        return target.isImmuneToDispel(dispel(sp.id())) || target.isImmuneToMechanic(spells.mechanicOf(sp.id()))
+        return target.immunities.isImmuneToDispel(dispel(sp.id())) || target.immunities.isImmuneToMechanic(spells.mechanicOf(sp.id()))
                 || toSchool(e, target, sp);
     }
 
     /** This effect does not land. A spell whose own first effect made the target immune still does the rest. */
     boolean toEffect(SpellEngine e, Unit target, SpellInfo sp) {
-        return target.isImmuneToEffect(sp.effect()) || target.isImmuneToAura(sp.aura())
-                || spells.mechanicsOf(sp).anyMatch(target::isImmuneToMechanic)
+        return target.immunities.isImmuneToEffect(sp.effect()) || target.immunities.isImmuneToAura(sp.aura())
+                || spells.mechanicsOf(sp).anyMatch(target.immunities::isImmuneToMechanic)
                 || toDamage(target, sp) || !target.hasAura(sp.id()) && toSchool(e, target, sp);
     }
 
     private static boolean toDamage(Unit target, SpellInfo sp) {
         return (sp.aura() == 0 ? DAMAGE.contains(sp.effect()) : DAMAGE_OVER_TIME.contains(sp.aura()))
-                && target.isImmuneToDamage(sp.school());
+                && target.immunities.isImmuneToDamage(sp.school());
     }
 
     /** The tick of an aura that hurts does nothing to a unit that became immune after the aura landed. */
     boolean toTick(Unit target, SpellInfo sp) {
-        return DAMAGE_OVER_TIME.contains(sp.aura()) && !spells.ignored(sp.id()) && target.isImmuneToDamage(sp.school());
+        return DAMAGE_OVER_TIME.contains(sp.aura()) && !spells.ignored(sp.id()) && target.immunities.isImmuneToDamage(sp.school());
     }
 
     private boolean toSchool(SpellEngine e, Unit target, SpellInfo sp) {
-        return target.isImmuneToSchool(sp.school()) && List.copyOf(target.auras).stream()
+        return target.immunities.isImmuneToSchool(sp.school()) && List.copyOf(target.auras).stream()
                 .filter(held -> protects(e, held.spellId(), sp.school()))
                 .anyMatch(held -> !(helps(e, sp) && e.rules.auraTargets.positive(held.spellId()))
                         && !pierces(e, sp, held.spellId()));

@@ -377,7 +377,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     /** What it does with its body: Unit.UNIT_STAND_STATE_*. */
     public void pose(Creature c, int standState) {
-        c.applyStandState(standState);
+        c.posture.applyStandState(standState);
         show(c, UpdateFields.UNIT_FIELD_BYTES_1);
     }
 

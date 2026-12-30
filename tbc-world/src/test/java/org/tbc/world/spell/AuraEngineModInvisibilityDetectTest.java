@@ -1,7 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +16,7 @@ class AuraEngineModInvisibilityDetectTest {
     private static final SpellInfo DETECT_INVIS = new SpellInfo(
             132, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INVISIBILITY_DETECTION, 0, 0, 30, 30, 0f,
-            Unit.INVISIBILITY_TRAP);
+            Concealment.INVISIBILITY_TRAP);
 
     @Test
     void applyAuraWhenModInvisibilityDetectShouldSetMaskAndValue() {
@@ -27,8 +27,8 @@ class AuraEngineModInvisibilityDetectTest {
         eng.apply(player, player, DETECT_INVIS);
 
         assertTrue(player.hasAura(132));
-        assertTrue(player.hasInvisibilityDetectMask(Unit.INVISIBILITY_TRAP));
-        assertEquals(30, player.invisibilityDetectValue(Unit.INVISIBILITY_TRAP));
+        assertTrue(player.concealment.hasInvisibilityDetectMask(Concealment.INVISIBILITY_TRAP));
+        assertEquals(30, player.concealment.invisibilityDetectValue(Concealment.INVISIBILITY_TRAP));
     }
 
     @Test
@@ -37,8 +37,8 @@ class AuraEngineModInvisibilityDetectTest {
         Player player = new Player();
         eng.apply(player, player, DETECT_INVIS);
         eng.auras().unapply(player, DETECT_INVIS);
-        assertFalse(player.hasInvisibilityDetectMask(Unit.INVISIBILITY_TRAP));
-        assertEquals(0, player.invisibilityDetectValue(Unit.INVISIBILITY_TRAP));
+        assertFalse(player.concealment.hasInvisibilityDetectMask(Concealment.INVISIBILITY_TRAP));
+        assertEquals(0, player.concealment.invisibilityDetectValue(Concealment.INVISIBILITY_TRAP));
     }
 
     @Test

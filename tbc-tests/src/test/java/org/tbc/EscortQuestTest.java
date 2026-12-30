@@ -13,7 +13,7 @@ import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
@@ -259,7 +259,7 @@ class EscortQuestTest extends NpcScriptFixture {
         assertEquals(0, state(quest), "the priestesses still talk");
         travel(npc, 45_000);
         assertEquals(COMPLETE, state(quest));
-        assertEquals(Unit.UNIT_STAND_STATE_KNEEL, npc.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_KNEEL, npc.posture.standState());
     }
 
     @Test

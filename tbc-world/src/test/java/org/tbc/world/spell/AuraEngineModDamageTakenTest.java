@@ -31,9 +31,9 @@ class AuraEngineModDamageTakenTest {
         eng.apply(player, player, TAKEN_ALL);
 
         assertTrue(player.hasAura(999114));
-        assertEquals(30, player.damageTakenBonus(1));
-        assertEquals(30, player.damageTakenBonus(4));
-        assertEquals(30, player.damageTakenBonus(127));
+        assertEquals(30, player.damageTaken.damageTakenBonus(1));
+        assertEquals(30, player.damageTaken.damageTakenBonus(4));
+        assertEquals(30, player.damageTaken.damageTakenBonus(127));
     }
 
     @Test
@@ -43,7 +43,7 @@ class AuraEngineModDamageTakenTest {
         player.setHealth(100);
         eng.apply(player, player, TAKEN_ALL);
         eng.auras().unapply(player, TAKEN_ALL);
-        assertEquals(0, player.damageTakenBonus(127));
+        assertEquals(0, player.damageTaken.damageTakenBonus(127));
     }
 
     @Test
@@ -52,8 +52,8 @@ class AuraEngineModDamageTakenTest {
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, TAKEN_FIRE);
-        assertEquals(0, player.damageTakenBonus(1));
-        assertEquals(-20, player.damageTakenBonus(4));
+        assertEquals(0, player.damageTaken.damageTakenBonus(1));
+        assertEquals(-20, player.damageTaken.damageTakenBonus(4));
     }
 
     @Test
@@ -62,18 +62,18 @@ class AuraEngineModDamageTakenTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, TAKEN_ALL);
-        assertEquals(0, dead.damageTakenBonus(127));
+        assertEquals(0, dead.damageTaken.damageTakenBonus(127));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999116, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN,
                 0, 0, 0, 0, 0f, 127));
-        assertEquals(0, player.damageTakenBonus(127));
+        assertEquals(0, player.damageTaken.damageTakenBonus(127));
         eng.apply(player, player, new SpellInfo(
                 999117, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(0, player.damageTakenBonus(127));
+        assertEquals(0, player.damageTaken.damageTakenBonus(127));
         new AuraEngine().apply(null, TAKEN_ALL);
         new AuraEngine().unapply(null, TAKEN_ALL);
     }

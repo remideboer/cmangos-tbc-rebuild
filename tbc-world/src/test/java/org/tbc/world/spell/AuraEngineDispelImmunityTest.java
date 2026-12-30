@@ -30,8 +30,8 @@ class AuraEngineDispelImmunityTest {
         eng.apply(player, player, IMMUNE_MAGIC);
 
         assertTrue(player.hasAura(999141));
-        assertTrue(player.isImmuneToDispel(DISPEL_MAGIC));
-        assertFalse(player.isImmuneToDispel(DISPEL_CURSE));
+        assertTrue(player.immunities.isImmuneToDispel(DISPEL_MAGIC));
+        assertFalse(player.immunities.isImmuneToDispel(DISPEL_CURSE));
     }
 
     @Test
@@ -41,7 +41,7 @@ class AuraEngineDispelImmunityTest {
         player.setHealth(100);
         eng.apply(player, player, IMMUNE_MAGIC);
         eng.auras().unapply(player, IMMUNE_MAGIC);
-        assertFalse(player.isImmuneToDispel(DISPEL_MAGIC));
+        assertFalse(player.immunities.isImmuneToDispel(DISPEL_MAGIC));
     }
 
     @Test
@@ -50,14 +50,14 @@ class AuraEngineDispelImmunityTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, IMMUNE_MAGIC);
-        assertFalse(dead.isImmuneToDispel(DISPEL_MAGIC));
+        assertFalse(dead.immunities.isImmuneToDispel(DISPEL_MAGIC));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999142, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DISPEL_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
-        assertFalse(player.isImmuneToDispel(0));
+        assertFalse(player.immunities.isImmuneToDispel(0));
         new AuraEngine().apply(null, IMMUNE_MAGIC);
         new AuraEngine().unapply(null, IMMUNE_MAGIC);
     }

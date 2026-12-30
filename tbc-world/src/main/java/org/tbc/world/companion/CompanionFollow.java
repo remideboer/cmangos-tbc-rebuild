@@ -62,7 +62,7 @@ public final class CompanionFollow {
         }
         float oldX = body.x;
         float oldY = body.y;
-        body.walkSpeed(owner.walkSpeed());
+        body.speeds.walkSpeed(owner.speeds.walkSpeed());
         SurfaceQuery surfaces = world.surfaces();
         int steps = CompanionService.followSteps(owner, c.snapshot(), slot);
         float[] slotPos = steps == CompanionService.flankSteps(slot)
@@ -279,7 +279,7 @@ public final class CompanionFollow {
     static float followSpeed(Player owner, float distanceToGoal) {
         float pace = followPace(owner);
         if (!KeepingStep.moves(owner) && distanceToGoal <= FOLLOW_REPATH_RANGE) {
-            return owner.walkSpeed();
+            return owner.speeds.walkSpeed();
         }
         return pace <= UpdateBuilder.WALK && !KeepingStep.walks(owner) ? pace
                 : KeepingStep.speed(owner, pace, distanceToGoal);

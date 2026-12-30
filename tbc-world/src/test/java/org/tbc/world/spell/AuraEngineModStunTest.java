@@ -136,18 +136,18 @@ class AuraEngineModStunTest {
         assertEquals(Unit.UNIT_FLAG_STUNNED,
                 target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertTrue(target.rooted());
-        assertEquals(2, target.stunAuraCount());
+        assertEquals(2, target.control.stunAuraCount());
 
         AuraRemoval.unapply(eng, target, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(Unit.UNIT_FLAG_STUNNED,
                 target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertTrue(target.rooted());
-        assertEquals(1, target.stunAuraCount());
+        assertEquals(1, target.control.stunAuraCount());
 
         AuraRemoval.unapply(eng, target, SpellEngine.CHEAP_SHOT);
         assertEquals(0, target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertFalse(target.rooted());
-        assertEquals(0, target.stunAuraCount());
+        assertEquals(0, target.control.stunAuraCount());
     }
 
     /** Last MOD_STUN clears while MOD_ROOT remains — keep rooted (IsImmobilizedState). */
@@ -158,14 +158,14 @@ class AuraEngineModStunTest {
         eng.apply(new Player(), target, eng.catalog.info(SpellEngine.FROST_NOVA));
         eng.apply(new Player(), target, HAMMER_OF_JUSTICE);
         assertTrue(target.rooted());
-        assertEquals(1, target.rootAuraCount());
-        assertEquals(1, target.stunAuraCount());
+        assertEquals(1, target.control.rootAuraCount());
+        assertEquals(1, target.control.stunAuraCount());
 
         AuraRemoval.unapply(eng, target, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(0, target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertTrue(target.rooted());
-        assertEquals(1, target.rootAuraCount());
-        assertEquals(0, target.stunAuraCount());
+        assertEquals(1, target.control.rootAuraCount());
+        assertEquals(0, target.control.stunAuraCount());
     }
 
     private static Sink login(World world, String name) {

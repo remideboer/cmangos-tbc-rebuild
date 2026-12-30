@@ -31,8 +31,8 @@ class AuraEngineModMeleeAttackPowerVersusTest {
         eng.apply(player, player, VS_BEAST);
 
         assertTrue(player.hasAura(999199));
-        assertEquals(40, player.meleeAttackPowerVersusBonus(BEAST_MASK));
-        assertEquals(0, player.meleeAttackPowerVersusBonus(UNDEAD_MASK));
+        assertEquals(40, player.damageDone.meleeAttackPowerVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.meleeAttackPowerVersusBonus(UNDEAD_MASK));
     }
 
     @Test
@@ -42,7 +42,7 @@ class AuraEngineModMeleeAttackPowerVersusTest {
         player.setHealth(100);
         eng.apply(player, player, VS_BEAST);
         eng.auras().unapply(player, VS_BEAST);
-        assertEquals(0, player.meleeAttackPowerVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.meleeAttackPowerVersusBonus(BEAST_MASK));
     }
 
     @Test
@@ -51,18 +51,18 @@ class AuraEngineModMeleeAttackPowerVersusTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, VS_BEAST);
-        assertEquals(0, dead.meleeAttackPowerVersusBonus(BEAST_MASK));
+        assertEquals(0, dead.damageDone.meleeAttackPowerVersusBonus(BEAST_MASK));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999200, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS,
                 0, 0, 0, 0, 0f, BEAST_MASK));
-        assertEquals(0, player.meleeAttackPowerVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.meleeAttackPowerVersusBonus(BEAST_MASK));
         eng.apply(player, player, new SpellInfo(
                 999201, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_ATTACK_POWER_VERSUS,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(0, player.meleeAttackPowerVersusBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.meleeAttackPowerVersusBonus(BEAST_MASK));
         new AuraEngine().apply(null, VS_BEAST);
         new AuraEngine().unapply(null, VS_BEAST);
     }

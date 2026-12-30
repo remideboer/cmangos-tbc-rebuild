@@ -28,8 +28,8 @@ class AuraEngineModCombatResultChanceTest {
         Player attacker = new Player();
         eng.apply(attacker, attacker, LESS_DODGE);
         assertTrue(attacker.hasAura(999248));
-        assertEquals(-10, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
-        assertEquals(0, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY));
+        assertEquals(-10, attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
+        assertEquals(0, attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY));
     }
 
     @Test
@@ -38,7 +38,7 @@ class AuraEngineModCombatResultChanceTest {
         Player attacker = new Player();
         eng.apply(attacker, attacker, LESS_DODGE);
         eng.auras().unapply(attacker, LESS_DODGE);
-        assertEquals(0, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
+        assertEquals(0, attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
     }
 
     @Test
@@ -47,8 +47,8 @@ class AuraEngineModCombatResultChanceTest {
         Player attacker = new Player();
         eng.apply(attacker, attacker, LESS_DODGE);
         eng.apply(attacker, attacker, LESS_PARRY);
-        assertEquals(-10, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
-        assertEquals(-5, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY));
+        assertEquals(-10, attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
+        assertEquals(-5, attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY));
     }
 
     @Test
@@ -58,6 +58,6 @@ class AuraEngineModCombatResultChanceTest {
         new AuraEngine().apply(attacker, new SpellInfo(
                 999250, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE,
                 0, 0, 0, 0, 0f, Unit.VICTIMSTATE_DODGE));
-        assertEquals(0, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
+        assertEquals(0, attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));
     }
 }

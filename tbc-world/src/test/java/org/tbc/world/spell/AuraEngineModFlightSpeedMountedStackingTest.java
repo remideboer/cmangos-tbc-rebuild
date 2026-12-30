@@ -2,7 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
@@ -39,7 +39,7 @@ class AuraEngineModFlightSpeedMountedStackingTest {
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_FLIGHT_SPEED_CHANGE));
         assertEquals(target.guid, pkt.getPackedGuid());
         pkt.getU32();
-        assertEquals(Unit.BASE_FLIGHT_SPEED * 1.5f, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_FLIGHT_SPEED * 1.5f, pkt.getFloat(), 0.001f);
     }
 
     @Test
@@ -55,15 +55,15 @@ class AuraEngineModFlightSpeedMountedStackingTest {
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_FLIGHT_SPEED_CHANGE));
         pkt.getPackedGuid();
         pkt.getU32();
-        assertEquals(Unit.BASE_FLIGHT_SPEED, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_FLIGHT_SPEED, pkt.getFloat(), 0.001f);
     }
 
     @Test
     void applyWhenDismountedShouldStoreButNotChangeFlightSpeed() {
         Player player = new Player();
         new SpellEngine().apply(player, player, STACKING);
-        assertEquals(1.5f, player.flightSpeedMountedStackingMultiplier(), 0.001f);
-        assertEquals(Unit.BASE_FLIGHT_SPEED, player.flightSpeed(), 0.001f);
+        assertEquals(1.5f, player.speeds.flightSpeedMountedStackingMultiplier(), 0.001f);
+        assertEquals(Speeds.BASE_FLIGHT_SPEED, player.speeds.flightSpeed(), 0.001f);
     }
 
     @Test
@@ -74,7 +74,7 @@ class AuraEngineModFlightSpeedMountedStackingTest {
         new AuraEngine().apply(p, new SpellInfo(
                 999316, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING,
                 0, 0, 0, 0, 0f));
-        assertEquals(1.0f, p.flightSpeedMountedStackingMultiplier(), 0.001f);
+        assertEquals(1.0f, p.speeds.flightSpeedMountedStackingMultiplier(), 0.001f);
     }
 
     private static Sink login(World world, String name) {

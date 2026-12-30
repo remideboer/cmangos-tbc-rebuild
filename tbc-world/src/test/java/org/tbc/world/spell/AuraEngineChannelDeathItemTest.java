@@ -32,9 +32,9 @@ class AuraEngineChannelDeathItemTest {
         victim.setHealth(100);
         eng.apply(caster, victim, DRAIN_SOUL);
         assertTrue(victim.hasAura(1120));
-        assertEquals(1, victim.channelDeathItems().size());
-        assertEquals(SOUL_SHARD, victim.channelDeathItems().get(0).itemId());
-        assertEquals(1, victim.channelDeathItems().get(0).count());
+        assertEquals(1, victim.answers.channelDeathItems().size());
+        assertEquals(SOUL_SHARD, victim.answers.channelDeathItems().get(0).itemId());
+        assertEquals(1, victim.answers.channelDeathItems().get(0).count());
     }
 
     @Test
@@ -56,7 +56,7 @@ class AuraEngineChannelDeathItemTest {
         Item it = caster.items.values().iterator().next();
         assertEquals(SOUL_SHARD, it.entry);
         assertEquals(1, it.count);
-        assertTrue(victim.channelDeathItems().isEmpty());
+        assertTrue(victim.answers.channelDeathItems().isEmpty());
     }
 
     @Test
@@ -87,7 +87,7 @@ class AuraEngineChannelDeathItemTest {
         victim.setHealth(100);
         eng.apply(caster, victim, DRAIN_SOUL);
         eng.auras().unapply(caster, victim, DRAIN_SOUL);
-        assertTrue(victim.channelDeathItems().isEmpty());
+        assertTrue(victim.answers.channelDeathItems().isEmpty());
         assertEquals(0, caster.items.size());
     }
 
@@ -99,20 +99,20 @@ class AuraEngineChannelDeathItemTest {
         Creature dead = new Creature();
         dead.setHealth(0);
         eng.apply(caster, dead, DRAIN_SOUL);
-        assertTrue(dead.channelDeathItems().isEmpty());
+        assertTrue(dead.answers.channelDeathItems().isEmpty());
 
         Creature victim = new Creature();
         victim.setHealth(100);
         eng.apply(caster, victim, new SpellInfo(
                 1121, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM,
                 0, 0, 0, 0, 0f, SOUL_SHARD));
-        assertTrue(victim.channelDeathItems().isEmpty());
+        assertTrue(victim.answers.channelDeathItems().isEmpty());
         eng.apply(caster, victim, new SpellInfo(
                 1122, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM,
                 0, 0, 1, 1, 0f, 0));
-        assertTrue(victim.channelDeathItems().isEmpty());
+        assertTrue(victim.answers.channelDeathItems().isEmpty());
         eng.apply(null, victim, DRAIN_SOUL);
-        assertTrue(victim.channelDeathItems().isEmpty());
+        assertTrue(victim.answers.channelDeathItems().isEmpty());
         assertEquals(0, ChannelDeathItems.grantOnDeath(null, eng));
         assertEquals(0, ChannelDeathItems.grantOnDeath(victim, null));
         new AuraEngine().apply(null, null, DRAIN_SOUL);

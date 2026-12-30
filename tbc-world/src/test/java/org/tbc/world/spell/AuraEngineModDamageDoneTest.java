@@ -145,11 +145,11 @@ class AuraEngineModDamageDoneTest {
         player.setHealth(100);
         SpellInfo curse = new SpellInfo(9037, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 0, 0, 10, 10, 0f, 1, -1);
-        int taken = player.damageTakenBonus(1);
+        int taken = player.damageTaken.damageTakenBonus(1);
         eng.apply(player, player, curse);
-        assertEquals(taken + 10, player.damageTakenBonus(1));
+        assertEquals(taken + 10, player.damageTaken.damageTakenBonus(1));
         player.setHealth(0);
         AuraRemoval.unapply(eng, player, 9037);
-        assertEquals(taken, player.damageTakenBonus(1));
+        assertEquals(taken, player.damageTaken.damageTakenBonus(1));
     }
 }

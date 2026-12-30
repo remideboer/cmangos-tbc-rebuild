@@ -100,7 +100,7 @@ public final class MovementHandler {
                 if (opcode == Opcodes.CMSG_FORCE_RUN_SPEED_CHANGE_ACK) {
                     showSpeed(world, p, Opcodes.SMSG_SPLINE_SET_RUN_SPEED, p.runSpeed());
                 } else if (opcode == Opcodes.CMSG_FORCE_WALK_SPEED_CHANGE_ACK) {
-                    showSpeed(world, p, Opcodes.SMSG_SPLINE_SET_WALK_SPEED, p.walkSpeed());
+                    showSpeed(world, p, Opcodes.SMSG_SPLINE_SET_WALK_SPEED, p.speeds.walkSpeed());
                 }
             }
         } catch (RuntimeException ignored) {
@@ -129,8 +129,8 @@ public final class MovementHandler {
         }
         // CMaNGOS MovementHandler: MOVEFLAG_MASK_MOVING_OR_TURN while sitting → SetStandState(STAND)
         // (removes STANDING_CANCELS food/drink via leaveSeatedAuras).
-        if ((m.moveFlags & MovementInfo.MOVEFLAG_MASK_MOVING_OR_TURN) != 0 && player.isSitState()) {
-            player.stand();
+        if ((m.moveFlags & MovementInfo.MOVEFLAG_MASK_MOVING_OR_TURN) != 0 && player.posture.isSitState()) {
+            player.posture.stand();
         }
         float ox = player.x;
         float oy = player.y;

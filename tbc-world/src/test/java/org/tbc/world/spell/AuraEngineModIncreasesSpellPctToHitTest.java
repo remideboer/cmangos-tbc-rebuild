@@ -25,8 +25,8 @@ class AuraEngineModIncreasesSpellPctToHitTest {
         caster.setHealth(100);
         eng.apply(caster, caster, HIT);
         assertTrue(caster.hasAura(999199));
-        assertEquals(3, caster.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
-        assertEquals(0, caster.increasesSpellPctToHitBonus(2));
+        assertEquals(3, caster.chances.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, caster.chances.increasesSpellPctToHitBonus(2));
     }
 
     @Test
@@ -36,7 +36,7 @@ class AuraEngineModIncreasesSpellPctToHitTest {
         caster.setHealth(100);
         eng.apply(caster, caster, HIT);
         eng.auras().unapply(caster, HIT);
-        assertEquals(0, caster.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, caster.chances.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
     }
 
     @Test
@@ -45,7 +45,7 @@ class AuraEngineModIncreasesSpellPctToHitTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, HIT);
-        assertEquals(0, dead.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, dead.chances.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
 
         Player player = new Player();
         player.setHealth(100);
@@ -55,7 +55,7 @@ class AuraEngineModIncreasesSpellPctToHitTest {
         eng.apply(player, player, new SpellInfo(
                 999306, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT,
                 0, 0, 3, 3, 0f, 0));
-        assertEquals(0, player.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, player.chances.increasesSpellPctToHitBonus(SCHOOL_MASK_FIRE));
         new AuraEngine().apply(null, HIT);
         new AuraEngine().unapply(null, HIT);
     }

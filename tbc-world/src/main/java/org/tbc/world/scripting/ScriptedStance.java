@@ -1,7 +1,7 @@
 package org.tbc.world.scripting;
 
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.PlayDead;
 
@@ -47,12 +47,12 @@ final class ScriptedStance {
 
     void pose(Creature c, CreatureCasts act, int standState) {
         act.pose(c, standState);
-        posed = standState != Unit.UNIT_STAND_STATE_STAND;
+        posed = standState != Posture.UNIT_STAND_STATE_STAND;
     }
 
     void fightOn(Creature c, CreatureCasts act) {
         if (c.alive() && (posed || c.playsDead)) {
-            pose(c, act, Unit.UNIT_STAND_STATE_STAND);
+            pose(c, act, Posture.UNIT_STAND_STATE_STAND);
         }
         if (c.playsDead) {
             act.stopPlayingDead(c);

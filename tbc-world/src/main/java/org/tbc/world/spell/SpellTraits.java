@@ -182,7 +182,7 @@ public final class SpellTraits {
         }
         if (trait.damageClass() == RANGED) {
             return player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE)
-                    + ((float) SpellMods.crit(caster, sp.id()) + (caster == player ? 0f : caster.critChanceBonus()))
+                    + ((float) SpellMods.crit(caster, sp.id()) + (caster == player ? 0f : caster.chances.critChanceBonus()))
                     * FreeEquipment.crit(player, Unit.RANGED_ATTACK);
         }
         float best = 0f;
@@ -200,7 +200,7 @@ public final class SpellTraits {
         float best = 0f;
         for (int school = 0; school < SCHOOLS; school++) {
             if ((sp.school() & 1 << school) != 0) {
-                best = Math.max(best, caster.spellCritChance(school));
+                best = Math.max(best, caster.chances.spellCritChance(school));
             }
         }
         return best;

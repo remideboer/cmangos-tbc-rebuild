@@ -26,8 +26,8 @@ class AuraEngineDamageImmunityTest {
         eng.apply(player, player, IMMUNE_FIRE_DMG);
 
         assertTrue(player.hasAura(999140));
-        assertTrue(player.isImmuneToDamage(4));
-        assertFalse(player.isImmuneToDamage(1));
+        assertTrue(player.immunities.isImmuneToDamage(4));
+        assertFalse(player.immunities.isImmuneToDamage(1));
     }
 
     @Test
@@ -37,7 +37,7 @@ class AuraEngineDamageImmunityTest {
         player.setHealth(100);
         eng.apply(player, player, IMMUNE_FIRE_DMG);
         eng.auras().unapply(player, IMMUNE_FIRE_DMG);
-        assertFalse(player.isImmuneToDamage(4));
+        assertFalse(player.immunities.isImmuneToDamage(4));
     }
 
     @Test
@@ -46,14 +46,14 @@ class AuraEngineDamageImmunityTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, IMMUNE_FIRE_DMG);
-        assertFalse(dead.isImmuneToDamage(4));
+        assertFalse(dead.immunities.isImmuneToDamage(4));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999141, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DAMAGE_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
-        assertFalse(player.isImmuneToDamage(0));
+        assertFalse(player.immunities.isImmuneToDamage(0));
         new AuraEngine().apply(null, IMMUNE_FIRE_DMG);
         new AuraEngine().unapply(null, IMMUNE_FIRE_DMG);
     }

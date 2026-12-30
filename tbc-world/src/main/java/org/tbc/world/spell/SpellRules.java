@@ -7,6 +7,7 @@ import org.tbc.world.combat.Practice;
 import org.tbc.world.combat.Reactives;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.companion.CompanionService;
+import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
@@ -341,7 +342,7 @@ public final class SpellRules {
 
     SpellRules() {
         // Execute Rank 1, for an engine without spell_template.
-        put(5308, new Row(4, 0x20000000L, Unit.AURA_STATE_HEALTHLESS_20_PERCENT, 0.3f, 0f, 24, 0));
+        put(5308, new Row(4, 0x20000000L, AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT, 0.3f, 0f, 24, 0));
     }
 
     public void put(int spellId, Row row) {
@@ -390,17 +391,17 @@ public final class SpellRules {
         if (ConsumedAuras.tracks(state)) {
             return consumed.missing(caster, target, state);
         }
-        if (target == caster || (state != Unit.AURA_STATE_HEALTHLESS_20_PERCENT
-                && state != Unit.AURA_STATE_HEALTHLESS_35_PERCENT)) {
+        if (target == caster || (state != AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT
+                && state != AuraStates.AURA_STATE_HEALTHLESS_35_PERCENT)) {
             return false;
         }
-        return !target.hasAuraState(state);
+        return !target.states.hasAuraState(state);
     }
 
     /** CasterAuraState of a button that reacts to combat. Judgement checks its own seal state. */
     boolean casterStateMissing(Player caster, int spellId) {
         int state = ability(spellId).casterAuraState();
-        return Reactives.tracks(state) && !caster.hasAuraState(state);
+        return Reactives.tracks(state) && !caster.states.hasAuraState(state);
     }
 
     /**
@@ -427,7 +428,7 @@ public final class SpellRules {
 
     /** Execute and Hammer of Wrath: for an enemy with little health left. */
     public boolean onlyOnTheWeak(int spell) {
-        return of(spell).targetAuraState() == Unit.AURA_STATE_HEALTHLESS_20_PERCENT;
+        return of(spell).targetAuraState() == AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT;
     }
 
     /** A mage, warlock, priest or druid with a shield, where everyone may carry one. */

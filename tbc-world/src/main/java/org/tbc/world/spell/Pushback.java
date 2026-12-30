@@ -12,8 +12,8 @@ final class Pushback {
     /** Talents such as Burning Soul, and auras such as Concentration Aura. */
     static boolean resisted(SpellEngine e, Unit caster, int spell) {
         int chance = SpellMods.apply(caster, spell, SpellModifiers.SPELLMOD_NOT_LOSE_CASTING_TIME, 100) - 100
-                + caster.resistPushbackBonus()
-                + (caster.holder() == caster ? 0 : caster.holder().resistPushbackBonus());
+                + caster.resistance.resistPushbackBonus()
+                + (caster.holder() == caster ? 0 : caster.holder().resistance.resistPushbackBonus());
         return chance >= 100 || chance > 0 && e.missRoll.getAsDouble() * 100 < chance;
     }
 

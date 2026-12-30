@@ -57,14 +57,14 @@ public final class ConsumedAuras {
     void begin(Unit target, int spell) {
         int state = stateOf(spell);
         if (state != 0) {
-            target.statesByAura.put(spell, state);
+            target.states.statesByAura.put(spell, state);
             show(target);
         }
     }
 
     /** The icon of {@code spell} is gone. */
     static void ended(Unit target, int spell) {
-        if (target.statesByAura.remove(spell) != null) {
+        if (target.states.statesByAura.remove(spell) != null) {
             show(target);
         }
     }
@@ -73,14 +73,14 @@ public final class ConsumedAuras {
         int bits = target.getInt(UpdateFields.UNIT_FIELD_AURASTATE);
         for (int state = AURA_STATE_CONFLAGRATE; state <= AURA_STATE_DEADLY_POISON; state++) {
             int bit = 1 << state - 1;
-            bits = target.statesByAura.containsValue(state) ? bits | bit : bits & ~bit;
+            bits = target.states.statesByAura.containsValue(state) ? bits | bit : bits & ~bit;
         }
         target.setInt(UpdateFields.UNIT_FIELD_AURASTATE, bits);
     }
 
     /** Unit::HasAuraStateForCaster: Conflagrate only works on an Immolate of the warlock itself. */
     boolean missing(Unit caster, Unit target, int state) {
-        return state == AURA_STATE_CONFLAGRATE ? own(caster, target, state).isEmpty() : !target.hasAuraState(state);
+        return state == AURA_STATE_CONFLAGRATE ? own(caster, target, state).isEmpty() : !target.states.hasAuraState(state);
     }
 
     private Optional<Unit.Aura> own(Unit caster, Unit target, int state) {
@@ -95,7 +95,7 @@ public final class ConsumedAuras {
             return own;
         }
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
-            if (INCINERATE.contains(sp.id()) && target.hasAuraState(AURA_STATE_CONFLAGRATE)) {
+            if (INCINERATE.contains(sp.id()) && target.states.hasAuraState(AURA_STATE_CONFLAGRATE)) {
                 int more = (int) (TriggeredSpells.worth(own) * INCINERATE_ON_IMMOLATE);
                 return SpellMods.withAmount(own, more, more);
             }

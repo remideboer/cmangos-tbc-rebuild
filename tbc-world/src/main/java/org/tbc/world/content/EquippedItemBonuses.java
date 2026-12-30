@@ -117,7 +117,7 @@ final class EquippedItemBonuses {
             }
         }
         publish(p, mods, gear);
-        p.setEquipmentSpeedPenaltyPct(classless ? classlessSpeedPenalty : 0f);
+        p.speeds.setEquipmentSpeedPenaltyPct(classless ? classlessSpeedPenalty : 0f);
         applyEquippedItemSpells(p);
         p.updateExpertise();
     }

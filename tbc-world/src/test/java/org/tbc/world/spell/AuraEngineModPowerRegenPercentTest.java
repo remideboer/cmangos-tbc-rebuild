@@ -42,7 +42,7 @@ class AuraEngineModPowerRegenPercentTest {
         Player player = mageLowMana();
         eng.apply(player, player, MANA_PCT);
         assertTrue(player.hasAura(999202));
-        assertEquals(2.0f, player.powerRegenPctMultiplier(POWER_MANA), 0.001f);
+        assertEquals(2.0f, player.regeneration.powerRegenPctMultiplier(POWER_MANA), 0.001f);
     }
 
     @Test
@@ -61,7 +61,7 @@ class AuraEngineModPowerRegenPercentTest {
         Player player = mageLowMana();
         eng.apply(player, player, MANA_PCT);
         eng.auras().unapply(player, MANA_PCT);
-        assertEquals(1.0f, player.powerRegenPctMultiplier(POWER_MANA), 0.001f);
+        assertEquals(1.0f, player.regeneration.powerRegenPctMultiplier(POWER_MANA), 0.001f);
     }
 
     @Test
@@ -70,13 +70,13 @@ class AuraEngineModPowerRegenPercentTest {
         Player dead = mageLowMana();
         dead.setHealth(0);
         eng.apply(dead, dead, MANA_PCT);
-        assertEquals(1.0f, dead.powerRegenPctMultiplier(POWER_MANA), 0.001f);
+        assertEquals(1.0f, dead.regeneration.powerRegenPctMultiplier(POWER_MANA), 0.001f);
 
         Player player = mageLowMana();
         eng.apply(player, player, new SpellInfo(
                 999203, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_REGEN_PERCENT,
                 0, 0, 0, 0, 0f, POWER_MANA));
-        assertEquals(1.0f, player.powerRegenPctMultiplier(POWER_MANA), 0.001f);
+        assertEquals(1.0f, player.regeneration.powerRegenPctMultiplier(POWER_MANA), 0.001f);
         new AuraEngine().apply(null, MANA_PCT);
         new AuraEngine().unapply(null, MANA_PCT);
     }

@@ -245,7 +245,7 @@ public final class MeleeAbility {
 
     /** Of a player or the character of a companion; {@link Versus#blow} adds the auras of a creature to all that it does. */
     private static int ownPercent(Unit caster, SpellInfo sp, float damage) {
-        return (int) (caster.holder() == null ? damage : damage * caster.holder().damageDonePctMultiplier(sp.school()));
+        return (int) (caster.holder() == null ? damage : damage * caster.holder().damageDone.damageDonePctMultiplier(sp.school()));
     }
 
     private static float seconds(Unit caster, int hand, boolean normalized) {
@@ -292,7 +292,7 @@ public final class MeleeAbility {
         }
         int amount = Math.max(1, Versus.blow(gear, target, true, gear.weaponSeconds(Unit.RANGED_ATTACK, false),
                 (int) gear.ranged.damage(false, e.missRoll.getAsDouble())));
-        boolean crit = rangedCrit(e, gear, target, from == gear ? 0 : from.critChanceBonus());
+        boolean crit = rangedCrit(e, gear, target, from == gear ? 0 : from.chances.critChanceBonus());
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;
         int[] absorbed = {0};
         int dealt = DamageRage.taken(from, target, SchoolAbsorbs.deal(from, target, 1, Armor.reduce(from, target, amount), d -> 0, a -> absorbed[0] = a));
@@ -385,7 +385,7 @@ public final class MeleeAbility {
 
     private static boolean shotCrits(SpellEngine e, Unit caster, Unit target, double extra) {
         Player gear = caster.holder();
-        return gear != null ? rangedCrit(e, gear, target, extra + (caster == gear ? 0 : caster.critChanceBonus()))
+        return gear != null ? rangedCrit(e, gear, target, extra + (caster == gear ? 0 : caster.chances.critChanceBonus()))
                 : crits(e, SpellTraits.CREATURE_CRIT + extra, caster, target);
     }
 

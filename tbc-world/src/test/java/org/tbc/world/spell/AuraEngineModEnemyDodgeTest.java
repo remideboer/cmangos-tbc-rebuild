@@ -22,7 +22,7 @@ class AuraEngineModEnemyDodgeTest {
         Player attacker = new Player();
         eng.apply(attacker, attacker, LESS_DODGE);
         assertTrue(attacker.hasAura(999251));
-        assertEquals(-5, attacker.enemyDodgeBonus());
+        assertEquals(-5, attacker.chances.enemyDodgeBonus());
     }
 
     @Test
@@ -31,7 +31,7 @@ class AuraEngineModEnemyDodgeTest {
         Player attacker = new Player();
         eng.apply(attacker, attacker, LESS_DODGE);
         eng.auras().unapply(attacker, LESS_DODGE);
-        assertEquals(0, attacker.enemyDodgeBonus());
+        assertEquals(0, attacker.chances.enemyDodgeBonus());
     }
 
     @Test
@@ -42,7 +42,7 @@ class AuraEngineModEnemyDodgeTest {
         eng.apply(attacker, attacker, new SpellInfo(
                 999252, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ENEMY_DODGE,
                 0, 0, -3, -3, 0f));
-        assertEquals(-8, attacker.enemyDodgeBonus());
+        assertEquals(-8, attacker.chances.enemyDodgeBonus());
     }
 
     @Test
@@ -52,6 +52,6 @@ class AuraEngineModEnemyDodgeTest {
         new AuraEngine().apply(attacker, new SpellInfo(
                 999253, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ENEMY_DODGE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, attacker.enemyDodgeBonus());
+        assertEquals(0, attacker.chances.enemyDodgeBonus());
     }
 }

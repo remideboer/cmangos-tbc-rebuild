@@ -25,9 +25,9 @@ public final class StealthSight {
         if (target.isFeigningDeath() || c.separatedFrom(target)) {
             return false;
         }
-        return switch (target.visibility()) {
+        return switch (target.concealment.visibility()) {
             case ON -> true;
-            case GROUP_INVISIBILITY -> target.isVisibleTo(c);
+            case GROUP_INVISIBILITY -> target.concealment.isVisibleTo(c);
             case GROUP_STEALTH -> target.inCombat || !c.stunnedOrConfused() && finds(c, target);
             case GROUP_NO_DETECT, OFF -> false;
         };
@@ -36,7 +36,7 @@ public final class StealthSight {
     /** Never from behind, and from closer by the better the target hides. */
     private static boolean finds(Creature c, Unit target) {
         return MeleeReach.hasInArc(c, target, (float) Math.PI)
-                && (c.hasDetectStealth() || c.distance3d(target) <= range(c, target));
+                && (c.concealment.hasDetectStealth() || c.distance3d(target) <= range(c, target));
     }
 
     /** The client of {@code viewer} may show the sneaking {@code hidden}. */
@@ -50,13 +50,13 @@ public final class StealthSight {
             return false;
         }
         float found = Math.max(viewer.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH), range(viewer, hidden));
-        return viewer.hasDetectStealth() || distance <= found && los.clear(viewer, hidden);
+        return viewer.concealment.hasDetectStealth() || distance <= found && los.clear(viewer, hidden);
     }
 
     /** VisibilityData::GetStealthVisibilityDistance. */
     static float range(Unit c, Unit target) {
-        int points = BASE_DETECTION + (c.level - 1) * DETECTION_PER_LEVEL + c.stealthDetectionStrength(STEALTH_UNIT)
-                - target.stealthStrength(STEALTH_UNIT);
+        int points = BASE_DETECTION + (c.level - 1) * DETECTION_PER_LEVEL + c.concealment.stealthDetectionStrength(STEALTH_UNIT)
+                - target.concealment.stealthStrength(STEALTH_UNIT);
         return points * YARDS_PER_POINT;
     }
 }

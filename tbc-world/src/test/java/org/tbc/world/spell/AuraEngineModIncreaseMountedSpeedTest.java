@@ -1,8 +1,8 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.entity.Speeds;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,8 +27,8 @@ class AuraEngineModIncreaseMountedSpeedTest {
         eng.apply(player, player, MOUNTED_SPEED);
 
         assertTrue(player.hasAura(999032));
-        assertEquals(60, player.increaseMountedSpeedPct());
-        assertEquals(Unit.BASE_RUN_SPEED * 1.6f, player.runSpeed(), 0.001f);
+        assertEquals(60, player.speeds.increaseMountedSpeedPct());
+        assertEquals(Speeds.BASE_RUN_SPEED * 1.6f, player.runSpeed(), 0.001f);
     }
 
     @Test
@@ -38,8 +38,8 @@ class AuraEngineModIncreaseMountedSpeedTest {
         player.mounted = true;
         eng.apply(player, player, MOUNTED_SPEED);
         eng.auras().unapply(player, MOUNTED_SPEED);
-        assertEquals(0, player.increaseMountedSpeedPct());
-        assertEquals(Unit.BASE_RUN_SPEED, player.runSpeed(), 0.001f);
+        assertEquals(0, player.speeds.increaseMountedSpeedPct());
+        assertEquals(Speeds.BASE_RUN_SPEED, player.runSpeed(), 0.001f);
     }
 
     @Test
@@ -48,8 +48,8 @@ class AuraEngineModIncreaseMountedSpeedTest {
         Player player = new Player();
         player.mounted = false;
         eng.apply(player, player, MOUNTED_SPEED);
-        assertEquals(60, player.increaseMountedSpeedPct());
-        assertEquals(Unit.BASE_RUN_SPEED, player.runSpeed(), 0.001f);
+        assertEquals(60, player.speeds.increaseMountedSpeedPct());
+        assertEquals(Speeds.BASE_RUN_SPEED, player.runSpeed(), 0.001f);
         new AuraEngine().apply(null, MOUNTED_SPEED);
         new AuraEngine().unapply(null, MOUNTED_SPEED);
     }

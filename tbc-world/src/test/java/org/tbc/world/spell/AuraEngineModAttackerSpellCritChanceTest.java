@@ -26,8 +26,8 @@ class AuraEngineModAttackerSpellCritChanceTest {
         victim.setHealth(100);
         eng.apply(victim, victim, ATTACKER_CRIT);
         assertTrue(victim.hasAura(999179));
-        assertEquals(6, victim.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
-        assertEquals(0, victim.attackerSpellCritChanceBonus(SCHOOL_MASK_FROST));
+        assertEquals(6, victim.chances.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, victim.chances.attackerSpellCritChanceBonus(SCHOOL_MASK_FROST));
     }
 
     @Test
@@ -37,7 +37,7 @@ class AuraEngineModAttackerSpellCritChanceTest {
         victim.setHealth(100);
         eng.apply(victim, victim, ATTACKER_CRIT);
         eng.auras().unapply(victim, ATTACKER_CRIT);
-        assertEquals(0, victim.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, victim.chances.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
     }
 
     @Test
@@ -46,7 +46,7 @@ class AuraEngineModAttackerSpellCritChanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, ATTACKER_CRIT);
-        assertEquals(0, dead.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, dead.chances.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
 
         Player player = new Player();
         player.setHealth(100);
@@ -56,7 +56,7 @@ class AuraEngineModAttackerSpellCritChanceTest {
         eng.apply(player, player, new SpellInfo(
                 999188, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE,
                 0, 0, 6, 6, 0f, 0));
-        assertEquals(0, player.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
+        assertEquals(0, player.chances.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));
         new AuraEngine().apply(null, ATTACKER_CRIT);
         new AuraEngine().unapply(null, ATTACKER_CRIT);
     }

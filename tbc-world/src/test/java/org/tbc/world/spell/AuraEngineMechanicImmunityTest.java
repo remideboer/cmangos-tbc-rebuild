@@ -30,8 +30,8 @@ class AuraEngineMechanicImmunityTest {
         eng.apply(player, player, FEAR_IMMUNE);
 
         assertTrue(player.hasAura(999179));
-        assertTrue(player.isImmuneToMechanic(MECHANIC_FEAR));
-        assertFalse(player.isImmuneToMechanic(MECHANIC_ROOT));
+        assertTrue(player.immunities.isImmuneToMechanic(MECHANIC_FEAR));
+        assertFalse(player.immunities.isImmuneToMechanic(MECHANIC_ROOT));
     }
 
     @Test
@@ -41,7 +41,7 @@ class AuraEngineMechanicImmunityTest {
         player.setHealth(100);
         eng.apply(player, player, FEAR_IMMUNE);
         eng.auras().unapply(player, FEAR_IMMUNE);
-        assertFalse(player.isImmuneToMechanic(MECHANIC_FEAR));
+        assertFalse(player.immunities.isImmuneToMechanic(MECHANIC_FEAR));
     }
 
     @Test
@@ -50,14 +50,14 @@ class AuraEngineMechanicImmunityTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, FEAR_IMMUNE);
-        assertFalse(dead.isImmuneToMechanic(MECHANIC_FEAR));
+        assertFalse(dead.immunities.isImmuneToMechanic(MECHANIC_FEAR));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999180, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
-        assertFalse(player.isImmuneToMechanic(0));
+        assertFalse(player.immunities.isImmuneToMechanic(0));
         new AuraEngine().apply(null, FEAR_IMMUNE);
         new AuraEngine().unapply(null, FEAR_IMMUNE);
     }

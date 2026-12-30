@@ -50,13 +50,13 @@ class VersusTest extends NpcScriptFixture {
         int marked = shot();
         assertTrue(marked > plain, plain + " then " + marked);
         for (int i = 0; i < 40; i++) {
-            assertEquals(Math.min(440, 110 + 11 * i), foe.rangedAttackPowerAttackerBonus());
+            assertEquals(Math.min(440, 110 + 11 * i), foe.damageTaken.rangedAttackPowerAttackerBonus());
             world.spells.rules.procs.fire(world.spells, map, new Procs.Blow(p, foe, null, ProcRules.DEAL_SHOT,
                     ProcRules.TAKE_SHOT, ProcRules.HIT, 10, 0, Unit.RANGED_ATTACK, false), world.nowMs());
         }
         assertTrue(shot() > marked);
         run(61_000);
-        assertEquals(0, foe.rangedAttackPowerAttackerBonus());
+        assertEquals(0, foe.damageTaken.rangedAttackPowerAttackerBonus());
         assertEquals(plain, shot());
     }
 

@@ -62,14 +62,14 @@ class ChanceOnHitTest extends NpcScriptFixture {
         world.spells.rules.putAbility(WOUND, new SpellRules.Ability(true, 0, 0, 0, 0, 2, 0, false));
         world.spells.rules.resists.put(WOUND, 2, 0, BLEEDING, 0, 0);
         wield(WOUND, 60);
-        foe.applyMechanicResistanceMod(BLEEDING, 200, true);
+        foe.resistance.applyMechanicResistanceMod(BLEEDING, 200, true);
         client.clear();
         int before = foe.health();
         world.meleeHit(p, foe);
         assertTrue(foe.health() < before);
         assertFalse(foe.hasAura(WOUND));
         assertEquals(SpellEngine.SPELL_MISS_RESIST, SpellGo.missed(client, WOUND, foe.guid));
-        foe.applyMechanicResistanceMod(BLEEDING, 200, false);
+        foe.resistance.applyMechanicResistanceMod(BLEEDING, 200, false);
         world.meleeHit(p, foe);
         assertTrue(foe.hasAura(WOUND));
     }

@@ -41,7 +41,7 @@ final class CreatureSenses {
 
     /** FriendlyEligibleDispelInRangeCheck without a dispel type, as EventAI calls it. */
     static Unit heldFriend(World world, GameMap map, Creature c, double radius) {
-        return friend(world, map, c, radius, f -> f.inCombat && (f.rooted() || f.slowed()
+        return friend(world, map, c, radius, f -> f.inCombat && (f.rooted() || f.speeds.slowed()
                 || (f.getInt(UpdateFields.UNIT_FIELD_FLAGS) & CROWD_CONTROLLED) != 0));
     }
 

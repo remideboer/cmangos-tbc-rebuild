@@ -23,7 +23,7 @@ class AuraEngineModMeleeDamageTakenPctTest {
         player.setHealth(100);
         eng.apply(player, player, MELEE_PCT);
         assertTrue(player.hasAura(999262));
-        assertEquals(1.5f, player.meleeDamageTakenPctMultiplier(), 0.001f);
+        assertEquals(1.5f, player.damageTaken.meleeDamageTakenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModMeleeDamageTakenPctTest {
         player.setHealth(100);
         eng.apply(player, player, MELEE_PCT);
         eng.auras().unapply(player, MELEE_PCT);
-        assertEquals(1.0f, player.meleeDamageTakenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, player.damageTaken.meleeDamageTakenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModMeleeDamageTakenPctTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, MELEE_PCT);
-        assertEquals(1.0f, dead.meleeDamageTakenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, dead.damageTaken.meleeDamageTakenPctMultiplier(), 0.001f);
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999263, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
                 0, 0, 0, 0, 0f));
-        assertEquals(1.0f, player.meleeDamageTakenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, player.damageTaken.meleeDamageTakenPctMultiplier(), 0.001f);
         new AuraEngine().apply(null, MELEE_PCT);
         new AuraEngine().unapply(null, MELEE_PCT);
     }

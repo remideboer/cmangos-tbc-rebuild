@@ -235,7 +235,7 @@ class CompanionFormsTest extends NpcScriptFixture {
         body.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
         fight(100);
         order(DEFENSIVE);
-        assertEquals(0.9f, body.damageTakenPctMultiplier(1), 0.0001f);
+        assertEquals(0.9f, body.damageTaken.damageTakenPctMultiplier(1), 0.0001f);
         assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_POWER2));
         assertEquals(CLONED, body.getInt(UpdateFields.UNIT_FIELD_FLAGS_2) & CLONED);
     }

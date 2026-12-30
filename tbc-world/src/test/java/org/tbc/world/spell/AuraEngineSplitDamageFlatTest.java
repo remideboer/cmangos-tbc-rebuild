@@ -28,9 +28,9 @@ class AuraEngineSplitDamageFlatTest {
         target.setHealth(100);
         eng.apply(caster, target, FLAT_SPLIT);
         assertTrue(target.hasAura(999299));
-        assertEquals(1, target.splitDamageFlats().size());
-        assertEquals(15, target.splitDamageFlats().get(0).amount());
-        assertEquals(127, target.splitDamageFlats().get(0).schoolMask());
+        assertEquals(1, target.shields.splitDamageFlats().size());
+        assertEquals(15, target.shields.splitDamageFlats().get(0).amount());
+        assertEquals(127, target.shields.splitDamageFlats().get(0).schoolMask());
     }
 
     @Test
@@ -65,7 +65,7 @@ class AuraEngineSplitDamageFlatTest {
         victim.setHealth(100);
         eng.apply(caster, victim, FLAT_SPLIT);
         eng.auras().unapply(caster, victim, FLAT_SPLIT);
-        assertTrue(victim.splitDamageFlats().isEmpty());
+        assertTrue(victim.shields.splitDamageFlats().isEmpty());
         assertEquals(40, SchoolAbsorbs.deal(victim, 4, 40, null));
         assertEquals(60, victim.health());
         assertEquals(100, caster.health());
@@ -79,20 +79,20 @@ class AuraEngineSplitDamageFlatTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(caster, dead, FLAT_SPLIT);
-        assertTrue(dead.splitDamageFlats().isEmpty());
+        assertTrue(dead.shields.splitDamageFlats().isEmpty());
 
         Player target = new Player();
         target.setHealth(100);
         eng.apply(caster, target, new SpellInfo(
                 999300, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_FLAT,
                 0, 0, 0, 0, 0f, 127));
-        assertTrue(target.splitDamageFlats().isEmpty());
+        assertTrue(target.shields.splitDamageFlats().isEmpty());
         eng.apply(caster, target, new SpellInfo(
                 999301, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_FLAT,
                 0, 0, 15, 15, 0f, 0));
-        assertTrue(target.splitDamageFlats().isEmpty());
+        assertTrue(target.shields.splitDamageFlats().isEmpty());
         eng.apply(null, target, FLAT_SPLIT);
-        assertTrue(target.splitDamageFlats().isEmpty());
+        assertTrue(target.shields.splitDamageFlats().isEmpty());
         new AuraEngine().apply(null, null, FLAT_SPLIT);
         new AuraEngine().unapply(null, null, FLAT_SPLIT);
     }

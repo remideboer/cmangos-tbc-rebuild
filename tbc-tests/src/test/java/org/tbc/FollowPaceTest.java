@@ -7,7 +7,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.Deviation;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
@@ -53,7 +53,7 @@ class FollowPaceTest extends NpcScriptFixture {
     @AfterEach
     void settingsBack() {
         Deviation.reset();
-        CalmPace.walk(Unit.BASE_WALK_SPEED);
+        CalmPace.walk(Speeds.BASE_WALK_SPEED);
     }
 
     /** What the client shows: standing still between two moves, and how fast the moves are. */
@@ -74,7 +74,7 @@ class FollowPaceTest extends NpcScriptFixture {
             // The network brings every second packet a little late.
             boolean late = t % (2 * HEARTBEAT_MS) == HEARTBEAT_MS + LATE_MS;
             if (late || t % (2 * HEARTBEAT_MS) == 0) {
-                client.heartbeat(world, p.x + (swims ? p.swimSpeed() : walks ? p.walkSpeed() : p.runSpeed()) * HEARTBEAT_MS / 1000, p.y, p.z, 0);
+                client.heartbeat(world, p.x + (swims ? p.speeds.swimSpeed() : walks ? p.speeds.walkSpeed() : p.runSpeed()) * HEARTBEAT_MS / 1000, p.y, p.z, 0);
                 p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD | how;
             }
             world.advanceMs(STEP_MS);
@@ -141,10 +141,10 @@ class FollowPaceTest extends NpcScriptFixture {
     /** TP-SL34-1078: in the water at the swimming speed, also with one that is raised. */
     @Test
     void aCompanionSwimsAsFastAsItsPlayer() {
-        assertKeepsStep(p.swimSpeed(), runAhead(body.guid, body, MovementInfo.MOVEFLAG_SWIMMING));
+        assertKeepsStep(p.speeds.swimSpeed(), runAhead(body.guid, body, MovementInfo.MOVEFLAG_SWIMMING));
         speedAura(FINS, AuraEngine.SPELL_AURA_MOD_INCREASE_SWIM_SPEED, 50);
-        assertTrue(p.swimSpeed() > 7f);
-        assertKeepsStep(p.swimSpeed(), runAhead(body.guid, body, MovementInfo.MOVEFLAG_SWIMMING));
+        assertTrue(p.speeds.swimSpeed() > 7f);
+        assertKeepsStep(p.speeds.swimSpeed(), runAhead(body.guid, body, MovementInfo.MOVEFLAG_SWIMMING));
     }
 
     /** TP-SL34-1079: the own demon, on foot, in the water and beside a mount. */
@@ -153,11 +153,11 @@ class FollowPaceTest extends NpcScriptFixture {
         world.companions.dismiss(world, p);
         Creature imp = imp();
         assertKeepsStep(4.75f, runAhead(imp.guid, imp, 0));
-        assertKeepsStep(p.swimSpeed(), runAhead(imp.guid, imp, MovementInfo.MOVEFLAG_SWIMMING));
+        assertKeepsStep(p.speeds.swimSpeed(), runAhead(imp.guid, imp, MovementInfo.MOVEFLAG_SWIMMING));
         Deviation.CALM_PACE.set(false);
         assertKeepsStep(7f, runAhead(imp.guid, imp, 0));
         p.mount(100, true);
-        p.setIncreaseMountedSpeedPct(60);
+        p.speeds.setIncreaseMountedSpeedPct(60);
         assertKeepsStep(p.runSpeed(), runAhead(imp.guid, imp, 0));
     }
 

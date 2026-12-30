@@ -4,8 +4,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi.Script;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -66,9 +67,9 @@ class AuraEndingsTest extends NpcScriptFixture {
         Creature foe = npc(MONSTER, 3);
         cast(STEALTH, 0);
         cast(SPRINT, 0);
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility(), "Sprint may be used while stealthed");
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility(), "Sprint may be used while stealthed");
         ends(STEALTH, () -> cast(AMBUSH, foe.guid));
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
     }
 
     /** TP-SL34-280: a swing of the weapon ends it too, and so does a potion. */
@@ -90,12 +91,12 @@ class AuraEndingsTest extends NpcScriptFixture {
     void aMealEndsWhenThePlayerStandsUp() {
         p.setHealth(1_000);
         cast(MEAL, 0);
-        assertTrue(p.isSitState());
+        assertTrue(p.posture.isSitState());
         run(1_000);
         assertTrue(p.health() > 1_000 && p.health() < 1_050, "a fifth of the first helping: " + p.health());
         ends(MEAL, () -> {
             WowBuffer b = new WowBuffer(4);
-            b.putU32(Unit.UNIT_STAND_STATE_STAND);
+            b.putU32(Posture.UNIT_STAND_STATE_STAND);
             client.handle(world, Opcodes.CMSG_STANDSTATECHANGE, b.array());
         });
     }

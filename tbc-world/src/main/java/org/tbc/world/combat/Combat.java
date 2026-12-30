@@ -84,8 +84,8 @@ public final class Combat {
             levelDif = -25;
         }
         dist -= levelDif;
-        dist += c.detectRangeBonus();
-        dist += target.detectedRangeBonus();
+        dist += c.concealment.detectRangeBonus();
+        dist += target.concealment.detectedRangeBonus();
         if (dist < MeleeReach.ATTACK_DISTANCE) {
             dist = MeleeReach.ATTACK_DISTANCE;
         }

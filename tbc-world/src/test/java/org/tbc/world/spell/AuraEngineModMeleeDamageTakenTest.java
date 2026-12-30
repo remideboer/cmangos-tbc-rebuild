@@ -23,7 +23,7 @@ class AuraEngineModMeleeDamageTakenTest {
         player.setHealth(100);
         eng.apply(player, player, MELEE_FLAT);
         assertTrue(player.hasAura(999260));
-        assertEquals(30, player.meleeDamageTakenBonus());
+        assertEquals(30, player.damageTaken.meleeDamageTakenBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModMeleeDamageTakenTest {
         player.setHealth(100);
         eng.apply(player, player, MELEE_FLAT);
         eng.auras().unapply(player, MELEE_FLAT);
-        assertEquals(0, player.meleeDamageTakenBonus());
+        assertEquals(0, player.damageTaken.meleeDamageTakenBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModMeleeDamageTakenTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, MELEE_FLAT);
-        assertEquals(0, dead.meleeDamageTakenBonus());
+        assertEquals(0, dead.damageTaken.meleeDamageTakenBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999261, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.meleeDamageTakenBonus());
+        assertEquals(0, player.damageTaken.meleeDamageTakenBonus());
         new AuraEngine().apply(null, MELEE_FLAT);
         new AuraEngine().unapply(null, MELEE_FLAT);
     }

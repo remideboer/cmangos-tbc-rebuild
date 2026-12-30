@@ -33,9 +33,9 @@ class AuraEngineProcTriggerDamageTest {
         player.setHealth(100);
         eng.apply(player, player, PROC_DMG);
         assertTrue(player.hasAura(999143));
-        assertEquals(1, player.procTriggerDamages().size());
-        assertEquals(25, player.procTriggerDamages().get(0).amount());
-        assertEquals(4, player.procTriggerDamages().get(0).schoolMask());
+        assertEquals(1, player.answers.procTriggerDamages().size());
+        assertEquals(25, player.answers.procTriggerDamages().get(0).amount());
+        assertEquals(4, player.answers.procTriggerDamages().get(0).schoolMask());
     }
 
     @Test
@@ -72,7 +72,7 @@ class AuraEngineProcTriggerDamageTest {
         attacker.setHealth(100);
         eng.apply(attacker, attacker, PROC_DMG);
         eng.auras().unapply(attacker, PROC_DMG);
-        assertTrue(attacker.procTriggerDamages().isEmpty());
+        assertTrue(attacker.answers.procTriggerDamages().isEmpty());
 
         Creature victim = new Creature();
         victim.setHealth(100);
@@ -91,14 +91,14 @@ class AuraEngineProcTriggerDamageTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, PROC_DMG);
-        assertTrue(dead.procTriggerDamages().isEmpty());
+        assertTrue(dead.answers.procTriggerDamages().isEmpty());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999144, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PROC_TRIGGER_DAMAGE,
                 4, 0, 0, 0, 0f));
-        assertTrue(player.procTriggerDamages().isEmpty());
+        assertTrue(player.answers.procTriggerDamages().isEmpty());
         new AuraEngine().apply(null, PROC_DMG);
         new AuraEngine().unapply(null, PROC_DMG);
     }

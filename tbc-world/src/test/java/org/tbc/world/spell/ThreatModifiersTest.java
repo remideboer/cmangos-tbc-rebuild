@@ -105,11 +105,11 @@ class ThreatModifiersTest {
         player.spells.add(FANATICISM);
         assertEquals(70f, threat(HOLY, 0), 0.01f);
         player.auras.add(new Unit.Aura(FANATICISM, 0, 1));
-        player.applyThreatPercentMod(1, -30, true);
+        player.threatMods.applyThreatPercentMod(1, -30, true);
         assertEquals(70f, threat(HOLY, 0), 0.01f);
         player.auras.clear();
         player.spells.clear();
-        player.applyThreatPercentMod(1, -30, false);
+        player.threatMods.applyThreatPercentMod(1, -30, false);
         player.setShapeshiftForm(Unit.FORM_DEFENSIVESTANCE);
         player.auras.add(new Unit.Aura(7376, 0, 1));
         assertEquals(100f, threat(HOLY, 0), 0.01f);
@@ -136,7 +136,7 @@ class ThreatModifiersTest {
     void anOrdinaryCreatureHasOnlyItsAuras() {
         Creature creature = new Creature();
         assertEquals(100f, rules.threatModifiers.scale(creature, 100f, PHYSICAL, 0), 0.01f);
-        creature.applyThreatPercentMod(0, 50, true);
+        creature.threatMods.applyThreatPercentMod(0, 50, true);
         assertEquals(150f, rules.threatModifiers.scale(creature, 100f, PHYSICAL, 0), 0.01f);
         creature.representedCharacter = player;
         player.setShapeshiftForm(Unit.FORM_DEFENSIVESTANCE);

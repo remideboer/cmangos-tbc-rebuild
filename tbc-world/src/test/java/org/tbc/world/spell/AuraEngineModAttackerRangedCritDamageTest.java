@@ -23,7 +23,7 @@ class AuraEngineModAttackerRangedCritDamageTest {
         victim.setHealth(100);
         eng.apply(victim, victim, CRIT_DMG);
         assertTrue(victim.hasAura(999204));
-        assertEquals(-20, victim.attackerRangedCritDamageBonus());
+        assertEquals(-20, victim.damageDone.attackerRangedCritDamageBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModAttackerRangedCritDamageTest {
         victim.setHealth(100);
         eng.apply(victim, victim, CRIT_DMG);
         eng.auras().unapply(victim, CRIT_DMG);
-        assertEquals(0, victim.attackerRangedCritDamageBonus());
+        assertEquals(0, victim.damageDone.attackerRangedCritDamageBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModAttackerRangedCritDamageTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, CRIT_DMG);
-        assertEquals(0, dead.attackerRangedCritDamageBonus());
+        assertEquals(0, dead.damageDone.attackerRangedCritDamageBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999310, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_RANGED_CRIT_DAMAGE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.attackerRangedCritDamageBonus());
+        assertEquals(0, player.damageDone.attackerRangedCritDamageBonus());
         new AuraEngine().apply(null, CRIT_DMG);
         new AuraEngine().unapply(null, CRIT_DMG);
     }

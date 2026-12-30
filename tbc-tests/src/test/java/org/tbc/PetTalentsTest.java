@@ -52,15 +52,15 @@ class PetTalentsTest extends NpcScriptFixture {
     void aTalentOfTheOwnerMakesThePetStrongerUntilItIsUnlearned() {
         passive(PASSIVE, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 0, PHYSICAL, 0);
         Creature cat = summon();
-        assertEquals(1f, cat.damageDonePctMultiplier(PHYSICAL), 0.001f);
+        assertEquals(1f, cat.damageDone.damageDonePctMultiplier(PHYSICAL), 0.001f);
         float blow = cat.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
 
         talent(PASSIVE, SpellModifiers.SPELLMOD_ALL_EFFECTS, 20);
-        assertEquals(1.2f, cat.damageDonePctMultiplier(PHYSICAL), 0.001f);
+        assertEquals(1.2f, cat.damageDone.damageDonePctMultiplier(PHYSICAL), 0.001f);
         assertEquals(blow, cat.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
 
         forget();
-        assertEquals(1f, cat.damageDonePctMultiplier(PHYSICAL), 0.001f);
+        assertEquals(1f, cat.damageDone.damageDonePctMultiplier(PHYSICAL), 0.001f);
     }
 
     /** TP-SL34-496: Unholy Power has the same kind of aura twice, for blows and for shadow spells. */
@@ -69,8 +69,8 @@ class PetTalentsTest extends NpcScriptFixture {
         passive(PASSIVE, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 0, PHYSICAL, SHADOW);
         Creature cat = summon();
         talent(PASSIVE, SpellModifiers.SPELLMOD_ALL_EFFECTS, 20);
-        assertEquals(1.2f, cat.damageDonePctMultiplier(PHYSICAL), 0.001f);
-        assertEquals(1.2f, cat.damageDonePctMultiplier(SHADOW), 0.001f);
+        assertEquals(1.2f, cat.damageDone.damageDonePctMultiplier(PHYSICAL), 0.001f);
+        assertEquals(1.2f, cat.damageDone.damageDonePctMultiplier(SHADOW), 0.001f);
     }
 
     /** TP-SL34-497: Endurance Training; a pet that was whole stays whole, and a new pet has it too. */
@@ -95,7 +95,7 @@ class PetTalentsTest extends NpcScriptFixture {
         put(INSPIRED, 3, PHYSICAL, 0);
         Creature cat = summon();
         Creature foe = npc(MONSTER, 2);
-        cat.adjustCritChance(500);
+        cat.chances.adjustCritChance(500);
         criticalBlow(cat, foe);
         assertFalse(cat.hasAura(FRENZIED), "no talent");
 
@@ -107,7 +107,7 @@ class PetTalentsTest extends NpcScriptFixture {
         talent(INSPIRATION, SpellModifiers.SPELLMOD_CHANCE_OF_SUCCESS, 100);
         criticalBlow(cat, foe);
         assertTrue(p.hasAura(INSPIRED));
-        assertEquals(1.03f, p.damageDonePctMultiplier(PHYSICAL), 0.001f);
+        assertEquals(1.03f, p.damageDone.damageDonePctMultiplier(PHYSICAL), 0.001f);
     }
 
     private void criticalBlow(Creature cat, Creature foe) {

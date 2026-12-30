@@ -281,7 +281,7 @@ class ChannelSpellTest extends NpcScriptFixture {
         Creature foe = npc(MONSTER, 10f);
         spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 3_000);
         p.spells.add(MISSILE);
-        p.applyResistPushbackMod(100, true);
+        p.resistance.applyResistPushbackMod(100, true);
         client.castSpell(world, MISSILE, 1, foe.guid);
         run(1_500);
 

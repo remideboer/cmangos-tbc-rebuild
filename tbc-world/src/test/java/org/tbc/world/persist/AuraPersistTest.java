@@ -9,6 +9,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -48,7 +49,7 @@ class AuraPersistTest {
             assertEquals(2, a.stacks());
             assertEquals(99, a.casterGuid());
             assertEquals(new Unit.Charges(0, 7), loaded.charges.get(1243), "a shield keeps the charges it had left");
-            AppliedAuras.Saved worth = loaded.worthOf(a);
+            AppliedAuras.Saved worth = loaded.shields.worthOf(a);
             assertEquals(5, worth.mask());
             assertArrayEquals(new int[] {40, 0, -7}, worth.values());
             assertTrue(a.expireAtMs() == 0, "permanent aura has no expiry");
@@ -79,7 +80,7 @@ class AuraPersistTest {
             assertEquals(1, loaded.auras.size());
             assertEquals(1243, loaded.auras.get(0).spellId());
             assertEquals(pet, loaded.auras.get(0).casterGuid());
-            assertNull(loaded.worthOf(loaded.auras.get(0)), "a row from before the amounts were kept");
+            assertNull(loaded.shields.worthOf(loaded.auras.get(0)), "a row from before the amounts were kept");
         }
     }
 }

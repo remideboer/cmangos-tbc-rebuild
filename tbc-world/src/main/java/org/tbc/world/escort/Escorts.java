@@ -4,7 +4,7 @@ import org.tbc.world.ai.WaypointNode;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.world.World;
 
@@ -59,7 +59,7 @@ public final class Escorts {
     /** How an NPC waits for somebody to take its quest, where the database does not say so. */
     public static void pose(Creature npc) {
         if (npc.entry == Followers.RINGO) {
-            npc.applyStandState(Unit.UNIT_STAND_STATE_DEAD);
+            npc.posture.applyStandState(Posture.UNIT_STAND_STATE_DEAD);
         }
     }
 

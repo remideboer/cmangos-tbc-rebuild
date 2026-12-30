@@ -64,14 +64,14 @@ class HidingTest extends NpcScriptFixture {
     void stealthGrowsWithTheLevelAndLeavesNothingBehind() {
         p.level = 30;
         cast(STEALTH);
-        assertEquals(150, p.stealthStrength(0));
+        assertEquals(150, p.concealment.stealthStrength(0));
         AuraRemoval.cancel(p, STEALTH);
         AuraRemoval.unapply(world.spells, p, STEALTH);
-        assertEquals(0, p.stealthStrength(0));
+        assertEquals(0, p.concealment.stealthStrength(0));
         p.level = 60;
         p.cooldowns.clearIf(id -> true);
         cast(STEALTH);
-        assertEquals(195, p.stealthStrength(0));
+        assertEquals(195, p.concealment.stealthStrength(0));
     }
 
     @Test

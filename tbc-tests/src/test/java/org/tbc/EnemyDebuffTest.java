@@ -6,6 +6,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -79,7 +80,7 @@ class EnemyDebuffTest {
     void frostboltHurtsAndSlowsForItsWholeDuration() {
         cast(FROSTBOLT);
         assertEquals(49_980, p.health());
-        assertEquals(Unit.BASE_RUN_SPEED * 0.6f, sentSpeed(), 0.01f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.6f, sentSpeed(), 0.01f);
         assertEquals(FIRST_DEBUFF_SLOT, AuraSlots.slotOf(p, FROSTBOLT));
         WowBuffer bar = new WowBuffer(client.payload(Opcodes.SMSG_UPDATE_AURA_DURATION));
         assertEquals(FIRST_DEBUFF_SLOT, bar.getU8());
@@ -89,7 +90,7 @@ class EnemyDebuffTest {
         run(LASTS - 500);
         assertFalse(client.opcodes.contains(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE), "still slow");
         run(1_000);
-        assertEquals(Unit.BASE_RUN_SPEED, sentSpeed(), 0.01f);
+        assertEquals(Speeds.BASE_RUN_SPEED, sentSpeed(), 0.01f);
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_AURA + FIRST_DEBUFF_SLOT));
     }
 
@@ -100,9 +101,9 @@ class EnemyDebuffTest {
         run(LASTS - 1_000);
         cast(FROSTBOLT);
         run(LASTS - 1_000);
-        assertEquals(Unit.BASE_RUN_SPEED * 0.6f, p.runSpeed(), 0.01f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.6f, p.runSpeed(), 0.01f);
         run(1_500);
-        assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.01f);
+        assertEquals(Speeds.BASE_RUN_SPEED, p.runSpeed(), 0.01f);
     }
 
     /** TP-SL34-102: GetMaxNegativeAuraModifier. */
@@ -111,9 +112,9 @@ class EnemyDebuffTest {
         cast(FROSTBOLT);
         run(LASTS / 2);
         cast(CHILL);
-        assertEquals(Unit.BASE_RUN_SPEED * 0.6f, p.runSpeed(), 0.01f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.6f, p.runSpeed(), 0.01f);
         run(LASTS / 2 + 200);
-        assertEquals(Unit.BASE_RUN_SPEED * 0.8f, p.runSpeed(), 0.01f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.8f, p.runSpeed(), 0.01f);
     }
 
     /** TP-SL34-103 */
@@ -146,7 +147,7 @@ class EnemyDebuffTest {
         assertTrue(p.rooted());
         run(LASTS + 200);
         assertFalse(p.rooted());
-        assertEquals(0, p.stunAuraCount());
+        assertEquals(0, p.control.stunAuraCount());
         assertNotNull(client.payload(Opcodes.SMSG_FORCE_MOVE_UNROOT));
     }
 
@@ -262,8 +263,8 @@ class EnemyDebuffTest {
         assertFalse(p.alive());
         assertTrue(p.auras.stream().noneMatch(a -> a.spellId() == CHILL || a.spellId() == STUN
                 || a.spellId() == WEAKNESS || a.spellId() == FROSTBOLT));
-        assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.01f);
-        assertEquals(0, p.stunAuraCount());
+        assertEquals(Speeds.BASE_RUN_SPEED, p.runSpeed(), 0.01f);
+        assertEquals(0, p.control.stunAuraCount());
         assertEquals(agility + 5, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_STAT0 + 1));
         assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_AURA + FIRST_DEBUFF_SLOT));
     }

@@ -24,7 +24,7 @@ class AuraEngineModRangedDamageTakenTest {
         player.setHealth(100);
         eng.apply(player, player, RANGED_FLAT);
         assertTrue(player.hasAura(999250));
-        assertEquals(25, player.rangedDamageTakenBonus());
+        assertEquals(25, player.damageTaken.rangedDamageTakenBonus());
     }
 
     @Test
@@ -34,7 +34,7 @@ class AuraEngineModRangedDamageTakenTest {
         player.setHealth(100);
         eng.apply(player, player, RANGED_FLAT);
         eng.auras().unapply(player, RANGED_FLAT);
-        assertEquals(0, player.rangedDamageTakenBonus());
+        assertEquals(0, player.damageTaken.rangedDamageTakenBonus());
     }
 
     @Test
@@ -43,14 +43,14 @@ class AuraEngineModRangedDamageTakenTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, RANGED_FLAT);
-        assertEquals(0, dead.rangedDamageTakenBonus());
+        assertEquals(0, dead.damageTaken.rangedDamageTakenBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999251, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.rangedDamageTakenBonus());
+        assertEquals(0, player.damageTaken.rangedDamageTakenBonus());
         new AuraEngine().apply(null, RANGED_FLAT);
         new AuraEngine().unapply(null, RANGED_FLAT);
     }

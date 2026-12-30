@@ -25,8 +25,8 @@ class AuraEngineModCritPercentVersusTest {
         player.setHealth(100);
         eng.apply(player, player, CRIT_VERSUS);
         assertTrue(player.hasAura(999321));
-        assertEquals(15, player.critPercentVersusBonus(BEAST_MASK));
-        assertEquals(0, player.critPercentVersusBonus(2));
+        assertEquals(15, player.chances.critPercentVersusBonus(BEAST_MASK));
+        assertEquals(0, player.chances.critPercentVersusBonus(2));
     }
 
     @Test
@@ -36,7 +36,7 @@ class AuraEngineModCritPercentVersusTest {
         player.setHealth(100);
         eng.apply(player, player, CRIT_VERSUS);
         eng.auras().unapply(player, CRIT_VERSUS);
-        assertEquals(0, player.critPercentVersusBonus(BEAST_MASK));
+        assertEquals(0, player.chances.critPercentVersusBonus(BEAST_MASK));
     }
 
     @Test
@@ -45,7 +45,7 @@ class AuraEngineModCritPercentVersusTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, CRIT_VERSUS);
-        assertEquals(0, dead.critPercentVersusBonus(BEAST_MASK));
+        assertEquals(0, dead.chances.critPercentVersusBonus(BEAST_MASK));
 
         Player player = new Player();
         player.setHealth(100);
@@ -55,7 +55,7 @@ class AuraEngineModCritPercentVersusTest {
         eng.apply(player, player, new SpellInfo(
                 999323, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT_VERSUS,
                 0, 0, 15, 15, 0f, 0));
-        assertEquals(0, player.critPercentVersusBonus(BEAST_MASK));
+        assertEquals(0, player.chances.critPercentVersusBonus(BEAST_MASK));
         new AuraEngine().apply(null, CRIT_VERSUS);
         new AuraEngine().unapply(null, CRIT_VERSUS);
     }

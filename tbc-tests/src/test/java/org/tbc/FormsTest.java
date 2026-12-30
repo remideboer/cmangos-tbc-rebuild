@@ -126,9 +126,9 @@ class FormsTest extends NpcScriptFixture {
     @Test
     void aTransformThatEndsShouldLeaveTheCat() {
         cast(CAT_FORM);
-        p.applyTransform(1234, true);
+        p.looks.applyTransform(1234, true);
         assertEquals(1234, field(UpdateFields.UNIT_FIELD_DISPLAYID));
-        p.applyTransform(1234, false);
+        p.looks.applyTransform(1234, false);
         assertEquals(CAT_MODEL, field(UpdateFields.UNIT_FIELD_DISPLAYID));
     }
 
@@ -296,9 +296,9 @@ class FormsTest extends NpcScriptFixture {
     void defensiveStanceShouldTakeLessDamage() {
         become(Player.CLASS_WARRIOR, 1);
         cast(DEFENSIVE);
-        assertEquals(0.9f, p.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(0.9f, p.damageTaken.damageTakenPctMultiplier(1), 0.001f);
         cast(BATTLE);
-        assertEquals(1f, p.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(1f, p.damageTaken.damageTakenPctMultiplier(1), 0.001f);
     }
 
     @Test

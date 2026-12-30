@@ -39,7 +39,7 @@ class AuraEngineModRegenDuringCombatTest {
         Player player = mageAtLowHealth();
         eng.apply(player, player, COMBAT_REGEN);
         assertTrue(player.hasAura(999258));
-        assertEquals(100, player.regenDuringCombatBonus());
+        assertEquals(100, player.regeneration.regenDuringCombatBonus());
     }
 
     @Test
@@ -67,7 +67,7 @@ class AuraEngineModRegenDuringCombatTest {
         Player player = mageAtLowHealth();
         eng.apply(player, player, COMBAT_REGEN);
         eng.auras().unapply(player, COMBAT_REGEN);
-        assertEquals(0, player.regenDuringCombatBonus());
+        assertEquals(0, player.regeneration.regenDuringCombatBonus());
     }
 
     @Test
@@ -76,13 +76,13 @@ class AuraEngineModRegenDuringCombatTest {
         Player dead = mageAtLowHealth();
         dead.setHealth(0);
         eng.apply(dead, dead, COMBAT_REGEN);
-        assertEquals(0, dead.regenDuringCombatBonus());
+        assertEquals(0, dead.regeneration.regenDuringCombatBonus());
 
         Player player = mageAtLowHealth();
         eng.apply(player, player, new SpellInfo(
                 999259, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_REGEN_DURING_COMBAT,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.regenDuringCombatBonus());
+        assertEquals(0, player.regeneration.regenDuringCombatBonus());
         new AuraEngine().apply(null, COMBAT_REGEN);
         new AuraEngine().unapply(null, COMBAT_REGEN);
     }

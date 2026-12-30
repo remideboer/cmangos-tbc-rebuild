@@ -130,7 +130,7 @@ final class AuraModifiers {
         boolean fighting = target instanceof Player p && p.inCombat;
         engine.auras().apply(caster, target, sp);
         if (SHARES.contains(sp.aura())) {
-            target.sharing = (bearer, spell, damage, school) ->
+            target.shields.sharing = (bearer, spell, damage, school) ->
                     engine.rules.scripts.shared(target, bearer, spell, damage, school);
         }
         engine.rules.drains.shield(engine, target, sp);

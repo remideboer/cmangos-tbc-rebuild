@@ -157,8 +157,8 @@ public final class Player extends Unit {
             newDrunk = 0xFFFF;
         }
         drunk = newDrunk;
-        addInvisibilityDetectValue(INVISIBILITY_DRUNK, drunk - invisibilityDetectValue(INVISIBILITY_DRUNK));
-        setInvisibilityDetectMask(INVISIBILITY_DRUNK, drunk >= DRUNK);
+        concealment.addInvisibilityDetectValue(INVISIBILITY_DRUNK, drunk - concealment.invisibilityDetectValue(INVISIBILITY_DRUNK));
+        concealment.setInvisibilityDetectMask(INVISIBILITY_DRUNK, drunk >= DRUNK);
         int bytes = getInt(UpdateFields.PLAYER_BYTES_3);
         int packed = (gender & 0xFF) | (drunk & 0xFFFE);
         setInt(UpdateFields.PLAYER_BYTES_3, (bytes & ~0xFFFF) | packed);
@@ -1165,14 +1165,14 @@ public final class Player extends Unit {
         regenTimerMs -= d;
         List<Integer> changed = new ArrayList<>();
         // CMaNGOS: !combat || MOD_REGEN_DURING_COMBAT → RegenerateHealth; rage decay OOC only.
-        if (!inCombat || hasRegenDuringCombat() || healthPer5() != 0) {
+        if (!inCombat || regeneration.hasRegenDuringCombat() || healthPer5() != 0) {
             if (regenerateHealth(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_HEALTH);
             }
         }
         if (!inCombat) {
             // INTERRUPT_REGEN: skip OOC rage decay (Player::RegenerateAll).
-            if (!interruptRegen() && regenerateRage(d)) {
+            if (!regeneration.interruptRegen() && regenerateRage(d)) {
                 changed.add(UpdateFields.UNIT_FIELD_POWER2);
             }
         }
@@ -1199,7 +1199,7 @@ public final class Player extends Unit {
         if (cur >= max) {
             return false;
         }
-        int gain = (int) ((diff / 100) * powerRegenPctMultiplier(3));
+        int gain = (int) ((diff / 100) * regeneration.powerRegenPctMultiplier(3));
         if (gain == 0) {
             return false;
         }
@@ -1209,7 +1209,7 @@ public final class Player extends Unit {
 
     /** SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT of buffs and gear. */
     private int healthPer5() {
-        return healthRegenInCombatBonus() + gear.hp5;
+        return regeneration.healthRegenInCombatBonus() + gear.hp5;
     }
 
     private float healthPer5Rest;
@@ -1225,13 +1225,13 @@ public final class Player extends Unit {
         }
         float add = levelStats == null ? 0f : levelStats.hpRegenPerSpirit(clazz, level, statWorth(SPIRIT));
         if (!inCombat) {
-            add *= healthRegenPctMultiplier();
-        } else if (hasRegenDuringCombat()) {
-            add *= regenDuringCombatBonus() / 100.0f;
+            add *= regeneration.healthRegenPctMultiplier();
+        } else if (regeneration.hasRegenDuringCombat()) {
+            add *= regeneration.regenDuringCombatBonus() / 100.0f;
         } else {
             add = 0f;
         }
-        if (!isStanding()) {
+        if (!posture.isStanding()) {
             add *= 1.5f;
         }
         // The tooltip says every 5 seconds; a small amount would round away in every step without the rest.
@@ -1257,7 +1257,7 @@ public final class Player extends Unit {
         }
         boolean interrupted = lastManaUseTimerMs > 0;
         float fromStat = manaRegenFromStatPerSecond();
-        float percent = powerRegenPctMultiplier(0) * (standIn == null ? 1f : standIn.powerRegenPctMultiplier(0));
+        float percent = regeneration.powerRegenPctMultiplier(0) * (standIn == null ? 1f : standIn.regeneration.powerRegenPctMultiplier(0));
         // Spirit × MOD_POWER_REGEN_PERCENT; from-stat mp5 is additive (CMaNGOS UpdateManaRegen).
         float rate = interrupted
                 ? fromStat + (manaRegenInterruptPerSecond - fromStat) * percent
@@ -1276,7 +1276,7 @@ public final class Player extends Unit {
         if (cur == 0) {
             return false;
         }
-        float loss = (diff / 200) * 2.5f * powerRegenPctMultiplier(1);
+        float loss = (diff / 200) * 2.5f * regeneration.powerRegenPctMultiplier(1);
         setRage(Math.max(0, cur - (int) loss));
         return true;
     }
@@ -1422,12 +1422,12 @@ public final class Player extends Unit {
      * ({@code $SPH} = holy = school 1). Combat SoR reads {@link #holySpellPower()}.
      */
     public void updateSpellDamageBonusDone(int holy, int fire, int nature, int frost, int shadow, int arcane) {
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1, holy + spellDamageBuffs(2));
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2, fire + spellDamageBuffs(4));
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 3, nature + spellDamageBuffs(8));
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 4, frost + spellDamageBuffs(16));
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 5, shadow + spellDamageBuffs(32));
-        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 6, arcane + spellDamageBuffs(64));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1, holy + damageDone.spellDamageBuffs(2));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2, fire + damageDone.spellDamageBuffs(4));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 3, nature + damageDone.spellDamageBuffs(8));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 4, frost + damageDone.spellDamageBuffs(16));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 5, shadow + damageDone.spellDamageBuffs(32));
+        setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 6, arcane + damageDone.spellDamageBuffs(64));
     }
 
     /**
@@ -2915,7 +2915,7 @@ public final class Player extends Unit {
         WowBuffer b = new WowBuffer(17);
         b.putPackedGuid(guid);
         b.putU32(moveOrderCounter++);
-        b.putFloat(walkSpeed());
+        b.putFloat(speeds.walkSpeed());
         session.send(Opcodes.SMSG_FORCE_WALK_SPEED_CHANGE, b.array());
     }
 
@@ -2931,7 +2931,7 @@ public final class Player extends Unit {
         WowBuffer b = new WowBuffer(17);
         b.putPackedGuid(guid);
         b.putU32(moveOrderCounter++);
-        b.putFloat(swimSpeed());
+        b.putFloat(speeds.swimSpeed());
         session.send(Opcodes.SMSG_FORCE_SWIM_SPEED_CHANGE, b.array());
     }
 
@@ -2947,7 +2947,7 @@ public final class Player extends Unit {
         WowBuffer b = new WowBuffer(17);
         b.putPackedGuid(guid);
         b.putU32(moveOrderCounter++);
-        b.putFloat(flightSpeed());
+        b.putFloat(speeds.flightSpeed());
         session.send(Opcodes.SMSG_FORCE_FLIGHT_SPEED_CHANGE, b.array());
     }
 

@@ -20,10 +20,10 @@ class AuraEngineSafeFallTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_SAFE_FALL));
         Player player = new Player();
-        assertEquals(0, player.safeFall());
+        assertEquals(0, player.speeds.safeFall());
         eng.apply(player, player, SAFE_FALL);
         assertTrue(player.hasAura(SpellEngine.SAFE_FALL));
-        assertEquals(17, player.safeFall());
+        assertEquals(17, player.speeds.safeFall());
     }
 
     @Test
@@ -32,7 +32,7 @@ class AuraEngineSafeFallTest {
         Player player = new Player();
         eng.apply(player, player, SAFE_FALL);
         AuraRemoval.unapply(eng, player, SpellEngine.SAFE_FALL);
-        assertEquals(0, player.safeFall());
+        assertEquals(0, player.speeds.safeFall());
     }
 
     @Test
@@ -42,7 +42,7 @@ class AuraEngineSafeFallTest {
         eng.apply(player, player, new SpellInfo(
                 999144, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SAFE_FALL,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.safeFall());
+        assertEquals(0, player.speeds.safeFall());
     }
 
     @Test

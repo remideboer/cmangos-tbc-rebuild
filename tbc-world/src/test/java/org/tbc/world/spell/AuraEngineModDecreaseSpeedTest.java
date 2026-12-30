@@ -3,7 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
@@ -38,8 +38,8 @@ class AuraEngineModDecreaseSpeedTest {
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(0, pkt.getU32());
         assertEquals(0, pkt.getU8());
-        assertEquals(Unit.BASE_RUN_SPEED * 0.6f, pkt.getFloat(), 0.001f);
-        assertEquals(Unit.BASE_RUN_SPEED * 0.6f, target.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.6f, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.6f, target.runSpeed(), 0.001f);
     }
 
     @Test
@@ -55,8 +55,8 @@ class AuraEngineModDecreaseSpeedTest {
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());
         assertEquals(0, pkt.getU8());
-        assertEquals(Unit.BASE_RUN_SPEED, pkt.getFloat(), 0.001f);
-        assertEquals(Unit.BASE_RUN_SPEED, target.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED, target.runSpeed(), 0.001f);
     }
 
     @Test
@@ -68,7 +68,7 @@ class AuraEngineModDecreaseSpeedTest {
         new SpellEngine().apply(new Player(), mob, FROSTBOLT_SLOW);
         WowBuffer pkt = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_SET_RUN_SPEED));
         assertEquals(mob.guid, pkt.getPackedGuid());
-        assertEquals(Unit.BASE_RUN_SPEED * 0.6f, pkt.getFloat(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 0.6f, pkt.getFloat(), 0.001f);
     }
 
     @Test
@@ -79,7 +79,7 @@ class AuraEngineModDecreaseSpeedTest {
                 999010, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED,
                 0, 0, 0, 0, 0f);
         new AuraEngine().apply(p, zero);
-        assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
     }
 
     private static Sink login(World world, String name) {

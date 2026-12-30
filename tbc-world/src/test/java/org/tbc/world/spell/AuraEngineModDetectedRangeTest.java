@@ -25,7 +25,7 @@ class AuraEngineModDetectedRangeTest {
         player.setHealth(100);
         eng.apply(player, player, DETECTED);
         assertTrue(player.hasAura(999297));
-        assertEquals(8, player.detectedRangeBonus());
+        assertEquals(8, player.concealment.detectedRangeBonus());
     }
 
     @Test
@@ -49,7 +49,7 @@ class AuraEngineModDetectedRangeTest {
         player.setHealth(100);
         eng.apply(player, player, DETECTED);
         eng.auras().unapply(player, DETECTED);
-        assertEquals(0, player.detectedRangeBonus());
+        assertEquals(0, player.concealment.detectedRangeBonus());
     }
 
     @Test
@@ -58,14 +58,14 @@ class AuraEngineModDetectedRangeTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, DETECTED);
-        assertEquals(0, dead.detectedRangeBonus());
+        assertEquals(0, dead.concealment.detectedRangeBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999298, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DETECTED_RANGE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.detectedRangeBonus());
+        assertEquals(0, player.concealment.detectedRangeBonus());
         new AuraEngine().apply(null, DETECTED);
         new AuraEngine().unapply(null, DETECTED);
     }

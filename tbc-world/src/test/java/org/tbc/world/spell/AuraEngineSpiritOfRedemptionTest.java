@@ -29,7 +29,7 @@ class AuraEngineSpiritOfRedemptionTest {
         eng.apply(player, player, SOR);
         assertTrue(player.hasAura(999176));
         assertTrue(player.hasSpiritOfRedemption());
-        assertTrue(player.isImmuneToDamage(255));
+        assertTrue(player.immunities.isImmuneToDamage(255));
         assertEquals(200, player.power());
     }
 
@@ -42,7 +42,7 @@ class AuraEngineSpiritOfRedemptionTest {
         eng.apply(player, player, SOR);
         eng.auras().unapply(player, SOR);
         assertFalse(player.hasSpiritOfRedemption());
-        assertFalse(player.isImmuneToDamage(255));
+        assertFalse(player.immunities.isImmuneToDamage(255));
         assertEquals(0, player.health());
     }
 

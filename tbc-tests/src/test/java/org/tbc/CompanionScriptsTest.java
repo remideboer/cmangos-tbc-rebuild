@@ -7,6 +7,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -72,7 +73,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
                 0, 0, 0, 0, 0, 0, Player.POWER_RAGE);
         world.spells.rules.auraTargets.put(EXECUTE, new AuraTargets.Row(0, 0, 0, new int[] {DUMMY, 0, 0},
                 new int[] {FOE, 0, 0}, new int[3]));
-        world.spells.rules.put(EXECUTE, new SpellRules.Row(4, 0x20000000L, Unit.AURA_STATE_HEALTHLESS_20_PERCENT, 2f, 0f, 0, 0));
+        world.spells.rules.put(EXECUTE, new SpellRules.Row(4, 0x20000000L, AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT, 2f, 0f, 0, 0));
         put(EXECUTE_HIT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, FOE, 0);
         put(HOLY_SHOCK, DUMMY, 0, 1, ANYBODY, 15_000);
         put(SHOCK_HARMS, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 120, FOE, 0);

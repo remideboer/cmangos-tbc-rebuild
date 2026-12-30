@@ -502,7 +502,7 @@ public final class Creature extends Unit {
         pocketsEmptyAtMs = 0;
         setInt(UpdateFields.UNIT_FIELD_DISPLAYID, getInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID));
         setInt(UpdateFields.UNIT_NPC_EMOTESTATE, 0);
-        applyStandState(0);
+        posture.applyStandState(0);
         mount(0, false);
         if (scriptedFaction) {
             scriptedFaction = false;

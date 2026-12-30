@@ -30,23 +30,23 @@ public final class CritRules {
     /** Percent on top of the attacker's own chance. */
     public static float chance(Unit victim, Blow blow, int schoolMask) {
         int auras = switch (blow) {
-            case MELEE -> victim.attackerMeleeCritChanceBonus();
-            case RANGED -> victim.attackerRangedCritChanceBonus();
-            case SPELL -> victim.attackerSpellCritChanceBonus(schoolMask);
+            case MELEE -> victim.chances.attackerMeleeCritChanceBonus();
+            case RANGED -> victim.chances.attackerRangedCritChanceBonus();
+            case SPELL -> victim.chances.attackerSpellCritChanceBonus(schoolMask);
         };
-        return auras + victim.attackerSpellAndWeaponCritChanceBonus() - resilience(victim, blow);
+        return auras + victim.chances.attackerSpellAndWeaponCritChanceBonus() - resilience(victim, blow);
     }
 
     /** {@code multiplier} is 2 for a weapon and 1.5 for a spell. Never less than the normal hit. */
     public static int damage(Unit attacker, Unit victim, int normal, float multiplier, Blow blow, int schoolMask) {
         int auras = switch (blow) {
-            case MELEE -> victim.attackerMeleeCritDamageBonus();
-            case RANGED -> victim.attackerRangedCritDamageBonus();
-            case SPELL -> victim.attackerSpellCritDamageBonus(schoolMask);
+            case MELEE -> victim.damageDone.attackerMeleeCritDamageBonus();
+            case RANGED -> victim.damageDone.attackerRangedCritDamageBonus();
+            case SPELL -> victim.damageDone.attackerSpellCritDamageBonus(schoolMask);
         };
         float taken = 100f + auras - Math.min(MAX_RESILIENCE_DAMAGE, 2f * resilience(victim, blow));
-        int outgoing = (int) (normal * multiplier * (100f + attacker.critDamageBonus()
-                + attacker.critPercentVersusBonus(Versus.kind(victim))) / 100f);
+        int outgoing = (int) (normal * multiplier * (100f + attacker.damageDone.critDamageBonus()
+                + attacker.chances.critPercentVersusBonus(Versus.kind(victim))) / 100f);
         return Math.max(normal, (int) (outgoing * taken / 100f));
     }
 

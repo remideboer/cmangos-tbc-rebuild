@@ -44,8 +44,8 @@ public final class CompanionEatDrink {
         if (companion.isCasting()) {
             return;
         }
-        if (!resting(world, body) && body.isSitState()) {
-            body.stand();
+        if (!resting(world, body) && body.posture.isSitState()) {
+            body.posture.stand();
             broadcastStance(world, owner, body);
         }
         if (below(body.health(), body.maxHealth(), HEALTH_PERCENT) && !hasKind(world, body, true)) {
@@ -64,13 +64,13 @@ public final class CompanionEatDrink {
         if (world == null || owner == null || body == null) {
             return;
         }
-        if (!resting(world, body) && !body.isSitState()) {
+        if (!resting(world, body) && !body.posture.isSitState()) {
             return;
         }
         AuraRemoval.removeWithInterruptFlags(world.spells, body, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS,
                 emit(world, owner, body));
-        if (body.isSitState()) {
-            body.stand();
+        if (body.posture.isSitState()) {
+            body.posture.stand();
             broadcastStance(world, owner, body);
         }
     }

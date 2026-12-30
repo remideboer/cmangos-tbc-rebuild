@@ -7,6 +7,7 @@ import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -193,10 +194,10 @@ public final class CombatHandler {
         }
         int anim = in.getU32();
         switch (anim) {
-            case Unit.UNIT_STAND_STATE_STAND,
-                    Unit.UNIT_STAND_STATE_SIT,
-                    Unit.UNIT_STAND_STATE_SLEEP,
-                    Unit.UNIT_STAND_STATE_KNEEL -> s.player().applyStandState(anim);
+            case Posture.UNIT_STAND_STATE_STAND,
+                    Posture.UNIT_STAND_STATE_SIT,
+                    Posture.UNIT_STAND_STATE_SLEEP,
+                    Posture.UNIT_STAND_STATE_KNEEL -> s.player().posture.applyStandState(anim);
             default -> {
             }
         }

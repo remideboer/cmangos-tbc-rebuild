@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.Armor;
+import org.tbc.world.entity.AuraAnswers;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -25,8 +26,8 @@ final class ProcDamage {
         if (aura == null || !other.alive() || e.rules.friendly(owner, other)) {
             return false;
         }
-        int base = owner.procTriggerDamages().stream().filter(d -> d.spellId() == rule.id())
-                .mapToInt(Unit.ProcTriggerDamage::amount).findFirst().orElse((aura.minDmg() + aura.maxDmg()) / 2);
+        int base = owner.answers.procTriggerDamages().stream().filter(d -> d.spellId() == rule.id())
+                .mapToInt(AuraAnswers.ProcTriggerDamage::amount).findFirst().orElse((aura.minDmg() + aura.maxDmg()) / 2);
         SpellInfo sp = new SpellInfo(rule.id(), SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, aura.school(), 0, base, base, 0f)
                 .withBonusScaling(aura.bonusCoefficient(), aura.attackPowerCoefficient(), aura.maxLevel(),
                         aura.spellLevel());

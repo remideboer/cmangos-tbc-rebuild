@@ -24,8 +24,8 @@ class AuraEngineManaShieldTest {
         Player mage = mageWithMana(200);
         eng.apply(mage, mage, MANA_SHIELD);
         assertTrue(mage.hasAura(1463));
-        assertEquals(1, mage.manaShields().size());
-        assertEquals(50, mage.manaShields().get(0).amount());
+        assertEquals(1, mage.shields.manaShields().size());
+        assertEquals(50, mage.shields.manaShields().get(0).amount());
     }
 
     @Test
@@ -40,7 +40,7 @@ class AuraEngineManaShieldTest {
         assertEquals(0, SchoolAbsorbs.deal(mage, 4, 30, null));
         assertEquals(200, mage.health());
         assertEquals(140, mage.power());
-        assertEquals(20, mage.manaShields().get(0).amount());
+        assertEquals(20, mage.shields.manaShields().get(0).amount());
     }
 
     @Test
@@ -63,7 +63,7 @@ class AuraEngineManaShieldTest {
         Player mage = mageWithMana(100);
         eng.apply(mage, mage, MANA_SHIELD);
         eng.auras().unapply(mage, MANA_SHIELD);
-        assertTrue(mage.manaShields().isEmpty());
+        assertTrue(mage.shields.manaShields().isEmpty());
     }
 
     @Test
@@ -72,17 +72,17 @@ class AuraEngineManaShieldTest {
         Player dead = mageWithMana(100);
         dead.setHealth(0);
         eng.apply(dead, dead, MANA_SHIELD);
-        assertTrue(dead.manaShields().isEmpty());
+        assertTrue(dead.shields.manaShields().isEmpty());
 
         Player mage = mageWithMana(100);
         eng.apply(mage, mage, new SpellInfo(
                 1464, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MANA_SHIELD,
                 0, 0, 0, 0, 0f, 127));
-        assertTrue(mage.manaShields().isEmpty());
+        assertTrue(mage.shields.manaShields().isEmpty());
         eng.apply(mage, mage, new SpellInfo(
                 1465, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MANA_SHIELD,
                 0, 0, 50, 50, 0f, 0));
-        assertTrue(mage.manaShields().isEmpty());
+        assertTrue(mage.shields.manaShields().isEmpty());
         new AuraEngine().apply(null, MANA_SHIELD);
         new AuraEngine().unapply(null, MANA_SHIELD);
     }

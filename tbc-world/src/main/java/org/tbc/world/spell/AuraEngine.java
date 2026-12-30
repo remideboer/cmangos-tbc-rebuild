@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.Factions;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -746,8 +747,8 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FEAR) {
             // HandleModFear(true) → SetFleeing(true).
-            if (target.addFearAura()) {
-                target.setFleeing(true);
+            if (target.control.addFearAura()) {
+                target.control.setFleeing(true);
             }
         }
         if (sp.aura() == SPELL_AURA_PREVENTS_FLEEING) {
@@ -755,10 +756,10 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CONFUSE) {
             // HandleModConfuse(true) → SetConfused(true).
-            target.setConfused(true);
+            target.control.setConfused(true);
         }
         if (sp.aura() == SPELL_AURA_MOD_DISARM) {
-            target.setDisarmed(true);
+            target.control.setDisarmed(true);
         }
         if (sp.aura() == SPELL_AURA_MOD_UNATTACKABLE) {
             modUnattackable(target, true);
@@ -777,7 +778,7 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH) {
             modStealth(target, true);
-            target.addStealthStrength(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2);
+            target.concealment.addStealthStrength(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2);
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, true);
@@ -945,15 +946,15 @@ public final class AuraEngine {
             modRoot(target, true);
         }
         if (sp.aura() == SPELL_AURA_MOD_SILENCE) {
-            target.setSilenced(true);
+            target.control.setSilenced(true);
         }
         if (sp.aura() == SPELL_AURA_MOD_PACIFY) {
-            target.setPacified(true);
+            target.control.setPacified(true);
         }
         if (sp.aura() == SPELL_AURA_MOD_PACIFY_SILENCE) {
             // HandleAuraModPacifyAndSilence → pacify + silence.
-            target.setPacified(true);
-            target.setSilenced(true);
+            target.control.setPacified(true);
+            target.control.setSilenced(true);
         }
         if (sp.aura() == SPELL_AURA_MOD_DECREASE_SPEED) {
             modDecreaseSpeed(target, sp, true);
@@ -1075,7 +1076,7 @@ public final class AuraEngine {
             modRangedAttackPowerAttackerBonus(target, sp, true);
         }
         if (sp.aura() == SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS && target.alive()) {
-            target.applyMeleeAttackPowerAttackerBonus((sp.minDmg() + sp.maxDmg()) / 2, true);
+            target.damageTaken.applyMeleeAttackPowerAttackerBonus((sp.minDmg() + sp.maxDmg()) / 2, true);
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, true);
@@ -1454,7 +1455,7 @@ public final class AuraEngine {
             modRangedAttackPowerAttackerBonus(target, sp, false);
         }
         if (sp.aura() == SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS) {
-            target.applyMeleeAttackPowerAttackerBonus((sp.minDmg() + sp.maxDmg()) / 2, false);
+            target.damageTaken.applyMeleeAttackPowerAttackerBonus((sp.minDmg() + sp.maxDmg()) / 2, false);
         }
         if (sp.aura() == SPELL_AURA_DAMAGE_SHIELD) {
             modDamageShield(target, sp, false);
@@ -1585,10 +1586,10 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STUN) {
             // HandleAuraModStun(false) → SetStunned(false) only when no MOD_STUN remain.
-            if (target.removeStunAura()) {
-                target.setStunned(false);
+            if (target.control.removeStunAura()) {
+                target.control.setStunned(false);
                 // SetImmobilizedState(false): keep rooted while MOD_ROOT still active.
-                if (target.rootAuraCount() == 0) {
+                if (target.control.rootAuraCount() == 0) {
                     target.setRooted(false);
                     target.sendMoveRoot(false);
                 }
@@ -1596,8 +1597,8 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_FEAR) {
             // HandleModFear(false) → SetFleeing(false) only when no MOD_FEAR remain.
-            if (target.removeFearAura()) {
-                target.setFleeing(false);
+            if (target.control.removeFearAura()) {
+                target.control.setFleeing(false);
             }
         }
         if (sp.aura() == SPELL_AURA_PREVENTS_FLEEING) {
@@ -1605,11 +1606,11 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_CONFUSE) {
             // HandleModConfuse(false) → SetConfused(false) only when no MOD_CONFUSE remain.
-            target.setConfused(target.applied.has(SPELL_AURA_MOD_CONFUSE));
+            target.control.setConfused(target.applied.has(SPELL_AURA_MOD_CONFUSE));
         }
         if (sp.aura() == SPELL_AURA_MOD_DISARM) {
             // HandleAuraModDisarm(false): another disarm keeps the flag.
-            target.setDisarmed(target.applied.has(SPELL_AURA_MOD_DISARM));
+            target.control.setDisarmed(target.applied.has(SPELL_AURA_MOD_DISARM));
         }
         if (sp.aura() == SPELL_AURA_MOD_UNATTACKABLE) {
             modUnattackable(target, false);
@@ -1628,7 +1629,7 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH) {
             modStealth(target, false);
-            target.addStealthStrength(sp.misc(), -(sp.minDmg() + sp.maxDmg()) / 2);
+            target.concealment.addStealthStrength(sp.misc(), -(sp.minDmg() + sp.maxDmg()) / 2);
         }
         if (sp.aura() == SPELL_AURA_MOD_STEALTH_DETECT) {
             modStealthDetect(target, sp, false);
@@ -1798,15 +1799,15 @@ public final class AuraEngine {
         }
         if (sp.aura() == SPELL_AURA_MOD_SILENCE) {
             // HandleAuraModSilence(false): another silence keeps the flag.
-            target.setSilenced(silencedByOther(target));
+            target.control.setSilenced(silencedByOther(target));
         }
         if (sp.aura() == SPELL_AURA_MOD_PACIFY) {
             // HandleAuraModPacify(false): another pacify keeps the flag.
-            target.setPacified(pacifiedByOther(target));
+            target.control.setPacified(pacifiedByOther(target));
         }
         if (sp.aura() == SPELL_AURA_MOD_PACIFY_SILENCE) {
-            target.setPacified(pacifiedByOther(target));
-            target.setSilenced(silencedByOther(target));
+            target.control.setPacified(pacifiedByOther(target));
+            target.control.setSilenced(silencedByOther(target));
         }
         if (sp.aura() == SPELL_AURA_MOD_DECREASE_SPEED) {
             modDecreaseSpeed(target, sp, false);
@@ -2134,7 +2135,7 @@ public final class AuraEngine {
         if (amount == 0 || sp.misc() == 0) {
             return;
         }
-        target.applyFlatHealingDoneMod(sp.misc(), amount, apply);
+        target.healing.applyFlatHealingDoneMod(sp.misc(), amount, apply);
         if (!(target instanceof Player)) {
             return;
         }
@@ -2152,7 +2153,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyHealingDonePctMod(amount, apply);
+        target.healing.applyHealingDonePctMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_DAMAGE_TAKEN — mask+amount for MeleeDamageBonusTaken. */
@@ -2165,7 +2166,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyDamageTakenMod(mask, amount, apply);
+        target.damageTaken.applyDamageTakenMod(mask, amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_RANGED_DAMAGE_TAKEN — flat for RANGED_ATTACK. */
@@ -2177,7 +2178,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyRangedDamageTakenMod(amount, apply);
+        target.damageTaken.applyRangedDamageTakenMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_RANGED_DAMAGE_TAKEN_PCT — pct for RANGED_ATTACK. */
@@ -2189,7 +2190,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyRangedDamageTakenPctMod(amount, apply);
+        target.damageTaken.applyRangedDamageTakenPctMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_HEALING — mask+amount for SpellBaseHealingBonusTaken. */
@@ -2202,7 +2203,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyHealingTakenMod(mask, amount, apply);
+        target.healing.applyHealingTakenMod(mask, amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
@@ -2214,7 +2215,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyRegenDuringCombatMod(amount, apply);
+        target.regeneration.applyRegenDuringCombatMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_MECHANIC_RESISTANCE — misc mechanic + amount %. */
@@ -2227,7 +2228,7 @@ public final class AuraEngine {
         if (amount == 0 || mechanic == 0) {
             return;
         }
-        target.applyMechanicResistanceMod(mechanic, amount, apply);
+        target.resistance.applyMechanicResistanceMod(mechanic, amount, apply);
     }
 
     /** Aura 232 — CMaNGOS HandleNoImmediateEffect; CalculateAuraDuration stacking. */
@@ -2240,7 +2241,7 @@ public final class AuraEngine {
         if (amount == 0 || mechanic == 0) {
             return;
         }
-        target.applyMechanicDurationMod(mechanic, amount, apply);
+        target.resistance.applyMechanicDurationMod(mechanic, amount, apply);
     }
 
     /** Aura 234 — CMaNGOS HandleNoImmediateEffect; max-negative not-stack. */
@@ -2253,7 +2254,7 @@ public final class AuraEngine {
         if (amount == 0 || mechanic == 0) {
             return;
         }
-        target.applyMechanicDurationModNotStack(mechanic, amount, apply);
+        target.resistance.applyMechanicDurationModNotStack(mechanic, amount, apply);
     }
 
     /** Aura 235 — CMaNGOS HandleAuraModDispelResist; tracked for ProcessDispelList. */
@@ -2265,7 +2266,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyDispelResistMod(amount, apply);
+        target.resistance.applyDispelResistMod(amount, apply);
     }
 
     /** HandleModHealingPCT — store amount for SpellHealingBonusTaken max+/-. */
@@ -2277,7 +2278,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyHealingTakenPctMod(amount, apply);
+        target.healing.applyHealingTakenPctMod(amount, apply);
     }
 
     /** HandleForceReaction — misc faction id, amount = ReputationRank. */
@@ -2302,7 +2303,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyMeleeDamageTakenMod(amount, apply);
+        target.damageTaken.applyMeleeDamageTakenMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_MELEE_DAMAGE_TAKEN_PCT — pct for BASE/OFFHAND_ATTACK. */
@@ -2314,7 +2315,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyMeleeDamageTakenPctMod(amount, apply);
+        target.damageTaken.applyMeleeDamageTakenPctMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect RANGED_ATTACK_POWER_ATTACKER_BONUS — AP for ranged hitters. */
@@ -2326,7 +2327,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyRangedAttackPowerAttackerBonus(amount, apply);
+        target.damageTaken.applyRangedAttackPowerAttackerBonus(amount, apply);
     }
 
     /** HandleNoImmediateEffect DAMAGE_SHIELD — store for DealMeleeDamage reflect. */
@@ -2337,9 +2338,9 @@ public final class AuraEngine {
         }
         int schoolMask = sp.school();
         if (apply) {
-            target.addDamageShield(sp.id(), amount, schoolMask);
+            target.answers.addDamageShield(sp.id(), amount, schoolMask);
         } else {
-            target.removeDamageShield(sp.id(), amount, schoolMask);
+            target.answers.removeDamageShield(sp.id(), amount, schoolMask);
         }
     }
 
@@ -2354,9 +2355,9 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            target.addSchoolAbsorb(sp.id(), amount, schoolMask);
+            target.shields.addSchoolAbsorb(sp.id(), amount, schoolMask);
         } else {
-            target.removeSchoolAbsorb(sp.id(), schoolMask);
+            target.shields.removeSchoolAbsorb(sp.id(), schoolMask);
         }
     }
 
@@ -2371,9 +2372,9 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            target.addManaShield(sp.id(), amount, schoolMask, MANA_SHIELD_DEFAULT_MULTIPLIER);
+            target.shields.addManaShield(sp.id(), amount, schoolMask, MANA_SHIELD_DEFAULT_MULTIPLIER);
         } else {
-            target.removeManaShield(sp.id(), schoolMask);
+            target.shields.removeManaShield(sp.id(), schoolMask);
         }
     }
 
@@ -2386,7 +2387,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyReflectSpells(amount, apply);
+        target.answers.applyReflectSpells(amount, apply);
     }
 
     /** HandleNoImmediateEffect REFLECT_SPELLS_SCHOOL — misc mask + amount for GetReflectChance. */
@@ -2399,7 +2400,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyReflectSpellsSchool(mask, amount, apply);
+        target.answers.applyReflectSpellsSchool(mask, amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_LANGUAGE — miscvalue is language id (0 = universal). */
@@ -2419,7 +2420,7 @@ public final class AuraEngine {
         if (mechanic == 0) {
             return;
         }
-        target.applyMechanicImmunity(mechanic, apply);
+        target.immunities.applyMechanicImmunity(mechanic, apply);
     }
 
     /** HandleModMechanicImmunityMask — misc is mechanic flag bitmask. */
@@ -2431,7 +2432,7 @@ public final class AuraEngine {
         if (mask == 0) {
             return;
         }
-        target.applyMechanicImmunityMask(mask, apply);
+        target.immunities.applyMechanicImmunityMask(mask, apply);
     }
 
     /** HandleNoImmediateEffect RESIST_PUSHBACK — Spell::Delayed chance. */
@@ -2443,7 +2444,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyResistPushbackMod(amount, apply);
+        target.resistance.applyResistPushbackMod(amount, apply);
     }
 
     /**
@@ -2474,9 +2475,9 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            target.addSplitDamagePct(sp.id(), pct, mask, caster);
+            target.shields.addSplitDamagePct(sp.id(), pct, mask, caster);
         } else {
-            target.removeSplitDamagePct(sp.id(), pct, mask, caster);
+            target.shields.removeSplitDamagePct(sp.id(), pct, mask, caster);
         }
     }
 
@@ -2492,9 +2493,9 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            target.addSplitDamageFlat(sp.id(), amount, mask, caster);
+            target.shields.addSplitDamageFlat(sp.id(), amount, mask, caster);
         } else {
-            target.removeSplitDamageFlat(sp.id(), amount, mask, caster);
+            target.shields.removeSplitDamageFlat(sp.id(), amount, mask, caster);
         }
     }
 
@@ -2513,9 +2514,9 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            target.addChannelDeathItem(sp.id(), itemId, count, caster);
+            target.answers.addChannelDeathItem(sp.id(), itemId, count, caster);
         } else {
-            target.removeChannelDeathItem(sp.id(), itemId, count, caster);
+            target.answers.removeChannelDeathItem(sp.id(), itemId, count, caster);
         }
     }
 
@@ -2529,7 +2530,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyDamageTakenPctMod(mask, amount, apply);
+        target.damageTaken.applyDamageTakenPctMod(mask, amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_HEALTH_REGEN_PERCENT — OOC RegenerateHealth multiplier. */
@@ -2541,7 +2542,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyHealthRegenPctMod(amount, apply);
+        target.regeneration.applyHealthRegenPctMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_DETECT_RANGE — yards added in GetAttackDistance. */
@@ -2553,7 +2554,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyDetectRangeMod(amount, apply);
+        target.concealment.applyDetectRangeMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_DETECTED_RANGE — yards on the detected target. */
@@ -2565,7 +2566,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyDetectedRangeMod(amount, apply);
+        target.concealment.applyDetectedRangeMod(amount, apply);
     }
 
     /** HandleNoImmediateEffect INTERRUPT_REGEN — skip OOC rage decay while present. */
@@ -2573,7 +2574,7 @@ public final class AuraEngine {
         if (apply && !target.alive()) {
             return;
         }
-        target.applyInterruptRegen(apply);
+        target.regeneration.applyInterruptRegen(apply);
     }
 
     /** HandleNoImmediateEffect SPELL_MAGNET — register aura caster as redirect target. */
@@ -2584,7 +2585,7 @@ public final class AuraEngine {
         if (apply && caster == null) {
             return;
         }
-        target.applySpellMagnet(caster, apply);
+        target.answers.applySpellMagnet(caster, apply);
     }
 
     /** HandleNoImmediateEffect ADD_CASTER_HIT_TRIGGER — amount is redirect chance. */
@@ -2596,7 +2597,7 @@ public final class AuraEngine {
             return;
         }
         int chance = (sp.minDmg() + sp.maxDmg()) / 2;
-        target.applyCasterHitTrigger(caster, chance, apply);
+        target.answers.applyCasterHitTrigger(caster, chance, apply);
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */
@@ -2608,7 +2609,7 @@ public final class AuraEngine {
         if (effect == 0) {
             return;
         }
-        target.applyEffectImmunity(effect, apply);
+        target.immunities.applyEffectImmunity(effect, apply);
     }
 
     /** HandleAuraModStateImmunity — ApplySpellImmune(IMMUNITY_STATE, EffectMiscValue). */
@@ -2620,7 +2621,7 @@ public final class AuraEngine {
         if (auraType == 0) {
             return;
         }
-        target.applyStateImmunity(auraType, apply);
+        target.immunities.applyStateImmunity(auraType, apply);
     }
 
     /** HandleAuraModSchoolImmunity — ApplySpellImmune(IMMUNITY_SCHOOL) + UNIT_FLAG_IMMUNE. */
@@ -2632,7 +2633,7 @@ public final class AuraEngine {
         if (schoolMask == 0) {
             return;
         }
-        target.applySchoolImmunity(schoolMask, apply);
+        target.immunities.applySchoolImmunity(schoolMask, apply);
     }
 
     /** HandleAuraModDmgImmunity — ApplySpellImmune(IMMUNITY_DAMAGE, EffectMiscValue). */
@@ -2644,7 +2645,7 @@ public final class AuraEngine {
         if (schoolMask == 0) {
             return;
         }
-        target.applyDamageImmunity(schoolMask, apply);
+        target.immunities.applyDamageImmunity(schoolMask, apply);
     }
 
     /** HandleAuraModDispelImmunity — ApplySpellDispelImmunity(DispelType). */
@@ -2656,7 +2657,7 @@ public final class AuraEngine {
         if (dispelType == 0) {
             return;
         }
-        target.applyDispelImmunity(dispelType, apply);
+        target.immunities.applyDispelImmunity(dispelType, apply);
     }
 
     /** HandleNoImmediateEffect PROC_TRIGGER_DAMAGE — store amount for melee proc. */
@@ -2670,9 +2671,9 @@ public final class AuraEngine {
         }
         int schoolMask = sp.school();
         if (apply) {
-            target.addProcTriggerDamage(sp.id(), amount, schoolMask);
+            target.answers.addProcTriggerDamage(sp.id(), amount, schoolMask);
         } else {
-            target.removeProcTriggerDamage(sp.id(), amount, schoolMask);
+            target.answers.removeProcTriggerDamage(sp.id(), amount, schoolMask);
         }
     }
 
@@ -2683,7 +2684,7 @@ public final class AuraEngine {
     private void modTransform(Unit target, SpellInfo sp, boolean apply) {
         int ofCreature = sp.misc() > 0 ? displayOfEntry.applyAsInt(sp.misc()) : 0;
         int displayId = ofCreature > 0 ? ofCreature : (sp.minDmg() + sp.maxDmg()) / 2;
-        target.applyTransform(displayId, apply);
+        target.looks.applyTransform(displayId, apply);
     }
 
     /** HandleNoImmediateEffect MOD_DAMAGE_DONE_CREATURE — mask+amount for DamageBonusDone. */
@@ -2696,7 +2697,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyDamageDoneCreatureMod(mask, amount, apply);
+        target.damageDone.applyDamageDoneCreatureMod(mask, amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_MELEE_ATTACK_POWER_VERSUS — mask+AP for MeleeDamageBonusDone. */
@@ -2709,7 +2710,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyMeleeAttackPowerVersusMod(mask, amount, apply);
+        target.damageDone.applyMeleeAttackPowerVersusMod(mask, amount, apply);
     }
 
     /** HandleNoImmediateEffect MOD_RANGED_ATTACK_POWER_VERSUS — mask+RAP for MeleeDamageBonusDone. */
@@ -2722,7 +2723,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyRangedAttackPowerVersusMod(mask, amount, apply);
+        target.damageDone.applyRangedAttackPowerVersusMod(mask, amount, apply);
     }
 
     /**
@@ -2753,7 +2754,7 @@ public final class AuraEngine {
             if ((mask & 0x7E) == 0 || sp.equippedItemClass() != -1) {
                 return;
             }
-            target.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
+            target.damageDone.applyFlatSpellDamageDoneMod(mask & 0x7E, amount, apply);
             int base = positive
                     ? UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS
                     : UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG;
@@ -2765,7 +2766,7 @@ public final class AuraEngine {
             }
             return;
         }
-        target.applyFlatSpellDamageDoneMod(mask, amount, apply);
+        target.damageDone.applyFlatSpellDamageDoneMod(mask, amount, apply);
     }
 
     private static final int ITEM_CLASS_WEAPON = 2;
@@ -2782,7 +2783,7 @@ public final class AuraEngine {
         }
         int mask = sp.misc();
         if (!(target instanceof Player)) {
-            target.applyDamageDonePctMod(mask, amount, apply);
+            target.damageDone.applyDamageDonePctMod(mask, amount, apply);
             return;
         }
         int weapons = ((Player) target).passives.getOrDefault(sp.id(), 0);
@@ -2792,7 +2793,7 @@ public final class AuraEngine {
             return;
         }
         if (sp.equippedItemClass() != ITEM_CLASS_WEAPON) {
-            target.applyDamageDonePctMod(mask, amount, apply);
+            target.damageDone.applyDamageDonePctMod(mask, amount, apply);
         }
         float delta = (apply ? amount : -amount) / 100.0f;
         if ((mask & 1) != 0) {
@@ -2836,7 +2837,7 @@ public final class AuraEngine {
                 target.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + i,
                         target.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + i) + delta);
             } else {
-                target.adjustSpellCritChance(i, delta);
+                target.chances.adjustSpellCritChance(i, delta);
             }
         }
     }
@@ -2858,10 +2859,10 @@ public final class AuraEngine {
      * clear fleeing on apply and restore on unapply.
      */
     private static void modPreventFleeing(Unit target, boolean apply) {
-        if (target.fearAuraCount() == 0) {
+        if (target.control.fearAuraCount() == 0) {
             return;
         }
-        target.setFleeing(!apply);
+        target.control.setFleeing(!apply);
     }
 
     /**
@@ -2872,12 +2873,12 @@ public final class AuraEngine {
         if (apply) {
             target.combatStop();
         }
-        target.setUntargetable(apply);
+        target.control.setUntargetable(apply);
     }
 
     /** Aura 120 — CMaNGOS HandleAuraUntrackable → UNIT_VIS_FLAG_UNTRACKABLE. */
     private static void modUntrackable(Unit target, boolean apply) {
-        target.setVisFlagUntrackable(apply);
+        target.concealment.setVisFlagUntrackable(apply);
     }
 
     /**
@@ -2899,7 +2900,7 @@ public final class AuraEngine {
         }
         for (int school = 0; school < MAX_SPELL_SCHOOL; school++) {
             if ((mask & (1 << school)) != 0) {
-                target.applyThreatPercentMod(school, amount, apply);
+                target.threatMods.applyThreatPercentMod(school, amount, apply);
             }
         }
     }
@@ -2953,7 +2954,7 @@ public final class AuraEngine {
         if (amount == 0 || dispelType == 0) {
             return;
         }
-        target.applyDebuffResistanceMod(dispelType, amount, apply);
+        target.resistance.applyDebuffResistanceMod(dispelType, amount, apply);
     }
 
     /** Aura 179 — HandleNoImmediateEffect → SpellCriticalBonus attacker spell crit. */
@@ -2966,7 +2967,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applyAttackerSpellCritChanceMod(schoolMask, amount, apply);
+        target.chances.applyAttackerSpellCritChanceMod(schoolMask, amount, apply);
     }
 
     /** Aura 180 — HandleNoImmediateEffect → SpellDamageBonusDone flat versus creature. */
@@ -2979,7 +2980,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyFlatSpellDamageVersusMod(mask, amount, apply);
+        target.damageDone.applyFlatSpellDamageVersusMod(mask, amount, apply);
     }
 
     /** Aura 182 — HandleAuraModResistenceOfStatPercent → UpdateArmor (NORMAL only). */
@@ -2994,7 +2995,7 @@ public final class AuraEngine {
         if (amount == 0 || (schoolMask & 1) == 0 || stat < 0 || stat > 4) {
             return;
         }
-        target.applyResistanceOfStatPercentMod(schoolMask, stat, amount, apply);
+        target.damageTaken.applyResistanceOfStatPercentMod(schoolMask, stat, amount, apply);
     }
 
     /** Aura 183 — HandleNoImmediateEffect → ThreatCalcHelper critical threat multiplier. */
@@ -3007,7 +3008,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applyCriticalThreatMod(schoolMask, amount, apply);
+        target.threatMods.applyCriticalThreatMod(schoolMask, amount, apply);
     }
 
     /** Aura 184 — HandleNoImmediateEffect → CalculateEffectiveMissChance melee. */
@@ -3019,7 +3020,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerMeleeHitChanceMod(amount, apply);
+        target.chances.applyAttackerMeleeHitChanceMod(amount, apply);
     }
 
     /** Aura 185 — HandleNoImmediateEffect → CalculateEffectiveMissChance ranged. */
@@ -3031,7 +3032,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerRangedHitChanceMod(amount, apply);
+        target.chances.applyAttackerRangedHitChanceMod(amount, apply);
     }
 
     /** Aura 186 — HandleNoImmediateEffect → MagicSpellHitResult by school mask. */
@@ -3044,7 +3045,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applyAttackerSpellHitChanceMod(schoolMask, amount, apply);
+        target.chances.applyAttackerSpellHitChanceMod(schoolMask, amount, apply);
     }
 
     /** Aura 187 — HandleNoImmediateEffect → CalculateEffectiveCritChance melee. */
@@ -3056,7 +3057,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerMeleeCritChanceMod(amount, apply);
+        target.chances.applyAttackerMeleeCritChanceMod(amount, apply);
     }
 
     /** Aura 188 — HandleNoImmediateEffect → CalculateEffectiveCritChance ranged. */
@@ -3068,7 +3069,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerRangedCritChanceMod(amount, apply);
+        target.chances.applyAttackerRangedCritChanceMod(amount, apply);
     }
 
     /** Aura 189 — HandleModRating → ApplyRatingMod for each rating bit in misc. */
@@ -3107,7 +3108,7 @@ public final class AuraEngine {
         if (amount <= 0) {
             return;
         }
-        target.setUseNormalMovementSpeed(apply ? amount : 0);
+        target.speeds.setUseNormalMovementSpeed(apply ? amount : 0);
     }
 
     /** Aura 192 — HandleModMeleeRangedSpeedPct → BASE+OFF+RANGED attack time %. */
@@ -3146,7 +3147,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerSpellAndWeaponCritChanceMod(amount, apply);
+        target.chances.applyAttackerSpellAndWeaponCritChanceMod(amount, apply);
     }
 
     /** Aura 199 — HandleNoImmediateEffect → GetHitChance by school mask. */
@@ -3159,7 +3160,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applyIncreasesSpellPctToHitMod(schoolMask, amount, apply);
+        target.chances.applyIncreasesSpellPctToHitMod(schoolMask, amount, apply);
     }
 
     /** Aura 200 — HandleNoImmediateEffect → Player::GiveXP percent product. */
@@ -3183,7 +3184,7 @@ public final class AuraEngine {
         if (outcome == 0) {
             return;
         }
-        target.applyIgnoreCombatResultMod(outcome, apply);
+        target.chances.applyIgnoreCombatResultMod(outcome, apply);
     }
 
     /** Aura 203 — HandleNoImmediateEffect → GetCritTakenMultiplier melee. */
@@ -3195,7 +3196,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerMeleeCritDamageMod(amount, apply);
+        target.damageDone.applyAttackerMeleeCritDamageMod(amount, apply);
     }
 
     /** Aura 204 — HandleNoImmediateEffect → GetCritTakenMultiplier ranged. */
@@ -3207,7 +3208,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAttackerRangedCritDamageMod(amount, apply);
+        target.damageDone.applyAttackerRangedCritDamageMod(amount, apply);
     }
 
     /** Aura 205 — HandleNoImmediateEffect → GetCritTakenMultiplier spell by school mask. */
@@ -3220,7 +3221,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applyAttackerSpellCritDamageMod(schoolMask, amount, apply);
+        target.damageDone.applyAttackerSpellCritDamageMod(schoolMask, amount, apply);
     }
 
     /** Aura 206 — HandleAuraModIncreaseFlightSpeed → UpdateSpeed(MOVE_FLIGHT) unmounted. */
@@ -3229,7 +3230,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyFlightSpeedMod(amount, apply);
+        target.speeds.applyFlightSpeedMod(amount, apply);
     }
 
     /** Aura 207 — HandleAuraModIncreaseFlightSpeed → SetCanFly + mounted UpdateSpeed. */
@@ -3239,7 +3240,7 @@ public final class AuraEngine {
             return;
         }
         target.sendCanFly(apply);
-        target.setFlightSpeedMountedPct(apply ? amount : 0);
+        target.speeds.setFlightSpeedMountedPct(apply ? amount : 0);
     }
 
     /** Aura 208 — HandleAuraModIncreaseFlightSpeed → stack_bonus unmounted. */
@@ -3248,7 +3249,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyFlightSpeedStackingMod(amount, apply);
+        target.speeds.applyFlightSpeedStackingMod(amount, apply);
     }
 
     /** Aura 209 — HandleAuraModIncreaseFlightSpeed → stack_bonus when mounted. */
@@ -3257,7 +3258,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyFlightSpeedMountedStackingMod(amount, apply);
+        target.speeds.applyFlightSpeedMountedStackingMod(amount, apply);
     }
 
     /** Aura 210 — HandleAuraModIncreaseFlightSpeed → non_stack_bonus unmounted. */
@@ -3266,7 +3267,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.setFlightSpeedNotStackingPct(apply ? amount : 0);
+        target.speeds.setFlightSpeedNotStackingPct(apply ? amount : 0);
     }
 
     /** Aura 211 — HandleAuraModIncreaseFlightSpeed → non_stack_bonus when mounted. */
@@ -3275,7 +3276,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.setFlightSpeedMountedNotStackingPct(apply ? amount : 0);
+        target.speeds.setFlightSpeedMountedNotStackingPct(apply ? amount : 0);
     }
 
     /** Aura 212 — HandleAuraModRangedAttackPowerOfStatPercent → RAP mods from stat %. */
@@ -3346,7 +3347,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyPowerRegenPctMod(sp.misc(), amount, apply);
+        target.regeneration.applyPowerRegenPctMod(sp.misc(), amount, apply);
     }
 
     /**
@@ -3496,7 +3497,7 @@ public final class AuraEngine {
             return;
         }
         for (int i = 0; i < MAX_SPELL_SCHOOL; i++) {
-            target.adjustSpellCritChance(i, delta);
+            target.chances.adjustSpellCritChance(i, delta);
         }
     }
 
@@ -3510,7 +3511,7 @@ public final class AuraEngine {
             return;
         }
         float delta = apply ? amount : -amount;
-        target.adjustSpellHitChance(delta);
+        target.chances.adjustSpellHitChance(delta);
     }
 
     /**
@@ -3525,7 +3526,7 @@ public final class AuraEngine {
         float delta = apply ? amount : -amount;
         for (int attack = Unit.BASE_ATTACK; attack <= Unit.RANGED_ATTACK; attack++) {
             if (counts(target, sp, attack)) {
-                target.adjustWeaponHitChance(attack, delta);
+                target.chances.adjustWeaponHitChance(attack, delta);
             }
         }
     }
@@ -3547,7 +3548,7 @@ public final class AuraEngine {
         }
         float delta = apply ? amount : -amount;
         if (!(target instanceof Player)) {
-            target.adjustBlock(delta);
+            target.chances.adjustBlock(delta);
             return;
         }
         target.setFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE,
@@ -3565,7 +3566,7 @@ public final class AuraEngine {
         }
         float delta = apply ? amount : -amount;
         if (!(target instanceof Player)) {
-            target.adjustParry(delta);
+            target.chances.adjustParry(delta);
             return;
         }
         target.setFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE,
@@ -3583,7 +3584,7 @@ public final class AuraEngine {
         }
         float delta = apply ? amount : -amount;
         if (!(target instanceof Player)) {
-            target.adjustDodge(delta);
+            target.chances.adjustDodge(delta);
             return;
         }
         target.setFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE,
@@ -3602,7 +3603,7 @@ public final class AuraEngine {
         }
         float delta = apply ? amount : -amount;
         if (!(target instanceof Player)) {
-            target.adjustCritChance(delta);
+            target.chances.adjustCritChance(delta);
             return;
         }
         int[] fields = {UpdateFields.PLAYER_CRIT_PERCENTAGE, UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE,
@@ -3812,7 +3813,7 @@ public final class AuraEngine {
             return;
         }
         int others = target.applied.lowest(SPELL_AURA_MOD_DECREASE_SPEED);
-        target.setDecreaseSpeedPct(apply ? Math.min(amount, others) : others);
+        target.speeds.setDecreaseSpeedPct(apply ? Math.min(amount, others) : others);
     }
 
     /**
@@ -3826,7 +3827,7 @@ public final class AuraEngine {
         }
         int others = target.applied.highest(SPELL_AURA_MOD_INCREASE_SPEED, SPELL_AURA_MOD_SPEED_ALWAYS,
                 SPELL_AURA_MOD_SPEED_NOT_STACK);
-        target.setIncreaseSpeedPct(apply ? Math.max(amount, others) : others);
+        target.speeds.setIncreaseSpeedPct(apply ? Math.max(amount, others) : others);
     }
 
     /**
@@ -3838,7 +3839,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.setIncreaseMountedSpeedPct(apply ? amount : 0);
+        target.speeds.setIncreaseMountedSpeedPct(apply ? amount : 0);
     }
 
     /** Aura 130 — stack_bonus GetTotalAuraMultiplier when mounted (UpdateSpeed MOVE_RUN). */
@@ -3850,7 +3851,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyMountedSpeedAlwaysMod(amount, apply);
+        target.speeds.applyMountedSpeedAlwaysMod(amount, apply);
     }
 
     /** Aura 172 — non_stack_bonus GetMaxPositiveAuraModifier when mounted (UpdateSpeed MOVE_RUN). */
@@ -3862,7 +3863,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.setMountedSpeedNotStackPct(apply ? amount : 0);
+        target.speeds.setMountedSpeedNotStackPct(apply ? amount : 0);
     }
 
     /**
@@ -3874,7 +3875,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.setIncreaseSwimSpeedPct(apply ? amount : 0);
+        target.speeds.setIncreaseSwimSpeedPct(apply ? amount : 0);
     }
 
     /**
@@ -3883,27 +3884,27 @@ public final class AuraEngine {
      */
     private static void modStealth(Unit target, boolean apply) {
         if (apply) {
-            target.addStealthAura();
+            target.concealment.addStealthAura();
             if (target instanceof Player player) {
                 player.setStealthByte(true);
             }
-            target.setVisFlagCreep(true);
+            target.concealment.setVisFlagCreep(true);
             // CMaNGOS: SetVisibility(NO_DETECT) then STEALTH so the first grid pass hides.
-            target.setVisibility(Unit.Visibility.GROUP_NO_DETECT);
-            target.setVisibility(Unit.Visibility.GROUP_STEALTH);
+            target.concealment.setVisibility(Concealment.Visibility.GROUP_NO_DETECT);
+            target.concealment.setVisibility(Concealment.Visibility.GROUP_STEALTH);
             return;
         }
-        if (!target.removeStealthAura()) {
+        if (!target.concealment.removeStealthAura()) {
             return;
         }
-        target.setVisFlagCreep(false);
+        target.concealment.setVisFlagCreep(false);
         if (target instanceof Player player) {
             player.setStealthByte(false);
         }
-        if (target.invisAuraCount() > 0) {
-            target.setVisibility(Unit.Visibility.GROUP_INVISIBILITY);
+        if (target.concealment.invisAuraCount() > 0) {
+            target.concealment.setVisibility(Concealment.Visibility.GROUP_INVISIBILITY);
         } else {
-            target.setVisibility(Unit.Visibility.ON);
+            target.concealment.setVisibility(Concealment.Visibility.ON);
         }
     }
 
@@ -3913,7 +3914,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.addStealthDetectionStrength(sp.misc(), apply ? amount : -amount);
+        target.concealment.addStealthDetectionStrength(sp.misc(), apply ? amount : -amount);
     }
 
     /** Aura 228 — CMaNGOS HandleNoImmediateEffect holder; isVisibleForOrDetect Shadow Sight. */
@@ -3925,7 +3926,7 @@ public final class AuraEngine {
         if (amount == 0 && apply) {
             return;
         }
-        target.applyDetectStealth(apply);
+        target.concealment.applyDetectStealth(apply);
     }
 
     /** Aura 154 — CMaNGOS HandleModStealthLevel → AddStealthStrength(misc, ±amount). */
@@ -3937,7 +3938,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.addStealthStrength(sp.misc(), apply ? amount : -amount);
+        target.concealment.addStealthStrength(sp.misc(), apply ? amount : -amount);
     }
 
     /**
@@ -3948,9 +3949,9 @@ public final class AuraEngine {
         int index = sp.misc();
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount != 0) {
-            target.addInvisibilityDetectValue(index, apply ? amount : -amount);
+            target.concealment.addInvisibilityDetectValue(index, apply ? amount : -amount);
         }
-        target.setInvisibilityDetectMask(index, apply || target.invisibilityDetectValue(index) > 0);
+        target.concealment.setInvisibilityDetectMask(index, apply || target.concealment.invisibilityDetectValue(index) > 0);
     }
 
     /**
@@ -3959,25 +3960,25 @@ public final class AuraEngine {
     private static void modInvisibility(Unit target, SpellInfo sp, boolean apply) {
         target.changeInvisibility(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2, apply);
         if (apply) {
-            target.addInvisAura();
+            target.concealment.addInvisAura();
             if (target instanceof Player player) {
                 player.setInvisibilityGlow(true);
             }
-            if (target.visibility() == Unit.Visibility.ON) {
-                target.setVisibility(Unit.Visibility.GROUP_INVISIBILITY);
+            if (target.concealment.visibility() == Concealment.Visibility.ON) {
+                target.concealment.setVisibility(Concealment.Visibility.GROUP_INVISIBILITY);
             }
             return;
         }
-        if (!target.removeInvisAura()) {
+        if (!target.concealment.removeInvisAura()) {
             return;
         }
         if (target instanceof Player player) {
             player.setInvisibilityGlow(false);
         }
-        if (target.stealthAuraCount() > 0) {
-            target.setVisibility(Unit.Visibility.GROUP_STEALTH);
+        if (target.concealment.stealthAuraCount() > 0) {
+            target.concealment.setVisibility(Concealment.Visibility.GROUP_STEALTH);
         } else {
-            target.setVisibility(Unit.Visibility.ON);
+            target.concealment.setVisibility(Concealment.Visibility.ON);
         }
     }
 
@@ -4218,7 +4219,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.addSafeFall(apply ? amount : -amount);
+        target.speeds.addSafeFall(apply ? amount : -amount);
     }
 
     /**
@@ -4317,7 +4318,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyResistanceExclusiveMod(mask, amount, apply);
+        target.damageTaken.applyResistanceExclusiveMod(mask, amount, apply);
     }
 
     /**
@@ -4433,7 +4434,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAoeAvoidanceMod(amount, apply);
+        target.damageTaken.applyAoeAvoidanceMod(amount, apply);
     }
 
     /** Aura 229 — SpellDamageBonusTaken GetTotalAuraMultiplier for AoE spells. */
@@ -4445,7 +4446,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyAoeDamageAvoidanceMod(amount, apply);
+        target.damageTaken.applyAoeDamageAvoidanceMod(amount, apply);
     }
 
     /** Aura 161 — RegenerateHealth flat GetTotalAuraModifier while in combat. */
@@ -4457,7 +4458,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyHealthRegenInCombatMod(amount, apply);
+        target.regeneration.applyHealthRegenInCombatMod(amount, apply);
     }
 
     /** Aura 162 — HandleAuraPowerBurn register for PeriodicTick. */
@@ -4481,7 +4482,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyCritDamageBonusMod(amount, apply);
+        target.damageDone.applyCritDamageBonusMod(amount, apply);
     }
 
     /** Aura 168 — damage done versus creature type mask. */
@@ -4494,7 +4495,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyDamageDoneVersusMod(mask, amount, apply);
+        target.damageDone.applyDamageDoneVersusMod(mask, amount, apply);
     }
 
     /** Aura 169 — crit % versus creature type mask. */
@@ -4507,7 +4508,7 @@ public final class AuraEngine {
         if (amount == 0 || mask == 0) {
             return;
         }
-        target.applyCritPercentVersusMod(mask, amount, apply);
+        target.chances.applyCritPercentVersusMod(mask, amount, apply);
     }
 
     /** Aura 170 — HandleDetectAmore → PLAYER_FIELD_BYTES2 byte 1 flag. */
@@ -4533,7 +4534,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0 || stat < 0 || stat > 4) {
             return;
         }
-        target.applySpellDamageOfStatPercentMod(schoolMask, stat, amount, apply);
+        target.damageDone.applySpellDamageOfStatPercentMod(schoolMask, stat, amount, apply);
     }
 
     /** Aura 237 — HandleModSpellDamagePercentFromAttackPower → SpellBaseDamageBonusDone. */
@@ -4546,7 +4547,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applySpellDamageOfAttackPowerMod(schoolMask, amount, apply);
+        target.damageDone.applySpellDamageOfAttackPowerMod(schoolMask, amount, apply);
     }
 
     /** Aura 175 — HandleModSpellHealingPercentFromStat → SpellBaseHealingBonusDone. */
@@ -4559,7 +4560,7 @@ public final class AuraEngine {
         if (amount == 0 || stat < 0 || stat > 4) {
             return;
         }
-        target.applySpellHealingOfStatPercentMod(stat, amount, apply);
+        target.healing.applySpellHealingOfStatPercentMod(stat, amount, apply);
     }
 
     /** Aura 238 — HandleModSpellHealingPercentFromAttackPower → SpellBaseHealingBonusDone. */
@@ -4572,7 +4573,7 @@ public final class AuraEngine {
         if (amount == 0 || schoolMask == 0) {
             return;
         }
-        target.applySpellHealingOfAttackPowerMod(schoolMask, amount, apply);
+        target.healing.applySpellHealingOfAttackPowerMod(schoolMask, amount, apply);
     }
 
     /** Aura 176 — HandleSpiritOfRedemption — IMMUNITY_DAMAGE 255; die at end. */
@@ -4612,7 +4613,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyScaleMod(amount, apply);
+        target.looks.applyScaleMod(amount, apply);
     }
 
     /** Aura 239 — same handler as MOD_SCALE; second product factor. */
@@ -4621,7 +4622,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyScale2Mod(amount, apply);
+        target.looks.applyScale2Mod(amount, apply);
     }
 
     /**
@@ -4690,7 +4691,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyCombatResultChanceMod(sp.misc(), amount, apply);
+        target.chances.applyCombatResultChanceMod(sp.misc(), amount, apply);
     }
 
     /** Aura 251 — HandleNULL; track amount for CalculateEffectiveDodgeChance. */
@@ -4699,7 +4700,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        target.applyEnemyDodgeMod(amount, apply);
+        target.chances.applyEnemyDodgeMod(amount, apply);
     }
 
     /** Aura 261 — CMaNGOS HandleAuraPhase → SetPhaseMask(misc) / 1; pet same mask. */
@@ -4721,7 +4722,7 @@ public final class AuraEngine {
         if (target == null || sp.misc() == 0) {
             return;
         }
-        target.registerOverrideScriptAura(sp.misc(), sp.id(), apply);
+        target.answers.registerOverrideScriptAura(sp.misc(), sp.id(), apply);
     }
 
     /**
@@ -4730,9 +4731,9 @@ public final class AuraEngine {
      */
     private static void modRoot(Unit target, boolean apply) {
         if (apply) {
-            target.addRootAura();
+            target.control.addRootAura();
             target.sendMoveRoot(true);
-        } else if (target.removeRootAura()) {
+        } else if (target.control.removeRootAura()) {
             target.sendMoveRoot(false);
         }
     }
@@ -4747,9 +4748,9 @@ public final class AuraEngine {
 
     /** Aura 12 — CMaNGOS HandleAuraModStun / SetStunned with HasAuraType stacking. */
     private static void modStun(Unit target) {
-        target.addStunAura();
+        target.control.addStunAura();
         immobilize(target);
-        target.setStunned(true);
+        target.control.setStunned(true);
     }
 
     /**

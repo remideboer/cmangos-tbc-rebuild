@@ -23,7 +23,7 @@ class AuraEngineRangedAttackPowerAttackerBonusTest {
         victim.setHealth(100);
         eng.apply(victim, victim, RAP_BONUS);
         assertTrue(victim.hasAura(999264));
-        assertEquals(45, victim.rangedAttackPowerAttackerBonus());
+        assertEquals(45, victim.damageTaken.rangedAttackPowerAttackerBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineRangedAttackPowerAttackerBonusTest {
         victim.setHealth(100);
         eng.apply(victim, victim, RAP_BONUS);
         eng.auras().unapply(victim, RAP_BONUS);
-        assertEquals(0, victim.rangedAttackPowerAttackerBonus());
+        assertEquals(0, victim.damageTaken.rangedAttackPowerAttackerBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineRangedAttackPowerAttackerBonusTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, RAP_BONUS);
-        assertEquals(0, dead.rangedAttackPowerAttackerBonus());
+        assertEquals(0, dead.damageTaken.rangedAttackPowerAttackerBonus());
 
         Player victim = new Player();
         victim.setHealth(100);
         eng.apply(victim, victim, new SpellInfo(
                 999265, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, 0, 0, 0, 0, 0f));
-        assertEquals(0, victim.rangedAttackPowerAttackerBonus());
+        assertEquals(0, victim.damageTaken.rangedAttackPowerAttackerBonus());
         new AuraEngine().apply(null, RAP_BONUS);
         new AuraEngine().unapply(null, RAP_BONUS);
     }

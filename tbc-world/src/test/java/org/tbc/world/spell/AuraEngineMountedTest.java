@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
@@ -58,7 +59,7 @@ class AuraEngineMountedTest {
                 999032, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 0, 0, 60, 60, 0f));
         eng.apply(player, player, PINTO);
-        assertEquals(Unit.BASE_RUN_SPEED * 1.6f, player.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED * 1.6f, player.runSpeed(), 0.001f);
     }
 
     @Test

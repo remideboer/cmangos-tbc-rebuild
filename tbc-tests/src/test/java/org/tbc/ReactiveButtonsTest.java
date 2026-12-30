@@ -91,17 +91,17 @@ class ReactiveButtonsTest {
     void overpowerNeedsADodgeOfTheTargetAndLosesItAfterFourSeconds() {
         Creature c = target(10);
         assertEquals(NO_COMBO, failure(OVERPOWER, c));
-        p.applyEnemyDodgeMod(200, true);
+        p.chances.applyEnemyDodgeMod(200, true);
         client.clear();
         world.meleeHit(p, c);
         assertCombo(c, 1);
-        p.applyEnemyDodgeMod(200, false);
+        p.chances.applyEnemyDodgeMod(200, false);
         client.clear();
         client.castSpell(world, OVERPOWER, 1, c.guid);
         assertTrue(client.saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertCombo(c, 0);
 
-        p.applyEnemyDodgeMod(200, true);
+        p.chances.applyEnemyDodgeMod(200, true);
         world.meleeHit(p, c);
         client.clear();
         p.reactives.update(world.nowMs() + 4_000);
@@ -123,13 +123,13 @@ class ReactiveButtonsTest {
         client.clear();
         world.meleeHit(p, worthy);
         assertFalse(worthy.alive());
-        assertTrue(p.hasAuraState(10));
+        assertTrue(p.states.hasAuraState(10));
         p.reactives.update(world.nowMs() + 19_999);
-        assertTrue(p.hasAuraState(10));
+        assertTrue(p.states.hasAuraState(10));
         client.clear();
         client.castSpell(world, VICTORY_RUSH, 1, next.guid);
         assertTrue(client.saw(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
-        assertFalse(p.hasAuraState(10));
+        assertFalse(p.states.hasAuraState(10));
         assertEquals(NO_AURASTATE, failure(VICTORY_RUSH, next));
     }
 
@@ -145,7 +145,7 @@ class ReactiveButtonsTest {
         assertEquals(STATE_10 | STATE_CRIT,
                 client.valuesField(p.guid, UpdateFields.UNIT_FIELD_AURASTATE) & (STATE_10 | STATE_CRIT));
         assertEquals(NO_PET, failure(KILL_COMMAND, c));
-        assertTrue(p.hasAuraState(10));
+        assertTrue(p.states.hasAuraState(10));
 
         WowBuffer summon = new WowBuffer(20);
         summon.putU64(0);
@@ -161,8 +161,8 @@ class ReactiveButtonsTest {
         int off = WowClientDouble.skipPackedGuid(log, WowClientDouble.skipPackedGuid(log, 0));
         assertEquals(KILL_COMMAND_HIT, WowClientDouble.u32le(log, off));
         assertTrue(c.health() < before);
-        assertFalse(p.hasAuraState(10));
-        assertTrue(p.hasAuraState(11));
+        assertFalse(p.states.hasAuraState(10));
+        assertTrue(p.states.hasAuraState(11));
     }
 
     /** TP-SL34-041 */
@@ -198,10 +198,10 @@ class ReactiveButtonsTest {
         Creature c = target(10);
         p.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE, 300f);
         world.meleeHit(p, c);
-        assertTrue(p.hasAuraState(11));
+        assertTrue(p.states.hasAuraState(11));
         p.setHealth(0);
         world.tick(50);
-        assertFalse(p.hasAuraState(11));
+        assertFalse(p.states.hasAuraState(11));
     }
 
     private float sheet(int field) {

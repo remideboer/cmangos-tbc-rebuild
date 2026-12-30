@@ -37,7 +37,7 @@ class AuraEngineInterruptRegenTest {
         Player player = warriorWithRage();
         eng.apply(player, player, INTERRUPT);
         assertTrue(player.hasAura(999197));
-        assertTrue(player.interruptRegen());
+        assertTrue(player.regeneration.interruptRegen());
     }
 
     @Test
@@ -55,7 +55,7 @@ class AuraEngineInterruptRegenTest {
         Player player = warriorWithRage();
         eng.apply(player, player, INTERRUPT);
         eng.auras().unapply(player, INTERRUPT);
-        assertFalse(player.interruptRegen());
+        assertFalse(player.regeneration.interruptRegen());
         player.regenerateAll(Player.REGEN_TIME_FULL);
         // uint32(2000/200)*2.5 = 25 stored rage lost → 475
         assertEquals(475, player.rage());
@@ -67,7 +67,7 @@ class AuraEngineInterruptRegenTest {
         Player dead = warriorWithRage();
         dead.setHealth(0);
         eng.apply(dead, dead, INTERRUPT);
-        assertFalse(dead.interruptRegen());
+        assertFalse(dead.regeneration.interruptRegen());
         new AuraEngine().apply(null, INTERRUPT);
         new AuraEngine().unapply(null, INTERRUPT);
     }

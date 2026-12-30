@@ -30,8 +30,8 @@ class AuraEngineModDamageDoneCreatureTest {
         eng.apply(player, player, VS_BEAST);
 
         assertTrue(player.hasAura(999159));
-        assertEquals(25, player.damageDoneCreatureBonus(BEAST_MASK));
-        assertEquals(0, player.damageDoneCreatureBonus(UNDEAD_MASK));
+        assertEquals(25, player.damageDone.damageDoneCreatureBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.damageDoneCreatureBonus(UNDEAD_MASK));
     }
 
     @Test
@@ -41,7 +41,7 @@ class AuraEngineModDamageDoneCreatureTest {
         player.setHealth(100);
         eng.apply(player, player, VS_BEAST);
         eng.auras().unapply(player, VS_BEAST);
-        assertEquals(0, player.damageDoneCreatureBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.damageDoneCreatureBonus(BEAST_MASK));
     }
 
     @Test
@@ -50,18 +50,18 @@ class AuraEngineModDamageDoneCreatureTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, VS_BEAST);
-        assertEquals(0, dead.damageDoneCreatureBonus(BEAST_MASK));
+        assertEquals(0, dead.damageDone.damageDoneCreatureBonus(BEAST_MASK));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999160, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_CREATURE,
                 0, 0, 0, 0, 0f, BEAST_MASK));
-        assertEquals(0, player.damageDoneCreatureBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.damageDoneCreatureBonus(BEAST_MASK));
         eng.apply(player, player, new SpellInfo(
                 999161, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_CREATURE,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(0, player.damageDoneCreatureBonus(BEAST_MASK));
+        assertEquals(0, player.damageDone.damageDoneCreatureBonus(BEAST_MASK));
         new AuraEngine().apply(null, VS_BEAST);
         new AuraEngine().unapply(null, VS_BEAST);
     }

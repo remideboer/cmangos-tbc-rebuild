@@ -145,7 +145,7 @@ class CompanionAreaTest extends NpcScriptFixture {
         summon(CLEAVE, false);
         world.engage(near, p);
         world.engage(beside, p);
-        beside.applySchoolImmunity(0x7F, true);
+        beside.immunities.applySchoolImmunity(0x7F, true);
         body.meleeCooldownMs = 100;
         order(CLEAVE, near.guid);
         fight(2_500);

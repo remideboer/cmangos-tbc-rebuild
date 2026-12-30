@@ -95,7 +95,7 @@ class SpellEngineTest {
 
     @Test
     void castFireballWhenSpellHitChanceShouldReduceMagicMiss() {
-        p.adjustSpellHitChance(1f);
+        p.chances.adjustSpellHitChance(1f);
         // Base miss 4% → 3% with +1 spell hit; roll 0.035 misses without hit, hits with.
         SpellEngine hit = new SpellEngine(() -> 0.035);
         hit.cast(p, map, 10, SpellEngine.FIREBALL, 1, unitTarget(c.guid), this::capture);
@@ -107,7 +107,7 @@ class SpellEngineTest {
     @Test
     void magicMissChanceWhenSpellHitHighShouldFloorAtOnePercent() {
         SpellEngine eng = new SpellEngine();
-        p.adjustSpellHitChance(10f);
+        p.chances.adjustSpellHitChance(10f);
         assertEquals(1f, eng.rules.resists.chance(p, c, eng.catalog.info(SpellEngine.FIREBALL)), 1e-6);
         SpellEngine miss = new SpellEngine(() -> 0.005);
         int hp = c.health();
@@ -120,7 +120,7 @@ class SpellEngineTest {
     @Test
     void magicMissChanceWhenSpellHitNegativeShouldClampAtOneHundred() {
         SpellEngine eng = new SpellEngine();
-        p.adjustSpellHitChance(-200f);
+        p.chances.adjustSpellHitChance(-200f);
         assertEquals(100f, eng.rules.resists.chance(p, c, eng.catalog.info(SpellEngine.FIREBALL)), 1e-6);
     }
 

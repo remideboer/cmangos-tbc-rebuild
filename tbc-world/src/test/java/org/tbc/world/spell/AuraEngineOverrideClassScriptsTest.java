@@ -25,8 +25,8 @@ class AuraEngineOverrideClassScriptsTest {
         Player player = new Player();
         eng.apply(player, player, OVERRIDE_836);
         assertTrue(player.hasAura(999112));
-        assertTrue(player.hasOverrideScript(SCRIPT_IMPROVED_BLIZZARD_R1));
-        assertEquals(999112, player.overrideScriptSpellId(SCRIPT_IMPROVED_BLIZZARD_R1));
+        assertTrue(player.answers.hasOverrideScript(SCRIPT_IMPROVED_BLIZZARD_R1));
+        assertEquals(999112, player.answers.overrideScriptSpellId(SCRIPT_IMPROVED_BLIZZARD_R1));
     }
 
     @Test
@@ -35,8 +35,8 @@ class AuraEngineOverrideClassScriptsTest {
         Player player = new Player();
         eng.apply(player, player, OVERRIDE_836);
         eng.auras().unapply(player, OVERRIDE_836);
-        assertFalse(player.hasOverrideScript(SCRIPT_IMPROVED_BLIZZARD_R1));
-        assertEquals(0, player.overrideScriptSpellId(SCRIPT_IMPROVED_BLIZZARD_R1));
+        assertFalse(player.answers.hasOverrideScript(SCRIPT_IMPROVED_BLIZZARD_R1));
+        assertEquals(0, player.answers.overrideScriptSpellId(SCRIPT_IMPROVED_BLIZZARD_R1));
     }
 
     @Test
@@ -47,6 +47,6 @@ class AuraEngineOverrideClassScriptsTest {
                 999113, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_OVERRIDE_CLASS_SCRIPTS, 0, 0, 0, 0, 0f, 0));
         assertTrue(player.hasAura(999113));
-        assertFalse(player.hasOverrideScript(0));
+        assertFalse(player.answers.hasOverrideScript(0));
     }
 }

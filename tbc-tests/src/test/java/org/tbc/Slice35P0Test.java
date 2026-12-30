@@ -373,12 +373,12 @@ class Slice35P0Test {
         int leatherArmor = Math.round(92 * 0.9f);
         assertEquals(baseAgi + leatherAgi, p.getInt(UpdateFields.UNIT_FIELD_STAT1));
         assertEquals((baseAgi + leatherAgi) * 2 + leatherArmor, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(-5f, p.equipmentSpeedPenaltyPct(), 0.01f);
+        assertEquals(-5f, p.speeds.equipmentSpeedPenaltyPct(), 0.01f);
 
         unequipChest(world, p, client);
         world.objectMgr.applyEquippedMelee(p);
         assertEquals(baseAgi * 2, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(0f, p.equipmentSpeedPenaltyPct(), 0.01f);
+        assertEquals(0f, p.speeds.equipmentSpeedPenaltyPct(), 0.01f);
 
         equipChest(world, p, client, Content.ITEM_BRACKWATER_VEST);
         // Mail step 2: −20% armor/str, −10% speed. Brackwater armor 162 STR 4.
@@ -386,7 +386,7 @@ class Slice35P0Test {
         int mailArmor = Math.round(162 * 0.8f);
         assertEquals(baseStr + mailStr, p.getInt(UpdateFields.UNIT_FIELD_STAT0));
         assertEquals(baseAgi * 2 + mailArmor, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(-10f, p.equipmentSpeedPenaltyPct(), 0.01f);
+        assertEquals(-10f, p.speeds.equipmentSpeedPenaltyPct(), 0.01f);
 
         unequipChest(world, p, client);
         equipChest(world, p, client, Content.ITEM_LIGHTFORGE_BREASTPLATE);
@@ -395,13 +395,13 @@ class Slice35P0Test {
         int plateArmor = Math.round(657 * 0.7f);
         assertEquals(baseStr + plateStr, p.getInt(UpdateFields.UNIT_FIELD_STAT0));
         assertEquals(baseAgi * 2 + plateArmor, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(-15f, p.equipmentSpeedPenaltyPct(), 0.01f);
+        assertEquals(-15f, p.speeds.equipmentSpeedPenaltyPct(), 0.01f);
 
         unequipChest(world, p, client);
         equipChest(world, p, client, Content.ITEM_SEERS_ROBE);
         // Cloth proficient: full armor 35, no speed penalty.
         assertEquals(baseAgi * 2 + 35, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(0f, p.equipmentSpeedPenaltyPct(), 0.01f);
+        assertEquals(0f, p.speeds.equipmentSpeedPenaltyPct(), 0.01f);
     }
 
     /** TP-SL35-006 — untrained weapon still swings; miss rate ≥ proficient baseline. */

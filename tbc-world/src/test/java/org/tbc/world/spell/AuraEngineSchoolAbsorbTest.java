@@ -38,10 +38,10 @@ class AuraEngineSchoolAbsorbTest {
         player.setHealth(100);
         eng.apply(player, player, PWS);
         assertTrue(player.hasAura(17));
-        assertEquals(1, player.schoolAbsorbs().size());
-        assertEquals(17, player.schoolAbsorbs().get(0).spellId());
-        assertEquals(40, player.schoolAbsorbs().get(0).amount());
-        assertEquals(127, player.schoolAbsorbs().get(0).schoolMask());
+        assertEquals(1, player.shields.schoolAbsorbs().size());
+        assertEquals(17, player.shields.schoolAbsorbs().get(0).spellId());
+        assertEquals(40, player.shields.schoolAbsorbs().get(0).amount());
+        assertEquals(127, player.shields.schoolAbsorbs().get(0).schoolMask());
     }
 
     @Test
@@ -52,7 +52,7 @@ class AuraEngineSchoolAbsorbTest {
         eng.apply(shielded, shielded, PWS);
 
         assertEquals(25, SchoolAbsorbs.consume(shielded, 4, 25));
-        assertEquals(15, shielded.schoolAbsorbs().get(0).amount());
+        assertEquals(15, shielded.shields.schoolAbsorbs().get(0).amount());
         assertTrue(shielded.hasAura(17));
     }
 
@@ -64,7 +64,7 @@ class AuraEngineSchoolAbsorbTest {
         eng.apply(shielded, shielded, FIRE_ABSORB);
 
         assertEquals(0, SchoolAbsorbs.consume(shielded, 1, 30));
-        assertEquals(20, shielded.schoolAbsorbs().get(0).amount());
+        assertEquals(20, shielded.shields.schoolAbsorbs().get(0).amount());
     }
 
     @Test
@@ -75,7 +75,7 @@ class AuraEngineSchoolAbsorbTest {
         eng.apply(shielded, shielded, PWS);
 
         assertEquals(40, SchoolAbsorbs.consume(shielded, 4, 50));
-        assertTrue(shielded.schoolAbsorbs().isEmpty());
+        assertTrue(shielded.shields.schoolAbsorbs().isEmpty());
         assertFalse(shielded.hasAura(17));
     }
 
@@ -108,7 +108,7 @@ class AuraEngineSchoolAbsorbTest {
 
         // Fireball avg (8+12)/2 = 10 fully absorbed
         assertEquals(100, target.health());
-        assertEquals(30, target.schoolAbsorbs().get(0).amount());
+        assertEquals(30, target.shields.schoolAbsorbs().get(0).amount());
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertEquals(2L, log.getPackedGuid());
         assertEquals(1L, log.getPackedGuid());
@@ -125,7 +125,7 @@ class AuraEngineSchoolAbsorbTest {
         player.setHealth(100);
         eng.apply(player, player, PWS);
         eng.auras().unapply(player, PWS);
-        assertTrue(player.schoolAbsorbs().isEmpty());
+        assertTrue(player.shields.schoolAbsorbs().isEmpty());
     }
 
     @Test
@@ -141,18 +141,18 @@ class AuraEngineSchoolAbsorbTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, PWS);
-        assertTrue(dead.schoolAbsorbs().isEmpty());
+        assertTrue(dead.shields.schoolAbsorbs().isEmpty());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999170, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB,
                 1, 0, 0, 0, 0f, 127));
-        assertTrue(player.schoolAbsorbs().isEmpty());
+        assertTrue(player.shields.schoolAbsorbs().isEmpty());
         eng.apply(player, player, new SpellInfo(
                 999171, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB,
                 1, 0, 10, 10, 0f, 0));
-        assertTrue(player.schoolAbsorbs().isEmpty());
+        assertTrue(player.shields.schoolAbsorbs().isEmpty());
         assertEquals(0, SchoolAbsorbs.consume(null, 4, 10));
         assertEquals(0, SchoolAbsorbs.consume(player, 4, 0));
         new AuraEngine().apply(null, PWS);

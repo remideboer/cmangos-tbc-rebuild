@@ -84,12 +84,12 @@ public final class EvadeService {
     /** HostileRefManager::HandleSuppressed: it leaves a victim it cannot hurt while it hates somebody it can. */
     static void spareImmune(World world, GameMap m, Creature c) {
         Unit victim = world.maps.unitByGuid(m, c.victim);
-        if (victim == null || !victim.isImmuneToDamage(1)) {
+        if (victim == null || !victim.immunities.isImmuneToDamage(1)) {
             return;
         }
         c.threatManager.suppress(victim.guid);
         Unit next = nextLiving(world, m, c);
-        if (next != null && next != victim && !next.isImmuneToDamage(1)) {
+        if (next != null && next != victim && !next.immunities.isImmuneToDamage(1)) {
             turnTo(c, next);
         }
     }

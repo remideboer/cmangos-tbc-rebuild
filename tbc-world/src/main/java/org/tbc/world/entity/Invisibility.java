@@ -5,8 +5,8 @@ package org.tbc.world.entity;
  * own way to see through it: Spectral Essence shows the dead of Caer Darrow and not a mage.
  */
 final class Invisibility {
-    private final int[] auras = new int[Unit.INVISIBILITY_TYPE_MAX];
-    private final int[] strength = new int[Unit.INVISIBILITY_TYPE_MAX];
+    private final int[] auras = new int[Concealment.INVISIBILITY_TYPE_MAX];
+    private final int[] strength = new int[Concealment.INVISIBILITY_TYPE_MAX];
 
     /** A negative amount only weakens what hides the unit. */
     void change(int type, int amount, boolean apply) {
@@ -26,7 +26,7 @@ final class Invisibility {
     /** Unit::IsVisibleForOrDetect: units under different kinds, or only one of them under any, are apart. */
     static boolean separates(Unit one, Unit other) {
         boolean any = false;
-        for (int type = 0; type < Unit.INVISIBILITY_TYPE_MAX; type++) {
+        for (int type = 0; type < Concealment.INVISIBILITY_TYPE_MAX; type++) {
             boolean first = one.invisibility.under(type);
             boolean second = other.invisibility.under(type);
             if (first && second || first && detects(other, one, type) || second && detects(one, other, type)) {
@@ -38,7 +38,7 @@ final class Invisibility {
     }
 
     private static boolean detects(Unit viewer, Unit hidden, int type) {
-        return viewer.hasInvisibilityDetectMask(type)
-                && hidden.invisibility.strength[type] <= viewer.invisibilityDetectValue(type);
+        return viewer.concealment.hasInvisibilityDetectMask(type)
+                && hidden.invisibility.strength[type] <= viewer.concealment.invisibilityDetectValue(type);
     }
 }

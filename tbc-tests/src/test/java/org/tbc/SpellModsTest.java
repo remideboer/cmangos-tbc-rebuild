@@ -122,7 +122,7 @@ class SpellModsTest extends NpcScriptFixture {
     void aShieldIsWorthMore() {
         talent(TALENT, 1, SpellModifiers.SPELLMOD_PCT, SpellModifiers.SPELLMOD_ALL_EFFECTS, 25, FROST);
         client.castSpell(world, SHIELD, 1, p.guid);
-        assertEquals(125, p.schoolAbsorbs().getFirst().amount());
+        assertEquals(125, p.shields.schoolAbsorbs().getFirst().amount());
     }
 
     @Test

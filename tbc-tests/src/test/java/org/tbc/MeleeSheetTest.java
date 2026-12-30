@@ -8,7 +8,7 @@ import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.SheetAttackPower;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Shields;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
@@ -114,7 +114,7 @@ class MeleeSheetTest extends NpcScriptFixture {
         run(100);
         assertTrue(p.hasAura(SHIELD));
         assertTrue(shown());
-        assertEquals(50, p.schoolAbsorbs().stream().mapToInt(Unit.SchoolAbsorb::amount).sum());
+        assertEquals(50, p.shields.schoolAbsorbs().stream().mapToInt(Shields.SchoolAbsorb::amount).sum());
     }
 
     @Test

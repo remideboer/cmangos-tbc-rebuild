@@ -97,7 +97,7 @@ class NpcStealthTest extends NpcScriptFixture {
         stand(p.x, 0f);
         run(2_500);
         assertFalse(inView(c));
-        p.applyDetectStealth(true);
+        p.concealment.applyDetectStealth(true);
         run(2_500);
         assertTrue(inView(c));
 
@@ -175,13 +175,13 @@ class NpcStealthTest extends NpcScriptFixture {
     void stealthOfACreatureGrowsOnlyWhereTheSpellSaysSo() {
         Creature c = stalker(FRIENDLY, 8);
         run(300);
-        assertEquals(25, c.stealthStrength(0));
+        assertEquals(25, c.concealment.stealthStrength(0));
 
         world.spells.rules.growth.put(SNEAK, new SpellGrowth.Row(1, 1, 0, false, 5f, 0f, 0f));
         Creature grown = stalker(FRIENDLY, 8);
         run(300);
         assertEquals(10, grown.level);
-        assertEquals(25 + 9 * 5, grown.stealthStrength(0));
+        assertEquals(25 + 9 * 5, grown.concealment.stealthStrength(0));
     }
 
     /** TP-SL34-301: a creature that comes into view on its way goes on walking on the client. */

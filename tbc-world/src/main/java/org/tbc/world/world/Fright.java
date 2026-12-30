@@ -67,7 +67,7 @@ public final class Fright {
             begin(runner, motion);
             p.updateClientControl(p, false);
         }
-        runner.setRooted(p.rooted() || p.stunAuraCount() > 0 || (p.movement.moveFlags & AFLOAT) != 0);
+        runner.setRooted(p.rooted() || p.control.stunAuraCount() > 0 || (p.movement.moveFlags & AFLOAT) != 0);
         p.movement.moveFlags &= ~MovementInfo.MOVEFLAG_MASK_MOVING_OR_TURN;
         runner.motion.runSpeed(p.runSpeed());
         follow(world, map, p, runner.motion.update(runner, diff, world.surfaces()));
@@ -95,7 +95,7 @@ public final class Fright {
      * @return false when it does not run: nothing scares it, or a stun alone keeps it here
      */
     static boolean runs(World world, GameMap map, Creature body, int diff) {
-        int motion = motionOf(body, body.fearAuraCount() > 0);
+        int motion = motionOf(body, body.control.fearAuraCount() > 0);
         if (motion == MotionMaster.IDLE) {
             if (body.motion.frightened()) {
                 show(map, body, body.motion.stop(body, world.surfaces()));

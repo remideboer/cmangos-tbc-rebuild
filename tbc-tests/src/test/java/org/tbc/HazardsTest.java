@@ -297,7 +297,7 @@ class HazardsTest {
     /** TP-SL34-328 */
     @Test
     void fireShieldsHelpAgainstLava() {
-        p.addSchoolAbsorb(AURA, 1_000, 4);
+        p.shields.addSchoolAbsorb(AURA, 1_000, 4);
         at(LAVA_POOL, 10f, SWIMS);
         run(1_200);
         Hurt first = hurts(client).get(0);

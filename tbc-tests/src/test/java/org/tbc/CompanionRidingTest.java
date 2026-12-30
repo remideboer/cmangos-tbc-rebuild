@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -108,7 +109,7 @@ class CompanionRidingTest extends NpcScriptFixture {
     @Test
     void afterTheRideTheyKeepTheCalmPace() {
         mount();
-        assertTrue(p.runSpeed() > Unit.BASE_RUN_SPEED);
+        assertTrue(p.runSpeed() > Speeds.BASE_RUN_SPEED);
         dismount();
         assertEquals(4.75f, p.runSpeed(), 0.001f);
         walk(50);
@@ -122,7 +123,7 @@ class CompanionRidingTest extends NpcScriptFixture {
         world.engage(foe, p);
         dismount();
         assertTrue(p.inCombat);
-        assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
+        assertEquals(Speeds.BASE_RUN_SPEED, p.runSpeed(), 0.001f);
         foe.relocate(p.x + 40, p.y, p.z, 0);
         WowBuffer attack = new WowBuffer(20);
         attack.putU64(body.guid);
@@ -133,7 +134,7 @@ class CompanionRidingTest extends NpcScriptFixture {
         from = body.x;
         run(1_000);
         assertFalse(body.isMounted());
-        assertEquals(Unit.BASE_RUN_SPEED, body.x - from, 0.8f, "one second at full speed");
+        assertEquals(Speeds.BASE_RUN_SPEED, body.x - from, 0.8f, "one second at full speed");
     }
 
     private void walk(int steps) {

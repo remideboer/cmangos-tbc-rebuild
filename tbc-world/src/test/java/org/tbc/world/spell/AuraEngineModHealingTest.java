@@ -29,8 +29,8 @@ class AuraEngineModHealingTest {
         player.setHealth(100);
         eng.apply(player, player, HEALING_TAKEN);
         assertTrue(player.hasAura(999254));
-        assertEquals(40, player.healingTakenBonus(1));
-        assertEquals(40, player.healingTakenBonus(4));
+        assertEquals(40, player.healing.healingTakenBonus(1));
+        assertEquals(40, player.healing.healingTakenBonus(4));
     }
 
     @Test
@@ -39,8 +39,8 @@ class AuraEngineModHealingTest {
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, FIRE_ONLY);
-        assertEquals(0, player.healingTakenBonus(1));
-        assertEquals(15, player.healingTakenBonus(4));
+        assertEquals(0, player.healing.healingTakenBonus(1));
+        assertEquals(15, player.healing.healingTakenBonus(4));
     }
 
     @Test
@@ -50,7 +50,7 @@ class AuraEngineModHealingTest {
         player.setHealth(100);
         eng.apply(player, player, HEALING_TAKEN);
         eng.auras().unapply(player, HEALING_TAKEN);
-        assertEquals(0, player.healingTakenBonus(127));
+        assertEquals(0, player.healing.healingTakenBonus(127));
     }
 
     @Test
@@ -59,18 +59,18 @@ class AuraEngineModHealingTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, HEALING_TAKEN);
-        assertEquals(0, dead.healingTakenBonus(127));
+        assertEquals(0, dead.healing.healingTakenBonus(127));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999256, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING,
                 0, 0, 0, 0, 0f, 127));
-        assertEquals(0, player.healingTakenBonus(127));
+        assertEquals(0, player.healing.healingTakenBonus(127));
         eng.apply(player, player, new SpellInfo(
                 999257, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(0, player.healingTakenBonus(127));
+        assertEquals(0, player.healing.healingTakenBonus(127));
         new AuraEngine().apply(null, HEALING_TAKEN);
         new AuraEngine().unapply(null, HEALING_TAKEN);
     }

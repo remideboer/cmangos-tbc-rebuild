@@ -2,6 +2,7 @@ package org.tbc.world.escort;
 
 import org.tbc.world.dbscript.SpawnCommands;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
@@ -89,7 +90,7 @@ final class Triage {
             if (c != null) {
                 int life = Math.max(1, c.maxHealth() * LIFE_PCT[wound] / 100);
                 c.setHealth(life);
-                c.applyStandState(Unit.UNIT_STAND_STATE_DEAD);
+                c.posture.applyStandState(Posture.UNIT_STAND_STATE_DEAD);
                 doctor.show(c, UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_BYTES_1);
                 patients.add(new Patient(c, bed, life / LASTS_S[wound]));
             }
@@ -125,7 +126,7 @@ final class Triage {
         for (Patient p : List.copyOf(patients)) {
             if (p.who == who) {
                 leavesBed(p);
-                who.applyStandState(Unit.UNIT_STAND_STATE_STAND);
+                who.posture.applyStandState(Posture.UNIT_STAND_STATE_STAND);
                 who.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                         who.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_UNINTERACTIBLE);
                 doctor.show(who, UpdateFields.UNIT_FIELD_FLAGS, UpdateFields.UNIT_FIELD_BYTES_1);

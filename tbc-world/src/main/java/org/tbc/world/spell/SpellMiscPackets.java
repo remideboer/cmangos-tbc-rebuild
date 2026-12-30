@@ -84,16 +84,16 @@ public final class SpellMiscPackets {
      * movement.md SMSG_MOVE_KNOCK_BACK (0x0EF): packed GUID, counter, vcos, vsin, horiz, -vert.
      */
     public static byte[] encodeMoveKnockBack(Unit who, int counter) {
-        if (who == null || !who.hasKnockBack()) {
+        if (who == null || !who.knockBack.hasKnockBack()) {
             return new byte[0];
         }
         WowBuffer b = new WowBuffer(32);
         b.putPackedGuid(who.guid);
         b.putU32(counter);
-        b.putFloat(who.knockBackVcos());
-        b.putFloat(who.knockBackVsin());
-        b.putFloat(who.knockBackHoriz());
-        b.putFloat(-who.knockBackVert());
+        b.putFloat(who.knockBack.knockBackVcos());
+        b.putFloat(who.knockBack.knockBackVsin());
+        b.putFloat(who.knockBack.knockBackHoriz());
+        b.putFloat(-who.knockBack.knockBackVert());
         return b.array();
     }
 }

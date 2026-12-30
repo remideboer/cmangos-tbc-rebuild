@@ -1,7 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -34,7 +34,7 @@ class SpellEngineVisibilityTest {
         assertEquals(1, calls.get());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(2, calls.get());
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
     }
 
     @Test
@@ -43,9 +43,9 @@ class SpellEngineVisibilityTest {
         Player p = new Player();
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_INVISIBILITY));
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
-        assertEquals(Unit.Visibility.GROUP_INVISIBILITY, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_INVISIBILITY, p.concealment.visibility());
     }
 
     @Test
@@ -54,9 +54,9 @@ class SpellEngineVisibilityTest {
         Player p = new Player();
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_INVISIBILITY));
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_INVISIBILITY);
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
     }
 
     @Test
@@ -67,12 +67,12 @@ class SpellEngineVisibilityTest {
         eng.catalog.putTemplate(900_1784, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         eng.apply(p, p, eng.catalog.info(900_1784));
-        assertEquals(2, p.stealthAuraCount());
+        assertEquals(2, p.concealment.stealthAuraCount());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
-        assertEquals(1, p.stealthAuraCount());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
+        assertEquals(1, p.concealment.stealthAuraCount());
         AuraRemoval.unapply(eng, p, 900_1784);
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
     }
 
     @Test
@@ -122,6 +122,6 @@ class SpellEngineVisibilityTest {
         p.setHealth(100);
         eng.apply(p, p, eng.catalog.info(900_202));
         assertEquals(1, calls.get());
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
     }
 }

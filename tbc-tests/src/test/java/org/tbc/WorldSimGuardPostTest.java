@@ -9,7 +9,7 @@ import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -55,7 +55,7 @@ class WorldSimGuardPostTest {
         pass(30_000);
         assertAt(0, Y);
         assertAt(1, REST_Y);
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, shownStandState(1));
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, shownStandState(1));
         client.clear();
         pass(SHIFT_MS - 30_000 - 2_000);
         assertFalse(client.saw(Opcodes.SMSG_MONSTER_MOVE), "nobody moves during the shift");
@@ -63,15 +63,15 @@ class WorldSimGuardPostTest {
         pass(4_000);
         assertEquals(1, moves(1), "the relief walks in one go");
         assertEquals(0, moves(0), "the guard on duty waits for him");
-        assertEquals(Unit.UNIT_STAND_STATE_STAND, shownStandState(1));
+        assertEquals(Posture.UNIT_STAND_STATE_STAND, shownStandState(1));
         assertEquals(0, salutes());
         pass(WALK_MS);
         assertEquals(2, salutes());
         pass(WALK_MS + 4_000);
         assertAt(1, Y);
         assertAt(0, REST_Y);
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, shownStandState(0));
-        assertEquals(Unit.UNIT_STAND_STATE_STAND, guard(1).standState());
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, shownStandState(0));
+        assertEquals(Posture.UNIT_STAND_STATE_STAND, guard(1).posture.standState());
 
         pass(SHIFT_MS + 2 * WALK_MS);
         assertAt(0, Y);
@@ -93,7 +93,7 @@ class WorldSimGuardPostTest {
         kill(0);
         pass(WALK_MS + 3_000);
         assertAt(1, Y);
-        assertEquals(Unit.UNIT_STAND_STATE_STAND, guard(1).standState());
+        assertEquals(Posture.UNIT_STAND_STATE_STAND, guard(1).posture.standState());
     }
 
     @Test

@@ -157,12 +157,12 @@ class AutoShotTest {
         world.spells.armAutoRepeat(hunter.guid);
         assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
         int plain = 10_000 - target.health();
-        assertFalse(hunter.hasAuraState(Reactives.HUNTER_CRIT));
+        assertFalse(hunter.states.hasAuraState(Reactives.HUNTER_CRIT));
         hunter.setFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE, 200f);
         world.advanceMs(2000);
         assertTrue(AutoShot.tick(world, hunter, hunter, target, hunter, (op, bytes) -> {}));
         assertTrue(10_000 - target.health() - plain > plain * 3 / 2);
-        assertTrue(hunter.hasAuraState(Reactives.HUNTER_CRIT));
+        assertTrue(hunter.states.hasAuraState(Reactives.HUNTER_CRIT));
     }
 
     @Test

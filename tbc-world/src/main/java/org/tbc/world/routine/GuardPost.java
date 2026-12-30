@@ -2,7 +2,7 @@ package org.tbc.world.routine;
 
 import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -87,7 +87,7 @@ final class GuardPost {
             Creature guard = guards[i];
             if (!free(guard)) {
                 sentTo[i] = null;
-                stand(guard, show, Unit.UNIT_STAND_STATE_STAND);
+                stand(guard, show, Posture.UNIT_STAND_STATE_STAND);
             } else if (saluteLeftMs == 0) {
                 Place due = i == onDuty ? spec.post() : reliefUnderWay ? salute : spec.rest();
                 send(map, show, i, guard, due, seen);
@@ -104,13 +104,13 @@ final class GuardPost {
     private void send(GameMap map, CreatureCasts show, int i, Creature guard, Place due, boolean seen) {
         if (at(guard, due) && guard.motion.type() == MotionMaster.IDLE) {
             sentTo[i] = due;
-            stand(guard, show, due == spec.rest() ? Unit.UNIT_STAND_STATE_SIT : Unit.UNIT_STAND_STATE_STAND);
+            stand(guard, show, due == spec.rest() ? Posture.UNIT_STAND_STATE_SIT : Posture.UNIT_STAND_STATE_STAND);
             return;
         }
         if (guard.talk != null) {
             return;
         }
-        stand(guard, show, Unit.UNIT_STAND_STATE_STAND);
+        stand(guard, show, Posture.UNIT_STAND_STATE_STAND);
         if (!seen) {
             float x = guard.x;
             float y = guard.y;
@@ -124,8 +124,8 @@ final class GuardPost {
     }
 
     private static void stand(Creature guard, CreatureCasts show, int state) {
-        if (guard.standState() != state) {
-            guard.applyStandState(state);
+        if (guard.posture.standState() != state) {
+            guard.posture.applyStandState(state);
             show.show(guard, UpdateFields.UNIT_FIELD_BYTES_1);
         }
     }

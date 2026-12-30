@@ -92,7 +92,7 @@ public final class UnitCommands {
                 }
             }
             case ScriptCommand.STAND_STATE -> {
-                c.applyStandState(step.datalong());
+                c.posture.applyStandState(step.datalong());
                 ScriptSpace.sendFields(map, c, UpdateFields.UNIT_FIELD_BYTES_1);
             }
             case ScriptCommand.MODIFY_NPC_FLAGS -> {
@@ -228,7 +228,7 @@ public final class UnitCommands {
         boolean on = step.datalong() != 0;
         if (ScriptTargets.has(step, ScriptTargets.COMMAND_ADDITIONAL)) {
             int misc = c.getInt(UpdateFields.UNIT_FIELD_BYTES_1) >>> 24;
-            c.setBytes1MiscFlags(on ? misc | UNIT_BYTE1_FLAG_FLY_ANIM : misc & ~UNIT_BYTE1_FLAG_FLY_ANIM);
+            c.posture.setBytes1MiscFlags(on ? misc | UNIT_BYTE1_FLAG_FLY_ANIM : misc & ~UNIT_BYTE1_FLAG_FLY_ANIM);
             ScriptSpace.sendFields(map, c, UpdateFields.UNIT_FIELD_BYTES_1);
         }
         WowBuffer b = new WowBuffer(9);

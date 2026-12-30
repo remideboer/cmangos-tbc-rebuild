@@ -293,7 +293,7 @@ public final class WorldSession {
         this.player = p;
         p.session = this;
         // CMaNGOS Unit::SetStandState — leave seated drops food/drink (STANDING_CANCELS).
-        p.leaveSeatedAuras = u -> EatDrink.stop(world.spells, u, this::send);
+        p.posture.leaveSeatedAuras = u -> EatDrink.stop(world.spells, u, this::send);
         p.gmLevel = account.gmlevel();
         lastCharGuidLow = Guid.low(p.guid);
         AccountDataHandler.loadGlobal(this, world);

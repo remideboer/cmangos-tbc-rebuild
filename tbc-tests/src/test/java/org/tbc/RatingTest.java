@@ -157,7 +157,7 @@ class RatingTest extends NpcScriptFixture {
     void anUnownedCreatureNeverCritsWithASpell() {
         Creature foe = npc(MONSTER, 3);
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 0);
-        p.applyAttackerSpellAndWeaponCritChanceMod(500, true);
+        p.chances.applyAttackerSpellAndWeaponCritChanceMod(500, true);
         int before = p.health();
         world.spells.apply(foe, p, world.spells.catalog.info(BLAST), world.nowMs());
         assertEquals(100, before - p.health());

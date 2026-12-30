@@ -89,8 +89,8 @@ class CompanionUnderBlowsTest extends NpcScriptFixture {
     @Test
     void whatKeepsAPlayerOnCourseKeepsACompanionOnCourse() {
         ticks(1_500);
-        body.applyResistPushbackMod(35, true);
-        snap.applyResistPushbackMod(65, true);
+        body.resistance.applyResistPushbackMod(35, true);
+        snap.resistance.applyResistPushbackMod(65, true);
         sting();
         assertEquals(List.of(), delays());
         ticks(1_600);
@@ -129,7 +129,7 @@ class CompanionUnderBlowsTest extends NpcScriptFixture {
         assertEquals(until - 1_000, body.channelUntilMs);
         sting();
         assertEquals(until - 1_800, body.channelUntilMs);
-        body.applyResistPushbackMod(100, true);
+        body.resistance.applyResistPushbackMod(100, true);
         sting();
         assertEquals(until - 1_800, body.channelUntilMs);
     }

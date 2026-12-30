@@ -27,8 +27,8 @@ class AuraEngineModMechanicResistanceTest {
         player.setHealth(100);
         eng.apply(player, player, SNARE_RESIST);
         assertTrue(player.hasAura(999276));
-        assertEquals(25, player.mechanicResistanceBonus(MECHANIC_SNARE));
-        assertEquals(0, player.mechanicResistanceBonus(MECHANIC_STUN));
+        assertEquals(25, player.resistance.mechanicResistanceBonus(MECHANIC_SNARE));
+        assertEquals(0, player.resistance.mechanicResistanceBonus(MECHANIC_STUN));
     }
 
     @Test
@@ -38,7 +38,7 @@ class AuraEngineModMechanicResistanceTest {
         player.setHealth(100);
         eng.apply(player, player, SNARE_RESIST);
         eng.auras().unapply(player, SNARE_RESIST);
-        assertEquals(0, player.mechanicResistanceBonus(MECHANIC_SNARE));
+        assertEquals(0, player.resistance.mechanicResistanceBonus(MECHANIC_SNARE));
     }
 
     @Test
@@ -47,18 +47,18 @@ class AuraEngineModMechanicResistanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, SNARE_RESIST);
-        assertEquals(0, dead.mechanicResistanceBonus(MECHANIC_SNARE));
+        assertEquals(0, dead.resistance.mechanicResistanceBonus(MECHANIC_SNARE));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999277, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MECHANIC_RESISTANCE,
                 0, 0, 0, 0, 0f, MECHANIC_SNARE));
-        assertEquals(0, player.mechanicResistanceBonus(MECHANIC_SNARE));
+        assertEquals(0, player.resistance.mechanicResistanceBonus(MECHANIC_SNARE));
         eng.apply(player, player, new SpellInfo(
                 999278, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MECHANIC_RESISTANCE,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(0, player.mechanicResistanceBonus(MECHANIC_SNARE));
+        assertEquals(0, player.resistance.mechanicResistanceBonus(MECHANIC_SNARE));
         new AuraEngine().apply(null, SNARE_RESIST);
         new AuraEngine().unapply(null, SNARE_RESIST);
     }

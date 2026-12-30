@@ -6,6 +6,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -376,17 +377,17 @@ class Slice07P0Test {
         use.putU32(0);
         client.handle(world, Opcodes.CMSG_USE_ITEM, use.array());
 
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
-        assertEquals(Unit.UNIT_STAND_STATE_SIT,
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_SIT,
                 client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF);
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, client.payload(Opcodes.SMSG_STANDSTATE_UPDATE)[0] & 0xFF);
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, client.payload(Opcodes.SMSG_STANDSTATE_UPDATE)[0] & 0xFF);
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
 
         WowBuffer stand = new WowBuffer(4);
-        stand.putU32(Unit.UNIT_STAND_STATE_STAND);
+        stand.putU32(Posture.UNIT_STAND_STATE_STAND);
         client.handle(world, Opcodes.CMSG_STANDSTATECHANGE, stand.array());
 
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
         int hpAfterStand = p.health();
         world.advanceMs(SpellEngine.FOOD_AMPLITUDE_MS);
@@ -417,7 +418,7 @@ class Slice07P0Test {
         use.putU64(UpdateBuilder.itemGuid(jerky));
         use.putU32(0);
         client.handle(world, Opcodes.CMSG_USE_ITEM, use.array());
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, p.posture.standState());
 
         WowBuffer hb = new WowBuffer(64);
         hb.putU32(MovementInfo.MOVEFLAG_FORWARD);
@@ -430,7 +431,7 @@ class Slice07P0Test {
         hb.putU32(0);
         client.handle(world, Opcodes.MSG_MOVE_HEARTBEAT, hb.array());
 
-        assertTrue(p.isStanding());
+        assertTrue(p.posture.isStanding());
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
     }
 
@@ -461,9 +462,9 @@ class Slice07P0Test {
         client.handle(world, Opcodes.CMSG_USE_ITEM, use.array());
 
         assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
-        assertEquals(Unit.UNIT_STAND_STATE_SIT,
+        assertEquals(Posture.UNIT_STAND_STATE_SIT,
                 client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF);
-        assertEquals(Unit.UNIT_STAND_STATE_SIT, client.payload(Opcodes.SMSG_STANDSTATE_UPDATE)[0] & 0xFF);
+        assertEquals(Posture.UNIT_STAND_STATE_SIT, client.payload(Opcodes.SMSG_STANDSTATE_UPDATE)[0] & 0xFF);
         assertFalse(p.items.containsKey((int) water.guid));
 
         // Drink is amount/5 per second (42 mana per 5s), same as UpdateManaRegen, not one lump.

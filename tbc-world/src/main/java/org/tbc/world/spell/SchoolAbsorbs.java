@@ -28,8 +28,8 @@ public final class SchoolAbsorbs {
         if (victim == null) {
             return 0;
         }
-        int school = victim.absorbSchoolDamage(schoolMask, damage);
-        int absorbed = school + victim.absorbManaShieldDamage(schoolMask, damage - school);
+        int school = victim.shields.absorbSchoolDamage(schoolMask, damage);
+        int absorbed = school + victim.shields.absorbManaShieldDamage(schoolMask, damage - school);
         return victim instanceof Player p && p.deathWard != null && damage - absorbed >= p.health()
                 ? absorbed + p.deathWard.applyAsInt(damage - absorbed) : absorbed;
     }
@@ -57,7 +57,7 @@ public final class SchoolAbsorbs {
             return 0;
         }
         int mask = schoolMaskOrNormal(school);
-        int scaled = Math.max(0, Math.round(damage * victim.damageTakenPctMultiplier(mask) * TalentAuras.cheating(victim)));
+        int scaled = Math.max(0, Math.round(damage * victim.damageTaken.damageTakenPctMultiplier(mask) * TalentAuras.cheating(victim)));
         scaled -= resisted.applyAsInt(scaled);
         int dealt = afterShares(attacker, victim, mask, Math.max(0, scaled - consume(victim, mask, scaled)));
         if (absorbed != null) {
@@ -70,6 +70,6 @@ public final class SchoolAbsorbs {
     /** What is left of {@code damage} for {@code victim} itself. Nobody takes a part of what it does to itself. */
     public static int afterShares(Unit attacker, Unit victim, int schoolMask, int damage) {
         return attacker == victim ? damage
-                : victim.applySplitDamagePct(schoolMask, victim.applySplitDamageFlat(schoolMask, damage));
+                : victim.shields.applySplitDamagePct(schoolMask, victim.shields.applySplitDamageFlat(schoolMask, damage));
     }
 }

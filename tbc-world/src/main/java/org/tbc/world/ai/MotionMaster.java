@@ -947,7 +947,7 @@ public final class MotionMaster {
 
     private byte[] updateFlee(Creature c, int diffMs, SurfaceQuery sq) {
         int kind = type;
-        if (c.stunAuraCount() > 0 || c.rooted()) {
+        if (c.control.stunAuraCount() > 0 || c.rooted()) {
             boolean running = splineActive;
             if (!running) {
                 return null;
@@ -1451,7 +1451,7 @@ public final class MotionMaster {
         }
         // MoveSplineInit::SetWalk(true): no Runmode flag, the client plays the walk animation.
         boolean strolls = c instanceof Creature walker && walker.motion.type == POINT && walker.motion.strolling;
-        b.putU32(speed > c.walkSpeed() && !strolls ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
+        b.putU32(speed > c.speeds.walkSpeed() && !strolls ? TaxiHandler.SPLINE_FLAG_RUNMODE : 0);
         b.putU32(duration);
         writeLinearPath(b, c.x, c.y, c.z, points);
         return b.array();

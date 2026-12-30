@@ -29,7 +29,7 @@ public final class SharedDamage {
             return false;
         }
         BiConsumer<Integer, byte[]> toSet = Broadcaster.messageToSetSink(map, victim, bearer, GameMap.VISIBILITY);
-        if (bearer.isImmuneToDamage(school)) {
+        if (bearer.immunities.isImmuneToDamage(school)) {
             toSet.accept(Opcodes.SMSG_SPELLLOGMISS, MeleeAbility.encodeImmune(spell, victim.guid, bearer.guid));
             return true;
         }
@@ -50,8 +50,8 @@ public final class SharedDamage {
         SpellEngine spells = world.spells;
         int left = damage;
         if (bearer instanceof Player p) {
-            if (!p.isStanding()) {
-                p.stand();
+            if (!p.posture.isStanding()) {
+                p.posture.stand();
             }
             if (damage >= p.health()) {
                 left -= SpiritOfRedemption.spared(p, damage);

@@ -1,7 +1,7 @@
 package org.tbc.world.escort;
 
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 
 import java.util.List;
 
@@ -66,10 +66,10 @@ final class EasternEscorts {
         return escort(219).path(349).backAtOnce().faction(EscortFactions.ALLIANCE_NEUTRAL_ACTIVE, 0)
                 .start(e -> e.tell(25))
                 .at(25, e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_SIT);
+                    e.stand(Posture.UNIT_STAND_STATE_SIT);
                     e.tell(26);
                 })
-                .towards(26, e -> e.stand(Unit.UNIT_STAND_STATE_STAND))
+                .towards(26, e -> e.stand(Posture.UNIT_STAND_STATE_STAND))
                 .at(26, e -> e.tell(27))
                 .at(69, e -> {
                     e.complete();
@@ -103,7 +103,7 @@ final class EasternEscorts {
         int helios = 16220;
         return escort(9212).path(16295).faction(EscortFactions.NEUTRAL_ACTIVE, IMMUNE_TO_ALL)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.tell(15894);
                 })
                 .at(1, e -> e.door(cage, 10, true))
@@ -220,7 +220,7 @@ final class EasternEscorts {
         return escort(836).faction(EscortFactions.FRIEND_ACTIVE, IMMUNE_TO_NPC)
                 .start(e -> {
                     e.tell(-1000287);
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                 })
                 .at(27, e -> e.say(-1000290))
                 .towards(28, e -> {
@@ -284,7 +284,7 @@ final class EasternEscorts {
     private static EscortPlan dorius() {
         int shotDown = 8284;
         return escort(3367).path(8284).backAtOnce().faction(EscortFactions.ALLIANCE_NEUTRAL_ACTIVE, IMMUNE_TO_NPC)
-                .start(e -> e.stand(Unit.UNIT_STAND_STATE_STAND))
+                .start(e -> e.stand(Posture.UNIT_STAND_STATE_STAND))
                 .at(37, e -> e.tell(4354))
                 .at(53, Escort::facePlayer)
                 .at(83, e -> {
@@ -324,13 +324,13 @@ final class EasternEscorts {
                 .at(23, e -> e.say(-1000916))
                 .at(36, e -> e.answer(theldanis, 60, -1000917))
                 .at(39, e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_KNEEL);
+                    e.stand(Posture.UNIT_STAND_STATE_KNEEL);
                     e.summon(uther, 972.96f, -1824.82f, 82.54f, 0.27f, 45_000);
                     e.complete();
                 })
                 .at(40, e -> e.answer(uther, 40, -1000918))
                 .at(41, e -> e.answer(uther, 40, -1000919))
-                .at(42, e -> e.stand(Unit.UNIT_STAND_STATE_STAND));
+                .at(42, e -> e.stand(Posture.UNIT_STAND_STATE_STAND));
     }
 
     // Westfall: she holds her farm against three waves
@@ -463,7 +463,7 @@ final class EasternEscorts {
         Creature judge = e.summon(lexlort, -7532.8f, -1032.9f, 258.2f, 2.5f, 40_000);
         e.after(5_000, x -> {
             x.speak(judge, null, -1000883);
-            x.stand(Unit.UNIT_STAND_STATE_KNEEL);
+            x.stand(Posture.UNIT_STAND_STATE_KNEEL);
         });
         e.after(8_000, x -> x.speak(judge, null, -1000884));
         e.after(13_000, x -> x.speak(executioner, null, -1000885));
@@ -472,7 +472,7 @@ final class EasternEscorts {
             x.speak(judge, null, -1000887);
             x.emoteBy(executioner, swingAxe);
         });
-        e.after(23_000, x -> x.stand(Unit.UNIT_STAND_STATE_DEAD));
+        e.after(23_000, x -> x.stand(Posture.UNIT_STAND_STATE_DEAD));
         e.after(28_000, x -> {
             x.speak(judge, x.player(), -1000888);
             x.complete();

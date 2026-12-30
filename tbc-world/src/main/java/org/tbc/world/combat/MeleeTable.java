@@ -92,7 +92,7 @@ public final class MeleeTable {
         if (victim instanceof Creature creature && (creature.evading || creature.evadeTimerMs > 0)) {
             return new Result(Outcome.EVADE, 0, 0);
         }
-        if (victim.isImmuneToDamage(school(attacker))) {
+        if (victim.immunities.isImmuneToDamage(school(attacker))) {
             return new Result(Outcome.IMMUNE, 0, 0);
         }
         double r = unitRoll.getAsDouble();
@@ -101,7 +101,7 @@ public final class MeleeTable {
         if (r < acc) {
             return miss();
         }
-        if (victim instanceof Player && !victim.isStanding()
+        if (victim instanceof Player && !victim.posture.isStanding()
                 && !FreeEquipment.untrained(attacker.holder(), offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK)) {
             return crit(attacker, victim, weaponDamage(attacker, victim, weaponMin, weaponMax, offhand));
         }
@@ -240,20 +240,20 @@ public final class MeleeTable {
 
     static double dodgeChance(Unit attacker, Unit victim, boolean offhand) {
         double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_DODGE_PERCENTAGE, 0.1, 0.1, offhand);
-        chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE) / 100.0;
-        chance += attacker.enemyDodgeBonus() / 100.0;
+        chance += attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE) / 100.0;
+        chance += attacker.chances.enemyDodgeBonus() / 100.0;
         return minusExpertise(chance, attacker, offhand);
     }
 
     static double parryChance(Unit attacker, Unit victim, boolean offhand) {
         double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_PARRY_PERCENTAGE, 0.1, 0.6, offhand);
-        chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY) / 100.0;
+        chance += attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_PARRY) / 100.0;
         return minusExpertise(chance, attacker, offhand);
     }
 
     static double blockChance(Unit attacker, Unit victim) {
         double chance = skillAvoid(attacker, victim, UpdateFields.PLAYER_BLOCK_PERCENTAGE, 0.0, 0.0, false);
-        chance += attacker.combatResultChanceBonus(Unit.VICTIMSTATE_BLOCKS) / 100.0;
+        chance += attacker.chances.combatResultChanceBonus(Unit.VICTIMSTATE_BLOCKS) / 100.0;
         if (chance < 0) {
             return 0;
         }
@@ -289,9 +289,9 @@ public final class MeleeTable {
             return 0;
         }
         pct += victim == holder ? 0 : switch (playerField) {
-                    case UpdateFields.PLAYER_DODGE_PERCENTAGE -> victim.dodgeBonus();
-                    case UpdateFields.PLAYER_PARRY_PERCENTAGE -> victim.parryBonus();
-                    default -> victim.blockBonus();
+                    case UpdateFields.PLAYER_DODGE_PERCENTAGE -> victim.chances.dodgeBonus();
+                    case UpdateFields.PLAYER_PARRY_PERCENTAGE -> victim.chances.parryBonus();
+                    default -> victim.chances.blockBonus();
                 };
         if (pct < 0.005) {
             return 0;
@@ -320,7 +320,7 @@ public final class MeleeTable {
                 ? UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE
                 : UpdateFields.PLAYER_CRIT_PERCENTAGE);
         if (attacker != holder) {
-            pct += attacker.critChanceBonus() * FreeEquipment.crit(holder);
+            pct += attacker.chances.critChanceBonus() * FreeEquipment.crit(holder);
         }
         // Vs NPC: GetSkillMaxForLevel (weapon skill does not raise crit). Vs player: weapon skill (PvP max).
         int skill = victim instanceof Creature

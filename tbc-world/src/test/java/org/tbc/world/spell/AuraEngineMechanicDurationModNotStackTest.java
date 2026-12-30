@@ -29,8 +29,8 @@ class AuraEngineMechanicDurationModNotStackTest {
         Player player = new Player();
         eng.apply(player, player, NOT_STACK_MINUS_20);
         eng.apply(player, player, NOT_STACK_MINUS_40);
-        assertEquals(-40, player.mechanicDurationModNotStack(MECHANIC_ROOT));
-        assertEquals(6000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(-40, player.resistance.mechanicDurationModNotStack(MECHANIC_ROOT));
+        assertEquals(6000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
     }
 
     @Test
@@ -41,7 +41,7 @@ class AuraEngineMechanicDurationModNotStackTest {
                 999236, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, -10, -10, 0f, MECHANIC_ROOT));
         eng.apply(player, player, NOT_STACK_MINUS_40);
-        assertEquals(6000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(6000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
     }
 
     @Test
@@ -50,7 +50,7 @@ class AuraEngineMechanicDurationModNotStackTest {
         Player player = new Player();
         eng.apply(player, player, STACK_MINUS_50);
         eng.apply(player, player, NOT_STACK_MINUS_20);
-        assertEquals(5000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(5000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
     }
 
     @Test
@@ -59,8 +59,8 @@ class AuraEngineMechanicDurationModNotStackTest {
         Player player = new Player();
         eng.apply(player, player, NOT_STACK_MINUS_40);
         eng.auras().unapply(player, NOT_STACK_MINUS_40);
-        assertEquals(0, player.mechanicDurationModNotStack(MECHANIC_ROOT));
-        assertEquals(10_000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(0, player.resistance.mechanicDurationModNotStack(MECHANIC_ROOT));
+        assertEquals(10_000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
     }
 
     @Test
@@ -70,6 +70,6 @@ class AuraEngineMechanicDurationModNotStackTest {
         new AuraEngine().apply(player, new SpellInfo(
                 999237, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD_NOT_STACK,
                 0, 0, 0, 0, 0f, MECHANIC_ROOT));
-        assertEquals(0, player.mechanicDurationModNotStack(MECHANIC_ROOT));
+        assertEquals(0, player.resistance.mechanicDurationModNotStack(MECHANIC_ROOT));
     }
 }

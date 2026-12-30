@@ -1,11 +1,11 @@
 package org.tbc.world.escort;
 
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 
 import java.util.List;
 
-import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_ALL;
 import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_NPC;
 import static org.tbc.world.escort.EscortPlan.escort;
 
@@ -56,7 +56,7 @@ final class KalimdorEscorts {
                     e.after(11_000, x -> x.say(-1000305));
                     e.after(16_000, x -> {
                         x.complete();
-                        x.stand(Unit.UNIT_STAND_STATE_DEAD);
+                        x.stand(Posture.UNIT_STAND_STATE_DEAD);
                         x.join(pilotWizz, 180_000);
                         x.pause();
                         x.despawn(180_000);
@@ -67,7 +67,7 @@ final class KalimdorEscorts {
     private static EscortPlan gilthares() {
         return escort(898).faction(EscortFactions.HORDE_NEUTRAL_ACTIVE, IMMUNE_TO_NPC)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.tell(-1000370);
                 })
                 .at(17, e -> e.tell(-1000371))
@@ -258,7 +258,7 @@ final class KalimdorEscorts {
     private static EscortPlan ruul() {
         int bearForm = 20514;
         return escort(6482).faction(EscortFactions.HORDE_NEUTRAL_PASSIVE, Unit.UNIT_FLAG_IMMUNE_TO_PLAYER)
-                .start(e -> e.stand(Unit.UNIT_STAND_STATE_STAND))
+                .start(e -> e.stand(Posture.UNIT_STAND_STATE_STAND))
                 .at(14, e -> thistlefur(e, 3425.33f, -595.93f, 178.31f))
                 .at(31, e -> thistlefur(e, 3245.34f, -506.66f, 150.05f))
                 .at(32, e -> {
@@ -357,7 +357,7 @@ final class KalimdorEscorts {
 
     private static EscortPlan dalinda() {
         return escort(1440).faction(EscortFactions.ALLIANCE_NEUTRAL_PASSIVE, IMMUNE_TO_NPC)
-                .start(e -> e.stand(Unit.UNIT_STAND_STATE_STAND))
+                .start(e -> e.stand(Posture.UNIT_STAND_STATE_STAND))
                 .at(18, Escort::complete);
     }
 
@@ -413,7 +413,7 @@ final class KalimdorEscorts {
         return escort(quest).faction(EscortFactions.NEUTRAL_PASSIVE, 0)
                 .start(e -> {
                     e.say(-1000958);
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                 })
                 .at(6, e -> e.say(-1000959))
                 .at(11, e -> e.say(-1001141))
@@ -529,7 +529,7 @@ final class KalimdorEscorts {
         return escort(quest).faction(EscortFactions.FRIEND_ACTIVE, IMMUNE_TO_NPC)
                 .start(e -> {
                     e.tell(-1000287);
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                 })
                 .aggro(e -> e.sayOneOf(10, -1000288, -1000289));
     }
@@ -587,7 +587,7 @@ final class KalimdorEscorts {
     private static EscortPlan ame() {
         return escort(4245)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.faction(e.alliance() ? EscortFactions.ALLIANCE_PASSIVE : EscortFactions.HORDE_PASSIVE);
                     e.immuneToNpcs(false);
                 })
@@ -649,7 +649,7 @@ final class KalimdorEscorts {
         return escort(5203).path(11016).faction(EscortFactions.NEUTRAL_ACTIVE, IMMUNE_TO_NPC)
                 .casts(16856, 6_000, 8_500).casts(15496, 2_500, 4_500)
                 .start(e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.door(cage, 5, true);
                 })
                 .at(1, e -> e.tell(6433))
@@ -710,7 +710,7 @@ final class KalimdorEscorts {
         int cowlen = 17311;
         return escort(9528).faction(EscortFactions.ALLIANCE_NEUTRAL_ACTIVE, IMMUNE_TO_NPC)
                 .at(1, e -> {
-                    e.stand(Unit.UNIT_STAND_STATE_STAND);
+                    e.stand(Posture.UNIT_STAND_STATE_STAND);
                     e.say(-1000111);
                     e.facePlayer();
                 })
@@ -740,11 +740,11 @@ final class KalimdorEscorts {
                 .at(24, e -> {
                     e.pause();
                     e.face(1.334f);
-                    e.stand(Unit.UNIT_STAND_STATE_KNEEL);
+                    e.stand(Posture.UNIT_STAND_STATE_KNEEL);
                     e.after(10_000, x -> x.tell(-1001199));
                     e.after(28_000, x -> {
                         x.say(-1001200);
-                        x.stand(Unit.UNIT_STAND_STATE_STAND);
+                        x.stand(Posture.UNIT_STAND_STATE_STAND);
                         x.goOn();
                     });
                 })
@@ -771,11 +771,11 @@ final class KalimdorEscorts {
                 .at(38, e -> {
                     e.pause();
                     e.face(5.961f);
-                    e.stand(Unit.UNIT_STAND_STATE_KNEEL);
+                    e.stand(Posture.UNIT_STAND_STATE_KNEEL);
                     e.after(10_000, x -> x.say(-1001209));
                     e.after(27_000, x -> x.tell(-1001210));
                     e.after(31_000, x -> {
-                        x.stand(Unit.UNIT_STAND_STATE_STAND);
+                        x.stand(Posture.UNIT_STAND_STATE_STAND);
                         x.goOn();
                     });
                 })
@@ -945,7 +945,7 @@ final class KalimdorEscorts {
         e.after(70_000, x -> {
             x.say(-1000737);
             x.faceObject(ALTAR_OF_ELUNE, 20);
-            x.stand(Unit.UNIT_STAND_STATE_KNEEL);
+            x.stand(Posture.UNIT_STAND_STATE_KNEEL);
             x.complete();
             x.despawn(60_000);
         });

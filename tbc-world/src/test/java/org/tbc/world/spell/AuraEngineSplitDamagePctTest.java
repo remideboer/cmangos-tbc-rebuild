@@ -29,9 +29,9 @@ class AuraEngineSplitDamagePctTest {
         target.setHealth(100);
         eng.apply(caster, target, SACRIFICE);
         assertTrue(target.hasAura(6940));
-        assertEquals(1, target.splitDamagePcts().size());
-        assertEquals(50, target.splitDamagePcts().get(0).pct());
-        assertEquals(127, target.splitDamagePcts().get(0).schoolMask());
+        assertEquals(1, target.shields.splitDamagePcts().size());
+        assertEquals(50, target.shields.splitDamagePcts().get(0).pct());
+        assertEquals(127, target.shields.splitDamagePcts().get(0).schoolMask());
     }
 
     @Test
@@ -91,7 +91,7 @@ class AuraEngineSplitDamagePctTest {
         victim.setHealth(100);
         eng.apply(caster, victim, SACRIFICE);
         eng.auras().unapply(caster, victim, SACRIFICE);
-        assertTrue(victim.splitDamagePcts().isEmpty());
+        assertTrue(victim.shields.splitDamagePcts().isEmpty());
         assertEquals(40, SchoolAbsorbs.deal(victim, 4, 40, null));
         assertEquals(60, victim.health());
         assertEquals(100, caster.health());
@@ -105,20 +105,20 @@ class AuraEngineSplitDamagePctTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(caster, dead, SACRIFICE);
-        assertTrue(dead.splitDamagePcts().isEmpty());
+        assertTrue(dead.shields.splitDamagePcts().isEmpty());
 
         Player target = new Player();
         target.setHealth(100);
         eng.apply(caster, target, new SpellInfo(
                 6942, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT,
                 0, 0, 0, 0, 0f, 127));
-        assertTrue(target.splitDamagePcts().isEmpty());
+        assertTrue(target.shields.splitDamagePcts().isEmpty());
         eng.apply(caster, target, new SpellInfo(
                 6943, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT,
                 0, 0, 50, 50, 0f, 0));
-        assertTrue(target.splitDamagePcts().isEmpty());
+        assertTrue(target.shields.splitDamagePcts().isEmpty());
         eng.apply(null, target, SACRIFICE);
-        assertTrue(target.splitDamagePcts().isEmpty());
+        assertTrue(target.shields.splitDamagePcts().isEmpty());
         new AuraEngine().apply(null, null, SACRIFICE);
         new AuraEngine().unapply(null, null, SACRIFICE);
     }

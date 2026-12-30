@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -175,11 +176,11 @@ public final class SpellWatchers {
     private int percent(Row row, Effect effect, Unit victim) {
         int script = effect.what();
         if (MOLTEN_FURY.contains(script)) {
-            return victim.hasAuraState(Unit.AURA_STATE_HEALTHLESS_20_PERCENT) ? effect.amount() : 0;
+            return victim.states.hasAuraState(AuraStates.AURA_STATE_HEALTHLESS_20_PERCENT) ? effect.amount() : 0;
         }
         if (DIRTY_DEEDS.contains(script)) {
             // Its first effect takes energy off the price of openers, and has the same number with a minus.
-            return victim.hasAuraState(Unit.AURA_STATE_HEALTHLESS_35_PERCENT) ? -row.effects().get(0).amount() : 0;
+            return victim.states.hasAuraState(AuraStates.AURA_STATE_HEALTHLESS_35_PERCENT) ? -row.effects().get(0).amount() : 0;
         }
         if (SOUL_SIPHON.contains(script)) {
             int afflictions = victim.auras.stream().filter(a -> of(a.spellId(), WARLOCK, AFFLICTIONS))

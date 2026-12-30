@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Unit;
 
 import java.sql.Connection;
@@ -17,8 +18,8 @@ import java.util.Map;
 public final class Exhaustion {
     private static final Logger log = LoggerFactory.getLogger(Exhaustion.class);
     /** SpellAuraDefines.h AuraState. */
-    public static final int FORBEARANCE = Unit.AURA_STATE_FORBEARANCE;
-    public static final int WEAKENED_SOUL = Unit.AURA_STATE_WEAKENED_SOUL;
+    public static final int FORBEARANCE = AuraStates.AURA_STATE_FORBEARANCE;
+    public static final int WEAKENED_SOUL = AuraStates.AURA_STATE_WEAKENED_SOUL;
     public static final int HYPOTHERMIA = 19;
     public static final int MECHANIC_BANDAGE = 16;
     private static final int RECENTLY_BANDAGED = 11196;

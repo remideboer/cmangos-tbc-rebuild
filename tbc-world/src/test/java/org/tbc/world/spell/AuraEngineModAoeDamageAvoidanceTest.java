@@ -25,7 +25,7 @@ class AuraEngineModAoeDamageAvoidanceTest {
         player.setHealth(100);
         eng.apply(player, player, AOE_AVOID_DMG);
         assertTrue(player.hasAura(999229));
-        assertEquals(0.5f, player.aoeDamageAvoidanceMultiplier(), 0.001f);
+        assertEquals(0.5f, player.damageTaken.aoeDamageAvoidanceMultiplier(), 0.001f);
     }
 
     @Test
@@ -35,7 +35,7 @@ class AuraEngineModAoeDamageAvoidanceTest {
         player.setHealth(100);
         eng.apply(player, player, AOE_AVOID_DMG);
         eng.auras().unapply(player, AOE_AVOID_DMG);
-        assertEquals(1.0f, player.aoeDamageAvoidanceMultiplier(), 0.001f);
+        assertEquals(1.0f, player.damageTaken.aoeDamageAvoidanceMultiplier(), 0.001f);
     }
 
     @Test
@@ -44,14 +44,14 @@ class AuraEngineModAoeDamageAvoidanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, AOE_AVOID_DMG);
-        assertEquals(1.0f, dead.aoeDamageAvoidanceMultiplier(), 0.001f);
+        assertEquals(1.0f, dead.damageTaken.aoeDamageAvoidanceMultiplier(), 0.001f);
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999230, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE,
                 0, 0, 0, 0, 0f));
-        assertEquals(1.0f, player.aoeDamageAvoidanceMultiplier(), 0.001f);
+        assertEquals(1.0f, player.damageTaken.aoeDamageAvoidanceMultiplier(), 0.001f);
         new AuraEngine().apply(null, AOE_AVOID_DMG);
         new AuraEngine().unapply(null, AOE_AVOID_DMG);
     }

@@ -1,5 +1,7 @@
 package org.tbc;
 
+import org.tbc.world.entity.Posture;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -123,7 +125,7 @@ class SiegeQuestTest extends NpcScriptFixture {
         run(1_000);
         assertTrue(wounded().size() >= 2);
         Creature first = wounded().get(0);
-        assertEquals(Unit.UNIT_STAND_STATE_DEAD, first.getInt(UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF, "lies in bed");
+        assertEquals(Posture.UNIT_STAND_STATE_DEAD, first.getInt(UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF, "lies in bed");
         int left = first.health();
         assertTrue(left <= HEALTH * 3 / 4);
         run(8_000);

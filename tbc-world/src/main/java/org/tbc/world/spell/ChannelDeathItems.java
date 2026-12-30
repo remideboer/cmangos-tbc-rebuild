@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.XpFormulas;
+import org.tbc.world.entity.AuraAnswers;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -28,9 +29,9 @@ public final class ChannelDeathItems {
             return 0;
         }
         int granted = 0;
-        var list = victim.channelDeathItems();
+        var list = victim.answers.channelDeathItems();
         java.util.HashSet<Long> awardedShardCasters = new java.util.HashSet<>();
-        for (Unit.ChannelDeathItem cdi : list) {
+        for (AuraAnswers.ChannelDeathItem cdi : list) {
             Unit caster = cdi.caster();
             if (!(caster instanceof Player p) || !p.alive()) {
                 continue;
@@ -47,7 +48,7 @@ public final class ChannelDeathItems {
                 granted++;
             }
         }
-        victim.clearChannelDeathItems();
+        victim.answers.clearChannelDeathItems();
         return granted;
     }
 

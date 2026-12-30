@@ -30,8 +30,8 @@ class AuraEngineModDamagePercentTakenTest {
         player.setHealth(100);
         eng.apply(player, player, TAKEN_PCT);
         assertTrue(player.hasAura(999187));
-        assertEquals(1.5f, player.damageTakenPctMultiplier(4), 0.001f);
-        assertEquals(1.5f, player.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(1.5f, player.damageTaken.damageTakenPctMultiplier(4), 0.001f);
+        assertEquals(1.5f, player.damageTaken.damageTakenPctMultiplier(1), 0.001f);
     }
 
     @Test
@@ -53,8 +53,8 @@ class AuraEngineModDamagePercentTakenTest {
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, FIRE_REDUCE);
-        assertEquals(1.0f, player.damageTakenPctMultiplier(1), 0.001f);
-        assertEquals(0.75f, player.damageTakenPctMultiplier(4), 0.001f);
+        assertEquals(1.0f, player.damageTaken.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(0.75f, player.damageTaken.damageTakenPctMultiplier(4), 0.001f);
     }
 
     @Test
@@ -64,7 +64,7 @@ class AuraEngineModDamagePercentTakenTest {
         player.setHealth(100);
         eng.apply(player, player, TAKEN_PCT);
         eng.auras().unapply(player, TAKEN_PCT);
-        assertEquals(1.0f, player.damageTakenPctMultiplier(127), 0.001f);
+        assertEquals(1.0f, player.damageTaken.damageTakenPctMultiplier(127), 0.001f);
     }
 
     @Test
@@ -73,18 +73,18 @@ class AuraEngineModDamagePercentTakenTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, TAKEN_PCT);
-        assertEquals(1.0f, dead.damageTakenPctMultiplier(127), 0.001f);
+        assertEquals(1.0f, dead.damageTaken.damageTakenPctMultiplier(127), 0.001f);
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999189, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                 0, 0, 0, 0, 0f, 127));
-        assertEquals(1.0f, player.damageTakenPctMultiplier(127), 0.001f);
+        assertEquals(1.0f, player.damageTaken.damageTakenPctMultiplier(127), 0.001f);
         eng.apply(player, player, new SpellInfo(
                 999190, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                 0, 0, 10, 10, 0f, 0));
-        assertEquals(1.0f, player.damageTakenPctMultiplier(127), 0.001f);
+        assertEquals(1.0f, player.damageTaken.damageTakenPctMultiplier(127), 0.001f);
         new AuraEngine().apply(null, TAKEN_PCT);
         new AuraEngine().unapply(null, TAKEN_PCT);
     }

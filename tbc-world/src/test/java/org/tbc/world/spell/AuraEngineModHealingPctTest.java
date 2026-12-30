@@ -27,7 +27,7 @@ class AuraEngineModHealingPctTest {
         player.setHealth(100);
         eng.apply(player, player, HEAL_PCT);
         assertTrue(player.hasAura(999279));
-        assertEquals(1.5f, player.healingTakenPctMultiplier(), 0.001f);
+        assertEquals(1.5f, player.healing.healingTakenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -38,7 +38,7 @@ class AuraEngineModHealingPctTest {
         eng.apply(player, player, HEAL_PCT);
         eng.apply(player, player, HEAL_REDUCE);
         // (100+50)/100 * (100-25)/100 = 1.5 * 0.75 = 1.125
-        assertEquals(1.125f, player.healingTakenPctMultiplier(), 0.001f);
+        assertEquals(1.125f, player.healing.healingTakenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -48,7 +48,7 @@ class AuraEngineModHealingPctTest {
         player.setHealth(100);
         eng.apply(player, player, HEAL_PCT);
         eng.auras().unapply(player, HEAL_PCT);
-        assertEquals(1.0f, player.healingTakenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, player.healing.healingTakenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -57,14 +57,14 @@ class AuraEngineModHealingPctTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, HEAL_PCT);
-        assertEquals(1.0f, dead.healingTakenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, dead.healing.healingTakenPctMultiplier(), 0.001f);
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999281, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING_PCT,
                 0, 0, 0, 0, 0f));
-        assertEquals(1.0f, player.healingTakenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, player.healing.healingTakenPctMultiplier(), 0.001f);
         new AuraEngine().apply(null, HEAL_PCT);
         new AuraEngine().unapply(null, HEAL_PCT);
     }

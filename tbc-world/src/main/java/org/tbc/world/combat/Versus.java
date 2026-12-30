@@ -26,18 +26,18 @@ public final class Versus {
 
     /** Hunter's Mark, Expose Weakness, and weapons or elixirs against demons, beasts or the undead. */
     public static int power(Unit attacker, Unit victim, boolean ranged) {
-        return ranged ? victim.rangedAttackPowerAttackerBonus() + attacker.rangedAttackPowerVersusBonus(kind(victim))
-                : victim.meleeAttackPowerAttackerBonus() + attacker.meleeAttackPowerVersusBonus(kind(victim));
+        return ranged ? victim.damageTaken.rangedAttackPowerAttackerBonus() + attacker.damageDone.rangedAttackPowerVersusBonus(kind(victim))
+                : victim.damageTaken.meleeAttackPowerAttackerBonus() + attacker.damageDone.meleeAttackPowerVersusBonus(kind(victim));
     }
 
     /** Monster Slaying and Crusade. */
     public static float multiplier(Unit attacker, Unit victim) {
-        return (100 + attacker.damageDoneVersusBonus(kind(victim))) / 100f;
+        return (100 + attacker.damageDone.damageDoneVersusBonus(kind(victim))) / 100f;
     }
 
     /** Also what the attacker adds to every spell of this school: Shadowform, Avenging Wrath, Bestial Wrath. */
     public static float multiplier(Unit attacker, Unit victim, int schoolMask) {
-        return multiplier(attacker, victim) * attacker.damageDonePctMultiplier(schoolMask);
+        return multiplier(attacker, victim) * attacker.damageDone.damageDonePctMultiplier(schoolMask);
     }
 
     /** A swing: {@code damage} from the range on the sheet, before armor. */
@@ -49,15 +49,15 @@ public final class Versus {
 
     /** {@code seconds} is the speed of the weapon that attack power counts for; 0 for a blow without a weapon. */
     public static int blow(Unit attacker, Unit victim, boolean ranged, float seconds, int damage) {
-        int flat = seconds <= 0f ? 0 : attacker.damageDoneCreatureBonus(kind(victim))
+        int flat = seconds <= 0f ? 0 : attacker.damageDone.damageDoneCreatureBonus(kind(victim))
                 + (int) (power(attacker, victim, ranged) / POWER_PER_DAMAGE * seconds);
         // The sheet of a player already has both.
         flat += attacker instanceof Player || seconds <= 0f ? 0 : attacker.spellBaseDamageBonusDone(PHYSICAL);
         float percent = attacker instanceof Player ? multiplier(attacker, victim)
                 : multiplier(attacker, victim, PHYSICAL);
         int done = (int) (Math.max(0, damage + flat) * percent);
-        int taken = done + (ranged ? victim.rangedDamageTakenBonus() : victim.meleeDamageTakenBonus());
-        return Math.max(0, Math.round(taken * (ranged ? victim.rangedDamageTakenPctMultiplier()
-                : victim.meleeDamageTakenPctMultiplier())));
+        int taken = done + (ranged ? victim.damageTaken.rangedDamageTakenBonus() : victim.damageTaken.meleeDamageTakenBonus());
+        return Math.max(0, Math.round(taken * (ranged ? victim.damageTaken.rangedDamageTakenPctMultiplier()
+                : victim.damageTaken.meleeDamageTakenPctMultiplier())));
     }
 }

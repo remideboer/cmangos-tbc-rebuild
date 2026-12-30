@@ -8,6 +8,7 @@ import org.tbc.world.content.QuestExtras;
 import org.tbc.world.dbscript.BroadcastText;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.CreatureCasts;
@@ -48,7 +49,7 @@ public final class NpcApi {
     /** Farther than any spell reaches. */
     private static final int MAX_YARDS = 100;
     /** Unit.UNIT_STAND_STATE_*. */
-    private static final int LAST_POSE = Unit.UNIT_STAND_STATE_KNEEL;
+    private static final int LAST_POSE = Posture.UNIT_STAND_STATE_KNEEL;
     private static final Set<String> ENEMY_OPTIONS = Set.of("except_top", "players");
     private static final Set<String> RANGE_OPTIONS = Set.of("melee_when_close");
 

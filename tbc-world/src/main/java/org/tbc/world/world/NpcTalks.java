@@ -6,7 +6,7 @@ import org.tbc.world.content.NpcAccess;
 import org.tbc.world.dbscript.MoveCommands;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -70,7 +70,7 @@ public final class NpcTalks {
             }
             npc.talk = new Creature.Talk(npc.motion.type(), npc.motion.path(), stands ? npc.o : Float.NaN);
         }
-        if (npc.standState() == Unit.UNIT_STAND_STATE_STAND) {
+        if (npc.posture.standState() == Posture.UNIT_STAND_STATE_STAND) {
             turn(map, npc, (float) Math.atan2(p.y - npc.y, p.x - npc.x));
         }
     }

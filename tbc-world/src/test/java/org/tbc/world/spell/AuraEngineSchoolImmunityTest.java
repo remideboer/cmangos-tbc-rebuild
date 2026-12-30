@@ -29,8 +29,8 @@ class AuraEngineSchoolImmunityTest {
         eng.apply(player, player, IMMUNE_FIRE);
 
         assertTrue(player.hasAura(999139));
-        assertTrue(player.isImmuneToSchool(4));
-        assertFalse(player.isImmuneToSchool(1));
+        assertTrue(player.immunities.isImmuneToSchool(4));
+        assertFalse(player.immunities.isImmuneToSchool(1));
         assertEquals(Unit.UNIT_FLAG_IMMUNE,
                 player.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IMMUNE);
     }
@@ -42,7 +42,7 @@ class AuraEngineSchoolImmunityTest {
         player.setHealth(100);
         eng.apply(player, player, IMMUNE_FIRE);
         eng.auras().unapply(player, IMMUNE_FIRE);
-        assertFalse(player.isImmuneToSchool(4));
+        assertFalse(player.immunities.isImmuneToSchool(4));
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IMMUNE);
     }
 
@@ -52,14 +52,14 @@ class AuraEngineSchoolImmunityTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, IMMUNE_FIRE);
-        assertFalse(dead.isImmuneToSchool(4));
+        assertFalse(dead.immunities.isImmuneToSchool(4));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999140, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
-        assertFalse(player.isImmuneToSchool(0));
+        assertFalse(player.immunities.isImmuneToSchool(0));
         new AuraEngine().apply(null, IMMUNE_FIRE);
         new AuraEngine().unapply(null, IMMUNE_FIRE);
     }

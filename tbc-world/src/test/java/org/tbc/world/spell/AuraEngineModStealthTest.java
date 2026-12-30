@@ -1,7 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
@@ -40,11 +40,11 @@ class AuraEngineModStealthTest {
         Player player = new Player();
         player.guid = 1;
         eng.apply(player, player, STEALTH);
-        assertEquals(Unit.Visibility.GROUP_STEALTH, player.visibility());
-        assertTrue(player.hasVisFlagCreep());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, player.concealment.visibility());
+        assertTrue(player.concealment.hasVisFlagCreep());
         Player observer = new Player();
         observer.guid = 2;
-        assertFalse(player.isVisibleTo(observer));
+        assertFalse(player.concealment.isVisibleTo(observer));
     }
 
     @Test
@@ -55,8 +55,8 @@ class AuraEngineModStealthTest {
         AuraRemoval.unapply(eng, player, SpellEngine.SPELL_STEALTH);
         int stealthMask = Player.PLAYER_FIELD_BYTE2_STEALTH << 8;
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_BYTES2) & stealthMask);
-        assertEquals(Unit.Visibility.ON, player.visibility());
-        assertFalse(player.hasVisFlagCreep());
+        assertEquals(Concealment.Visibility.ON, player.concealment.visibility());
+        assertFalse(player.concealment.hasVisFlagCreep());
     }
 
     @Test
@@ -71,7 +71,7 @@ class AuraEngineModStealthTest {
         org.tbc.world.entity.Creature mob = new org.tbc.world.entity.Creature();
         eng.apply(new Player(), mob, STEALTH);
         assertTrue(mob.hasAura(SpellEngine.SPELL_STEALTH));
-        assertEquals(Unit.Visibility.GROUP_STEALTH, mob.visibility());
-        assertTrue(mob.hasVisFlagCreep());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, mob.concealment.visibility());
+        assertTrue(mob.concealment.hasVisFlagCreep());
     }
 }

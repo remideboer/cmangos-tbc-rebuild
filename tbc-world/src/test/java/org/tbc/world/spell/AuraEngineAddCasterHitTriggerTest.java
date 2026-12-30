@@ -33,7 +33,7 @@ class AuraEngineAddCasterHitTriggerTest {
         ally.setHealth(100);
         eng.apply(warrior, ally, HIT_TRIGGER);
         assertTrue(ally.hasAura(999240));
-        assertTrue(ally.hasCasterHitTrigger());
+        assertTrue(ally.answers.hasCasterHitTrigger());
     }
 
     @Test
@@ -51,7 +51,7 @@ class AuraEngineAddCasterHitTriggerTest {
         eng.apply(new Player(), ally, PHYSICAL);
         assertEquals(200, ally.health());
         assertEquals(190, warrior.health());
-        assertFalse(ally.hasCasterHitTrigger());
+        assertFalse(ally.answers.hasCasterHitTrigger());
     }
 
     @Test
@@ -71,7 +71,7 @@ class AuraEngineAddCasterHitTriggerTest {
         eng.apply(new Player(), ally, fireball);
         assertEquals(190, ally.health());
         assertEquals(200, warrior.health());
-        assertTrue(ally.hasCasterHitTrigger());
+        assertTrue(ally.answers.hasCasterHitTrigger());
     }
 
     @Test
@@ -100,7 +100,7 @@ class AuraEngineAddCasterHitTriggerTest {
         ally.setHealth(100);
         eng.apply(warrior, ally, HIT_TRIGGER);
         eng.auras().unapply(warrior, ally, HIT_TRIGGER);
-        assertFalse(ally.hasCasterHitTrigger());
+        assertFalse(ally.answers.hasCasterHitTrigger());
     }
 
     @Test
@@ -111,11 +111,11 @@ class AuraEngineAddCasterHitTriggerTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(warrior, dead, HIT_TRIGGER);
-        assertFalse(dead.hasCasterHitTrigger());
+        assertFalse(dead.answers.hasCasterHitTrigger());
         Creature ally = new Creature();
         ally.setHealth(50);
         eng.apply(null, ally, HIT_TRIGGER);
-        assertFalse(ally.hasCasterHitTrigger());
+        assertFalse(ally.answers.hasCasterHitTrigger());
         new AuraEngine().apply(null, HIT_TRIGGER);
         new AuraEngine().unapply(null, HIT_TRIGGER);
     }

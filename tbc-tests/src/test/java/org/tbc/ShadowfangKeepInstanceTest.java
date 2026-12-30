@@ -13,6 +13,7 @@ import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -105,7 +106,7 @@ class ShadowfangKeepInstanceTest {
         Creature arugal = one(10000);
         Creature vincent = one(4444);
         assertFalse(client.sawCreateObject(arugal.guid));
-        assertEquals(Unit.UNIT_STAND_STATE_STAND, vincent.standState());
+        assertEquals(Posture.UNIT_STAND_STATE_STAND, vincent.posture.standState());
         client.clear();
         ticks(3_100);
         assertEquals(STAND_DEAD, client.valuesField(vincent.guid, UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF);
@@ -365,7 +366,7 @@ class ShadowfangKeepInstanceTest {
         assertFalse(vincent.inCombat, "he starts nothing");
         world.engage(vincent, p);
         ticks(100);
-        assertEquals(Unit.UNIT_STAND_STATE_STAND, client.valuesField(vincent.guid, UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF);
+        assertEquals(Posture.UNIT_STAND_STATE_STAND, client.valuesField(vincent.guid, UpdateFields.UNIT_FIELD_BYTES_1) & 0xFF);
         vincent.setHealth(0);
         ticks(200);
         assertTrue(vincent.alive());
@@ -373,7 +374,7 @@ class ShadowfangKeepInstanceTest {
         assertEquals(FRIENDLY, client.valuesField(vincent.guid, UpdateFields.UNIT_FIELD_FACTIONTEMPLATE));
         ticks(5_000);
         assertFalse(vincent.inCombat);
-        assertEquals(STAND_DEAD, vincent.standState());
+        assertEquals(STAND_DEAD, vincent.posture.standState());
     }
 
     /** TP-SL10-040 */

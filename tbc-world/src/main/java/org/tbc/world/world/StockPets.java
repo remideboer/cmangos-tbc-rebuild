@@ -11,6 +11,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.KeepingStep;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -173,11 +174,11 @@ public final class StockPets {
         if (motion.type() != MotionMaster.CHASE || motion.target() != to) {
             motion.moveChase(to, to == owner ? FOLLOW_DISTANCE : CASTERS.contains(body.entry) ? CASTER_DISTANCE : -1f);
         }
-        body.walkSpeed(owner.walkSpeed());
+        body.speeds.walkSpeed(owner.speeds.walkSpeed());
         body.keepsUpWith = to == owner ? owner.runSpeed() : 0f;
         motion.chaseSpeed(to == owner && KeepingStep.moves(owner)
                 ? KeepingStep.speed(owner, KeepingStep.pace(owner), (float) body.distance2d(owner) - FOLLOW_DISTANCE)
-                : Unit.BASE_RUN_SPEED);
+                : Speeds.BASE_RUN_SPEED);
         float x = body.x;
         float y = body.y;
         motion.bindNavigation(world.pathFinder(), world.surfaces().lineOfSight());
@@ -398,7 +399,7 @@ public final class StockPets {
         int mana = body.manaPauseMs > 0 ? 0 : (int) (Math.sqrt(intellect) * world.objectMgr.levelStats.manaRegenPerSpirit(
                 CLASS_WARLOCK, body.level, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_SPIRIT)) * REGEN_MS / 5_000);
         gain(map, body, POWER_MANA, mana + PetScaling.manaPerFive(owner, pet) * REGEN_MS / 5_000);
-        gain(map, body, POWER_FOCUS, (int) (FOCUS_PER_REGEN * body.powerRegenPctMultiplier(POWER_FOCUS)));
+        gain(map, body, POWER_FOCUS, (int) (FOCUS_PER_REGEN * body.regeneration.powerRegenPctMultiplier(POWER_FOCUS)));
     }
 
     private static void gain(GameMap map, Creature body, int power, int amount) {

@@ -26,8 +26,8 @@ class AuraEngineIgnoreCombatResultTest {
         attacker.setHealth(100);
         eng.apply(attacker, attacker, IGNORE);
         assertTrue(attacker.hasAura(999202));
-        assertTrue(attacker.ignoresCombatResult(MELEE_HIT_DODGE));
-        assertFalse(attacker.ignoresCombatResult(4));
+        assertTrue(attacker.chances.ignoresCombatResult(MELEE_HIT_DODGE));
+        assertFalse(attacker.chances.ignoresCombatResult(4));
     }
 
     @Test
@@ -37,7 +37,7 @@ class AuraEngineIgnoreCombatResultTest {
         attacker.setHealth(100);
         eng.apply(attacker, attacker, IGNORE);
         eng.auras().unapply(attacker, IGNORE);
-        assertFalse(attacker.ignoresCombatResult(MELEE_HIT_DODGE));
+        assertFalse(attacker.chances.ignoresCombatResult(MELEE_HIT_DODGE));
     }
 
     @Test
@@ -46,14 +46,14 @@ class AuraEngineIgnoreCombatResultTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, IGNORE);
-        assertFalse(dead.ignoresCombatResult(MELEE_HIT_DODGE));
+        assertFalse(dead.chances.ignoresCombatResult(MELEE_HIT_DODGE));
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999308, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_IGNORE_COMBAT_RESULT,
                 0, 0, 1, 1, 0f, 0));
-        assertFalse(player.ignoresCombatResult(MELEE_HIT_DODGE));
+        assertFalse(player.chances.ignoresCombatResult(MELEE_HIT_DODGE));
         new AuraEngine().apply(null, IGNORE);
         new AuraEngine().unapply(null, IGNORE);
     }

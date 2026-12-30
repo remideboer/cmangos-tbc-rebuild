@@ -110,16 +110,16 @@ class TalentAurasTest extends NpcScriptFixture {
         p.spells.add(TALENT);
         step();
         assertTrue(demon.hasAura(GIVEN) && p.hasAura(GIVEN));
-        assertEquals(0.9f, p.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(0.9f, p.damageTaken.damageTakenPctMultiplier(1), 0.001f);
         p.spells.add(BETTER_TALENT);
         step();
-        assertEquals(0.5f, p.damageTakenPctMultiplier(1), 0.001f, "the best rank alone");
-        assertEquals(0.5f, demon.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(0.5f, p.damageTaken.damageTakenPctMultiplier(1), 0.001f, "the best rank alone");
+        assertEquals(0.5f, demon.damageTaken.damageTakenPctMultiplier(1), 0.001f);
 
         summon(SUMMON_IMP);
         step();
         assertFalse(p.hasAura(BETTER), "it is for another demon");
-        assertEquals(1f, p.damageTakenPctMultiplier(1), 0.001f);
+        assertEquals(1f, p.damageTaken.damageTakenPctMultiplier(1), 0.001f);
     }
 
     /** TP-SL34-457: Soul Link. */

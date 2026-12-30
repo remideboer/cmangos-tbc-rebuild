@@ -24,7 +24,7 @@ class AuraEngineMechanicDurationModTest {
         Player player = new Player();
         eng.apply(player, player, ROOT_DUR_MINUS_50);
         assertTrue(player.hasAura(999232));
-        assertEquals(-50, player.mechanicDurationMod(MECHANIC_ROOT));
+        assertEquals(-50, player.resistance.mechanicDurationMod(MECHANIC_ROOT));
     }
 
     @Test
@@ -32,9 +32,9 @@ class AuraEngineMechanicDurationModTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, ROOT_DUR_MINUS_50);
-        assertEquals(5000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
-        assertEquals(10_000, player.calculateAuraDuration(10_000, 0));
-        assertEquals(0, player.calculateAuraDuration(0, MECHANIC_ROOT));
+        assertEquals(5000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(10_000, player.resistance.calculateAuraDuration(10_000, 0));
+        assertEquals(0, player.resistance.calculateAuraDuration(0, MECHANIC_ROOT));
     }
 
     @Test
@@ -45,8 +45,8 @@ class AuraEngineMechanicDurationModTest {
         eng.apply(player, player, new SpellInfo(
                 999233, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, -20, -20, 0f, MECHANIC_ROOT));
-        assertEquals(-70, player.mechanicDurationMod(MECHANIC_ROOT));
-        assertEquals(3000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(-70, player.resistance.mechanicDurationMod(MECHANIC_ROOT));
+        assertEquals(3000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
     }
 
     @Test
@@ -55,8 +55,8 @@ class AuraEngineMechanicDurationModTest {
         Player player = new Player();
         eng.apply(player, player, ROOT_DUR_MINUS_50);
         eng.auras().unapply(player, ROOT_DUR_MINUS_50);
-        assertEquals(0, player.mechanicDurationMod(MECHANIC_ROOT));
-        assertEquals(10_000, player.calculateAuraDuration(10_000, MECHANIC_ROOT));
+        assertEquals(0, player.resistance.mechanicDurationMod(MECHANIC_ROOT));
+        assertEquals(10_000, player.resistance.calculateAuraDuration(10_000, MECHANIC_ROOT));
     }
 
     @Test
@@ -66,10 +66,10 @@ class AuraEngineMechanicDurationModTest {
         new AuraEngine().apply(player, new SpellInfo(
                 999234, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, 0, 0, 0f, MECHANIC_ROOT));
-        assertEquals(0, player.mechanicDurationMod(MECHANIC_ROOT));
+        assertEquals(0, player.resistance.mechanicDurationMod(MECHANIC_ROOT));
         new AuraEngine().apply(player, new SpellInfo(
                 999235, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, -50, -50, 0f, 0));
-        assertEquals(0, player.mechanicDurationMod(0));
+        assertEquals(0, player.resistance.mechanicDurationMod(0));
     }
 }

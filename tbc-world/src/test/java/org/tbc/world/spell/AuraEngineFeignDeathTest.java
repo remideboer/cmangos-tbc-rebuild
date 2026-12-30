@@ -93,7 +93,7 @@ class AuraEngineFeignDeathTest {
         player.victim = 0xF130000000000006L;
         player.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 player.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
-        player.adjustSpellHitChance(-100f);
+        player.chances.adjustSpellHitChance(-100f);
         Creature mob = new Creature();
         mob.guid = 0xF130000000000006L;
         player.addAttacker(mob);
@@ -114,7 +114,7 @@ class AuraEngineFeignDeathTest {
         player.victim = 0x100000000000002L;
         player.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 player.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_IN_COMBAT);
-        player.adjustSpellHitChance(-100f);
+        player.chances.adjustSpellHitChance(-100f);
         Player other = new Player();
         player.addAttacker(other);
 

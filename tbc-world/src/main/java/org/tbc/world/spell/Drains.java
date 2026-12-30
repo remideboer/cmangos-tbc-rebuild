@@ -176,7 +176,7 @@ public final class Drains {
     /** The mana that each point absorbed by the Mana Shield {@code sp} costs its owner from now on. */
     void shield(SpellEngine e, Unit target, SpellInfo sp) {
         if (sp.aura() == AuraEngine.SPELL_AURA_MANA_SHIELD) {
-            target.manaShieldCost(sp.id(), (float) factor(e, target, sp, AuraEngine.MANA_SHIELD_DEFAULT_MULTIPLIER));
+            target.shields.manaShieldCost(sp.id(), (float) factor(e, target, sp, AuraEngine.MANA_SHIELD_DEFAULT_MULTIPLIER));
         }
     }
 

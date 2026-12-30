@@ -85,13 +85,13 @@ class FleeingTest {
     /** TP-SL34-044 */
     @Test
     void aFearedEnemyRunsUntilTheFearEnds() {
-        footpad.addFearAura();
-        footpad.setFleeing(true);
+        footpad.control.addFearAura();
+        footpad.control.setFleeing(true);
         run(3_000);
         assertEquals(MotionMaster.FLEE, footpad.motion.type());
         assertTrue(footpad.distance2d(p) > 5);
-        footpad.removeFearAura();
-        footpad.setFleeing(false);
+        footpad.control.removeFearAura();
+        footpad.control.setFleeing(false);
         run(200);
         assertEquals(MotionMaster.CHASE, footpad.motion.type());
     }
@@ -100,14 +100,14 @@ class FleeingTest {
     @Test
     void aRootedEnemyStaysWhereItIs() {
         footpad.setHealth(150);
-        footpad.addRootAura();
+        footpad.control.addRootAura();
         float x = footpad.x;
         float y = footpad.y;
         run(3_000);
         assertTrue(fleeing());
         assertEquals(x, footpad.x);
         assertEquals(y, footpad.y);
-        footpad.removeRootAura();
+        footpad.control.removeRootAura();
         run(3_000);
         assertNotEquals(x, footpad.x);
     }

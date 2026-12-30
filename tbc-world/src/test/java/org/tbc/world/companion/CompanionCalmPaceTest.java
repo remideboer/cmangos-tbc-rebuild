@@ -22,7 +22,7 @@ class CompanionCalmPaceTest {
         owner.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
         assertEquals(7f, CompanionFollow.followSpeed(owner, usual(7f)), 0.001f);
         assertEquals(8.4f, CompanionFollow.followSpeed(owner, BEHIND), 0.001f);
-        owner.footPace(4.75f / 7f);
+        owner.speeds.footPace(4.75f / 7f);
         assertEquals(4.75f, CompanionFollow.followSpeed(owner, usual(4.75f)), 0.001f);
         assertEquals(7f, CompanionFollow.followSpeed(owner, BEHIND), 0.001f);
         owner.movement.moveFlags = MovementInfo.MOVEFLAG_BACKWARD;

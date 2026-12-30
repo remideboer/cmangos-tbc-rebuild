@@ -57,7 +57,7 @@ class CompanionEatDrinkTest {
         CompanionBehavior.tick(party.world, party.owner, 50);
         assertEquals(STACK - 1, jerky.count);
         assertTrue(party.snap.dirty);
-        assertTrue(party.body.isSitState());
+        assertTrue(party.body.posture.isSitState());
         assertTrue(hasSpell(party.body, SpellEngine.SPELL_FOOD));
         int afterBite = party.body.health();
         party.world.advanceMs(SpellEngine.FOOD_AMPLITUDE_MS);
@@ -75,7 +75,7 @@ class CompanionEatDrinkTest {
         setPools(party, 1_000, 1_000, 1_000, 100);
         CompanionBehavior.tick(party.world, party.owner, 50);
         assertEquals(STACK - 1, water.count);
-        assertTrue(party.body.isSitState());
+        assertTrue(party.body.posture.isSitState());
         assertTrue(hasSpell(party.body, SpellEngine.SPELL_DRINK));
         int afterSip = party.body.power();
         party.world.advanceMs(SpellEngine.FOOD_AMPLITUDE_MS);
@@ -108,7 +108,7 @@ class CompanionEatDrinkTest {
         CompanionBehavior.tick(party.world, party.owner, 50);
         assertEquals(STACK, jerky.count);
         assertEquals(STACK, water.count);
-        assertTrue(party.body.isStanding());
+        assertTrue(party.body.posture.isStanding());
     }
 
     @Test
@@ -116,7 +116,7 @@ class CompanionEatDrinkTest {
         Party party = party(Player.CLASS_MAGE);
         setPools(party, 1_000, 300, 1_000, 100);
         CompanionBehavior.tick(party.world, party.owner, 50);
-        assertTrue(party.body.isStanding());
+        assertTrue(party.body.posture.isStanding());
         assertFalse(hasSpell(party.body, SpellEngine.SPELL_FOOD));
         assertFalse(hasSpell(party.body, SpellEngine.SPELL_DRINK));
     }
@@ -129,7 +129,7 @@ class CompanionEatDrinkTest {
         engage(party);
         CompanionBehavior.tick(party.world, party.owner, 50);
         assertEquals(STACK, jerky.count);
-        assertFalse(party.body.isSitState());
+        assertFalse(party.body.posture.isSitState());
     }
 
     @Test
@@ -165,7 +165,7 @@ class CompanionEatDrinkTest {
         setPools(party, 1_000, 300, 1_000, 1_000);
         CompanionBehavior.tick(party.world, party.owner, 50);
         assertNull(party.snap.itemAt(Player.INVENTORY_SLOT_BAG_START, 0));
-        assertTrue(party.body.isSitState());
+        assertTrue(party.body.posture.isSitState());
         assertTrue(jerky.count == 0);
     }
 
@@ -176,7 +176,7 @@ class CompanionEatDrinkTest {
         setPools(party, 1_000, 300, 1_000, 1_000);
         CompanionBehavior.tick(party.world, party.owner, 50);
         assertEquals(STACK, jerky.count);
-        assertTrue(party.body.isStanding());
+        assertTrue(party.body.posture.isStanding());
     }
 
     @Test
@@ -190,7 +190,7 @@ class CompanionEatDrinkTest {
         try {
             CompanionBehavior.tick(party.world, party.owner, 50);
             assertEquals(STACK, jerky.count);
-            assertTrue(party.body.isStanding());
+            assertTrue(party.body.posture.isStanding());
         } finally {
             tpl.requiredLevel = previous;
         }
@@ -202,11 +202,11 @@ class CompanionEatDrinkTest {
         Item jerky = bag(party, Content.ITEM_TOUGH_JERKY, 0, Player.INVENTORY_SLOT_ITEM_START, STACK);
         setPools(party, 1_000, 300, 1_000, 1_000);
         CompanionBehavior.tick(party.world, party.owner, 50);
-        assertTrue(party.body.isSitState());
+        assertTrue(party.body.posture.isSitState());
         assertEquals(STACK - 1, jerky.count);
         engage(party);
         CompanionBehavior.tick(party.world, party.owner, 50);
-        assertTrue(party.body.isStanding());
+        assertTrue(party.body.posture.isStanding());
         assertFalse(hasSpell(party.body, SpellEngine.SPELL_FOOD));
         assertEquals(STACK - 1, jerky.count);
     }

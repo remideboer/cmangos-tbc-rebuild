@@ -150,12 +150,12 @@ public final class SpellResists {
     private static float byKind(Unit target, Row row) {
         float chance = 0f;
         if (row.dispel != 0) {
-            chance += target.debuffResistanceBonus(row.dispel);
+            chance += target.resistance.debuffResistanceBonus(row.dispel);
         }
         if (row.mechanic != 0) {
-            chance += target.mechanicResistanceBonus(row.mechanic);
+            chance += target.resistance.mechanicResistanceBonus(row.mechanic);
         }
-        return chance + IntStream.of(row.mechanics).map(target::mechanicResistanceBonus).filter(x -> x > 0).max().orElse(0);
+        return chance + IntStream.of(row.mechanics).map(target.resistance::mechanicResistanceBonus).filter(x -> x > 0).max().orElse(0);
     }
 
     /** The chance, from 0 to 1, that {@code target} resists a melee ability or a shot. Armor and magic do not count. */
@@ -187,8 +187,8 @@ public final class SpellResists {
                 + Math.max(above - LEVELS_AT_ONE_PERCENT, 0)
                 * (target.playerControlled() ? PER_LEVEL_PLAYER : PER_LEVEL_CREATURE);
         chance -= melee ? caster.weaponHitChance(Unit.BASE_ATTACK)
-                : caster.spellHitChance() + target.attackerSpellHitChanceBonus(sp.school())
-                + caster.increasesSpellPctToHitBonus(sp.school())
+                : caster.spellHitChance() + target.chances.attackerSpellHitChanceBonus(sp.school())
+                + caster.chances.increasesSpellPctToHitBonus(sp.school())
                 + (float) SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_RESIST_MISS_CHANCE, 0.0);
         return Math.max(LEAST_MISS, Math.min(chance, 100f));
     }

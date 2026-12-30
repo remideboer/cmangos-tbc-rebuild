@@ -164,15 +164,15 @@ class AuraEngineModRootTest {
         eng.apply(new Player(), target, FROST_NOVA);
         eng.apply(new Player(), target, roots);
         assertTrue(target.rooted());
-        assertEquals(2, target.rootAuraCount());
+        assertEquals(2, target.control.rootAuraCount());
 
         AuraRemoval.unapply(eng, target, SpellEngine.FROST_NOVA);
         assertTrue(target.rooted());
-        assertEquals(1, target.rootAuraCount());
+        assertEquals(1, target.control.rootAuraCount());
 
         AuraRemoval.unapply(eng, target, SpellEngine.ENTANGLING_ROOTS);
         assertFalse(target.rooted());
-        assertEquals(0, target.rootAuraCount());
+        assertEquals(0, target.control.rootAuraCount());
     }
 
     private static Sink login(World world, String name) {

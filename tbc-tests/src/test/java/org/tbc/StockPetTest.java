@@ -113,7 +113,7 @@ class StockPetTest extends NpcScriptFixture {
     void demonGrowsWithTheStaminaAndTheSpellDamageOfItsWarlock() {
         p.setInt(UpdateFields.UNIT_FIELD_STAT2, 200);
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 1_000);
-        p.applyFlatSpellDamageDoneMod(1 << 5, 700, true);
+        p.damageDone.applyFlatSpellDamageDoneMod(1 << 5, 700, true);
         Creature demon = summon(SUMMON_VOIDWALKER);
         float blow = demon.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         client.clear();
@@ -126,7 +126,7 @@ class StockPetTest extends NpcScriptFixture {
         assertEquals(105, demon.spellBaseDamageBonusDone(1 << 5));
 
         p.setInt(UpdateFields.UNIT_FIELD_STAT2, 100);
-        p.applyFlatSpellDamageDoneMod(1 << 5, 700, false);
+        p.damageDone.applyFlatSpellDamageDoneMod(1 << 5, 700, false);
         run(100);
         assertEquals(700 + 100 + 20, demon.maxHealth(), "without the gear");
         assertEquals(demon.maxHealth(), demon.health());
@@ -150,7 +150,7 @@ class StockPetTest extends NpcScriptFixture {
     /** TP-SL34-395 */
     @Test
     void impShouldBurnHarderWithTheSpellDamageOfItsWarlock() {
-        p.applyFlatSpellDamageDoneMod(1 << 2, 1_000, true);
+        p.damageDone.applyFlatSpellDamageDoneMod(1 << 2, 1_000, true);
         Creature imp = summon(SUMMON_IMP);
         run(100);
         Creature foe = npc(MONSTER, 10);

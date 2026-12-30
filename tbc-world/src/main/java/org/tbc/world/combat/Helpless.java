@@ -15,7 +15,7 @@ public final class Helpless {
      * same flag, and keeps it after it was healed.
      */
     public static boolean is(Unit u) {
-        return (flags(u) & OUT_OF_ACTION) != 0 || u.fearAuraCount() > 0;
+        return (flags(u) & OUT_OF_ACTION) != 0 || u.control.fearAuraCount() > 0;
     }
 
     /** Unit::AttackerStateUpdate: no blow lands from a unit in this state, and the swing is lost. */

@@ -23,7 +23,7 @@ class AuraEngineModAttackerMeleeCritChanceTest {
         victim.setHealth(100);
         eng.apply(victim, victim, CRIT);
         assertTrue(victim.hasAura(999187));
-        assertEquals(-6, victim.attackerMeleeCritChanceBonus());
+        assertEquals(-6, victim.chances.attackerMeleeCritChanceBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModAttackerMeleeCritChanceTest {
         victim.setHealth(100);
         eng.apply(victim, victim, CRIT);
         eng.auras().unapply(victim, CRIT);
-        assertEquals(0, victim.attackerMeleeCritChanceBonus());
+        assertEquals(0, victim.chances.attackerMeleeCritChanceBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModAttackerMeleeCritChanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, CRIT);
-        assertEquals(0, dead.attackerMeleeCritChanceBonus());
+        assertEquals(0, dead.chances.attackerMeleeCritChanceBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999295, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_CHANCE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.attackerMeleeCritChanceBonus());
+        assertEquals(0, player.chances.attackerMeleeCritChanceBonus());
         new AuraEngine().apply(null, CRIT);
         new AuraEngine().unapply(null, CRIT);
     }

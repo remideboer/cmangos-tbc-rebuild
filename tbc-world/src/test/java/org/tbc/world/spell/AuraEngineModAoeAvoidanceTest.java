@@ -23,7 +23,7 @@ class AuraEngineModAoeAvoidanceTest {
         player.setHealth(100);
         eng.apply(player, player, AOE_AVOID);
         assertTrue(player.hasAura(999310));
-        assertEquals(20, player.aoeAvoidanceBonus());
+        assertEquals(20, player.damageTaken.aoeAvoidanceBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModAoeAvoidanceTest {
         player.setHealth(100);
         eng.apply(player, player, AOE_AVOID);
         eng.auras().unapply(player, AOE_AVOID);
-        assertEquals(0, player.aoeAvoidanceBonus());
+        assertEquals(0, player.damageTaken.aoeAvoidanceBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModAoeAvoidanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, AOE_AVOID);
-        assertEquals(0, dead.aoeAvoidanceBonus());
+        assertEquals(0, dead.damageTaken.aoeAvoidanceBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999311, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_AOE_AVOIDANCE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.aoeAvoidanceBonus());
+        assertEquals(0, player.damageTaken.aoeAvoidanceBonus());
         new AuraEngine().apply(null, AOE_AVOID);
         new AuraEngine().unapply(null, AOE_AVOID);
     }

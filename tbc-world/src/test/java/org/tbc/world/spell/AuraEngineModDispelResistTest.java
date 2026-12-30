@@ -29,7 +29,7 @@ class AuraEngineModDispelResistTest {
         Player player = new Player();
         player.guid = 1L;
         eng.apply(player, player, RESIST_100);
-        assertEquals(100, player.dispelResistBonus());
+        assertEquals(100, player.resistance.dispelResistBonus());
         assertTrue(player.hasAura(RESIST_SPELL));
     }
 
@@ -88,7 +88,7 @@ class AuraEngineModDispelResistTest {
         Player player = new Player();
         eng.apply(player, player, RESIST_100);
         eng.auras().unapply(player, RESIST_100);
-        assertEquals(0, player.dispelResistBonus());
+        assertEquals(0, player.resistance.dispelResistBonus());
     }
 
     @Test
@@ -98,6 +98,6 @@ class AuraEngineModDispelResistTest {
         new AuraEngine().apply(player, new SpellInfo(
                 900_237, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DISPEL_RESIST,
                 0, 0, 0, 0, 0f, 0));
-        assertEquals(0, player.dispelResistBonus());
+        assertEquals(0, player.resistance.dispelResistBonus());
     }
 }

@@ -2,6 +2,7 @@ package org.tbc.world.classless;
 
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -168,14 +169,14 @@ public final class CasterArmorPolicy {
                 && org.tbc.world.content.CreatureTemplateFields.alwaysSees(viewer, c)) {
             return true;
         }
-        if (subject.visibility() == org.tbc.world.entity.Unit.Visibility.GROUP_STEALTH
+        if (subject.concealment.visibility() == org.tbc.world.entity.Concealment.Visibility.GROUP_STEALTH
                 && subject instanceof Player stealthed
                 && ClasslessCharacterPolicy.isClassless(stealthed)
                 && stealthEffectiveness(stealthed, mgr) < 1f
                 && subject.distance2d(observer) <= HEAVY_ARMOR_STEALTH_DETECT_YARDS) {
             return true;
         }
-        return subject.isVisibleTo(observer);
+        return subject.concealment.isVisibleTo(observer);
     }
 
     public static boolean isBattlecasterSpell(int spellId) {

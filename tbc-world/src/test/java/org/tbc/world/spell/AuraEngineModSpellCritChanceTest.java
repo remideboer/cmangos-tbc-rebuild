@@ -67,7 +67,7 @@ class AuraEngineModSpellCritChanceTest {
         eng.apply(new Player(), mob, MOONKIN_AURA);
         assertTrue(mob.hasAura(SpellEngine.MOONKIN_AURA));
         for (int i = 0; i < AuraEngine.MAX_SPELL_SCHOOL; i++) {
-            assertEquals(5f, mob.spellCritChance(i));
+            assertEquals(5f, mob.chances.spellCritChance(i));
         }
     }
 

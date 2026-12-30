@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.common.Conf;
 import org.tbc.world.Deviation;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
+import org.tbc.world.entity.Speeds;
 import org.tbc.world.map.GameMap;
 
 /**
@@ -23,14 +23,14 @@ public final class CalmPace {
     private static final Logger log = LoggerFactory.getLogger(CalmPace.class);
 
     private static volatile float speed = DEFAULT_SPEED;
-    private static volatile float walk = Unit.BASE_WALK_SPEED;
+    private static volatile float walk = Speeds.BASE_WALK_SPEED;
 
     private CalmPace() {
     }
 
     public static void configure(Conf conf) {
         speed(asked(conf, SPEED, DEFAULT_SPEED));
-        walk(asked(conf, WALK_SPEED, Unit.BASE_WALK_SPEED));
+        walk(asked(conf, WALK_SPEED, Speeds.BASE_WALK_SPEED));
         // The client tests read these lines: the time that a walk takes depends on it.
         log.info("Setting: {} is {}", SPEED, speed);
         log.info("Setting: {} is {}", WALK_SPEED, walk);
@@ -46,7 +46,7 @@ public final class CalmPace {
     }
 
     public static void speed(float yardsPerSecond) {
-        speed = Math.clamp(yardsPerSecond, SLOWEST_RUN, Unit.BASE_RUN_SPEED);
+        speed = Math.clamp(yardsPerSecond, SLOWEST_RUN, Speeds.BASE_RUN_SPEED);
     }
 
     public static void walk(float yardsPerSecond) {
@@ -56,8 +56,8 @@ public final class CalmPace {
     /** Every step of the world: a fight, an escort that runs or a release of the spirit changes it at once. */
     static void step(GameMap map, Player p) {
         boolean calm = Deviation.CALM_PACE.on() && !p.inCombat && p.alive() && p.bgTypeId == 0 && !map.escorts.hurry(p);
-        p.footPace(calm ? speed / Unit.BASE_RUN_SPEED : 1f);
+        p.speeds.footPace(calm ? speed / Speeds.BASE_RUN_SPEED : 1f);
         // Nobody gets away from a slow by walking.
-        p.walkSpeed(Math.min(walk, Math.max(Unit.BASE_WALK_SPEED, p.runSpeed())));
+        p.speeds.walkSpeed(Math.min(walk, Math.max(Speeds.BASE_WALK_SPEED, p.runSpeed())));
     }
 }

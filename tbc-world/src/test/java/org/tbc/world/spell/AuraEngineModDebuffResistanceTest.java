@@ -27,8 +27,8 @@ class AuraEngineModDebuffResistanceTest {
         player.setHealth(100);
         eng.apply(player, player, DEBUFF_RESIST);
         assertTrue(player.hasAura(999178));
-        assertEquals(30, player.debuffResistanceBonus(DISPEL_MAGIC));
-        assertEquals(0, player.debuffResistanceBonus(DISPEL_CURSE));
+        assertEquals(30, player.resistance.debuffResistanceBonus(DISPEL_MAGIC));
+        assertEquals(0, player.resistance.debuffResistanceBonus(DISPEL_CURSE));
     }
 
     @Test
@@ -38,7 +38,7 @@ class AuraEngineModDebuffResistanceTest {
         player.setHealth(100);
         eng.apply(player, player, DEBUFF_RESIST);
         eng.auras().unapply(player, DEBUFF_RESIST);
-        assertEquals(0, player.debuffResistanceBonus(DISPEL_MAGIC));
+        assertEquals(0, player.resistance.debuffResistanceBonus(DISPEL_MAGIC));
     }
 
     @Test
@@ -47,7 +47,7 @@ class AuraEngineModDebuffResistanceTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, DEBUFF_RESIST);
-        assertEquals(0, dead.debuffResistanceBonus(DISPEL_MAGIC));
+        assertEquals(0, dead.resistance.debuffResistanceBonus(DISPEL_MAGIC));
 
         Player player = new Player();
         player.setHealth(100);
@@ -57,7 +57,7 @@ class AuraEngineModDebuffResistanceTest {
         eng.apply(player, player, new SpellInfo(
                 999186, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DEBUFF_RESISTANCE,
                 0, 0, 30, 30, 0f, 0));
-        assertEquals(0, player.debuffResistanceBonus(DISPEL_MAGIC));
+        assertEquals(0, player.resistance.debuffResistanceBonus(DISPEL_MAGIC));
         new AuraEngine().apply(null, DEBUFF_RESIST);
         new AuraEngine().unapply(null, DEBUFF_RESIST);
     }

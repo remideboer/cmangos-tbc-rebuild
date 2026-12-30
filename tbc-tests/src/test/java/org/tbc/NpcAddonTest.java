@@ -116,11 +116,11 @@ class NpcAddonTest extends NpcScriptFixture {
     void aPoseOfAScriptIsLeftAlone() {
         addon(new CreatureAddon(0, SITS, 1, HAMMERS, List.of()));
         Creature c = smith(2);
-        c.applyStandState(KNEELS);
+        c.posture.applyStandState(KNEELS);
         c.setInt(UpdateFields.UNIT_NPC_EMOTESTATE, 69);
         world.engage(c, p);
         run(200);
-        assertEquals(KNEELS, c.standState());
+        assertEquals(KNEELS, c.posture.standState());
         assertEquals(69, c.getInt(UpdateFields.UNIT_NPC_EMOTESTATE));
     }
 

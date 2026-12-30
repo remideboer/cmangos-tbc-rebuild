@@ -104,13 +104,13 @@ class FinishingMovesTest {
         p.addComboPoints(foe, 3);
         assertFalse(cast(ENVENOM), "nothing to use");
         poison(4);
-        assertTrue(foe.hasAuraState(ConsumedAuras.AURA_STATE_DEADLY_POISON));
+        assertTrue(foe.states.hasAuraState(ConsumedAuras.AURA_STATE_DEADLY_POISON));
         assertEquals(3 * 180 + 90, finish(ENVENOM, 3));
         assertEquals(1, foe.auras.get(0).stacks());
         p.gear.spells.add(DEATHMANTLE);
         assertEquals(180 + 30 + 5 * 40, finish(ENVENOM, 5), "one dose left, but the set counts points");
         assertFalse(foe.hasAura(DEADLY_POISON));
-        assertFalse(foe.hasAuraState(ConsumedAuras.AURA_STATE_DEADLY_POISON));
+        assertFalse(foe.states.hasAuraState(ConsumedAuras.AURA_STATE_DEADLY_POISON));
         assertEquals(3 + 5 * 2 + 60 + 2 * 40, finish(EVISCERATE, 2));
     }
 

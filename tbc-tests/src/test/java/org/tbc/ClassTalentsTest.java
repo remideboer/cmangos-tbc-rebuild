@@ -134,18 +134,18 @@ class ClassTalentsTest extends NpcScriptFixture {
         ward(FROST_WARD, 16);
         cast(FIRE_WARD, p);
         cast(FROST_WARD, p);
-        assertEquals(0, p.reflectChance(4));
+        assertEquals(0, p.answers.reflectChance(4));
         world.spells.catalog.putTemplate(13043, DUMMY, 0, 1, 0, 20, 20, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.catalog.putTemplate(28332, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0, DUMMY, 0, 10, 10, 0, 0, 0, 0, 0, 0);
         p.spells.add(13043);
         cast(FIRE_WARD, p);
         cast(FROST_WARD, p);
-        assertEquals(20, p.reflectChance(4));
-        assertEquals(0, p.reflectChance(16), "another talent");
+        assertEquals(20, p.answers.reflectChance(4));
+        assertEquals(0, p.answers.reflectChance(16), "another talent");
         p.spells.add(28332);
         cast(FROST_WARD, p);
-        assertEquals(10, p.reflectChance(16));
-        assertEquals(20, p.reflectChance(4));
+        assertEquals(10, p.answers.reflectChance(16));
+        assertEquals(20, p.answers.reflectChance(4));
     }
 
     /** TP-SL34-503: Improved Weapon Totems counts for whoever holds the weapon, and it is the talent of the shaman. */

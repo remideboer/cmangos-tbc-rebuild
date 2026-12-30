@@ -119,7 +119,7 @@ class HealThreatTest {
         tank.setHealth(500);
         heal(HEAL, tank);
         assertEquals(100f, near.threatManager.threatOf(healer), 0.01f, "spell_threat: paladin heals count half");
-        healer.applyThreatPercentMod(1, -20, true);
+        healer.threatMods.applyThreatPercentMod(1, -20, true);
         heal(HEAL, tank);
         assertEquals(180f, near.threatManager.threatOf(healer), 0.01f, "Blessing of Salvation and the like");
         world.spells.rules.healThreat.putSilent(HEAL);

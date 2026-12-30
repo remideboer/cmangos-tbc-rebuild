@@ -135,7 +135,7 @@ class Slice04RegenTest {
         WowClientDouble client = enter(world, HUMAN, MAGE, "Sitmage");
         Player p = client.session().player();
         p.setHealth(20);
-        p.sit();
+        p.posture.sit();
         client.clear();
 
         world.tick(2000);

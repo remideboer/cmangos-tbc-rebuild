@@ -58,12 +58,12 @@ class DamageRageTest extends NpcScriptFixture {
     /** TP-SL34-664 */
     @Test
     void whatAShieldAbsorbsAndWhatAMageTakesGivesNoRage() {
-        p.addSchoolAbsorb(SHIELD, 500, ALL_SCHOOLS);
+        p.shields.addSchoolAbsorb(SHIELD, 500, ALL_SCHOOLS);
         int before = p.health();
         bolt(foe, p);
         assertEquals(before, p.health());
         assertEquals(0, p.rage());
-        p.removeSchoolAbsorb(SHIELD, ALL_SCHOOLS);
+        p.shields.removeSchoolAbsorb(SHIELD, ALL_SCHOOLS);
         DirectDamage.deal(world.spells, p, p, world.spells.catalog.info(BOLT));
         assertTrue(p.health() < before);
         assertEquals(0, p.rage(), "nor does what the warrior does to itself");

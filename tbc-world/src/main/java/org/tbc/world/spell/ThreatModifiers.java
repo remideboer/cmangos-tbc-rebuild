@@ -134,7 +134,7 @@ public final class ThreatModifiers {
             sum.addAura(passive.percent());
         }
         float auras = school == 0 ? 1f
-                : sum.multiplier * dealer.threatModifier(Integer.numberOfTrailingZeros(school));
+                : sum.multiplier * dealer.threatMods.threatModifier(Integer.numberOfTrailingZeros(school));
         return Math.max(0f, (raw + sum.flat) * Math.max(0, sum.percent) / 100f * auras);
     }
 

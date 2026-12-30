@@ -1923,7 +1923,7 @@ class CombatTest {
 
     @Test
     void aSwingAtTheImmuneShowsImmuneAndDoesNothing() {
-        c.applySchoolImmunity(1, true);
+        c.immunities.applySchoolImmunity(1, true);
         int health = c.health();
         MeleeTable.Result r = combat.swing(p, c, 0L);
         assertEquals(MeleeTable.Outcome.IMMUNE, r.outcome());
@@ -1969,7 +1969,7 @@ class CombatTest {
         assertEquals(80, b.getU32());
         assertEquals(0, b.getU32());
         assertEquals(20, b.getU32());
-        p.applySchoolImmunity(4, true);
+        p.immunities.applySchoolImmunity(4, true);
         assertEquals(MeleeTable.Outcome.IMMUNE, sure.swing(c, p, 0L).outcome());
     }
 

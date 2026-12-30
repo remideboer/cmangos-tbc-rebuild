@@ -18,7 +18,7 @@ final class SpellMagnets {
         if (victim == null) {
             return null;
         }
-        Unit magnet = victim.takeSpellMagnet();
+        Unit magnet = victim.answers.takeSpellMagnet();
         return magnet != null ? magnet : victim;
     }
 
@@ -27,7 +27,7 @@ final class SpellMagnets {
         if (victim == null) {
             return null;
         }
-        Unit magnet = victim.takeCasterHitTrigger();
+        Unit magnet = victim.answers.takeCasterHitTrigger();
         return magnet != null ? magnet : victim;
     }
 

@@ -181,7 +181,7 @@ public final class SpellDispel {
     /** SPELLMOD_RESIST_DISPEL_CHANCE of whoever cast the aura, such as Contagion, and its aura 178. */
     private static int resists(SpellEngine e, Unit target, Unit.Aura aura) {
         Unit caster = AuraFarewells.casterOf(e.effectMap, aura, target);
-        return caster == null ? 0 : caster.dispelResistBonus()
+        return caster == null ? 0 : caster.resistance.dispelResistBonus()
                 + SpellMods.apply(caster, aura.spellId(), SpellModifiers.SPELLMOD_RESIST_DISPEL_CHANCE, 0);
     }
 

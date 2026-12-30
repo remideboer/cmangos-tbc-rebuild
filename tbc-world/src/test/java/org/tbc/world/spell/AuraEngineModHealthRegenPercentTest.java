@@ -39,7 +39,7 @@ class AuraEngineModHealthRegenPercentTest {
         Player player = mageAtLowHealth();
         eng.apply(player, player, REGEN_PCT);
         assertTrue(player.hasAura(999191));
-        assertEquals(2.0f, player.healthRegenPctMultiplier(), 0.001f);
+        assertEquals(2.0f, player.regeneration.healthRegenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -59,7 +59,7 @@ class AuraEngineModHealthRegenPercentTest {
         Player player = mageAtLowHealth();
         eng.apply(player, player, REGEN_PCT);
         eng.auras().unapply(player, REGEN_PCT);
-        assertEquals(1.0f, player.healthRegenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, player.regeneration.healthRegenPctMultiplier(), 0.001f);
     }
 
     @Test
@@ -68,13 +68,13 @@ class AuraEngineModHealthRegenPercentTest {
         Player dead = mageAtLowHealth();
         dead.setHealth(0);
         eng.apply(dead, dead, REGEN_PCT);
-        assertEquals(1.0f, dead.healthRegenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, dead.regeneration.healthRegenPctMultiplier(), 0.001f);
 
         Player player = mageAtLowHealth();
         eng.apply(player, player, new SpellInfo(
                 999192, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_PERCENT,
                 0, 0, 0, 0, 0f, 0));
-        assertEquals(1.0f, player.healthRegenPctMultiplier(), 0.001f);
+        assertEquals(1.0f, player.regeneration.healthRegenPctMultiplier(), 0.001f);
         new AuraEngine().apply(null, REGEN_PCT);
         new AuraEngine().unapply(null, REGEN_PCT);
     }

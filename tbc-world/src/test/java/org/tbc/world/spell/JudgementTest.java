@@ -104,7 +104,7 @@ class JudgementTest {
         assertEquals(before, h.target.health());
         assertTrue(h.paladin.auras.stream().anyMatch(a -> a.spellId() == SEAL_OF_THE_CRUSADER));
         assertTrue(h.target.hasAura(JUDGEMENT_OF_THE_CRUSADER));
-        assertEquals(22, h.target.damageTakenBonus(SCHOOL_MASK_HOLY));
+        assertEquals(22, h.target.damageTaken.damageTakenBonus(SCHOOL_MASK_HOLY));
     }
 
     private static Harness harness() {

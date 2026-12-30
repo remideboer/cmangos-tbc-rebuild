@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.MainhandWeaponStats;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.entity.AuraAnswers;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -122,7 +123,7 @@ public final class SpellMeleeProcs {
                         eng.catalog.triggerSpellId(aura.spellId()), send);
             }
         }
-        for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
+        for (AuraAnswers.ProcTriggerDamage ptd : attacker.answers.procTriggerDamages()) {
             if (eng.rules.procRules.of(ptd.spellId()) != null) {
                 continue;
             }

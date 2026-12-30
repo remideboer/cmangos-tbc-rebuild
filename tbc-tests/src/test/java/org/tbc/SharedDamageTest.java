@@ -115,13 +115,13 @@ class SharedDamageTest extends NpcScriptFixture {
         Creature friend = npc(FRIEND, 3);
         world.spells.apply(p, friend, world.spells.catalog.info(SACRIFICE), world.nowMs());
         p.setHealth(10);
-        p.applyDamageImmunity(ALL_SCHOOLS, true);
+        p.immunities.applyDamageImmunity(ALL_SCHOOLS, true);
         bolt(friend);
         assertEquals(10, p.health());
         assertEquals(HEALTH - 5, friend.health(), "the friend is spared all the same");
         assertNotNull(client.payload(Opcodes.SMSG_SPELLLOGMISS));
 
-        p.applyDamageImmunity(ALL_SCHOOLS, false);
+        p.immunities.applyDamageImmunity(ALL_SCHOOLS, false);
         bolt(friend);
         assertFalse(p.alive());
         run(500);

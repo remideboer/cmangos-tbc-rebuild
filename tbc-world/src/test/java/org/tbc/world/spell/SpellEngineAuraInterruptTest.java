@@ -1,8 +1,8 @@
 package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.world.entity.Concealment;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -21,11 +21,11 @@ class SpellEngineAuraInterruptTest {
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> vis.incrementAndGet()));
         Player p = new Player();
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
         AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, null);
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
         assertTrue(vis.get() >= 1);
     }
 
@@ -36,7 +36,7 @@ class SpellEngineAuraInterruptTest {
         eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
         AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, null);
         assertTrue(p.auras.isEmpty());
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
     }
 
     @Test
@@ -48,7 +48,7 @@ class SpellEngineAuraInterruptTest {
         AuraRemoval.removeWithInterruptFlags(eng, p, 0, null);
         AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS, null);
         assertEquals(1, p.auras.size());
-        assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
+        assertEquals(Concealment.Visibility.GROUP_STEALTH, p.concealment.visibility());
     }
 
     @Test
@@ -63,7 +63,7 @@ class SpellEngineAuraInterruptTest {
         java.util.ArrayList<Integer> ops = new java.util.ArrayList<>();
         AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, (op, pl) -> ops.add(op));
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
-        assertEquals(Unit.Visibility.ON, p.visibility());
+        assertEquals(Concealment.Visibility.ON, p.concealment.visibility());
     }
 
     @Test

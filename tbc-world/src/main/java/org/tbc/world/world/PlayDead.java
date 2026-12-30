@@ -5,6 +5,7 @@ import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -37,7 +38,7 @@ public final class PlayDead {
         c.holdsBack = true;
         c.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0L);
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, c.getInt(UpdateFields.UNIT_FIELD_FLAGS) | OUT_OF_REACH);
-        c.applyStandState(STAND_STATE_DEAD);
+        c.posture.applyStandState(STAND_STATE_DEAD);
         Broadcaster.fields(map, c, UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1,
                 UpdateFields.UNIT_FIELD_HEALTH, UpdateFields.UNIT_FIELD_FLAGS, UpdateFields.UNIT_FIELD_BYTES_1);
         if (sound != 0) {
@@ -57,7 +58,7 @@ public final class PlayDead {
     }
 
     public static void standUp(GameMap map, Creature c) {
-        c.applyStandState(Unit.UNIT_STAND_STATE_STAND);
+        c.posture.applyStandState(Posture.UNIT_STAND_STATE_STAND);
         Broadcaster.fields(map, c, UpdateFields.UNIT_FIELD_BYTES_1, UpdateFields.UNIT_FIELD_HEALTH);
     }
 

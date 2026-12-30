@@ -1,6 +1,7 @@
 package org.tbc.world.content;
 
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Posture;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
@@ -23,7 +24,7 @@ public record CreatureAddon(int mount, int standState, int sheath, int emote, Li
     public void pose(Creature c) {
         c.mount(mount, true);
         if (standState != 0) {
-            c.applyStandState(standState);
+            c.posture.applyStandState(standState);
         }
         c.setInt(UpdateFields.UNIT_FIELD_BYTES_2, c.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & ~0xFF | sheath & 0xFF);
         if (emote != 0) {
@@ -33,8 +34,8 @@ public record CreatureAddon(int mount, int standState, int sheath, int emote, Li
 
     /** Unit::SetInCombatState and UnitAI::HandleMovementOnAttackStart: up, off the mount, and done with the emote. */
     public void readyToFight(Creature c) {
-        if (c.standState() == standState) {
-            c.applyStandState(Unit.UNIT_STAND_STATE_STAND);
+        if (c.posture.standState() == standState) {
+            c.posture.applyStandState(Posture.UNIT_STAND_STATE_STAND);
         }
         if (emote != 0 && c.getInt(UpdateFields.UNIT_NPC_EMOTESTATE) == emote) {
             c.setInt(UpdateFields.UNIT_NPC_EMOTESTATE, 0);

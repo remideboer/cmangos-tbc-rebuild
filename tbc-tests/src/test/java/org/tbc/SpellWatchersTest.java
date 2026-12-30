@@ -215,12 +215,12 @@ class SpellWatchersTest extends NpcScriptFixture {
                 new int[] {FOE, FOE, FOE}, new int[3]));
         world.spells.rules.put(mark, new SpellRules.Row(HUNTER, 0x400L, 0, 1f, 0f, 0, 0));
         cast(mark, foe);
-        assertEquals(110, foe.rangedAttackPowerAttackerBonus());
-        assertEquals(0, foe.meleeAttackPowerAttackerBonus());
+        assertEquals(110, foe.damageTaken.rangedAttackPowerAttackerBonus());
+        assertEquals(0, foe.damageTaken.meleeAttackPowerAttackerBonus());
         talent(TALENT, 3, HUNTER, script(5238, 60, 0L));
         cast(mark, foe);
-        assertEquals(110, foe.rangedAttackPowerAttackerBonus());
-        assertEquals(66, foe.meleeAttackPowerAttackerBonus());
+        assertEquals(110, foe.damageTaken.rangedAttackPowerAttackerBonus());
+        assertEquals(66, foe.damageTaken.meleeAttackPowerAttackerBonus());
     }
 
     /** TP-SL34-448: Reflective Shield. */

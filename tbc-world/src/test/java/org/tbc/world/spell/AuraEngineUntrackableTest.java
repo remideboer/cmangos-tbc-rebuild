@@ -22,7 +22,7 @@ class AuraEngineUntrackableTest {
         Player player = new Player();
         eng.apply(player, player, UNTRACKABLE);
         assertTrue(player.hasAura(999120));
-        assertTrue(player.hasVisFlagUntrackable());
+        assertTrue(player.concealment.hasVisFlagUntrackable());
     }
 
     @Test
@@ -31,7 +31,7 @@ class AuraEngineUntrackableTest {
         Player player = new Player();
         eng.apply(player, player, UNTRACKABLE);
         eng.auras().unapply(player, UNTRACKABLE);
-        assertFalse(player.hasVisFlagUntrackable());
+        assertFalse(player.concealment.hasVisFlagUntrackable());
     }
 
     @Test

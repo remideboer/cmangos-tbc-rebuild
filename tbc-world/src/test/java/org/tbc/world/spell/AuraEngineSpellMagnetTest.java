@@ -32,7 +32,7 @@ class AuraEngineSpellMagnetTest {
         ally.setHealth(100);
         eng.apply(totem, ally, MAGNET);
         assertTrue(ally.hasAura(999198));
-        assertTrue(ally.hasSpellMagnet());
+        assertTrue(ally.answers.hasSpellMagnet());
     }
 
     @Test
@@ -55,7 +55,7 @@ class AuraEngineSpellMagnetTest {
 
         assertEquals(200, ally.health());
         assertEquals(190, totem.health());
-        assertFalse(ally.hasSpellMagnet());
+        assertFalse(ally.answers.hasSpellMagnet());
     }
 
     @Test
@@ -75,7 +75,7 @@ class AuraEngineSpellMagnetTest {
         eng.apply(new Player(), ally, physical);
         assertEquals(190, ally.health());
         assertEquals(200, totem.health());
-        assertTrue(ally.hasSpellMagnet());
+        assertTrue(ally.answers.hasSpellMagnet());
     }
 
     @Test
@@ -87,7 +87,7 @@ class AuraEngineSpellMagnetTest {
         ally.setHealth(100);
         eng.apply(totem, ally, MAGNET);
         eng.auras().unapply(ally, MAGNET);
-        assertFalse(ally.hasSpellMagnet());
+        assertFalse(ally.answers.hasSpellMagnet());
     }
 
     @Test
@@ -98,7 +98,7 @@ class AuraEngineSpellMagnetTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(totem, dead, MAGNET);
-        assertFalse(dead.hasSpellMagnet());
+        assertFalse(dead.answers.hasSpellMagnet());
         new AuraEngine().apply(null, MAGNET);
         new AuraEngine().unapply(null, MAGNET);
     }
