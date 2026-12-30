@@ -12,7 +12,7 @@ import java.sql.SQLException;
  * <p>Changes when: the connection pool or its size changes.
  * <p>Works with: {@link Conf.DbInfo} (where the database is), and every class that runs SQL.
  */
-public final class DbPool implements AutoCloseable {
+public class DbPool implements AutoCloseable {
     private final HikariDataSource ds;
 
     public DbPool(Conf.DbInfo info, String poolName) {

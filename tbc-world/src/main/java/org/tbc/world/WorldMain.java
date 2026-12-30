@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.Conf;
 import org.tbc.common.DbPool;
+import org.tbc.world.gamedata.WorldDbPool;
 import org.tbc.world.debug.DebugMcpHost;
 import org.tbc.world.debug.DebugMcpStdio;
 import org.tbc.world.net.wow8606.WorldSocket;
@@ -44,11 +45,11 @@ public final class WorldMain {
             log.info("RA/SOAP stay off (vision-Out, TP-NEG)");
         }
         DbPool login = new DbPool(conf.db("LoginDatabaseInfo"), "world-login");
-        DbPool worldDb = new DbPool(conf.db("WorldDatabaseInfo"), "world-mangos");
+        WorldDbPool worldDb = new WorldDbPool(conf.db("WorldDatabaseInfo"), "world-mangos");
         DbPool chars = new DbPool(conf.db("CharacterDatabaseInfo"), "world-chars");
         DbPool logs = new DbPool(conf.db("LogsDatabaseInfo"), "world-logs");
         log.info("{}", BuildInfo.current().line());
-        World world = new World(conf, login, worldDb, chars);
+        World world = started(conf, login, worldDb, chars);
         org.tbc.world.HunterBeastControl.watchConf(confFile);
         world.testers.refreshAtStart(world);
         DebugMcpHost.attach(world, confFile);
@@ -86,6 +87,19 @@ public final class WorldMain {
             worldDb.close();
             chars.close();
             logs.close();
+        }
+    }
+
+    /** A server that lacks something it needs does not run at all: exit code 1, with every reason in the log. */
+    private static World started(Conf conf, DbPool login, WorldDbPool worldDb, DbPool chars) {
+        try {
+            World world = new World(conf, login, worldDb, chars);
+            worldDb.startIsOver();
+            return world;
+        } catch (IllegalStateException e) {
+            log.error("{}", e.getMessage(), e.getCause());
+            System.exit(1);
+            throw e;
         }
     }
 

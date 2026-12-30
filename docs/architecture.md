@@ -93,6 +93,7 @@ package is in its `package-info.java`. Full rule: `.cursor/rules/class-docs.mdc`
 | a table or column of our own | the next numbered file in `tbc-world/src/main/resources/db/<database>`, listed in `persist/OwnTables` | never edit a file that was released; one `ADD COLUMN` per statement (ADR-0005) |
 | a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterSavePersist`/`CharacterLoadSession`; add it to `CharacterRows`, or a deleted character leaves its rows behind; H2 round-trip test |
 | something about a spell from the world database | `gamedata/SpellTemplate`, filled by `SpellTemplateReader` | a rule takes it in `load(SpellTemplates)`; compare all spells on a full TBC-DB |
+| a column or table that a world database may lack | `gamedata/ChosenAbsence`, with what the server does instead | any other failed query stops the start (ADR-0006) |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |
 | something that happens to an NPC | a method on `ai/NpcEvents`, called from the world | never call `c.eventAi.on...` from outside `ai` |
 | a function for NPC scripts | `scripting/NpcApi` | `docs/features/lua-scripts.md`; `NpcLuaScriptTest`, `BossLuaScriptTest` |

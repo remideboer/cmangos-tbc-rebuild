@@ -11,6 +11,7 @@ behavior family, collaborator injection shape, or JaCoCo / ratchet policy for
 | [ADR-0003](0003-sql-behind-a-data-layer.md) | Only the data layer knows SQL | Accepted |
 | [ADR-0004](0004-one-reader-for-spell-template.md) | One class reads `spell_template` | Accepted |
 | [ADR-0005](0005-own-tables-in-numbered-sql-files.md) | Tables of our own come from numbered SQL files | Accepted |
+| [ADR-0006](0006-failed-query-stops-the-server.md) | A failed query for game content stops the server | Accepted |
 | [ADR-0015](0015-spell-model-of-our-own.md) | The spell model is ours, not a copy of the table | Accepted |
 
 ## When to write an ADR
