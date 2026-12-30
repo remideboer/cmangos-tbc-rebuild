@@ -42,7 +42,7 @@ class AuraEngineModSpellCritChanceSchoolTest {
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, 5f);
         eng.apply(player, player, HOLY_POWER);
-        eng.unapplyAura(player, SpellEngine.HOLY_POWER);
+        AuraRemoval.unapply(eng, player, SpellEngine.HOLY_POWER);
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1));
     }
 

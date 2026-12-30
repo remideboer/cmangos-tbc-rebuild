@@ -21,7 +21,7 @@ import java.util.function.BiConsumer;
  * much it is), {@link SchoolAbsorbs} (shields that take it), {@link AuraFarewells} (auras whose last tick is special),
  * {@code CasterArmorPolicy} (a Hero in heavy armor).
  */
-final class PeriodicAuraTicks {
+public final class PeriodicAuraTicks {
     private PeriodicAuraTicks() {
     }
 
@@ -538,5 +538,16 @@ final class PeriodicAuraTicks {
         b.putU32(amount);
         b.putFloat(multiplier);
         return b.array();
+    }
+
+    /**
+     * Amplitude tick: PERIODIC_DAMAGE / HoTs / food-drink. Eat/drink on the world pulse uses
+     * {@link EatDrink} so a full call here is one completed period.
+     */
+    public static void tick(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+        if (caster == null || target == null || sp == null || send == null) {
+            return;
+        }
+        tickKnown(eng, caster, target, sp, send);
     }
 }

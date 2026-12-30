@@ -8,6 +8,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.Passives;
@@ -124,8 +125,8 @@ class AuraFarewellsTest extends NpcScriptFixture {
         p.setHealth(1_000);
         wear(p, p, LIFEBLOOM);
         client.clear();
-        world.spells.cancelAura(p, LIFEBLOOM);
-        world.spells.unapplyAura(p, LIFEBLOOM);
+        AuraRemoval.cancel(p, LIFEBLOOM);
+        AuraRemoval.unapply(world.spells, p, LIFEBLOOM);
         run(8_000);
         assertEquals(0, packets(Opcodes.SMSG_SPELLHEALLOG).size());
     }
@@ -218,8 +219,8 @@ class AuraFarewellsTest extends NpcScriptFixture {
     }
 
     private void end(int spell) {
-        world.spells.cancelAura(p, spell);
-        world.spells.unapplyAura(p, spell);
+        AuraRemoval.cancel(p, spell);
+        AuraRemoval.unapply(world.spells, p, spell);
     }
 
     private static int armor(Unit unit) {

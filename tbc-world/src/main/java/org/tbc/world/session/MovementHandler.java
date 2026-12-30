@@ -6,6 +6,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.map.MapCoords;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.HunterTame;
 import org.tbc.world.world.FallOutOfWorld;
 import org.tbc.world.world.Falling;
 import org.tbc.world.world.Fright;
@@ -138,7 +139,7 @@ public final class MovementHandler {
             return;
         }
         if (player.x != ox || player.y != oy || player.z != oz) {
-            world.spells.interruptChannelOnMove(player, world.map(player.mapId, player.instanceId), s::send);
+            HunterTame.interruptOnMove(world.spells, world.map(player.mapId, player.instanceId), player, s::send);
         }
         m.stime = (int) world.nowMs();
         WowBuffer echo = new WowBuffer(64);

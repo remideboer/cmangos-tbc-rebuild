@@ -38,7 +38,7 @@ class AuraEngineAddPctModifierTest {
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
         eng.apply(player, player, PCT_COST);
-        SpellEngine.takePower(player, PAID_SPELL, null);
+        SpellPowerCost.takePower(player, PAID_SPELL, null);
         assertEquals(70, player.getInt(UpdateFields.UNIT_FIELD_POWER1));
     }
 

@@ -33,7 +33,7 @@ class AuraEngineTrackCreaturesTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, TRACK_BEASTS);
-        eng.unapplyAura(player, SpellEngine.TRACK_BEASTS);
+        AuraRemoval.unapply(eng, player, SpellEngine.TRACK_BEASTS);
         assertEquals(0, player.getInt(UpdateFields.PLAYER_TRACK_CREATURES) & BEAST_BIT);
     }
 

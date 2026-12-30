@@ -97,6 +97,8 @@
                 <include>org/tbc/world/spell/effects/*</include>
                 <include>org/tbc/world/spell/DirectDamage*</include>
                 <include>org/tbc/world/spell/DirectHeal*</include>
+                <include>org/tbc/world/spell/AuraLanding*</include>
+                <include>org/tbc/world/spell/EatDrink*</include>
                 <include>org/tbc/world/spell/SpellCastTargets*</include>
                 <include>org/tbc/world/content/Content*</include>
                 <include>org/tbc/world/content/Vendor*</include>
@@ -115,6 +117,8 @@
                     <include>org.tbc.world.spell.effects.*</include>
                     <include>org.tbc.world.spell.DirectDamage</include>
                     <include>org.tbc.world.spell.DirectHeal</include>
+                    <include>org.tbc.world.spell.AuraLanding</include>
+                    <include>org.tbc.world.spell.EatDrink</include>
                     <include>org.tbc.world.spell.SpellCastTargets</include>
                     <include>org.tbc.world.content.Content</include>
                     <include>org.tbc.world.content.Vendor</include>

@@ -37,7 +37,7 @@ class AuraEngineModPowerCostSchoolTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, FROST_FOCUS);
-        eng.unapplyAura(player, SpellEngine.FROST_FOCUS);
+        AuraRemoval.unapply(eng, player, SpellEngine.FROST_FOCUS);
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_POWER_COST_MODIFIER + 4));
     }
 

@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEngineInebriateTest {
     @Test
     void applyInebriateWhenPlayerShouldAddDrunkAndCap() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_INEBRIATE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_INEBRIATE));
         Player p = new Player();
         SpellEngine.SpellInfo grog = new SpellEngine.SpellInfo(
                 22789, SpellEngine.EFFECT_INEBRIATE, 0, 0, 0, 1, 1, 0f);

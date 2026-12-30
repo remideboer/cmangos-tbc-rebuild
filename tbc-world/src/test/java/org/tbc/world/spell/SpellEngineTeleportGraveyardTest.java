@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.session.DeathHandler;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineTeleportGraveyardTest {
     @Test
     void applyTeleportGraveyardWhenBattlegroundShouldNearTeleportToClosestGrave() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TELEPORT_GRAVEYARD));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TELEPORT_GRAVEYARD));
         Player p = new Player();
         p.team = GraveyardManager.ALLIANCE;
         p.mapId = 489;

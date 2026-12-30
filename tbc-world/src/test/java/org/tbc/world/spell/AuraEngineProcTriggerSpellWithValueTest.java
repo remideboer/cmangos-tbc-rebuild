@@ -62,7 +62,7 @@ class AuraEngineProcTriggerSpellWithValueTest {
         map.add(victim);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.procMelee(attacker, map, victim, false, last::put);
+        SpellMeleeProcs.procMelee(eng, attacker, map, victim, false, last::put);
 
         assertEquals(75, victim.health());
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
@@ -87,7 +87,7 @@ class AuraEngineProcTriggerSpellWithValueTest {
         map.add(victim);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.procMelee(attacker, map, victim, true, last::put);
+        SpellMeleeProcs.procMelee(eng, attacker, map, victim, true, last::put);
 
         assertEquals(100, victim.health());
     }

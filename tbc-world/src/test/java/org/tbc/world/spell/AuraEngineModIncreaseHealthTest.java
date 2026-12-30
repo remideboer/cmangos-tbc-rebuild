@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
@@ -62,7 +61,7 @@ class AuraEngineModIncreaseHealthTest {
         Creature pet = new Creature();
         pet.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         eng.apply(new Player(), pet, PET_HARDINESS);
-        eng.unapplyAura(pet, SpellEngine.PET_HARDINESS);
+        AuraRemoval.unapply(eng, pet, SpellEngine.PET_HARDINESS);
         assertEquals(100, pet.maxHealth());
     }
 }

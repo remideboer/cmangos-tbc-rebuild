@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.TriggerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,7 @@ class SpellEngineSummonRafFriendTest {
     @Test
     void applySummonRafFriendWhenFriendOnlineShouldCastNestedOnFriend() {
         SpellEngine eng = SpellEngine.alwaysHit();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SUMMON_RAF_FRIEND));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON_RAF_FRIEND));
         Player caster = new Player();
         caster.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         caster.setHealth(50);

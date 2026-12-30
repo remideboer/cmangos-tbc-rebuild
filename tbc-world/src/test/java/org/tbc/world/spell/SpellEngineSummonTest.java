@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineSummonTest {
     @Test
     void applySummonWhenPlayerShouldPlaceKilroggAtCaster() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SUMMON));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON));
         Player p = new Player();
         p.guid = 11;
         p.relocate(4f, 5f, 6f, 1.2f);

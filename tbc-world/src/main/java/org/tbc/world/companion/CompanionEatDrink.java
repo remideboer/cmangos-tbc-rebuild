@@ -10,7 +10,9 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.EatDrink;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 
@@ -64,7 +66,7 @@ public final class CompanionEatDrink {
         if (!resting(world, body) && !body.isSitState()) {
             return;
         }
-        world.spells.removeAurasWithInterruptFlags(body, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS,
+        AuraRemoval.removeWithInterruptFlags(world.spells, body, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS,
                 emit(world, owner, body));
         if (body.isSitState()) {
             body.stand();
@@ -139,7 +141,7 @@ public final class CompanionEatDrink {
                 continue;
             }
             SpellEngine.SpellInfo sp = world.spells.info(tpl.spellId[i]);
-            if (sp == null || !world.spells.eatDrinkRegen(sp) || food != isFood(sp)) {
+            if (sp == null || !EatDrink.is(world.spells, sp) || food != isFood(sp)) {
                 continue;
             }
             int amount = (sp.minDmg() + sp.maxDmg()) / 2;
@@ -169,7 +171,7 @@ public final class CompanionEatDrink {
         }
         for (Unit.Aura aura : body.auras) {
             SpellEngine.SpellInfo sp = world.spells.info(aura.spellId());
-            if (sp != null && world.spells.eatDrinkRegen(sp) && food == isFood(sp)) {
+            if (sp != null && EatDrink.is(world.spells, sp) && food == isFood(sp)) {
                 return true;
             }
         }

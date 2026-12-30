@@ -142,7 +142,7 @@ public final class SpellMods {
     /** For an effect that acts at once. An aura gets its amount in {@link AuraModifiers}. */
     static SpellInfo direct(SpellEngine e, Unit caster, SpellInfo sp) {
         return sp.effect() == SpellEngine.EFFECT_APPLY_AURA || caster == null
-                || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()) ? sp
+                || AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()) ? sp
                 : settled(e, ScriptedAmounts.ofCaster(caster, valued(e, caster, sp, AuraModifiers.index(e, sp)),
                         AuraModifiers.index(e, sp)));
     }

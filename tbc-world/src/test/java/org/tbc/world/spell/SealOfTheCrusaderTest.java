@@ -48,7 +48,7 @@ class SealOfTheCrusaderTest {
         assertEquals((140f + attackPowerDamage) * 100f / 140f,
                 player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
 
-        spells.unapplyAura(player, SEAL_OF_THE_CRUSADER);
+        AuraRemoval.unapply(spells, player, SEAL_OF_THE_CRUSADER);
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
         assertEquals(140f, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));

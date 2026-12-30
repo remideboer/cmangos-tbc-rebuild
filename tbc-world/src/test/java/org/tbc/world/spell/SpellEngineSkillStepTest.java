@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.LearningEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,7 @@ class SpellEngineSkillStepTest {
     @Test
     void applySkillStepWhenPlayerShouldLearnBlacksmithingStep() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SKILL_STEP));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SKILL_STEP));
         Player p = new Player();
         SpellEngine.SpellInfo apprentice = new SpellEngine.SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 1, 1, 0f, 164);

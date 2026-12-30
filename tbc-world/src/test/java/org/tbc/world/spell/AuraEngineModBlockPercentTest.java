@@ -36,7 +36,7 @@ class AuraEngineModBlockPercentTest {
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE, 5f);
         eng.apply(player, player, SHIELD_BLOCK);
-        eng.unapplyAura(player, SpellEngine.SHIELD_BLOCK);
+        AuraRemoval.unapply(eng, player, SpellEngine.SHIELD_BLOCK);
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE));
     }
 

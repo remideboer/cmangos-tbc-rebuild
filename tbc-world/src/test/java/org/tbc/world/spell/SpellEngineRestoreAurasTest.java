@@ -12,13 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Player::_LoadAuras — reapply persisted holders after logout copy.
- * TP-SL07-017 domain coverage for {@link SpellEngine#restorePersistedAuras}.
+ * TP-SL07-017 domain coverage for {@link PersistedAuraRestore#restore}.
  */
 class SpellEngineRestoreAurasTest {
 
     @Test
     void restorePersistedAurasWhenNullShouldNoOp() {
-        new SpellEngine().restorePersistedAuras(null, 1_000L);
+        PersistedAuraRestore.restore(new SpellEngine(), null, 1_000L);
     }
 
     @Test
@@ -31,7 +31,7 @@ class SpellEngineRestoreAurasTest {
         int armorBefore = p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES);
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, SpellEngine.FROST_ARMOR_DURATION_MS, 1, 0,
                 60_000L, 0, 0, p.guid));
-        engine.restorePersistedAuras(p, 1_000L);
+        PersistedAuraRestore.restore(engine, p, 1_000L);
         assertTrue(p.hasAura(SpellEngine.FROST_ARMOR));
         assertEquals(SpellEngine.FROST_ARMOR, p.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(armorBefore + 30, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
@@ -45,7 +45,7 @@ class SpellEngineRestoreAurasTest {
         p.level = 1;
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 1_000, 1, 0, 500L, 0, 0, p.guid));
         AuraSlots.applyVisible(p, SpellEngine.FROST_ARMOR, 1, 1);
-        engine.restorePersistedAuras(p, 1_000L);
+        PersistedAuraRestore.restore(engine, p, 1_000L);
         assertFalse(p.hasAura(SpellEngine.FROST_ARMOR));
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_AURA));
     }
@@ -56,7 +56,7 @@ class SpellEngineRestoreAurasTest {
         Player p = new Player();
         p.guid = 4;
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 1_000, 1, 0, 500L, 0, 0, p.guid));
-        engine.restorePersistedAuras(p, 1_000L);
+        PersistedAuraRestore.restore(engine, p, 1_000L);
         assertFalse(p.hasAura(SpellEngine.FROST_ARMOR));
     }
 
@@ -67,7 +67,7 @@ class SpellEngineRestoreAurasTest {
         p.guid = 3;
         p.level = 1;
         p.auras.add(new Unit.Aura(999_001, 0, 1));
-        engine.restorePersistedAuras(p, 0L);
+        PersistedAuraRestore.restore(engine, p, 0L);
         assertTrue(p.hasAura(999_001));
         assertEquals(999_001, p.getInt(UpdateFields.UNIT_FIELD_AURA));
     }
@@ -82,7 +82,7 @@ class SpellEngineRestoreAurasTest {
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, SpellEngine.FROST_ARMOR_DURATION_MS, 1, 0,
                 60_000L, 0, 0, p.guid));
         AuraSlots.applyVisible(p, SpellEngine.FROST_ARMOR, 1, 1);
-        engine.restorePersistedAuras(p, 1_000L);
+        PersistedAuraRestore.restore(engine, p, 1_000L);
         assertEquals(SpellEngine.FROST_ARMOR, p.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_AURA + 1), "no duplicate slot");
     }
@@ -102,7 +102,7 @@ class SpellEngineRestoreAurasTest {
         int armorBefore = p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES);
         int holyBefore = p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1);
         p.auras.add(new Unit.Aura(900_168, 30_000, 1, 0, 60_000L, 0, 0, p.guid));
-        engine.restorePersistedAuras(p, 1_000L);
+        PersistedAuraRestore.restore(engine, p, 1_000L);
         assertEquals(armorBefore + 10, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(holyBefore + 5, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1));
     }
@@ -115,7 +115,7 @@ class SpellEngineRestoreAurasTest {
         p.level = 1;
         // expireAt in the past, but nowMs 0 means login clock not set — keep.
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 1_000, 1, 0, 500L, 0, 0, p.guid));
-        engine.restorePersistedAuras(p, 0L);
+        PersistedAuraRestore.restore(engine, p, 0L);
         assertTrue(p.hasAura(SpellEngine.FROST_ARMOR));
     }
 
@@ -128,7 +128,7 @@ class SpellEngineRestoreAurasTest {
         p.applyCreateFields();
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, SpellEngine.FROST_ARMOR_DURATION_MS, 1, 0,
                 0L, 0, 0, p.guid));
-        engine.restorePersistedAuras(p, 10_000L);
+        PersistedAuraRestore.restore(engine, p, 10_000L);
         Unit.Aura a = p.auras.stream().filter(x -> x.spellId() == SpellEngine.FROST_ARMOR).findFirst().orElseThrow();
         assertEquals(10_000L + SpellEngine.FROST_ARMOR_DURATION_MS, a.expireAtMs());
     }
@@ -142,7 +142,7 @@ class SpellEngineRestoreAurasTest {
         p.applyCreateFields();
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, SpellEngine.FROST_ARMOR_DURATION_MS, 1, 0,
                 0L, 3_000, 0, p.guid));
-        engine.restorePersistedAuras(p, 10_000L);
+        PersistedAuraRestore.restore(engine, p, 10_000L);
         Unit.Aura a = p.auras.stream().filter(x -> x.spellId() == SpellEngine.FROST_ARMOR).findFirst().orElseThrow();
         assertEquals(13_000L, a.nextTickAtMs());
     }
@@ -154,7 +154,7 @@ class SpellEngineRestoreAurasTest {
         p.guid = 13;
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, SpellEngine.FROST_ARMOR_DURATION_MS, 1, 0,
                 0L, 0, 0, p.guid));
-        engine.restorePersistedAuras(p, 0L);
+        PersistedAuraRestore.restore(engine, p, 0L);
         Unit.Aura a = p.auras.stream().filter(x -> x.spellId() == SpellEngine.FROST_ARMOR).findFirst().orElseThrow();
         assertEquals(0L, a.expireAtMs(), "nowMs 0 leaves expire unset");
     }
@@ -171,7 +171,7 @@ class SpellEngineRestoreAurasTest {
                 60_000L, 0, 0, p.guid));
         java.util.ArrayList<Integer> ops = new java.util.ArrayList<>();
         java.util.concurrent.atomic.AtomicReference<byte[]> dur = new java.util.concurrent.atomic.AtomicReference<>();
-        engine.sendPersistedAuraDurations(p, 10_000L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(p, 10_000L, (op, payload) -> {
             ops.add(op);
             if (op == Opcodes.SMSG_UPDATE_AURA_DURATION) {
                 dur.set(payload);
@@ -185,30 +185,30 @@ class SpellEngineRestoreAurasTest {
     @Test
     void sendPersistedAuraDurationsWhenNullOrPermanentShouldNoOp() {
         SpellEngine engine = new SpellEngine();
-        engine.sendPersistedAuraDurations(null, 1_000L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(null, 1_000L, (op, payload) -> {
             throw new AssertionError("no send");
         });
         Player p = new Player();
         p.guid = 10;
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 0L, 0, 0, p.guid));
-        engine.sendPersistedAuraDurations(p, 1_000L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(p, 1_000L, (op, payload) -> {
             throw new AssertionError("permanent skip");
         });
-        engine.sendPersistedAuraDurations(p, 0L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(p, 0L, (op, payload) -> {
             throw new AssertionError("nowMs 0 skip");
         });
         p.auras.clear();
         AuraSlots.applyVisible(p, SpellEngine.FROST_ARMOR, 1, 1);
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 1_000, 1, 0, 500L, 0, 0, p.guid));
-        engine.sendPersistedAuraDurations(p, 1_000L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(p, 1_000L, (op, payload) -> {
             throw new AssertionError("already expired skip");
         });
         org.tbc.world.entity.Creature c = new org.tbc.world.entity.Creature();
         c.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 1_000, 1, 0, 60_000L, 0, 0, 0));
-        engine.sendPersistedAuraDurations(c, 1_000L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(c, 1_000L, (op, payload) -> {
             throw new AssertionError("creature skip");
         });
-        engine.sendPersistedAuraDurations(p, 1_000L, null);
+        PersistedAuraRestore.sendDurations(p, 1_000L, null);
     }
 
     @Test
@@ -220,7 +220,7 @@ class SpellEngineRestoreAurasTest {
         AuraSlots.applyVisible(p, SpellEngine.FROST_ARMOR, 1, 1);
         p.auras.add(new Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 60_000L, 0, 0, p.guid));
         java.util.concurrent.atomic.AtomicReference<byte[]> dur = new java.util.concurrent.atomic.AtomicReference<>();
-        engine.sendPersistedAuraDurations(p, 10_000L, (op, payload) -> {
+        PersistedAuraRestore.sendDurations(p, 10_000L, (op, payload) -> {
             if (op == Opcodes.SMSG_UPDATE_AURA_DURATION) {
                 dur.set(payload);
             }

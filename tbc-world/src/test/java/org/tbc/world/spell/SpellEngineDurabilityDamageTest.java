@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +15,7 @@ class SpellEngineDurabilityDamageTest {
     @Test
     void applyDurabilityDamageWhenEquippedSlotShouldSubtractPoints() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DURABILITY_DAMAGE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DURABILITY_DAMAGE));
         Player p = new Player();
         Item sword = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         sword.bag = 0;

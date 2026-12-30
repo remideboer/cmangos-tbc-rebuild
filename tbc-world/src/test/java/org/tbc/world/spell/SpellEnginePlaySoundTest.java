@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PlayerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEnginePlaySoundTest {
     @Test
     void applyPlaySoundWhenPlayerTargetShouldEncodeSoundId() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_PLAY_SOUND));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_PLAY_SOUND));
         Player target = new Player();
         SpellEngine.SpellInfo jungle = new SpellEngine.SpellInfo(
                 49963, SpellEngine.EFFECT_PLAY_SOUND, 0, 0, 0, 0, 0, 0f, 7294);

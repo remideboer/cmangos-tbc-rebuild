@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PetEffects;
 
 import java.util.ArrayList;
@@ -39,7 +40,7 @@ class SpellEngineTameCreatureTest {
                 despawned.add(c);
             }
         };
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TAME_CREATURE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TAME_CREATURE));
         Player hunter = new Player();
         hunter.clazz = Player.CLASS_HUNTER;
         Creature beast = new Creature();

@@ -52,11 +52,11 @@ class SpellEngineEffectGuardsTest {
         SpellEngine.SpellInfo stun = new SpellEngine.SpellInfo(
                 853, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 2, 0, 0, 0, 30f);
         for (int i = 0; i < 3; i++) {
-            eng.applyAuraEffect(caster, target, stun, 1_000L + i);
+            AuraLanding.land(eng, caster, target, stun, 1_000L + i);
             assertTrue(target.hasAura(853));
             target.auras.clear();
         }
-        assertEquals(0, eng.applyAuraEffect(caster, target, stun, 2_000L));
+        assertEquals(0, AuraLanding.land(eng, caster, target, stun, 2_000L));
         assertFalse(target.hasAura(853));
     }
 

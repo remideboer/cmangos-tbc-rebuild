@@ -9,6 +9,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.Channels;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
@@ -317,8 +318,8 @@ class MindControlTest extends NpcScriptFixture {
     void shouldEndTheChannelWhenTheAuraIsTakenAway() {
         control();
 
-        world.spells.cancelAura(guard, MIND_CONTROL);
-        world.spells.unapplyAura(guard, MIND_CONTROL);
+        AuraRemoval.cancel(guard, MIND_CONTROL);
+        AuraRemoval.unapply(world.spells, guard, MIND_CONTROL);
         run(300);
 
         assertFalse(p.channeling);

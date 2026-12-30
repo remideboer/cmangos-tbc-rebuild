@@ -23,7 +23,7 @@ class SpellEngineAuraInterruptTest {
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
-        eng.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, null);
+        AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, null);
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
         assertEquals(Unit.Visibility.ON, p.visibility());
         assertTrue(vis.get() >= 1);
@@ -34,7 +34,7 @@ class SpellEngineAuraInterruptTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
-        eng.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, null);
+        AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, null);
         assertTrue(p.auras.isEmpty());
         assertEquals(Unit.Visibility.ON, p.visibility());
     }
@@ -44,9 +44,9 @@ class SpellEngineAuraInterruptTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
-        eng.removeAurasWithInterruptFlags(null, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, null);
-        eng.removeAurasWithInterruptFlags(p, 0, null);
-        eng.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS, null);
+        AuraRemoval.removeWithInterruptFlags(eng, null, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, null);
+        AuraRemoval.removeWithInterruptFlags(eng, p, 0, null);
+        AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS, null);
         assertEquals(1, p.auras.size());
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
     }
@@ -61,7 +61,7 @@ class SpellEngineAuraInterruptTest {
         AuraSlots.clearVisible(p, slot);
         assertTrue(AuraSlots.slotOf(p, SpellEngine.SPELL_STEALTH) < 0);
         java.util.ArrayList<Integer> ops = new java.util.ArrayList<>();
-        eng.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, (op, pl) -> ops.add(op));
+        AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, (op, pl) -> ops.add(op));
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
         assertEquals(Unit.Visibility.ON, p.visibility());
     }
@@ -74,7 +74,7 @@ class SpellEngineAuraInterruptTest {
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
         assertTrue(AuraSlots.slotOf(p, SpellEngine.SPELL_STEALTH) >= 0);
         java.util.ArrayList<Integer> ops = new java.util.ArrayList<>();
-        eng.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, (op, pl) -> ops.add(op));
+        AuraRemoval.removeWithInterruptFlags(eng, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, (op, pl) -> ops.add(op));
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_STEALTH));
         assertTrue(AuraSlots.slotOf(p, SpellEngine.SPELL_STEALTH) < 0);
         assertFalse(ops.isEmpty());

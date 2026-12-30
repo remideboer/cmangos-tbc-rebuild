@@ -553,13 +553,13 @@ public final class WeaponEnchants {
         int healed = unit.heals.since(before);
         if (healed > 0) {
             toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                    e.encodeHealLog(unit.guid, attacker.guid, sp.id(), healed, unit.heals.critSince(before)));
+                    SpellCastPackets.encodeHealLog(unit.guid, attacker.guid, sp.id(), healed, unit.heals.critSince(before)));
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(unit, UpdateFields.UNIT_FIELD_HEALTH));
             toSet.accept(hp.opcode(), hp.payload());
         }
         if (sp.effect() == SpellEngine.EFFECT_ENERGIZE && bars.gained(sp.misc()) > 0) {
             toSet.accept(Opcodes.SMSG_SPELLENERGIZELOG,
-                    e.encodeEnergizeLog(unit.guid, attacker.guid, sp.id(), sp.misc(), bars.gained(sp.misc())));
+                    SpellCastPackets.encodeEnergizeLog(unit.guid, attacker.guid, sp.id(), sp.misc(), bars.gained(sp.misc())));
         }
         bars.send(toSet);
     }

@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import java.util.List;
 
@@ -21,7 +22,7 @@ class SpellEngineUnreachableEffectsTest {
     void knownEffectWhenIdHasNo8606SpellShouldBeFalse() {
         SpellEngine eng = new SpellEngine();
         for (int id : NO_8606_SPELL) {
-            assertFalse(eng.knownEffect(id), "effect " + id + " has no 8606 spell; must not be cataloged");
+            assertFalse(EffectTable.known(id), "effect " + id + " has no 8606 spell; must not be cataloged");
         }
     }
 }

@@ -38,7 +38,7 @@ public final class AddonAuras {
             all.addAll(extras);
         }
         all.removeIf(sp -> sp.effect() != SpellEngine.EFFECT_APPLY_AURA
-                && !SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()));
+                && !AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()));
         return all;
     }
 }

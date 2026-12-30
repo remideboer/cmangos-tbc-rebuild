@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,7 +14,7 @@ class SpellEngineInstakillTest {
     @Test
     void applyInstakillWhenLivingTargetShouldSetHealthToZero() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_INSTAKILL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_INSTAKILL));
         Player caster = new Player();
         Creature target = new Creature();
         target.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 100);

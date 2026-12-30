@@ -332,7 +332,7 @@ public final class SpellRules {
      * player it keeps its fallback duration.
      */
     boolean permanent(Unit caster, Unit holder, SpellEngine.SpellInfo sp) {
-        return SpellEngine.areaAuraPermanent(sp)
+        return AuraLanding.areaAuraPermanent(sp)
                 || lasting.contains(sp.id()) && sp.durationMs() <= 0 && (npc(caster) && npc(holder)
                 || ThreatModifiers.characterOf(caster) != null && auraTargets.positive(sp.id()));
     }

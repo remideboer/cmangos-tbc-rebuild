@@ -47,7 +47,7 @@ class AuraEnginePeriodicDummyTest {
         target.guid = 1L;
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         target.setHealth(40);
-        eng.tickPeriodic(target, target, eng.info(HAUNTING_SPIRITS), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, target, target, eng.info(HAUNTING_SPIRITS), (op, payload) -> { });
         assertEquals(60, target.health());
     }
 
@@ -59,7 +59,7 @@ class AuraEnginePeriodicDummyTest {
         target.guid = 1L;
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         target.setHealth(40);
-        eng.tickPeriodic(target, target, eng.info(HAUNTING_SPIRITS), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, target, target, eng.info(HAUNTING_SPIRITS), (op, payload) -> { });
         assertEquals(40, target.health());
     }
 
@@ -73,7 +73,7 @@ class AuraEnginePeriodicDummyTest {
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(40);
-        eng.tickPeriodic(target, target, eng.info(900_347), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, target, target, eng.info(900_347), (op, payload) -> { });
         assertEquals(40, target.health());
     }
 }

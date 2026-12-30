@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PetEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,7 +20,7 @@ class SpellEngineSummonPetTest {
     @Test
     void applySummonPetWhenWarlockShouldCreateImpFromMisc() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SUMMON_PET));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON_PET));
         Player lock = new Player();
         lock.clazz = Player.CLASS_WARLOCK;
         SpellEngine.SpellInfo imp = new SpellEngine.SpellInfo(

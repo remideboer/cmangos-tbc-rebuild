@@ -36,7 +36,7 @@ final class EarthShields {
         int healed = holder.heals.since(before);
         if (healed > 0) {
             GroundAreas.broadcast(map, holder, Opcodes.SMSG_SPELLHEALLOG,
-                    e.encodeHealLog(holder.guid, holder.guid, HEAL, healed, holder.heals.critSince(before)));
+                    SpellCastPackets.encodeHealLog(holder.guid, holder.guid, HEAL, healed, holder.heals.critSince(before)));
         }
         sheet.send(map);
     }

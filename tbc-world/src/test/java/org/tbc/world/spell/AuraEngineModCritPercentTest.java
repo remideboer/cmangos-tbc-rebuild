@@ -43,7 +43,7 @@ class AuraEngineModCritPercentTest {
         player.setFloat(UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE, 5f);
         player.setFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE, 5f);
         eng.apply(player, player, RECKLESSNESS);
-        eng.unapplyAura(player, SpellEngine.RECKLESSNESS);
+        AuraRemoval.unapply(eng, player, SpellEngine.RECKLESSNESS);
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_OFFHAND_CRIT_PERCENTAGE));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_RANGED_CRIT_PERCENTAGE));

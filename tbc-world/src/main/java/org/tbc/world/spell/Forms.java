@@ -380,4 +380,24 @@ public final class Forms {
         }
         return mask;
     }
+
+    /**
+     * Player::_LoadAuras: warrior without SPELL_AURA_MOD_SHAPESHIFT casts SPELL_ID_PASSIVE_BATTLE_STANCE 2457.
+     * Heroes who learned 2457 from quest 90001 also get the form (class stays CLASS_CLASSLESS).
+     * nowMs 0 so the holder is permanent (stance lasts until another shapeshift).
+     */
+    public static void startInBattleStance(SpellEngine e, Player p) {
+        if (p == null || p.shapeshiftForm() != Unit.FORM_NONE) {
+            return;
+        }
+        boolean warrior = p.clazz == Player.CLASS_WARRIOR;
+        boolean knowsStance = p.spells.contains(SpellEngine.SPELL_BATTLE_STANCE);
+        if (!warrior && !knowsStance) {
+            return;
+        }
+        if (!knowsStance) {
+            p.spells.add(SpellEngine.SPELL_BATTLE_STANCE);
+        }
+        e.apply(p, p, e.info(SpellEngine.SPELL_BATTLE_STANCE), 0L);
+    }
 }

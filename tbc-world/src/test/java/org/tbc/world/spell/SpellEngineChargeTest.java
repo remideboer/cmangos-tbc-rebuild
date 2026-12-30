@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineChargeTest {
     @Test
     void applyChargeWhenTargetShouldRelocateCasterToTarget() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_CHARGE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_CHARGE));
         Player caster = new Player();
         caster.relocate(0f, 0f, 0f, 0f);
         Creature target = new Creature();

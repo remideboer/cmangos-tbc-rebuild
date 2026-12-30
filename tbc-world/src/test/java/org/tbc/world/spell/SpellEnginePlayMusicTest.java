@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +15,7 @@ class SpellEnginePlayMusicTest {
     @Test
     void applyPlayMusicWhenPlayerTargetShouldEncodeSoundId() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_PLAY_MUSIC));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_PLAY_MUSIC));
         Player target = new Player();
         SpellEngine.SpellInfo music = new SpellEngine.SpellInfo(
                 46852, SpellEngine.EFFECT_PLAY_MUSIC, 0, 0, 0, 0, 0, 0f, 12319);

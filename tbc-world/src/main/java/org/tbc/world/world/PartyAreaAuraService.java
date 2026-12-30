@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.spell.PartyAreaAuraUpdate;
 import org.tbc.world.spell.SpellEngine;
 
 import java.util.Collection;
@@ -14,10 +15,10 @@ public final class PartyAreaAuraService {
     public static void update(Collection<GameMap> maps, SpellEngine spells) {
         for (GameMap m : maps) {
             for (Player p : m.players()) {
-                spells.updatePartyAreaAuras(p, m);
+                PartyAreaAuraUpdate.update(spells, p, m);
             }
             for (Creature totem : spells.rules.totems.on(m)) {
-                spells.updatePartyAreaAuras(totem, m);
+                PartyAreaAuraUpdate.update(spells, totem, m);
             }
             if (m.players().isEmpty() && m.controlledPets().isEmpty()) {
                 continue;
@@ -25,7 +26,7 @@ public final class PartyAreaAuraService {
             // was a scan over every creature of the map (~5-6 ms per tick on a full world)
             for (Creature c : m.controlledPets()) {
                 if (c.playerControlledPet) {
-                    spells.updatePartyAreaAuras(c, m);
+                    PartyAreaAuraUpdate.update(spells, c, m);
                 }
             }
         }

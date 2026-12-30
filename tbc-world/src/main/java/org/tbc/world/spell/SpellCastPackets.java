@@ -1,9 +1,10 @@
 package org.tbc.world.spell;
 
+import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Unit;
+
 import java.util.List;
 import java.util.Map;
-
-import org.tbc.common.WowBuffer;
 
 /**
  * Writes what clients see of a cast: start, launch, a miss, healing and damage (SMSG_SPELL_START, SMSG_SPELL_GO and
@@ -13,7 +14,7 @@ import org.tbc.common.WowBuffer;
  * <p>Works with: {@link SpellCastTargets} (the block with the targets), {@link SpellCastFinish}, {@link MeleeAbility}
  * and {@link Drains} (send them).
  */
-final class SpellCastPackets {
+public final class SpellCastPackets {
     private static final int CAST_FLAG_AMMO = 0x20;
     /** SpellDefines.h CAST_FLAG_UNKNOWN7: the first guid is the cast item, which starts its cooldown in the client. */
     static final int CAST_FLAG_CAST_ITEM = 0x40;
@@ -23,12 +24,12 @@ final class SpellCastPackets {
 
     private SpellCastPackets() {}
 
-    static byte[] encodeStart(long caster, int spellId, int castCount, SpellCastTargets targets) {
+    public static byte[] encodeStart(long caster, int spellId, int castCount, SpellCastTargets targets) {
         return encodeStart(caster, spellId, castCount, 0, targets);
     }
 
     /** spell.md SMSG_SPELL_START: cast item or caster packed, caster packed, spellId, castCount, castFlags, timer (ms), targets. */
-    static byte[] encodeStart(long caster, int spellId, int castCount, int timerMs, SpellCastTargets targets) {
+    public static byte[] encodeStart(long caster, int spellId, int castCount, int timerMs, SpellCastTargets targets) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(targets.castItemGuid != 0 ? targets.castItemGuid : caster);
         b.putPackedGuid(caster);
@@ -41,17 +42,21 @@ final class SpellCastPackets {
         return b.array();
     }
 
-    static byte[] encodeGo(long caster, long hit, int spellId, long nowMs, SpellCastTargets targets) {
+    public static byte[] encodeGo(long caster, long hit, int spellId, long nowMs, SpellCastTargets targets) {
         return encodeGo(caster, hit, spellId, nowMs, targets, 0);
     }
 
-    static byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
+    public static byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
         return missInfo == 0 ? encodeGo(caster, List.of(target), Map.of(), spellId, nowMs, targets)
                 : encodeGo(caster, List.of(), Map.of(target, missInfo), spellId, nowMs, targets);
     }
 
+    public static byte[] encodeGo(long caster, List<Unit> hits, int spellId, long nowMs, SpellCastTargets targets) {
+        return encodeGo(caster, hits.stream().map(u -> u.guid).toList(), Map.of(), spellId, nowMs, targets);
+    }
+
     /** {@code misses}: who the spell missed, with the SpellMissInfo. */
-    static byte[] encodeGo(long caster, List<Long> hits, Map<Long, Integer> misses, int spellId, long nowMs,
+    public static byte[] encodeGo(long caster, List<Long> hits, Map<Long, Integer> misses, int spellId, long nowMs,
                            SpellCastTargets targets) {
         WowBuffer b = new WowBuffer(80);
         b.putPackedGuid(targets.castItemGuid != 0 ? targets.castItemGuid : caster);
@@ -89,11 +94,11 @@ final class SpellCastPackets {
     /** SharedDefines.h SpellHitType: the client writes "crits" instead of "hits". */
     static final int SPELL_HIT_TYPE_CRIT = 0x02;
 
-    static byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
+    public static byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
         return encodeSpellLogMiss(spellId, caster, target, SpellEngine.SPELL_MISS_RESIST);
     }
 
-    static byte[] encodeSpellLogMiss(int spellId, long caster, long target, int missInfo) {
+    public static byte[] encodeSpellLogMiss(int spellId, long caster, long target, int missInfo) {
         WowBuffer b = new WowBuffer(32);
         b.putU32(spellId);
         b.putU64(caster);
@@ -105,7 +110,7 @@ final class SpellCastPackets {
     }
 
     /** Unit::SendEnergizeSpellLog — packed victim, packed caster, spellId, powerType, amount. */
-    static byte[] encodeEnergizeLog(long victim, long caster, int spellId, int powerType, int amount) {
+    public static byte[] encodeEnergizeLog(long victim, long caster, int spellId, int powerType, int amount) {
         WowBuffer b = new WowBuffer(32);
         b.putPackedGuid(victim);
         b.putPackedGuid(caster);
@@ -116,7 +121,7 @@ final class SpellCastPackets {
     }
 
     /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */
-    static byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
+    public static byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
         WowBuffer b = new WowBuffer(32);
         b.putPackedGuid(victim);
         b.putPackedGuid(caster);
@@ -127,7 +132,7 @@ final class SpellCastPackets {
         return b.array();
     }
 
-    static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage) {
+    public static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage) {
         return encodeDamageLog(target, attacker, sp, damage, 0, 0);
     }
 
@@ -135,12 +140,12 @@ final class SpellCastPackets {
      * {@code SMSG_SPELLNONMELEEDAMAGELOG}: damage is after absorb/resist; resist field is signed
      * amount resisted (holy school is never partial-resisted — CMaNGOS clears HOLY from the mask).
      */
-    static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
+    public static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
                                   int absorb, int resist) {
         return encodeDamageLog(target, attacker, sp, damage, absorb, resist, 0, false);
     }
 
-    static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
+    public static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
                                   int absorb, int resist, int blocked, boolean crit) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);

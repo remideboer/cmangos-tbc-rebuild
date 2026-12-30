@@ -43,7 +43,7 @@ class AuraEngineModSpellCritChanceTest {
             player.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + i, 5f);
         }
         eng.apply(player, player, MOONKIN_AURA);
-        eng.unapplyAura(player, SpellEngine.MOONKIN_AURA);
+        AuraRemoval.unapply(eng, player, SpellEngine.MOONKIN_AURA);
         for (int i = 0; i < AuraEngine.MAX_SPELL_SCHOOL; i++) {
             assertEquals(5f, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + i));
         }

@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
 
@@ -96,8 +97,8 @@ class NpcAddonTest extends NpcScriptFixture {
         assertEquals(0, seen(c, UpdateFields.UNIT_NPC_EMOTESTATE));
         assertTrue(c.hasAura(GLOW));
 
-        world.spells.cancelAura(c, GLOW);
-        world.spells.unapplyAura(c, GLOW);
+        AuraRemoval.cancel(c, GLOW);
+        AuraRemoval.unapply(world.spells, c, GLOW);
         c.relocate(p.x + 4, p.y, p.z, 0);
         world.enterEvadeMode(map, c, org.tbc.world.ai.EventAi.NOOP);
         run(100);

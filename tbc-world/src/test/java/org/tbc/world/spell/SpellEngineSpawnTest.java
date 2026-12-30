@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +15,7 @@ class SpellEngineSpawnTest {
     @Test
     void applySpawnWhenCasterShouldClearSpawningFlagOnCaster() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SPAWN));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SPAWN));
         Player caster = new Player();
         Creature dummy = new Creature();
         caster.setInt(UpdateFields.UNIT_FIELD_FLAGS,

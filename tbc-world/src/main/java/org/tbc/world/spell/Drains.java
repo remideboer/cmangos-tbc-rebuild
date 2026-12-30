@@ -94,7 +94,7 @@ public final class Drains {
             caster.setHealth(caster.health() + gain);
             if (e.effectSend != null) {
                 e.effectSend.accept(Opcodes.SMSG_SPELLHEALLOG,
-                        e.encodeHealLog(caster.guid, caster.guid, sp.id(), gain, false));
+                        SpellCastPackets.encodeHealLog(caster.guid, caster.guid, sp.id(), gain, false));
                 show(caster, UpdateFields.UNIT_FIELD_HEALTH, e.effectSend);
             }
         }

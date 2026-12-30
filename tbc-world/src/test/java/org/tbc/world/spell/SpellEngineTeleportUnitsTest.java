@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +16,7 @@ class SpellEngineTeleportUnitsTest {
     @Test
     void teleportUnitsWhenHearthstoneShouldNearTeleportToHomebind() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TELEPORT_UNITS));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TELEPORT_UNITS));
         Player p = new Player();
         p.mapId = 530;
         p.relocate(100f, 200f, 10f, 1.5f);

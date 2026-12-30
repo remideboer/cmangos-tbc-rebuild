@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.AuraFarewells;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 
@@ -35,9 +36,9 @@ public final class AuraExpireService {
             u.auras.stream().filter(a -> a.spellId() == spellId && a.expireAtMs() > 1).findFirst()
                     .ifPresent(a -> AuraFarewells.expired(spells, m, u, a, now));
             SheetDiff sheet = SheetDiff.of(u);
-            spells.unapplyAura(u, spellId);
+            AuraRemoval.unapply(spells, u, spellId);
             if (u instanceof Player p && p.session != null) {
-                spells.sendUnapplyAuraValues(p, spellId, p.session::send);
+                AuraRemoval.sendValues(spells, p, spellId, p.session::send);
             }
             sheet.send(m);
         }, (casterGuid, spellId) -> {

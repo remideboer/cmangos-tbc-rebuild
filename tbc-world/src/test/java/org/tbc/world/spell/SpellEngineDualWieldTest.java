@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -12,7 +13,7 @@ class SpellEngineDualWieldTest {
     @Test
     void applyDualWieldWhenUnitTargetShouldEnableDualWield() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DUAL_WIELD));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DUAL_WIELD));
         Player p = new Player();
         assertFalse(p.canDualWield());
         SpellEngine.SpellInfo dw = new SpellEngine.SpellInfo(

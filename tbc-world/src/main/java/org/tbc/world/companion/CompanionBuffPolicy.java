@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellLosRules;
+import org.tbc.world.spell.SpellPowerCost;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +78,7 @@ public final class CompanionBuffPolicy {
                 && losClear != null && !losClear.test(body, target)) {
             return false;
         }
-        if (snap == null || !SpellEngine.hasPower(snap, sp)) {
+        if (snap == null || !SpellPowerCost.hasPower(snap, sp)) {
             return false;
         }
         if (!pressed || target == body) {
@@ -114,7 +115,7 @@ public final class CompanionBuffPolicy {
         if (nearbyHostiles < CompanionHealPolicy.HIGH_THREAT_HOSTILES || cost <= 0) {
             return false;
         }
-        int have = SpellEngine.currentPower(snap, sp.powerType());
+        int have = SpellPowerCost.currentPower(snap, sp.powerType());
         return have - cost < cost;
     }
 

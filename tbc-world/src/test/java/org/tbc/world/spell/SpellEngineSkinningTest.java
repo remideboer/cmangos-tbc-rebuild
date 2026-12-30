@@ -8,6 +8,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineSkinningTest {
     @Test
     void applySkinningWhenCreatureTargetShouldOpenPickpocketingLootAndClearSkinnable() {
         SpellEngine eng = SpellEngine.alwaysHit();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SKINNING));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SKINNING));
         Player caster = new Player();
         caster.learnSkill(Content.SKILL_SKINNING, 1, 75, 1);
         Creature corpse = new Creature();

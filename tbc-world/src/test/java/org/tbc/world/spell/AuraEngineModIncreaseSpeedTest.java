@@ -48,7 +48,7 @@ class AuraEngineModIncreaseSpeedTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, SPRINT);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.SPRINT);
+        AuraRemoval.unapply(eng, target, SpellEngine.SPRINT);
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());

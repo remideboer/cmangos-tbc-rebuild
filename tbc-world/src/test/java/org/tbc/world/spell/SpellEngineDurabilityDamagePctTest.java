@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +15,7 @@ class SpellEngineDurabilityDamagePctTest {
     @Test
     void applyDurabilityDamagePctWhenEquippedShouldLosePercentOfMax() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT));
         Player p = new Player();
         Item bow = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         bow.bag = 0;

@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,7 +26,7 @@ class SpellEngineSummonObjectSlot1Test {
     @Test
     void applySummonObjectSlot1WhenPlayerShouldPlaceTrapAndEncodeTotemCreated() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1));
         Player hunter = new Player();
         hunter.guid = 7;
         hunter.relocate(10f, 20f, 30f, 1.5f);

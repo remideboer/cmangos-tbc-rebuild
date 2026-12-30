@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,7 +19,7 @@ class SpellEngineTradeSkillTest {
     @Test
     void applyTradeSkillWhenPlayerShouldBeCatalogedAndGrantNoSkill() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TRADE_SKILL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TRADE_SKILL));
         Player p = new Player();
         p.spells.add(2018);
         SpellEngine.SpellInfo blacksmithing = new SpellEngine.SpellInfo(

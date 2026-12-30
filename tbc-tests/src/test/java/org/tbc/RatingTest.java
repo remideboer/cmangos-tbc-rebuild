@@ -12,6 +12,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.PeriodicAuraTicks;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellTraits;
 
@@ -144,11 +145,11 @@ class RatingTest extends NpcScriptFixture {
         spell(ROT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 100);
         Creature foe = npc(MONSTER, 3);
         int before = p.health();
-        world.spells.tickPeriodic(foe, p, world.spells.info(ROT), (op, payload) -> { });
+        PeriodicAuraTicks.tick(world.spells, foe, p, world.spells.info(ROT), (op, payload) -> { });
         assertEquals(100, before - p.health());
         wear(RING, FINGER, 35, 790);
         before = p.health();
-        world.spells.tickPeriodic(foe, p, world.spells.info(ROT), (op, payload) -> { });
+        PeriodicAuraTicks.tick(world.spells, foe, p, world.spells.info(ROT), (op, payload) -> { });
         assertEquals(80, before - p.health());
     }
 

@@ -11,6 +11,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.CalmPace;
@@ -132,7 +133,7 @@ class FollowPaceTest extends NpcScriptFixture {
     void aCompanionKeepsStepWithAFasterAndASlowerPlayer() {
         speedAura(CHEETAH, AuraEngine.SPELL_AURA_MOD_INCREASE_SPEED, 30);
         assertKeepsStep(9.1f, runAhead(body.guid, body, 0));
-        world.spells.unapplyAura(p, CHEETAH);
+        AuraRemoval.unapply(world.spells, p, CHEETAH);
         speedAura(SLOW, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -30);
         assertKeepsStep(4.75f * 0.7f, runAhead(body.guid, body, 0));
     }

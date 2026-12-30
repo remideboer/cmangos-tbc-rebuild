@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineComboPointsTest {
     @Test
     void applyAddComboPointsWhenPlayerShouldAccumulateAndCapAtFive() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_ADD_COMBO_POINTS));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_ADD_COMBO_POINTS));
         Player rogue = new Player();
         Creature target = new Creature();
         target.guid = 11L;

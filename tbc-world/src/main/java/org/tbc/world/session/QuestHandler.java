@@ -5,6 +5,7 @@ import org.tbc.world.dbscript.TalkScripts;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.Forms;
 import org.tbc.world.world.World;
 
 /**
@@ -84,6 +85,6 @@ public final class QuestHandler {
         TalkScripts.rewarded(world, p, in, () -> world.content.completeQuest(p, world.map(p.mapId, p.instanceId),
                 in, world::nextItemGuid, s::send, world.characters::save));
         // Hero 90001 teaches Battle Stance into the spellbook; apply the form same-session.
-        world.spells.applyDefaultWarriorStance(p);
+        Forms.startInBattleStance(world.spells, p);
     }
 }

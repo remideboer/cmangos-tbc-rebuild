@@ -34,7 +34,7 @@ class AuraEngineModSpellHitChanceTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, INSPIRING_PRESENCE);
-        eng.unapplyAura(player, SpellEngine.INSPIRING_PRESENCE);
+        AuraRemoval.unapply(eng, player, SpellEngine.INSPIRING_PRESENCE);
         assertEquals(0f, player.spellHitChance());
     }
 

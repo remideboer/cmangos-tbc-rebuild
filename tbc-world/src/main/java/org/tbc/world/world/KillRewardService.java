@@ -13,6 +13,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.ChannelDeathItems;
 
 /**
  * What follows when a creature dies: experience and reputation, shared by the group, quest progress, the corpse with
@@ -46,7 +47,7 @@ public final class KillRewardService {
         }
         world.companions.afterCreatureKilled(world, c, tapper);
         org.tbc.world.session.LivingPresence.struck(world, tapper);
-        world.spells.grantChannelDeathItems(c);
+        ChannelDeathItems.grantOnDeath(c, world.spells);
         byte[] stop = c.motion.stop(c);
         if (stop != null) {
             Broadcaster.toPlayer(p, Opcodes.SMSG_MONSTER_MOVE, stop);

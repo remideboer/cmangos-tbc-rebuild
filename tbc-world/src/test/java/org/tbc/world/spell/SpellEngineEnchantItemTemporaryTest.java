@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.ItemEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineEnchantItemTemporaryTest {
     @Test
     void applyEnchantItemTemporaryWhenCastItemShouldSetTempEnchant() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY));
         Player caster = new Player();
         Item sword = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(1, sword);

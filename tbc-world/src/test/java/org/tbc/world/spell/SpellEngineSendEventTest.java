@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +16,7 @@ class SpellEngineSendEventTest {
     @Test
     void applySendEventWhenCasterShouldRecordEventId() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SEND_EVENT));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SEND_EVENT));
         Player p = new Player();
         SpellEngine.SpellInfo myzrael = new SpellEngine.SpellInfo(
                 4141, SpellEngine.EFFECT_SEND_EVENT, 0, 0, 0, 0, 0, 0f, 420);

@@ -8,21 +8,20 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** JaCoCo: SpellEngine visibilityUpdater / affectsVisibility / stealth+invis stack. */
 class SpellEngineVisibilityTest {
     @Test
     void affectsVisibilityWhenNullOrOtherAuraShouldBeFalse() {
-        assertFalse(SpellEngine.affectsVisibility(null));
-        assertFalse(SpellEngine.affectsVisibility(new SpellEngine().info(SpellEngine.FIREBALL)));
+        assertFalse(AuraLanding.affectsVisibility(null));
+        assertFalse(AuraLanding.affectsVisibility(new SpellEngine().info(SpellEngine.FIREBALL)));
     }
 
     @Test
     void unapplyAuraWhenUnknownSpellShouldNotNotifyVisibility() {
         AtomicInteger calls = new AtomicInteger();
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> calls.incrementAndGet()));
-        eng.unapplyAura(new Player(), 999_999);
+        AuraRemoval.unapply(eng, new Player(), 999_999);
         assertEquals(0, calls.get());
     }
 
@@ -33,7 +32,7 @@ class SpellEngineVisibilityTest {
         Player p = new Player();
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
         assertEquals(1, calls.get());
-        eng.unapplyAura(p, SpellEngine.SPELL_STEALTH);
+        AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(2, calls.get());
         assertEquals(Unit.Visibility.ON, p.visibility());
     }
@@ -45,7 +44,7 @@ class SpellEngineVisibilityTest {
         eng.apply(p, p, eng.info(SpellEngine.SPELL_INVISIBILITY));
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
-        eng.unapplyAura(p, SpellEngine.SPELL_STEALTH);
+        AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(Unit.Visibility.GROUP_INVISIBILITY, p.visibility());
     }
 
@@ -56,7 +55,7 @@ class SpellEngineVisibilityTest {
         eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
         eng.apply(p, p, eng.info(SpellEngine.SPELL_INVISIBILITY));
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
-        eng.unapplyAura(p, SpellEngine.SPELL_INVISIBILITY);
+        AuraRemoval.unapply(eng, p, SpellEngine.SPELL_INVISIBILITY);
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
     }
 
@@ -69,16 +68,16 @@ class SpellEngineVisibilityTest {
                 0, 0, 0, 0, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         eng.apply(p, p, eng.info(900_1784));
         assertEquals(2, p.stealthAuraCount());
-        eng.unapplyAura(p, SpellEngine.SPELL_STEALTH);
+        AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
         assertEquals(1, p.stealthAuraCount());
-        eng.unapplyAura(p, 900_1784);
+        AuraRemoval.unapply(eng, p, 900_1784);
         assertEquals(Unit.Visibility.ON, p.visibility());
     }
 
     @Test
     void unapplyAuraWhenNullTargetShouldNoOp() {
-        new SpellEngine().unapplyAura(null, SpellEngine.SPELL_STEALTH);
+        AuraRemoval.unapply(new SpellEngine(), null, SpellEngine.SPELL_STEALTH);
     }
 
     @Test
@@ -93,7 +92,7 @@ class SpellEngineVisibilityTest {
         eng.apply(p, p, eng.info(900_200));
         eng.extraEffectsOf(900_200).forEach(e -> eng.apply(p, p, e));
         calls.set(0);
-        eng.unapplyAura(p, 900_200);
+        AuraRemoval.unapply(eng, p, 900_200);
         assertEquals(1, calls.get());
     }
 
@@ -108,7 +107,7 @@ class SpellEngineVisibilityTest {
         Player p = new Player();
         eng.apply(p, p, eng.info(900_201));
         calls.set(0);
-        eng.unapplyAura(p, 900_201);
+        AuraRemoval.unapply(eng, p, 900_201);
         assertEquals(1, calls.get());
     }
 

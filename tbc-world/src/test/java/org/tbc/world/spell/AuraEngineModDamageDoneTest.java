@@ -119,8 +119,8 @@ class AuraEngineModDamageDoneTest {
         assertEquals(min - 4, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
         eng.apply(player, player, half);
         assertEquals((min - 4) / 2, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
-        eng.unapplyAura(player, 9035);
-        eng.unapplyAura(player, 9036);
+        AuraRemoval.unapply(eng, player, 9035);
+        AuraRemoval.unapply(eng, player, 9036);
         assertEquals(min, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
     }
 
@@ -132,7 +132,7 @@ class AuraEngineModDamageDoneTest {
         eng.apply(player, player, FLAT_MAGIC);
         player.updateSpellDamageBonusDone(10, 10, 10, 10, 10, 10);
         assertEquals(45, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2));
-        eng.unapplyAura(player, FLAT_MAGIC.id());
+        AuraRemoval.unapply(eng, player, FLAT_MAGIC.id());
         assertEquals(10, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2));
     }
 
@@ -149,7 +149,7 @@ class AuraEngineModDamageDoneTest {
         eng.apply(player, player, curse);
         assertEquals(taken + 10, player.damageTakenBonus(1));
         player.setHealth(0);
-        eng.unapplyAura(player, 9037);
+        AuraRemoval.unapply(eng, player, 9037);
         assertEquals(taken, player.damageTakenBonus(1));
     }
 }

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,7 +16,7 @@ class SpellEnginePullTest {
     @Test
     void applyPullWhenCreatureTargetShouldBeCatalogedAndNotMove() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_PULL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_PULL));
         Player rogue = new Player();
         rogue.relocate(0f, 0f, 0f, 0f);
         Creature mob = new Creature();

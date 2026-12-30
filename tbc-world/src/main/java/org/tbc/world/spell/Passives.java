@@ -126,7 +126,7 @@ public final class Passives {
             if (!p.passives.get(gone).equals(due.get(gone)) || p.passivesLevel != p.level && e.rules.growth.grows(gone)
                     || Forms.isHeartOfTheWild(gone)) {
                 e.rules.sheets.touch(p);
-                e.unapplyAura(p, gone);
+                AuraRemoval.unapply(e, p, gone);
                 p.passives.remove(gone);
             }
         }

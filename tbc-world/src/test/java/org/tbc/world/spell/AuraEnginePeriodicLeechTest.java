@@ -45,7 +45,7 @@ class AuraEnginePeriodicLeechTest {
         target.setHealth(100);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, SIPHON, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, SIPHON, last::put);
 
         assertEquals(85, target.health());
         assertEquals(65, caster.health());
@@ -70,16 +70,16 @@ class AuraEnginePeriodicLeechTest {
         Map<Integer, byte[]> last = new HashMap<>();
 
         target.setHealth(0);
-        eng.tickPeriodic(caster, target, SIPHON, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, SIPHON, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
         caster.setHealth(0);
-        eng.tickPeriodic(caster, target, SIPHON, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, SIPHON, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         caster.setHealth(50);
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 18266, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_LEECH,
                 5, 0, 0, 0, 0f), last::put);
         assertEquals(100, target.health());

@@ -34,7 +34,7 @@ class AuraEngineModPercentStatTest {
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_STAT0, 100);
         eng.apply(player, player, SAYGE);
-        eng.unapplyAura(player, SpellEngine.SAYGES_STRENGTH);
+        AuraRemoval.unapply(eng, player, SpellEngine.SAYGES_STRENGTH);
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_STAT0));
     }
 

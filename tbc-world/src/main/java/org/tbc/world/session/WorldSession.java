@@ -19,6 +19,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.BgQueueState;
+import org.tbc.world.spell.EatDrink;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.Hazards;
 import org.tbc.world.world.World;
@@ -405,8 +406,7 @@ public final class WorldSession {
         this.player = p;
         p.session = this;
         // CMaNGOS Unit::SetStandState — leave seated drops food/drink (STANDING_CANCELS).
-        p.leaveSeatedAuras = u -> world.spells.removeAurasWithInterruptFlags(
-                u, org.tbc.world.spell.SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS, this::send);
+        p.leaveSeatedAuras = u -> EatDrink.stop(world.spells, u, this::send);
         p.gmLevel = account.gmlevel();
         lastCharGuidLow = Guid.low(p.guid);
         loadGlobalAccountData(world);

@@ -34,7 +34,7 @@ class AuraEngineModCastingSpeedTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, ICY_VEINS);
-        eng.unapplyAura(player, SpellEngine.ICY_VEINS);
+        AuraRemoval.unapply(eng, player, SpellEngine.ICY_VEINS);
         assertEquals(1.0f, player.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED), EPS);
     }
 

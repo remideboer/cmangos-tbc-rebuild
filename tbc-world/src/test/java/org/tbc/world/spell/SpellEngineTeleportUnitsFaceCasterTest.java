@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineTeleportUnitsFaceCasterTest {
     @Test
     void applyTeleportUnitsFaceCasterWhenTargetShouldAppearAtCasterFacingOpposite() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER));
         Player caster = new Player();
         caster.relocate(10f, 20f, 5f, 1.5f);
         Player target = new Player();

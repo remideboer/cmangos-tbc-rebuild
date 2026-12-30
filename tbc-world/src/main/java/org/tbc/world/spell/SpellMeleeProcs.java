@@ -27,7 +27,7 @@ import java.util.function.BiConsumer;
  * {@link Procs} (the other auras), {@link MainhandWeaponStats} (speed and damage of the weapon), {@link SpellCleu}
  * (the combat log).
  */
-final class SpellMeleeProcs {
+public final class SpellMeleeProcs {
     private static final Logger log = LoggerFactory.getLogger(SpellMeleeProcs.class);
 
     /** UnitAuraProcHandler.cpp Seal of Righteousness rank → triggered spell. */
@@ -53,7 +53,7 @@ final class SpellMeleeProcs {
         return SEAL_OF_RIGHTEOUSNESS_TRIGGERS.getOrDefault(auraId, 0);
     }
 
-    static boolean isSealOfRighteousness(int spellId) {
+    public static boolean isSealOfRighteousness(int spellId) {
         return sealOfRighteousnessTrigger(spellId) != 0;
     }
 
@@ -92,7 +92,7 @@ final class SpellMeleeProcs {
      * What {@link ProcRules} knows is left to {@link Procs}. Any other aura 42 with {@link SpellEngine#PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
      * {@code missed} suppresses both.
      */
-    static void procMelee(SpellEngine eng, Unit attacker, GameMap map, Unit victim, boolean missed,
+    public static void procMelee(SpellEngine eng, Unit attacker, GameMap map, Unit victim, boolean missed,
                           BiConsumer<Integer, byte[]> send) {
         if (missed) {
             return;
@@ -134,7 +134,7 @@ final class SpellMeleeProcs {
      * Unit::AttackerStateUpdate CURRENT_MELEE_SPELL path: cast() on the next mainhand swing —
      * TakePower, weapon+bonus damage (already applied by Combat.swing), SPELL_GO + damage log.
      */
-    static void finishNextMeleeSwing(SpellEngine eng, Player caster, GameMap map, Unit target, int spellId,
+    public static void finishNextMeleeSwing(SpellEngine eng, Player caster, GameMap map, Unit target, int spellId,
                                      int castCount, MeleeTable.Result swing, long nowMs,
                                      BiConsumer<Integer, byte[]> send) {
         if (caster == null || target == null || send == null || spellId == 0) {
@@ -145,7 +145,7 @@ final class SpellMeleeProcs {
             return;
         }
         caster.cooldowns.addSpell(sp.id(), sp.recoveryMs(), nowMs);
-        SpellEngine.takePower(caster, sp, send);
+        SpellPowerCost.takePower(caster, sp, send);
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = target.guid;

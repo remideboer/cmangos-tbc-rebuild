@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.ClassScripts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -171,7 +172,7 @@ class SpellEngineTest {
         int damage = 5 + bonus;
         c.setHealth(c.health() - damage);
         p.consumeNextMeleeSwing();
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(damage), 100, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(damage), 100, this::capture);
         assertEquals(50, p.rage());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
@@ -183,21 +184,21 @@ class SpellEngineTest {
 
     @Test
     void finishNextMeleeSwingWhenInvalidOrZeroDamageShouldIgnoreOrSkipLog() {
-        engine.finishNextMeleeSwing(null, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, this::capture);
-        engine.finishNextMeleeSwing(p, map, null, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, this::capture);
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, null);
-        engine.finishNextMeleeSwing(p, map, c, 0, 1, landed(5), 0, this::capture);
-        engine.finishNextMeleeSwing(p, map, c, 999_999, 1, landed(5), 0, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, null, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, null, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(5), 0, null);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, 0, 1, landed(5), 0, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, 999_999, 1, landed(5), 0, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELL_GO));
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.powerType = 1;
         p.setPower(200);
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(0), 50, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(0), 50, this::capture);
         assertEquals(50, p.power());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         ops.clear();
-        engine.finishNextMeleeSwing(p, map, c, SpellEngine.LOGINEFFECT, 1, landed(0), 60, this::capture);
+        SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, SpellEngine.LOGINEFFECT, 1, landed(0), 60, this::capture);
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertEquals(50, p.power(), "mana 0 spell does not TakePower");
     }
@@ -408,8 +409,8 @@ class SpellEngineTest {
 
     @Test
     void tpSl13CatalogDummyAndKnownEffects() {
-        assertTrue(engine.knownEffect(SpellEngine.EFFECT_SCHOOL_DAMAGE));
-        assertTrue(engine.knownEffect(SpellEngine.EFFECT_DUMMY));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SCHOOL_DAMAGE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DUMMY));
         engine.catalogDummy(SpellEngine.EFFECT_DUMMY);
         engine.catalogDummy(SpellEngine.EFFECT_SCRIPT);
     }
@@ -452,8 +453,8 @@ class SpellEngineTest {
         assertEquals(0, engine.apply(p, null, engine.info(78)));
         engine.sendFail(this::capture, 78, SpellEngine.SPELL_CAST_OK, 1);
         assertEquals(Opcodes.SMSG_CAST_RESULT, SpellEngine.opcodeCastResult());
-        assertTrue(engine.knownEffect(SpellEngine.EFFECT_SCHOOL_DAMAGE));
-        assertFalse(engine.knownEffect(0));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SCHOOL_DAMAGE));
+        assertFalse(EffectTable.known(0));
         engine.catalogDummy(SpellEngine.EFFECT_DUMMY);
         assertSame(p, SpellEngine.resolve(p, map, 0));
         assertSame(p, SpellEngine.resolve(p, map, p.guid));
@@ -471,7 +472,7 @@ class SpellEngineTest {
     @Test
     void tickPeriodicWhenUnstableAfflictionShouldSendPeriodicAuraLogMatchingHealthDelta() {
         int hp = c.health();
-        engine.tickPeriodic(p, c, engine.info(30108), this::capture);
+        PeriodicAuraTicks.tick(engine, p, c, engine.info(30108), this::capture);
         assertEquals(hp, c.health());
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_PERIODICAURALOG));
         assertEquals(c.guid, log.getPackedGuid());
@@ -497,11 +498,11 @@ class SpellEngineTest {
 
     @Test
     void tickPeriodicWhenInvalidShouldIgnore() {
-        engine.tickPeriodic(null, c, engine.info(30108), this::capture);
-        engine.tickPeriodic(p, null, engine.info(30108), this::capture);
-        engine.tickPeriodic(p, c, null, this::capture);
-        engine.tickPeriodic(p, c, engine.info(30108), null);
-        engine.tickPeriodic(p, c, engine.info(36300), this::capture);
+        PeriodicAuraTicks.tick(engine, null, c, engine.info(30108), this::capture);
+        PeriodicAuraTicks.tick(engine, p, null, engine.info(30108), this::capture);
+        PeriodicAuraTicks.tick(engine, p, c, null, this::capture);
+        PeriodicAuraTicks.tick(engine, p, c, engine.info(30108), null);
+        PeriodicAuraTicks.tick(engine, p, c, engine.info(36300), this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_PERIODICAURALOG));
     }
 
@@ -509,7 +510,7 @@ class SpellEngineTest {
     void tickPeriodicWhenFoodShouldHealLivingTarget() {
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(40);
-        engine.tickPeriodic(p, p, engine.info(SpellEngine.SPELL_FOOD), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(SpellEngine.SPELL_FOOD), this::capture);
         assertEquals(57, p.health());
         assertTrue(ops.contains(Opcodes.SMSG_UPDATE_OBJECT) || ops.contains(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
     }
@@ -517,13 +518,13 @@ class SpellEngineTest {
     @Test
     void tickPeriodicWhenFoodDeadOrZeroAmountShouldIgnore() {
         p.setHealth(0);
-        engine.tickPeriodic(p, p, engine.info(SpellEngine.SPELL_FOOD), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(SpellEngine.SPELL_FOOD), this::capture);
         assertEquals(0, p.health());
         SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
                 SpellEngine.SPELL_FOOD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_REGEN,
                 0, 0, 0, 0, 0f);
         p.setHealth(40);
-        engine.tickPeriodic(p, p, zero, this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, zero, this::capture);
         assertEquals(40, p.health());
     }
 
@@ -532,7 +533,7 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.setPower(10);
         p.powerType = 0;
-        engine.tickPeriodic(p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
         assertEquals(52, p.power());
     }
 
@@ -553,7 +554,7 @@ class SpellEngineTest {
         assertEquals(1, p.auras.stream().filter(a -> a.spellId() == 434).count());
         assertEquals(SpellEngine.FOOD_AMPLITUDE_MS,
                 p.auras.stream().filter(a -> a.spellId() == 434).findFirst().orElseThrow().amplitudeMs());
-        engine.tickPeriodic(p, p, engine.info(434), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(434), this::capture);
         assertEquals(98, p.health());
     }
 
@@ -576,7 +577,7 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.setPower(10);
         p.powerType = 0;
-        engine.tickPeriodic(p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
         assertEquals(52, p.power());
     }
 
@@ -651,19 +652,19 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.setPower(10);
         p.powerType = 1;
-        engine.tickPeriodic(p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
         assertEquals(10, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
         p.powerType = 0;
         p.setHealth(0);
-        engine.tickPeriodic(p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, engine.info(SpellEngine.SPELL_DRINK), this::capture);
         assertEquals(10, p.power());
         SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
                 SpellEngine.SPELL_DRINK, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_REGEN,
                 0, 0, 0, 0, 0f);
         p.setHealth(50);
-        engine.tickPeriodic(p, p, zero, this::capture);
+        PeriodicAuraTicks.tick(engine, p, p, zero, this::capture);
         assertEquals(10, p.power());
-        engine.tickPeriodic(p, c, engine.info(SpellEngine.SPELL_DRINK), this::capture);
+        PeriodicAuraTicks.tick(engine, p, c, engine.info(SpellEngine.SPELL_DRINK), this::capture);
         assertEquals(10, p.power());
     }
 
@@ -922,7 +923,7 @@ class SpellEngineTest {
         engine.apply(p, p, engine.info(SpellEngine.FROST_ARMOR), 0);
         engine.cast(p, map, 0, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, map, c, false, this::capture);
+        SpellMeleeProcs.procMelee(engine, p, map, c, false, this::capture);
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertEquals(c.guid, log.getPackedGuid());
         assertEquals(p.guid, log.getPackedGuid());
@@ -937,9 +938,9 @@ class SpellEngineTest {
     @Test
     void sealOfRighteousnessTipBaseWhenClaymoreInputsShouldMatchOneFormulaTruncation() {
         // YAML: ${1.2*($m1*1.2*1.03*$MWS/100)+0.03*($MW+$mw)/2+1+…} @ 108 / 2.9s / 3–5 → trunc 5
-        assertEquals(5, SpellEngine.sealOfRighteousnessTipBase(108, 2.9f, 5f, 3f));
-        assertEquals(9, SpellEngine.sealOfRighteousnessTipBase(108, 3.5f, 100f, 80f));
-        assertEquals(0, SpellEngine.sealOfRighteousnessTipBase(-10_000, 1f, 0f, 0f));
+        assertEquals(5, SpellMeleeProcs.sealOfRighteousnessTipBase(108, 2.9f, 5f, 3f));
+        assertEquals(9, SpellMeleeProcs.sealOfRighteousnessTipBase(108, 3.5f, 100f, 80f));
+        assertEquals(0, SpellMeleeProcs.sealOfRighteousnessTipBase(-10_000, 1f, 0f, 0f));
     }
 
     @Test
@@ -949,7 +950,7 @@ class SpellEngineTest {
         mh.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         mh.applyWeaponLine(SpellEngine.INVTYPE_2HWEAPON, 2900, 3f, 5f);
         p.items.put(10, mh);
-        assertEquals(5, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
+        assertEquals(5, SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 
     @Test
@@ -962,9 +963,9 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2900);
         p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 3f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 5f);
-        assertEquals(5, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
-        assertEquals(SpellEngine.sealOfRighteousnessTipBase(108, 2.9f, 5f, 3f),
-                SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
+        assertEquals(5, SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
+        assertEquals(SpellMeleeProcs.sealOfRighteousnessTipBase(108, 2.9f, 5f, 3f),
+                SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 
     @Test
@@ -974,7 +975,7 @@ class SpellEngineTest {
         mh.applyWeaponLine(SpellEngine.INVTYPE_2HWEAPON, 2900, 3f, 5f);
         p.items.put(12, mh);
         p.updateSpellDamageBonusDone(14, 0, 0, 0, 0, 0);
-        int dmg = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int dmg = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         // tipBase 5.765 + 14 * 0.108 * 2.9 ≈ 10.15 → trunc 10
         assertEquals(10, dmg);
         assertEquals(14, p.holySpellPower());
@@ -982,10 +983,10 @@ class SpellEngineTest {
 
     @Test
     void isSealOfRighteousnessWhenRankAuraShouldBeTrueAndHolyLightFalse() {
-        assertTrue(SpellEngine.isSealOfRighteousness(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
-        assertTrue(SpellEngine.isSealOfRighteousness(21084));
-        assertFalse(SpellEngine.isSealOfRighteousness(SpellEngine.HOLY_LIGHT));
-        assertFalse(SpellEngine.isSealOfRighteousness(0));
+        assertTrue(SpellMeleeProcs.isSealOfRighteousness(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        assertTrue(SpellMeleeProcs.isSealOfRighteousness(21084));
+        assertFalse(SpellMeleeProcs.isSealOfRighteousness(SpellEngine.HOLY_LIGHT));
+        assertFalse(SpellMeleeProcs.isSealOfRighteousness(0));
     }
 
     @Test
@@ -997,7 +998,7 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2000);
         p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 1f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 3f);
-        int dmg = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int dmg = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         // 1.2*(108*1.2*1.03*3.3/100)+0.03*15+1 → trunc 6
         assertEquals(6, dmg);
     }
@@ -1008,9 +1009,9 @@ class SpellEngineTest {
         mh.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         mh.applyWeaponLine(13, 3500, 80f, 100f);
         p.items.put(2, mh);
-        int asOneHand = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int asOneHand = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         mh.inventoryType = SpellEngine.INVTYPE_2HWEAPON;
-        int asTwoHand = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int asTwoHand = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         // Same speed/avg → same holy (no HND branch); 3.5s / avg 90 → trunc 9
         assertEquals(9, asOneHand);
         assertEquals(asOneHand, asTwoHand);
@@ -1025,7 +1026,7 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2000);
         p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 1f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 3f);
-        int dmg = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int dmg = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         // Buff contract @ 3.5s / avg 90 → trunc 9
         assertEquals(9, dmg);
     }
@@ -1050,7 +1051,7 @@ class SpellEngineTest {
         p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 1f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 3f);
         mgr.applyEquippedMelee(p);
-        assertEquals(9, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
+        assertEquals(9, SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 
     @Test
@@ -1062,7 +1063,7 @@ class SpellEngineTest {
         mh.delay = 0;
         p.items.put(9, mh);
         p.setBaseMainhandWeapon(80f, 100f, 3500);
-        assertEquals(9, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
+        assertEquals(9, SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 
     @Test
@@ -1077,7 +1078,7 @@ class SpellEngineTest {
         c.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1, 100);
         engine.cast(p, map, 0, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, map, c, false, this::capture);
+        SpellMeleeProcs.procMelee(engine, p, map, c, false, this::capture);
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         log.getPackedGuid();
         log.getPackedGuid();
@@ -1099,7 +1100,7 @@ class SpellEngineTest {
         p.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 0);
         p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 10f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 10f);
-        int dmg = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int dmg = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         // attackTime 0 → speed 2.0 default; single formula trunc 4
         assertEquals(4, dmg);
     }
@@ -1114,7 +1115,7 @@ class SpellEngineTest {
         mh.applyWeaponLine(13, 1000, 0f, 0f);
         p.items.put(6, mh);
         p.setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_NEG + 1, -100);
-        assertEquals(0, SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
+        assertEquals(0, SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 
     @Test
@@ -1124,10 +1125,10 @@ class SpellEngineTest {
         mh.applyWeaponLine(13, 2000, 10f, 10f);
         p.items.put(4, mh);
         p.setInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 1, 50);
-        int dmg = SpellEngine.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
+        int dmg = SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS));
         // Single formula float + 50 * 0.108 * 2.0 → trunc 15 (SP applied before trunc)
         assertEquals(15, dmg);
-        assertEquals(4, SpellEngine.sealOfRighteousnessTipBase(108, 2.0f, 10f, 10f));
+        assertEquals(4, SpellMeleeProcs.sealOfRighteousnessTipBase(108, 2.0f, 10f, 10f));
     }
 
     @Test
@@ -1135,7 +1136,7 @@ class SpellEngineTest {
         p.spells.add(SpellEngine.SEAL_OF_RIGHTEOUSNESS);
         engine.cast(p, map, 0, SpellEngine.SEAL_OF_RIGHTEOUSNESS, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, map, c, true, this::capture);
+        SpellMeleeProcs.procMelee(engine, p, map, c, true, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }
 
@@ -1151,7 +1152,7 @@ class SpellEngineTest {
         c.setHealth(80);
         engine.cast(p, map, 0, 324, 1, empty(), this::capture);
         ops.clear();
-        engine.procMelee(p, map, c, false, this::capture);
+        SpellMeleeProcs.procMelee(engine, p, map, c, false, this::capture);
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         log.getPackedGuid();
         log.getPackedGuid();
@@ -1172,7 +1173,7 @@ class SpellEngineTest {
         engine.cast(p, map, 0, 20580, 1, empty(), this::capture);
         p.auras.add(new org.tbc.world.entity.Unit.Aura(9, 1000, 1));
         ops.clear();
-        engine.procMelee(p, map, c, false, this::capture);
+        SpellMeleeProcs.procMelee(engine, p, map, c, false, this::capture);
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
     }
 

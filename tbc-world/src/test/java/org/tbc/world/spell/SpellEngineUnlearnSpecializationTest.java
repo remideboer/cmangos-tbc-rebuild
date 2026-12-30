@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,7 +14,7 @@ class SpellEngineUnlearnSpecializationTest {
     @Test
     void applyUnlearnSpecializationWhenKnownShouldRemoveTriggerSpell() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_UNLEARN_SPECIALIZATION));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_UNLEARN_SPECIALIZATION));
         Player target = new Player();
         target.spells.add(26797);
         SpellEngine.SpellInfo forget = new SpellEngine.SpellInfo(

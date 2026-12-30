@@ -16,8 +16,10 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.AvBattlefield;
 import org.tbc.world.pvp.PvpObjectives;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.Rebirth;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.DeathAuras;
@@ -180,7 +182,7 @@ public final class DeathHandler {
         delay.putU32(CORPSE_RECLAIM_DELAY_FIRST_MS);
         s.send(Opcodes.SMSG_CORPSE_RECLAIM_DELAY, delay.array());
         query(s, world);
-        s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+        s.send(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(
                 p.guid, p.guid, PvpObjectives.GHOST_AURA, world.nowMs(), new SpellCastTargets()));
     }
 
@@ -251,7 +253,7 @@ public final class DeathHandler {
         if (!p.ghost) {
             return;
         }
-        s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+        s.send(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(
                 p.guid, p.guid, PvpObjectives.GHOST_AURA, world.nowMs(), new SpellCastTargets()));
         sendWaterWalk(s, true);
     }
@@ -332,7 +334,7 @@ public final class DeathHandler {
         GearWear.spiritHealer(p);
         if (p.level >= 11) {
             p.auras.add(new Unit.Aura(PvpObjectives.SICKNESS, 0, 1));
-            s.send(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+            s.send(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(
                     p.guid, p.guid, PvpObjectives.SICKNESS, world.nowMs(), new SpellCastTargets()));
         }
     }
@@ -384,7 +386,7 @@ public final class DeathHandler {
             return;
         }
         p.setInt(UpdateFields.PLAYER_SELF_RES_SPELL, 0);
-        Broadcaster.nearbyAndSelf(world.mapOf(p), p, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(
+        Broadcaster.nearbyAndSelf(world.mapOf(p), p, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(
                 p.guid, p.guid, spellId, world.nowMs(), new SpellCastTargets()));
         Rebirth.Life life = Rebirth.use(world.spells, p, spellId, world.nowMs(), s::send);
         if (life != null) {
@@ -469,8 +471,8 @@ public final class DeathHandler {
     private static void resurrect(WorldSession s, World world, Player p) {
         // CMaNGOS ResurrectPlayer: RemoveAurasDueToSpell(8326) then AddUpdateCreateObject.
         int ghostSlot = AuraSlots.slotOf(p, PvpObjectives.GHOST_AURA);
-        world.spells.cancelAura(p, PvpObjectives.GHOST_AURA);
-        world.spells.unapplyAura(p, PvpObjectives.GHOST_AURA);
+        AuraRemoval.cancel(p, PvpObjectives.GHOST_AURA);
+        AuraRemoval.unapply(world.spells, p, PvpObjectives.GHOST_AURA);
         p.auras.removeIf(a -> a.spellId() == PvpObjectives.GHOST_AURA);
         if (ghostSlot >= 0) {
             AuraSlots.clearVisible(p, ghostSlot);

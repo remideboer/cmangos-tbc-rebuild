@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.spell.PersistedAuraRestore;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ public final class CompanionAuraMirror {
             return;
         }
         long now = world.nowMs();
-        world.spells.restorePersistedAuras(body, now > 0 ? now : System.currentTimeMillis());
+        PersistedAuraRestore.restore(world.spells, body, now > 0 ? now : System.currentTimeMillis());
     }
 
     /** Later adds, refreshes, and removals on the body update the character. */

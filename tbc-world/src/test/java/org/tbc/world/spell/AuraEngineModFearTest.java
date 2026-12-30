@@ -34,7 +34,7 @@ class AuraEngineModFearTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, FEAR);
-        eng.unapplyAura(mob, SpellEngine.SPELL_FEAR);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SPELL_FEAR);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_FLEEING);
     }
 

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineInterruptCastTest {
     @Test
     void applyInterruptCastWhenChannelingPlayerShouldStopChannel() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_INTERRUPT_CAST));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_INTERRUPT_CAST));
         Player rogue = new Player();
         Player victim = new Player();
         victim.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 100);

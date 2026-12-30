@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,7 +12,7 @@ class SpellEngineExtraAttacksTest {
     @Test
     void applyAddExtraAttacksWhenLivingShouldQueueAndCapAtFive() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_ADD_EXTRA_ATTACKS));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_ADD_EXTRA_ATTACKS));
         Player p = new Player();
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);

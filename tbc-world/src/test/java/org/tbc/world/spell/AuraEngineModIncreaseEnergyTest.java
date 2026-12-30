@@ -1,7 +1,6 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
@@ -65,7 +64,7 @@ class AuraEngineModIncreaseEnergyTest {
         Player rogue = new Player();
         rogue.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, 100);
         eng.apply(new Player(), rogue, VIGOR);
-        eng.unapplyAura(rogue, SpellEngine.VIGOR);
+        AuraRemoval.unapply(eng, rogue, SpellEngine.VIGOR);
         assertEquals(100, rogue.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4));
     }
 }

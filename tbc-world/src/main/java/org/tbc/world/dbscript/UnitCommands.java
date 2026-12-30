@@ -12,6 +12,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.world.World;
 
@@ -202,9 +203,9 @@ public final class UnitCommands {
         if (!u.hasAura(spellId)) {
             return;
         }
-        world.spells.cancelAura(u, spellId);
-        world.spells.unapplyAura(u, spellId);
-        world.spells.sendUnapplyAuraValues(u, spellId,
+        AuraRemoval.cancel(u, spellId);
+        AuraRemoval.unapply(world.spells, u, spellId);
+        AuraRemoval.sendValues(world.spells, u, spellId,
                 (op, payload) -> ScriptSpace.send(map, u, GameMap.VISIBILITY, op, payload));
         if (slot >= 0) {
             AuraSlots.clearVisible(u, slot);

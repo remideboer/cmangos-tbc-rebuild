@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,7 +16,7 @@ class SpellEngineDetectTest {
     @Test
     void applyDetectWhenPlayerShouldBeCatalogedAndNotTrack() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DETECT));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DETECT));
         Player p = new Player();
         SpellEngine.SpellInfo detect = new SpellEngine.SpellInfo(
                 3050, SpellEngine.EFFECT_DETECT, 0, 0, 0, 0, 0, 0f);

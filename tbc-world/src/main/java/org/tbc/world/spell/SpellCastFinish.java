@@ -39,7 +39,7 @@ final class SpellCastFinish {
         cooldown(engine, caster, sp, nowMs);
         List<SpellMods.Used> used = engine.rules.mods.used(caster, sp.id());
         engine.satFromStandingCancel = false;
-        SpellEngine.takePower(caster, sp, send);
+        SpellPowerCost.takePower(caster, sp, send);
         engine.rules.shots.spend(engine, caster, sp, send);
         engine.rules.endings.castDone(engine, caster, sp, send);
         Enslaving.makeRoom(engine, caster, map, sp);
@@ -114,7 +114,7 @@ final class SpellCastFinish {
         } else {
             landed = landOne(engine, caster, map, new AreaTargets.Shot(target, AreaTargets.ALL, false), sp, targets,
                     nowMs, send, toSet, (who, miss) -> toSet.accept(Opcodes.SMSG_SPELL_GO,
-                            engine.encodeGo(caster.guid,
+                            SpellCastPackets.encodeGo(caster.guid,
                                     targets.gameObjectGuid != 0 && who == caster ? targets.gameObjectGuid : who.guid,
                                     sp.id(), nowMs, targets, miss)));
         }
@@ -302,7 +302,7 @@ final class SpellCastFinish {
             engine.rules.damageThreat.landed(caster, target, sp);
             if (scripted == null && healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                        engine.encodeHealLog(target.guid, caster.guid, sp.id(), healed, critical));
+                        SpellCastPackets.encodeHealLog(target.guid, caster.guid, sp.id(), healed, critical));
                 var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
                 toSet.accept(hp.opcode(), hp.payload());
             }
@@ -310,20 +310,20 @@ final class SpellCastFinish {
                 int gained = bars.gained(sp.misc());
                 if (gained > 0) {
                     toSet.accept(Opcodes.SMSG_SPELLENERGIZELOG,
-                            engine.encodeEnergizeLog(energizeUnit.guid, caster.guid, sp.id(), sp.misc(), gained));
+                            SpellCastPackets.encodeEnergizeLog(energizeUnit.guid, caster.guid, sp.id(), sp.misc(), gained));
                 }
             }
             bars.send(toSet);
             if (shot.has(0) && (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
-                    || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()))) {
+                    || AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(sp.effect()))) {
                 Unit auraUnit = shot.unit(engine, sp.id(), 0, caster);
                 int dur = engine.rules.permanent(caster, auraUnit, sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
                 AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
-                SpellEngine.sendAuraStatValues(auraUnit, sp, send);
+                AuraStatPackets.send(auraUnit, sp, send);
                 List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
                 if (extras != null) {
                     for (int i = 0; i < extras.size(); i++) {
-                        SpellEngine.sendAuraStatValues(
+                        AuraStatPackets.send(
                                 shot.unit(engine, sp.id(), i + 1, caster), extras.get(i), send);
                     }
                 }
@@ -390,13 +390,13 @@ final class SpellCastFinish {
         for (int i = 0; i < extras.size(); i++) {
             SpellInfo extra = extras.get(i);
             if (!shot.has(i + 1) || extra.effect() != SpellEngine.EFFECT_APPLY_AURA
-                    && !SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(extra.effect())) {
+                    && !AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(extra.effect())) {
                 continue;
             }
             Unit who = shot.unit(engine, sp.id(), i + 1, caster);
             int dur = engine.rules.permanent(caster, who, extra) ? 0 : engine.combo.durationMs(engine, extra, caster);
             AuraSlots.sendApply(who, caster, extra.id(), dur, dur, send);
-            SpellEngine.sendAuraStatValues(who, extra, send);
+            AuraStatPackets.send(who, extra, send);
         }
     }
 }

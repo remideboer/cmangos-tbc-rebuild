@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.ItemEffects;
 
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ class SpellEngineCreateItemTest {
         assertEquals(1, it.count);
         assertEquals(0, it.bag);
         assertTrue(it.slot >= Player.INVENTORY_SLOT_ITEM_START);
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_CREATE_ITEM));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_CREATE_ITEM));
     }
 
     @Test

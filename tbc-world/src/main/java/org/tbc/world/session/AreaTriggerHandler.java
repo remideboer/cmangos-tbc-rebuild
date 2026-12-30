@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.PvpObjectives;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.world.World;
 
 /**
@@ -67,7 +68,7 @@ final class AreaTriggerHandler {
         if (player.auras.stream().noneMatch(a -> a.spellId() == flagSpell)) {
             return false;
         }
-        world.spells.cancelAura(player, flagSpell);
+        AuraRemoval.cancel(player, flagSpell);
         s.sendWs(flagField, 0);
         s.sendWs(capturesField, 1);
         return true;

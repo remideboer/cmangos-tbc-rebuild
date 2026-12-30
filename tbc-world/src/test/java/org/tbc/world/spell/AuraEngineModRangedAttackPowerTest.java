@@ -33,7 +33,7 @@ class AuraEngineModRangedAttackPowerTest {
         Player player = new Player();
         player.clazz = 3;
         eng.apply(player, player, RAP_60);
-        eng.unapplyAura(player, SpellEngine.ATTACK_POWER_RANGED_60);
+        AuraRemoval.unapply(eng, player, SpellEngine.ATTACK_POWER_RANGED_60);
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));
     }
 

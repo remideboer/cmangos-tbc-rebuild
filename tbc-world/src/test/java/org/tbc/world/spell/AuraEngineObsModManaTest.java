@@ -46,7 +46,7 @@ class AuraEngineObsModManaTest {
         target.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, MANA_PCT, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, MANA_PCT, last::put);
 
         assertEquals(300, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_PERIODICAURALOG));
@@ -73,12 +73,12 @@ class AuraEngineObsModManaTest {
         Map<Integer, byte[]> last = new HashMap<>();
 
         target.setHealth(0);
-        eng.tickPeriodic(caster, target, MANA_PCT, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, MANA_PCT, last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 24301, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_OBS_MOD_MANA,
                 0, 0, 0, 0, 0f, Unit.POWER_MANA), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
@@ -90,7 +90,7 @@ class AuraEngineObsModManaTest {
         noMax.setHealth(100);
         noMax.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 0);
         noMax.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
-        eng.tickPeriodic(caster, noMax, MANA_PCT, last::put);
+        PeriodicAuraTicks.tick(eng, caster, noMax, MANA_PCT, last::put);
         assertEquals(0, noMax.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
     }

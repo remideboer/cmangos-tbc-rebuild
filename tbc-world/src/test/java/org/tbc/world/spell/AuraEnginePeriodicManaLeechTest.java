@@ -50,7 +50,7 @@ class AuraEnginePeriodicManaLeechTest {
         target.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, DRAIN_MANA, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, DRAIN_MANA, last::put);
 
         assertEquals(80, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertEquals(70, caster.getInt(UpdateFields.UNIT_FIELD_POWER1));
@@ -82,17 +82,17 @@ class AuraEnginePeriodicManaLeechTest {
         Map<Integer, byte[]> last = new HashMap<>();
 
         target.setHealth(0);
-        eng.tickPeriodic(caster, target, DRAIN_MANA, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, DRAIN_MANA, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
         caster.setHealth(0);
-        eng.tickPeriodic(caster, target, DRAIN_MANA, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, DRAIN_MANA, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         caster.setHealth(100);
         target.powerType = 1;
-        eng.tickPeriodic(caster, target, DRAIN_MANA, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, DRAIN_MANA, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
     }
 }

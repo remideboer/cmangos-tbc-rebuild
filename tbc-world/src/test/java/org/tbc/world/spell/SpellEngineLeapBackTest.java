@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,7 +16,7 @@ class SpellEngineLeapBackTest {
     @Test
     void applyLeapBackWhenSelfShouldKnockCasterBackward() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_LEAP_BACK));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_LEAP_BACK));
         Player caster = new Player();
         caster.guid = 5;
         caster.relocate(0f, 0f, 0f, 0f);

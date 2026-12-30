@@ -16,6 +16,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
 
@@ -141,7 +142,7 @@ public final class CompanionActionSelector {
                     || !CompanionForms.fits(world, snap, owner.companion.worldBody(), spellId)) {
                 continue;
             }
-            if (!SpellEngine.hasPower(snap, sp)) {
+            if (!SpellPowerCost.hasPower(snap, sp)) {
                 if (sp.powerType() == 0 && owner.companion != null) {
                     owner.companion.manaShortAtMs = nowMs; // cannot pay a mana cost: CompanionCallouts
                 }

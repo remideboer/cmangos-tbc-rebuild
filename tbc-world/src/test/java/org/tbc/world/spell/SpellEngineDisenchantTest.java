@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,7 @@ class SpellEngineDisenchantTest {
     @Test
     void applyDisenchantWhenItemTargetShouldOpenPickpocketingLoot() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DISENCHANT));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DISENCHANT));
         Player caster = new Player();
         Item sword = new Item(7, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(7, sword);

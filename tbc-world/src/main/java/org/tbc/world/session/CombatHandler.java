@@ -4,7 +4,6 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.dbscript.GoScripts;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -13,12 +12,11 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Unlocking;
 import org.tbc.world.spell.Gathering;
-import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellMeleeProcs;
 import org.tbc.world.world.SpellHits;
-import org.tbc.world.world.ThreatPullService;
 import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
 
@@ -208,7 +206,7 @@ public final class CombatHandler {
         int spellId = in.getU32();
         int castCount = in.remaining() > 0 ? in.getU8() : 0;
         // SoR buff tooltip reads $MW/$mw/$MWS from item proto at cast — refresh before aura applies.
-        if (SpellEngine.isSealOfRighteousness(spellId)) {
+        if (SpellMeleeProcs.isSealOfRighteousness(spellId)) {
             LoginBurst.pushWeaponClientStats(s, player, world);
         }
         GameMap map = world.map(player.mapId, player.instanceId);

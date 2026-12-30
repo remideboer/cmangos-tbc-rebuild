@@ -48,7 +48,7 @@ public final class SpellDispel {
         if (meal != null) {
             var before = caster.heals.mark();
             e.apply(caster, caster, meal, nowMs);
-            send(e, caster, caster).accept(Opcodes.SMSG_SPELLHEALLOG, e.encodeHealLog(caster.guid, caster.guid, meal.id(),
+            send(e, caster, caster).accept(Opcodes.SMSG_SPELLHEALLOG, SpellCastPackets.encodeHealLog(caster.guid, caster.guid, meal.id(),
                     caster.heals.since(before), caster.heals.critSince(before)));
         }
     }
@@ -156,7 +156,7 @@ public final class SpellDispel {
         }
         SpellInfo sp = e.info(a.spellId());
         if (sp != null) {
-            SpellEngine.sendAuraStatValues(target, sp, send(e, target, target));
+            AuraStatPackets.send(target, sp, send(e, target, target));
         }
         return true;
     }

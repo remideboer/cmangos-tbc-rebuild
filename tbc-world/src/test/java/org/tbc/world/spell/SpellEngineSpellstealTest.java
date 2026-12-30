@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,7 +15,7 @@ class SpellEngineSpellstealTest {
     @Test
     void applySpellstealWhenTargetHasAuraShouldMoveAuraToCaster() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF));
         Player caster = new Player();
         caster.guid = 2;
         Player target = new Player();

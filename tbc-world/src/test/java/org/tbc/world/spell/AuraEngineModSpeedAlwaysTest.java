@@ -48,7 +48,7 @@ class AuraEngineModSpeedAlwaysTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, SPEED_ALWAYS);
         victim.last.clear();
-        eng.unapplyAura(target, SPEED_ALWAYS.id());
+        AuraRemoval.unapply(eng, target, SPEED_ALWAYS.id());
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());

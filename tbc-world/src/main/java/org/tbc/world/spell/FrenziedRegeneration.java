@@ -33,7 +33,7 @@ final class FrenziedRegeneration {
         e.apply(bear, bear, TriggeredSpells.exactly(heal, rage * TriggeredSpells.worth(sp) / 10));
         int healed = bear.heals.since(before);
         if (healed > 0) {
-            send.accept(Opcodes.SMSG_SPELLHEALLOG, e.encodeHealLog(bear.guid, bear.guid, HEAL, healed,
+            send.accept(Opcodes.SMSG_SPELLHEALLOG, SpellCastPackets.encodeHealLog(bear.guid, bear.guid, HEAL, healed,
                     bear.heals.critSince(before)));
         }
         var bars = UpdateBuilder.maybeCompress(UpdateBuilder.values(bear, UpdateFields.UNIT_FIELD_HEALTH,

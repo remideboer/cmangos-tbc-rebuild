@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -15,7 +16,7 @@ class SpellEngineCreateHouseTest {
     @Test
     void applyCreateHouseWhenPlayerShouldBeCatalogedAndSpawnNothing() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_CREATE_HOUSE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_CREATE_HOUSE));
         Player p = new Player();
         SpellEngine.SpellInfo createHouse = new SpellEngine.SpellInfo(
                 6757, SpellEngine.EFFECT_CREATE_HOUSE, 0, 0, 0, 0, 0, 0f, 20668);

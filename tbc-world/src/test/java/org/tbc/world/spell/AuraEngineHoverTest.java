@@ -54,7 +54,7 @@ class AuraEngineHoverTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, HOVER);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.SPELL_HOVER);
+        AuraRemoval.unapply(eng, target, SpellEngine.SPELL_HOVER);
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_MOVE_UNSET_HOVER));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());
@@ -82,7 +82,7 @@ class AuraEngineHoverTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), mob, HOVER);
         last.clear();
-        eng.unapplyAura(mob, SpellEngine.SPELL_HOVER);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SPELL_HOVER);
         WowBuffer pkt = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_MOVE_UNSET_HOVER));
         assertEquals(mob.guid, pkt.getPackedGuid());
     }

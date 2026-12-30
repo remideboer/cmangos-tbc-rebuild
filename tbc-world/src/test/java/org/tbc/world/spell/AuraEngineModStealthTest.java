@@ -52,7 +52,7 @@ class AuraEngineModStealthTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, STEALTH);
-        eng.unapplyAura(player, SpellEngine.SPELL_STEALTH);
+        AuraRemoval.unapply(eng, player, SpellEngine.SPELL_STEALTH);
         int stealthMask = Player.PLAYER_FIELD_BYTE2_STEALTH << 8;
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_BYTES2) & stealthMask);
         assertEquals(Unit.Visibility.ON, player.visibility());

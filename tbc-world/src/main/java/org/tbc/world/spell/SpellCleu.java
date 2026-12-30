@@ -1,7 +1,6 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.combat.Armor;
-import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -30,7 +29,7 @@ final class SpellCleu {
                 eng.rules.resists.part(eng, attacker, victim, sp, false), a -> absorb[0] = a));
         BiConsumer<Integer, byte[]> toSet = sink(map, attacker, victim, send);
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
-                eng.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], eng.rules.resists.last()));
+                SpellCastPackets.encodeDamageLog(victim.guid, attacker.guid, sp, dealt, absorb[0], eng.rules.resists.last()));
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(victim, UpdateFields.UNIT_FIELD_HEALTH));
         toSet.accept(hp.opcode(), hp.payload());
         eng.rules.damageThreat.hit(attacker, victim, dealt, sp, true);

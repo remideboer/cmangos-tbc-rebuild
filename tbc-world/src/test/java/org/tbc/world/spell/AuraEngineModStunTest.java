@@ -79,7 +79,7 @@ class AuraEngineModStunTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, HAMMER_OF_JUSTICE);
-        eng.unapplyAura(mob, SpellEngine.HAMMER_OF_JUSTICE);
+        AuraRemoval.unapply(eng, mob, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
     }
 
@@ -91,7 +91,7 @@ class AuraEngineModStunTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, HAMMER_OF_JUSTICE);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.HAMMER_OF_JUSTICE);
+        AuraRemoval.unapply(eng, target, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(0, target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         WowBuffer unroot = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_MOVE_UNROOT));
         assertEquals(target.guid, unroot.getPackedGuid());
@@ -108,7 +108,7 @@ class AuraEngineModStunTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), mob, HAMMER_OF_JUSTICE);
         last.clear();
-        eng.unapplyAura(mob, SpellEngine.HAMMER_OF_JUSTICE);
+        AuraRemoval.unapply(eng, mob, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         WowBuffer unroot = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_MOVE_UNROOT));
         assertEquals(mob.guid, unroot.getPackedGuid());
@@ -137,13 +137,13 @@ class AuraEngineModStunTest {
         assertTrue(target.rooted());
         assertEquals(2, target.stunAuraCount());
 
-        eng.unapplyAura(target, SpellEngine.HAMMER_OF_JUSTICE);
+        AuraRemoval.unapply(eng, target, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(Unit.UNIT_FLAG_STUNNED,
                 target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertTrue(target.rooted());
         assertEquals(1, target.stunAuraCount());
 
-        eng.unapplyAura(target, SpellEngine.CHEAP_SHOT);
+        AuraRemoval.unapply(eng, target, SpellEngine.CHEAP_SHOT);
         assertEquals(0, target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertFalse(target.rooted());
         assertEquals(0, target.stunAuraCount());
@@ -160,7 +160,7 @@ class AuraEngineModStunTest {
         assertEquals(1, target.rootAuraCount());
         assertEquals(1, target.stunAuraCount());
 
-        eng.unapplyAura(target, SpellEngine.HAMMER_OF_JUSTICE);
+        AuraRemoval.unapply(eng, target, SpellEngine.HAMMER_OF_JUSTICE);
         assertEquals(0, target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
         assertTrue(target.rooted());
         assertEquals(1, target.rootAuraCount());

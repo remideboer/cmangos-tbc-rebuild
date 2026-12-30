@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEngineLearnPetSpellTest {
     @Test
     void applyLearnPetSpellWhenLivingPetShouldAddTriggerSpell() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_LEARN_PET_SPELL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_LEARN_PET_SPELL));
         Player caster = new Player();
         caster.pet = new Pet();
         caster.pet.summoned = true;

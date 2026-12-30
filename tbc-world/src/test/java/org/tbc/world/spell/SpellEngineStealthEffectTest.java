@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,7 +16,7 @@ class SpellEngineStealthEffectTest {
     @Test
     void applyStealthEffectWhenPlayerShouldBeCatalogedAndNotStealth() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_STEALTH));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_STEALTH));
         Player p = new Player();
         int bytes1 = p.getInt(UpdateFields.UNIT_FIELD_BYTES_1);
         SpellEngine.SpellInfo baseStealth = new SpellEngine.SpellInfo(

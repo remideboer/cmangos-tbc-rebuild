@@ -200,7 +200,7 @@ public final class Judgement {
         }
         if (engine.rules.resists.whole(engine, caster, target, judgement)) {
             if (engine.effectSend != null) {
-                engine.effectSend.accept(Opcodes.SMSG_SPELL_GO, engine.encodeGo(caster.guid, target.guid, judged, nowMs,
+                engine.effectSend.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(caster.guid, target.guid, judged, nowMs,
                         SpellCastTargets.unit(target.guid), SpellEngine.SPELL_MISS_RESIST));
             }
             return 0;
@@ -216,7 +216,7 @@ public final class Judgement {
             return dealt;
         }
         if (judgement.effect() == SpellEngine.EFFECT_APPLY_AURA) {
-            int done = engine.applyAuraEffect(caster, target, judgement, nowMs);
+            int done = AuraLanding.land(engine, caster, target, judgement, nowMs);
             int debuff = judged;
             target.auras.stream().filter(a -> a.spellId() == debuff && engine.effectSend != null).findFirst()
                     .ifPresent(a -> AuraSlots.sendApply(target, caster, a.spellId(), a.durationMs(), a.durationMs(),

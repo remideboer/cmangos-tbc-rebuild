@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,7 +17,7 @@ class SpellEngineOpenLockItemTest {
     @Test
     void applyOpenLockItemWhenItemTargetShouldUnlockAndOpenLoot() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_OPEN_LOCK_ITEM));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_OPEN_LOCK_ITEM));
         Player caster = new Player();
         Item crate = new Item(10, Content.ITEM_DENTED_CRATE);
         caster.items.put(10, crate);

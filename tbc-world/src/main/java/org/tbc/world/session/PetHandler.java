@@ -1,7 +1,6 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
-import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.CompanionService;
@@ -13,9 +12,9 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellCastTargets;
-import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -387,9 +386,9 @@ public final class PetHandler {
         }
         Unit u = pet.asUnit();
         int slot = AuraSlots.slotOf(u, spellId);
-        world.spells.cancelAura(u, spellId);
-        world.spells.unapplyAura(u, spellId);
-        world.spells.sendUnapplyAuraValues(u, spellId, s::send);
+        AuraRemoval.cancel(u, spellId);
+        AuraRemoval.unapply(world.spells, u, spellId);
+        AuraRemoval.sendValues(world.spells, u, spellId, s::send);
         if (slot >= 0) {
             AuraSlots.clearVisible(u, slot);
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(u,

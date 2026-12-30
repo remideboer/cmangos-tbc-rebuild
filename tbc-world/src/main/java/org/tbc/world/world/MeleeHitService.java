@@ -13,9 +13,11 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.SchoolAbsorbs;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellMeleeProcs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +43,7 @@ public final class MeleeHitService {
             return;
         }
         BiConsumer<Integer, byte[]> atkSend = Broadcaster.sinkOrNull(p);
-        world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, atkSend);
+        AuraRemoval.removeWithInterruptFlags(world.spells, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, atkSend);
         int min = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE));
         int max = Math.round(p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE));
         MeleeTable.Result r = MeleeTable.roll(p, victim, min, max);
@@ -54,7 +56,7 @@ public final class MeleeHitService {
         boolean duelEnded = false;
         if (dealt > 0) {
             BiConsumer<Integer, byte[]> vicSend = Broadcaster.sinkOrNull(victim);
-            world.spells.removeAurasWithInterruptFlags(victim, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, vicSend);
+            AuraRemoval.removeWithInterruptFlags(world.spells, victim, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, vicSend);
             if (p.duelOpponent == victim && dealt >= before - 1) {
                 dealt = Math.max(0, before - 1);
                 duelEnded = true;
@@ -94,7 +96,7 @@ public final class MeleeHitService {
         GameMap hitMap = world.map(p.mapId, p.instanceId);
         // CMaNGOS AttackerStateUpdate → RemoveAurasWithInterruptFlags(ATTACKING) (Stealth 1784).
         BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
-        world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, send);
+        AuraRemoval.removeWithInterruptFlags(world.spells, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, send);
         boolean nextMeleeSpell = !offhand && p.hasNextMeleeSpellQueued();
         int spellId = nextMeleeSpell ? p.peekNextMeleeSpellId() : 0;
         int castCount = nextMeleeSpell ? p.peekNextMeleeCastCount() : 0;
@@ -124,14 +126,14 @@ public final class MeleeHitService {
                         UpdateFields.UNIT_FIELD_MINDAMAGE, UpdateFields.UNIT_FIELD_MAXDAMAGE,
                         UpdateFields.UNIT_FIELD_BASEATTACKTIME));
                 p.session.send(atk.opcode(), atk.payload());
-                world.spells.procMelee(p, hitMap, c, false, p.session::send);
+                SpellMeleeProcs.procMelee(world.spells, p, hitMap, c, false, p.session::send);
             }
             world.content.creatureHitCredit(p, hitMap, c, Broadcaster.sink(p));
         }
         if (p.session != null) {
             if (nextMeleeSpell && spellId != 0) {
                 // CURRENT_MELEE_SPELL cast() — SPELL_GO + damage log; no white ATTACKERSTATEUPDATE.
-                world.spells.finishNextMeleeSwing(p, hitMap, c, spellId, castCount, r, world.nowMs(),
+                SpellMeleeProcs.finishNextMeleeSwing(world.spells, p, hitMap, c, spellId, castCount, r, world.nowMs(),
                         p.session::send);
             } else {
                 // CMaNGOS Unit::SendAttackStateUpdate → SendMessageToSet(data, true): self + nearby.
@@ -204,7 +206,7 @@ public final class MeleeHitService {
 
     /** A swing ends stealth, whether it hits or not. */
     private static void attacks(World world, GameMap map, Creature c) {
-        world.spells.removeAurasWithInterruptFlags(c, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING,
+        AuraRemoval.removeWithInterruptFlags(world.spells, c, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING,
                 Broadcaster.nearbyAndSelfSink(map, c, GameMap.VISIBILITY));
     }
 
@@ -218,7 +220,7 @@ public final class MeleeHitService {
         // CMaNGOS DealDamage → RemoveAurasWithInterruptFlags(DAMAGE) on the victim.
         if (r.damage() > 0) {
             BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
-            world.spells.removeAurasWithInterruptFlags(p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, send);
+            AuraRemoval.removeWithInterruptFlags(world.spells, p, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, send);
             world.spells.rules.struck(world.spells, c, p, r.damage());
         }
         // SendAttackStateUpdate + the victim's public UNIT_FIELD_HEALTH go SendMessageToSet (victim included).

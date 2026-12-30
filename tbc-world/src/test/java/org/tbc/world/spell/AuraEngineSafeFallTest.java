@@ -31,7 +31,7 @@ class AuraEngineSafeFallTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, SAFE_FALL);
-        eng.unapplyAura(player, SpellEngine.SAFE_FALL);
+        AuraRemoval.unapply(eng, player, SpellEngine.SAFE_FALL);
         assertEquals(0, player.safeFall());
     }
 

@@ -60,7 +60,7 @@ class SpellEngineCasterArmorTest {
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature target = creature(100);
         java.util.ArrayList<Integer> ops = new java.util.ArrayList<>();
-        eng.tickPeriodic(p, target, eng.info(900_520), (op, pl) -> ops.add(op));
+        PeriodicAuraTicks.tick(eng, p, target, eng.info(900_520), (op, pl) -> ops.add(op));
         assertEquals(90, target.health());
         assertFalse(ops.isEmpty());
     }
@@ -95,7 +95,7 @@ class SpellEngineCasterArmorTest {
                 CasterArmorPolicy.SCHOOL_MASK_SHADOW, 0, 20, 20, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         target.setHealth(100);
-        eng.tickPeriodic(caster, target, eng.info(900_521), (op, pl) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_521), (op, pl) -> { });
         assertEquals(80, target.health());
         Creature healTarget = creature(10);
         healTarget.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);

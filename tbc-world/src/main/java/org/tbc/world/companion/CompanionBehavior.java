@@ -17,13 +17,13 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.SurfaceResult;
-import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.Aftermath;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.AuraStatPackets;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.PetSpells;
 import org.tbc.world.spell.SpellCastTargets;
@@ -31,6 +31,7 @@ import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.ShadowWordDeath;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.TriggeredSpells;
 import org.tbc.world.spell.SpellLosRules;
@@ -803,7 +804,7 @@ public final class CompanionBehavior {
         targets.unitGuid = prey.guid;
         int castMs = world.spells.rules.traits.castMs(body, sp);
         // CMaNGOS PetAI Cast → SpellStart with normal cast time (TRIGGERED_PET_CAST ≠ instant).
-        byte[] start = world.spells.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
+        byte[] start = SpellCastPackets.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
         sendToCombatViewers(world, owner, body, prey, Opcodes.SMSG_SPELL_START, start);
         if (choice.requested()) {
             companion.clearRequestedSpell();
@@ -883,7 +884,7 @@ public final class CompanionBehavior {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = prey.guid;
-        byte[] go = world.spells.encodeGo(owner.pet.guid, prey.guid, spellId, world.nowMs(), targets);
+        byte[] go = SpellCastPackets.encodeGo(owner.pet.guid, prey.guid, spellId, world.nowMs(), targets);
         int dmg = 0;
         byte[] damageLog = null;
         byte[] hpPayload = null;
@@ -1095,7 +1096,7 @@ public final class CompanionBehavior {
             if (sp == null || !damageAtRange(world, sp) || sp.maxRange() < RANGED_SPELL_RANGE) {
                 continue;
             }
-            if (snap != null && (!SpellEngine.hasPower(snap, sp) || world.spells.rules.shieldStops(snap, sp)
+            if (snap != null && (!SpellPowerCost.hasPower(snap, sp) || world.spells.rules.shieldStops(snap, sp)
                     || !CompanionForms.fits(world, snap, owner.companion.worldBody(), spellId))) {
                 continue;
             }
@@ -1436,7 +1437,7 @@ public final class CompanionBehavior {
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = ally.guid;
         int castMs = world.spells.rules.traits.castMs(body, sp);
-        byte[] start = world.spells.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
+        byte[] start = SpellCastPackets.encodeStart(owner.pet.guid, spellId, 0, castMs, targets);
         sendToAllyViewers(world, owner, body, ally, Opcodes.SMSG_SPELL_START, start);
         if (castMs <= 0) {
             finishHealCast(world, owner, body, ally, spellId, sp);
@@ -1494,7 +1495,7 @@ public final class CompanionBehavior {
         SpellCastTargets targets = new SpellCastTargets();
         targets.mask = SpellCastTargets.UNIT;
         targets.unitGuid = ally.guid;
-        byte[] go = world.spells.encodeGo(owner.pet.guid, ally.guid, spellId, world.nowMs(), targets);
+        byte[] go = SpellCastPackets.encodeGo(owner.pet.guid, ally.guid, spellId, world.nowMs(), targets);
         owner.companion.snapshot().cooldowns.add(world.spells.categories.forSpell(spellId, sp.recoveryMs()),
                 world.nowMs());
         var healsBefore = ally.heals.mark();
@@ -1506,7 +1507,7 @@ public final class CompanionBehavior {
         }
         int healed = ally.heals.since(healsBefore);
         byte[] healLog = healed > 0
-                ? world.spells.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed,
+                ? SpellCastPackets.encodeHealLog(ally.guid, owner.pet.guid, spellId, healed,
                         ally.heals.critSince(healsBefore)) : null;
         var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(ally, UpdateFields.UNIT_FIELD_HEALTH));
         send.accept(Opcodes.SMSG_SPELL_GO, go);
@@ -1519,8 +1520,8 @@ public final class CompanionBehavior {
                 && (isAuraEffect(sp.effect()) || extras.stream().anyMatch(e -> isAuraEffect(e.effect())))) {
             int dur = sp.durationMs() > 0 ? sp.durationMs() : 0;
             AuraSlots.sendApply(ally, body, spellId, dur, dur, send);
-            SpellEngine.sendAuraStatValues(ally, sp, send);
-            extras.forEach(extra -> SpellEngine.sendAuraStatValues(ally, extra, send));
+            AuraStatPackets.send(ally, sp, send);
+            extras.forEach(extra -> AuraStatPackets.send(ally, extra, send));
         }
         CompanionBlows.healed(world, world.mapOf(body), body, ally, sp, healed, ally.heals.gainedSince(healsBefore),
                 ally.heals.critSince(healsBefore));
@@ -1857,7 +1858,7 @@ public final class CompanionBehavior {
             snap.consumeNextMeleeSwing();
             SpellEngine.SpellInfo sp = world.spells.info(spellId);
             if (sp != null) {
-                SpellEngine.takePower(snap, sp, null);
+                SpellPowerCost.takePower(snap, sp, null);
                 mirrorSpentPowerToBody(world, owner, body, snap, sp);
                 SpellCastTargets targets = new SpellCastTargets();
                 targets.mask = SpellCastTargets.UNIT;
@@ -1867,10 +1868,10 @@ public final class CompanionBehavior {
                         others.add(() -> Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY, op, payload,
                                 world::playerByGuid)));
                 Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
-                        world.spells.encodeGo(body.guid, struck, spellId, world.nowMs(), targets), world::playerByGuid);
+                        SpellCastPackets.encodeGo(body.guid, struck, spellId, world.nowMs(), targets), world::playerByGuid);
                 others.forEach(Runnable::run);
                 if (r.damage() > 0) {
-                    byte[] dmgLog = world.spells.encodeDamageLog(prey.guid, body.guid, sp, r.damage());
+                    byte[] dmgLog = SpellCastPackets.encodeDamageLog(prey.guid, body.guid, sp, r.damage());
                     Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
                             Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, dmgLog, world::playerByGuid);
                     if (prey.alive()) {
@@ -2012,7 +2013,7 @@ public final class CompanionBehavior {
             field = UpdateFields.UNIT_FIELD_POWER4;
         }
         int before = snap.getInt(field);
-        SpellEngine.takePower(snap, sp, null);
+        SpellPowerCost.takePower(snap, sp, null);
         return Math.max(0, before - snap.getInt(field));
     }
 

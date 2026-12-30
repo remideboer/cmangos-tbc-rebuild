@@ -170,7 +170,7 @@ public final class HunterTame {
      * Spell::update CHANNELING: XYZ change + ChannelInterruptFlags MOVING cancels Tame Beast.
      * Drain Life is left alone (out of this fix).
      */
-    static void interruptOnMove(SpellEngine engine, GameMap map, Player hunter,
+    public static void interruptOnMove(SpellEngine engine, GameMap map, Player hunter,
                                 BiConsumer<Integer, byte[]> send) {
         if (engine == null || hunter == null || !hunter.channeling || !hasTameAura(hunter)) {
             return;
@@ -562,8 +562,8 @@ public final class HunterTame {
     }
 
     private static void dropTameAura(SpellEngine engine, Unit target) {
-        engine.cancelAura(target, TAME_BEAST);
-        engine.unapplyAura(target, TAME_BEAST);
+        AuraRemoval.cancel(target, TAME_BEAST);
+        AuraRemoval.unapply(engine, target, TAME_BEAST);
     }
 
     private static BiConsumer<Integer, byte[]> sendOf(SpellEngine engine, Player hunter) {

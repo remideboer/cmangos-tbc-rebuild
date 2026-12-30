@@ -42,7 +42,7 @@ class AuraEnginePeriodicHealTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, REJUV, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, REJUV, last::put);
 
         assertEquals(60, target.health());
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_PERIODICAURALOG));
@@ -65,15 +65,15 @@ class AuraEnginePeriodicHealTest {
         Map<Integer, byte[]> last = new HashMap<>();
 
         target.setHealth(0);
-        eng.tickPeriodic(caster, target, REJUV, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, REJUV, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
-        eng.tickPeriodic(caster, target, REJUV, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, REJUV, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(40);
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 775, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL,
                 0, 0, 0, 0, 0f), last::put);
         assertEquals(40, target.health());

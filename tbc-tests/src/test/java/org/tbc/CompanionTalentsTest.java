@@ -12,6 +12,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.Passives;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellModifiers;
@@ -249,7 +250,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
     }
 
     private void unbuff() {
-        world.spells.unapplyAura(body, BUFF);
+        AuraRemoval.unapply(world.spells, body, BUFF);
         body.auras.removeIf(a -> a.spellId() == BUFF);
         CompanionBehavior.tick(world, p, 50);
     }

@@ -16,14 +16,14 @@ import java.util.function.BiConsumer;
  * <p>Works with: {@link SpellEngine} (calls it), {@link AuraEngine} (the kinds of auras), {@link UpdateBuilder}
  * (writes the fields).
  */
-final class AuraStatPackets {
+public final class AuraStatPackets {
     private AuraStatPackets() {}
 
     /**
      * After EFFECT_APPLY_AURA / unapply — push sheet UNIT_FIELD_* the aura mutator touched
      * (CMaNGOS ApplyModifier → HandleStatModifier; Frost Armor resist, Battle Shout AP, …).
      */
-    static void send(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    public static void send(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (target == null || sp == null || send == null) {
             return;
         }

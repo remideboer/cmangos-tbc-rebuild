@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
 
@@ -124,7 +125,7 @@ public final class CompanionOrders {
         if (state != 0) {
             return state;
         }
-        return SpellEngine.hasPower(snap, sp) ? 0 : SpellEngine.SPELL_FAILED_NO_POWER;
+        return SpellPowerCost.hasPower(snap, sp) ? 0 : SpellEngine.SPELL_FAILED_NO_POWER;
     }
 
     private static boolean harms(World world, SpellEngine.SpellInfo sp) {

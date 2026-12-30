@@ -72,7 +72,7 @@ public final class SpellPowerCost {
         sendPower(caster, field, send);
     }
 
-    static boolean hasPower(Player caster, SpellEngine.SpellInfo sp) {
+    public static boolean hasPower(Player caster, SpellEngine.SpellInfo sp) {
         int cost = caster == null ? 0 : powerCost(caster, sp);
         if (cost <= 0) {
             return true;
@@ -80,7 +80,7 @@ public final class SpellPowerCost {
         return sp.powerType() == POWER_HEALTH ? caster.health() > cost : currentPower(caster, sp.powerType()) >= cost;
     }
 
-    static void takePower(Player caster, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    public static void takePower(Player caster, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (caster == null) {
             return;
         }
@@ -120,7 +120,7 @@ public final class SpellPowerCost {
         }
     }
 
-    static int currentPower(Player caster, int powerType) {
+    public static int currentPower(Player caster, int powerType) {
         if (powerType == Player.POWER_RAGE) {
             return caster.rage();
         }

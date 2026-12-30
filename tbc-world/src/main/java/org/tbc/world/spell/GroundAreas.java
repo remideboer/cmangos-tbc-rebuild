@@ -218,13 +218,13 @@ public final class GroundAreas {
         area.inside.add(unit);
         int before = unit.health();
         int spell = area.spell.id();
-        effects.forEach(effect -> e.applyAuraEffect(area.caster, unit, effect, nowMs));
+        effects.forEach(effect -> AuraLanding.land(e, area.caster, unit, effect, nowMs));
         int total = (int) (area.untilMs - area.placedMs);
         unit.auras.replaceAll(a -> a.spellId() != spell ? a : new Unit.Aura(spell, total, a.stacks(), a.mechanic(),
                 area.untilMs, a.amplitudeMs(), a.nextTickAtMs(), a.casterGuid()));
         AuraSlots.sendApply(unit, area.caster, spell, total, (int) (area.untilMs - nowMs),
                 (op, payload) -> broadcast(area.map, unit, op, payload));
-        effects.forEach(effect -> SpellEngine.sendAuraStatValues(unit, effect,
+        effects.forEach(effect -> AuraStatPackets.send(unit, effect,
                 (op, payload) -> broadcast(area.map, unit, op, payload)));
         if (area.caster instanceof Player player && unit instanceof Creature creature) {
             e.rules.scripts.struck(player, creature, before, spell);

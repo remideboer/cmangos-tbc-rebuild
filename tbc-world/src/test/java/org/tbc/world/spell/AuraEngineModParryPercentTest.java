@@ -36,7 +36,7 @@ class AuraEngineModParryPercentTest {
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE, 5f);
         eng.apply(player, player, NIMBLE_REFLEXES);
-        eng.unapplyAura(player, SpellEngine.NIMBLE_REFLEXES);
+        AuraRemoval.unapply(eng, player, SpellEngine.NIMBLE_REFLEXES);
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE));
     }
 

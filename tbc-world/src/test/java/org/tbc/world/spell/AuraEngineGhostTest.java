@@ -55,7 +55,7 @@ class AuraEngineGhostTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, GHOST);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.SPELL_GHOST);
+        AuraRemoval.unapply(eng, target, SpellEngine.SPELL_GHOST);
         assertFalse(target.ghost);
         assertEquals(0, target.getInt(UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_GHOST);
         assertTrue(victim.last.containsKey(Opcodes.SMSG_MOVE_LAND_WALK));

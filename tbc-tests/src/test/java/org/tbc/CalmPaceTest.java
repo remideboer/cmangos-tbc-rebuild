@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.CalmPace;
 import org.tbc.world.world.World;
@@ -88,11 +89,11 @@ class CalmPaceTest extends NpcScriptFixture {
         assertEquals(CALM * 1.08f, p.runSpeed(), 0.001f);
         aura(CHEETAH, AuraEngine.SPELL_AURA_MOD_INCREASE_SPEED, 30);
         assertEquals(9.1f, p.runSpeed(), 0.001f);
-        world.spells.unapplyAura(p, CHEETAH);
-        world.spells.unapplyAura(p, BOOTS);
+        AuraRemoval.unapply(world.spells, p, CHEETAH);
+        AuraRemoval.unapply(world.spells, p, BOOTS);
         aura(DAZED, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -50);
         assertEquals(CALM / 2, p.runSpeed(), 0.001f);
-        world.spells.unapplyAura(p, DAZED);
+        AuraRemoval.unapply(world.spells, p, DAZED);
         p.setGhost(true);
         run(100);
         assertEquals(7f, p.runSpeed(), 0.001f, "the way back to the body is long enough");
@@ -211,7 +212,7 @@ class CalmPaceTest extends NpcScriptFixture {
         aura(DAZED, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -40);
         run(100);
         assertEquals(CALM * 0.6f, p.walkSpeed(), 0.001f);
-        world.spells.unapplyAura(p, DAZED);
+        AuraRemoval.unapply(world.spells, p, DAZED);
         run(100);
         assertEquals(4.5f, p.walkSpeed(), 0.001f);
     }

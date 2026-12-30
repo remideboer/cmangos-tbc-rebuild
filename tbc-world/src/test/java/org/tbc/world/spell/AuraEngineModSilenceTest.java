@@ -48,7 +48,7 @@ class AuraEngineModSilenceTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, COUNTERSPELL);
-        eng.unapplyAura(mob, SpellEngine.COUNTERSPELL);
+        AuraRemoval.unapply(eng, mob, SpellEngine.COUNTERSPELL);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SILENCED);
     }
 

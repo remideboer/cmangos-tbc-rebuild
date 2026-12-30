@@ -8,6 +8,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.EatDrink;
+import org.tbc.world.spell.PeriodicAuraTicks;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.WeaponEnchants;
 
@@ -103,8 +105,8 @@ public final class AuraPulseService {
         Map<Integer, Integer> lost = new HashMap<>();
         AuraSlots.pulsePeriodic(u, now, a -> {
             SpellEngine.SpellInfo sp = spells.info(a.spellId());
-            if (spells.eatDrinkRegen(sp)) {
-                spells.accrueEatDrink(u, a, sp, now, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
+            if (EatDrink.is(spells, sp)) {
+                EatDrink.accrue(u, a, sp, now, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
                 return true;
             }
             Unit caster = m.players.get(a.casterGuid());
@@ -121,14 +123,14 @@ public final class AuraPulseService {
             spells.bindEffectMap(m);
             int before = u.health();
             if (!CreaturePulses.trigger(world, m, caster, u, sp)) {
-                spells.tickPeriodic(caster, u, sp, sink);
+                PeriodicAuraTicks.tick(spells, caster, u, sp, sink);
             }
             var extras = spells.extraEffectsOf(a.spellId());
             if (extras != null) {
                 for (SpellEngine.SpellInfo extra : extras) {
                     if (extra.amplitudeMs() > 0 && u.applied.ticks(extra)
                             && !CreaturePulses.trigger(world, m, caster, u, extra)) {
-                        spells.tickPeriodic(caster, u, extra, sink);
+                        PeriodicAuraTicks.tick(spells, caster, u, extra, sink);
                     }
                 }
             }

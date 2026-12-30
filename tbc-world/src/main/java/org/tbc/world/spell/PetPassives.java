@@ -6,7 +6,6 @@ import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
@@ -90,7 +89,7 @@ public final class PetPassives {
     /** Before the body gets the values of another level. */
     public void takeOff(SpellEngine e, Pet pet, Creature body) {
         if (pet.passivesOn == body) {
-            pet.passives.keySet().forEach(spell -> e.unapplyAura(body, spell));
+            pet.passives.keySet().forEach(spell -> AuraRemoval.unapply(e, body, spell));
         }
         pet.passivesOn = null;
         pet.passives = Map.of();

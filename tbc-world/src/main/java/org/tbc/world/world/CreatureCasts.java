@@ -26,6 +26,7 @@ import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.Procs;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.Totems;
 import org.tbc.world.spell.TriggeredSpells;
@@ -477,7 +478,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         SpellEngine spells = world.spells;
         boolean area = info != null && spells.rules.area.covers(spell);
         List<Unit> units = area ? reached(hits) : List.of(target);
-        byte[] start = spells.encodeStart(cr.guid, spell, 1, tgt);
+        byte[] start = SpellCastPackets.encodeStart(cr.guid, spell, 1, tgt);
         var healsBefore = units.stream().map(u -> u.heals.mark()).toList();
         List<Unit> living = Stream.concat(units.stream(), Stream.of(target, cr, foe)).filter(Objects::nonNull)
                .distinct().filter(Unit::alive).toList();
@@ -499,7 +500,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
             int healed = units.get(i).heals.since(healsBefore.get(i));
             if (healed > 0) {
                 toSet.accept(Opcodes.SMSG_SPELLHEALLOG,
-                        spells.encodeHealLog(units.get(i).guid, cr.guid, spell, healed,
+                        SpellCastPackets.encodeHealLog(units.get(i).guid, cr.guid, spell, healed,
                                 units.get(i).heals.critSince(healsBefore.get(i))));
                 if (units.get(i) instanceof Player p && p.alive()) {
                     spells.rules.procs.fire(spells, m, Procs.help(spells, cr, p, info, healed,

@@ -83,7 +83,7 @@ public final class AuraFarewells {
             return;
         }
         var send = Broadcaster.nearbyAndSelfSink(map, target, GameMap.VISIBILITY);
-        send.accept(Opcodes.SMSG_SPELLHEALLOG, e.encodeHealLog(target.guid, aura.casterGuid(), BLOOM, heal, false));
+        send.accept(Opcodes.SMSG_SPELLHEALLOG, SpellCastPackets.encodeHealLog(target.guid, aura.casterGuid(), BLOOM, heal, false));
         Drains.show(target, UpdateFields.UNIT_FIELD_HEALTH, send);
         if (caster != null) {
             e.rules.healThreat.tick(caster, target, target.health() - before, bloom);

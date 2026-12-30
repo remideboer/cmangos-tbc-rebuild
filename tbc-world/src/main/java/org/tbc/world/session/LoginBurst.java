@@ -3,7 +3,6 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.dbscript.QuestGifts;
 import org.tbc.world.content.ChrStatic;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
@@ -11,7 +10,9 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.Forms;
 import org.tbc.world.spell.Judgement;
+import org.tbc.world.spell.PersistedAuraRestore;
 import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.World;
 
@@ -172,8 +173,8 @@ public final class LoginBurst {
         DeathHandler.restoreGhostOnLogin(s);
         // Weapon / gear UNIT_FIELD before aura restore (gear bonuses overwrite RESISTANCES).
         world.objectMgr.applyEquippedMelee(p);
-        world.spells.restorePersistedAuras(p, world.nowMs());
-        world.spells.applyDefaultWarriorStance(p);
+        PersistedAuraRestore.restore(world.spells, p, world.nowMs());
+        Forms.startInBattleStance(world.spells, p);
         world.spells.rules.passives.refresh(world.spells, p);
         p.restorePools();
         sendInventory(s, p, world);
@@ -181,7 +182,7 @@ public final class LoginBurst {
         s.send(upd.opcode(), upd.payload());
         sent.add(Opcodes.SMSG_UPDATE_OBJECT);
         // SendAuraDuration after create-self so the buff bar shows remaining time (not 0s).
-        world.spells.sendPersistedAuraDurations(p, world.nowMs(), s::send);
+        PersistedAuraRestore.sendDurations(p, world.nowMs(), s::send);
         WeaponEnchants.sendDurations(p, world.nowMs(), s::send);
         DeathHandler.castGhostAfterCreateSelf(s, world);
         // Explicit VALUES so OWNER_ONLY damage fields are not lost if create mask was sparse.

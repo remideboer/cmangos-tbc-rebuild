@@ -26,10 +26,13 @@ import java.util.function.BiConsumer;
  * it), {@link Totems} and {@link TalentAuras} (auras of a totem and of a pet), {@link AuraSlots} (the icon of the
  * copy).
  */
-final class PartyAreaAuraUpdate {
+public final class PartyAreaAuraUpdate {
+    /** SpellRadius.dbc id 10 (spell_template 465 EffectRadiusIndex1). */
+    static final float DEVOTION_AURA_RADIUS_YARDS = 30f;
+
     private PartyAreaAuraUpdate() {}
 
-    static void update(SpellEngine eng, Unit caster, GameMap map) {
+    public static void update(SpellEngine eng, Unit caster, GameMap map) {
         if (caster == null || map == null) {
             return;
         }
@@ -240,7 +243,7 @@ final class PartyAreaAuraUpdate {
             return 0f;
         }
         if (sp.id() == SpellEngine.DEVOTION_AURA) {
-            return SpellEngine.DEVOTION_AURA_RADIUS_YARDS;
+            return DEVOTION_AURA_RADIUS_YARDS;
         }
         return 0f;
     }
@@ -276,7 +279,7 @@ final class PartyAreaAuraUpdate {
 
     static void dropCopy(SpellEngine eng, GameMap map, Unit caster, Unit target, int spellId) {
         int slot = AuraSlots.slotOf(target, spellId);
-        eng.unapplyAura(target, spellId);
+        AuraRemoval.unapply(eng, target, spellId);
         target.auras.removeIf(a -> a.spellId() == spellId);
         if (slot >= 0) {
             AuraSlots.clearVisible(target, slot);
@@ -287,9 +290,9 @@ final class PartyAreaAuraUpdate {
     /** Aura slot plus the sheet fields the copy changed, to the owner and nearby players. */
     static void publishApply(GameMap map, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
         BiConsumer<Integer, byte[]> send = viewers(map, caster, target);
-        int dur = SpellEngine.areaAuraPermanent(sp) ? 0 : SpellEngine.auraDurationMs(sp);
+        int dur = AuraLanding.areaAuraPermanent(sp) ? 0 : AuraLanding.auraDurationMs(sp);
         AuraSlots.sendApply(target, caster, sp.id(), dur, dur, send);
-        SpellEngine.sendAuraStatValues(target, sp, send);
+        AuraStatPackets.send(target, sp, send);
     }
 
     private static void publishDrop(SpellEngine eng, GameMap map, Unit caster, Unit target,
@@ -306,7 +309,7 @@ final class PartyAreaAuraUpdate {
         if (caster instanceof Player cp && cp.session != null) {
             AuraSlots.sendClearExtraAuraInfo(target, spellId, cp.session::send);
         }
-        eng.sendUnapplyAuraValues(target, spellId, send);
+        AuraRemoval.sendValues(eng, target, spellId, send);
     }
 
     private static BiConsumer<Integer, byte[]> viewers(GameMap map, Unit caster, Unit target) {

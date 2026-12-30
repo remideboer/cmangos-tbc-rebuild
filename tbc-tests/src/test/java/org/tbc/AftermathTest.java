@@ -8,6 +8,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
@@ -225,7 +226,7 @@ class AftermathTest extends NpcScriptFixture {
     }
 
     private int hasteAt(int health) {
-        world.spells.unapplyAura(p, 26635);
+        AuraRemoval.unapply(world.spells, p, 26635);
         p.auras.clear();
         p.setHealth(p.maxHealth() * health / 100);
         cast(26297, p);

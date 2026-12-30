@@ -6,6 +6,8 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
+import org.tbc.world.spell.PersistedAuraRestore;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellGrowth;
 import org.tbc.world.world.CreatureCasts;
@@ -56,8 +58,8 @@ class SpellGrowthTest extends NpcScriptFixture {
         cast(SHOUT, p);
         assertEquals(before + 24, p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         p.level = 20;
-        world.spells.cancelAura(p, SHOUT);
-        world.spells.unapplyAura(p, SHOUT);
+        AuraRemoval.cancel(p, SHOUT);
+        AuraRemoval.unapply(world.spells, p, SHOUT);
         assertEquals(before, p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
     }
 
@@ -94,7 +96,7 @@ class SpellGrowthTest extends NpcScriptFixture {
         world.spells.rules.growth.put(SHOUT, new SpellGrowth.Row(10, 10, 0, false, 1f));
         int before = p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
         p.auras.add(new Unit.Aura(SHOUT, 60_000, 1, 0, world.nowMs() + 60_000, 0, 0, p.guid));
-        world.spells.restorePersistedAuras(p, world.nowMs());
+        PersistedAuraRestore.restore(world.spells, p, world.nowMs());
         assertEquals(before + 24, p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
     }
 

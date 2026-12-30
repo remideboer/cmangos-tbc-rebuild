@@ -13,8 +13,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.effects.EffectHandler;
 import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateBuilder;
-import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,16 +25,16 @@ import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 
 /**
- * The heart of all spells: knows every {@code SpellInfo}, checks whether a cast may start, does the effects of a spell
- * on its target, and lets auras come, tick and go. Most rules live in classes of their own around it, which
- * {@link SpellRules} and {@link SpellWiring} hold. SMSG_CAST_RESULT with 0xFF, a cast without a problem, is never
+ * The course of a cast: checks whether it may start, shows the cast bar, and lets every effect land on its target.
+ * Also knows every {@code SpellInfo}. The rules live in classes of their own around it, which {@link SpellRules} and
+ * {@link SpellWiring} hold. SMSG_CAST_RESULT with 0xFF, a cast without a problem, is never
  * sent.
  *
- * <p>Changes when: the course of a cast or an aura changes; also when a common effect does (docs/split-candidates.md).
- * A rule for some spells belongs in a class of its own.
- * <p>Works with: {@link SpellCastBar} and {@link SpellCastFinish} (the course of a cast), {@link AuraEngine} (what an
- * aura does), {@link SpellRules} (all the rules around it), {@link SpellTemplateLoader} (fills it),
- * {@code MeleeHitService} and {@code CreatureCasts} (the way into the world).
+ * <p>Changes when: the course of a cast changes. What an effect does is in {@code spell/effects}; how an aura comes and
+ * goes is in {@link AuraLanding}, {@link PeriodicAuraTicks} and {@link AuraRemoval}. A rule for some spells belongs in a
+ * class of its own.
+ * <p>Works with: {@link SpellCastBar} and {@link SpellCastFinish} (the rest of the course), {@link EffectTable} (who
+ * carries out an effect), {@link SpellRules} (all the rules around it), {@link SpellTemplateLoader} (fills it).
  */
 public final class SpellEngine {
     private static final Logger log = LoggerFactory.getLogger(SpellEngine.class);
@@ -330,47 +328,6 @@ public final class SpellEngine {
     public static final int SPELL_MISS_RESIST = 2;
     public static final int SPELL_MISS_IMMUNE = 7;
 
-    private static final Set<Integer> KNOWN_EFFECTS = Set.of(
-            EFFECT_SCHOOL_DAMAGE, EFFECT_TELEPORT_UNITS, EFFECT_TELEPORT_UNITS_FACE_CASTER, EFFECT_HEAL, EFFECT_HEAL_MAX_HEALTH, EFFECT_APPLY_AURA, EFFECT_APPLY_AREA_AURA_PARTY, EFFECT_APPLY_AREA_AURA_FRIEND, EFFECT_APPLY_AREA_AURA_ENEMY, EFFECT_APPLY_AREA_AURA_PET, EFFECT_APPLY_AREA_AURA_OWNER, EFFECT_WEAPON_DAMAGE,
-            EFFECT_ENERGIZE, EFFECT_ADD_HONOR, EFFECT_LEARN_SPELL, EFFECT_LEARN_PET_SPELL, EFFECT_CREATE_ITEM, EFFECT_OPEN_LOCK, EFFECT_OPEN_LOCK_ITEM,
-            EFFECT_ENCHANT_HELD_ITEM, EFFECT_ENCHANT_ITEM, EFFECT_ENCHANT_ITEM_TEMPORARY, EFFECT_CREATE_PET, EFFECT_TAME_CREATURE, EFFECT_SUMMON_PET, EFFECT_SUMMON_CHANGE_ITEM,
-            EFFECT_TRIGGER_SPELL, EFFECT_TRIGGER_SPELL_2, EFFECT_SUMMON_RAF_FRIEND, EFFECT_TRIGGER_MISSILE, EFFECT_FORCE_CAST, EFFECT_FORCE_CAST_WITH_VALUE, EFFECT_TRIGGER_SPELL_WITH_VALUE, EFFECT_ADD_FARSIGHT, EFFECT_PICKPOCKET, EFFECT_DUMMY, EFFECT_SCRIPT, EFFECT_INSTAKILL,
-            EFFECT_HEALTH_LEECH, EFFECT_POWER_DRAIN, EFFECT_ADD_COMBO_POINTS, EFFECT_INTERRUPT_CAST,
-            EFFECT_SANCTUARY, EFFECT_DUEL, EFFECT_STUCK, EFFECT_SUMMON_PLAYER, EFFECT_ACTIVATE_OBJECT, EFFECT_ADD_EXTRA_ATTACKS, EFFECT_BIND, EFFECT_ATTACK_ME, EFFECT_QUEST_COMPLETE,
-            EFFECT_RESURRECT, EFFECT_RESURRECT_NEW, EFFECT_SPIRIT_HEAL, EFFECT_ENVIRONMENTAL_DAMAGE, EFFECT_WEAPON_DAMAGE_NOSCHOOL, EFFECT_DISPEL,
-            EFFECT_POWER_BURN, EFFECT_THREAT, EFFECT_HEAL_PCT, EFFECT_ENERGIZE_PCT, EFFECT_DISENCHANT, EFFECT_INEBRIATE, EFFECT_FEED_PET,
-            EFFECT_QUEST_FAIL, EFFECT_SELF_RESURRECT, EFFECT_HEAL_MECHANICAL, EFFECT_DESTROY_ALL_TOTEMS,
-            EFFECT_DURABILITY_DAMAGE, EFFECT_KNOCK_BACK, EFFECT_KNOCKBACK_FROM_POSITION, EFFECT_MODIFY_THREAT_PERCENT, EFFECT_REPUTATION, EFFECT_SUMMON_OBJECT_SLOT1,
-            EFFECT_SUMMON_OBJECT_SLOT2, EFFECT_SUMMON_OBJECT_WILD, EFFECT_TRANS_DOOR, EFFECT_SUMMON,
-            EFFECT_PERSISTENT_AREA_AURA, EFFECT_REDIRECT_THREAT,
-            EFFECT_LANGUAGE, EFFECT_DODGE, EFFECT_TRADE_SKILL, EFFECT_SKILL, EFFECT_WEAPON, EFFECT_DEFENSE,
-            EFFECT_EVADE, EFFECT_CALL_PET, EFFECT_PULL, EFFECT_SPELL_DEFENSE, EFFECT_BIND_SIGHT, EFFECT_STEALTH,
-            EFFECT_DETECT, EFFECT_CREATE_HOUSE,
-            EFFECT_DURABILITY_DAMAGE_PCT, EFFECT_DUAL_WIELD, EFFECT_SKILL_STEP, EFFECT_PARRY, EFFECT_BLOCK,
-            EFFECT_SPAWN, EFFECT_PROFICIENCY, EFFECT_SEND_EVENT, EFFECT_WEAPON_PERCENT_DAMAGE, EFFECT_DISTRACT,
-            EFFECT_DISPEL_MECHANIC, EFFECT_SUMMON_DEAD_PET, EFFECT_SEND_TAXI, EFFECT_KILL_CREDIT_GROUP, EFFECT_SKINNING, EFFECT_SKIN_PLAYER_CORPSE, EFFECT_TELEPORT_GRAVEYARD, EFFECT_CHARGE, EFFECT_CHARGE_DEST,
-            EFFECT_DISMISS_PET, EFFECT_PLAY_MUSIC, EFFECT_PLAY_SOUND, EFFECT_PULL_TOWARDS, EFFECT_PULL_TOWARDS_DEST, EFFECT_LEAP_BACK,
-            EFFECT_NORMALIZED_WEAPON_DMG, EFFECT_STEAL_BENEFICIAL_BUFF, EFFECT_PROSPECTING, EFFECT_UNLEARN_SPECIALIZATION,
-            EFFECT_LEAP);
-
-    /**
-     * CMaNGOS EffectEmpty / EffectNULL / commented-out bodies — marker or client inform; no server mutation.
-     * TRADE_SKILL / SKILL / WEAPON / DEFENSE: the skill line owns the value, not these effects.
-     * CALL_PET 23498 is NULL; the hunter's Call Pet 883 is SUMMON_PET.
-     * BIND_SIGHT (Gnome Car Camera 6955) is NULL; farsight is ADD_FARSIGHT 72.
-     * PULL (Distract Move 15051) is DEBUG_LOG only in CMaNGOS (TODO pull toward distract center).
-     * STEALTH (Base Stealth 2426) / DETECT (Detect 3050) are EffectUnused; the MOD_STEALTH /
-     * MOD_STEALTH_DETECT auras own that state. CREATE_HOUSE (Create House (TEST) 6757) is EffectUnused.
-     */
-    private static final Set<Integer> NO_OP_EFFECTS = Set.of(
-            EFFECT_LANGUAGE, EFFECT_DODGE, EFFECT_TRADE_SKILL, EFFECT_SKILL, EFFECT_WEAPON, EFFECT_DEFENSE,
-            EFFECT_EVADE, EFFECT_CALL_PET, EFFECT_PULL, EFFECT_SPELL_DEFENSE, EFFECT_BIND_SIGHT, EFFECT_STEALTH,
-            EFFECT_DETECT, EFFECT_CREATE_HOUSE);
-
-    static final Set<Integer> APPLY_AREA_AURA_EFFECTS = Set.of(
-            EFFECT_APPLY_AREA_AURA_PARTY, EFFECT_APPLY_AREA_AURA_FRIEND, EFFECT_APPLY_AREA_AURA_ENEMY,
-            EFFECT_APPLY_AREA_AURA_PET, EFFECT_APPLY_AREA_AURA_OWNER);
-
     public record SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
                             int misc, int equippedItemClass, int castTimeMs, int gcdMs, int recoveryMs, int durationMs,
                             int amplitudeMs, int powerType, int miscB, int costPercent,
@@ -609,48 +566,6 @@ public final class SpellEngine {
         return auras;
     }
 
-    /**
-     * Player::_LoadAuras: warrior without SPELL_AURA_MOD_SHAPESHIFT casts SPELL_ID_PASSIVE_BATTLE_STANCE 2457.
-     * Heroes who learned 2457 from quest 90001 also get the form (class stays CLASS_CLASSLESS).
-     * nowMs 0 so the holder is permanent (stance lasts until another shapeshift).
-     */
-    public void applyDefaultWarriorStance(Player p) {
-        if (p == null || p.shapeshiftForm() != Unit.FORM_NONE) {
-            return;
-        }
-        boolean warrior = p.clazz == CLASS_WARRIOR;
-        boolean knowsStance = p.spells.contains(SPELL_BATTLE_STANCE);
-        if (!warrior && !knowsStance) {
-            return;
-        }
-        if (!knowsStance) {
-            p.spells.add(SPELL_BATTLE_STANCE);
-        }
-        apply(p, p, info(SPELL_BATTLE_STANCE), 0L);
-    }
-
-    /**
-     * Player::_LoadAuras after character_aura / PlayerPersist copy: drop holders that expired while
-     * offline, re-apply modifiers and visible slots so create-self shows buffs/stances.
-     * Does not clear unrelated slots (ON_EQUIP from applyCreateFields).
-     */
-    public void restorePersistedAuras(Unit target, long nowMs) {
-        PersistedAuraRestore.restore(this, target, nowMs);
-    }
-
-    /**
-     * SpellAuraHolder::SendAuraDuration after create-self — remaining ms for timed restored buffs.
-     * Without this the client shows 0s and treats the aura as permanent.
-     */
-    public void sendPersistedAuraDurations(Unit target, long nowMs, BiConsumer<Integer, byte[]> send) {
-        PersistedAuraRestore.sendDurations(target, nowMs, send);
-    }
-
-    /** Package hook for {@link PersistedAuraRestore} — re-apply AuraEngine modifiers. */
-    void applyPersistedAuraModifiers(Unit target, SpellInfo sp, boolean own) {
-        AuraModifiers.restore(this, target, sp, own);
-    }
-
     /** Effects 2 and 3 from the spell template. Companion casts apply these after the hit. */
     public List<SpellInfo> extraEffectsOf(int spellId) {
         return extraEffects.get(spellId);
@@ -671,10 +586,6 @@ public final class SpellEngine {
 
     public IntSupplier craftSkillRoll() {
         return wiring.craftSkillRoll();
-    }
-
-    public boolean knownEffect(int effect) {
-        return KNOWN_EFFECTS.contains(effect);
     }
 
     public void sendFail(BiConsumer<Integer, byte[]> send, int spellId, int result, int castCount) {
@@ -771,14 +682,14 @@ public final class SpellEngine {
         if (rules.nextSwing(spellId)) {
             int bonus = Math.max(1, SpellMods.value(this, caster, sp, 0, (sp.minDmg + sp.maxDmg) / 2));
             caster.queueNextMeleeSpell(spellId, castCount, bonus);
-            startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, 0, targets));
+            startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id, castCount, 0, targets));
             return true;
         }
         rules.channels.interrupt(this, caster);
         rules.shots.interruptWand(this, caster, send);
         rules.shots.aim(this, caster, sp, targets);
         int castMs = rules.traits.castMs(caster, sp);
-        startToSet.accept(Opcodes.SMSG_SPELL_START, encodeStart(caster.guid, sp.id, castCount, castMs, targets));
+        startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id, castCount, castMs, targets));
         if (castMs > 0) {
             castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
                     onFinished, new int[]{castMs, 0, castMs}, caster.x, caster.y, caster.z));
@@ -852,73 +763,8 @@ public final class SpellEngine {
         send.accept(Opcodes.MSG_CHANNEL_UPDATE, upd.array());
     }
 
-    /** CMaNGOS Spell::update: moving during Tame Beast channel cancels the tame. */
-    public void interruptChannelOnMove(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
-        HunterTame.interruptOnMove(this, map, p, send);
-    }
-
-    /** SpellDuration.dbc when DurationIndex is seeded; otherwise the v1 30 s holder default. */
-    static int auraDurationMs(SpellInfo sp) {
-        return sp.durationMs() > 0 ? sp.durationMs() : 30_000;
-    }
-
-    /** DurationIndex −1 area auras (Devotion Aura 465): permanent until cancel. */
-    static boolean areaAuraPermanent(SpellInfo sp) {
-        return sp != null && APPLY_AREA_AURA_EFFECTS.contains(sp.effect)
-                && sp.durationMs() <= 0 && sp.amplitudeMs() <= 0;
-    }
-
-    /**
-     * After EFFECT_APPLY_AURA / unapply — push sheet UNIT_FIELD_* the aura mutator touched
-     * (CMaNGOS ApplyModifier → HandleStatModifier; Frost Armor resist, Battle Shout AP, …).
-     */
-    public static void sendAuraStatValues(Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        AuraStatPackets.send(target, sp, send);
-    }
-
-    /** Reverse MOD_RESISTANCE (and extras) when a timed holder expires or is cancelled. */
-    public void unapplyAura(Unit target, int spellId) {
-        AuraRemoval.unapply(this, target, spellId);
-    }
-
-    /**
-     * CMaNGOS Unit::RemoveAurasWithInterruptFlags — drop holders whose Spell.dbc
-     * AuraInterruptFlags overlap {@code flags}.
-     */
-    public void removeAurasWithInterruptFlags(Unit target, int flags, BiConsumer<Integer, byte[]> send) {
-        AuraRemoval.removeWithInterruptFlags(this, target, flags, send);
-    }
-
     public int auraInterruptFlags(int spellId) {
         return auraInterruptFlags.getOrDefault(spellId, 0);
-    }
-
-    static boolean affectsVisibility(SpellInfo sp) {
-        if (sp == null) {
-            return false;
-        }
-        int a = sp.aura();
-        return a == AuraEngine.SPELL_AURA_MOD_STEALTH || a == AuraEngine.SPELL_AURA_MOD_INVISIBILITY;
-    }
-
-    /**
-     * After {@link #unapplyAura}: push sheet fields so the client drops buffed stats
-     * (CMSG_CANCEL_AURA / AURA_REMOVE_BY_EXPIRE / dispel). Same fields as apply via {@link #sendAuraStatValues}.
-     */
-    public void sendUnapplyAuraValues(Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
-        if (target == null || send == null || spellId <= 0) {
-            return;
-        }
-        SpellInfo sp = info(spellId);
-        if (sp != null) {
-            sendAuraStatValues(target, sp, send);
-        }
-        List<SpellInfo> extras = extraEffects.get(spellId);
-        if (extras != null) {
-            for (SpellInfo e : extras) {
-                sendAuraStatValues(target, e, send);
-            }
-        }
     }
 
     public int apply(Unit caster, Unit target, SpellInfo sp) {
@@ -926,7 +772,7 @@ public final class SpellEngine {
     }
 
     public int apply(Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        if (sp == null || target == null || NO_OP_EFFECTS.contains(sp.effect)
+        if (sp == null || target == null || EffectTable.doesNothing(sp.effect)
                 || rules.immunity.stops(this, caster, target, sp)) {
             return 0;
         }
@@ -938,180 +784,16 @@ public final class SpellEngine {
         return 0;
     }
 
-    /**
-     * EFFECT_APPLY_AURA and APPLY_AREA_AURA_* — AuraEffects. One SpellAuraHolder per spell id
-     * (CMaNGOS); area auras skip dead targets.
-     */
-    public int applyAuraEffect(Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        if (APPLY_AREA_AURA_EFFECTS.contains(sp.effect) && !target.alive()
-                || rules.stacking.stops(this, caster, target, sp)
-                || rules.diminishing.stops(this, caster, target, sp, nowMs)) {
-            return 0;
-        }
-        if (sp.effect == EFFECT_APPLY_AURA && sp.id == SEAL_OF_RIGHTEOUSNESS) {
-            SpellMeleeProcs.dropSeal(target);
-        }
-        if (sp.aura == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT) {
-            rules.forms.change(this, target, sp, effectSend);
-        }
-        AuraHolderRefresh.addOrRefresh(this, target, caster, sp, nowMs);
-        AuraModifiers.apply(this, caster, target, sp);
-        HunterTame.onDummyApply(this, caster, target, sp, nowMs);
-        if (Judgement.isSeal(sp.id())) {
-            Judgement.refreshSealAuraState(target);
-        }
-        if (affectsVisibility(sp)) {
-            wiring.visibilityUpdater().accept(target);
-        }
-        return 0;
-    }
-
     /** The spell behind the cast bar, or the one that is channeled; 0 = none. */
     public int castingSpell(Player p) {
         return castBar.spellOf(p);
     }
 
-    /**
-     * Effects 35/119/128/129/143 — SPELL_EFFECT_APPLY_AREA_AURA_PARTY/PET/FRIEND/ENEMY/OWNER.
-     * CMaNGOS EffectApplyAreaAura: living unitTarget CreateAura.
-     * Devotion Aura 465. Spirit Bond 19579. Strength of Earth 31634. Alluring Aura 29485. Soul Link 25228.
-     * Prefer {@link #apply} with full SpellInfo; this overload is for guard/no-op cases.
-     */
-    public void applyAreaAuraParty(Unit target, int spellId) {
-        if (target == null) {
-            return;
-        }
-        if (!target.alive()) {
-            return;
-        }
-        if (spellId <= 0) {
-            return;
-        }
-        SpellInfo sp = info(spellId);
-        if (sp == null || !APPLY_AREA_AURA_EFFECTS.contains(sp.effect)) {
-            return;
-        }
-        AuraHolderRefresh.addOrRefresh(this, target, null, sp, 0);
-        AuraModifiers.apply(this, null, target, sp);
-    }
-
-    /**
-     * AreaAura::Update on the caster copy (CMaNGOS SpellAuras.cpp AREA_AURA_PARTY).
-     * Spell.dbc 465 EffectRadiusIndex1 10 → 30 yd; grouped living same-subgroup allies in range
-     * receive a caster-owned copy; leaving range, subgroup, or the group drops it.
-     */
-    public void updatePartyAreaAuras(Unit caster, GameMap map) {
-        PartyAreaAuraUpdate.update(this, caster, map);
-    }
-
-    static float areaAuraRadiusYards(SpellInfo sp) {
-        return PartyAreaAuraUpdate.radiusYards(sp);
-    }
-
-    /** SpellRadius.dbc id 10 (spell_template 465 EffectRadiusIndex1). */
-    public static final float DEVOTION_AURA_RADIUS_YARDS = 30f;
-
-    /** CHANNEL_DEATH_ITEM grants after Unit::Kill (AURA_REMOVE_BY_DEATH). */
-    public int grantChannelDeathItems(Unit victim) {
-        return ChannelDeathItems.grantOnDeath(victim, this);
-    }
-
-    /** CMSG_CANCEL_AURA — unapply auras of this spell id (spell.md). */
-    public void cancelAura(Unit target, int spellId) {
-        if (target == null || spellId <= 0) {
-            return;
-        }
-        target.auras.removeIf(a -> a.spellId() == spellId);
-        if (Judgement.isSeal(spellId)) {
-            Judgement.refreshSealAuraState(target);
-        }
-    }
-
     public static final int SPELL_AURA_PERIODIC_DAMAGE = 3;
-
-    /** Food/drink: STANDING_CANCELS plus MOD_REGEN or MOD_POWER_REGEN. Client shows amount per 5s. */
-    public boolean eatDrinkRegen(SpellInfo sp) {
-        if (sp == null || (sp.aura != AuraEngine.SPELL_AURA_MOD_REGEN
-                && sp.aura != AuraEngine.SPELL_AURA_MOD_POWER_REGEN)) {
-            return false;
-        }
-        return (auraInterruptFlags(sp.id) & AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0;
-    }
-
-    /**
-     * Whole periods of eat/drink pay {@code amount}. Partial time pays {@code amount * elapsed / 5s}
-     * so the health bar rises through the buff instead of one lump at the end.
-     */
-    public static int regenGain(int amount, int periodMs, long elapsedMs) {
-        if (amount <= 0 || periodMs <= 0 || elapsedMs <= 0) {
-            return 0;
-        }
-        return (int) ((long) amount * elapsedMs / periodMs);
-    }
-
-    /**
-     * Credit eat/drink since the aura's nextTick (last credit time). Returns true so the periodic
-     * pulse does not also add a full amplitude lump.
-     */
-    public boolean accrueEatDrink(Unit target, Unit.Aura aura, SpellInfo sp, long now,
-                                  BiConsumer<Integer, byte[]> send) {
-        if (target == null || aura == null || sp == null || !target.alive()) {
-            return true;
-        }
-        int idx = -1;
-        for (int i = 0; i < target.auras.size(); i++) {
-            if (target.auras.get(i).spellId() == aura.spellId()
-                    && target.auras.get(i).nextTickAtMs() == aura.nextTickAtMs()) {
-                idx = i;
-                break;
-            }
-        }
-        if (idx < 0) {
-            return true;
-        }
-        int amount = (sp.minDmg + sp.maxDmg) / 2;
-        long elapsed = now - aura.nextTickAtMs();
-        int gain = regenGain(amount, FOOD_AMPLITUDE_MS, elapsed);
-        if (gain <= 0) {
-            return true;
-        }
-        boolean food = sp.aura == AuraEngine.SPELL_AURA_MOD_REGEN;
-        boolean mana = sp.aura == AuraEngine.SPELL_AURA_MOD_POWER_REGEN && EatDrinkMana.hasPool(target);
-        if (!food && !mana) {
-            return true;
-        }
-        long consumed = (long) gain * FOOD_AMPLITUDE_MS / amount;
-        target.auras.set(idx, aura.withNextTick(aura.nextTickAtMs() + consumed));
-        if (food) {
-            target.setHealth(target.health() + gain);
-            if (send != null) {
-                var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_HEALTH));
-                send.accept(hp.opcode(), hp.payload());
-            }
-            return true;
-        }
-        target.setPower(target.power() + gain);
-        if (send != null) {
-            var pwr = UpdateBuilder.maybeCompress(UpdateBuilder.values(target, UpdateFields.UNIT_FIELD_POWER1));
-            send.accept(pwr.opcode(), pwr.payload());
-        }
-        return true;
-    }
 
     /** What the world wired in. */
     public SpellWiring wiring() {
         return wiring;
-    }
-
-    /**
-     * Amplitude tick: PERIODIC_DAMAGE / HoTs / food-drink. Eat/drink on the world pulse uses
-     * {@link #accrueEatDrink} so a full call here is one completed period.
-     */
-    public void tickPeriodic(Unit caster, Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        if (caster == null || target == null || sp == null || send == null) {
-            return;
-        }
-        PeriodicAuraTicks.tickKnown(this, caster, target, sp, send);
     }
 
     /** The map of the cast that is landing; null outside of one. */
@@ -1139,102 +821,4 @@ public final class SpellEngine {
         return map.players.get(guid);
     }
 
-    public byte[] encodeEnergizeLog(long victim, long caster, int spellId, int powerType, int amount) {
-        return SpellCastPackets.encodeEnergizeLog(victim, caster, spellId, powerType, amount);
-    }
-
-    public byte[] encodeStart(long caster, int spellId, int castCount, SpellCastTargets targets) {
-        return SpellCastPackets.encodeStart(caster, spellId, castCount, targets);
-    }
-
-    /** spell.md SMSG_SPELL_START: caster ×2 packed, spellId, castCount, castFlags, timer (ms), targets. */
-    public byte[] encodeStart(long caster, int spellId, int castCount, int timerMs, SpellCastTargets targets) {
-        return SpellCastPackets.encodeStart(caster, spellId, castCount, timerMs, targets);
-    }
-
-    public byte[] encodeGo(long caster, long hit, int spellId, long nowMs, SpellCastTargets targets) { return encodeGo(caster, hit, spellId, nowMs, targets, 0); }
-    public byte[] encodeGo(long caster, List<Unit> hits, int spellId, long nowMs, SpellCastTargets targets) { return SpellCastPackets.encodeGo(caster, hits.stream().map(u -> u.guid).toList(), Map.of(), spellId, nowMs, targets); }
-
-    public byte[] encodeGo(long caster, long target, int spellId, long nowMs, SpellCastTargets targets, int missInfo) {
-        return SpellCastPackets.encodeGo(caster, target, spellId, nowMs, targets, missInfo);
-    }
-
-    public byte[] encodeSpellLogMiss(int spellId, long caster, long target) {
-        return SpellCastPackets.encodeSpellLogMiss(spellId, caster, target);
-    }
-
-    /**
-     * Landing melee swing. Seal of Righteousness casts its rank trigger as holy damage.
-     * An aura 42 with {@link #PROC_FLAG_DEAL_MELEE_SWING} casts EffectTriggerSpell1.
-     * {@code missed} suppresses both.
-     */
-    public void procMelee(Unit attacker, GameMap map, Unit victim, boolean missed,
-                          BiConsumer<Integer, byte[]> send) {
-        SpellMeleeProcs.procMelee(this, attacker, map, victim, missed, send);
-    }
-
-    static int sealOfRighteousnessTrigger(int auraId) {
-        return SpellMeleeProcs.sealOfRighteousnessTrigger(auraId);
-    }
-
-    /** True for Seal of Righteousness aura ranks (client tip uses $m1/$MW/$mw/$MWS one-formula). */
-    public static boolean isSealOfRighteousness(int spellId) {
-        return SpellMeleeProcs.isSealOfRighteousness(spellId);
-    }
-
-    /**
-     * Client one-formula tip base (no holy SP):
-     * {@code 1.2*($m1*1.2*1.03*$MWS/100)+0.03*($MW+$mw)/2+1} — trunc toward zero.
-     */
-    static int sealOfRighteousnessTipBase(int m1, float mwsSec, float mwbMax, float mwbMin) {
-        return SpellMeleeProcs.sealOfRighteousnessTipBase(m1, mwsSec, mwbMax, mwbMin);
-    }
-
-    /**
-     * Seal of Righteousness holy damage — single formula for every mainhand (no 1H/2H / $HND
-     * branch; user-requested divergence from CMaNGOS HandleDummyAuraProc 1H path). Tip base from
-     * {@link #sealOfRighteousnessTipBase} using MainhandWeaponStats (synced UNIT fields for
-     * stock tip tokens {@code $MW}/{@code $mw}/{@code $MWS}) plus holy SP from
-     * {@link Player#holySpellPower()} when non-zero (tip omits {@code $SPH} until gear SP is on the wire).
-     */
-    static int sealOfRighteousnessDamage(Player attacker, SpellInfo seal) {
-        return SpellMeleeProcs.sealOfRighteousnessDamage(attacker, seal);
-    }
-
-    /**
-     * Unit::AttackerStateUpdate CURRENT_MELEE_SPELL path: cast() on the next mainhand swing —
-     * TakePower, weapon+bonus damage (already applied by Combat.swing), SPELL_GO + damage log.
-     * No white SMSG_ATTACKERSTATEUPDATE (CMaNGOS returns after the melee spell cast).
-     */
-    public void finishNextMeleeSwing(Player caster, GameMap map, Unit target, int spellId, int castCount,
-                                     org.tbc.world.combat.MeleeTable.Result swing, long nowMs, BiConsumer<Integer, byte[]> send) {
-        SpellMeleeProcs.finishNextMeleeSwing(this, caster, map, target, spellId, castCount, swing, nowMs, send);
-    }
-
-    /** CMaNGOS Spell::CheckPower / TakePower — mana/rage/energy by powerType. */
-    public static boolean hasPower(Player caster, SpellInfo sp) { return SpellPowerCost.hasPower(caster, sp); }
-    public static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
-        SpellPowerCost.takePower(caster, sp, send);
-    }
-    public static int currentPower(Player caster, int powerType) {
-        return SpellPowerCost.currentPower(caster, powerType);
-    }
-
-    /** Unit::SendHealSpellLog — packed victim, packed caster, spellId, amount, critical, unused. */
-    public byte[] encodeHealLog(long victim, long caster, int spellId, int amount, boolean critical) {
-        return SpellCastPackets.encodeHealLog(victim, caster, spellId, amount, critical);
-    }
-
-    public byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage) {
-        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage);
-    }
-
-    /**
-     * {@code SMSG_SPELLNONMELEEDAMAGELOG}: damage is after absorb/resist; resist field is signed
-     * amount resisted (holy school is never partial-resisted — CMaNGOS clears HOLY from the mask).
-     */
-    public byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage,
-                                  int absorb, int resist) {
-        return SpellCastPackets.encodeDamageLog(target, attacker, sp, damage, absorb, resist);
-    }
 }

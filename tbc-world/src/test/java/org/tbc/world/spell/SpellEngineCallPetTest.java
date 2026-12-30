@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -15,7 +16,7 @@ class SpellEngineCallPetTest {
     @Test
     void applyCallPetWhenHunterHasNoPetShouldBeCatalogedAndSummonNothing() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_CALL_PET));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_CALL_PET));
         Player hunter = new Player();
         SpellEngine.SpellInfo callPet = new SpellEngine.SpellInfo(
                 23498, SpellEngine.EFFECT_CALL_PET, 0, 0, 0, 0, 0, 0f);

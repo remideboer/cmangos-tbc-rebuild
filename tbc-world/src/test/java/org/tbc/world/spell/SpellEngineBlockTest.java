@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineBlockTest {
     @Test
     void applyBlockWhenCasterShouldEnableBlockOnCaster() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_BLOCK));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_BLOCK));
         Player caster = new Player();
         Creature dummy = new Creature();
         assertFalse(caster.canBlock());

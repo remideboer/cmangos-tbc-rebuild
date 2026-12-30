@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * SPELL_AURA_MOD_RESISTANCE / MOD_ATTACK_POWER sheet VALUES — Frost Armor, Battle Shout.
- * JaCoCo: every branch of {@link SpellEngine#sendAuraStatValues} / {@link SpellEngine#unapplyAura}.
+ * JaCoCo: every branch of {@link AuraStatPackets#send} / {@link AuraRemoval#unapply}.
  */
 class SpellEngineModResistanceTest {
     private SpellEngine engine;
@@ -90,15 +90,15 @@ class SpellEngineModResistanceTest {
     @Test
     void unapplyAuraWhenFrostArmorShouldRestoreArmor() {
         engine.apply(p, p, engine.info(SpellEngine.FROST_ARMOR));
-        engine.unapplyAura(p, SpellEngine.FROST_ARMOR);
+        AuraRemoval.unapply(engine, p, SpellEngine.FROST_ARMOR);
         assertEquals(40, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
     }
 
     @Test
     void unapplyAuraWhenNullTargetOrUnknownSpellShouldNoOp() {
-        engine.unapplyAura(null, SpellEngine.FROST_ARMOR);
-        engine.unapplyAura(p, 999_999);
+        AuraRemoval.unapply(engine, null, SpellEngine.FROST_ARMOR);
+        AuraRemoval.unapply(engine, p, 999_999);
         assertEquals(40, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
     }
 
@@ -112,24 +112,24 @@ class SpellEngineModResistanceTest {
         engine.extraEffectsOf(900_169).forEach(e -> engine.apply(p, p, e));
         assertEquals(50, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(5, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1));
-        engine.unapplyAura(p, 900_169);
+        AuraRemoval.unapply(engine, p, 900_169);
         assertEquals(40, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + 1));
     }
 
     @Test
     void sendUnapplyAuraValuesWhenGuardsOrFrostArmorShouldCoverBranches() {
-        engine.sendUnapplyAuraValues(null, SpellEngine.FROST_ARMOR, this::capture);
-        engine.sendUnapplyAuraValues(p, 0, this::capture);
-        engine.sendUnapplyAuraValues(p, -1, this::capture);
-        engine.sendUnapplyAuraValues(p, SpellEngine.FROST_ARMOR, null);
-        engine.sendUnapplyAuraValues(p, 999_999, this::capture);
+        AuraRemoval.sendValues(engine, null, SpellEngine.FROST_ARMOR, this::capture);
+        AuraRemoval.sendValues(engine, p, 0, this::capture);
+        AuraRemoval.sendValues(engine, p, -1, this::capture);
+        AuraRemoval.sendValues(engine, p, SpellEngine.FROST_ARMOR, null);
+        AuraRemoval.sendValues(engine, p, 999_999, this::capture);
         assertTrue(valuesPayloads.isEmpty());
         engine.apply(p, p, engine.info(SpellEngine.FROST_ARMOR), 1L);
         valuesPayloads.clear();
         ops.clear();
-        engine.unapplyAura(p, SpellEngine.FROST_ARMOR);
-        engine.sendUnapplyAuraValues(p, SpellEngine.FROST_ARMOR, this::capture);
+        AuraRemoval.unapply(engine, p, SpellEngine.FROST_ARMOR);
+        AuraRemoval.sendValues(engine, p, SpellEngine.FROST_ARMOR, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
     }
 
@@ -140,7 +140,7 @@ class SpellEngineModResistanceTest {
                 SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 5, 5,
                 0, 0, 0, 0, 0, 0, 1, 1 << 1, 0);
         valuesPayloads.clear();
-        engine.sendUnapplyAuraValues(p, 900_171, this::capture);
+        AuraRemoval.sendValues(engine, p, 900_171, this::capture);
         // Primary + extra Effect2 resistance → at least one VALUES (both have misc masks).
         assertTrue(valuesPayloads.size() >= 1);
     }
@@ -148,14 +148,14 @@ class SpellEngineModResistanceTest {
     @Test
     void sendAuraStatValuesWhenGuardsShouldNoOp() {
         SpellEngine.SpellInfo frost = engine.info(SpellEngine.FROST_ARMOR);
-        SpellEngine.sendAuraStatValues(null, frost, this::capture);
-        SpellEngine.sendAuraStatValues(p, null, this::capture);
-        SpellEngine.sendAuraStatValues(p, frost, null);
-        SpellEngine.sendAuraStatValues(p, engine.info(SpellEngine.FIREBALL), this::capture);
-        SpellEngine.sendAuraStatValues(p,
+        AuraStatPackets.send(null, frost, this::capture);
+        AuraStatPackets.send(p, null, this::capture);
+        AuraStatPackets.send(p, frost, null);
+        AuraStatPackets.send(p, engine.info(SpellEngine.FIREBALL), this::capture);
+        AuraStatPackets.send(p,
                 new SpellEngine.SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                         0, 0, 10, 10, 0f, 0), this::capture);
-        SpellEngine.sendAuraStatValues(p,
+        AuraStatPackets.send(p,
                 new SpellEngine.SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                         0, 0, 10, 10, 0f, 1 << 7), this::capture);
         assertTrue(valuesPayloads.isEmpty());
@@ -168,7 +168,7 @@ class SpellEngineModResistanceTest {
                 1, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                 0, 0, -10, -10, 0f, 1);
         engine.auras().apply(u, debuff);
-        SpellEngine.sendAuraStatValues(u, debuff, this::capture);
+        AuraStatPackets.send(u, debuff, this::capture);
         assertEquals(-10, u.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(-10, u.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE));
         assertTrue(valuesPayloads.size() >= 1);
@@ -179,7 +179,7 @@ class SpellEngineModResistanceTest {
         SpellEngine.SpellInfo shout = engine.info(SpellEngine.BATTLE_SHOUT);
         engine.auras().apply(p, shout);
         assertEquals(305, p.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
-        SpellEngine.sendAuraStatValues(p, shout, this::capture);
+        AuraStatPackets.send(p, shout, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
     }
 
@@ -192,7 +192,7 @@ class SpellEngineModResistanceTest {
         assertEquals(Math.round(2000 * 100.0f / 120.0f),
                 p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
 
-        SpellEngine.sendAuraStatValues(p, haste, this::capture);
+        AuraStatPackets.send(p, haste, this::capture);
 
         assertFalse(valuesPayloads.isEmpty());
     }
@@ -202,7 +202,7 @@ class SpellEngineModResistanceTest {
         SpellEngine.SpellInfo rap = engine.info(SpellEngine.ATTACK_POWER_RANGED_60);
         engine.auras().apply(p, rap);
         assertEquals(60, p.getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));
-        SpellEngine.sendAuraStatValues(p, rap, this::capture);
+        AuraStatPackets.send(p, rap, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
     }
 
@@ -213,7 +213,7 @@ class SpellEngineModResistanceTest {
                 1243, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 27, 27, 0f, 2);
         engine.auras().apply(p, fort);
-        SpellEngine.sendAuraStatValues(p, fort, this::capture);
+        AuraStatPackets.send(p, fort, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
         assertEquals(310, p.maxHealth());
     }
@@ -226,7 +226,7 @@ class SpellEngineModResistanceTest {
                 1459, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 10, 10, 0f, 3);
         engine.auras().apply(p, ai);
-        SpellEngine.sendAuraStatValues(p, ai, this::capture);
+        AuraStatPackets.send(p, ai, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
         assertTrue(p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) > manaBefore);
     }
@@ -236,7 +236,7 @@ class SpellEngineModResistanceTest {
         SpellEngine.SpellInfo bad = new SpellEngine.SpellInfo(
                 999010, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 5, 5, 0f, 99);
-        SpellEngine.sendAuraStatValues(p, bad, this::capture);
+        AuraStatPackets.send(p, bad, this::capture);
         assertTrue(valuesPayloads.isEmpty());
     }
 
@@ -247,7 +247,7 @@ class SpellEngineModResistanceTest {
                 999011, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, -5, -5, 0f, 2);
         engine.auras().apply(p, curse);
-        SpellEngine.sendAuraStatValues(p, curse, this::capture);
+        AuraStatPackets.send(p, curse, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
     }
 
@@ -258,7 +258,7 @@ class SpellEngineModResistanceTest {
                 999012, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 2, 2, 0f, -1);
         engine.auras().apply(p, all);
-        SpellEngine.sendAuraStatValues(p, all, this::capture);
+        AuraStatPackets.send(p, all, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
         assertTrue(p.maxHealth() > 40);
         assertTrue(p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1) > 100);
@@ -272,7 +272,7 @@ class SpellEngineModResistanceTest {
                 999013, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 5, 5, 0f, 0);
         engine.auras().apply(p, str);
-        SpellEngine.sendAuraStatValues(p, str, this::capture);
+        AuraStatPackets.send(p, str, this::capture);
         assertTrue(valuesPayloads.size() >= 1);
         assertEquals(maxHp, p.maxHealth());
     }
@@ -283,7 +283,7 @@ class SpellEngineModResistanceTest {
                 25602, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
                 0, 0, -175, -175, 30f, 1);
         engine.auras().apply(p, ff);
-        SpellEngine.sendAuraStatValues(p, ff, this::capture);
+        AuraStatPackets.send(p, ff, this::capture);
         assertEquals(-135, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertTrue(valuesPayloads.size() >= 1);
     }

@@ -35,7 +35,7 @@ class AuraEngineModInvisibilityTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, INVIS);
-        eng.unapplyAura(player, SpellEngine.SPELL_INVISIBILITY);
+        AuraRemoval.unapply(eng, player, SpellEngine.SPELL_INVISIBILITY);
         int glowMask = Player.PLAYER_FIELD_BYTE2_INVISIBILITY_GLOW << 8;
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_BYTES2) & glowMask);
     }

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineResurrectNewTest {
     @Test
     void applyResurrectNewWhenDeadPlayerShouldStoreAbsoluteHp() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_RESURRECT_NEW));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_RESURRECT_NEW));
         Player caster = new Player();
         caster.guid = 10;
         caster.mapId = 0;

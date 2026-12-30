@@ -5,6 +5,7 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,7 +20,7 @@ class SpellEngineSummonObjectSlot2Test {
     @Test
     void applySummonObjectSlot2WhenPlayerShouldPlaceStandardInSlot1() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SUMMON_OBJECT_SLOT2));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON_OBJECT_SLOT2));
         Player p = new Player();
         p.guid = 11;
         p.relocate(4f, 5f, 6f, 0f);

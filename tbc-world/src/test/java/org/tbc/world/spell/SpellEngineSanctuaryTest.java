@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -13,7 +14,7 @@ class SpellEngineSanctuaryTest {
     @Test
     void applySanctuaryWhenInCombatShouldStopCombat() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SANCTUARY));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SANCTUARY));
         Player p = new Player();
         p.inCombat = true;
         p.victim = 99L;

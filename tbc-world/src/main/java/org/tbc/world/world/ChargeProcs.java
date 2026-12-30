@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.PartyMembers;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.TriggeredSpells;
@@ -112,7 +113,7 @@ final class ChargeProcs {
         int healed = holder.heals.since(before);
         if (healed > 0) {
             Broadcaster.nearbyAndSelfSink(m, holder, GameMap.VISIBILITY).accept(Opcodes.SMSG_SPELLHEALLOG,
-                    world.spells.encodeHealLog(holder.guid, holder.guid, MENDING_HEAL, healed,
+                    SpellCastPackets.encodeHealLog(holder.guid, holder.guid, MENDING_HEAL, healed,
                             holder.heals.critSince(before)));
         }
         sheet.send(m);

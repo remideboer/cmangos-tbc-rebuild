@@ -47,7 +47,7 @@ class AuraEngineModIncreaseSwimSpeedTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, SWIM);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.SWIM_SPEED);
+        AuraRemoval.unapply(eng, target, SpellEngine.SWIM_SPEED);
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_SWIM_SPEED_CHANGE));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());

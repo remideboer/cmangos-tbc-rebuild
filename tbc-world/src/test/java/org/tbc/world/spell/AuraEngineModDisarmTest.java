@@ -34,7 +34,7 @@ class AuraEngineModDisarmTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, DISARM);
-        eng.unapplyAura(mob, SpellEngine.SPELL_DISARM);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SPELL_DISARM);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_DISARMED);
     }
 

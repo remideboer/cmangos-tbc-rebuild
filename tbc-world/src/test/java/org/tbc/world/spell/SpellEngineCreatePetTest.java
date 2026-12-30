@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PetEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +16,7 @@ class SpellEngineCreatePetTest {
     @Test
     void applyCreatePetWhenHunterShouldSummonTamedEntry() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_CREATE_PET));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_CREATE_PET));
         Player hunter = new Player();
         hunter.clazz = Player.CLASS_HUNTER;
         SpellEngine.SpellInfo create = new SpellEngine.SpellInfo(

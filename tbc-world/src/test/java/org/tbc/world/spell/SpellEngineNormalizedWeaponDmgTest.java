@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEngineNormalizedWeaponDmgTest {
     @Test
     void applyNormalizedWeaponDmgWhenLivingShouldDealWeaponAverage() {
         SpellEngine eng = SpellEngine.alwaysHit();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG));
         Player caster = new Player();
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);

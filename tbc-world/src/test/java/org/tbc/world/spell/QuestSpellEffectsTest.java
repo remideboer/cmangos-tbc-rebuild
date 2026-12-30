@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.effects.EffectTable;
 
 /** TP-SL26-018, TP-SL26-028 and effect 134: what a spell tells the quests of the player it reaches. */
 class QuestSpellEffectsTest {
@@ -49,9 +50,9 @@ class QuestSpellEffectsTest {
 
     @Test
     void applyWhenSpellNamesAQuestShouldTellThatPlayersQuests() {
-        assertTrue(engine.knownEffect(SpellEngine.EFFECT_QUEST_COMPLETE));
-        assertTrue(engine.knownEffect(SpellEngine.EFFECT_QUEST_FAIL));
-        assertTrue(engine.knownEffect(SpellEngine.EFFECT_KILL_CREDIT_GROUP));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_QUEST_COMPLETE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_QUEST_FAIL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_KILL_CREDIT_GROUP));
         land(SpellEngine.EFFECT_QUEST_COMPLETE, QUEST, player);
         land(SpellEngine.EFFECT_QUEST_FAIL, QUEST, player);
         land(SpellEngine.EFFECT_KILL_CREDIT_GROUP, CREDIT, player);

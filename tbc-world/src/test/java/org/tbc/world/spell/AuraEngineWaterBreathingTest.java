@@ -33,7 +33,7 @@ class AuraEngineWaterBreathingTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, UNENDING_BREATH);
-        eng.unapplyAura(player, SpellEngine.UNENDING_BREATH);
+        AuraRemoval.unapply(eng, player, SpellEngine.UNENDING_BREATH);
         assertEquals(1.0f, player.waterBreathingIntervalMultiplier(), EPS);
     }
 

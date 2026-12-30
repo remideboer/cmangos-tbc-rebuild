@@ -61,7 +61,7 @@ class AuraEngineModAttackPowerTest {
         assertEquals(20f + attackPowerDamage,
                 player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
 
-        spells.unapplyAura(player, SpellEngine.BATTLE_SHOUT);
+        AuraRemoval.unapply(spells, player, SpellEngine.BATTLE_SHOUT);
         assertEquals(20f, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
         assertEquals(30f, player.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE), 0.001f);
     }
@@ -71,7 +71,7 @@ class AuraEngineModAttackPowerTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, BATTLE_SHOUT);
-        eng.unapplyAura(player, SpellEngine.BATTLE_SHOUT);
+        AuraRemoval.unapply(eng, player, SpellEngine.BATTLE_SHOUT);
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
     }
 

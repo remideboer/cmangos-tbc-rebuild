@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEnginePowerDrainTest {
     @Test
     void applyPowerDrainWhenLivingShouldStealPower() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_POWER_DRAIN));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_POWER_DRAIN));
         Player caster = new Player();
         caster.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         caster.setHealth(100);

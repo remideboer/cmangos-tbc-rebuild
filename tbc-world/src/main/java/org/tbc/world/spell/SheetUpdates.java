@@ -17,7 +17,7 @@ public final class SheetUpdates {
 
     /** Before an effect of {@code sp}. An aura such as Mind Control changes its caster too. */
     void beforeEffect(Unit caster, Unit target, SpellEngine.SpellInfo sp) {
-        if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
+        if (sp.effect() == SpellEngine.EFFECT_APPLY_AURA || AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
             touch(target);
             if (caster != null) {
                 touch(caster);

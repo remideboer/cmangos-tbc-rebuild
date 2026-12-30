@@ -6,6 +6,7 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +22,7 @@ class SpellEngineSummonObjectWildTest {
     @Test
     void applySummonObjectWildWhenPlayerShouldPlaceChestWithoutSlot() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SUMMON_OBJECT_WILD));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON_OBJECT_WILD));
         Player p = new Player();
         p.guid = 9;
         p.relocate(1f, 2f, 3f, 0.5f);

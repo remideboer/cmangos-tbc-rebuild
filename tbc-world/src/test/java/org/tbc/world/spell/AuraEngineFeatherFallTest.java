@@ -54,7 +54,7 @@ class AuraEngineFeatherFallTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, SLOW_FALL);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.SLOW_FALL);
+        AuraRemoval.unapply(eng, target, SpellEngine.SLOW_FALL);
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_MOVE_NORMAL_FALL));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());
@@ -82,7 +82,7 @@ class AuraEngineFeatherFallTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), mob, SLOW_FALL);
         last.clear();
-        eng.unapplyAura(mob, SpellEngine.SLOW_FALL);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SLOW_FALL);
         WowBuffer pkt = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_MOVE_NORMAL_FALL));
         assertEquals(mob.guid, pkt.getPackedGuid());
     }

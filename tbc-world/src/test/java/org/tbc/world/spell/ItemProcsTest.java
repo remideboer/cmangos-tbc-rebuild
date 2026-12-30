@@ -204,7 +204,7 @@ class ItemProcsTest {
             roll = 0;
             spells.rules.procs.fire(spells, map, Procs.kill(p, foe), now);
             assertTrue(p.hasAura(expected[1]), "class " + expected[0]);
-            spells.cancelAura(p, expected[1]);
+            AuraRemoval.cancel(p, expected[1]);
         }
         roll = 1.0;
         p.clazz = 8;

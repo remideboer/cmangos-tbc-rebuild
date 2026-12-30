@@ -37,7 +37,7 @@ class AuraEngineModPowerCostSchoolPctTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, SERENITY_FROST);
-        eng.unapplyAura(player, SpellEngine.NETHER_PORTAL_SERENITY);
+        AuraRemoval.unapply(eng, player, SpellEngine.NETHER_PORTAL_SERENITY);
         assertEquals(0f, player.getFloat(UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + 4), 1e-6f);
     }
 

@@ -45,7 +45,7 @@ class AuraEngineFeignDeathTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, FEIGN_DEATH);
-        eng.unapplyAura(player, SpellEngine.FEIGN_DEATH);
+        AuraRemoval.unapply(eng, player, SpellEngine.FEIGN_DEATH);
         assertFalse(player.isFeigningDeath());
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_FLAGS_2) & Unit.UNIT_FLAG2_FEIGN_DEATH);
         assertEquals(0, player.getInt(UpdateFields.UNIT_DYNAMIC_FLAGS) & Unit.UNIT_DYNFLAG_DEAD);

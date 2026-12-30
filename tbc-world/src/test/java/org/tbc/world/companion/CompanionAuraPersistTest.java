@@ -11,6 +11,8 @@ import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.AuraRemoval;
+import org.tbc.world.spell.PersistedAuraRestore;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -64,8 +66,8 @@ class CompanionAuraPersistTest {
         assertTrue(fort.expireAtMs() > world.nowMs());
         assertTrue(stored.auras.stream().noneMatch(a -> a.spellId() == MIRROR_IMAGE));
 
-        world.spells.cancelAura(body, BLESSING);
-        world.spells.unapplyAura(body, BLESSING);
+        AuraRemoval.cancel(body, BLESSING);
+        AuraRemoval.unapply(world.spells, body, BLESSING);
         CompanionSaves.flush(world, owner, world.nowMs() + CompanionSaves.MIN_INTERVAL_MS);
         stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         assertTrue(stored.auras.stream().noneMatch(a -> a.spellId() == BLESSING));
@@ -80,7 +82,7 @@ class CompanionAuraPersistTest {
         Player loggedIn = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         int loginAp = loggedIn.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
         int loginSta = loggedIn.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_STAMINA);
-        world.spells.restorePersistedAuras(loggedIn, world.nowMs());
+        PersistedAuraRestore.restore(world.spells, loggedIn, world.nowMs());
         assertEquals(loginAp + 20, loggedIn.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertEquals(loginSta + 3, loggedIn.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_STAMINA));
 

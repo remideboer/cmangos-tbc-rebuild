@@ -10,6 +10,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
@@ -195,8 +196,8 @@ class DummyProcsTest extends NpcScriptFixture {
                 new ProcRules.Event(0, 5, new long[] {2L, 0, 0}, 0, 0, 0f, 0f, 0));
         p.spells.add(DOT);
         client.castSpell(world, DOT, 1, foe.guid);
-        world.spells.cancelAura(p, SHADOW_TRANCE);
-        world.spells.unapplyAura(p, SHADOW_TRANCE);
+        AuraRemoval.cancel(p, SHADOW_TRANCE);
+        AuraRemoval.unapply(world.spells, p, SHADOW_TRANCE);
         run(3_100);
         assertTrue(p.hasAura(SHADOW_TRANCE));
         bolt();

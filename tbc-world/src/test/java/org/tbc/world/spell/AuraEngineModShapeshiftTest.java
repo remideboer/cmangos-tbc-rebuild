@@ -39,7 +39,7 @@ class AuraEngineModShapeshiftTest {
         eng.apply(player, player, BATTLE_STANCE);
         assertEquals(Unit.FORM_BATTLESTANCE, player.shapeshiftForm());
 
-        eng.unapplyAura(player, SpellEngine.SPELL_BATTLE_STANCE);
+        AuraRemoval.unapply(eng, player, SpellEngine.SPELL_BATTLE_STANCE);
 
         assertEquals(Unit.FORM_NONE, player.shapeshiftForm());
         assertEquals(0, (player.getInt(UpdateFields.UNIT_FIELD_BYTES_2) >>> 24) & 0xFF);

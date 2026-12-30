@@ -47,7 +47,7 @@ class CompanionAuraSheetTest {
         assertEquals(20, mob.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertEquals(10f, mob.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
 
-        eng.unapplyAura(body, might.id());
+        AuraRemoval.unapply(eng, body, might.id());
         assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertEquals(10f, body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
         assertEquals(20f, body.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE), 0.001f);
@@ -74,7 +74,7 @@ class CompanionAuraSheetTest {
         assertEquals(250, body.maxHealth());
         assertEquals(125, body.health());
 
-        eng.unapplyAura(body, SpellEngine.POWER_WORD_FORTITUDE);
+        AuraRemoval.unapply(eng, body, SpellEngine.POWER_WORD_FORTITUDE);
         assertEquals(savedMax, body.maxHealth());
         assertEquals(savedSta, snap.getInt(UpdateFields.UNIT_FIELD_STAT2));
     }
@@ -111,7 +111,7 @@ class CompanionAuraSheetTest {
 
         eng.apply(snap, body, FLAT_COST, 1_000L);
         assertTrue(snap.spellMods().has(SpellModifiers.SPELLMOD_COST, FLAT_COST.id()));
-        SpellEngine.takePower(snap, PAID_SPELL, null);
+        SpellPowerCost.takePower(snap, PAID_SPELL, null);
         assertEquals(50, snap.getInt(UpdateFields.UNIT_FIELD_POWER1));
 
         eng.auras().unapply(body, FLAT_COST);

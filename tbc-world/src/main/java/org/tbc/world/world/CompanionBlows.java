@@ -14,6 +14,7 @@ import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellMeleeProcs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +53,7 @@ public final class CompanionBlows {
         }
         settle(world, owner, body, foe, () -> {
             if (r.damage() > 0) {
-                spells.procMelee(body, map, foe, false, send);
+                SpellMeleeProcs.procMelee(spells, body, map, foe, false, send);
             }
             if (r.damage() > 0 && foe.alive()) {
                 spells.rules.enchants.hit(spells, body, map, foe, offhand, world.nowMs(), send);

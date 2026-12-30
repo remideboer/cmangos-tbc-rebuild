@@ -36,7 +36,7 @@ class AuraEngineModStalkedTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, HUNTERS_MARK);
-        eng.unapplyAura(mob, SpellEngine.HUNTERS_MARK);
+        AuraRemoval.unapply(eng, mob, SpellEngine.HUNTERS_MARK);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_DYNAMIC_FLAGS) & Unit.UNIT_DYNFLAG_TRACK_UNIT);
     }
 

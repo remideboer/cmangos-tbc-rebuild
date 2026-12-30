@@ -7,6 +7,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.LoginBurst;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.SpellEngine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -126,6 +127,6 @@ class AurasAndGearTest extends NpcScriptFixture {
     }
 
     private void off(int id) {
-        world.spells.unapplyAura(p, id);
+        AuraRemoval.unapply(world.spells, p, id);
     }
 }

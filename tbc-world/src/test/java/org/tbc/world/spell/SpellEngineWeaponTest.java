@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -17,7 +18,7 @@ class SpellEngineWeaponTest {
     @Test
     void applyWeaponWhenPlayerShouldBeCatalogedAndGrantNoSkill() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_WEAPON));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_WEAPON));
         Player p = new Player();
         p.spells.add(196);
         SpellEngine.SpellInfo axes = new SpellEngine.SpellInfo(

@@ -26,9 +26,9 @@ class SpellEnginePowerTypeTest {
     void hasPowerWhenNullOrZeroCostShouldReturnTrue() {
         Player p = new Player();
         SpellEngine.SpellInfo cost = new SpellEngine.SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f);
-        assertTrue(SpellEngine.hasPower(null, cost));
-        assertTrue(SpellEngine.hasPower(p, null));
-        assertTrue(SpellEngine.hasPower(p, new SpellEngine.SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f)));
+        assertTrue(SpellPowerCost.hasPower(null, cost));
+        assertTrue(SpellPowerCost.hasPower(p, null));
+        assertTrue(SpellPowerCost.hasPower(p, new SpellEngine.SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f)));
     }
 
     @Test
@@ -38,11 +38,11 @@ class SpellEnginePowerTypeTest {
         p.setRage(100);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
-        assertTrue(SpellEngine.hasPower(p, sp));
-        SpellEngine.takePower(p, sp, null);
+        assertTrue(SpellPowerCost.hasPower(p, sp));
+        SpellPowerCost.takePower(p, sp, null);
         assertEquals(90, p.rage());
         p.setRage(5);
-        assertFalse(SpellEngine.hasPower(p, sp));
+        assertFalse(SpellPowerCost.hasPower(p, sp));
     }
 
     @Test
@@ -52,14 +52,14 @@ class SpellEnginePowerTypeTest {
         p.setInt(UpdateFields.UNIT_FIELD_POWER4, 80);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(2098, 0, 0, 0, 35, 0, 0, 0f)
                 .withPowerType(Player.POWER_ENERGY);
-        assertTrue(SpellEngine.hasPower(p, sp));
-        assertEquals(80, SpellEngine.currentPower(p, Player.POWER_ENERGY));
+        assertTrue(SpellPowerCost.hasPower(p, sp));
+        assertEquals(80, SpellPowerCost.currentPower(p, Player.POWER_ENERGY));
         List<Integer> ops = new ArrayList<>();
-        SpellEngine.takePower(p, sp, (op, pl) -> ops.add(op));
+        SpellPowerCost.takePower(p, sp, (op, pl) -> ops.add(op));
         assertEquals(45, p.getInt(UpdateFields.UNIT_FIELD_POWER4));
         assertFalse(ops.isEmpty());
         p.setInt(UpdateFields.UNIT_FIELD_POWER4, 10);
-        assertFalse(SpellEngine.hasPower(p, sp));
+        assertFalse(SpellPowerCost.hasPower(p, sp));
     }
 
     @Test
@@ -69,7 +69,7 @@ class SpellEnginePowerTypeTest {
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(133, 0, 0, 0, 30, 0, 0, 0f);
         Map<Integer, byte[]> last = new HashMap<>();
-        SpellEngine.takePower(p, sp, last::put);
+        SpellPowerCost.takePower(p, sp, last::put);
         assertEquals(70, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertTrue(last.containsKey(Opcodes.SMSG_UPDATE_OBJECT)
                 || last.containsKey(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
@@ -87,7 +87,7 @@ class SpellEnginePowerTypeTest {
         session.setHeroPowerAddonEnabled(true);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
-        SpellEngine.takePower(p, sp, sink::send);
+        SpellPowerCost.takePower(p, sp, sink::send);
         assertEquals(40, p.rage());
         assertTrue(sink.ops.contains(Opcodes.SMSG_MESSAGECHAT)
                 || sink.ops.contains(Opcodes.SMSG_UPDATE_OBJECT)
@@ -103,7 +103,7 @@ class SpellEnginePowerTypeTest {
         p.setRage(50);
         SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
-        SpellEngine.takePower(p, sp, (op, pl) -> {
+        SpellPowerCost.takePower(p, sp, (op, pl) -> {
         });
         assertEquals(40, p.rage());
     }
@@ -112,9 +112,9 @@ class SpellEnginePowerTypeTest {
     void takePowerWhenNullOrZeroCostShouldNoOp() {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
-        SpellEngine.takePower(null, new SpellEngine.SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f), null);
-        SpellEngine.takePower(p, null, null);
-        SpellEngine.takePower(p, new SpellEngine.SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f), null);
+        SpellPowerCost.takePower(null, new SpellEngine.SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f), null);
+        SpellPowerCost.takePower(p, null, null);
+        SpellPowerCost.takePower(p, new SpellEngine.SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f), null);
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
     }
 

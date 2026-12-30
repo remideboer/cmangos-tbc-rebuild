@@ -23,7 +23,8 @@ public final class AuraRemoval {
     private AuraRemoval() {
     }
 
-    static void unapply(SpellEngine engine, Unit target, int spellId) {
+    /** Reverse the modifiers when a timed holder expires or is cancelled. */
+    public static void unapply(SpellEngine engine, Unit target, int spellId) {
         if (target == null) {
             return;
         }
@@ -49,7 +50,7 @@ public final class AuraRemoval {
             engine.rules.diminishing.ended(engine, target, spellId);
             target.scriptedAuraAmounts.remove(spellId);
             held.forEach(e -> engine.auras().unapply(target, e));
-            if (held.stream().anyMatch(SpellEngine::affectsVisibility)) {
+            if (held.stream().anyMatch(AuraLanding::affectsVisibility)) {
                 engine.wiring().visibilityUpdater().accept(target);
             }
             return;
@@ -58,13 +59,13 @@ public final class AuraRemoval {
         boolean vis = false;
         if (sp != null) {
             engine.auras().unapply(target, DummySpells.appliedRow(target, sp));
-            vis = SpellEngine.affectsVisibility(sp);
+            vis = AuraLanding.affectsVisibility(sp);
         }
         List<SpellInfo> extras = engine.extraEffectsOf(spellId);
         if (extras != null) {
             for (SpellInfo e : extras) {
                 engine.auras().unapply(target, e);
-                vis = vis || SpellEngine.affectsVisibility(e);
+                vis = vis || AuraLanding.affectsVisibility(e);
             }
         }
         if (vis) {
@@ -85,7 +86,11 @@ public final class AuraRemoval {
         }
     }
 
-    static void removeWithInterruptFlags(SpellEngine engine, Unit target, int flags,
+    /**
+     * CMaNGOS Unit::RemoveAurasWithInterruptFlags — drop holders whose Spell.dbc AuraInterruptFlags overlap
+     * {@code flags}.
+     */
+    public static void removeWithInterruptFlags(SpellEngine engine, Unit target, int flags,
             BiConsumer<Integer, byte[]> send) {
         if (target == null || flags == 0) {
             return;
@@ -123,13 +128,13 @@ public final class AuraRemoval {
 
     public static void drop(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
         int slot = AuraSlots.slotOf(target, spellId);
-        engine.cancelAura(target, spellId);
-        engine.unapplyAura(target, spellId);
+        cancel(target, spellId);
+        unapply(engine, target, spellId);
         if (slot >= 0) {
             AuraSlots.clearVisible(target, slot);
         }
         if (send != null) {
-            engine.sendUnapplyAuraValues(target, spellId, send);
+            sendValues(engine, target, spellId, send);
             if (slot >= 0) {
                 var upd = UpdateBuilder.maybeCompress(
                         UpdateBuilder.values(target,
@@ -138,6 +143,37 @@ public final class AuraRemoval {
                                 UpdateFields.UNIT_FIELD_AURALEVELS + slot / 4,
                                 UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4));
                 send.accept(upd.opcode(), upd.payload());
+            }
+        }
+    }
+
+    /** CMSG_CANCEL_AURA — unapply auras of e spell id (spell.md). */
+    public static void cancel(Unit target, int spellId) {
+        if (target == null || spellId <= 0) {
+            return;
+        }
+        target.auras.removeIf(a -> a.spellId() == spellId);
+        if (Judgement.isSeal(spellId)) {
+            Judgement.refreshSealAuraState(target);
+        }
+    }
+
+    /**
+     * After {@link #unapply}: push sheet fields so the client drops buffed stats
+     * (CMSG_CANCEL_AURA / AURA_REMOVE_BY_EXPIRE / dispel). Same fields as when it came: {@link AuraStatPackets}.
+     */
+    public static void sendValues(SpellEngine engine, Unit target, int spellId, BiConsumer<Integer, byte[]> send) {
+        if (target == null || send == null || spellId <= 0) {
+            return;
+        }
+        SpellInfo sp = engine.info(spellId);
+        if (sp != null) {
+            AuraStatPackets.send(target, sp, send);
+        }
+        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        if (extras != null) {
+            for (SpellInfo e : extras) {
+                AuraStatPackets.send(target, e, send);
             }
         }
     }

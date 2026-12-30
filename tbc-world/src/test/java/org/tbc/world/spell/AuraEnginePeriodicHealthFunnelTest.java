@@ -45,7 +45,7 @@ class AuraEnginePeriodicHealthFunnelTest {
         target.setHealth(50);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, FUNNEL, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, FUNNEL, last::put);
 
         assertEquals(88, caster.health());
         assertEquals(62, target.health());
@@ -70,16 +70,16 @@ class AuraEnginePeriodicHealthFunnelTest {
         Map<Integer, byte[]> last = new HashMap<>();
 
         target.setHealth(0);
-        eng.tickPeriodic(caster, target, FUNNEL, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, FUNNEL, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(50);
         caster.setHealth(0);
-        eng.tickPeriodic(caster, target, FUNNEL, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, FUNNEL, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         caster.setHealth(100);
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 756, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEALTH_FUNNEL,
                 5, 0, 0, 0, 0f), last::put);
         assertEquals(100, caster.health());

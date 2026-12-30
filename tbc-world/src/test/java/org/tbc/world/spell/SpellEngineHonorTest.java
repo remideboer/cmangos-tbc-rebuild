@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.pvp.Honor;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PlayerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +17,7 @@ class SpellEngineHonorTest {
         Player p = new Player();
         PlayerEffects.addHonor(p, 19);
         assertEquals(19, p.honorPoints);
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_ADD_HONOR));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_ADD_HONOR));
     }
 
     @Test

@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +16,7 @@ class SpellEngineLeapTest {
     @Test
     void applyLeapWhenNothingIsKnownOfTheSpellShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_LEAP));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_LEAP));
         Player jumper = new Player();
         jumper.relocate(10f, 20f, 5f, 0f);
         eng.apply(jumper, jumper, BLINK);

@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,7 +17,7 @@ class SpellEngineForceCastWithValueTest {
     @Test
     void applyForceCastWithValueWhenNestedDamageShouldUseParentBasePoints() {
         SpellEngine eng = SpellEngine.alwaysHit();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE));
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
         target.setHealth(1000);

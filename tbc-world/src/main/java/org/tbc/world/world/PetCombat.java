@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.PetSpells;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
@@ -142,7 +143,7 @@ public final class PetCombat {
         Unit source = body != null ? body : owner;
         SpellCastTargets used = targets == null ? new SpellCastTargets() : targets;
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_START,
-                world.spells.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), used), world::playerByGuid);
+                SpellCastPackets.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), used), world::playerByGuid);
         land(world, owner, pet, spellId, used);
     }
 
@@ -187,7 +188,7 @@ public final class PetCombat {
         world.combat.threat.hit(caster, hit, sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE ? applied : 0, sp, true);
         world.combat.threat.landed(caster, hit, sp);
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
-                world.spells.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
+                SpellCastPackets.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
             boolean crit = world.spells.rules.traits.takeCrit();
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
@@ -200,7 +201,7 @@ public final class PetCombat {
             int healed = hit.heals.since(healsBefore);
             if (healed > 0) {
                 Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLHEALLOG,
-                        world.spells.encodeHealLog(hitGuid, pet.guid, spellId, healed, hit.heals.critSince(healsBefore)),
+                        SpellCastPackets.encodeHealLog(hitGuid, pet.guid, spellId, healed, hit.heals.critSince(healsBefore)),
                         world::playerByGuid);
             }
         }

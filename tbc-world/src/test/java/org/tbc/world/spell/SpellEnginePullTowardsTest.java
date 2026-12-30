@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,7 +15,7 @@ class SpellEnginePullTowardsTest {
     @Test
     void applyPullTowardsWhenApartShouldKnockTargetTowardCaster() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_PULL_TOWARDS));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_PULL_TOWARDS));
         Player caster = new Player();
         caster.guid = 2;
         caster.relocate(0f, 0f, 0f, 0f);

@@ -36,7 +36,7 @@ class AuraEngineModMeleeHasteTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, BLADE_FLURRY);
-        eng.unapplyAura(player, SpellEngine.BLADE_FLURRY);
+        AuraRemoval.unapply(eng, player, SpellEngine.BLADE_FLURRY);
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + 1));
     }

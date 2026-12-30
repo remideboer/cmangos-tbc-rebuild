@@ -371,9 +371,9 @@ public final class DummySpells {
         if (aura == null) {
             return;
         }
-        e.applyAuraEffect(body, body, aura, nowMs);
+        AuraLanding.land(e, body, body, aura, nowMs);
         AuraSlots.sendApply(body, body, aura.id(), aura.durationMs(), aura.durationMs(), wire::own);
-        SpellEngine.sendAuraStatValues(body, aura, wire::own);
+        AuraStatPackets.send(body, aura, wire::own);
     }
 
     /** Spell::EffectDummy casts the second spell as any other, and that one is a channel. */
@@ -422,7 +422,7 @@ public final class DummySpells {
         for (Creature c : attackers.subList(0, Math.min(RIGHTEOUS_DEFENSE_TARGETS, attackers.size()))) {
             boolean resisted = e.rules.resists.whole(e, body, c, taunt);
             wire.toSet(Opcodes.SMSG_SPELL_GO,
-                    e.encodeGo(body.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid),
+                    SpellCastPackets.encodeGo(body.guid, c.guid, RIGHTEOUS_DEFENSE_TAUNT, nowMs, SpellCastTargets.unit(c.guid),
                             resisted ? SpellEngine.SPELL_MISS_RESIST : 0));
             if (resisted) {
                 continue;
@@ -519,7 +519,7 @@ public final class DummySpells {
         boolean crit = e.rules.traits.takeCrit();
         e.rules.traits.keepCrit(outerCrit);
         if (dealt == 0 && absorbed == 0) {
-            wire.toSet(Opcodes.SMSG_SPELL_GO, e.encodeGo(body.guid, target.guid, nested.id(), nowMs,
+            wire.toSet(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(body.guid, target.guid, nested.id(), nowMs,
                     SpellCastTargets.unit(target.guid), SpellEngine.SPELL_MISS_RESIST));
             return;
         }
@@ -535,7 +535,7 @@ public final class DummySpells {
         var before = target.heals.mark();
         DirectHeal.heal(e, body, target, nested);
         wire.toSet(Opcodes.SMSG_SPELLHEALLOG,
-                e.encodeHealLog(target.guid, body.guid, nested.id(), target.heals.since(before),
+                SpellCastPackets.encodeHealLog(target.guid, body.guid, nested.id(), target.heals.since(before),
                         target.heals.critSince(before)));
         health(target, wire);
     }

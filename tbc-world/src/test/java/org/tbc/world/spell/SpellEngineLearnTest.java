@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.LearningEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineLearnTest {
                 1, SpellEngine.EFFECT_LEARN_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         assertEquals(0, eng.apply(p, p, sp));
         assertTrue(p.spells.contains(SpellEngine.FIREBALL));
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_LEARN_SPELL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_LEARN_SPELL));
     }
 
     @Test

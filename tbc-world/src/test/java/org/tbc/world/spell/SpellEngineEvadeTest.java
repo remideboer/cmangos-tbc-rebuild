@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,7 +16,7 @@ class SpellEngineEvadeTest {
     @Test
     void applyEvadeWhenCreatureShouldBeCatalogedAndMutateNothing() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_EVADE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_EVADE));
         Creature c = new Creature();
         c.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         c.setHealth(100);

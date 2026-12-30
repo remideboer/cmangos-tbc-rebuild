@@ -11,7 +11,7 @@ import java.util.function.BiConsumer;
  * Puts back the auras that a character had at logout: what ran out is left out, the modifiers and icons come back, and
  * the client hears the time that is left once it knows the player.
  */
-final class PersistedAuraRestore {
+public final class PersistedAuraRestore {
     private PersistedAuraRestore() {}
 
     /**
@@ -19,7 +19,7 @@ final class PersistedAuraRestore {
      * offline, re-apply modifiers and visible slots so create-self shows buffs/stances.
      * Does not clear unrelated slots (ON_EQUIP from applyCreateFields).
      */
-    static void restore(SpellEngine eng, Unit target, long nowMs) {
+    public static void restore(SpellEngine eng, Unit target, long nowMs) {
         if (target == null) {
             return;
         }
@@ -56,12 +56,12 @@ final class PersistedAuraRestore {
             SpellEngine.SpellInfo sp = eng.info(a.spellId());
             boolean own = a.casterGuid() == target.guid;
             if (sp != null) {
-                eng.applyPersistedAuraModifiers(target, sp, own);
+                AuraModifiers.restore(eng, target, sp, own);
                 List<SpellEngine.SpellInfo> extras = eng.extraEffectsOf(a.spellId());
                 if (extras != null) {
                     for (int i = 0; i < extras.size(); i++) {
                         if (eng.rules.auraTargets.reaches(a.spellId(), i + 1, a.casterGuid() == target.guid)) {
-                            eng.applyPersistedAuraModifiers(target, extras.get(i), own);
+                            AuraModifiers.restore(eng, target, extras.get(i), own);
                         }
                     }
                 }
@@ -81,7 +81,7 @@ final class PersistedAuraRestore {
      * SpellAuraHolder::SendAuraDuration after create-self — remaining ms for timed restored buffs.
      * Without this the client shows 0s and treats the aura as permanent.
      */
-    static void sendDurations(Unit target, long nowMs, BiConsumer<Integer, byte[]> send) {
+    public static void sendDurations(Unit target, long nowMs, BiConsumer<Integer, byte[]> send) {
         if (!(target instanceof Player) || send == null || nowMs <= 0) {
             return;
         }

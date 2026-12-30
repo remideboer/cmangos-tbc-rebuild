@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.DummySpells;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.CompanionBlows;
@@ -26,7 +27,7 @@ final class CompanionScripts {
         long now = world.nowMs();
         // Before the script: Readiness clears cooldowns, but not its own.
         owner.companion.snapshot().cooldowns.add(world.spells.categories.forSpell(sp.id(), sp.recoveryMs()), now);
-        send.accept(Opcodes.SMSG_SPELL_GO, world.spells.encodeGo(owner.pet.guid, target.guid, sp.id(), now,
+        send.accept(Opcodes.SMSG_SPELL_GO, SpellCastPackets.encodeGo(owner.pet.guid, target.guid, sp.id(), now,
                 SpellCastTargets.unit(target.guid)));
         Runnable script = () -> DummySpells.byCompanion(world.spells, body, world.mapOf(body), target, sp, now, send);
         if (target instanceof Creature foe && !CompanionOrders.friend(owner, foe)) {

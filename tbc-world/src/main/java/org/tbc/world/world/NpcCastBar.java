@@ -8,6 +8,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 
@@ -27,7 +28,7 @@ final class NpcCastBar {
         c.castInterrupted = false;
         SpellCastTargets shown = target == null ? new SpellCastTargets() : SpellCastTargets.unit(target.guid);
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_START,
-                world.spells.encodeStart(c.guid, spell, 0, castMs, shown));
+                SpellCastPackets.encodeStart(c.guid, spell, 0, castMs, shown));
         if (rooted(world, c)) {
             CrowdControl.stand(world, m, c);
         }

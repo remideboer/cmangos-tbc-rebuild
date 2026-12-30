@@ -34,7 +34,7 @@ class AuraEngineModConfuseTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, POLYMORPH);
-        eng.unapplyAura(mob, SpellEngine.SPELL_POLYMORPH);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SPELL_POLYMORPH);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_CONFUSED);
     }
 

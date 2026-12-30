@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.ItemEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +16,7 @@ class SpellEngineEnchantHeldItemTest {
     @Test
     void applyEnchantHeldItemWhenMainhandShouldSetTempEnchant() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_ENCHANT_HELD_ITEM));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_ENCHANT_HELD_ITEM));
         Player target = new Player();
         Item sword = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         sword.bag = 0;

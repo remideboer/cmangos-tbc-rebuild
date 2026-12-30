@@ -44,7 +44,7 @@ class AuraEnginePeriodicDamagePercentTest {
         target.setHealth(200);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, PCT_DOT, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, PCT_DOT, last::put);
 
         // 200 * 10 / 100 = 20
         assertEquals(180, target.health());
@@ -70,17 +70,17 @@ class AuraEnginePeriodicDamagePercentTest {
         target.setHealth(0);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, PCT_DOT, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, PCT_DOT, last::put);
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(200);
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 999194, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
                 4, 0, 0, 0, 0f), last::put);
         assertEquals(200, target.health());
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
-        eng.tickPeriodic(null, target, PCT_DOT, last::put);
-        eng.tickPeriodic(caster, null, PCT_DOT, last::put);
+        PeriodicAuraTicks.tick(eng, null, target, PCT_DOT, last::put);
+        PeriodicAuraTicks.tick(eng, caster, null, PCT_DOT, last::put);
     }
 }

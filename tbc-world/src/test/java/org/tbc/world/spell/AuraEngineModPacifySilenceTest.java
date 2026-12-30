@@ -36,7 +36,7 @@ class AuraEngineModPacifySilenceTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, BLACK_SLEEP);
-        eng.unapplyAura(mob, SpellEngine.THE_BLACK_SLEEP);
+        AuraRemoval.unapply(eng, mob, SpellEngine.THE_BLACK_SLEEP);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_PACIFIED);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SILENCED);
     }

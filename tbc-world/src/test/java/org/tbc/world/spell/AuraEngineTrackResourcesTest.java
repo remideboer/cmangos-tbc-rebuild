@@ -33,7 +33,7 @@ class AuraEngineTrackResourcesTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, FIND_MINERALS);
-        eng.unapplyAura(player, SpellEngine.FIND_MINERALS);
+        AuraRemoval.unapply(eng, player, SpellEngine.FIND_MINERALS);
         assertEquals(0, player.getInt(UpdateFields.PLAYER_TRACK_RESOURCES) & MINERAL_BIT);
     }
 

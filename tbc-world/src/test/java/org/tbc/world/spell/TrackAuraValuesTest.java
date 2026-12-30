@@ -34,8 +34,8 @@ class TrackAuraValuesTest {
                 (op, payload) -> sent.add(new Captured(op, payload)));
         assertEquals(MINERAL_BIT, trackField(sent, p.guid, UpdateFields.PLAYER_TRACK_RESOURCES));
         sent.clear();
-        eng.unapplyAura(p, SpellEngine.FIND_MINERALS);
-        eng.sendUnapplyAuraValues(p, SpellEngine.FIND_MINERALS, (op, payload) -> sent.add(new Captured(op, payload)));
+        AuraRemoval.unapply(eng, p, SpellEngine.FIND_MINERALS);
+        AuraRemoval.sendValues(eng, p, SpellEngine.FIND_MINERALS, (op, payload) -> sent.add(new Captured(op, payload)));
         assertEquals(0, trackField(sent, p.guid, UpdateFields.PLAYER_TRACK_RESOURCES));
     }
 

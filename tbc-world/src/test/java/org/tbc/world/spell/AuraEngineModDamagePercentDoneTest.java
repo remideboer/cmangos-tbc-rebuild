@@ -37,7 +37,7 @@ class AuraEngineModDamagePercentDoneTest {
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT, 1f);
         eng.apply(player, player, DEATH_WISH);
-        eng.unapplyAura(player, SpellEngine.DEATH_WISH);
+        AuraRemoval.unapply(eng, player, SpellEngine.DEATH_WISH);
         assertEquals(1f, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT), 1e-5f);
     }
 

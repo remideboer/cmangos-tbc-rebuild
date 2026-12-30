@@ -157,7 +157,7 @@ class CompanionPartyAreaAuraTest {
         assertPartyBuff(ally);
         assertPartyBuff(allyPet);
 
-        eng.unapplyAura(paladin, SpellEngine.DEVOTION_AURA);
+        AuraRemoval.unapply(eng, paladin, SpellEngine.DEVOTION_AURA);
         paladin.auras.clear();
         PartyAreaAuraService.update(List.of(map), eng);
         assertNoPartyBuff(ally);

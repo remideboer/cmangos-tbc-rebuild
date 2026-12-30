@@ -46,7 +46,7 @@ class AuraEnginePeriodicEnergizeTest {
         target.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, EVOCATION, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, EVOCATION, last::put);
 
         assertEquals(500, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_PERIODICAURALOG));
@@ -75,22 +75,22 @@ class AuraEnginePeriodicEnergizeTest {
         Map<Integer, byte[]> last = new HashMap<>();
 
         target.setHealth(0);
-        eng.tickPeriodic(caster, target, EVOCATION, last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, EVOCATION, last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 12052, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
                 0, 0, 0, 0, 0f, 0), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
 
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 12053, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
                 0, 0, 50, 50, 0f, AuraEngine.MAX_POWERS), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
 
-        eng.tickPeriodic(caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
                 12054, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
                 0, 0, 50, 50, 0f, -1), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
@@ -101,7 +101,7 @@ class AuraEnginePeriodicEnergizeTest {
         noMax.setHealth(100);
         noMax.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 0);
         noMax.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
-        eng.tickPeriodic(caster, noMax, EVOCATION, last::put);
+        PeriodicAuraTicks.tick(eng, caster, noMax, EVOCATION, last::put);
         assertEquals(0, noMax.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
     }

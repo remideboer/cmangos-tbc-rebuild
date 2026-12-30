@@ -11,6 +11,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.Drink;
 
@@ -53,8 +54,8 @@ class InvisibilityTest extends NpcScriptFixture {
         give(VISIONS_OF_THE_PAST);
         run(1_200);
         assertTrue(sees(citizen));
-        world.spells.cancelAura(p, VISIONS_OF_THE_PAST);
-        world.spells.unapplyAura(p, VISIONS_OF_THE_PAST);
+        AuraRemoval.cancel(p, VISIONS_OF_THE_PAST);
+        AuraRemoval.unapply(world.spells, p, VISIONS_OF_THE_PAST);
         run(1_200);
         assertFalse(sees(citizen), "gone when the essence wears off");
         p.gmMode = true;
@@ -107,8 +108,8 @@ class InvisibilityTest extends NpcScriptFixture {
         give(MAGE_LIKE);
         run(1_200);
         assertFalse(sees(smith));
-        world.spells.cancelAura(p, MAGE_LIKE);
-        world.spells.unapplyAura(p, MAGE_LIKE);
+        AuraRemoval.cancel(p, MAGE_LIKE);
+        AuraRemoval.unapply(world.spells, p, MAGE_LIKE);
         run(1_200);
         assertTrue(sees(smith));
     }
@@ -121,8 +122,8 @@ class InvisibilityTest extends NpcScriptFixture {
         aura(INVISIBILITY, AuraEngine.SPELL_AURA_MOD_INVISIBILITY, 340, ORDINARY);
         give(FADING);
         assertEquals(Unit.Visibility.ON, p.visibility());
-        world.spells.cancelAura(p, FADING);
-        world.spells.unapplyAura(p, FADING);
+        AuraRemoval.cancel(p, FADING);
+        AuraRemoval.unapply(world.spells, p, FADING);
         run(4_000);
         assertFalse(p.hasAura(INVISIBILITY), "cancelled in time");
         give(FADING);

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.TriggerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,7 +18,7 @@ class SpellEngineTriggerSpell2Test {
     @Test
     void applyTriggerSpell2WhenNestedCatalogedShouldApplyAsCasterOnTarget() {
         SpellEngine eng = SpellEngine.alwaysHit();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TRIGGER_SPELL_2));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TRIGGER_SPELL_2));
         Player caster = new Player();
         Creature target = new Creature();
         target.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);

@@ -51,7 +51,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, eng.info(PARENT), last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(PARENT), last::put);
 
         assertEquals(65, target.health());
     }
@@ -66,7 +66,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         target.setHealth(40);
 
-        eng.tickPeriodic(caster, target, eng.info(PARENT), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(PARENT), (op, payload) -> { });
 
         // value 0 → triggerSpellWithValue uses nested min/max (1)
         assertEquals(41, target.health());
@@ -86,7 +86,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(40);
 
-        eng.tickPeriodic(caster, target, eng.info(900_229), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_229), (op, payload) -> { });
 
         assertEquals(40, target.health());
     }

@@ -204,7 +204,7 @@ final class AuraModifiers {
 
     private static boolean isAura(SpellInfo sp) {
         return sp.effect() == SpellEngine.EFFECT_APPLY_AURA
-                || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect());
+                || AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(sp.effect());
     }
 
     private static List<SpellInfo> extras(SpellEngine engine, int spell) {

@@ -33,7 +33,7 @@ class AuraEngineModRangedHasteTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, RAPID_FIRE);
-        eng.unapplyAura(player, SpellEngine.RAPID_FIRE);
+        AuraRemoval.unapply(eng, player, SpellEngine.RAPID_FIRE);
         // +40% on int ms 2000 is not an exact dyadic; round-trip stays within 1 ms of base.
         assertEquals(2000.0, player.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME), 1.0);
     }

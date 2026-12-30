@@ -296,7 +296,7 @@ public final class Totems {
         if (gained > 0 && e.effectMap != null) {
             var send = Broadcaster.messageToSetSink(e.effectMap, from, to, GameMap.VISIBILITY);
             send.accept(Opcodes.SMSG_SPELLENERGIZELOG,
-                    e.encodeEnergizeLog(to.guid, from.guid, spell, Player.POWER_MANA, gained));
+                    SpellCastPackets.encodeEnergizeLog(to.guid, from.guid, spell, Player.POWER_MANA, gained));
             var bar = UpdateBuilder.maybeCompress(UpdateBuilder.values(to, UpdateFields.UNIT_FIELD_POWER1));
             send.accept(bar.opcode(), bar.payload());
         }

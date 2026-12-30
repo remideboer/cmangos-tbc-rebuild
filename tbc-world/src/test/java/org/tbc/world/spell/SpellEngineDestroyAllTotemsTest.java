@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineDestroyAllTotemsTest {
     @Test
     void applyDestroyAllTotemsWhenPlayerCasterShouldClearTotemSlots() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DESTROY_ALL_TOTEMS));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DESTROY_ALL_TOTEMS));
         Player shaman = new Player();
         shaman.totems[0] = 11;
         shaman.totems[1] = 22;

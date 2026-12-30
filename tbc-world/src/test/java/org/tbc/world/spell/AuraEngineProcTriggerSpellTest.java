@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * TP-SL26-220 — SPELL_AURA_PROC_TRIGGER_SPELL (42).
  * CMaNGOS HandleAuraProcTriggerSpell is mostly no-immediate-effect; melee swing proc is
- * {@link SpellEngine#procMelee} (see SpellEngineTest.procMeleeWhenProcTriggerSpellShouldCastTrigger).
+ * {@link SpellMeleeProcs} (see SpellEngineTest.procMeleeWhenProcTriggerSpellShouldCastTrigger).
  */
 class AuraEngineProcTriggerSpellTest {
     /** Lightning Shield-style holder (proc wired via putTemplate in SpellEngineTest). */

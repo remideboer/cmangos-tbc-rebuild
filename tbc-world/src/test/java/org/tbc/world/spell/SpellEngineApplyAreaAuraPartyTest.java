@@ -6,6 +6,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -32,7 +33,7 @@ class SpellEngineApplyAreaAuraPartyTest {
     @Test
     void applyAreaAuraPartyWhenLivingShouldAddAura() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY));
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);
@@ -123,22 +124,13 @@ class SpellEngineApplyAreaAuraPartyTest {
     }
 
     @Test
-    void applyAreaAuraPartyWhenDeadOrMissingShouldNoOp() {
+    void applyAreaAuraPartyWhenDeadShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
         eng.apply(dead, dead, devotionAura());
         assertEquals(0, dead.auras.size());
-        Player live = new Player();
-        live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
-        live.setHealth(100);
-        eng.applyAreaAuraParty(null, SpellEngine.DEVOTION_AURA);
-        eng.applyAreaAuraParty(dead, SpellEngine.DEVOTION_AURA);
-        eng.applyAreaAuraParty(live, 0);
-        eng.applyAreaAuraParty(live, 999_999);
-        eng.applyAreaAuraParty(live, SpellEngine.FIREBALL);
-        assertEquals(0, live.auras.size());
     }
 
     @Test
@@ -148,23 +140,23 @@ class SpellEngineApplyAreaAuraPartyTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 40);
-        eng.applyAreaAuraParty(p, SpellEngine.DEVOTION_AURA);
+        eng.apply(p, p, eng.info(SpellEngine.DEVOTION_AURA));
         assertEquals(1, p.auras.size());
         assertEquals(95, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
     }
 
     @Test
     void areaAuraPermanentWhenGuardsOrTimedShouldBeFalse() {
-        assertTrue(!SpellEngine.areaAuraPermanent(null));
+        assertTrue(!AuraLanding.areaAuraPermanent(null));
         SpellEngine.SpellInfo timed = new SpellEngine.SpellInfo(
                 1, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                 0, 0, 55, 55, 0f, 1).withDuration(30_000);
-        assertTrue(!SpellEngine.areaAuraPermanent(timed));
+        assertTrue(!AuraLanding.areaAuraPermanent(timed));
         SpellEngine.SpellInfo amp = new SpellEngine.SpellInfo(
                 1, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                 0, 0, 55, 55, 0f, 1).withAmplitude(3_000);
-        assertTrue(!SpellEngine.areaAuraPermanent(amp));
-        assertTrue(SpellEngine.areaAuraPermanent(devotionAura()));
+        assertTrue(!AuraLanding.areaAuraPermanent(amp));
+        assertTrue(AuraLanding.areaAuraPermanent(devotionAura()));
     }
 
     @Test
@@ -206,12 +198,12 @@ class SpellEngineApplyAreaAuraPartyTest {
         map.add(paladin);
         map.add(ally);
         eng.apply(paladin, paladin, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(SpellEngine.DEVOTION_AURA, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(55, ally.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
         ally.auras.add(0, new org.tbc.world.entity.Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 0, 0, 0, paladin.guid));
         ally.auras.add(0, new org.tbc.world.entity.Unit.Aura(SpellEngine.DEVOTION_AURA, 0, 1, 0, 0, 0, 0, 99L));
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(55, ally.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
     }
 
@@ -226,10 +218,10 @@ class SpellEngineApplyAreaAuraPartyTest {
         map.add(paladin);
         map.add(ally);
         eng.apply(paladin, paladin, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(SpellEngine.DEVOTION_AURA, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         ally.relocate(40, 0, 0, 0);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(0, ally.auras.size());
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
@@ -246,11 +238,11 @@ class SpellEngineApplyAreaAuraPartyTest {
         map.add(paladin);
         map.add(ally);
         eng.apply(paladin, paladin, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(SpellEngine.DEVOTION_AURA, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         paladin.group.members.remove(ally);
         ally.group = null;
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
     }
@@ -266,13 +258,13 @@ class SpellEngineApplyAreaAuraPartyTest {
         map.add(paladin);
         map.add(ally);
         eng.apply(paladin, paladin, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(99999, 0, 1, 0, 0, 0, 0, paladin.guid));
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 0, 0, 0, paladin.guid));
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 0, 0, 0, 88L));
         paladin.group = null;
         ally.group = null;
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
     }
@@ -280,21 +272,21 @@ class SpellEngineApplyAreaAuraPartyTest {
     @Test
     void updatePartyAreaAurasWhenGuardsShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.updatePartyAreaAuras(null, new GameMap(0, 0));
+        PartyAreaAuraUpdate.update(eng, null, new GameMap(0, 0));
         Creature cr = new Creature();
         cr.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         cr.setHealth(100);
-        eng.updatePartyAreaAuras(cr, new GameMap(0, 0));
+        PartyAreaAuraUpdate.update(eng, cr, new GameMap(0, 0));
         Player lone = groupedPaladin(1);
         eng.apply(lone, lone, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(lone, null);
+        PartyAreaAuraUpdate.update(eng, lone, null);
         assertEquals(1, lone.auras.size());
         Player noGroup = new Player();
         noGroup.guid = 9;
         noGroup.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         noGroup.setHealth(100);
         eng.apply(noGroup, noGroup, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(noGroup, new GameMap(0, 0));
+        PartyAreaAuraUpdate.update(eng, noGroup, new GameMap(0, 0));
         assertEquals(1, noGroup.auras.size());
         Player paladin = groupedPaladin(4);
         Player ally = groupedAlly(5, paladin);
@@ -309,20 +301,20 @@ class SpellEngineApplyAreaAuraPartyTest {
                 0, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0);
         paladin.auras.add(new org.tbc.world.entity.Unit.Aura(900_465, 0, 1, 0, 0, 0, 0, paladin.guid));
-        eng.applyAreaAuraParty(paladin, SpellEngine.DEVOTION_AURA);
+        eng.apply(paladin, paladin, eng.info(SpellEngine.DEVOTION_AURA));
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(99999, 0, 1, 0, 0, 0, 0, paladin.guid));
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 0, 0, 0, paladin.guid));
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(SpellEngine.FROST_ARMOR, 0, 1, 0, 0, 0, 0, 88L));
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(SpellEngine.DEVOTION_AURA, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         ally.auras.add(new org.tbc.world.entity.Unit.Aura(SpellEngine.DEVOTION_AURA, 0, 1, 0, 0, 0, 0, 99L));
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         int slot = AuraSlots.slotOf(ally, SpellEngine.DEVOTION_AURA);
         if (slot >= 0) {
             AuraSlots.clearVisible(ally, slot);
         }
         ally.relocate(40, 0, 0, 0);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
     }
 
@@ -344,17 +336,17 @@ class SpellEngineApplyAreaAuraPartyTest {
         map.add(stranger);
         eng.apply(paladin, paladin, devotionAura(), 1_000L);
         ally.setHealth(0);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         ally.setHealth(100);
         paladin.group.subgroups.put(ally.guid, 1);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         paladin.group.subgroups.put(ally.guid, 0);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(SpellEngine.DEVOTION_AURA, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertEquals(0, stranger.getInt(UpdateFields.UNIT_FIELD_AURA));
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(55, ally.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSPOSITIVE));
     }
 
@@ -369,19 +361,19 @@ class SpellEngineApplyAreaAuraPartyTest {
         map.add(paladin);
         map.add(ally);
         eng.apply(paladin, paladin, devotionAura(), 1_000L);
-        eng.updatePartyAreaAuras(paladin, map);
-        eng.unapplyAura(paladin, SpellEngine.DEVOTION_AURA);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
+        AuraRemoval.unapply(eng, paladin, SpellEngine.DEVOTION_AURA);
         paladin.auras.clear();
         AuraSlots.clearVisible(paladin, 0);
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
-        assertEquals(0, SpellEngine.areaAuraRadiusYards(null), 0.01f);
+        assertEquals(0, PartyAreaAuraUpdate.radiusYards(null), 0.01f);
         SpellEngine.SpellInfo other = new SpellEngine.SpellInfo(
                 19579, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY,
                 SpellEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0, 1, 1, 0f, 1);
-        assertEquals(0, SpellEngine.areaAuraRadiusYards(other), 0.01f);
-        assertEquals(SpellEngine.DEVOTION_AURA_RADIUS_YARDS,
-                SpellEngine.areaAuraRadiusYards(devotionAura()), 0.01f);
+        assertEquals(0, PartyAreaAuraUpdate.radiusYards(other), 0.01f);
+        assertEquals(PartyAreaAuraUpdate.DEVOTION_AURA_RADIUS_YARDS,
+                PartyAreaAuraUpdate.radiusYards(devotionAura()), 0.01f);
     }
 
     @Test
@@ -399,12 +391,12 @@ class SpellEngineApplyAreaAuraPartyTest {
         paladin.auras.set(0, new org.tbc.world.entity.Unit.Aura(
                 held.spellId(), held.durationMs(), held.stacks(), held.mechanic(),
                 held.expireAtMs(), held.amplitudeMs(), held.nextTickAtMs(), 99L));
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
         assertTrue(paladin.auras.isEmpty(), "a copy ends without its caster");
         paladin.auras.add(held);
         ally.mapId = 1;
-        eng.updatePartyAreaAuras(paladin, map);
+        PartyAreaAuraUpdate.update(eng, paladin, map);
         assertEquals(0, ally.getInt(UpdateFields.UNIT_FIELD_AURA));
     }
 

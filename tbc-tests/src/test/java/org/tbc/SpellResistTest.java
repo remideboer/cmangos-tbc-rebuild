@@ -13,10 +13,10 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
+import org.tbc.world.spell.PeriodicAuraTicks;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellResists;
 
-import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -114,7 +114,7 @@ class SpellResistTest extends NpcScriptFixture {
         assertTrue(p.hasAura(BURN));
         resist(p, FIRE, 350);
         client.clear();
-        world.spells.tickPeriodic(enemy, p, world.spells.info(BURN), (op, b) -> client.send(op, b));
+        PeriodicAuraTicks.tick(world.spells, enemy, p, world.spells.info(BURN), (op, b) -> client.send(op, b));
         byte[] log = client.payload(Opcodes.SMSG_PERIODICAURALOG);
         assertEquals(20, org.tbc.bdd.WowClientDouble.u32le(log, log.length - 4));
     }

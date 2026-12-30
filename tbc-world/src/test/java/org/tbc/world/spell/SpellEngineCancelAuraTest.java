@@ -19,20 +19,20 @@ class SpellEngineCancelAuraTest {
         Player p = new Player();
         eng.apply(p, c, eng.info(ClassScripts.SPELL_UNSTABLE_AFFLICTION));
         assertEquals(1, c.auras.size());
-        eng.cancelAura(c, ClassScripts.SPELL_UNSTABLE_AFFLICTION);
+        AuraRemoval.cancel(c, ClassScripts.SPELL_UNSTABLE_AFFLICTION);
         assertTrue(c.auras.isEmpty());
     }
 
     @Test
     void cancelAuraWhenNullOrUnknownShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.cancelAura(null, ClassScripts.SPELL_UNSTABLE_AFFLICTION);
+        AuraRemoval.cancel(null, ClassScripts.SPELL_UNSTABLE_AFFLICTION);
         Creature c = new Creature();
         c.auras.add(new org.tbc.world.entity.Unit.Aura(ClassScripts.SPELL_UNSTABLE_AFFLICTION, 30_000, 1));
-        eng.cancelAura(c, 0);
-        eng.cancelAura(c, -1);
+        AuraRemoval.cancel(c, 0);
+        AuraRemoval.cancel(c, -1);
         assertEquals(1, c.auras.size());
-        eng.cancelAura(c, SpellEngine.FIREBALL);
+        AuraRemoval.cancel(c, SpellEngine.FIREBALL);
         assertEquals(1, c.auras.size());
     }
 
@@ -42,7 +42,7 @@ class SpellEngineCancelAuraTest {
         Player p = new Player();
         p.auras.add(new Unit.Aura(20154, 30_000, 1));
         p.setInt(UpdateFields.UNIT_FIELD_AURASTATE, Judgement.AURA_STATE_JUDGEMENT_FLAG);
-        eng.cancelAura(p, 20154);
+        AuraRemoval.cancel(p, 20154);
         assertTrue(p.auras.isEmpty());
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_AURASTATE) & Judgement.AURA_STATE_JUDGEMENT_FLAG);
     }

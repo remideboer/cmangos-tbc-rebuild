@@ -37,7 +37,7 @@ class AuraEngineModHitChanceTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, HEROIC_PRESENCE);
-        eng.unapplyAura(player, SpellEngine.HEROIC_PRESENCE);
+        AuraRemoval.unapply(eng, player, SpellEngine.HEROIC_PRESENCE);
         assertEquals(0f, player.weaponHitChance(Unit.BASE_ATTACK));
         assertEquals(0f, player.weaponHitChance(Unit.OFF_ATTACK));
         assertEquals(0f, player.weaponHitChance(Unit.RANGED_ATTACK));

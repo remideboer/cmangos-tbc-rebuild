@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEngineModifyThreatPercentTest {
     @Test
     void applyModifyThreatPercentWhenOnThreatListShouldScaleThreat() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_MODIFY_THREAT_PERCENT));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_MODIFY_THREAT_PERCENT));
         Player caster = new Player();
         caster.guid = 2;
         caster.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);

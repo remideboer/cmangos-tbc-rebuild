@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PetEffects;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ class SpellEngineFeedPetTest {
     @Test
     void applyFeedPetWhenLivingPetAndFoodShouldConsumeOne() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_FEED_PET));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_FEED_PET));
         Player caster = new Player();
         Creature boar = beast(caster);
         eng.putTemplate(1539, SpellEngine.EFFECT_APPLY_AURA, 24, 1, 0, 10_000, 10_000, 0f, 0, 0, 0, 20_000,

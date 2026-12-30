@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineEnergizePctTest {
     @Test
     void applyEnergizePctWhenLivingShouldGainPercentOfMaxPower() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_ENERGIZE_PCT));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_ENERGIZE_PCT));
         Player t = new Player();
         t.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         t.setHealth(50);

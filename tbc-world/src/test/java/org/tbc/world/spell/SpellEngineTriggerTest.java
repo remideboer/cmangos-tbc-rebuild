@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,7 +20,7 @@ class SpellEngineTriggerTest {
                 1, SpellEngine.EFFECT_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         assertEquals(10, eng.apply(p, c, sp));
         assertEquals(hp - 10, c.health());
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TRIGGER_SPELL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TRIGGER_SPELL));
     }
 
     @Test

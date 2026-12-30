@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class SpellEngineTransDoorTest {
     @Test
     void applyTransDoorWhenPlayerShouldPlaceLightwellWithoutSlot() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_TRANS_DOOR));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_TRANS_DOOR));
         Player p = new Player();
         p.guid = 9;
         p.relocate(1f, 2f, 3f, 0.5f);

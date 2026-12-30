@@ -49,7 +49,7 @@ class AuraEngineModPacifyTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, PACIFY);
-        eng.unapplyAura(mob, SpellEngine.SPELL_PACIFY);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SPELL_PACIFY);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_PACIFIED);
     }
 

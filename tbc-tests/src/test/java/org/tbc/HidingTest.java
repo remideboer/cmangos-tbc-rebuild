@@ -6,6 +6,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 
@@ -64,8 +65,8 @@ class HidingTest extends NpcScriptFixture {
         p.level = 30;
         cast(STEALTH);
         assertEquals(150, p.stealthStrength(0));
-        world.spells.cancelAura(p, STEALTH);
-        world.spells.unapplyAura(p, STEALTH);
+        AuraRemoval.cancel(p, STEALTH);
+        AuraRemoval.unapply(world.spells, p, STEALTH);
         assertEquals(0, p.stealthStrength(0));
         p.level = 60;
         p.cooldowns.clearIf(id -> true);
@@ -95,8 +96,8 @@ class HidingTest extends NpcScriptFixture {
         Creature foe = fight();
         world.spells.rules.put(FEIGN, new SpellRules.Row(9, 0, 0, 1f, 0f, 0, 0));
         for (int i = 0; i < 50 && p.inCombat; i++) {
-            world.spells.cancelAura(p, FEIGN);
-            world.spells.unapplyAura(p, FEIGN);
+            AuraRemoval.cancel(p, FEIGN);
+            AuraRemoval.unapply(world.spells, p, FEIGN);
             p.cooldowns.clearIf(id -> true);
             cast(FEIGN);
         }

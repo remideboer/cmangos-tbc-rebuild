@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
@@ -88,7 +89,7 @@ class EncoreTest extends NpcScriptFixture {
         cast(SHADOW_BOLT, foe.guid);
         assertTrue(foe.hasAura(WORSE_CORRUPTION));
         assertEquals(110, tick());
-        world.spells.unapplyAura(foe, CORRUPTION);
+        AuraRemoval.unapply(world.spells, foe, CORRUPTION);
         foe.auras.removeIf(a -> a.spellId() == CORRUPTION);
         cast(IMMOLATE, foe.guid);
         assertEquals(100, tick(), "only Corruption");

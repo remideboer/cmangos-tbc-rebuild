@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +13,7 @@ class SpellEngineSendTaxiTest {
     @Test
     void applySendTaxiWhenPlayerTargetShouldActivatePathFromMisc() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SEND_TAXI));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SEND_TAXI));
         Player target = new Player();
         SpellEngine.SpellInfo taxi = new SpellEngine.SpellInfo(
                 34907, SpellEngine.EFFECT_SEND_TAXI, 0, 0, 0, 0, 0, 0f, 564);

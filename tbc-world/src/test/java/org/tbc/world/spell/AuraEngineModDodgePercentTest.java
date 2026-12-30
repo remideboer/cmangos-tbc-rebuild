@@ -36,7 +36,7 @@ class AuraEngineModDodgePercentTest {
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE, 5f);
         eng.apply(player, player, EVASION);
-        eng.unapplyAura(player, SpellEngine.EVASION);
+        AuraRemoval.unapply(eng, player, SpellEngine.EVASION);
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE));
     }
 

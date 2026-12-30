@@ -6,6 +6,7 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PlayerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +22,7 @@ class SpellEngineDuelTest {
     @Test
     void applyDuelWhenTwoPlayersShouldPlaceFlagAndEncodeRequest() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DUEL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DUEL));
         Player caster = new Player();
         caster.guid = 11;
         caster.relocate(0f, 0f, 4f, 0f);

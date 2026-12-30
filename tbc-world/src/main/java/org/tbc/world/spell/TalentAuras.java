@@ -144,7 +144,7 @@ public final class TalentAuras {
         for (int i = 0; i < effects.size(); i++) {
             SpellInfo sp = effects.get(i);
             // An effect that is not for an area stays with the pet: Focused Fire gives it nothing in the end.
-            if (unit == body || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
+            if (unit == body || AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(sp.effect())) {
                 e.apply(body, unit, aura == DEMONIC_KNOWLEDGE ? TriggeredSpells.exactly(sp, amount) : sp, nowMs);
             }
         }

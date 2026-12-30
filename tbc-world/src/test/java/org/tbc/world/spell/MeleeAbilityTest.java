@@ -385,7 +385,7 @@ class MeleeAbilityTest {
         int slot = AuraSlots.slotOf(target, DEADLY_POISON_HIT);
         int applications = target.getInt(UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4) >>> (slot % 4) * 8 & 0xFF;
         assertEquals(4, applications, "the client shows the byte plus one");
-        engine.tickPeriodic(rogue, target, engine.info(DEADLY_POISON_HIT), this::capture);
+        PeriodicAuraTicks.tick(engine, rogue, target, engine.info(DEADLY_POISON_HIT), this::capture);
         assertEquals(10_000 - 5 * 9, target.health());
     }
 

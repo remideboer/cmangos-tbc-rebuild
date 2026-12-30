@@ -54,7 +54,7 @@ class AuraEngineWaterWalkTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, WATER_WALK);
         victim.last.clear();
-        eng.unapplyAura(target, SpellEngine.WATER_WALKING);
+        AuraRemoval.unapply(eng, target, SpellEngine.WATER_WALKING);
         WowBuffer pkt = new WowBuffer(victim.last.get(Opcodes.SMSG_MOVE_LAND_WALK));
         assertEquals(target.guid, pkt.getPackedGuid());
         assertEquals(1, pkt.getU32());
@@ -82,7 +82,7 @@ class AuraEngineWaterWalkTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), mob, WATER_WALK);
         last.clear();
-        eng.unapplyAura(mob, SpellEngine.WATER_WALKING);
+        AuraRemoval.unapply(eng, mob, SpellEngine.WATER_WALKING);
         WowBuffer pkt = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_MOVE_LAND_WALK));
         assertEquals(mob.guid, pkt.getPackedGuid());
     }

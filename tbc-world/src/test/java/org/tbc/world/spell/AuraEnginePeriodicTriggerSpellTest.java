@@ -48,7 +48,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, eng.info(PARENT), last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(PARENT), last::put);
 
         assertTrue(target.health() > 40);
     }
@@ -67,7 +67,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        eng.tickPeriodic(caster, target, eng.info(900_024), last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_024), last::put);
 
         assertEquals(40, target.health());
         assertFalse(last.containsKey(org.tbc.world.net.wow8606.Opcodes.SMSG_PERIODICAURALOG));
@@ -86,7 +86,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(40);
 
-        eng.tickPeriodic(caster, target, eng.info(900_025), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_025), (op, payload) -> { });
 
         assertEquals(40, target.health());
     }

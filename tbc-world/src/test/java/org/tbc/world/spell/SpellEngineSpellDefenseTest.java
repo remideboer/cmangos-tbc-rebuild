@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -15,7 +16,7 @@ class SpellEngineSpellDefenseTest {
     @Test
     void applySpellDefenseWhenPlayerShouldBeCatalogedAndMutateNothing() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_SPELL_DEFENSE));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_SPELL_DEFENSE));
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 25);
         SpellEngine.SpellInfo spellDefense = new SpellEngine.SpellInfo(

@@ -32,7 +32,7 @@ class AuraEngineModScaleTest {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
         eng.apply(new Player(), mob, RUNN_TUM);
-        eng.unapplyAura(mob, SpellEngine.SPIRIT_OF_RUNN_TUM);
+        AuraRemoval.unapply(eng, mob, SpellEngine.SPIRIT_OF_RUNN_TUM);
         assertEquals(1.0f, mob.getFloat(UpdateFields.OBJECT_FIELD_SCALE_X), 0.001f);
     }
 

@@ -53,7 +53,7 @@ public final class AuraTargets {
 
         private boolean isAura(int i) {
             return effects[i] == SpellEngine.EFFECT_APPLY_AURA
-                    || SpellEngine.APPLY_AREA_AURA_EFFECTS.contains(effects[i]);
+                    || AuraLanding.APPLY_AREA_AURA_EFFECTS.contains(effects[i]);
         }
 
         /** IsPositiveAuraEffect. */

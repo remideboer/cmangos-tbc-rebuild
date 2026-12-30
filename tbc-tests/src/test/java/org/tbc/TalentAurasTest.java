@@ -11,6 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.ProcRules;
@@ -177,7 +178,7 @@ class TalentAurasTest extends NpcScriptFixture {
         p.spells.add(34692);
         step();
         assertTrue(p.hasAura(34471));
-        world.spells.cancelAura(beast, 19574);
+        AuraRemoval.cancel(beast, 19574);
         step();
         assertFalse(p.hasAura(34471));
     }
@@ -199,8 +200,8 @@ class TalentAurasTest extends NpcScriptFixture {
         run(8_000);
         step();
         assertTrue(p.hasAura(31665), "as long as the stealth lasts");
-        world.spells.cancelAura(p, stealth);
-        world.spells.unapplyAura(p, stealth);
+        AuraRemoval.cancel(p, stealth);
+        AuraRemoval.unapply(world.spells, p, stealth);
         step();
         run(5_500);
         assertTrue(p.hasAura(31665));
@@ -290,8 +291,8 @@ class TalentAurasTest extends NpcScriptFixture {
             int before = p.health();
             new CreatureCasts(world, map).cast(c == pet ? npc(MONSTER, 4) : c, p, BOLT);
             assertEquals(before - (c == pet ? 20 : 30), p.health());
-            world.spells.cancelAura(c, GIVEN);
-            world.spells.unapplyAura(c, GIVEN);
+            AuraRemoval.cancel(c, GIVEN);
+            AuraRemoval.unapply(world.spells, c, GIVEN);
             assertEquals(100, Versus.blow(c, p, false, 2f, 100));
         }
     }
@@ -306,8 +307,8 @@ class TalentAurasTest extends NpcScriptFixture {
         put(BETTER, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, -35, 1, FOE);
         cast(BETTER, foe);
         assertEquals(90, Versus.blow(foe, p, false, 2f, 100));
-        world.spells.cancelAura(foe, GIVEN);
-        world.spells.unapplyAura(foe, GIVEN);
+        AuraRemoval.cancel(foe, GIVEN);
+        AuraRemoval.unapply(world.spells, foe, GIVEN);
         assertEquals(65, Versus.blow(foe, p, false, 2f, 100));
         assertEquals(0, Versus.blow(foe, p, false, 2f, 20), "never less than nothing");
     }
@@ -327,8 +328,8 @@ class TalentAurasTest extends NpcScriptFixture {
         cast(GIVEN, p);
         assertEquals(115, harm(shadow, foe));
         assertEquals(100, harm(fire, foe));
-        world.spells.cancelAura(p, GIVEN);
-        world.spells.unapplyAura(p, GIVEN);
+        AuraRemoval.cancel(p, GIVEN);
+        AuraRemoval.unapply(world.spells, p, GIVEN);
         assertEquals(100, harm(shadow, foe));
     }
 

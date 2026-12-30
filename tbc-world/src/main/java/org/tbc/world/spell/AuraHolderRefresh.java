@@ -21,7 +21,7 @@ final class AuraHolderRefresh {
         long expireAt = permanent || nowMs <= 0 ? 0 : nowMs + duration;
         int amp = engine.rules.traits.periodMs(caster, sp);
         // Eat/drink credit time starts now so each world tick pays amount/5s, not one lump.
-        long nextTick = engine.eatDrinkRegen(sp) && nowMs > 0 ? nowMs
+        long nextTick = EatDrink.is(engine, sp) && nowMs > 0 ? nowMs
                 : amp > 0 && nowMs > 0 ? nowMs + amp : 0;
         long casterGuid = caster == null ? 0 : caster.guid;
         if (AuraEngine.initialStacks(sp.aura()) > 1) {

@@ -106,7 +106,7 @@ class AuraEngineModRootTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), target, FROST_NOVA);
         victim.last.clear();
-        eng.unapplyAura(target, 122);
+        AuraRemoval.unapply(eng, target, 122);
         WowBuffer unroot = new WowBuffer(victim.last.get(Opcodes.SMSG_FORCE_MOVE_UNROOT));
         assertEquals(target.guid, unroot.getPackedGuid());
         assertEquals(1, unroot.getU32());
@@ -122,7 +122,7 @@ class AuraEngineModRootTest {
         SpellEngine eng = new SpellEngine();
         eng.apply(new Player(), mob, FROST_NOVA);
         last.clear();
-        eng.unapplyAura(mob, 122);
+        AuraRemoval.unapply(eng, mob, 122);
         WowBuffer unroot = new WowBuffer(last.get(Opcodes.SMSG_SPLINE_MOVE_UNROOT));
         assertEquals(mob.guid, unroot.getPackedGuid());
         assertFalse(mob.rooted());
@@ -165,11 +165,11 @@ class AuraEngineModRootTest {
         assertTrue(target.rooted());
         assertEquals(2, target.rootAuraCount());
 
-        eng.unapplyAura(target, SpellEngine.FROST_NOVA);
+        AuraRemoval.unapply(eng, target, SpellEngine.FROST_NOVA);
         assertTrue(target.rooted());
         assertEquals(1, target.rootAuraCount());
 
-        eng.unapplyAura(target, SpellEngine.ENTANGLING_ROOTS);
+        AuraRemoval.unapply(eng, target, SpellEngine.ENTANGLING_ROOTS);
         assertFalse(target.rooted());
         assertEquals(0, target.rootAuraCount());
     }

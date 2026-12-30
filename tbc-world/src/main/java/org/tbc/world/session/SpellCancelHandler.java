@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.PvpObjectives;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.world.World;
 
@@ -58,10 +59,10 @@ public final class SpellCancelHandler {
                 break;
             }
         }
-        world.spells.cancelAura(p, spell);
-        world.spells.unapplyAura(p, spell);
+        AuraRemoval.cancel(p, spell);
+        AuraRemoval.unapply(world.spells, p, spell);
         // ApplyModifier(false) mutates UNIT_FIELD_* — push sheet fields (Frost Armor armor, etc.).
-        world.spells.sendUnapplyAuraValues(p, spell, s::send);
+        AuraRemoval.sendValues(world.spells, p, spell, s::send);
         if (slot >= 0) {
             AuraSlots.clearVisible(p, slot);
             var upd = UpdateBuilder.maybeCompress(

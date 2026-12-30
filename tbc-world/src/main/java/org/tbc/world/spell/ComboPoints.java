@@ -229,7 +229,7 @@ public final class ComboPoints {
         if (row != null && row.maxDurationMs > explicit && player != null) {
             return explicit + (row.maxDurationMs - explicit) * player.comboPoints() / 5;
         }
-        return SpellEngine.auraDurationMs(explicit == sp.durationMs() ? sp : sp.withDuration(explicit));
+        return AuraLanding.auraDurationMs(explicit == sp.durationMs() ? sp : sp.withDuration(explicit));
     }
 
     Unit effectUnit(int spellId, int index, Unit caster, Unit packetTarget) {

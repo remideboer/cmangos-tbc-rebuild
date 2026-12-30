@@ -5,6 +5,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.EffectTable;
 
 import java.util.ArrayList;
 
@@ -20,7 +21,7 @@ class SpellEngineDispelTest {
     @Test
     void applyDispelWhenTargetHasAurasShouldRemoveUpToDamageCount() {
         SpellEngine eng = new SpellEngine();
-        assertTrue(eng.knownEffect(SpellEngine.EFFECT_DISPEL));
+        assertTrue(EffectTable.known(SpellEngine.EFFECT_DISPEL));
         Player t = new Player();
         t.auras.add(new Unit.Aura(133, 30_000, 1));
         t.auras.add(new Unit.Aura(2050, 30_000, 1));

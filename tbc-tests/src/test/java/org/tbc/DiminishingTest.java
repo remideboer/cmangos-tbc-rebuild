@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
@@ -158,8 +159,8 @@ class DiminishingTest extends NpcScriptFixture {
     }
 
     private void end(int spell, Unit at) {
-        world.spells.cancelAura(at, spell);
-        world.spells.unapplyAura(at, spell);
+        AuraRemoval.cancel(at, spell);
+        AuraRemoval.unapply(world.spells, at, spell);
     }
 
     private int shown() {
