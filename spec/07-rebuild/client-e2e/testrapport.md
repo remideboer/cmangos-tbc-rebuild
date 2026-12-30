@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 414 | 287 | 0 | 0 | 1 | 126 |
+| Overig werk zonder eigen testpersonage | 415 | 287 | 0 | 0 | 1 | 127 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 612 | 422 | 0 | 0 | 4 | 186 |
+| **Totaal** | 613 | 422 | 0 | 0 | 4 | 187 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1299,6 +1299,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.510 | Een companion met volle tassen weigert | automatisch | ✅ pass | 0229c98 | Packmule zegt op het portret en op het doelframe een keer "No room in my bags for that." en ik houd het eten | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
 | TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | automatisch | ✅ pass | 0229c98 | In het ruilvenster zegt Packmule dat er geen ruimte is en houd ik het eten; uit de extra tas komen de vijf stuks in het venster en bij Haversack | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
 
+**Voorwerpen in de wereld werken ook op een nieuwe wereld**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.513 | Kisten, aders en brievenbussen op een nieuwe Docker-wereld | handmatig | ⬜ niet uitgevoerd |  |  | D-103: open |
+
 **Companions gebruiken wat in hun tassen zit**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -1461,6 +1467,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded | 32fd8bab | bevestigd in de client |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
 | D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | bevestigd in de client |
+| D-103 | TC-6.513 | Op een nieuwe wereld (core-update s2485 of later, zoals een nieuwe Docker-wereld) leest de server geen enkele rij van gameobject_template: de kolom castBarCaption heet daar OpeningText. Kisten, ertsaders, deuren en brievenbussen hebben dan geen naam en doen niets. Gevonden bij het nalopen van mislukte queries, zonder client; de wereld van de laptop (s2477) heeft er geen last van | fd6a9662 |  | open |
 
 ## Uitvoeringen
 

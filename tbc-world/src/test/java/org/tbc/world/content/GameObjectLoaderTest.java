@@ -67,6 +67,39 @@ class GameObjectLoaderTest {
         }
     }
 
+    /** Core update s2485 renamed the column. Without the rows no chest, vein or mailbox has a name or can be used. */
+    @Test
+    void loadWhenTheDatabaseIsNewerShouldReadBothTexts() throws Exception {
+        String url = "jdbc:h2:mem:go_loader_new_" + UUID.randomUUID().toString().replace("-", "")
+                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
+        try (DbPool worldDb = new DbPool(url, "sa", "", "go-loader-new-test")) {
+            try (Connection c = worldDb.get(); Statement st = c.createStatement()) {
+                StringBuilder ddl = new StringBuilder("CREATE TABLE gameobject_template (entry INT, type INT, "
+                        + "displayId INT, name VARCHAR(64), IconName VARCHAR(64), OpeningText VARCHAR(64), "
+                        + "ClosingText VARCHAR(64), faction INT, flags INT, ExtraFlags INT, size FLOAT");
+                StringBuilder row = new StringBuilder("INSERT INTO gameobject_template VALUES (1731, 3, 310, "
+                        + "'Copper Vein', '', 'Mining', 'Closing', 0, 4, 0, 0.5");
+                for (int i = 0; i < 24; i++) {
+                    ddl.append(", data").append(i).append(" INT");
+                    row.append(", ").append(i == 1 ? 1502 : 0);
+                }
+                st.execute(ddl.append(", CustomData1 INT)").toString());
+                st.execute(row.append(", 0)").toString());
+            }
+            ObjectMgr m = new ObjectMgr();
+            try (Connection c = worldDb.get()) {
+                GameObjectLoader.load(m, c);
+            }
+            GameObjectTemplate vein = m.gameObjects.get(1731);
+            assertEquals("Copper Vein", vein.name);
+            assertEquals("Mining", vein.openingText);
+            assertEquals("Closing", vein.closingText);
+            assertEquals(4, vein.flags);
+            assertEquals(0.5f, vein.size);
+            assertEquals(1502, vein.data[1]);
+        }
+    }
+
     @Test
     void loadWhenNoTablesShouldLeaveMapsEmpty() throws Exception {
         String url = "jdbc:h2:mem:go_loader_empty_" + UUID.randomUUID().toString().replace("-", "")

@@ -3221,6 +3221,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik de ruil accepteer
       Dan heeft Haversack het voedsel en draag ik de tas nog
 
+  Regel: Voorwerpen in de wereld werken ook op een nieuwe wereld
+
+    @TC-6.513 @handmatig
+    Scenario: Kisten, aders en brievenbussen op een nieuwe Docker-wereld
+      Gegeven een wereld die Docker nieuw heeft gemaakt, met een personage bij de Goldshire Inn
+      Als ik de brievenbus voor de herberg aanwijs
+      Dan staat er "Mailbox" bij de muis
+      Als ik erop klik
+      Dan gaat het postvenster open
+      En hebben Copper Veins buiten Goldshire een naam bij de muis
+
   Regel: Companions gebruiken wat in hun tassen zit
 
     @TC-6.501 @auto @companion

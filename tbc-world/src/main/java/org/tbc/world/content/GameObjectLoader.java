@@ -6,6 +6,8 @@ import org.slf4j.LoggerFactory;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,25 +29,37 @@ final class GameObjectLoader {
     }
     private void loadGameObjects(Connection c) {
         Map<Integer, Integer> triggers = triggers(c);
-        String sql = "SELECT entry, type, displayId, name, IconName, castBarCaption, faction, flags, ExtraFlags, size, "
-                + "data0, data1, data2, data3, data4, data5, data6, data7, data8, data9, data10, data11, "
-                + "data12, data13, data14, data15, data16, data17, data18, data19, data20, data21, data22, data23 "
-                + "FROM gameobject_template";
-        try (PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        try (PreparedStatement ps = c.prepareStatement("SELECT * FROM gameobject_template");
+             ResultSet rs = ps.executeQuery()) {
+            boolean twoTexts = has(rs, "ClosingText");
             while (rs.next()) {
                 int[] data = new int[24];
                 for (int i = 0; i < 24; i++) {
-                    data[i] = rs.getInt(11 + i);
+                    data[i] = rs.getInt("data" + i);
                 }
-                int entry = rs.getInt(1);
-                m.gameObjects.put(entry, new GameObjectTemplate(entry, rs.getInt(2), rs.getInt(3),
-                        rs.getString(4), rs.getString(5), rs.getString(6), "", data, rs.getFloat(10),
-                        rs.getInt(8), rs.getInt(7), triggers.getOrDefault(entry, GameObjectTemplate.TRIGGER_FOES),
-                        (rs.getInt(9) & CUSTOM_ANIM_ON_USE) != 0));
+                int entry = rs.getInt("entry");
+                m.gameObjects.put(entry, new GameObjectTemplate(entry, rs.getInt("type"), rs.getInt("displayId"),
+                        rs.getString("name"), rs.getString("IconName"),
+                        rs.getString(twoTexts ? "OpeningText" : "castBarCaption"),
+                        twoTexts ? rs.getString("ClosingText") : "", data, rs.getFloat("size"),
+                        rs.getInt("flags"), rs.getInt("faction"),
+                        triggers.getOrDefault(entry, GameObjectTemplate.TRIGGER_FOES),
+                        (rs.getInt("ExtraFlags") & CUSTOM_ANIM_ON_USE) != 0));
             }
         } catch (Exception e) {
             log.warn("gameobject_template load skipped: {}", e.getMessage());
         }
+    }
+
+    /** Core update s2485 renamed castBarCaption to OpeningText and added ClosingText. */
+    private static boolean has(ResultSet rs, String column) throws SQLException {
+        ResultSetMetaData columns = rs.getMetaData();
+        for (int i = 1; i <= columns.getColumnCount(); i++) {
+            if (columns.getColumnName(i).equalsIgnoreCase(column)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Own query, so a table without this column still loads. */
