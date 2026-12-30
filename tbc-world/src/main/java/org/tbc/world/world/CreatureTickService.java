@@ -11,6 +11,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LineOfSight;
+import org.tbc.world.map.SurroundingTiles;
 import org.tbc.world.net.wow8606.Opcodes;
 
 /**
@@ -29,6 +30,9 @@ public final class CreatureTickService {
         // CompanionBehavior already advances the visible PetAI body through mmap/vmap.
         if (c == null) {
             return;
+        }
+        if (!world.surfaces().tiles().ready(c.mapId, c.x, c.y, SurroundingTiles.CREATURE_YARDS)) {
+            return; // stands still until it is known what is around it
         }
         if (c.totem) {
             TotemCombat.tick(world, m, c, diff);

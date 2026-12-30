@@ -107,4 +107,25 @@ public final class WorldTimers {
             return current;
         }
     }
+
+    /**
+     * Player.cpp first save jitter: urand(interval/2, interval*3/2).
+     * {@code roll} selects a delay in that inclusive range (CMaNGOS {@code urand}).
+     */
+    public static int jitteredFirstSaveMs(int intervalMs, int roll) {
+        if (intervalMs <= 0) {
+            return 0;
+        }
+        int lo = intervalMs / 2;
+        int hi = (int) (intervalMs * 3L / 2);
+        if (hi <= lo) {
+            return lo;
+        }
+        int span = hi - lo + 1;
+        int u = roll % span;
+        if (u < 0) {
+            u += span;
+        }
+        return lo + u;
+    }
 }

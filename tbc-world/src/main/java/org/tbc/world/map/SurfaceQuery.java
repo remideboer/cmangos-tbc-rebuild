@@ -32,6 +32,7 @@ public final class SurfaceQuery {
     /** Missing vmaps stay clear. {@link #combine} replaces this when a manager is loaded. */
     private LineOfSight sight = new LineOfSight(VMapManager.fromDataDir(null));
 
+    private SurroundingTiles tiles = new SurroundingTiles((mapId, x, y) -> { });
     private Terrain.Height adt = Terrain.NONE;
     private VmapHeight vmap = (mapId, x, y, z, search) -> INVALID_HEIGHT;
 
@@ -163,6 +164,15 @@ public final class SurfaceQuery {
             return building;
         }
         return ground;
+    }
+
+    /** {@code files} reads what this answers from. */
+    public void readBy(SurroundingTiles.Source files) {
+        tiles = new SurroundingTiles(files);
+    }
+
+    public SurroundingTiles tiles() {
+        return tiles;
     }
 
     public LineOfSight lineOfSight() {

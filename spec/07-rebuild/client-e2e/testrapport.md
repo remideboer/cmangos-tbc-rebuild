@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 391 | 267 | 0 | 0 | 3 | 121 |
+| Overig werk zonder eigen testpersonage | 392 | 267 | 0 | 0 | 3 | 122 |
 | Scarlet Monastery als eigen dungeon | 15 | 8 | 0 | 1 | 3 | 3 |
-| **Totaal** | 587 | 397 | 0 | 1 | 9 | 180 |
+| **Totaal** | 588 | 397 | 0 | 1 | 9 | 181 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1179,6 +1179,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 1de728d | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets |
+| TC-6.491 | De wereld staat niet stil als iemand ergens voor het eerst komt | handmatig | ⬜ niet uitgevoerd |  |  | D-93: open |
 
 **Voorkeuren van de speler blijven bewaard**
 
@@ -1406,6 +1407,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-90 | TC-6.489 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd | 9fef2ee4 | bevestigd in de client |
 | D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd | b0e5821d | bevestigd in de client |
 | D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. Waarom de healers in ronde 28 twaalf seconden niet heelden, is nog open | c225acdf | bcfa877c | hersteld, nog niet bevestigd |
+| D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 |  | open |
 
 ## Uitvoeringen
 

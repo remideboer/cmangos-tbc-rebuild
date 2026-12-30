@@ -6,6 +6,8 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (Get-NetTCPConnection -State Listen -LocalPort 8085, 18765 -ErrorAction SilentlyContinue) { throw 'A world is running already.' }
 # Git Bash puts its own libstdc++-6.dll in front; tbcnav.dll does not load with that one.
 $env:PATH = [Environment]::GetEnvironmentVariable('PATH', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('PATH', 'User')
+# The tests put the serial collector in here; the world would then stand still for each large collection.
+$env:JAVA_TOOL_OPTIONS = $null
 $java = (Get-Command java.exe).Source
 $log = Join-Path $root 'logs\world.log'
 $tee = 'C:\Program Files\Git\usr\bin\tee.exe'

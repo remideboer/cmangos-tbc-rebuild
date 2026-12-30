@@ -75,6 +75,21 @@ public final class Terrain {
         return h;
     }
 
+    /** Reads the ground and water of a tile, for who asks about it later. */
+    public void read(int mapId, int gx, int gy) {
+        if (mapsDir == null) {
+            return;
+        }
+        long key = (((long) mapId) << 16) | (gx << 8) | gy;
+        // Not computeIfAbsent: reading in there holds up who asks for another tile.
+        if (!tiles.containsKey(key)) {
+            tiles.putIfAbsent(key, load(mapId, gx, gy));
+        }
+        if (!waters.containsKey(key)) {
+            waters.putIfAbsent(key, loadWater(mapId, gx, gy));
+        }
+    }
+
     public Height asHeight() {
         return this::at;
     }

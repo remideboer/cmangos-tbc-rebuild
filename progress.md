@@ -260,6 +260,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Dungeons:** an own instance per player, the Deadmines from Rhahk'Zor to VanCleef, and Shadowfang Keep from Rethilgore to Arugal.
 - **Deployment:** MySQL, auth and world in Docker with `docker compose up -d --build`, database included; a stopped world saves its players first (`docker/README.md`, `TP-DEP-001` to `TP-DEP-005`; every start applies the own changes in `content/spells` and `content/world`; checked with a protocol client, not yet with the 8606 client).
 - **Performance:** party auras without scanning every creature, saves off the world thread, deferred companion saves.
+- **No hiccup where nobody was before (D-93):** a thread of its own reads the files of the ground, buildings and routes; a login or teleport waits for them at the loading screen, and the world does not (`docs/features/building-files.md`, `TP-SL34-1160` to `1163`). Not client-tested.
 
 ## Loop B — official 8606 two-client lab
 

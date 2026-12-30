@@ -213,7 +213,14 @@ public final class CharacterHandler {
             s.send(Opcodes.SMSG_CHARACTER_LOGIN_FAILED, new byte[]{0x02});
             return;
         }
-        s.enterWorld(world, p);
-        LivingPresence.arrive(world, p);
+        world.arrivals.whenRead(s, p.mapId, p.x, p.y, () -> {
+            Player there = world.playerByGuid(guid);
+            if (there != null && there.online && there.session != null && there.session != s) {
+                s.send(Opcodes.SMSG_CHARACTER_LOGIN_FAILED, new byte[]{0x02}); // came in while this one waited
+                return;
+            }
+            s.enterWorld(world, p);
+            LivingPresence.arrive(world, p);
+        });
     }
 }

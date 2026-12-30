@@ -17,7 +17,13 @@ final class SessionTicks {
     static void run(World world, Collection<WorldSession> sessions, int diff) {
         EachOnItsOwn each = new EachOnItsOwn();
         for (WorldSession s : sessions) {
+            if (waits(each, world, s)) {
+                continue;
+            }
             each.run(() -> s.processQueue(world));
+            if (waits(each, world, s)) {
+                continue; // those packets took the player to another place
+            }
             each.run(() -> s.tick(world, diff));
             each.run(() -> companion(world, s.player(), diff));
             each.run(() -> StockPets.attend(world, s.player()));
@@ -26,6 +32,12 @@ final class SessionTicks {
             each.run(() -> talents(world, s.player()));
         }
         each.rethrow();
+    }
+
+    private static boolean waits(EachOnItsOwn each, World world, WorldSession s) {
+        boolean[] waits = {false};
+        each.run(() -> waits[0] = world.arrivals.holds(s));
+        return waits[0];
     }
 
     private static void talents(World world, Player p) {

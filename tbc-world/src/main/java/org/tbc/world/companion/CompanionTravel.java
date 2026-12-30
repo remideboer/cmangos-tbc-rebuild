@@ -33,7 +33,7 @@ public final class CompanionTravel {
         try {
             world.teleport(owner, owner.bindMap, owner.bindX, owner.bindY, owner.bindZ, owner.o);
         } finally {
-            land(world, owner);
+            world.arrivals.whenRead(owner.session, owner.mapId, owner.x, owner.y, () -> land(world, owner));
         }
     }
 

@@ -72,7 +72,7 @@ public final class WorldSession {
     private long lastPingMs;
     private final Queue<Pkt> inbound = new ConcurrentLinkedQueue<>();
     private long logoutAt;
-    private boolean socketClosed;
+    private volatile boolean socketClosed;
     private boolean offline;
     private final List<Integer> sentOpcodes = new ArrayList<>();
     private final Set<Long> seen = new HashSet<>();
@@ -588,10 +588,11 @@ public final class WorldSession {
         socketClosed = true;
     }
 
+    public boolean socketClosed() {
+        return socketClosed;
+    }
+
     private void setOffline(World world) {
-        if (player == null) {
-            return;
-        }
         offline = true;
         logoutAt = world.nowMs() + DISCONNECT_DELAY_MS;
     }

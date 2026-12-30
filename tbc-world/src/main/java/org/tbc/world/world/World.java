@@ -106,6 +106,7 @@ public final class World implements Runnable {
     public final ChannelRegistry channels = new ChannelRegistry();
     public final Terrain terrain;
     private final SurfaceQuery surfaces;
+    public final Arrivals arrivals;
     private org.tbc.world.ai.PathFinder pathFinder;
     public final AreaTable areas;
     public final GraveyardManager graveyards;
@@ -140,6 +141,7 @@ public final class World implements Runnable {
         WorldBootstrap.Assets boot = WorldBootstrap.loadCatalogs(conf, worldDb, objectMgr, scripts, spells);
         this.terrain = boot.terrain();
         this.surfaces = boot.surfaces();
+        this.arrivals = new Arrivals(surfaces.tiles());
         this.pathFinder = boot.pathFinder();
         this.spells.chargePaths = this::pathFinder;
         this.areas = boot.areas();
@@ -170,29 +172,8 @@ public final class World implements Runnable {
         return clock.now();
     }
 
-    /**
-     * Player.cpp first save jitter: urand(interval/2, interval*3/2).
-     * {@code roll} selects a delay in that inclusive range (CMaNGOS {@code urand}).
-     */
-    public static int jitteredFirstSaveMs(int intervalMs, int roll) {
-        if (intervalMs <= 0) {
-            return 0;
-        }
-        int lo = intervalMs / 2;
-        int hi = (int) (intervalMs * 3L / 2);
-        if (hi <= lo) {
-            return lo;
-        }
-        int span = hi - lo + 1;
-        int u = roll % span;
-        if (u < 0) {
-            u += span;
-        }
-        return lo + u;
-    }
-
     public int jitteredFirstSaveMs() {
-        return jitteredFirstSaveMs(config.saveIntervalMs(), ThreadLocalRandom.current().nextInt());
+        return WorldTimers.jitteredFirstSaveMs(config.saveIntervalMs(), ThreadLocalRandom.current().nextInt());
     }
 
     /** Test / domain clock advance (logout delay, BG capture timers). */

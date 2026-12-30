@@ -66,8 +66,19 @@ public final class WorldBootstrap {
                                       SpellEngine spells) {
         Path dataDir = conf == null ? null : Path.of(conf.get("DataDir", "."));
         Terrain terrain = Terrain.fromDataDir(dataDir);
-        SurfaceQuery surfaces = SurfaceQuery.combine(terrain.asHeight(), VMapManager.fromDataDir(dataDir));
-        PathFinder pathFinder = buildPathFinder(conf, dataDir).over(surfaces::floorInRange);
+        VMapManager buildings = VMapManager.fromDataDir(dataDir);
+        SurfaceQuery surfaces = SurfaceQuery.combine(terrain.asHeight(), buildings);
+        MMapManager routes = conf == null ? null : routes(conf, dataDir);
+        PathFinder pathFinder = routes == null ? PathFinder.straightLine()
+                : new PathFinder(routes, routes.enabled() && routes.nativeReady());
+        pathFinder = pathFinder.over(surfaces::floorInRange);
+        surfaces.readBy((mapId, x, y) -> {
+            terrain.read(mapId, x, y);
+            buildings.read(mapId, x, y);
+            if (routes != null) {
+                routes.read(mapId, x, y);
+            }
+        });
         AreaTable areas = AreaTable.seeded();
         areas.loadFromDataDir(dataDir);
         GraveyardManager graveyards = GraveyardManager.seeded();
@@ -204,15 +215,11 @@ public final class WorldBootstrap {
         world.scripts.reportMissing();
     }
 
-    private static PathFinder buildPathFinder(Conf conf, Path dataDir) {
-        if (conf == null) {
-            return PathFinder.straightLine();
-        }
+    private static MMapManager routes(Conf conf, Path dataDir) {
         boolean mmapsPresent = dataDir != null && Files.isDirectory(dataDir.resolve("mmaps"));
         boolean enabled = conf.getBool("mmap.enabled", mmapsPresent);
         MMapManager mmap = MMapManager.fromDataDir(dataDir, enabled);
         mmap.logState();
-        boolean require = enabled && mmap.nativeReady();
-        return new PathFinder(mmap, require);
+        return mmap;
     }
 }

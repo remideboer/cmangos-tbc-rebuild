@@ -69,8 +69,22 @@ public final class VMapManager {
         if (dir == null) {
             return null;
         }
-        return trees.computeIfAbsent(mapId,
-                id -> Optional.ofNullable(StaticMapTree.open(id, dir, this::model))).orElse(null);
+        // Not computeIfAbsent: reading in there holds up who asks for another map.
+        Optional<StaticMapTree> tree = trees.get(mapId);
+        if (tree == null) {
+            Optional<StaticMapTree> read = Optional.ofNullable(StaticMapTree.open(mapId, dir, this::model));
+            Optional<StaticMapTree> earlier = trees.putIfAbsent(mapId, read);
+            tree = earlier == null ? read : earlier;
+        }
+        return tree.orElse(null);
+    }
+
+    /** Reads the buildings of a tile. Questions about tiles that are there already do not wait for it. */
+    public void read(int mapId, int tileX, int tileY) {
+        StaticMapTree tree = mapTree(mapId);
+        if (tree != null) {
+            tree.ensureTile(tileX, tileY);
+        }
     }
 
     private static int tileCoord(float world) {
@@ -108,7 +122,12 @@ public final class VMapManager {
     }
 
     private WorldModel model(String name) {
-        return models.computeIfAbsent(name, n -> Optional.ofNullable(WorldModel.read(dir.resolve(n + ".vmo"))))
-                .orElse(null);
+        Optional<WorldModel> model = models.get(name);
+        if (model == null) {
+            Optional<WorldModel> read = Optional.ofNullable(WorldModel.read(dir.resolve(name + ".vmo")));
+            Optional<WorldModel> earlier = models.putIfAbsent(name, read);
+            model = earlier == null ? read : earlier;
+        }
+        return model.orElse(null);
     }
 }

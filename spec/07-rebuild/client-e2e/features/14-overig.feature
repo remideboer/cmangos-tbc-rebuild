@@ -2695,6 +2695,19 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En staat in world.log geen trage tick waarin save.flush.one de meeste tijd kost
       En meldt world.log geen verloren opslag
 
+    @TC-6.491 @handmatig
+    Scenario: De wereld staat niet stil als iemand ergens voor het eerst komt
+      Gegeven de worldserver is net gestart, met TickMetrics = 1
+      En ik speel met "Defender" op tester9
+      Als een tweede client inlogt met "Tamer" op een plek waar sinds de start niemand was
+      Dan loopt en vecht "Defender" door zonder te haperen
+      En komt "Tamer" binnen na een laadscherm van hooguit een paar seconden
+      En vallen vijanden achter een muur "Tamer" niet aan
+      Als "Tamer" met een mount een kilometer rijdt
+      Dan staat hij onderweg nergens stil
+      En staat in world.log bij "Building files" de tijd per groep tegels en de thread building-files
+      En staat er geen trage tick bij creatures, sessions of companionAi en geen regel met "itself had to wait"
+
   Regel: Voorkeuren van de speler blijven bewaard
 
     @TC-6.409 @auto

@@ -2,12 +2,13 @@ package org.tbc.world.vmap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.map.SurroundingTiles;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 /**
@@ -20,13 +21,16 @@ import java.util.function.Function;
 final class StaticMapTree {
     private static final Logger log = LoggerFactory.getLogger(StaticMapTree.class);
 
+    private static final long SLOW_MS = 20;
+
     private final int mapId;
     private final Path basePath;
     private final Function<String, WorldModel> models;
     private final Bih tree;
     private final boolean tiled;
     private final ModelInstance[] values;
-    private final Set<Integer> loadedTiles = new HashSet<>();
+    private final Set<Integer> loadedTiles = ConcurrentHashMap.newKeySet();
+    private final Object reading = new Object();
 
     private StaticMapTree(int mapId, Path basePath, Function<String, WorldModel> models, Bih tree, boolean tiled) {
         this.mapId = mapId;
@@ -76,10 +80,26 @@ final class StaticMapTree {
     }
 
     /** LoadMapTile once per tile; a missing tile file is remembered as empty. */
-    synchronized void ensureTile(int tileX, int tileY) {
-        if (!tiled || !loadedTiles.add((tileX << 8) | tileY)) {
+    void ensureTile(int tileX, int tileY) {
+        int tile = (tileX << 8) | tileY;
+        if (!tiled || loadedTiles.contains(tile)) {
             return;
         }
+        long start = System.nanoTime();
+        synchronized (reading) {
+            if (!loadedTiles.contains(tile)) {
+                readTile(tileX, tileY);
+                loadedTiles.add(tile); // last: from here on the answer is complete
+            }
+        }
+        long ms = (System.nanoTime() - start) / 1_000_000;
+        if (ms >= SLOW_MS && !SurroundingTiles.THREAD.equals(Thread.currentThread().getName())) {
+            log.warn("Building files: {} itself had to wait {} ms for map {} tile {},{}", Thread.currentThread().getName(),
+                    ms, mapId, tileX, tileY);
+        }
+    }
+
+    private void readTile(int tileX, int tileY) {
         Path file = basePath.resolve(tileFileName(mapId, tileX, tileY));
         if (!Files.isRegularFile(file)) {
             return;
@@ -105,7 +125,10 @@ final class StaticMapTree {
             if (ref < 0 || ref >= values.length || values[ref] != null) {
                 continue;
             }
-            values[ref] = new ModelInstance(spawn, models.apply(spawn.name()));
+            ModelInstance placed = new ModelInstance(spawn, models.apply(spawn.name()));
+            synchronized (this) {
+                values[ref] = placed;
+            }
         }
     }
 

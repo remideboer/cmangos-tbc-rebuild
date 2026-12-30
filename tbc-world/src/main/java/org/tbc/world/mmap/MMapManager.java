@@ -4,13 +4,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.Waypoint;
+import org.tbc.world.map.Terrain;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The navmesh of the world, from the files in {@code mmaps}: where a creature can walk, around walls and over bridges.
@@ -29,6 +35,7 @@ public final class MMapManager implements NavQuery {
     private final Path mmapsDir;
     private final boolean enabled;
     private final boolean nativeReady;
+    private final Map<Integer, Boolean> mapFiles = new ConcurrentHashMap<>();
 
     public static MMapManager fromDataDir(Path dataDir, boolean enabled) {
         Path dir = dataDir == null ? null : dataDir.resolve("mmaps");
@@ -109,7 +116,26 @@ public final class MMapManager implements NavQuery {
 
     @Override
     public boolean available(int mapId) {
-        return enabled && nativeReady && hasMapFile(mapId);
+        return enabled && nativeReady && mapFiles.computeIfAbsent(mapId, this::hasMapFile);
+    }
+
+    /**
+     * Reads the routes of a tile. The library holds up every other route meanwhile, so the file comes into the memory of
+     * the system first.
+     */
+    public void read(int mapId, int gx, int gy) {
+        if (!available(mapId)) {
+            return;
+        }
+        Path tile = mmapsDir.resolve(String.format("%03d%02d%02d.mmtile", mapId, gx, gy));
+        try (InputStream in = Files.newInputStream(tile)) {
+            in.transferTo(OutputStream.nullOutputStream());
+        } catch (IOException e) {
+            return; // no routes here, which is what the library finds as well
+        }
+        float x = (32 - gx - 0.5f) * Terrain.SIZE_OF_GRIDS;
+        float y = (32 - gy - 0.5f) * Terrain.SIZE_OF_GRIDS;
+        DetourNative.findPath(mapId, x, y, 0f, x, y, 0f, false);
     }
 
     @Override
