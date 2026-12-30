@@ -20,6 +20,11 @@ import java.util.function.IntUnaryOperator;
  * not spawned without a respawn timer. When a member's respawn is due, a random member among the dormant ones
  * and itself comes up instead, so the count stays at MaxCount and the position rotates. Gameobjects roll their
  * entry again on every spawn (spawn_group_entry MinCount / MaxCount / Chance).
+ *
+ * <p>Changes when: it changes which member of a group comes up next.
+ * <p>Works with: {@link SpawnGroups} (the groups), {@code CreatureLifecycle} and {@code Gathering} (ask who comes
+ * back), {@code Allies} and {@code HabitatService} (keep members away), {@link GameObjectSpawner} (an object that
+ * comes back as another).
  */
 public final class SpawnGroupRotation {
     static IntUnaryOperator rnd = CreatureDisplayPicker.RANDOM;

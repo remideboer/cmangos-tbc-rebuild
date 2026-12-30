@@ -16,7 +16,14 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** The form, the stealth and the side of the target that a spell asks for (Spell::CheckCast, GetErrorAtShapeshiftedCast). */
+/**
+ * The form, the stealth and the side of the target that a spell asks for (Spell::CheckCast,
+ * GetErrorAtShapeshiftedCast).
+ *
+ * <p>Changes when: a condition of this kind is added or corrected.
+ * <p>Works with: {@link SpellRules} (asks it at a cast), {@link Forms} (which form counts as none), {@link Combat} (in
+ * front or behind), {@link ClasslessCharacterPolicy} (a Hero needs no stance or form).
+ */
 public final class CastPosture {
     private static final Logger log = LoggerFactory.getLogger(CastPosture.class);
 

@@ -21,7 +21,13 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntBinaryOperator;
 
-/** Lock.dbc: which key, or how much of which skill, opens an ore vein, a chest, a door or a lockbox. */
+/**
+ * Lock.dbc: which key, or how much of which skill, opens an ore vein, a chest, a door or a lockbox.
+ *
+ * <p>Changes when: the client file describes locks in another way, or something else can open one.
+ * <p>Works with: {@link Gathering}, {@link Harvest} and {@link SpellEngine} (ask it), {@link GameObjectUse} (which
+ * objects have a lock), {@link DbcFile} (reads the file).
+ */
 public final class Locks {
     private static final Logger log = LoggerFactory.getLogger(Locks.class);
 

@@ -26,7 +26,15 @@ import java.util.function.BiConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** spell_template columns that only spell scripts and target checks read, keyed by spell id. */
+/**
+ * The rules around {@link SpellEngine} in one place: one object for each subject, such as immunity, channels or
+ * enchants, and the columns of {@code spell_template} that they share, by spell. Also answers what only takes one
+ * line.
+ *
+ * <p>Changes when: a new subject gets a class of its own, or a rule needs another column.
+ * <p>Works with: {@link SpellEngine} (asks it at every step of a cast), {@link SpellTemplateLoader} (fills the
+ * columns), {@link AuraStacking}, {@link SpellImmunity} and {@link ProcRules} (three of the subjects).
+ */
 public final class SpellRules {
     private static final Logger log = LoggerFactory.getLogger(SpellRules.class);
 

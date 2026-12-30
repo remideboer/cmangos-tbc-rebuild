@@ -17,7 +17,14 @@ import java.util.TreeMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntPredicate;
 
-/** CMaNGOS LootTemplate::Process for corpses, chests and hides. */
+/**
+ * Rolls what a corpse, a chest or a hide holds, for the players who may look into it (CMaNGOS LootTemplate::Process).
+ *
+ * <p>Changes when: the chances, the groups or the conditions of loot work in another way.
+ * <p>Works with: {@link ObjectMgr} (holds the tables and calls it), {@link LootRow} (one row), {@link Conditions}
+ * (rows for some players only), {@link QuestTemplate} (items for a quest), {@link RandomProperties} (rolls "of the
+ * Bear").
+ */
 public final class LootTables {
     /** LootMgr.h MAX_NR_LOOT_ITEMS, all that fits in the window of the client. */
     public static final int MAX_ITEMS = 16;

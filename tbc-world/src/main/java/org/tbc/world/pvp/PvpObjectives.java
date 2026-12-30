@@ -1,6 +1,14 @@
 package org.tbc.world.pvp;
 
-/** Timers and world-state ids from spec battleground-av/ab/ey and outdoor-pvp. Do not invent. */
+/**
+ * Times, scores, area triggers and world states of the battlegrounds and outdoor PvP, taken from spec/05-domain. A
+ * number that is not in the spec does not belong here.
+ *
+ * <p>Changes when: the spec turns out to be wrong. The rules that use these numbers are in the classes of each
+ * battleground.
+ * <p>Works with: {@link AbBattlefield}, {@link AvBattlefield} and {@link OutdoorPvp} (play with them),
+ * {@code AreaTriggerHandler} (flag rooms), {@code BattlegroundHandler} (what the client is shown).
+ */
 public final class PvpObjectives {
     public static final int AV_CAP_MS = 240_000;
     public static final int AV_SNOWFALL_MS = 300_000;

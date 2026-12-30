@@ -19,7 +19,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
-/** Equipped-item melee/stat/aura sync (CMaNGOS _ApplyItemBonuses / ApplyItemEquipSpell). */
+/**
+ * What the gear of a player adds up to: weapon damage, stats, armor, resistances, ratings and spell power, worked out
+ * again at every change (CMaNGOS _ApplyItemBonuses, ApplyItemEquipSpell).
+ *
+ * <p>Changes when: an item gives another kind of bonus, or bonuses are added up in another way.
+ * <p>Works with: {@link ObjectMgr} (calls it when gear changes), {@link GearPower} (the sums), {@link WornKinds} (what
+ * is in the hands), {@link SheetAttackPower} (attack power), {@link FreeEquipment} (what untrained gear is worth
+ * less).
+ */
 final class EquippedItemBonuses {
     private final Map<Integer, ItemTemplate> templates;
     /** Null in a catalog without a world: "Equip:" spells and enchants then add nothing. */

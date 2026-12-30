@@ -20,10 +20,14 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
- * Diminishing returns: the second stun, fear or sleep of one kind lasts half as long, the third a quarter, and the unit
- * is immune to the fourth until fifteen seconds after the last one ended. Between players no loss of control lasts
- * longer than ten seconds. CMaNGOS GetDiminishingReturnsGroupForSpell, Unit::ApplyDiminishingToDuration,
+ * Diminishing returns: the second stun, fear or sleep of one kind lasts half as long, the third a quarter, and the
+ * unit is immune to the fourth until fifteen seconds after the last one ended. Between players no loss of control
+ * lasts longer than ten seconds. CMaNGOS GetDiminishingReturnsGroupForSpell, Unit::ApplyDiminishingToDuration,
  * GetDiminishing and IncrDiminishing.
+ *
+ * <p>Changes when: a spell belongs to another group, or a group lasts in another way.
+ * <p>Works with: {@link SpellRules} (asks it for the duration), {@link SpellImmunity} (kinds of loss of control),
+ * {@link Relations} (whether caster and target are enemies).
  */
 public final class Diminishing {
     private static final Logger log = LoggerFactory.getLogger(Diminishing.class);

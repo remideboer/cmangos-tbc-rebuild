@@ -20,11 +20,15 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Passive spells a player knows, talents and racial traits, and those of worn items, gems and sets. CMaNGOS casts them on the player when they are learned and
- * at login; they have no icon. They are not among {@code Unit.auras}, so nothing saves, dispels or cancels them.
+ * Passive spells a player knows, talents and racial traits, and those of worn items, gems and sets. CMaNGOS casts them
+ * on the player when they are learned and at login; they have no icon. They are not among {@code Unit.auras}, so
+ * nothing saves, dispels or cancels them. <p>Only the effects in {@link #KINDS} are put on here. {@link Procs} and
+ * {@link ThreatModifiers} read their own from the known spells.
  *
- * <p>Only the effects in {@link #KINDS} are put on here. {@link Procs} and {@link ThreatModifiers} read their own from
- * the known spells.
+ * <p>Changes when: another kind of passive effect has to count.
+ * <p>Works with: {@link SpellRules} (calls it when spells or gear change), {@link AuraModifiers} (puts the effect on),
+ * {@link EquipSpells} (lines of an item that are a plain sum), {@link Forms} (passive spells of a form),
+ * {@link ProcRules} (passive spells that answer a blow).
  */
 public final class Passives {
     private static final Logger log = LoggerFactory.getLogger(Passives.class);

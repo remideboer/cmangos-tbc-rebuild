@@ -14,7 +14,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** spell_template (CMaNGOS export of Spell.dbc) into {@link SpellEngine}. */
+/**
+ * Reads {@code spell_template}, the CMaNGOS copy of Spell.dbc, and hands every row to {@link SpellEngine}, with what
+ * only the client files have, such as durations.
+ *
+ * <p>Changes when: the table has another column that everybody needs. A column for one subject is read by the class of
+ * that subject.
+ * <p>Works with: {@link SpellEngine} (what it fills), {@link SpellTemplateRow} (one row), {@link DbcFile} (reads the
+ * client files), {@code WorldBootstrap} (starts it).
+ */
 public final class SpellTemplateLoader {
     private static final Logger log = LoggerFactory.getLogger(SpellTemplateLoader.class);
 

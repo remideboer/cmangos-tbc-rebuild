@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Login restore of character_aura holders: prune expired, re-apply modifiers/slots, then
- * SMSG_UPDATE_AURA_DURATION remaining ms after create-self.
+ * Puts back the auras that a character had at logout: what ran out is left out, the modifiers and icons come back, and
+ * the client hears the time that is left once it knows the player.
  */
 final class PersistedAuraRestore {
     private PersistedAuraRestore() {}

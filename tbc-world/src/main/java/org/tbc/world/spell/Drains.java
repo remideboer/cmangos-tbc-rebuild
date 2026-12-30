@@ -22,6 +22,11 @@ import java.util.stream.IntStream;
  * Spells that take health or mana, and what the caster gets for it: Death Coil, Drain Life, Mana Burn, Mana Shield.
  * EffectMultipleValue says how much of it, and some talents change that. CMaNGOS EffectHealthLeech, EffectPowerDrain,
  * EffectPowerBurn and their auras. Also what a spell costs for each second, such as Health Funnel.
+ *
+ * <p>Changes when: a spell that takes health or mana has to give something else for it.
+ * <p>Works with: {@link SpellRules} (holds it), {@link SpellMods} (talents that give more), {@link SchoolAbsorbs}
+ * (shields that stop it), {@link Channels} (what a channel costs each second), {@link SpellCastPackets} (the combat
+ * log).
  */
 public final class Drains {
     private static final Logger log = LoggerFactory.getLogger(Drains.class);

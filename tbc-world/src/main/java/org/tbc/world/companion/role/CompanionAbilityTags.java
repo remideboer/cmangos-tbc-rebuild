@@ -7,7 +7,14 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-/** Classify companion bar spells from SpellInfo effects/auras. */
+/**
+ * Tells from the effects of a spell what a companion can use it for: damage, heal, taunt, interrupt, buff. There are
+ * no spell numbers in it, so that a new spell needs no change.
+ *
+ * <p>Changes when: a kind of effect gets another meaning for companions, or a new tag is needed.
+ * <p>Works with: {@link AbilityTag} (the tags), {@link CompanionActionSelector}, {@code CompanionBuffPolicy} and
+ * {@code CompanionBehavior} (ask it), {@link AuraEngine} (numbers of the aura effects).
+ */
 public final class CompanionAbilityTags {
     /** Recovery at or above this is a burst / emergency spell, never a buff (racials, Innervate, Ice Block). */
     public static final int LONG_COOLDOWN_MS = 60_000;

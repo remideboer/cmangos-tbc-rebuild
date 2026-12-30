@@ -32,8 +32,14 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * NPC scripts from files, without a build (docs/features/lua-scripts.md): those of the bosses always, and those of the owner
- * of the server only with {@code Scripts.Enable = 1}. Everything runs on the world thread.
+ * NPC scripts from files, without a build (docs/features/lua-scripts.md): those of the bosses always, and those of the
+ * owner of the server only with {@code Scripts.Enable = 1}. Everything runs on the world thread.
+ *
+ * <p>Changes when: scripts are found, loaded, replaced or stopped in another way. What a script can do is in
+ * {@link NpcApi}.
+ * <p>Works with: {@code ScriptRegistry} (asks whether an NPC has a script), {@link ScriptSet} (the scripts of one
+ * directory), {@link ScriptEngine} (the language), {@link ScriptedNpc} (each creature with a script),
+ * {@link OwnQuests} (quests of the owner).
  */
 public final class ScriptHost {
     public static final String ENABLE = "Scripts.Enable";

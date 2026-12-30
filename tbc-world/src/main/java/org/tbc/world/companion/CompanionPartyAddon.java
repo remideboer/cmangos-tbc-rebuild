@@ -16,7 +16,16 @@ import org.tbc.world.world.World;
 
 import java.util.List;
 
-/** LANG_ADDON bridge for the companion-only party-level control bar. */
+/**
+ * The conversation with our own add-on that shows the companion party: reads its commands from hidden chat messages,
+ * and sends it roster, health, mana, threat and trade. The add-on is a part of this project, not of the original
+ * client.
+ *
+ * <p>Changes when: the add-on gets a new command or shows something new. Both sides have to change together.
+ * <p>Works with: {@code ChatHandler} (passes on the messages), {@link CompanionService} (carries out most commands),
+ * {@link SocialHandler} (trade with a companion), {@link CompanionIdentityTransfer} (play as another companion),
+ * {@link ThreatManager} (the threat it shows).
+ */
 public final class CompanionPartyAddon {
     /** TBC SendAddonMessage limits wire prefixes to 16 characters. */
     public static final String PREFIX = "CompanionBar";

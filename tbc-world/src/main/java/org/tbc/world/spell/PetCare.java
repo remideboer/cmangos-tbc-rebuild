@@ -27,7 +27,14 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.DoubleSupplier;
 
-/** What the beast of a hunter asks for: food, and time to trust its owner, which gives it points for more spells. Pet.cpp */
+/**
+ * What the beast of a hunter asks for: food, and time to trust its owner, which gives it points for more spells
+ * (CMaNGOS Pet.cpp).
+ *
+ * <p>Changes when: feeding, loyalty or training points work in another way.
+ * <p>Works with: {@link HunterTame} (a new beast), {@code PetExperience} (kills), {@link PetSpells} (what the points
+ * buy), {@code StableHandler} (forgetting), {@link Pet} (what it keeps up).
+ */
 public final class PetCare {
     private static final Logger log = LoggerFactory.getLogger(PetCare.class);
     /** AFFECTING_COMBAT is 0 on the wire, so "go ahead" is something else here. */

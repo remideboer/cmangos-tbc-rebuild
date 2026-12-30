@@ -19,7 +19,14 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
 
-/** EFFECT_CREATE_ITEM — StoreNewItem (stack merge) + bag wire + ITEM_PUSH. */
+/**
+ * A spell that makes an item: puts it in the bags, on top of others where that is possible, and shows it (effect 24,
+ * CMaNGOS Spell::DoCreateItem).
+ *
+ * <p>Changes when: making an item has another result, or fails for another reason.
+ * <p>Works with: {@link SpellEngine} (calls it for the effect), {@link ItemStore} (room in the bags),
+ * {@link StoredItemAnnounce} (the message), {@link SpellReagents} (checks first whether the result fits).
+ */
 final class SpellCreateItem {
     private SpellCreateItem() {}
 

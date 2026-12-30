@@ -13,8 +13,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Trinkets, necks, relics and set bonuses that are a dummy: the row says when they answer, and only the server knows with
- * what. From CMaNGOS Unit::HandleDummyAuraProc, PaladinTier6Trinket and Judgement::OnEffectExecute.
+ * Trinkets, necks, relics and set bonuses that are a dummy: the row says when they answer, and only the server knows
+ * with what. From CMaNGOS Unit::HandleDummyAuraProc, PaladinTier6Trinket and Judgement::OnEffectExecute.
+ *
+ * <p>Changes when: an item or set bonus of this kind is added or corrected.
+ * <p>Works with: {@link DummyProcs} (asks it for items), {@link Procs} (sends what comes of it), {@link Judgement} and
+ * {@link AuraRemoval} (tell it about a judgement, and about an aura that ended), {@link TriggeredSpells} (casts).
  */
 final class ItemProcs {
     private static final int CASTER_NECK = 45481;

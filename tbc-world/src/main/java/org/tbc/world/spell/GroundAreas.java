@@ -26,6 +26,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Effect 27 (Spell::EffectPersistentAA, DynamicObject::Update): a patch of ground that burns, slows or heals whoever
  * stands on it, such as Consecration, Flamestrike and Blizzard. The aura comes with the first step onto the patch and
  * goes with the last.
+ *
+ * <p>Changes when: such a patch has to choose or treat its targets in another way.
+ * <p>Works with: {@link DynamicObject} (the patch as the client sees it), {@link AreaTargets} (who stands on it),
+ * {@link Channels} (a patch that ends with the channel), {@link AuraSlots} and {@link AuraRemoval} (the aura of who
+ * stands on it).
  */
 public final class GroundAreas {
     /** TARGET_LOCATION_CASTER_DEST: the patch lies at the feet of the caster. */

@@ -6,8 +6,12 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * CMaNGOS Player spellmod list + ApplySpellMod math (PlayerDefines / Player.h): what talents, buffs and items change
- * about the spells of one player.
+ * What talents, buffs and items change about the spells of one player: a list of additions and percentages per
+ * property, and the sum of them (CMaNGOS Player::ApplySpellMod).
+ *
+ * <p>Changes when: a property of a spell can be changed that is not in the list yet.
+ * <p>Works with: {@link SpellMods} (knows which spells a modifier covers), {@link AuraEngine} (puts modifiers in and
+ * takes them out).
  */
 public final class SpellModifiers {
     public static final int SPELLMOD_DAMAGE = 0;

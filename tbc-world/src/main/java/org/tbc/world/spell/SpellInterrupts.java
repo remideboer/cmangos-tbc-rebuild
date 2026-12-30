@@ -15,7 +15,13 @@ import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Effect 68: Kick, Counterspell and the like end a cast and lock its school for the duration of the interrupt. */
+/**
+ * Effect 68: Kick, Counterspell and the like end a cast and lock its school for the duration of the interrupt.
+ *
+ * <p>Changes when: an interrupt has other conditions or another result.
+ * <p>Works with: {@link SpellRules} (calls it for the effect), {@link CastInterrupt} (stops the cast),
+ * {@link SchoolLockout} (the school that is locked), {@link SpellCastBar} (which casts a blow can stop).
+ */
 public final class SpellInterrupts {
     private static final Logger log = LoggerFactory.getLogger(SpellInterrupts.class);
     /** SpellInterruptFlags. */

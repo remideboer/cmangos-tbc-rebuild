@@ -11,7 +11,15 @@ import java.util.Map;
 
 import static org.tbc.world.spell.SpellEngine.*;
 
-/** Built-in SpellInfo rows seeded at SpellEngine construction (not SQL templates). */
+/**
+ * The spells that the server knows without a database: a small set for the tests, for the spells of a new character
+ * and for our own additions.
+ *
+ * <p>Changes when: a test or an own feature needs a spell that is not in {@code spell_template}. Rows from the
+ * database take their place.
+ * <p>Works with: {@link SpellEngine} (fills its catalog with them), {@code HeroClassUnlock}, {@link TravelDonkey} and
+ * {@code CasterArmorPolicy} (own features with a spell).
+ */
 final class SpellBuiltinSeed {
     private SpellBuiltinSeed() {}
 

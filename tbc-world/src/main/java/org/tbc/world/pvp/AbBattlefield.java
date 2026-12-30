@@ -5,7 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Arathi Basin node timers / world states from battleground-ab.md.
+ * Arathi Basin: the five places to hold, and the score that they bring. spec/05-domain/battleground-ab.md
+ *
+ * <p>Changes when: the rules or world states of this battleground change.
+ * <p>Works with: {@code World} (keeps the one that runs), {@code InteractionHandler} (a player who takes a banner),
+ * {@link PvpObjectives} (its times and world states).
  */
 public final class AbBattlefield {
     public static final int TEAM_ALLIANCE = 0;

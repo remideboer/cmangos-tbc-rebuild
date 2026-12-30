@@ -8,10 +8,15 @@ import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
 
 /**
- * Lab/feature handoff: leave the current player, force a far-teleport loading screen
- * ({@code SMSG_TRANSFER_PENDING} + {@code SMSG_NEW_WORLD}), then enter the companion
- * character on {@code MSG_MOVE_WORLDPORT_ACK} and summon the former player.
- * Same-map destinations still use {@code SMSG_NEW_WORLD} so the 8606 object manager resets.
+ * The player goes on as one of the companions: the old character leaves, the client gets a loading screen
+ * ({@code SMSG_TRANSFER_PENDING}, {@code SMSG_NEW_WORLD}), and after {@code MSG_MOVE_WORLDPORT_ACK} the companion is
+ * the player and the former player a companion. On the same map there is a loading screen too, so that the 8606 client
+ * forgets all objects.
+ *
+ * <p>Changes when: the change from one character to the other needs another step.
+ * <p>Works with: {@link CompanionPartyAddon} (where the player asks for it), {@link CompanionService} (sends one away
+ * and summons the other), {@link WorldSession} (enters as the other character), {@link StockPets} (the pet of who
+ * leaves).
  */
 public final class CompanionIdentityTransfer {
     public static final String OK = "Playing as companion.";

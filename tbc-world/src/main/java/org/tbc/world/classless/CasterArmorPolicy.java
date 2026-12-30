@@ -9,9 +9,14 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
- * Hero: mage/warlock/priest-style magic halves in effectiveness for each armor step
- * above the Battlecaster-unlocked baseline (cloth → leather → mail → plate).
- * Stealth is 1/3 as effective in mail/plate (observers within detect yards see the player).
+ * What heavy armor costs a Hero: spells of mages, warlocks and priests lose half their strength for each step above
+ * what the Hero trained for (cloth, leather, mail, plate), and stealth works at a third in mail and plate.
+ *
+ * <p>Changes when: the price of armor for magic or stealth changes. The price in ordinary stats is in
+ * {@link ArmorPenaltyPolicy}.
+ * <p>Works with: {@link ClasslessConfig} (the steps and shares), {@link ClasslessCharacterPolicy} (whether this is a
+ * Hero), {@code Shots} and {@code PeriodicAuraTicks} (ask for the strength of a spell), {@code NearbyReveal} (asks who
+ * sees a Hero in stealth).
  */
 public final class CasterArmorPolicy {
     /**

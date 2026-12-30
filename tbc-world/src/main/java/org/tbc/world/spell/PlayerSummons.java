@@ -16,6 +16,11 @@ import java.util.Set;
  * Spell::EffectSummonType for a player: a pet with a bar for a while (Water Elemental, Shadowfiend, Infernal),
  * guardians that fight on their own (treants, elementals, dragonlings), a small pet that only follows, or a creature
  * that minds its own business. What they do then is in {@code world.PlayerGuardians}.
+ *
+ * <p>Changes when: a summoning spell brings something else, or for another time.
+ * <p>Works with: {@link SummonProperties} (which kind it is), {@link PetBodies} (puts it on the map),
+ * {@code PlayerGuardians} and {@code StockPets} (its behaviour), {@link HunterTame} (sends the present pet away
+ * first).
  */
 public final class PlayerSummons {
     public static final int INFERNAL = 89;

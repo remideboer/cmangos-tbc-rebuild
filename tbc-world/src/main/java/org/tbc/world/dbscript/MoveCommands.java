@@ -18,7 +18,13 @@ import org.tbc.world.world.World;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Steps that walk, turn or stop a creature. */
+/**
+ * Steps that walk, turn or stop a creature.
+ *
+ * <p>Changes when: a script has to move a creature in a new way.
+ * <p>Works with: {@link DbScripts} and {@link EventAiCommands} (call it for a step), {@link MotionMaster} (moves),
+ * {@link ScriptTargets} (who), {@code Escort} and {@code NpcTalks} (pause an NPC with it).
+ */
 public final class MoveCommands {
     /** ForcedMovement. */
     private static final int FORCED_WALK = 1;

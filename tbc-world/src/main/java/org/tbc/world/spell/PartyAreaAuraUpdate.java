@@ -17,11 +17,14 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 
 /**
- * AreaAura::Update on the caster copy (CMaNGOS SpellAuras.cpp AREA_AURA_PARTY).
- * Grouped living same-subgroup allies in range receive a caster-owned copy; leaving range,
- * subgroup, or the group drops it.
- * A companion body uses its owner as master (GetMaster): the owner, the owner's other
- * living companions, and the owner's same-subgroup party (and their companions) are the party.
+ * Spreads an aura for the party, such as Devotion Aura: living members of the same raid group within range get a copy,
+ * and lose it when they walk away or leave (CMaNGOS AreaAura::Update). The companions of a player belong to it, and
+ * the aura of a companion reaches its owner and that party.
+ *
+ * <p>Changes when: it changes who shares such an aura.
+ * <p>Works with: {@link SpellEngine} (calls it at every step), {@link PartyMembers} and {@link Group} (who belongs to
+ * it), {@link Totems} and {@link TalentAuras} (auras of a totem and of a pet), {@link AuraSlots} (the icon of the
+ * copy).
  */
 final class PartyAreaAuraUpdate {
     private PartyAreaAuraUpdate() {}

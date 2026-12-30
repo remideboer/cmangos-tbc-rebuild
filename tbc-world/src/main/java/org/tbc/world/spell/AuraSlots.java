@@ -13,8 +13,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * SpellAuraHolder::_AddAura visible slot (MAX_AURAS 56) and SendAuraDuration.
- * Packed FLAGS/LEVELS/APPLICATIONS: 4 slots per uint32, slot%4 as the byte.
+ * The icons of the auras on a unit: which of the 56 slots an aura gets, with its flags, level and stacks, and the time
+ * that is left (CMaNGOS SpellAuraHolder::_AddAura, SendAuraDuration). Flags, levels and stacks are packed: four slots
+ * in one number.
+ *
+ * <p>Changes when: the client reads the slots in another way.
+ * <p>Works with: {@link AuraModifiers} and {@link AuraRemoval} (put one in and take it out), {@link AuraTargets}
+ * (whether it is a buff, and may be clicked away), {@link UpdateBuilder} (shows the fields).
  */
 public final class AuraSlots {
     public static final int MAX_AURAS = 56;

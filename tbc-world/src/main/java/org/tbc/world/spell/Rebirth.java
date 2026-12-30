@@ -15,6 +15,10 @@ import java.util.function.BiConsumer;
 /**
  * Back from death by a spell: a stone, a trinket or an Ankh of the dead player (Player::GetResurrectionSpellId,
  * Spell::EffectSelfResurrect), or the offer of another player (Spell::EffectResurrect).
+ *
+ * <p>Changes when: somebody can get up in another way, or with more health.
+ * <p>Works with: {@code DeathHandler} (asks which way there is, and uses it), {@code UnitEffects} (the spells of
+ * others), {@code SessionTicks} (notes in time what a player carries), {@link SpellMods} (talents).
  */
 public final class Rebirth {
     static final int SPELL_FAILED_TARGET_NOT_DEAD = 0x72;

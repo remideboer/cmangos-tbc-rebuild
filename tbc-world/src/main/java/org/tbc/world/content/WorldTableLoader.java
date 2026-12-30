@@ -12,8 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SQL load of the small world tables: areatrigger_teleport, game_weather and battlemaster_entry.
- * Carved from ObjectMgr in refactoring plan cycle 4.2.
+ * Reads three small tables: portals ({@code areatrigger_teleport}), weather, and which battlemaster leads to which
+ * battleground.
  */
 final class WorldTableLoader {
     private static final Logger log = LoggerFactory.getLogger(WorldTableLoader.class);

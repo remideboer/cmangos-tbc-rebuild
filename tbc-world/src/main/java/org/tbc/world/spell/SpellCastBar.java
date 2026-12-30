@@ -14,7 +14,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-/** SPELL_STATE_PREPARING cast bar: timer, move-interrupt, and cancel. */
+/**
+ * A cast that takes time: the bar runs, a step or a blow stops or delays it, and at the end the spell goes off
+ * (CMaNGOS SPELL_STATE_PREPARING).
+ *
+ * <p>Changes when: a cast has to be stopped or delayed by something else. What happens at the end is in
+ * {@link SpellCastFinish}.
+ * <p>Works with: {@link SpellEngine} (starts it), {@link CastClock} (the time that is left), {@link Pushback} and
+ * {@link SpellInterrupts} (what a blow does to it), {@link SpellCooldowns} (gives the global cooldown back).
+ */
 final class SpellCastBar {
     static final int SPELL_FAILED_SPELL_IN_PROGRESS = 0x64;
 

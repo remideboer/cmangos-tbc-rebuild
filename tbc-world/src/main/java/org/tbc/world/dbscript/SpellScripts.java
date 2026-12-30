@@ -21,7 +21,14 @@ import org.tbc.world.world.SharedDamage;
 import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
 
-/** Spell::EffectDummy / EffectScriptEffect without a script of its own, and Spell::EffectSendEvent. */
+/**
+ * Spell::EffectDummy / EffectScriptEffect without a script of its own, and Spell::EffectSendEvent.
+ *
+ * <p>Changes when: a spell needs another script from the database, or one from the server itself.
+ * <p>Works with: {@link SpellRules} (calls it when a spell has a dummy or script effect), {@link DbScriptStore}
+ * (scripts by spell and event), {@link LeapPath} (where a Blink ends), {@link SpellHits} and {@link CreatureCasts}
+ * (creatures that answer the spell).
+ */
 public final class SpellScripts implements SpellRules.ScriptStart {
     private final World world;
 

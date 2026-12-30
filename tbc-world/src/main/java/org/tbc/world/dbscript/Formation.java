@@ -18,6 +18,11 @@ import java.util.List;
  * A spawn group that walks together (FormationData): the leader walks its path, the others keep their place around
  * it while nobody of them fights. The first member alive leads, so a fallen leader is succeeded, and takes the lead
  * again when it is back. A script can name the leader itself. Rebuild: no random variation of the places.
+ *
+ * <p>Changes when: a group has to walk in another shape, or be led by another member.
+ * <p>Works with: {@code MapSpawns} (makes one for a group), {@link SpawnGroups} (shape and members),
+ * {@link MotionMaster} (moves them), {@link Followings} (a bodyguard, which is not a formation), {@link SurfaceQuery}
+ * (the ground under a place).
  */
 public final class Formation {
     private static final int LOOSE = 0;

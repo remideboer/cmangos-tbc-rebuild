@@ -7,8 +7,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import java.util.function.BiConsumer;
 
 /**
- * GO use / open-lock from spell-algorithms.md effects 33/86 and CMSG_GAMEOBJ_USE.
- * States: mangos GO_STATE_ACTIVE=0, READY=1.
+ * The numbers behind using an object: its types, states and flags, and what opens a lock (spell-algorithms.md, effects
+ * 33 and 86, CMSG_GAMEOBJ_USE).
  */
 public final class GameObjectUse {
     public static final int TYPE_DOOR = 0;

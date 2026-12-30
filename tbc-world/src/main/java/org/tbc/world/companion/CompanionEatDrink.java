@@ -20,6 +20,10 @@ import java.util.function.BiConsumer;
 /**
  * Out of combat, a companion sits and uses food or drink from its own bags.
  * Health under 40% starts food. Mana under 25% starts a drink when the body has a mana pool.
+ *
+ * <p>Changes when: a companion has to eat or drink in another situation.
+ * <p>Works with: {@link CompanionBehavior} (asks it out of combat), {@link CompanionRiding} (stands up for a fight),
+ * {@link ItemTemplate} (what food and drink restore), {@link SpellEngine} (ends what standing up ends).
  */
 public final class CompanionEatDrink {
     static final int HEALTH_PERCENT = 40;

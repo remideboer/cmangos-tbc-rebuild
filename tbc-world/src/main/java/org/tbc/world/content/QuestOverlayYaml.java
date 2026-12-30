@@ -11,7 +11,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Runtime quest overlay YAML (published). Ignores authoring-only {@code editor:} keys. */
+/**
+ * Reads a file with a quest of our own: what it adds to or changes in the quests of the database. Skips the part
+ * {@code editor:}, which only the quest editor reads.
+ *
+ * <p>Changes when: the format of a quest file changes. The editor writes it, so both have to change together.
+ * <p>Works with: {@link PublishedQuestOverlays} and {@code OwnQuestFiles} (find the files),
+ * {@link QuestOverlayApplier} (puts the result in the world), {@link OwnQuests} (quests that come and go while the
+ * world runs).
+ */
 public final class QuestOverlayYaml {
     private QuestOverlayYaml() {}
 

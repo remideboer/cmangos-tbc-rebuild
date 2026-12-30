@@ -12,8 +12,13 @@ import org.tbc.world.training.FreeEquipment;
 import java.util.function.BiConsumer;
 
 /**
- * Amplitude ticks for HoT / OBS health auras (CMaNGOS Aura::PeriodicTick).
- * Kept out of {@link SpellEngine} to respect the architecture line ratchet.
+ * What an aura does by the second: damage, healing, mana, or a share of the health (CMaNGOS Aura::PeriodicTick).
+ *
+ * <p>Changes when: a tick is worth something else, or a new kind of aura ticks. When it ticks is decided in
+ * {@link SpellEngine}.
+ * <p>Works with: {@link SpellEngine} (calls it when a tick is due), {@link CritRules} and {@link ScriptedAmounts} (how
+ * much it is), {@link SchoolAbsorbs} (shields that take it), {@link AuraFarewells} (auras whose last tick is special),
+ * {@code CasterArmorPolicy} (a Hero in heavy armor).
  */
 final class PeriodicAuraTicks {
     private PeriodicAuraTicks() {

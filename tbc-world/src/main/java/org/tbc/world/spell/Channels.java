@@ -27,6 +27,10 @@ import java.util.Set;
 /**
  * Channels of players (SPELL_STATE_CHANNELING), such as Arcane Missiles, Mind Flay and Blizzard: how long they last,
  * what ends them early, and at what their second spells strike. {@code NpcChannel} does this for creatures.
+ *
+ * <p>Changes when: a channel has to end, or to choose its target, in another way.
+ * <p>Works with: {@link SpellRules} (holds it and calls it every step), {@link GroundAreas} (Blizzard and the like),
+ * {@link Pushback} (a blow shortens it), {@link SpellCastFinish} (casts its second spells), {@link SpellMods} (range).
  */
 public final class Channels {
     private static final Logger log = LoggerFactory.getLogger(Channels.class);

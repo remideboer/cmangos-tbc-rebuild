@@ -10,7 +10,13 @@ import org.tbc.world.entity.Player;
 
 /**
  * Who may take a quest, and the mark above its giver. CMaNGOS Player::CanTakeQuest and getDialogStatus. The level only
- * counts without {@link Deviation#QUESTS_WITHOUT_LEVEL}: on this server everybody takes every quest that is there for them.
+ * counts without {@link Deviation#QUESTS_WITHOUT_LEVEL}: on this server everybody takes every quest that is there for
+ * them.
+ *
+ * <p>Changes when: another condition decides who may take a quest, or a mark means something else.
+ * <p>Works with: {@link QuestGiver} and {@link QuestDesk} (ask it), {@link QuestExtras} and {@link QuestPage} (the
+ * conditions), {@link Deviation} (a setting that ignores levels), {@link CrossFaction} (quests of the other side),
+ * {@link HeroClassUnlock} (quests for a Hero only).
  */
 final class QuestTerms {
     /** PLAYER_MAX_DAILY_QUESTS. */

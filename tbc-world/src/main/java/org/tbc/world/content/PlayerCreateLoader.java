@@ -9,8 +9,8 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 
 /**
- * SQL load of playercreateinfo and its _spell / _action / _skills / _item side tables. A missing base table
- * throws so ObjectMgr falls back to the in-memory seeds. Carved from ObjectMgr in refactoring plan cycle 4.2.
+ * Reads from the database what a new character gets: place, spells, bars, skills and items. Throws when the main table
+ * is missing, so that ObjectMgr takes the built-in rows.
  */
 final class PlayerCreateLoader {
     private static final Logger log = LoggerFactory.getLogger(PlayerCreateLoader.class);

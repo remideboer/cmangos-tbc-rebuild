@@ -12,7 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Built-in Tank / Healer / DPS strategies. */
+/**
+ * How a tank, a healer and a damage dealer each choose their next spell. One strategy per role behind
+ * {@link CompanionRoleStrategy}.
+ *
+ * <p>Changes when: a role has to be played in another way. Numbers that only tune it belong in {@link RoleProfile}.
+ * <p>Works with: {@link CompanionActionSelector} (asks it), {@link CompanionCombatContext} (all it may look at),
+ * {@link HealChoice} and {@link CompanionHealPolicy} (heals), {@link Judgement} (the seals of a paladin).
+ */
 public final class RoleStrategies {
     private static final List<AbilityTag> STOPS_A_CAST = List.of(AbilityTag.INTERRUPT, AbilityTag.STUN);
 

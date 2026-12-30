@@ -29,6 +29,11 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 /**
  * Spells with more than one target (Spell::FillTargetMap): everyone around the caster or a spot, in a cone, in the
  * party, or a chain that jumps from one unit to the next. A spell without a row here has one target.
+ *
+ * <p>Changes when: the database can name the targets of a spell in another way, or a new shape is needed.
+ * <p>Works with: {@link SpellEngine} and {@code CreatureCasts} (ask it at a cast), {@link PartyMembers} (the group),
+ * {@link Relations} (friend or enemy), {@link SpellCastTargets} (the spot that was clicked), {@link SpellMods}
+ * (talents for a wider area or more jumps).
  */
 public final class AreaTargets {
     private static final Logger log = LoggerFactory.getLogger(AreaTargets.class);

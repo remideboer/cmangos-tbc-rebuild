@@ -21,6 +21,10 @@ import java.util.stream.Stream;
  * What a unit is immune to: by its auras, see {@link AuraImmunity}, and a creature by the MechanicImmuneMask and
  * SchoolImmuneMask of its template. CMaNGOS
  * Creature::IsImmuneToSpell stops a whole spell, Creature::IsImmuneToSpellEffect only the effect with that mechanic.
+ *
+ * <p>Changes when: something else makes a unit immune, or a spell goes through it.
+ * <p>Works with: {@link SpellRules} (asks it at a hit), {@link AuraImmunity} (the auras), {@link ImmunityPurge} (what
+ * an immunity ends), {@link Diminishing} (kinds of loss of control), {@link Totems} (what a totem does not feel).
  */
 public final class SpellImmunity {
     private static final Logger log = LoggerFactory.getLogger(SpellImmunity.class);

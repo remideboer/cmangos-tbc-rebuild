@@ -14,8 +14,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * SQL load of the trainer family: npc_trainer / npc_trainer_template, creature_template trainer meta,
- * spell_chain and spell_template BaseLevel. Carved from ObjectMgr in refactoring plan cycle 4.2.
+ * Reads from the database what trainers teach, for which price and to whom, and which spells follow on each other.
+ *
+ * <p>Changes when: a lesson needs another column.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link TrainerSpell} (one
+ * lesson), {@link SpellChainNode} (the place of a spell among its ranks).
  */
 final class TrainerLoader {
     private static final Logger log = LoggerFactory.getLogger(TrainerLoader.class);

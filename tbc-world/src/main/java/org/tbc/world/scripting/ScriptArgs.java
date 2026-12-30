@@ -7,7 +7,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The arguments of one call, counted from 0. */
+/**
+ * The arguments of one call, counted from 0.
+ *
+ * <p>Changes when: a script can pass another kind of value.
+ * <p>Works with: {@link NpcApi} (its only caller), {@link UnitRef} (a unit in a script), {@link ScriptFault} (says
+ * which argument is wrong).
+ */
 record ScriptArgs(String method, List<Object> values) {
     /** The client cuts a longer line. */
     private static final int MAX_TEXT = 255;

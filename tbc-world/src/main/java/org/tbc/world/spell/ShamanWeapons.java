@@ -12,8 +12,13 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * What a shaman puts on a weapon: Windfury Weapon and Flametongue Weapon (Unit::HandleDummyAuraProc, Spell::EffectDummy)
- * and Rockbiter Weapon (RockbiterWeaponSelector). Frostbrand Weapon is an ordinary enchant with a spell.
+ * What a shaman puts on a weapon: Windfury Weapon and Flametongue Weapon (Unit::HandleDummyAuraProc,
+ * Spell::EffectDummy) and Rockbiter Weapon (RockbiterWeaponSelector). Frostbrand Weapon is an ordinary enchant with a
+ * spell.
+ *
+ * <p>Changes when: one of these enchants works in another way.
+ * <p>Works with: {@link WeaponEnchants} (asks it for weapons with such an enchant), {@link TriggeredSpells} (what a
+ * hit is worth), {@link ClassTalents} (talents for them), {@link DummySpells} (casts Rockbiter).
  */
 final class ShamanWeapons {
     /** The windfury enchants of the shaman, with the spell that says how much attack power each rank adds. */

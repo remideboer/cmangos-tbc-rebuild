@@ -10,8 +10,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * SQL load of the quest family: quest_template (richest SELECT first, no row cap), creature / gameobject /
- * areatrigger relations and the quest extras columns. Carved from ObjectMgr in refactoring plan cycle 4.2.
+ * Reads the quests from the database, with who gives and takes them, and fewer columns when an older database lacks
+ * some.
+ *
+ * <p>Changes when: a quest needs another column.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link QuestTemplate} and
+ * {@link QuestExtras} (one quest), {@link QuestPageLoader} (its texts, rewards and terms), {@link Escorts} (quests
+ * whose end an escort decides).
  */
 final class QuestLoader {
     private final ObjectMgr m;

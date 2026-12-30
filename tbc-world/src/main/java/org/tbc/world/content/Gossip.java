@@ -15,8 +15,13 @@ import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.TrainerHandler;
 
 /**
- * NPC gossip: CMSG_GOSSIP_HELLO / CMSG_GOSSIP_SELECT_OPTION, SMSG_GOSSIP_MESSAGE menu and quest rows,
- * POI and binder confirm (CMaNGOS NPCHandler.cpp, GossipDef.cpp). Split out of Content; Content is the facade.
+ * The menu of an NPC when a player talks to it: the text, the options, the quests, and what a choice opens (CMaNGOS
+ * NPCHandler.cpp, GossipDef.cpp).
+ *
+ * <p>Changes when: a choice in a menu opens something new, or the menu is shown in another way.
+ * <p>Works with: {@link Content} (passes the question on), {@link ObjectMgr} (the options that this player sees),
+ * {@link QuestGiver} (quests in the menu), {@link TrainerHandler}, {@link Vendor} and {@link TaxiHandler} (windows
+ * that a choice opens).
  */
 final class Gossip {
 

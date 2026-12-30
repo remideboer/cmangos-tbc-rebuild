@@ -33,7 +33,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
-/** One LuaState with the prelude and all script files. */
+/**
+ * The scripts as Lua sees them: one LuaState with our prelude and all script files, and the way for values between Lua
+ * and Java.
+ *
+ * <p>Changes when: the Lua library changes, or a value has to cross in another way. Everything else is independent of
+ * the language.
+ * <p>Works with: {@link LuavaEngine} (makes it), {@link NpcApi} (the functions that a script can call),
+ * {@link ScriptSpec} (the scripts it found), {@link ScriptFault} (a mistake, with file and line).
+ */
 final class LuavaProgram implements ScriptProgram {
     /** Per call into Lua, so an endless loop ends. */
     private static final long MAX_STEPS = 100_000;

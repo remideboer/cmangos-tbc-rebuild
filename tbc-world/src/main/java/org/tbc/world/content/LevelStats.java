@@ -13,9 +13,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * CMaNGOS ObjectMgr::GetPlayerClassLevelInfo / GetPlayerLevelInfo — tbc-db `player_classlevelstats`
- * (class, level → basehp, basemana) and `player_levelstats` (race, class, level → str/agi/sta/inte/spi).
- * create-self.md "Stats (level 1)". In-memory worlds carry the level-1 rows for the starter races.
+ * Health, mana and stats for each race, class and level (CMaNGOS ObjectMgr::GetPlayerClassLevelInfo,
+ * GetPlayerLevelInfo; tables {@code player_classlevelstats} and {@code player_levelstats}), and what the client files
+ * add to that. Without a database it knows level 1 of the starting races. create-self.md
+ *
+ * <p>Changes when: a level is worth something else, or another file or table says so.
+ * <p>Works with: {@link ObjectMgr} (holds it), {@code HeroStatAllocation} (what a level is worth for a Hero),
+ * {@link DbcFile} (reads the client files).
  */
 public final class LevelStats {
     private static final Logger log = LoggerFactory.getLogger(LevelStats.class);

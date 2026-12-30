@@ -14,9 +14,16 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * The local test accounts: {@code tester}, and {@code tester2} and up when the roster asks for them, with one ready-made character per open client test.
- * A refresh runs inside the world process, because the world caches characters and hands out guids itself.
- * It only touches characters of these accounts whose name is in the roster (docs/test-account.md).
+ * The local test accounts: {@code tester}, and {@code tester2} and up when the roster asks for them, with one
+ * ready-made character per open client test. A refresh runs inside the world process, because the world caches
+ * characters and hands out guids itself. It only touches characters of these accounts whose name is in the roster
+ * (docs/test-account.md).
+ *
+ * <p>Changes when: it changes when test characters are made again, or which accounts take part. What a character looks
+ * like is in {@link TestCharacterBuilder}.
+ * <p>Works with: {@link TestRoster} (who has to be there), {@link TestCharacterBuilder} (dresses and trains them),
+ * {@link TestAccountPersist} (accounts, and rows of old ones), {@link World} (runs it at the start and on
+ * {@code .tester}).
  */
 public final class TestAccountService {
     public static final String USERNAME = "TESTER";

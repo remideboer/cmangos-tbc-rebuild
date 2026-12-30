@@ -1,9 +1,6 @@
 package org.tbc.world.content;
 
-/**
- * SharedDefines.h SkillType + Item.cpp item_weapon_skills[MAX_ITEM_SUBCLASS_WEAPON].
- * ITEM_CLASS_WEAPON = 2.
- */
+/** Which skill belongs to which kind of weapon (CMaNGOS SkillType, item_weapon_skills). */
 public final class WeaponSkills {
     public static final int ITEM_CLASS_WEAPON = 2;
     public static final int ITEM_SUBCLASS_WEAPON_FISHING_POLE = 20;

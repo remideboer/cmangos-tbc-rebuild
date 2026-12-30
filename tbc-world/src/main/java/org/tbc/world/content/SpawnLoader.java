@@ -11,8 +11,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SQL load of creature / gameobject spawns (event rows excluded via the join) and the per-event spawn lists.
- * Carved from ObjectMgr in refactoring plan cycle 4.2.
+ * Reads which creatures and objects stand where. Those of a holiday are kept apart, by event.
+ *
+ * <p>Changes when: a place on the map needs another column.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link Spawn} (one place),
+ * {@link SpawnGroups} (places that belong together), {@link SpawnEntryResolver} (places where one of several kinds
+ * comes).
  */
 final class SpawnLoader {
     private static final Logger log = LoggerFactory.getLogger(SpawnLoader.class);

@@ -13,8 +13,13 @@ import java.util.List;
 import java.util.function.BiPredicate;
 
 /**
- * One beneficial buff cast: self, then owner, other companions, and same-subgroup players.
- * Skips auras already on the target and spells the snapshot cannot pay for.
+ * Which buff a companion casts by itself, and on whom: itself, its owner, the other companions, then players of the
+ * same raid group. Skips who has the buff already, and buffs that cost more than there is.
+ *
+ * <p>Changes when: companions have to give buffs in another order, or to others.
+ * <p>Works with: {@code CompanionActionSelector} (asks for a buff when nothing is more urgent),
+ * {@link CompanionAbilityTags} (what counts as a buff), {@link Group} (who is in the same raid group),
+ * {@code SpellPowerCost} (whether it can be paid).
  */
 public final class CompanionBuffPolicy {
     /** Chosen spell and the unit that should receive it. */

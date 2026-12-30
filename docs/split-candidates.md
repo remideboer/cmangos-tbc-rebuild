@@ -15,3 +15,6 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `session` `SocialHandler` | the friends list; joining a party; trade; mail | one handler for each |
 | `session` `InventoryHandler` | moving items; vendors; the bank | the vendors, then the bank |
 | `session` `GuildHandler` | membership and ranks; the guild bank | the guild bank |
+| `companion` `CompanionBehavior` | following and walking; blows and shots; casting | casting, as `CompanionOrders` and `HealerPlace` already are |
+| `spell` `SpellEngine` | the course of a cast; the life of an aura; what common effects do | the effects, as the `spell/effects` package already does for some |
+| `content` `QuestGiver` | taking and keeping a quest; counting objectives; the reward | the reward, to `QuestDesk` |

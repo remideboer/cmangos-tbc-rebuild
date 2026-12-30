@@ -17,6 +17,10 @@ import java.util.TreeSet;
  * When an aura or an "Equip:" line casts a spell of its own: the columns of spell_template, and spell_proc_event where
  * that says otherwise. Checks from CMaNGOS Unit::IsTriggeredAtSpellProcEvent, SpellMgr::IsSpellProcEventCanTriggeredBy
  * and Aura::CanProcFrom.
+ *
+ * <p>Changes when: the database can ask for another condition, or one is read in another way.
+ * <p>Works with: {@link Procs} (asks it at every blow), {@link DummyProcs} (which rows have a script),
+ * {@link SpellRules} (holds the rows).
  */
 public final class ProcRules {
     private static final Logger log = LoggerFactory.getLogger(ProcRules.class);

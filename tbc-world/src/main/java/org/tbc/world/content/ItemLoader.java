@@ -9,9 +9,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
- * SQL load of item_template: base rows with progressively shorter SELECT fallbacks, then the spell and
- * sheath, totem-category, and ranged range columns merged onto the loaded templates. Carved from ObjectMgr in
- * refactoring plan cycle 4.2.
+ * Reads the items from the database, with fewer columns when an older database lacks some, and adds the columns that
+ * came later.
+ *
+ * <p>Changes when: an item needs another column.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link ItemTemplate} (one
+ * item).
  */
 final class ItemLoader {
     private static final Logger log = LoggerFactory.getLogger(ItemLoader.class);

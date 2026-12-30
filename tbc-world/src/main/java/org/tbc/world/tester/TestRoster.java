@@ -25,6 +25,10 @@ import java.util.stream.Stream;
  * {@code account} puts the characters of a file on another login, because one character screen shows ten.
  * {@code retired} lists former names, so a renamed test character does not stay behind.
  * {@code classSpells} holds, per class id, the spells a player gets from a quest instead of a trainer.
+ *
+ * <p>Changes when: the files can describe something new about a test character.
+ * <p>Works with: {@link TestAccountService} (reads it), {@link TestCharacter} (what comes out), {@link PlayerNames}
+ * (whether a name is allowed).
  */
 public record TestRoster(List<TestCharacter> characters, List<String> retired,
                          Map<Integer, List<Integer>> classSpells) {

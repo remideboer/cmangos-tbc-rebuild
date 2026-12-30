@@ -24,6 +24,10 @@ import java.util.function.IntUnaryOperator;
 /**
  * Tables the dbscripts_on_* steps refer to: broadcast_text, conditions, dbscript_random_templates,
  * the quest start/end script ids and Emotes.dbc (one-shot or lasting emote).
+ *
+ * <p>Changes when: a script step refers to another table.
+ * <p>Works with: {@code ObjectMgr} (loads and holds it), {@link BroadcastText} and {@link Condition} (rows it keeps),
+ * {@code CreatureCasts} and {@link UnitCommands} (choose a text or a script from a template).
  */
 public final class DbScriptData {
     private static final Logger log = LoggerFactory.getLogger(DbScriptData.class);

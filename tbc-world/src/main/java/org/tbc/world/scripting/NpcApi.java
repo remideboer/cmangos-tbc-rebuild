@@ -18,7 +18,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** What a script can do with an NPC, whatever the language (docs/features/lua-scripts.md). */
+/**
+ * What a script can do with an NPC, whatever the language (docs/features/lua-scripts.md).
+ *
+ * <p>Changes when: scripts get a new function, or one works in another way. Every function is described in
+ * docs/features/lua-scripts.md.
+ * <p>Works with: {@link ScriptHost} (makes it), {@code LuavaProgram} (offers the functions to a script),
+ * {@link ScriptedNpc} (the creature they are about), {@link ScriptArgs} (reads what a script passes),
+ * {@link ScriptFault} (what a mistake looks like).
+ */
 public final class NpcApi {
     /** What only the NPC of the script itself has. */
     public static final List<String> NPC_METHODS = List.of("say", "yell", "emote", "cast", "stop_casting", "victim",

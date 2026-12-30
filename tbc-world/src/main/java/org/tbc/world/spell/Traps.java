@@ -17,8 +17,13 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Spell::EffectSummonObject and EffectSummonObjectWild: an object that a spell lays down, and GameObject::Update for the
- * traps of a hunter, which cast their own spell once an enemy comes near.
+ * Spell::EffectSummonObject and EffectSummonObjectWild: an object that a spell lays down, and GameObject::Update for
+ * the traps of a hunter, which cast their own spell once an enemy comes near.
+ *
+ * <p>Changes when: a trap is laid or goes off in another way. Traps of the world itself are in {@code WorldTraps}.
+ * <p>Works with: {@link SpellRules} (lays it and calls it every step), {@link SpellTransmitted} (puts the object
+ * down), {@link SummonedObjects} (takes it away in time), {@link TriggeredSpells} (casts what is in it), {@link Procs}
+ * (talents of the hunter).
  */
 public final class Traps {
     /** SharedDefines.h GAMEOBJECT_TYPE_TRAP and its data fields. */

@@ -19,7 +19,13 @@ import java.util.function.BiConsumer;
 
 /**
  * Buffs, talents and "Equip:" lines of a player that answer a blow with a spell, such as Lightning Shield, Sword
- * Specialization and most trinkets, and the auras of an enemy that do, such as Thrash. Control flow from CMaNGOS Unit::ProcDamageAndSpell.
+ * Specialization and most trinkets, and the auras of an enemy that do, such as Thrash. Control flow from CMaNGOS
+ * Unit::ProcDamageAndSpell.
+ *
+ * <p>Changes when: it changes on which moments of a fight auras answer, or in which order. What one aura does is in
+ * {@link DummyProcs}, {@link ItemProcs} or {@link ProcTriggers}.
+ * <p>Works with: {@link ProcRules} (whether an aura answers), {@link ProcTriggers} and {@link DummyProcs} (with what),
+ * {@link SpellMods} (chance and charges), {@link MeleeAbility} and {@code AutoShot} (blows that call it).
  */
 public final class Procs {
     private static final float PPM_TO_PERCENT = 1 / 600f;

@@ -16,6 +16,9 @@ import java.util.Set;
 /**
  * creature_linking and creature_linking_template (CMaNGOS CreatureLinkingMgr): what a creature does when its master
  * starts a fight, goes home, dies or comes back. A row for the spawn wins from a row for its entry.
+ *
+ * <p>Changes when: the tables get another kind of tie between creatures.
+ * <p>Works with: {@link SpawnGroups} (holds it), {@code Allies} (carries out what a tie says).
  */
 public final class CreatureLinks {
     public static final int AGGRO_WITH_MASTER = 0x0001;

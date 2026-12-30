@@ -23,6 +23,11 @@ import java.util.Set;
  *
  * <p>The server does not apply the passive spell of a stance, nor learned talents, as auras. Their threat part is
  * therefore read here from the form and the known spells. A companion body uses those of its character.
+ *
+ * <p>Changes when: an aura, stance or talent changes threat in another way. The threat of a hit is in
+ * {@link DamageThreat}, that of a heal in {@link HealThreat}.
+ * <p>Works with: {@link DamageThreat} and {@link HealThreat} (pass their threat through it), {@link SpellModifiers}
+ * (talents that change it), {@link SpellRules} (the family of a spell).
  */
 public final class ThreatModifiers {
     private static final Logger log = LoggerFactory.getLogger(ThreatModifiers.class);

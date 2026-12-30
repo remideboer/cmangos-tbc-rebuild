@@ -12,7 +12,13 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** Who belongs to the party of a unit. The companions of a player stand in for GetPet, also without a group. */
+/**
+ * Who belongs to the party of a unit. The companions of a player stand in for GetPet, also without a group.
+ *
+ * <p>Changes when: it changes who counts as a member, such as another kind of companion.
+ * <p>Works with: {@link AreaTargets}, {@code ChargeProcs} and {@link PartyAreaAuraUpdate} (ask it),
+ * {@link CompanionService} (the companions of a player), {@link Group} (the players).
+ */
 public final class PartyMembers {
     private PartyMembers() {
     }

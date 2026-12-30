@@ -10,8 +10,13 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Immolate, Rejuvenation or Regrowth, and Deadly Poison: each gives its target a state (SpellAuraHolder::_AddSpellAuraHolder)
- * without which the client greys Conflagrate, Swiftmend and Envenom, and those spells use the aura up.
+ * Immolate, Rejuvenation or Regrowth, and Deadly Poison: each gives its target a state
+ * (SpellAuraHolder::_AddSpellAuraHolder) without which the client greys Conflagrate, Swiftmend and Envenom, and those
+ * spells use the aura up.
+ *
+ * <p>Changes when: another spell uses up an aura, or gets something else for it.
+ * <p>Works with: {@link SpellRules} (asks it at the cast), {@link AuraSlots} (tells it that an aura ended),
+ * {@link SpellDispel} (takes stacks off), {@link SpellMods} (adds what the aura was worth).
  */
 public final class ConsumedAuras {
     /** SpellAuraDefines.h AuraState. */

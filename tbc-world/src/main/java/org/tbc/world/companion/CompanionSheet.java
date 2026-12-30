@@ -15,9 +15,14 @@ import org.tbc.world.world.SheetDiff;
 import org.tbc.world.world.World;
 
 /**
- * The character sheet behind a companion. Gear, talents and racial traits change the sheet of the character, as they do for
- * a player; what changes there goes to the body, which fights. The buffs are on the body, and what their stats are worth to
- * this character is added here.
+ * The character sheet behind a companion. Gear, talents and racial traits change the sheet of the character, as they
+ * do for a player; what changes there goes to the body, which fights. The buffs are on the body, and what their stats
+ * are worth to this character is added here.
+ *
+ * <p>Changes when: something else about the character has to count for the body that fights.
+ * <p>Works with: {@link Companion} (whose sheet it is), {@link CompanionService} (prepares it at the summons),
+ * {@link SheetAttackPower}, {@link SheetChances} and {@link Forms} (the same rules as for a player), {@link SheetDiff}
+ * (shows what changed).
  */
 final class CompanionSheet {
     private static final int STATS = 5;

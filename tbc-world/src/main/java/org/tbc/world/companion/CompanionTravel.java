@@ -14,9 +14,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Companions go to the inn with the Hearthstone of their owner, and along with a flight path, however far away they stand.
- * They keep what they have: health, mana, auras, cooldowns, role and orders. The dead do not travel. See
+ * Companions go to the inn with the Hearthstone of their owner, and along with a flight path, however far away they
+ * stand. They keep what they have: health, mana, auras, cooldowns, role and orders. The dead do not travel. See
  * docs/features/companions-hearthstone.md and companions-flight-paths.md.
+ *
+ * <p>Changes when: a companion has to come along, or stay behind, on another kind of journey.
+ * <p>Works with: {@code InventoryHandler} (the Hearthstone), {@code TaxiFlight} (the landing), {@code WorldSession}
+ * (arrival on another map), {@link CompanionService} (takes the body off the map and puts it back),
+ * {@link SurfaceQuery} (a place to stand).
  */
 public final class CompanionTravel {
     private CompanionTravel() {

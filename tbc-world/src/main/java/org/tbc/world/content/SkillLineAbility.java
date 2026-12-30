@@ -15,10 +15,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * SkillLineAbility.dbc — spell → profession skill + orange/grey band (min_value / max_value),
- * plus race/class masks for {@code Player::IsSpellFitByClassAndRace}.
- * fmt {@code niiiixxiiiiixxi}: skillId[1], spellId[2], racemask[3], classmask[4],
- * learnOnGet[9], max_value[10], min_value[11].
+ * Which spell belongs to which skill, from SkillLineAbility.dbc: when a recipe turns yellow, green or grey, which
+ * spell takes the place of which, and what race or class may learn it (CMaNGOS Player::IsSpellFitByClassAndRace).
+ * Columns: skillId[1], spellId[2], racemask[3], classmask[4], learnOnGet[9], max_value[10], min_value[11].
+ *
+ * <p>Changes when: another column of the file is needed, or its rows are looked up in another way.
+ * <p>Works with: {@link ObjectMgr} (holds it), {@link DbcFile} (reads the file), {@code Learning},
+ * {@link CreateSkillApplier} and {@code AuraStacking} (ask it), {@link FreeEquipment} (a setting that opens skills to
+ * all).
  */
 public final class SkillLineAbility {
     private static final Logger log = LoggerFactory.getLogger(SkillLineAbility.class);

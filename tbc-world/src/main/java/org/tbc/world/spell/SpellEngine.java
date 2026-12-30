@@ -36,7 +36,18 @@ import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 
-/** CMSG_CAST_SPELL + SMSG_CAST_RESULT 0x130. SPELL_CAST_OK 0xFF is never sent. */
+/**
+ * The heart of all spells: knows every {@code SpellInfo}, checks whether a cast may start, does the effects of a spell
+ * on its target, and lets auras come, tick and go. Most rules live in classes of their own around it, which
+ * {@link SpellRules} and {@link SpellWiring} hold. SMSG_CAST_RESULT with 0xFF, a cast without a problem, is never
+ * sent.
+ *
+ * <p>Changes when: the course of a cast or an aura changes; also when a common effect does (docs/split-candidates.md).
+ * A rule for some spells belongs in a class of its own.
+ * <p>Works with: {@link SpellCastBar} and {@link SpellCastFinish} (the course of a cast), {@link AuraEngine} (what an
+ * aura does), {@link SpellRules} (all the rules around it), {@link SpellTemplateLoader} (fills it),
+ * {@code MeleeHitService} and {@code CreatureCasts} (the way into the world).
+ */
 public final class SpellEngine {
     private static final Logger log = LoggerFactory.getLogger(SpellEngine.class);
 

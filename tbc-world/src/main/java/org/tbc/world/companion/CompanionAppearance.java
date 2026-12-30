@@ -11,8 +11,12 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.WorldSession;
 
 /**
- * Mirror-image appearance for companion Creature bodies (CMaNGOS HandleAuraMirrorImage /
- * HandleGetMirrorimageData).
+ * Makes the body of a companion look like its character, gear included. The client asks for that as for a Mirror Image
+ * (CMaNGOS HandleAuraMirrorImage, HandleGetMirrorimageData).
+ *
+ * <p>Changes when: the client has to show something else of the character.
+ * <p>Works with: {@link CompanionService} and {@link CompanionSheet} (call it at the summons and at new gear),
+ * {@code InteractionHandler} (answers the question of the client), {@link ItemTemplate} (the look of an item).
  */
 public final class CompanionAppearance {
     /** Unit.h UNIT_FLAG2_CLONED — client expects this on player-model clones. */

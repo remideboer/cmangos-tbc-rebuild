@@ -8,7 +8,14 @@ import static org.tbc.world.spell.SpellEngine.DRINK_AMPLITUDE_MS;
 import static org.tbc.world.spell.SpellEngine.FOOD_AMPLITUDE_MS;
 import static org.tbc.world.spell.SpellEngine.SpellInfo;
 
-/** Applies one spell_template row into SpellEngine catalogs. */
+/**
+ * Turns one row of {@code spell_template} into what {@link SpellEngine} knows of a spell: its effects, its auras and
+ * their ticks.
+ *
+ * <p>Changes when: a kind of effect or aura has to be read from its row in another way.
+ * <p>Works with: {@link SpellEngine} (applies a row with it), {@link SpellTemplateRow} (the row), {@link AuraEngine}
+ * (kinds of auras).
+ */
 final class SpellTemplatePut {
     /** Detects 550, while the relay of its quest hides at 1000: nobody would ever find one. */
     private static final int SEE_ETHEREUM_RELAY = 39597;

@@ -9,7 +9,7 @@ import java.sql.ResultSet;
 import java.util.HashMap;
 import java.util.Map;
 
-/** SQL load of gameobject_template and page_text. Carved from ObjectMgr in refactoring plan cycle 4.2. */
+/** Reads the kinds of objects, and the pages of books and signs, from the database. */
 final class GameObjectLoader {
     private static final Logger log = LoggerFactory.getLogger(GameObjectLoader.class);
     private static final int CUSTOM_ANIM_ON_USE = 1;

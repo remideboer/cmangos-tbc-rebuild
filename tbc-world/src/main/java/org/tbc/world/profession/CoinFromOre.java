@@ -14,8 +14,12 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Repeatable Blacksmithing assay: consume inventory ore + coal at a forge, grant copper.
- * Does not read or write mining-node / regional reserve state.
+ * Making coins from ore at a forge, as often as you like (custom): takes ore and coal from the bags and gives copper.
+ * It does not look at the veins or the reserves of a region.
+ *
+ * <p>Changes when: the coins cost or give something else.
+ * <p>Works with: {@code SpellTransmitted} (kinds of fires and forges), {@link GameObjectUse} (finds the forge),
+ * {@link Content} (the skill that is needed), {@code WorldDefaultsSeed} (the spells and items of it).
  */
 public final class CoinFromOre {
     /** SpellFocusObject.dbc — Forge. */

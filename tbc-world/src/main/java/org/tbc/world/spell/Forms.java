@@ -29,6 +29,11 @@ import java.util.function.BiConsumer;
 /**
  * What a druid form, a warrior stance or Ghost Wolf changes besides its buttons (CMaNGOS HandleAuraModShapeshift and
  * HandleShapeshiftBoosts): the model, energy or rage, the claws, and the passive spells of the form.
+ *
+ * <p>Changes when: a form or stance has to do something else.
+ * <p>Works with: {@link SpellRules} (holds it), {@link AuraRemoval} (leaves the other forms), {@link TalentAuras} and
+ * {@link SpellWatchers} (talents for a form), {@code CompanionSheet} (forms of a companion),
+ * {@link ClasslessCharacterPolicy} (a Hero in a form).
  */
 public final class Forms {
     private static final Logger log = LoggerFactory.getLogger(Forms.class);

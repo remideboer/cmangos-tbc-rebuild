@@ -7,7 +7,14 @@ import org.tbc.world.spell.SpellEngine.SpellInfo;
 import java.util.List;
 import java.util.Set;
 
-/** Puts the modifiers of one aura effect on a unit, once per application and never twice for a recast. */
+/**
+ * Puts the modifiers of one aura effect on a unit, once per application and never twice for a recast.
+ *
+ * <p>Changes when: modifiers have to be counted or worked out in another way. What a modifier does is in
+ * {@link AuraEngine}.
+ * <p>Works with: {@link AuraEngine} (does it), {@link AppliedAuras} (remembers what is on), {@link SpellMods} and
+ * {@link TriggeredSpells} (how much it is worth), {@link AuraSlots} (the number on the icon).
+ */
 final class AuraModifiers {
     /** Of the ranks of Stealth, where the points per level are not loaded. */
     private static final int STEALTH_PER_LEVEL = 5;

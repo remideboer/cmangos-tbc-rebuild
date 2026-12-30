@@ -18,6 +18,11 @@ import java.util.stream.Collectors;
 /**
  * Talents, buffs and set bonuses whose first aura is a dummy: the row says when they answer, and only the server knows
  * with what. From CMaNGOS Unit::HandleDummyAuraProc, Unit::HandleHasteAuraProc (Blade Flurry) and SoulLeech::OnProc.
+ *
+ * <p>Changes when: a talent, buff or set bonus of this kind is added or corrected.
+ * <p>Works with: {@link Procs} (calls it when the row answers), {@link ProcRules} (when that is), {@link ProcTriggers}
+ * (what a cast looks like), {@link ItemProcs} (the same for trinkets), {@link ScriptedAmounts} (numbers that belong
+ * together).
  */
 final class DummyProcs {
     private static final int COMBUSTION = 11129;

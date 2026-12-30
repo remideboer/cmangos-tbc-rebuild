@@ -13,7 +13,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Whether the effects of two spells may work on one unit side by side: SpellStacker::IsSpellStackableWithSpell. */
+/**
+ * Whether the effects of two spells may work on one unit side by side: SpellStacker::IsSpellStackableWithSpell.
+ *
+ * <p>Changes when: two kinds of auras have to go together, or not any more.
+ * <p>Works with: {@link AuraStacking} (its only caller, which acts on the answer), {@link AuraTargets} (whether each
+ * is a buff).
+ */
 public final class AuraPairs {
     private static final Logger log = LoggerFactory.getLogger(AuraPairs.class);
 

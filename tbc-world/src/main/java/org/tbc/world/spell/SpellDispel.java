@@ -19,8 +19,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
- * Spell::EffectDispel, EffectDispelMechanic and EffectStealBeneficialBuff: a dispel takes only what is of its kind, and
- * of magic only what harms a friend or helps an enemy. An aura whose caster resists dispels can stay.
+ * Spell::EffectDispel, EffectDispelMechanic and EffectStealBeneficialBuff: a dispel takes only what is of its kind,
+ * and of magic only what harms a friend or helps an enemy. An aura whose caster resists dispels can stay.
+ *
+ * <p>Changes when: something else can be dispelled or stolen.
+ * <p>Works with: {@code UnitEffects} (calls it for the effects), {@link AuraFarewells} (auras that strike back),
+ * {@link Relations} (friend or enemy), {@link ConsumedAuras} and {@link ItemProcs} (take auras off with it),
+ * {@link SpellMods} (resistance by talents).
  */
 public final class SpellDispel {
     private static final int MAGIC = 1;

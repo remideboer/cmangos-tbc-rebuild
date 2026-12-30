@@ -7,7 +7,13 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.pvp.Honor;
 
-/** The windows of a quest giver. CMaNGOS GossipDef.cpp; what the client reads: client-re/notes/p5-quest.md. */
+/**
+ * The windows of a quest giver. CMaNGOS GossipDef.cpp; what the client reads: client-re/notes/p5-quest.md.
+ *
+ * <p>Changes when: the client shows something else in such a window, or reads it in another way.
+ * <p>Works with: {@link QuestDesk} and {@link QuestGiver} (open them), {@link QuestTemplate} and {@link QuestPage}
+ * (texts and rewards), {@link QuestRewards} (what the giver asks for).
+ */
 final class QuestWindows {
     /** The client divides the honor in these windows by ten. */
     private static final int HONOR_SCALE = 10;

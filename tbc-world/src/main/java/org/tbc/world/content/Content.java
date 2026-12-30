@@ -13,7 +13,16 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
 
-/** Gossip, vendor buy, starter quest. Packets: gossip.md, quest.md, inventory-gossip-quest.md. */
+/**
+ * The front door for what a player does at an NPC: gossip, vendor, bank and quests. It passes the question on to a
+ * class for each subject, and keeps the numbers that those share. Packets: gossip.md, quest.md,
+ * inventory-gossip-quest.md
+ *
+ * <p>Changes when: a new subject comes in at this door. What happens at a vendor or a quest is in the classes behind
+ * it.
+ * <p>Works with: {@link Gossip} (the menus), {@link QuestGiver} (quests), {@link Vendor} (buying), {@link NpcAccess}
+ * (is the NPC near and willing), {@link ObjectMgr} (all templates).
+ */
 public final class Content {
     public static final float INTERACT_RANGE = 5f;
     public static final float GOLDSHIRE_X = -9465f;

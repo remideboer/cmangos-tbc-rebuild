@@ -33,9 +33,12 @@ import static org.tbc.world.content.ObjectMgr.GOSSIP_OPTION_UNLEARNTALENTS;
 import static org.tbc.world.content.ObjectMgr.GOSSIP_OPTION_VENDOR;
 
 /**
- * In-memory world defaults (no tbc-db): playercreateinfo, Northshire NPCs, items, taxi, weather, talents,
- * gossip menu 0 and Innkeeper Farley. {@code defaults} replaces the SQL load; {@code queryDefaults} fills
- * gaps after either path. Carved from ObjectMgr in refactoring plan cycle 4.1.
+ * The small world that the server has without a database, for the tests: Northshire with some NPCs and items, a
+ * flight, a trainer, an inn. Also fills gaps when there is a database.
+ *
+ * <p>Changes when: a test needs something else in that world.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it instead of, and after, the database), {@link ItemSeed},
+ * {@link HeroClassSeed} and {@link CreateActionSeed} (parts of it), {@link ObjectMgr} (keeps the rows).
  */
 final class WorldDefaultsSeed {
     private final ObjectMgr m;

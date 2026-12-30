@@ -17,7 +17,14 @@ import org.tbc.world.world.World;
 
 import java.util.List;
 
-/** Steps that reach other systems: AI events, mail, flights, map variables, spawn groups, creature templates. */
+/**
+ * Steps that reach other systems: AI events, mail, flights, map variables, spawn groups, creature templates.
+ *
+ * <p>Changes when: a script has to reach another part of the server.
+ * <p>Works with: {@link DbScripts} and {@link EventAiCommands} (call it for a step), {@link AiEvents} (signals between
+ * creatures), {@link WorldStates} (variables of a map), {@link TaxiFlight} (sends a player on a flight),
+ * {@link Formation} (joins or parts a group).
+ */
 final class WorldCommands {
     private static final int CURRENT_CHANNELED_SPELL = 3;
     private static final int CREATE_FORMATION = 150;

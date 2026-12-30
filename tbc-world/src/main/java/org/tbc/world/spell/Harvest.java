@@ -17,8 +17,14 @@ import org.tbc.world.world.World;
 
 import java.util.function.BiConsumer;
 
-/** Pick Pocket, Disenchant and Prospecting end in a loot window of their own. Skinning and {@link Fishing} only have
- * their check here. */
+/**
+ * Pick Pocket, Disenchant and Prospecting end in a loot window of their own. Skinning and {@link Fishing} only have
+ * their check here.
+ *
+ * <p>Changes when: one of these three has other conditions, or finds something else.
+ * <p>Works with: {@link SpellEngine} and {@link SpellCastBar} (ask it before and during the cast), {@link Unlocking}
+ * (opens the window), {@link LootBag} (what is in it), {@link Locks} (the skill that is needed).
+ */
 public final class Harvest {
     static final int SPELL_FAILED_CANT_BE_DISENCHANTED = 0x0D;
     static final int SPELL_FAILED_CANT_BE_PROSPECTED = 0x0F;

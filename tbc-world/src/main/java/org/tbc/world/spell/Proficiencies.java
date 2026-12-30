@@ -19,6 +19,11 @@ import org.tbc.world.training.FreeEquipment;
 /**
  * What the spells in the spellbook let a player wear and wield: Leather, Bows, Dual Wield. They are never cast;
  * knowing them is enough, so this follows the spellbook at login, at a trainer and when a talent is lost.
+ *
+ * <p>Changes when: a spell gives another right to wear or wield something.
+ * <p>Works with: {@link SpellRules} (calls it when the spellbook changes), {@link FreeEquipment} (a setting that lets
+ * everyone wear everything), {@link SkillLineAbility} (skills that come with a spell), {@link SpellMiscPackets} (tells
+ * the client).
  */
 public final class Proficiencies {
 

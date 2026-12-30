@@ -14,7 +14,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** Steps for the player in the script: quest credit, items, sounds and teleports. */
+/**
+ * Steps for the player in the script: quest credit, items, sounds and teleports.
+ *
+ * <p>Changes when: a script has to do something new for a player.
+ * <p>Works with: {@link DbScripts} and {@link EventAiCommands} (call it for a step), {@link ScriptTargets} (which
+ * player), {@link ScriptSpace} (who else is near), {@link SpellScripts} (gives quest credit with it).
+ */
 final class PlayerCommands {
     private static final int SOUND_TO_PLAYER = 1;
     private static final int SOUND_FROM_SOURCE = 2;

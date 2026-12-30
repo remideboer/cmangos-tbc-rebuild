@@ -22,9 +22,14 @@ import java.util.function.BiConsumer;
 import java.util.function.IntPredicate;
 
 /**
- * Player spells that do their work in a script: SPELL_EFFECT_DUMMY (3) and SCRIPT_EFFECT (77).
- * Control flow from CMaNGOS Spell::EffectDummy and Spells/Scripts/Scripting/ClassScripts.
- * Creature and companion casters are not covered: the scripts read player rage, bags and cooldowns.
+ * Player spells that do their work in a script: the database only says dummy (effect 3) or script (77), and the server
+ * knows what they do (CMaNGOS Spell::EffectDummy and the class scripts). For players: the scripts read rage, bags and
+ * cooldowns. What a companion can do of it is in {@code CompanionScripts}.
+ *
+ * <p>Changes when: a spell of this kind is added or corrected.
+ * <p>Works with: {@link ClassScripts} (amounts of the class spells), {@link ItemUses} and {@link ItemTricks} (spells
+ * of items), {@link MeleeAbility} (spells that are a blow), {@link CastWire} (packets that have to wait),
+ * {@code CompanionActionSelector} (asks what such a spell is good for).
  */
 public final class DummySpells {
     static final int SPELL_FAILED_CASTER_AURASTATE = 0x14;

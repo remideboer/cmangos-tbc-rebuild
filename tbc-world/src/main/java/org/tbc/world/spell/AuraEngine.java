@@ -11,9 +11,13 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntUnaryOperator;
 
 /**
- * SPELL_AURA_* modifier catalog (CMaNGOS Aura::ApplyModifier → AuraHandler[auraName]).
- * SpellEngine records the aura on the unit; this type applies the named modifier.
- * spell-algorithms.md "Auras 0–261".
+ * What each kind of aura does to a unit, by the number that the client and the database use (SPELL_AURA_*, 0 to 261):
+ * one entry per kind, with what comes on and what goes off again. CMaNGOS Aura::ApplyModifier and its AuraHandler
+ * table; spell-algorithms.md
+ *
+ * <p>Changes when: an aura kind is built or corrected. When an aura comes, stacks or ends is not decided here.
+ * <p>Works with: {@link AuraModifiers} (calls it for each effect), {@link SpellModifiers} (auras that change spells),
+ * {@link CreatureCharm} (auras that take control), {@link Unit} (carries the results).
  */
 public final class AuraEngine {
     public static final int SPELL_AURA_BIND_SIGHT = 1;

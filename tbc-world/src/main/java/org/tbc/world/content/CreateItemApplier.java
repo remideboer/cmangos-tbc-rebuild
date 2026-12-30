@@ -10,7 +10,13 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
-/** Race/class start kits and equip-slot placement for create / named loadouts. */
+/**
+ * Gives a new character its first items, and puts on what can be worn.
+ *
+ * <p>Changes when: a new character gets its items in another way. Which items is in the database.
+ * <p>Works with: {@link ObjectMgr} (calls it, and has the lists), {@link ItemStore} (puts them in the bags),
+ * {@link EquipSlots} (where something is worn), {@link ItemVisuals} (what others see).
+ */
 final class CreateItemApplier {
     private static final int ITEM_CLASS_CONSUMABLE = 0;
     private static final int ITEM_SUBCLASS_FOOD = 5;

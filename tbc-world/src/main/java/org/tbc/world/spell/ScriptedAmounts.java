@@ -13,6 +13,11 @@ import java.util.Set;
 /**
  * Amounts that spell_template cannot express: they follow the caster, or what is already on the victim. CMaNGOS
  * Spell::EffectSchoolDMG and EffectWeaponDmg, and OnAuraValueCalculate and OnDamageCalculate of its class scripts.
+ *
+ * <p>Changes when: an amount of this kind is added or corrected.
+ * <p>Works with: {@link MeleeAbility} and {@link PeriodicAuraTicks} (ask it for blows and ticks), {@link DummyProcs}
+ * (numbers that belong together), {@link TriggeredSpells} (what an effect is worth), {@link MeleeTable} (the block
+ * value of a shield).
  */
 final class ScriptedAmounts {
     private static final int WARRIOR = 4;

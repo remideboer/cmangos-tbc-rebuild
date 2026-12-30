@@ -19,8 +19,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
 /**
- * Tame Beast 1515 / trigger 13481. CMaNGOS Hunter.cpp {@code TameBeast}, Spell.cpp CheckCast
- * {@code SPELL_EFFECT_TAMECREATURE}, SpellEffects.cpp {@code EffectTameCreature}.
+ * Taming a beast, and calling, dismissing and reviving it: what may be tamed, the cast that has to be survived, and
+ * the pet that comes of it (CMaNGOS TameBeast, Spell::EffectTameCreature).
+ *
+ * <p>Changes when: taming or calling a beast has other conditions or results.
+ * <p>Works with: {@link SpellEngine} (asks it at the cast), {@link Pet} (what it makes), {@link PetBodies} (puts it on
+ * the map), {@link PetCare} (a new pet has to get used to its owner), {@code HunterBeastControl} (the numbers of its
+ * spells).
  */
 final class HunterTame {
     static final int TAME_BEAST = 1515;

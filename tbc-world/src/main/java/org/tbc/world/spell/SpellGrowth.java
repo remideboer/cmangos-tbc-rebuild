@@ -18,6 +18,9 @@ import java.util.Set;
 /**
  * What a spell is worth at the level of its caster, as in CMaNGOS WorldObject::CalculateSpellEffectValue: points for
  * every level that the caster has over the spell, and the spells of creatures that follow the damage of the creature.
+ *
+ * <p>Changes when: a spell has to grow in another way with the level of its caster.
+ * <p>Works with: {@link SpellRules} (asks it for each effect), {@link AuraEngine} (kinds of auras that grow along).
  */
 public final class SpellGrowth {
     private static final Logger log = LoggerFactory.getLogger(SpellGrowth.class);

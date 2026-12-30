@@ -20,6 +20,11 @@ import java.util.stream.IntStream;
 /**
  * Spells that a target resists: all of it (Unit::MagicSpellHitResult, one roll for miss, resistance and talents
  * against it), or a part of the damage (Unit::CalculateDamageAbsorbAndResist).
+ *
+ * <p>Changes when: a spell misses or is resisted in another way.
+ * <p>Works with: {@link SpellRules} (asks it at a hit), {@link Resistance} (how much a resistance stops),
+ * {@link SpellTraits} (magic or not), {@link SpellMods} (talents), {@link AbilityTable} (the chance to miss with a
+ * shot).
  */
 public final class SpellResists {
     private static final Logger log = LoggerFactory.getLogger(SpellResists.class);

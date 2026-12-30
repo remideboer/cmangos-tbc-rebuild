@@ -1,8 +1,12 @@
 package org.tbc.world.content;
 
 /**
- * In-memory seed of the starting action bars (tbc-db playercreateinfo_action), carved from ObjectMgr
- * in refactoring plan cycle 4.1.
+ * The action bars of a new character for each race and class, for a server without a database (a copy of
+ * {@code playercreateinfo_action}).
+ *
+ * <p>Changes when: the first bar of a class changes in the database.
+ * <p>Works with: {@link ObjectMgrLoad} and {@link WorldDefaultsSeed} (use it when the table is missing),
+ * {@link ObjectMgr} (keeps the rows).
  */
 final class CreateActionSeed {
     private final ObjectMgr m;

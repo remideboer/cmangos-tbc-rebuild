@@ -20,7 +20,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
-/** Where a player may ride or fly, what a rider cannot cast, and how the ride ends. */
+/**
+ * Where a player may ride or fly, what a rider cannot cast, and how the ride ends.
+ *
+ * <p>Changes when: it changes where or how somebody may ride.
+ * <p>Works with: {@link SpellRules} (asks it at a cast), {@code CompanionRiding} (companions ride along),
+ * {@link MovementInfo} (whether a rider swims), {@link AuraRemoval} (ends the ride).
+ */
 public final class Mounts {
     private static final Logger log = LoggerFactory.getLogger(Mounts.class);
 

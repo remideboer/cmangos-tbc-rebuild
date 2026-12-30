@@ -10,6 +10,10 @@ import org.tbc.world.net.wow8606.UpdateFields;
 /**
  * What a pet gets from its owner: the spells "Hunter Pet Scaling" (34902 to 34904) and "Warlock Pet Scaling" (34947,
  * 34956 to 34958) with the amounts of ScalingAuras.cpp. It follows the gear, buffs and talents of the owner.
+ *
+ * <p>Changes when: a pet has to get another share of its owner.
+ * <p>Works with: {@code StockPets} (refreshes it), {@link PetStats} (what the pet is without its owner),
+ * {@link PlayerSummons} (which summons get a share).
  */
 public final class PetScaling {
     private static final int FIRE = 1 << 2;

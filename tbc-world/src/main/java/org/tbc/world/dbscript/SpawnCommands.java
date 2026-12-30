@@ -13,7 +13,14 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.world.World;
 
 
-/** Steps that bring creatures and game objects into the world, take them out, or work a door or lever. */
+/**
+ * Steps that bring creatures and game objects into the world, take them out, or work a door or lever.
+ *
+ * <p>Changes when: a script has to bring in or take away something in a new way.
+ * <p>Works with: {@link DbScripts} (calls it for a step), {@link Doors} (moves a door or lever), {@link ScriptSpace}
+ * (shows and hides), {@code CreatureCasts}, {@code Escort} and {@code GameEventMgr} (use the same ways to summon and
+ * remove).
+ */
 public final class SpawnCommands {
     private static final int GAMEOBJECT_TYPE_FISHINGNODE = 17;
     private static final int MIN_DOOR_RESET_SECS = 15;

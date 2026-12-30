@@ -10,7 +10,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** The effects of an NPC spell, on the map the NPC stands on: summons need to know where they land. */
+/**
+ * The effects of an NPC spell, on the map the NPC stands on: summons need to know where they land.
+ *
+ * <p>Changes when: an effect of a creature's spell has to land in another way. Whether it may cast is in
+ * {@code NpcCastCheck}.
+ * <p>Works with: {@code CreatureCasts}, {@code TotemCombat} and {@code CompanionBlows} (cast with it),
+ * {@link MeleeAbility} (spells that are a blow), {@link Reflection} (spells that come back), {@link AreaTargets} (the
+ * hits it carries out).
+ */
 public final class NpcCast {
     private NpcCast() {}
 

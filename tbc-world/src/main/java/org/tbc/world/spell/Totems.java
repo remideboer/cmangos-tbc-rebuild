@@ -29,6 +29,12 @@ import java.util.stream.Stream;
 /**
  * The totems of shamans (Spell::DoSummonTotem and Totem.cpp): one for each element, for as long as the spell says. A
  * totem wears its own spells: an aura for the group, or one that casts something every few seconds.
+ *
+ * <p>Changes when: a totem comes, works or goes in another way. What it does when it strikes is in
+ * {@code TotemCombat}.
+ * <p>Works with: {@link SpellRules} (holds it and calls it every step), {@link TotemAI} (its behaviour),
+ * {@link PartyAreaAuraUpdate} (its aura for the group), {@link SummonProperties} (its element), {@code CreatureCasts}
+ * (Grounding Totem, which draws a spell).
  */
 public final class Totems {
     private static final Logger log = LoggerFactory.getLogger(Totems.class);

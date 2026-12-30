@@ -6,7 +6,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Alterac Valley assault timers from battleground-av.md (TP-SL24-001). */
+/**
+ * Alterac Valley: the towers, graveyards and mines that both sides fight for (TP-SL24-001).
+ * spec/05-domain/battleground-av.md
+ *
+ * <p>Changes when: the rules or world states of this battleground change.
+ * <p>Works with: {@code World} (keeps the one that runs), {@code InteractionHandler} (a player who takes a flag),
+ * {@code DeathHandler} (reinforcements that a death costs), {@link PvpObjectives} (its times and world states).
+ */
 public final class AvBattlefield {
     public static final int TEAM_ALLIANCE = 0;
     public static final int TEAM_HORDE = 1;

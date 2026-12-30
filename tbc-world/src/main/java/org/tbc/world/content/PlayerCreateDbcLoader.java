@@ -10,7 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** CharStartOutfit.dbc + Talent.dbc / TalentTab.dbc into ObjectMgr maps. */
+/**
+ * Reads from the client files what a new character wears (CharStartOutfit.dbc) and the talents (Talent.dbc,
+ * TalentTab.dbc).
+ */
 final class PlayerCreateDbcLoader {
     private static final Logger log = LoggerFactory.getLogger(PlayerCreateDbcLoader.class);
 

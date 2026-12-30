@@ -17,7 +17,15 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.SpellReagents;
 
-/** The conversation at the end of a quest. CMaNGOS QuestHandler.cpp and Player::SendPreparedQuest. */
+/**
+ * The conversation at the end of a quest. CMaNGOS QuestHandler.cpp and Player::SendPreparedQuest.
+ *
+ * <p>Changes when: the course of handing in a quest changes. The windows are in {@link QuestWindows}, the reward
+ * itself in {@link QuestRewards}.
+ * <p>Works with: {@link QuestGiver} (its only caller), {@link QuestRewards} (can the player pay, and does the reward
+ * fit), {@link QuestTerms} (the next quest), {@link QuestWindows} (what the client shows), {@link SpellReagents}
+ * (takes the items).
+ */
 final class QuestDesk {
     private final ObjectMgr mgr;
     private final QuestGiver quests;

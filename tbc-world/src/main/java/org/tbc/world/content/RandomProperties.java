@@ -21,6 +21,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * "of the Bear" and the like. item_enchantment_template says which ones an item can roll. A property (positive id) has
  * fixed enchants. A suffix (negative id) has a share per enchant, taken from the points for the level, quality and
  * slot of the item. CMaNGOS Item::GenerateItemRandomPropertyId, GenerateEnchSuffixFactor, SetItemRandomProperties.
+ *
+ * <p>Changes when: such a name is rolled, or its enchants worked out, in another way.
+ * <p>Works with: {@link ItemStore}, {@link LootTables} and {@link CreateItemApplier} (roll for a new item),
+ * {@link ItemTemplate} (what an item can roll), {@link DbcFile} (reads the client files).
  */
 public final class RandomProperties {
     private static final Logger log = LoggerFactory.getLogger(RandomProperties.class);

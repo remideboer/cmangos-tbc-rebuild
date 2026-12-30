@@ -4,7 +4,10 @@ import org.tbc.world.entity.Player;
 
 import java.util.List;
 
-/** CMaNGOS LearnDefaultSkills from playercreateinfo_skills. */
+/**
+ * Gives a new character the skills of its race and class, from {@code playercreateinfo_skills} (CMaNGOS
+ * LearnDefaultSkills).
+ */
 final class CreateSkillApplier {
     private CreateSkillApplier() {}
 

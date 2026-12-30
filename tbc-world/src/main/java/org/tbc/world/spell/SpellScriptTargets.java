@@ -22,8 +22,12 @@ import java.util.Set;
 
 /**
  * spell_script_target: spells that pick a creature of a fixed entry near the caster, whoever the caster has selected
- * (Spell::CheckScriptTargeting for TARGET_UNIT_SCRIPT_NEAR_CASTER). The first effect decides, or a later one when the first
- * only needs a place or an object. {@link AreaTargets} asks here for the areas that strike such creatures only.
+ * (Spell::CheckScriptTargeting for TARGET_UNIT_SCRIPT_NEAR_CASTER). The first effect decides, or a later one when the
+ * first only needs a place or an object. {@link AreaTargets} asks here for the areas that strike such creatures only.
+ *
+ * <p>Changes when: the table can name such a target in another way.
+ * <p>Works with: {@link AreaTargets} (asks it for areas), {@link SpellRules} (asks it at a cast),
+ * {@link SpellFocusCheck} (the nearest object).
  */
 public final class SpellScriptTargets {
     private static final Logger log = LoggerFactory.getLogger(SpellScriptTargets.class);

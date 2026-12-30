@@ -4,8 +4,13 @@ import org.tbc.world.content.Content;
 import org.tbc.world.content.WeaponSkills;
 
 /**
- * Tunable classless rules. Category→step mapping is separate from per-step effects
- * so equipment handling does not hard-code percentages.
+ * The numbers behind the Hero, the class without class rules: which armor and weapons count as which step, what a step
+ * costs, and what a new Hero gets. Handlers of equipment know no percentages of their own.
+ *
+ * <p>Changes when: a Hero needs another number, or a new kind of penalty.
+ * <p>Works with: {@link ArmorPenaltyPolicy}, {@link CasterArmorPolicy} and {@link WeaponPenaltyPolicy} (apply the
+ * steps), {@link ClasslessStartingLoadout} (what a new Hero gets), {@link ClasslessCharacterPolicy} (which class
+ * number is a Hero).
  */
 public final class ClasslessConfig {
     /** ChrClasses.dbc unused TBC id — death knight slot. */

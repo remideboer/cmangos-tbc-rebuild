@@ -6,9 +6,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Hero unlock quest givers: native starter-hub class trainers when present, otherwise one
- * custom NPC (hub race, or a faction race that can play the class). Warrior may use the hub
- * race even when that race cannot create a warrior (Blood Elf).
+ * Where a new Hero finds the first lesson of each class: at the class trainers of the starting area, and where there
+ * is none, at an NPC of our own.
+ *
+ * <p>Changes when: a starting area gets another trainer, or another race may teach a class.
+ * <p>Works with: {@link HeroClassUnlock} (the lessons), {@code HeroClassSeed} (places the NPCs), {@code QuestGiver}
+ * (shows the quest at the NPC).
  */
 public final class HeroStarterTrainers {
     public static final int FACTION_STORMWIND = 12;

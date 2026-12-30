@@ -19,6 +19,10 @@ import java.util.stream.Stream;
 /**
  * Which heal a companion uses without an order: a group heal when it helps two friends, otherwise the heal for
  * one friend that fits the wound best. Whoever is next and in danger gets the heal for one.
+ *
+ * <p>Changes when: a companion has to prefer another heal for the same wound.
+ * <p>Works with: {@link RoleStrategies} (ask it), {@link CompanionHealPolicy} (whether to heal at all, and how much is
+ * expected), {@link HealsUnderway} (heals of others that are on their way), {@link SpellLosRules} (walls in between).
  */
 final class HealChoice {
     private static final int GROUP_MIN_WOUNDED = 2;

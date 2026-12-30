@@ -16,8 +16,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
- * Map bodies for warlock pets, guardians, and totems so combat log packets have a real GUID
- * and UNIT_FIELD_SUMMONEDBY / CREATEDBY (CMaNGOS Pet::SetOwnerGuid / Totem::Create).
+ * Makes the creature on the map that stands for a pet, guardian or totem, with a number of its own and the marks of
+ * its owner, so that the client can show and target it (CMaNGOS Pet::SetOwnerGuid, Totem::Create).
+ *
+ * <p>Changes when: such a creature has to be made or marked in another way.
+ * <p>Works with: {@code PetEffects}, {@link PlayerSummons} and {@link HunterTame} (summon with it), {@link Pet} (what
+ * the creature stands for), {@link Guid} (its number), {@link FactorySelector} (its AI).
  */
 public final class PetBodies {
     /** Stay above typical spawn lows so a summon GUID does not replace a continent creature. */

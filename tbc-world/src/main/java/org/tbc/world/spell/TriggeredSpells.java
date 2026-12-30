@@ -12,9 +12,13 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Spell::EffectTriggerSpell: an effect that casts a second spell, such as the stun of Intercept. That spell is a cast of
- * its own, free and without cooldown. Who sends its packets depends on the caster, so the cast in progress sets the
+ * Spell::EffectTriggerSpell: an effect that casts a second spell, such as the stun of Intercept. That spell is a cast
+ * of its own, free and without cooldown. Who sends its packets depends on the caster, so the cast in progress sets the
  * {@link Caster}.
+ *
+ * <p>Changes when: the second spell gets its targets or its strength in another way.
+ * <p>Works with: {@link SpellCastFinish} (carries the cast out), {@link SpellRules} (which spells have one),
+ * {@link SpellBonusScaling} (spell power), {@link MeleeAbility} (a second spell that is a blow).
  */
 public final class TriggeredSpells {
     private static final int ATTR_EX3_REQUIRES_OFFHAND_WEAPON = 0x01000000;

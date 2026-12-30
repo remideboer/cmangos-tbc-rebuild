@@ -15,7 +15,14 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
-/** Builds a Creature from template + spawn row (equipment, EventAI, mana). */
+/**
+ * Makes a living creature out of its template and its row on the map: level, health, equipment, looks and AI.
+ *
+ * <p>Changes when: a creature needs something else from its template when it appears.
+ * <p>Works with: {@link ObjectMgr} (calls it), {@link CreatureTemplate} (the kind), {@link EventAiStore} and
+ * {@link ScriptRegistry} (its AI or script), {@link Factions} (whose friend it is), {@link SpellEngine} (the auras
+ * that it always has).
+ */
 final class CreatureSpawner {
     private final Map<Integer, CreatureTemplate> creatures;
     private final AtomicInteger nextCreatureLow;

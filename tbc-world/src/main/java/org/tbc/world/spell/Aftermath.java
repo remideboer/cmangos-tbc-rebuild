@@ -12,6 +12,11 @@ import java.util.function.BiConsumer;
 /**
  * What a spell of a player or companion does once it has landed and that no effect of its template mentions: OnHit,
  * OnAfterHit and OnEffectExecute of the class scripts of CMaNGOS.
+ *
+ * <p>Changes when: a class script of this kind is added or corrected.
+ * <p>Works with: {@link SpellCastFinish} (calls it after a landing), {@code CompanionBehavior} (the same for a
+ * companion), {@link ScriptedAmounts} (spells it recognizes), {@link ComboPoints} (points that come afterwards),
+ * {@link OneTarget} (what ends elsewhere).
  */
 public final class Aftermath {
     static final int SPELL_FAILED_NOTHING_TO_DISPEL = 0x51;

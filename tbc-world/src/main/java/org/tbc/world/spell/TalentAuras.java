@@ -24,9 +24,14 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Talents that give an aura for as long as something else lasts: a pet at your side (spell_pet_auras, Pet::CastPetAuras),
- * the Bestial Wrath of that pet, or stealth. And Cheat Death and Spirit of Redemption, which wait for a
- * deadly blow.
+ * Talents that give an aura for as long as something else lasts: a pet at your side (spell_pet_auras,
+ * Pet::CastPetAuras), the Bestial Wrath of that pet, or stealth. And Cheat Death and Spirit of Redemption, which wait
+ * for a deadly blow.
+ *
+ * <p>Changes when: a talent of this kind is added or corrected.
+ * <p>Works with: {@link SpellRules} (holds it), {@link PetSpells} (the pet at your side), {@link SetBonuses} (set
+ * bonuses that work this way), {@link SchoolAbsorbs} and {@code SpiritOfRedemption} (the deadly blow),
+ * {@link TriggeredSpells} (what it is worth).
  */
 public final class TalentAuras {
     private static final Logger log = LoggerFactory.getLogger(TalentAuras.class);

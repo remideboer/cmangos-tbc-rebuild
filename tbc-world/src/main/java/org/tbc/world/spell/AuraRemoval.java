@@ -10,7 +10,14 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
-/** Drop aura holders and their sheet modifiers. Interrupt flags follow CMaNGOS RemoveAurasWithInterruptFlags. */
+/**
+ * Takes an aura off a unit: its modifiers, its icon, and what depends on it (CMaNGOS RemoveAurasWithInterruptFlags and
+ * RemoveAura).
+ *
+ * <p>Changes when: something else has to be cleaned up with an aura. Why an aura ends is decided by its callers.
+ * <p>Works with: {@link AuraEndings}, {@link Channels} and {@link Forms} (some of the callers), {@link AuraSlots} (the
+ * icon), {@link DummySpells} and {@link ItemProcs} (auras with something of their own to clean up).
+ */
 public final class AuraRemoval {
 
     private AuraRemoval() {

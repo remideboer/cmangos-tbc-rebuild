@@ -19,6 +19,11 @@ import java.util.function.BiConsumer;
 /**
  * What ends an aura besides time: an attack, a cast, a step, water, a mount (Spell.dbc AuraInterruptFlags). Stealth
  * ends with a cast, unless the spell may be used while stealthed.
+ *
+ * <p>Changes when: something new has to end auras, or a flag gets another meaning.
+ * <p>Works with: {@link SpellRules} (holds it and passes on the steps of a player), {@link AuraRemoval} (takes the
+ * aura off), {@code Interactions} (talking and looting), {@code Instances} (another map), {@link MovementInfo}
+ * (whether a player swims or turns).
  */
 public final class AuraEndings {
     private static final Logger log = LoggerFactory.getLogger(AuraEndings.class);

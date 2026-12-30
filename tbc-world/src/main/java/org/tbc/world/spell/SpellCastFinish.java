@@ -19,7 +19,15 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
-/** Spell::cast after the cast bar: power, effects, SPELL_GO, logs, aura icons, channel start. */
+/**
+ * The moment a spell goes off: takes the power and the reagents, finds out who is hit, lets the effects work, and
+ * tells the clients (CMaNGOS Spell::cast).
+ *
+ * <p>Changes when: something else has to happen at that moment, or in another order.
+ * <p>Works with: {@link SpellEngine} (hands over the cast, and does the effects), {@link AreaTargets} (who is hit),
+ * {@link MeleeAbility} (spells that are a blow), {@link Procs} (auras that answer), {@link CastWire} (packets in the
+ * right order).
+ */
 final class SpellCastFinish {
     private static final int VICTORY_RUSH = 34428;
 

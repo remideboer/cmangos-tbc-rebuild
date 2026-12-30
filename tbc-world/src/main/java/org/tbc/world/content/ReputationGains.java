@@ -9,7 +9,13 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.ReputationRules;
 import org.tbc.world.net.wow8606.Opcodes;
 
-/** Reputation from kills, quests and spells. CMaNGOS Player::CalculateReputationGain and Player::RewardReputation. */
+/**
+ * Reputation from kills, quests and spells. CMaNGOS Player::CalculateReputationGain and Player::RewardReputation.
+ *
+ * <p>Changes when: a kill, quest or spell has to give another standing.
+ * <p>Works with: {@code KillRewardService}, {@link QuestGiver} and {@code MiscHandler} (report what a player did),
+ * {@link ReputationRules} (the tables), {@link ReputationMgr} (the standings of a player).
+ */
 public final class ReputationGains {
     private static final int GREEN_RANGE_60 = 12;
 

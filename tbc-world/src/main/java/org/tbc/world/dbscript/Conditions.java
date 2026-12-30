@@ -15,6 +15,10 @@ import java.util.function.IntPredicate;
 /**
  * CMaNGOS ConditionEntry::Meets for the condition types the server has state for. An id that is not loaded, a
  * type without support and a target of the wrong kind are all "not met", as in CMaNGOS.
+ *
+ * <p>Changes when: the server learns to check another kind of condition.
+ * <p>Works with: {@link Condition} (one row), {@link DbScriptData} (the rows), {@code LootTables},
+ * {@code GossipMenuFilter} and {@link AreaSpells} (ask it, as scripts do).
  */
 public final class Conditions {
     /** The auras of the Argent Dawn trinkets, which let undead drop Scourgestones. */

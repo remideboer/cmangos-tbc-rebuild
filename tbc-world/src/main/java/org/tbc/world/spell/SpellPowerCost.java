@@ -7,7 +7,12 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import java.util.function.BiConsumer;
 
 /**
- * CMaNGOS Spell::CheckPower / TakePower — cost after SPELLMOD_COST.
+ * What a spell costs in mana, rage, energy or health, after talents, and taking it (CMaNGOS Spell::CheckPower,
+ * TakePower).
+ *
+ * <p>Changes when: the price of a spell is worked out in another way.
+ * <p>Works with: {@link SpellEngine} (asks and pays), {@link SpellMods} (talents that make it cheaper),
+ * {@code ClasslessPowerAddon} (shows the bars of a Hero), {@code CompanionBehavior} (whether a companion can pay).
  */
 public final class SpellPowerCost {
     /** SharedDefines.h Powers: the spell is paid with health. */

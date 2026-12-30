@@ -13,8 +13,8 @@ import org.tbc.world.profession.CoinFromOre;
 import org.tbc.world.world.Broadcaster;
 
 /**
- * SPELL_EFFECT_TRANS_DOOR — CMaNGOS EffectTransmitted: GO in front of caster on the map.
- * Basic Campfire 818 → GO 29784 cooking SPELL_FOCUS.
+ * A spell that puts an object in front of the caster, such as a campfire or a portal (effect 50, CMaNGOS
+ * Spell::EffectTransmitted).
  */
 final class SpellTransmitted {
 

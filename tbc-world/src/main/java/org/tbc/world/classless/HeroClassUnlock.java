@@ -10,8 +10,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Server-owned Hero class unlock + per-spell follow-up quests. Unlock/follow-up state is
- * {@code rewardedQuests}.
+ * Which classes and spells a Hero has opened: a first lesson per class, and a quest for each spell after that. The
+ * finished quests are the memory; nothing else is saved.
+ *
+ * <p>Changes when: a class gets another first lesson or another quest.
+ * <p>Works with: {@code HeroClassSeed} (puts the quests and trainers in the world), {@link HeroStarterTrainers} (who
+ * gives the first lesson), {@link ClasslessTrainerPolicy} (what a trainer may teach).
  */
 public final class HeroClassUnlock {
     public static final int QUEST_HEROS_FIRST_LESSON = 90001;

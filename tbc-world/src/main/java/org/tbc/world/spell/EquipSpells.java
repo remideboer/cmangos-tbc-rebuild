@@ -16,6 +16,10 @@ import java.util.Set;
 /**
  * Reads the amounts out of the spells behind "Equip:" lines (CMaNGOS Player::ApplyEquipSpell). Only effects that are a
  * plain sum are read here.
+ *
+ * <p>Changes when: another line of an item has to count.
+ * <p>Works with: {@link Passives} (puts on the other lines), {@code WornAuras} (asks for the sums), {@link GearPower}
+ * (where it adds them).
  */
 public final class EquipSpells {
     private static final Logger log = LoggerFactory.getLogger(EquipSpells.class);

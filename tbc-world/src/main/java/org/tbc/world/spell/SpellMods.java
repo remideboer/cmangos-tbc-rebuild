@@ -21,6 +21,10 @@ import java.util.Map;
 /**
  * Auras 107 and 108: a talent, buff or item that changes some spells of its owner, such as the cast time of Fireball.
  * This class knows which spells each one covers and applies it; {@link SpellModifiers} holds those of one player.
+ *
+ * <p>Changes when: it changes which spells a modifier covers, or when a charge is spent.
+ * <p>Works with: {@link SpellModifiers} (the modifiers of one player), {@link SpellRules} (the families of spells),
+ * {@link AuraModifiers} (puts them on), {@link Procs} (spends a charge).
  */
 public final class SpellMods {
     private static final Logger log = LoggerFactory.getLogger(SpellMods.class);

@@ -3,7 +3,13 @@ package org.tbc.world.pvp;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
-/** Outdoor PvP from spec/05-domain/outdoor-pvp.md. World-state ids are spec ids. */
+/**
+ * What both sides fight for in the open world: towers, bastions and the sand of Silithus. The numbers of the world
+ * states are those of spec/05-domain/outdoor-pvp.md
+ *
+ * <p>Changes when: the rules or world states of an outdoor objective change.
+ * <p>Works with: {@code World} (keeps it), {@link PvpObjectives} (times and world states).
+ */
 public final class OutdoorPvp {
     public int silithyst;
     public int silithystAlliance;

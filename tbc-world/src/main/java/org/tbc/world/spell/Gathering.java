@@ -19,6 +19,10 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Chests, herbs and veins: what opens, what is in it and when it comes back.
+ *
+ * <p>Changes when: something opens, fills or comes back in another way. The kinds of locks are in {@link Locks}.
+ * <p>Works with: {@code InteractionHandler} and {@code CombatHandler} (a player who uses or opens it), {@link Locks}
+ * (whether it opens), {@code CreatureTickService} (brings it back in time), {@link GameObjectUse} (types and states).
  */
 public final class Gathering {
     /** loot.md client type for gather and skin windows. */

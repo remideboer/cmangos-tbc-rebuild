@@ -11,9 +11,14 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 
 /**
- * CMaNGOS spell_judgement (20271). The seal's third effect names the judgement spell.
- * Rank-1 hero seal 20154 has that effect cleared in spell_template; 21084 still points at 20187.
- * Seal of the Crusader ranks use CalculateSimpleValue(EFFECT_INDEX_2) → Judgement of the Crusader.
+ * The paladin's Judgement: it finds the seal, and casts the judgement that belongs to it (CMaNGOS spell_judgement,
+ * 20271). The seal's third effect names that spell. The seal stays afterwards; that is meant so on this server, see
+ * {@code Deviation.LASTING_SEALS}.
+ *
+ * <p>Changes when: a seal gets another judgement, or judging costs or leaves something else.
+ * <p>Works with: {@code DummyEffects} (calls it), {@link JudgementAuras} (judgements that stay on the enemy),
+ * {@link AuraRemoval} (the seal, when it does not last), {@link ItemProcs} (items that answer a judgement),
+ * {@code CompanionBehavior} (a companion that judges).
  */
 public final class Judgement {
     public static final int SPELL = 20271;

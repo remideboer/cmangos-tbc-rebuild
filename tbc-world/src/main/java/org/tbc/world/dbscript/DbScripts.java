@@ -16,7 +16,15 @@ import org.tbc.world.world.World;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Starts the dbscripts_on_* of the running world and carries out their steps (ScriptAction::HandleScriptStep). */
+/**
+ * Starts the dbscripts_on_* of the running world and carries out their steps (ScriptAction::HandleScriptStep).
+ *
+ * <p>Changes when: a new kind of step comes, or a script starts in another way. What the steps do is in the classes
+ * named Commands.
+ * <p>Works with: {@link DbScriptEngine} (keeps the time of the steps), {@link DbScriptStore} (the steps from the
+ * database), {@link ScriptTargets} (who acts on whom), {@link FlowCommands}, {@link MoveCommands} and
+ * {@link WorldCommands} (do a step, as their siblings do).
+ */
 public final class DbScripts {
     private static final Logger log = LoggerFactory.getLogger(DbScripts.class);
     private static final Set<Integer> REPORTED = ConcurrentHashMap.newKeySet();

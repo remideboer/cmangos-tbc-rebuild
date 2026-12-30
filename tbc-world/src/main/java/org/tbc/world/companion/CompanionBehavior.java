@@ -50,7 +50,13 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * PetAI-shaped companion tick: follow left OOC; chase + auto-cast + melee in combat.
+ * What a companion does at every step: follows its owner in peace, and in a fight walks to the enemy, strikes, shoots
+ * and casts by itself, after the example of CMaNGOS PetAI.
+ *
+ * <p>Changes when: a companion has to move or fight in another way. Which spell it takes is chosen in
+ * {@code CompanionActionSelector}, on whose order it acts in {@link CompanionOrders} (docs/split-candidates.md).
+ * <p>Works with: {@link Companion} (whom it plays), {@code CompanionActionSelector} (the next spell),
+ * {@link HealerPlace} (where a healer stands), {@link MotionMaster} (moves the body), {@link SpellEngine} (casts).
  */
 public final class CompanionBehavior {
     /**

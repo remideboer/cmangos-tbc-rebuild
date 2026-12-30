@@ -11,6 +11,10 @@ import java.util.function.IntUnaryOperator;
  * spawn_group / spawn_group_spawn / spawn_group_entry (cMaNGOS SpawnGroupEntry): at most {@code maxCount}
  * members of a group are up at the same time. Not modelled: WorldState conditions, squads,
  * linked groups, member Chance.
+ *
+ * <p>Changes when: the tables say something new about groups. Who comes up when is in {@link SpawnGroupRotation}.
+ * <p>Works with: {@link ObjectMgr} (holds it), {@link SpawnLoader} (fills it), {@link SpawnGroupRotation},
+ * {@code Allies} and {@code Formation} (use the groups), {@link CreatureLinks} (ties between single creatures).
  */
 public final class SpawnGroups {
     public static final int TYPE_CREATURE = 0;

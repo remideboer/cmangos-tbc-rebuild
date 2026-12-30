@@ -18,6 +18,10 @@ import java.util.function.BiConsumer;
  * and the owner's group (the companion is not a group member). Throttled per companion
  * ({@link CompanionCalloutConfig#checkIntervalMs}), once per trigger per {@link CompanionCalloutConfig#cooldownMs},
  * and re-armed only after the value rose above threshold + margin.
+ *
+ * <p>Changes when: a companion has to warn for something else, or tell it in another way.
+ * <p>Works with: {@link CompanionCalloutConfig} (when to warn), {@link CompanionBehavior} (calls it every step),
+ * {@code ChatHandler} (makes the name known to the client), {@code TextEmotes} (/oom and /healme).
  */
 public final class CompanionCallouts {
     /** EmotesText.dbc (2.4.3): OOM, HEALME. */

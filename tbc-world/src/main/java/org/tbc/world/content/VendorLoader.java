@@ -10,10 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * SQL load of the vendor family: npc_vendor / npc_vendor_template (slot-ordered first, then plain) and
- * creature_template.VendorTemplateId. Carved from ObjectMgr in refactoring plan cycle 4.2.
- */
+/** Reads from the database what vendors sell, in the order of the window where the table has it. */
 final class VendorLoader {
     private static final Logger log = LoggerFactory.getLogger(VendorLoader.class);
     private final ObjectMgr m;

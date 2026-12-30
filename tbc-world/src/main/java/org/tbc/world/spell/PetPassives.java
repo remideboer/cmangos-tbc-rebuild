@@ -28,9 +28,14 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * "Tamed Pet Passive" (Pet::LearnPetPassives): the passive spells of a family of pets. Some make a cat bite harder than
- * a boar; most are worth nothing by themselves, and the talents of the owner give them their amount, such as Unleashed
- * Fury and Unholy Power. CreatureFamily.dbc has the skill lines of a family, and SkillLineAbility.dbc their spells.
+ * "Tamed Pet Passive" (Pet::LearnPetPassives): the passive spells of a family of pets. Some make a cat bite harder
+ * than a boar; most are worth nothing by themselves, and the talents of the owner give them their amount, such as
+ * Unleashed Fury and Unholy Power. CreatureFamily.dbc has the skill lines of a family, and SkillLineAbility.dbc their
+ * spells.
+ *
+ * <p>Changes when: another passive spell of a pet has to count.
+ * <p>Works with: {@link SpellRules} (holds it), {@link Pet} (what it puts them on), {@link SpellMods} (talents of the
+ * owner), {@code SkillLineAbility} and {@link DbcFile} (which spells a family has).
  */
 public final class PetPassives {
     private static final Logger log = LoggerFactory.getLogger(PetPassives.class);

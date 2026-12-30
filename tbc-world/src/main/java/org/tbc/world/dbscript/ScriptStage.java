@@ -14,7 +14,14 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-/** What scripts left running on one map: summoned creatures, pending despawns, open doors and walks with a relay. */
+/**
+ * What scripts left running on one map: summoned creatures, pending despawns, open doors and walks with a relay.
+ *
+ * <p>Changes when: something else that a script started has to be ended later.
+ * <p>Works with: {@link GameMap} (holds one per map), {@link MoveCommands} (a walk with something at its end),
+ * {@link NpcEvents} and {@link CreatureCasts} (tell an AI about its summons), {@link ScriptSpace} (takes creatures off
+ * the map).
+ */
 public final class ScriptStage {
     record Arrival(int relay, Entity target) {
     }

@@ -9,9 +9,12 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 
 /**
- * SQL load of the creature family: creature_template (column-set fallbacks), equipment, MinLevelMana,
- * creature_model_info and the creature / gameobject loot templates. Carved from ObjectMgr in refactoring
- * plan cycle 4.2.
+ * Reads everything about kinds of creatures from the database: the templates, equipment, models, mana, and what is on
+ * their corpses. Tries again with fewer columns when an older database lacks some.
+ *
+ * <p>Changes when: a creature needs another column.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link CreatureTemplate}
+ * (one kind), {@link LootLoader} and {@link CreatureArmorLoader} (tables with a rule of their own).
  */
 final class CreatureLoader {
     private static final Logger log = LoggerFactory.getLogger(CreatureLoader.class);

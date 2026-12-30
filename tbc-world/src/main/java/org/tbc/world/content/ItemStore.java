@@ -9,7 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.LongSupplier;
 
-/** CMaNGOS CanStoreNewItem / StoreNewItem — stack then backpack. */
+/**
+ * Puts new items in the bags of a player: first on top of what is there, then in an empty place, and says why when it
+ * does not fit (CMaNGOS Player::CanStoreNewItem, StoreNewItem).
+ *
+ * <p>Changes when: it changes where a new item ends up, or how many of it somebody may have.
+ * <p>Works with: {@link ItemTemplate} (stack size and maximum), {@link StoredItem} (what became of it),
+ * {@link RandomProperties} (rolls "of the Bear"), {@link ItemVisuals} (fills in the item).
+ */
 public final class ItemStore {
     private static final int EQUIP_ERR_CANT_CARRY_MORE_OF_THIS = 17;
     public static final int EQUIP_ERR_INVENTORY_FULL = 50;

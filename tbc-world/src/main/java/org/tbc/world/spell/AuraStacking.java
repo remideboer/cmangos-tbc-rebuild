@@ -25,6 +25,11 @@ import java.util.Map;
 /**
  * Which auras end when a new one lands, and when the new one does not land because something stronger is there: one
  * aura, blessing and curse of each caster, one armor, one flask, one rank (Unit::RemoveNoStackAurasDueToAuraHolder).
+ *
+ * <p>Changes when: another rule decides what goes together.
+ * <p>Works with: {@link SpellRules} (asks it at every new aura), {@link AuraPairs} (whether two effects go together),
+ * {@link Judgement} (one seal at a time), {@link OneTarget} (one sheep at a time), {@link SpellBook} (ranks of one
+ * spell).
  */
 public final class AuraStacking {
     private static final Logger log = LoggerFactory.getLogger(AuraStacking.class);

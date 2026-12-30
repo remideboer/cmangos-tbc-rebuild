@@ -3,8 +3,12 @@ package org.tbc.world.classless;
 import org.tbc.world.content.LevelStats;
 
 /**
- * Hero unspent/spent ability points. Budget is the sum of race-average stat
- * increases between levels; level-1 starting stats are not part of the pool.
+ * The stat points that a Hero has earned and spent. A level gives as many as the races gain on average; what a
+ * character starts with is not in it.
+ *
+ * <p>Changes when: a Hero has to earn or spend points in another way.
+ * <p>Works with: {@link LevelStats} (what a level is worth), {@code HeroStatsPersist} (saves them),
+ * {@link ClasslessPowerAddon} (shows and spends them).
  */
 public final class HeroStatAllocation {
     public static final int STR = 0;

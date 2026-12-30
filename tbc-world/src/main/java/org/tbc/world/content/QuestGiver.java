@@ -26,8 +26,15 @@ import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellReagents;
 
 /**
- * Quest giver: CMSG_QUESTGIVER_* dialog, quest log slots, objective credit and rewards
- * (CMaNGOS QuestHandler.cpp / Player.cpp quest methods). Split out of Content; Content is the facade.
+ * The quests of a player from start to end: what a giver offers, taking one, the log, counting kills and items, and
+ * the reward (CMaNGOS QuestHandler.cpp and the quest part of Player.cpp). It is a class of its own behind
+ * {@link Content}.
+ *
+ * <p>Changes when: a quest is taken, counted or kept in another way; also when rewards do (docs/split-candidates.md).
+ * Who may take one is in {@link QuestTerms}, the end in {@link QuestDesk}.
+ * <p>Works with: {@link QuestTemplate} and {@link QuestExtras} (what a quest asks), {@link QuestTerms} (who may take
+ * it), {@link QuestDesk} (handing it in), {@link QuestWindows} (what the client shows), {@link QuestCredits} (kills
+ * and used objects).
  */
 final class QuestGiver {
 

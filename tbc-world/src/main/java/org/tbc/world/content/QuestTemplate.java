@@ -1,6 +1,12 @@
 package org.tbc.world.content;
 
-/** quest_template row used by query/log/giver. */
+/**
+ * What a quest asks and gives, as {@code quest_template} has it. Texts, rewards and terms that came later are in
+ * {@link QuestPage} and {@link QuestExtras}.
+ *
+ * <p>Changes when: a quest needs a field that nearly every reader uses.
+ * <p>Works with: {@link QuestLoader} (fills it), {@link QuestGiver} and {@link QuestQuery} (read it).
+ */
 public record QuestTemplate(int id, String title, int minLevel, int type, int rewMoney, String details, String objectives,
                            int reqCreatureOrGOId1, int reqCreatureOrGOCount1, int reqItemId1, int reqItemCount1,
                            int questLevel, int rewMoneyMaxLevel, int rewItemId1, int rewItemCount1,

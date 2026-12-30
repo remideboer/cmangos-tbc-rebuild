@@ -7,8 +7,15 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 
 /**
- * Runtime companion: offline character snapshot driven through the owner's pet protocol.
- * No WorldSession on the snapshot. World body is a map Creature near the owner.
+ * One companion of a player: a character of the same account that is not logged in, and plays along through the pet
+ * protocol. Its {@code snapshot} is the character, a Player without a connection; its {@code worldBody} is a Creature
+ * near the owner, which moves and fights.
+ *
+ * <p>Changes when: a companion has to remember something else while it is out. What it does is in
+ * {@link CompanionBehavior}.
+ * <p>Works with: {@link CompanionService} (summons it and sends it away), {@link CompanionBehavior} (plays it),
+ * {@link CompanionSheet} (keeps the stats of the body right), {@link CompanionRole} (tank, healer or damage),
+ * {@link CastClock} (its running cast).
  */
 public final class Companion {
     private final long sourceGuid;

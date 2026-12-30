@@ -19,8 +19,13 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 
 /**
- * Melee-landing procs: Seal of Righteousness holy damage, aura 42 swing triggers, and
- * CURRENT_MELEE_SPELL finish (Heroic Strike path).
+ * What a landed swing sets off: the holy damage of Seal of Righteousness, the auras that cast at a swing, and the
+ * ability that waited for this swing, such as Heroic Strike.
+ *
+ * <p>Changes when: a swing has to set off something else. The auras in general are in {@link Procs}.
+ * <p>Works with: {@link SpellEngine} (calls it at a swing), {@link MeleeAbility} (the ability that waited),
+ * {@link Procs} (the other auras), {@link MainhandWeaponStats} (speed and damage of the weapon), {@link SpellCleu}
+ * (the combat log).
  */
 final class SpellMeleeProcs {
     private static final Logger log = LoggerFactory.getLogger(SpellMeleeProcs.class);

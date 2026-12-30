@@ -11,9 +11,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Rogue combo points (CMaNGOS NeedsComboPoints, CalculateSpellEffectValue,
- * CalculateSpellDuration, Spell::cast clear). Warrior Overpower uses the same
- * attribute: the point comes from {@link org.tbc.world.combat.Reactives} when the target dodges.
+ * The combo points of a rogue or cat: who gets them, on whom they stand, and what a finishing move makes of them in
+ * damage, duration and energy (CMaNGOS NeedsComboPoints, CalculateSpellEffectValue, CalculateSpellDuration). Overpower
+ * of a warrior works with the same means: its point comes from {@link org.tbc.world.combat.Reactives} when the target
+ * dodges.
+ *
+ * <p>Changes when: a finishing move counts its points in another way.
+ * <p>Works with: {@link SpellEngine} (asks it at a cast), {@link Aftermath} (points after a landing),
+ * {@link SpellMods} (talents), {@link PowerBars} (energy that comes back).
  */
 final class ComboPoints {
     /** SpellDefines.h SPELL_ATTR_EX_FINISHING_MOVE_DAMAGE. */

@@ -12,7 +12,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Loads {@link RoleProfile} YAML from {@code content/companions/roles/}; falls back to defaults. */
+/**
+ * Loads {@link RoleProfile} YAML from {@code content/companions/roles/}; falls back to defaults.
+ *
+ * <p>Changes when: the file of a role gets another field, or comes from another place.
+ * <p>Works with: {@link CompanionActionSelector} (asks for a profile), {@link RoleProfile} (what it fills),
+ * {@link AbilityTag} (order of preference in the file).
+ */
 public final class RoleProfileLoader {
     private static final Logger log = LoggerFactory.getLogger(RoleProfileLoader.class);
     private static final Map<CompanionRole, RoleProfile> CACHE = new ConcurrentHashMap<>();

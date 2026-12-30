@@ -14,6 +14,10 @@ import java.util.stream.IntStream;
  * The aura effects whose modifiers hold on one unit, per spell. A holder can carry fewer effects than the spell has
  * (another effect went to the caster, or the unit is immune to it), and a stacking spell carries one more per
  * application. Whatever was put on is what comes off again.
+ *
+ * <p>Changes when: it changes what has to be remembered to take an aura off exactly as it was put on.
+ * <p>Works with: {@code Unit} (holds one), {@link AuraModifiers} (puts on and takes off), {@code AuraPersist} (saves
+ * it at logout), {@link ScaledFields} (fields under a percentage).
  */
 public final class AppliedAuras {
     /** {@code index} is the place of the effect in the spell: 0, 1 or 2. */

@@ -15,7 +15,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
-/** ScriptAction::GetScriptProcessTargets: who acts and on whom, after the buddy search and the data flags. */
+/**
+ * ScriptAction::GetScriptProcessTargets: who acts and on whom, after the buddy search and the data flags.
+ *
+ * <p>Changes when: the database can name the parties of a step in a new way.
+ * <p>Works with: {@link DbScripts} (asks it before every step), {@code DbScriptStore} (the step with its flags),
+ * {@link SpawnGroups} (a buddy from a group), {@link ScriptSpace} (how far a buddy may be).
+ */
 final class ScriptTargets {
     static final int BUDDY_AS_TARGET = 0x001;
     static final int REVERSE_DIRECTION = 0x002;

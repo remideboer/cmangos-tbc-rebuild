@@ -17,7 +17,14 @@ import org.tbc.world.world.World;
 
 import java.util.stream.IntStream;
 
-/** Steps that change how a unit looks, speaks, stands or fights. */
+/**
+ * Steps that change how a unit looks, speaks, stands or fights.
+ *
+ * <p>Changes when: a script has to change something else about a unit.
+ * <p>Works with: {@link DbScripts} (calls it for a step), {@link ScriptTargets} (which unit), {@link DbScriptData}
+ * (the lines to choose from), {@link ScriptSpace} (shows it to who is near), {@code CreatureCasts} and
+ * {@code CrowdControl} (take off auras with it).
+ */
 public final class UnitCommands {
     private static final int UNIT_BYTE1_FLAG_FLY_ANIM = 0x02;
     private static final int FLAG_REMOVE = 0;

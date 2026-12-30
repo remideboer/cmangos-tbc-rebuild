@@ -1,6 +1,13 @@
 package org.tbc.world.content;
 
-/** Fallback ChrRaces / ChrClasses when DataDir DBC is not extracted. 8606 ids only. */
+/**
+ * The races and classes that the server knows, with their side and which class goes with which race. Used when the
+ * client files ChrRaces.dbc and ChrClasses.dbc are not there. Only numbers of the 8606 client.
+ *
+ * <p>Changes when: a race may be another class, as the Hero may be of every race.
+ * <p>Works with: {@code CharacterHandler} and {@code CharacterCreate} (whether a choice exists),
+ * {@code ClasslessConfig} (the number of the Hero).
+ */
 public final class ChrStatic {
     public record Race(int id, int faction, int modelM, int modelF, int teamLang, int cinematic, int expansion) {}
     public record Clazz(int id, int powerType) {}

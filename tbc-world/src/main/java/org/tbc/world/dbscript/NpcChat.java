@@ -15,7 +15,13 @@ import org.tbc.world.world.World;
 
 import java.nio.charset.StandardCharsets;
 
-/** CMaNGOS DoDisplayText / WorldObject::Monster* — NPC speech, its sound and its emote. */
+/**
+ * CMaNGOS DoDisplayText / WorldObject::Monster* — NPC speech, its sound and its emote.
+ *
+ * <p>Changes when: a line of an NPC has to reach others, or the client has to get it in another way.
+ * <p>Works with: {@code CreatureCasts} (what an AI says), {@link BroadcastText} (the line, its sound and emote),
+ * {@link ScriptSpace} (who is near enough), {@link UnitCommands} (does the emote).
+ */
 public final class NpcChat {
     /** Chat.h ChatMsg. */
     public static final int MONSTER_SAY = 0x0C;

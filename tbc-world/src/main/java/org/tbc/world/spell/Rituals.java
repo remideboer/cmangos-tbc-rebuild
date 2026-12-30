@@ -25,8 +25,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * GAMEOBJECT_TYPE_SUMMONING_RITUAL: a portal of a warlock or mage, or an altar, that does its work once enough people of the
- * group take part. The companions of whoever takes part help by themselves (custom): docs/features/rituals-with-companions.md.
+ * GAMEOBJECT_TYPE_SUMMONING_RITUAL: a portal of a warlock or mage, or an altar, that does its work once enough people
+ * of the group take part. The companions of whoever takes part help by themselves (custom):
+ * docs/features/rituals-with-companions.md.
+ *
+ * <p>Changes when: a ritual needs other people, or does something else at its end.
+ * <p>Works with: {@link SpellRules} (puts the portal down), {@code MovementEffects} and {@link Harvest} (the summons,
+ * and its conditions), {@link Companion} (helps by itself), {@link GameObjectUse} (flags of the portal).
  */
 public final class Rituals {
     public static final int TYPE_RITUAL = 18;

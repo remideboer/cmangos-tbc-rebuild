@@ -29,9 +29,15 @@ import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 /**
- * Enchants on items: poisons, oils and stones that wear off, and the lasting ones of enchanters. SpellItemEnchantment.dbc
- * says what an enchant adds, which spell it casts and how often. Control flow from CMaNGOS Spell::EffectEnchantItemPerm,
- * EffectEnchantItemTmp, Player::ApplyEnchantment, CastItemCombatSpell and UpdateEnchantTime.
+ * Enchants on items: poisons, oils and stones that wear off, and the lasting ones of enchanters.
+ * SpellItemEnchantment.dbc says what an enchant adds, which spell it casts and how often. Control flow from CMaNGOS
+ * Spell::EffectEnchantItemPerm, EffectEnchantItemTmp, Player::ApplyEnchantment, CastItemCombatSpell and
+ * UpdateEnchantTime.
+ *
+ * <p>Changes when: an enchant can do something new, or wears off in another way.
+ * <p>Works with: {@link ChanceOnHit} (lines of the weapon itself), {@link ShamanWeapons} (enchants of a shaman),
+ * {@link MeleeAbility} (a poison that is a blow), {@code AuraPulseService} (lets them wear off), {@link DbcFile}
+ * (reads the enchants).
  */
 public final class WeaponEnchants {
     private static final Logger log = LoggerFactory.getLogger(WeaponEnchants.class);

@@ -18,7 +18,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Where a healer stands in a fight (D-92). See docs/features/companion-healer-stands-back.md. */
+/**
+ * Keeps a healer at a distance in a fight: near enough to heal, out of reach of the enemy, and in sight of who needs
+ * it (D-92). docs/features/companion-healer-stands-back.md
+ *
+ * <p>Changes when: a healer has to stand somewhere else.
+ * <p>Works with: {@link CompanionBehavior} (asks before it walks to an enemy), {@link CompanionActionSelector} (how
+ * far its heals reach), {@link CompanionApproach} (a way around a wall), {@link SurfaceQuery} (whether it can stand
+ * there), {@link MotionMaster} (goes there).
+ */
 final class HealerPlace {
     /** An engaged enemy closer than this makes it step back. */
     static final float TOO_CLOSE = 10f;

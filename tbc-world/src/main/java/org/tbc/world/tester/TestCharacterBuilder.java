@@ -30,7 +30,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Turns a freshly created level 1 character into the one the roster describes. */
+/**
+ * Turns a freshly created level 1 character into the one the roster describes.
+ *
+ * <p>Changes when: a test needs something else on its character.
+ * <p>Works with: {@link TestAccountService} (its only caller), {@link TestCharacter} (the description),
+ * {@link TrainerSpell} (all lessons up to the level), {@link EquipRules} (wears the gear),
+ * {@link ClasslessCharacterPolicy} (a Hero).
+ */
 final class TestCharacterBuilder {
     private static final int TRAINER_TYPE_CLASS = 0;
     private static final int SKILL_SLOTS = 127;

@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** TaxiPath.dbc and TaxiPathNode.dbc: the lines that flights follow, and the mount of each start. */
+/** The lines that flights follow, from TaxiPath.dbc and TaxiPathNode.dbc, and the mount of each start. */
 public final class TaxiRoutes {
     private static final Logger log = LoggerFactory.getLogger(TaxiRoutes.class);
     /** TaxiNodes.dbc: MountCreatureID[2], first the Horde and then the Alliance. */

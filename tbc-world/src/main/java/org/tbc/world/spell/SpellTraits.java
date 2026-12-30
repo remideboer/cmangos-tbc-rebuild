@@ -19,7 +19,13 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Whether a spell can crit and how haste works on it, by its damage class and attributes in spell_template. */
+/**
+ * Whether a spell can crit and how haste works on it, by its damage class and attributes in spell_template.
+ *
+ * <p>Changes when: spells crit or speed up in another way.
+ * <p>Works with: {@link CritRules} (chance and damage), {@link SpellMods} (talents), {@link MeleeAbility},
+ * {@link Reflection} and {@link SpellResists} (ask it), {@link FreeEquipment} (untrained gear lowers the chance).
+ */
 public final class SpellTraits {
     private static final Logger log = LoggerFactory.getLogger(SpellTraits.class);
 

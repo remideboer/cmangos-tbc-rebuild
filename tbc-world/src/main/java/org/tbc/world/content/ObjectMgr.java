@@ -31,7 +31,16 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.LongSupplier;
 
-/** ObjectMgr: playercreateinfo, creatures, gossip, quests from tbc-db. */
+/**
+ * Everything that the database says about the game, in memory: templates of creatures, items, objects and quests,
+ * spawns, menus, trainers, vendors and what a new character gets (CMaNGOS ObjectMgr). Loading, seeds and rules are in
+ * classes of their own; this one keeps the tables and answers questions about them.
+ *
+ * <p>Changes when: a new table is kept in memory. More rules do not belong here: it stands against its limit in
+ * {@code ArchitectureRulesTest}.
+ * <p>Works with: {@link ObjectMgrLoad} (fills it), {@link CreatureSpawner}, {@link LootTables},
+ * {@link EquippedItemBonuses} and {@link CreateItemApplier} (rules that it passes questions on to).
+ */
 public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, ItemCatalog, QuestCatalog, SpawnCatalog {
     private static final int GOSSIP_MAX_MENU_ITEMS = 32;
     static final int GOSSIP_OPTION_GOSSIP = 1;

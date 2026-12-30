@@ -8,8 +8,12 @@ import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
 /**
- * Pushes mana/rage/energy to the HeroPowerBars client AddOn via LANG_ADDON whispers
- * (TBC UnitRage/UnitEnergy stay empty when primary power is mana).
+ * The conversation with our own add-on for the Hero: mana, rage and energy side by side, and the stat points. The
+ * original client shows only one kind of power, so it goes through hidden chat messages.
+ *
+ * <p>Changes when: the add-on gets a new command or shows something new. Both sides have to change together.
+ * <p>Works with: {@code ChatHandler} (passes on the messages), {@link ClasslessCharacterPolicy} (whether this is a
+ * Hero), {@link HeroStatAllocation} and {@link HeroStatResetCost} (the points and the price to take them back).
  */
 public final class ClasslessPowerAddon {
     public static final String PREFIX = "HeroPowerBars";

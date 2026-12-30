@@ -10,8 +10,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * DurabilityCosts.dbc × DurabilityQuality.dbc. Player::DurabilityRepair.
- * In-memory seed is 8606 item level 2 (Worn Shortsword) plus the quality table.
+ * What it costs to repair an item: a price for each level and kind of item, times a factor for its quality
+ * (DurabilityCosts.dbc, DurabilityQuality.dbc; CMaNGOS Player::DurabilityRepair). Without the files it only knows
+ * level 2, that of the Worn Shortsword.
+ *
+ * <p>Changes when: repairing gets another price.
+ * <p>Works with: {@code InventoryHandler} (asks the price), {@link ObjectMgrLoad} (loads it), {@link DbcFile} (reads
+ * the files).
  */
 public final class DurabilityCosts {
     private static final Logger log = LoggerFactory.getLogger(DurabilityCosts.class);

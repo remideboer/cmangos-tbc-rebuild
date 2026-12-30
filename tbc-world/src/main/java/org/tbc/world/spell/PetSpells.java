@@ -25,7 +25,13 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell. */
+/**
+ * What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell.
+ *
+ * <p>Changes when: a pet learns or forgets in another way, or its bar changes.
+ * <p>Works with: {@link Pet} (what it knows), {@link PetHandlerBar} (the places on the bar), {@link PetCare} (training
+ * points), {@link SpellBook} (ranks, and what the client hears), {@code PetCombat} (uses a spell).
+ */
 public final class PetSpells {
     private static final Logger log = LoggerFactory.getLogger(PetSpells.class);
     static final int TARGET_UNIT_CASTER_PET = 5;

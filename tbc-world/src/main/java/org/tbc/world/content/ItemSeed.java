@@ -3,8 +3,12 @@ package org.tbc.world.content;
 import org.tbc.world.spell.SpellEngine;
 
 /**
- * Hard-coded item_template rows the in-memory world seeds without a DB (CMaNGOS item_template
- * subset). Pure factories: each call returns a fresh {@link ItemTemplate}.
+ * The items that the server knows without a database, written out by hand after {@code item_template}. Every call
+ * makes a new {@link ItemTemplate}, so that a test cannot spoil that of another.
+ *
+ * <p>Changes when: a test or an own feature needs an item that is not here.
+ * <p>Works with: {@link WorldDefaultsSeed} and {@link HeroClassSeed} (choose from it), {@link ItemTemplate} (what it
+ * makes).
  */
 public final class ItemSeed {
 

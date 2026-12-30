@@ -7,8 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * In-memory seed of the classless Hero starter paths: one trainer per class with its unlock quest,
- * three follow-up quests, quest items and spawns (refactoring plan cycle 4.1, carved from ObjectMgr).
+ * Puts the first lessons of the Hero in the world, with or without a database: for each class a trainer, the quest
+ * that opens the class, three quests after it, and their items (custom).
+ *
+ * <p>Changes when: a class gets another first lesson, or an NPC of it stands somewhere else.
+ * <p>Works with: {@link WorldDefaultsSeed} (calls it), {@code HeroClassUnlock} (the numbers, and what a quest opens),
+ * {@code HeroStarterTrainers} (who stands where), {@link ItemSeed} (the items), {@link ObjectMgr} (keeps it all).
  */
 final class HeroClassSeed {
     private final ObjectMgr m;

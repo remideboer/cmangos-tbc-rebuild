@@ -28,7 +28,14 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 /**
- * Builds a {@link CompanionCombatContext} and delegates to the companion's role strategy.
+ * The next spell of a companion that acts by itself: gathers what is on its bar and around it, and lets the strategy
+ * of its role choose.
+ *
+ * <p>Changes when: a choice needs to know something else about the situation. The choice itself is in
+ * {@link RoleStrategies}.
+ * <p>Works with: {@code CompanionBehavior} (asks it), {@link CompanionCombatContext} (the situation it hands over),
+ * {@link RoleStrategies} (choose), {@link CompanionBuffPolicy} (a buff when there is nothing better),
+ * {@link DummySpells} (spells whose effect is hidden in a script).
  */
 public final class CompanionActionSelector {
     private static final Set<AbilityTag> HEALS = Set.of(AbilityTag.HEAL, AbilityTag.HOT);

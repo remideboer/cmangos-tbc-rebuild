@@ -16,7 +16,14 @@ import org.tbc.world.world.World;
 import java.util.EnumSet;
 import java.util.Set;
 
-/** A spell its player clicked on the bar of a companion: cast at once, or as soon as the companion can. */
+/**
+ * A spell its player clicked on the bar of a companion: cast at once, or as soon as the companion can.
+ *
+ * <p>Changes when: an order has to be refused, delayed or carried out in another way.
+ * <p>Works with: {@code PetHandler} (passes on the click), {@link CompanionBehavior} (carries it out when it can),
+ * {@link CompanionAbilityTags} (whether a friend or an enemy is the target), {@link CompanionForms} and
+ * {@link CompanionTools} (orders with rules of their own).
+ */
 public final class CompanionOrders {
     private static final Set<AbilityTag> HOSTILE = EnumSet.of(AbilityTag.SCHOOL_DAMAGE, AbilityTag.WEAPON_DAMAGE,
             AbilityTag.PERIODIC_DAMAGE, AbilityTag.TAUNT);

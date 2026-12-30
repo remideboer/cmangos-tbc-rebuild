@@ -34,8 +34,14 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Validate, summon, desummon, and persist offline-character companions.
- * Pet packet handlers stay thin — domain lives here.
+ * The companions of all players: who may be summoned, putting them on the map and taking them off, their seat and
+ * role, and saving the party. The packets of the pet bar and the add-on come in elsewhere and end here.
+ *
+ * <p>Changes when: the rules for summoning, dismissing or keeping companions change. How one behaves is in
+ * {@link CompanionBehavior}.
+ * <p>Works with: {@link Companion} (what it makes), {@link CompanionPartyAddon} (tells the client),
+ * {@link PetHandlerBar} (the first bar), {@link CompanionSheet} (prepares the stats), {@link CompanionConfig} (whether
+ * and how many).
  */
 public final class CompanionService {
     /** Compact roster row for CompanionPartyBar (name + portrait fields). */

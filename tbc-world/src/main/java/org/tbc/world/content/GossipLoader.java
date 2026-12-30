@@ -10,9 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SQL load of the gossip family (points_of_interest, gossip_menu, gossip_menu_option, creature GossipMenuId,
- * npc_text) with the same column fallbacks as CMaNGOS ObjectMgr::LoadGossip*. Carved from ObjectMgr in
- * refactoring plan cycle 4.2.
+ * Reads menus, options, NPC texts and points on the map from the database, with fewer columns when an older database
+ * lacks some (CMaNGOS ObjectMgr::LoadGossipMenu and its siblings).
+ *
+ * <p>Changes when: a menu needs another column.
+ * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link GossipMenuItem},
+ * {@link NpcText} and {@link PointOfInterest} (the rows).
  */
 final class GossipLoader {
     private static final Logger log = LoggerFactory.getLogger(GossipLoader.class);

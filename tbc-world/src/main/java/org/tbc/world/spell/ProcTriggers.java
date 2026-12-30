@@ -12,6 +12,10 @@ import java.util.Map;
 /**
  * The spells for which Unit::HandleProcTriggerSpellAuraProc does not simply cast EffectTriggerSpell: another spell, a
  * value that follows the blow, or one more condition.
+ *
+ * <p>Changes when: such a spell is added or corrected.
+ * <p>Works with: {@link Procs} (asks what to cast), {@link ProcRules} (whether it answers at all), {@link DummyProcs}
+ * and {@link ItemProcs} (give their answer in the same form).
  */
 final class ProcTriggers {
     /** What to cast; {@code value} 0 leaves the spell its own, and {@code self} null leaves the target to the spell.

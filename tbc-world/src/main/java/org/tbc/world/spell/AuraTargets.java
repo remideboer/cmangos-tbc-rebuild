@@ -12,7 +12,14 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Who each effect of a spell is meant for, and from that whether its aura is a buff or a debuff. */
+/**
+ * Who each effect of a spell is meant for, and from that whether its aura is a buff or a debuff.
+ *
+ * <p>Changes when: the database gets another way to say whom an effect is meant for.
+ * <p>Works with: {@link AuraSlots} (the side of the icons), {@link AuraPairs} and {@link AuraStacking} (buffs and
+ * debuffs), {@code CompanionOrders} (whether a companion can aim it at an enemy), {@link PetSpells} (spells meant for
+ * the pet).
+ */
 public final class AuraTargets {
     private static final Logger log = LoggerFactory.getLogger(AuraTargets.class);
 

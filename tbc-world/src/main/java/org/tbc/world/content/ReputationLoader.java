@@ -10,7 +10,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.ReputationRules;
 
-/** Fills {@link ReputationRules} from faction_store and the reputation tables; a missing table leaves its part empty. */
+/**
+ * Fills {@link ReputationRules} from faction_store and the reputation tables; a missing table leaves its part empty.
+ *
+ * <p>Changes when: a table about factions gets another column.
+ * <p>Works with: {@code WorldBootstrap} (calls it), {@link ReputationRules} (what it fills).
+ */
 public final class ReputationLoader {
     private static final Logger log = LoggerFactory.getLogger(ReputationLoader.class);
     private static final int COLUMNS = 4;

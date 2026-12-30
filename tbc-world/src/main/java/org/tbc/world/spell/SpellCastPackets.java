@@ -5,7 +5,14 @@ import java.util.Map;
 
 import org.tbc.common.WowBuffer;
 
-/** SMSG_SPELL_START / GO / miss / heal / non-melee damage wire codecs. */
+/**
+ * Writes what clients see of a cast: start, launch, a miss, healing and damage (SMSG_SPELL_START, SMSG_SPELL_GO and
+ * the combat log). Knows no rules of spells.
+ *
+ * <p>Changes when: the layout of one of these packets turns out to be different.
+ * <p>Works with: {@link SpellCastTargets} (the block with the targets), {@link SpellCastFinish}, {@link MeleeAbility}
+ * and {@link Drains} (send them).
+ */
 final class SpellCastPackets {
     private static final int CAST_FLAG_AMMO = 0x20;
     /** SpellDefines.h CAST_FLAG_UNKNOWN7: the first guid is the cast item, which starts its cooldown in the client. */

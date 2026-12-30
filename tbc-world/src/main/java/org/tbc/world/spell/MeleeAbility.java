@@ -21,9 +21,13 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * An instant melee ability or a shot (DmgClass melee and ranged) of a player, companion or hunter pet. Control flow from CMaNGOS:
- * MeleeSpellHitResult rolls once for the whole spell, EffectWeaponDmg adds every weapon effect into one hit,
- * CalculateSpellDamage rolls the crit and takes armor off. Other creatures still use the plain effect handlers.
+ * An instant melee ability or a shot (DmgClass melee and ranged) of a player, companion or hunter pet. Control flow
+ * from CMaNGOS: MeleeSpellHitResult rolls once for the whole spell, EffectWeaponDmg adds every weapon effect into one
+ * hit, CalculateSpellDamage rolls the crit and takes armor off. Other creatures still use the plain effect handlers.
+ *
+ * <p>Changes when: an ability is rolled, added up or shown in another way. An ordinary swing is in {@link MeleeTable}.
+ * <p>Works with: {@link AbilityTable} (rolls it), {@link CritRules} (critical hits), {@link SpellMods} (talents),
+ * {@link ScriptedAmounts} (abilities with a formula of their own), {@link SpellCastPackets} (the packets).
  */
 public final class MeleeAbility {
     private static final int ATTR_NO_ACTIVE_DEFENSE = 0x00200000;

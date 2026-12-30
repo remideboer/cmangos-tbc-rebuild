@@ -23,7 +23,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
-/** Spell.dbc Reagent / ReagentCount — CheckItems + TakeReagents for every spell of a player. */
+/**
+ * The materials that a spell uses up: whether the player has them, and taking them (Spell.dbc Reagent; CMaNGOS
+ * Spell::CheckItems, TakeReagents).
+ *
+ * <p>Changes when: materials are checked or taken in another way.
+ * <p>Works with: {@link SpellEngine} (asks and takes), {@link SpellCreateItem} (whether the result fits in the bags),
+ * {@code ItemHandover} and {@link PetCare} (take items out of the bags with it), {@link SpellCastFail} (says what is
+ * missing).
+ */
 public final class SpellReagents {
 
     private static final Logger log = LoggerFactory.getLogger(SpellReagents.class);

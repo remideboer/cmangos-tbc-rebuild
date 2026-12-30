@@ -7,7 +7,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.DbPool;
 
-/** SQL and seed pass for {@link ObjectMgr#load}. Log category stays {@code ObjectMgr}. */
+/**
+ * The order in which {@link ObjectMgr} is filled from the database, and the switch to the built-in rows where a table
+ * is missing. Its log lines carry the name {@code ObjectMgr}.
+ */
 final class ObjectMgrLoad {
     private static final Logger log = LoggerFactory.getLogger(ObjectMgr.class);
 

@@ -24,6 +24,11 @@ import java.util.function.BiConsumer;
  * Talents, buffs and gear that watch some spells of their owner. SPELL_AURA_ADD_TARGET_TRIGGER casts a second spell on
  * whoever the first one hit (Spell::ProcSpellAuraTriggers); SPELL_AURA_OVERRIDE_CLASS_SCRIPTS only has a number, and
  * the server knows what it stands for (the class scripts of CMaNGOS).
+ *
+ * <p>Changes when: a talent of this kind is added or corrected.
+ * <p>Works with: {@link SpellRules} (calls it at a cast and at a hit), {@link TriggeredSpells} (casts the second
+ * spell), {@link SpellMods} (which spells are watched), {@link Forms} (talents about forms), {@link ProcRules} (its
+ * chance).
  */
 public final class SpellWatchers {
     private static final Logger log = LoggerFactory.getLogger(SpellWatchers.class);

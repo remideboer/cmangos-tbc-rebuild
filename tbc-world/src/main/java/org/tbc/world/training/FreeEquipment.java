@@ -18,6 +18,11 @@ import java.util.Map;
 /**
  * Custom: everyone can wear everything, and training makes it work. Off unless mangosd.conf turns it on.
  * A Hero keeps rules of its own. docs/features/free-equipment-and-proficiency.md
+ *
+ * <p>Changes when: it changes what untrained gear costs, or how somebody trains for it.
+ * <p>Works with: {@code EquipRules} (may this be worn), {@code EquippedItemBonuses}, {@code MeleeTable} and
+ * {@code MeleeAbility} (what untrained gear is worth less), {@link WeaponSkills} (the skill of a weapon),
+ * {@link ClasslessCharacterPolicy} (a Hero has rules of its own).
  */
 public final class FreeEquipment {
     public static final String ENABLE = "FreeEquipment.Enable";

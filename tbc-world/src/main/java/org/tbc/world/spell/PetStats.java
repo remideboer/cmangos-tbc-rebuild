@@ -22,7 +22,13 @@ import java.util.Map;
 import java.util.NavigableMap;
 import java.util.TreeMap;
 
-/** Pet::InitStatsForLevel and InitPetCreateSpells: what a demon or a tamed beast is worth at its level. */
+/**
+ * Pet::InitStatsForLevel and InitPetCreateSpells: what a demon or a tamed beast is worth at its level.
+ *
+ * <p>Changes when: a pet has other stats or first spells at its level.
+ * <p>Works with: {@link SpellRules} (holds it), {@link Pet} (what it fills), {@link PetScaling} (adds the share of the
+ * owner), {@link DbcFile} (which spells belong to a kind of pet).
+ */
 public final class PetStats {
     private static final Logger log = LoggerFactory.getLogger(PetStats.class);
     /** pet_levelstats has one row per level for all beasts. */

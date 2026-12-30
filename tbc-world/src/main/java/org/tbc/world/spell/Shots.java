@@ -20,7 +20,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
-/** The shots and throws of a player: what they need, what they use up, and Steady Shot. */
+/**
+ * The shots and throws of a player: what they need, what they use up, and Steady Shot.
+ *
+ * <p>Changes when: a shot needs, costs or does something else.
+ * <p>Works with: {@link MeleeAbility} (rolls and adds it up), {@link RangedGear} (weapon and ammunition),
+ * {@link WandShot} (the shot of a wand), {@link SpellRules} (asks it at a cast).
+ */
 public final class Shots {
     private static final Logger log = LoggerFactory.getLogger(Shots.class);
     private static final int FAMILY_HUNTER = 9;

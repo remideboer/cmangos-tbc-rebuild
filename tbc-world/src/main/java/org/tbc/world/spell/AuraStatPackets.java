@@ -9,7 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** Sheet UNIT_FIELD updates after an aura modifier lands or drops. */
+/**
+ * Sends the numbers of the character sheet that an aura changed when it came or went.
+ *
+ * <p>Changes when: an aura changes a field that the client does not get yet.
+ * <p>Works with: {@link SpellEngine} (calls it), {@link AuraEngine} (the kinds of auras), {@link UpdateBuilder}
+ * (writes the fields).
+ */
 final class AuraStatPackets {
     private AuraStatPackets() {}
 

@@ -11,7 +11,15 @@ import org.tbc.world.world.CreatureCasts;
 
 import java.util.List;
 
-/** One creature and the script that listens to it. */
+/**
+ * One creature and the script that listens to it.
+ *
+ * <p>Changes when: a script has to hear another event, or a creature with a script takes part in a fight in another
+ * way.
+ * <p>Works with: {@link ScriptHost} (calls the script for it), {@link ScriptSpec} (which events the script wants),
+ * {@link ScriptedStance} (what the script changed about its fight), {@link ScriptTimers} and {@link ScriptTalk} (its
+ * timers and conversations), {@link CreatureCasts} (does what the script asks).
+ */
 public final class ScriptedNpc implements NpcScript {
     final Creature creature;
     final ScriptSpec spec;

@@ -22,7 +22,14 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** NPC vendor: CMSG_LIST_INVENTORY / CMSG_BUY_ITEM(_IN_SLOT) and the SMSG_LIST_INVENTORY encoding (split out of Content). */
+/**
+ * Buying from a vendor: the list with prices and stock, and the purchase itself. Selling and repairing are in
+ * {@code InventoryHandler}.
+ *
+ * <p>Changes when: the list is shown, or a purchase is checked or paid, in another way.
+ * <p>Works with: {@link Content} and {@link Gossip} (open it), {@link NpcAccess} (is the vendor near and willing),
+ * {@link ReputationPrices} (discount), {@link ObjectMgr} (what is for sale, and room in the bags).
+ */
 final class Vendor {
 
     /** Quest-log hook after a purchase lands in the bags (Content.itemAddedQuestCheck). */

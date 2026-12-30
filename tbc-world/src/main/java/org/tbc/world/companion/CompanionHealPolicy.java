@@ -13,7 +13,12 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 /**
- * Companion EFFECT_HEAL triage: OOC regen vs cast, self before others unless one is in danger, mana efficiency / reserve.
+ * Whether a heal is worth its mana, and who needs it most: the companion itself before others, unless somebody is in
+ * danger. Keeps mana for later, and in peace leaves small wounds to time.
+ *
+ * <p>Changes when: companions have to heal earlier, later, or somebody else first.
+ * <p>Works with: {@code HealChoice} and {@code RoleStrategies} (ask it), {@link CompanionBuffPolicy} (shares its
+ * measure of a dangerous fight), {@link CompanionAbilityTags} (what is an emergency heal).
  */
 public final class CompanionHealPolicy {
     /** OOC with no hostiles nearby: need at least this missing fraction (else spirit regen). */

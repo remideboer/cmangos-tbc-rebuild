@@ -9,8 +9,12 @@ import java.util.TreeSet;
 import java.util.function.IntPredicate;
 
 /**
- * CMaNGOS WorldObject::m_GCDCatMap (global cooldown per StartRecoveryCategory) and m_cooldownMap
- * (RecoveryTime per spell id, CategoryRecoveryTime per Spell.dbc / item_template category).
+ * What a unit has to wait for: the global cooldown for each group of spells, and the cooldown of a spell and of its
+ * category (CMaNGOS WorldObject::m_GCDCatMap, m_cooldownMap).
+ *
+ * <p>Changes when: spells have to keep each other waiting in another way.
+ * <p>Works with: {@code Player} (holds one), {@link SpellCategories} (which spells and items share a cooldown),
+ * {@link CastReadiness} and {@link SpellEngine} (ask and start it).
  */
 public final class SpellCooldowns {
     /** Spell.dbc StartRecoveryCategory shared by almost every player spell. */

@@ -2,7 +2,14 @@ package org.tbc.world.spell;
 
 import org.tbc.common.WowBuffer;
 
-/** CMSG read vs SMSG write are different (spell.md). Slice 7: SELF and UNIT* guids. */
+/**
+ * The targets of a cast: a unit, an object, an item, a place or a name. Reads them as the client sends them and writes
+ * them as the client expects them, which is not the same (spell.md).
+ *
+ * <p>Changes when: the client turns out to send or expect them in another way.
+ * <p>Works with: {@code CombatHandler} (reads them from a cast), {@link SpellCastPackets} (writes them),
+ * {@link AreaTargets} (starts from the place).
+ */
 public final class SpellCastTargets {
     public static final int UNIT = 0x00000002;
     public static final int ITEM = 0x00000010;

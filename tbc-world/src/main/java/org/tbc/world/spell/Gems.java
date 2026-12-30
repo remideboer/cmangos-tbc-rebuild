@@ -16,8 +16,12 @@ import java.util.Map;
 import java.util.function.IntFunction;
 
 /**
- * Gems in sockets. GemProperties.dbc gives a gem its color and enchant; SpellItemEnchantmentCondition.dbc says which other
- * gems a meta gem asks for. CMaNGOS Item::GemsFitSockets and Player::EnchantmentFitsRequirements.
+ * Gems in sockets. GemProperties.dbc gives a gem its color and enchant; SpellItemEnchantmentCondition.dbc says which
+ * other gems a meta gem asks for. CMaNGOS Item::GemsFitSockets and Player::EnchantmentFitsRequirements.
+ *
+ * <p>Changes when: the files of the client describe gems in another way. Putting one in is in {@code SocketHandler}.
+ * <p>Works with: {@code SocketHandler} (asks which gem fits), {@link SpellRules} (holds it), {@link ItemTemplate}
+ * (colors of the sockets), {@link DbcFile} (reads the files).
  */
 public final class Gems {
     private static final Logger log = LoggerFactory.getLogger(Gems.class);

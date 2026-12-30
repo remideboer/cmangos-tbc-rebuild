@@ -10,8 +10,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Items whose spell does nothing by itself: the script behind it picks another spell, by chance, gender, race or place,
- * or takes the creature away. From CMaNGOS Spell::EffectDummy and Spell::EffectScriptEffect.
+ * Items whose spell does nothing by itself: the script behind it picks another spell, by chance, gender, race or
+ * place, or takes the creature away. From CMaNGOS Spell::EffectDummy and Spell::EffectScriptEffect.
+ *
+ * <p>Changes when: an item of this kind is added or corrected.
+ * <p>Works with: {@link DummySpells} (its only caller), {@link TriggeredSpells} (casts the spell that was chosen).
  */
 final class ItemTricks {
     private static final int EXPEDITION_FLARE = 32027;

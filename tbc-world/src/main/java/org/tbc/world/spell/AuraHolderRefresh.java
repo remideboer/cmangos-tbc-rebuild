@@ -5,9 +5,9 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
- * SpellAuraHolder: one timed entry per spell id. Extra effects from putTemplate
- * (durationMs 0) only attach modifiers. Re-cast of the primary refreshes expire/nextTick.
- * Area auras with DBC permanent (durationMs 0) keep expireAtMs 0 — no 30 s fallback.
+ * What a new cast does to an aura that is already there: one timed entry per spell, whose time and ticks start again
+ * (CMaNGOS SpellAuraHolder). Further effects of the same spell only add modifiers. An area aura without a duration has
+ * no end.
  */
 final class AuraHolderRefresh {
 

@@ -12,6 +12,11 @@ import java.util.function.IntFunction;
 /**
  * Whether a player may wear an item. CMaNGOS Player::CanEquipItem, CanUseItem and CanUnequipItem; every answer is an
  * InventoryResult of Item.h.
+ *
+ * <p>Changes when: another condition decides whether something can be worn.
+ * <p>Works with: {@code InventoryHandler} (asks it before every change of gear), {@link EquipSlots} (which places suit
+ * an item), {@link FreeEquipment} (a setting that lets everyone wear everything), {@link ClasslessCharacterPolicy} (a
+ * Hero), {@link ReputationPrices} (items that ask for a standing).
  */
 public final class EquipRules {
     public static final int OK = 0;

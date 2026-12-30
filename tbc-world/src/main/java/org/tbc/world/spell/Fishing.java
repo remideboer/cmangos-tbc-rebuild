@@ -25,6 +25,10 @@ import java.util.function.IntBinaryOperator;
 /**
  * Fishing: the spell throws a bobber on the water and channels. After a while a fish bites, and a click within five
  * seconds takes it out of the zone or out of a school next to the bobber.
+ *
+ * <p>Changes when: fishing has to go in another way.
+ * <p>Works with: {@link SpellRules} (starts the cast), {@code FishingWaters} (where water is), {@link LootBag} (the
+ * catch), {@link WeaponSkills} (the pole), {@link SummonedObjects} (takes the bobber away).
  */
 public final class Fishing {
     static final int SPELL_FAILED_LINE_OF_SIGHT = 0x2C;
