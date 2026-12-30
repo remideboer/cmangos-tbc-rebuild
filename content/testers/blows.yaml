@@ -65,4 +65,6 @@ characters:
     level: 28                                             # still low enough for VanCleef to notice at 12 yards, without a wall
     at: {map: 36, x: -85.0, y: -830.0, z: 39.6, o: 1.80}  # Captain Greenskin passes here 40 seconds after the login
     zone: 1581
+    # Tank plate: without it three men killed the warrior in eight seconds, dazed on the way back (round 30).
+    items: [32375, 30987, 30998, 30991, 34488, 30995, 34560, 34433, 30985]
     bar: [6603]                                           # Attack

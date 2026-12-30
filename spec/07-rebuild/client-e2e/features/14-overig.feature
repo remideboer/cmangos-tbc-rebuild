@@ -2681,7 +2681,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Almoner met de knop Attack op Mograine stuur
       Dan loopt alleen Almoner naar hem toe en slaat hij
 
-    @TC-6.494 @handmatig
+    @TC-6.494 @auto
     Scenario: Een healer die wordt aangevallen, zoekt de tank op
       Gegeven "Penitent" op tester33 staat in de kapel, met "Deacon", "Almoner", "Sexton" en "Verger" als companions
       En Deacon, Almoner en Sexton hebben de rol Healer, en Deacon heeft Fade met autocast aan op zijn balk
@@ -2694,7 +2694,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Deacon Stay geef en hij wordt aangevallen
       Dan blijft hij staan waar hij staat
 
-    @TC-6.495 @handmatig
+    @TC-6.495 @auto
     Scenario: Een tankende companion haalt een vijand van de healer af
       Gegeven "Penitent" op tester33 staat in de kapel, met "Beadle", "Deacon", "Almoner" en "Sexton" als companions
       En Beadle heeft de rol Tank en Taunt met autocast aan op zijn balk, en de andere drie hebben de rol Healer
@@ -2704,7 +2704,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En gebruikt Beadle Taunt niet op een vijand die hem al slaat
       En gaat hij daarna verder met de vijand die ik aanval
 
-    @TC-6.496 @handmatig
+    @TC-6.496 @auto
     Scenario: Na Fade komt mijn dreiging terug
       Gegeven "Fadeaway" op tester35 staat bij een Theramore Combat Dummy
       Als ik Shadow Word: Pain op de dummy gebruik, tot hij uitgewerkt is wacht en ".threat" typ
@@ -3013,7 +3013,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als het gevecht voorbij is
       Dan loop ik weer
 
-    @TC-6.498 @handmatig
+    @TC-6.498 @auto
     Scenario: Het vinkje in het spel
       Gegeven "Stroller" op tester31 staat ten noorden van Goldshire op lopen
       Als ik bij Interface Options, AddOns, "Run in Combat" het vinkje uitzet en een vijand aanval
@@ -3176,7 +3176,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat er geen brief bij de minimap
       En staat er in logs/world.log geen regel met "is not loaded"
 
-    @TC-6.500 @handmatig @warlock
+    @TC-6.500 @auto @warlock
     Scenario: De imp van een trainer is vriendelijk en van het level van de trainer
       Gegeven "Newling" op tester35, level 1, staat in Northshire Abbey bij Dane Winslow
       Als ik wacht tot de Imp Minion van Dane Winslow verschijnt
@@ -3196,7 +3196,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Super Healing Potion oppak met een klik en daarna op Haversack klik
       Dan heeft Haversack ook de drankjes
 
-    @TC-6.509 @handmatig
+    @TC-6.509 @auto
     Scenario: Een item of een deel van een stapel op het portret laten vallen
       Gegeven "Almsgiver" op tester38 heeft Haversack opgeroepen
       Als ik Roasted Quail op het portret van Haversack loslaat
@@ -3204,14 +3204,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik met Shift en een klik twee Super Healing Potions afsplits en die op het portret loslaat
       Dan houd ik er drie over en heeft Haversack er twee
 
-    @TC-6.510 @handmatig
+    @TC-6.510 @auto
     Scenario: Een companion met volle tassen weigert
       Gegeven "Almsgiver" op tester38 heeft Packmule opgeroepen, wiens rugzak vol Soul Shards zit
       Als ik Roasted Quail op Packmule of op zijn portret loslaat
       Dan zegt Packmule in de groepschat "No room in my bags for that."
       En ligt het voedsel nog in mijn rugzak
 
-    @TC-6.511 @handmatig
+    @TC-6.511 @auto
     Scenario: Het ruilvenster zegt het ook, en ruilt uit een extra tas
       Gegeven "Almsgiver" op tester38 heeft Packmule opgeroepen
       Als ik in het ruilvenster Roasted Quail aan Packmule aanbied en de ruil accepteer
@@ -3223,28 +3223,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Companions gebruiken wat in hun tassen zit
 
-    @TC-6.501 @handmatig @companion
+    @TC-6.501 @auto @companion
     Scenario: Een companion drinkt een potion in nood
       Gegeven personage "Barkeep" op tester37 heeft companion "Swiller" met twee Healing Potions, op 24 yard van een Hulking Mountain Lion
       Als ik Swiller laat aanvallen en niet genees
       Dan drinkt Swiller een Healing Potion zodra zijn health onder 35 procent komt, en dat staat in het gevechtslog
       En drinkt hij de tweede pas na de cooldown, met de melding "Swiller drinks the last Healing Potion."
 
-    @TC-6.502 @handmatig @companion
+    @TC-6.502 @auto @companion
     Scenario: Een companion neemt voor het gevecht een elixer en stat food
       Gegeven personage "Provider" op tester37 staat bij Brother Danil
       Als ik companion "Rucksack" oproep en vijf seconden stilsta
       Dan heeft Rucksack de buff van Elixir of Ogre's Strength en gaat hij zitten eten
       En heeft hij na tien seconden Well Fed en staat hij op
 
-    @TC-6.503 @handmatig @companion
+    @TC-6.503 @auto @companion
     Scenario: Een companion trekt betere gear aan en laat die zien
       Gegeven personage "Provider" op tester37 heeft companion "Rucksack", die een Tarnished Chain Vest draagt
       Als ik hem via Trade in het menu van zijn portret de Polished Scale Vest geef
       Dan lees ik "Rucksack puts on Polished Scale Vest."
       En zie ik het nieuwe vest op zijn lichaam zonder hem opnieuw op te roepen
 
-    @TC-6.504 @handmatig @companion
+    @TC-6.504 @auto @companion
     Scenario: Gear die soulbound wordt, wacht op mijn toestemming
       Gegeven personage "Provider" op tester37 heeft Rucksack net de Polished Scale Vest gegeven
       Als ik hem de Shining Silver Breastplate geef
@@ -3252,7 +3252,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Wear upgrades kies in het menu van zijn portret
       Dan draagt hij de Shining Silver Breastplate
 
-    @TC-6.505 @handmatig @companion
+    @TC-6.505 @auto @companion
     Scenario: Companions verkopen hun grijze spullen als ik een vendor open
       Gegeven personage "Provider" op tester37 heeft companion "Rucksack" met twaalf grijze voorwerpen
       Als ik het venster van Brother Danil open
@@ -3266,7 +3266,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt de companion die er het meest aan heeft het voorwerp en trekt het na het gevecht aan
       En blijft het op het lijk liggen, met een melding, als ik er zelf het meest aan heb
 
-    @TC-6.507 @handmatig
+    @TC-6.507 @auto
     Scenario: Ik word zelf Well Fed
       Gegeven personage "Provider" op tester37 heeft Spicy Crawdad
       Als ik die eet en tien seconden blijf zitten

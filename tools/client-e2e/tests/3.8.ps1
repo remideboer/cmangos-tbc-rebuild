@@ -2,7 +2,7 @@
 $enemy = 'Mr. Smite'; $friend = 'Deckhand'
 @{
     Account = 'tester13'; Character = 'Shipmate'; NeedsCommit = '260a714d'
-    Place = @{ map = 36; x = -26; y = -792; radius = 4; fix = 'Only a new start of the world puts the character back.' }
+    Place = @{ map = 36; x = -29; y = -798; radius = 4; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 240
     Patience = 5 # his crew can still fight: no logout, the client is closed
     Casts = $false

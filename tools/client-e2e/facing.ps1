@@ -7,7 +7,7 @@ function StepsBack([int] $left, [string[]] $packets) {
 }
 # A step that steers by itself, or a test in which the player turns away on purpose (Facing = $false), is left alone.
 function MayTurn($definition, $step) {
-    $definition.Facing -ne $false -and $step -and !@($step.Keys | Where-Object { $_ -match '^[ADQE](:|$)' }).Count
+    $definition.Facing -ne $false -and $step -and !$step.Toward -and !@($step.Keys | Where-Object { $_ -match '^[ADQE](:|$)' }).Count
 }
 # Spells that were refused because something stands between, and during which step. Since 7b4767fb the server looks at walls (D-60).
 function NoSight($lines) {

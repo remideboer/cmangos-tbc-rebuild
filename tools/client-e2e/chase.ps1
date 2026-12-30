@@ -10,6 +10,25 @@ function ChaseLine([int] $step, $place) {
     'chase step={0} at={1} me={2}/{3} who={4}' -f $step, $place.now, ([double] $place.x).ToString('0.0', $c), ([double] $place.y).ToString('0.0', $c), ($who -join ',')
 }
 
+# How many yards higher everybody stands who is after the player.
+function AboveLine([int] $step, $place) {
+    $c = [cultureinfo]::InvariantCulture
+    'above step={0} at={1} who={2}' -f $step, $place.now, (@($place.attackers | Where-Object { $_ } | ForEach-Object { '{0}/{1}' -f $_.name, ([double] $_.z - [double] $place.z).ToString('0.0', $c) }) -join ',')
+}
+
+# Where the player and the companions stand.
+function SpotsLine([int] $step, $place) {
+    $c = [cultureinfo]::InvariantCulture
+    $me = [pscustomobject]@{ name = 'me'; x = $place.x; y = $place.y }
+    'spots step={0} at={1} who={2}' -f $step, $place.now, (@(@($me) + @($place.companions) | Where-Object { $_ -and $null -ne $_.x } | ForEach-Object {
+        '{0}/{1}/{2}' -f $_.name, ([double] $_.x).ToString('0.0', $c), ([double] $_.y).ToString('0.0', $c) }) -join ',')
+}
+
+# How many stacks and worn items each companion has.
+function GoodsLine([int] $step, $place) {
+    'goods step={0} at={1} who={2}' -f $step, $place.now, (@($place.companions | Where-Object { $_ } | ForEach-Object { "$($_.name)/$($_.items)" }) -join ',')
+}
+
 # The companions beside a fight: health, mana and yards from the player. A lost fight tells by it whether the healers were empty or away.
 function PartyLine([int] $step, $place) {
     $c = [cultureinfo]::InvariantCulture

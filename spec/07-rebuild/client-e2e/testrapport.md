@@ -490,7 +490,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.512b | De bemanning op de loopplank raakt mij niet op de richel eronder | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.512b | De bemanning op de loopplank raakt mij niet op de richel eronder | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Shadowfang Keep als eigen dungeon
 
@@ -1180,9 +1180,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.488 | Frenzied Regeneration zet rage om in health | automatisch | ✅ pass | c8fed60 | 10 keer 250 health, elke seconde, voor 10 rage per keer | Bevestigt de reparatie van D-89. De eerste keer deed het script de rusting niet uit. De tweede keer kwamen de heals 2,9 s te laat en daarna drie tegelijk in de client aan (20261230-080300), terwijl de server vlak doorliep (hoogste tick 16,5 ms) en er een zoekopdracht op de schijf liep; met dezelfde controle slaagde de derde keer |
 | TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ✅ pass | c8fed60 | De healers blijven achter, helen, en rennen weg als ze zelf worden aangevallen | Gespeeld en gemeld door Rémi. Bevestigt de reparatie van D-92. De knop Attack op Almoner is niet genoemd en staat nu apart in TC-6.490b |
 | TC-6.490b | Een healer die ik zelf op een vijand stuur, gaat wel | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.495 | Een tankende companion haalt een vijand van de healer af | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.496 | Na Fade komt mijn dreiging terug | handmatig | ⬜ niet uitgevoerd |  |  | D-96: hersteld in `3f64785a` |
+| TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.495 | Een tankende companion haalt een vijand van de healer af | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.496 | Na Fade komt mijn dreiging terug | automatisch | ⬜ niet uitgevoerd |  |  | D-96: hersteld in `3f64785a` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1260,7 +1260,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.498 | Het vinkje in het spel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.498 | Het vinkje in het spel | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.499 | Het vinkje in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
@@ -1288,28 +1288,28 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.492 | Een personage komt na een herstart compleet terug | handmatig | ⬜ niet uitgevoerd |  |  | D-94: hersteld in `198ac38e` |
 | TC-6.493 | Een nieuw personage erft niets van een verwijderd personage | handmatig | ⬜ niet uitgevoerd |  |  | D-95: hersteld in `198ac38e` |
 | TC-6.493b | Een nieuw gemaakt testpersonage krijgt de post van zijn voorganger niet | automatisch | ✅ pass | 964eeab | Bidder had voor de herstart post, en is na de herstart opnieuw gemaakt zonder post; geen regel met "is not loaded" in world.log | Met 6.493b-before ervoor (20261230-193037) |
-| TC-6.500 | De imp van een trainer is vriendelijk en van het level van de trainer | handmatig | ⬜ niet uitgevoerd |  |  | D-97: hersteld in `b428dbe8` |
+| TC-6.500 | De imp van een trainer is vriendelijk en van het level van de trainer | automatisch | ⬜ niet uitgevoerd |  |  | D-97: hersteld in `b428dbe8` |
 
 **Een companion neemt aan wat ik op hem laat vallen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.510 | Een companion met volle tassen weigert | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | handmatig | ⬜ niet uitgevoerd |  |  | D-99: hersteld in `32fd8bab`. D-100: hersteld in `32fd8bab` |
+| TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.510 | Een companion met volle tassen weigert | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | automatisch | ⬜ niet uitgevoerd |  |  | D-99: hersteld in `32fd8bab`. D-100: hersteld in `32fd8bab` |
 
 **Companions gebruiken wat in hun tassen zit**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.501 | Een companion drinkt een potion in nood | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.503 | Een companion trekt betere gear aan en laat die zien | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.501 | Een companion drinkt een potion in nood | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.507 | Ik word zelf Well Fed | handmatig | ⬜ niet uitgevoerd |  |  | D-98: hersteld in `87bb6840`. D-102: hersteld in `d84833ea` |
+| TC-6.507 | Ik word zelf Well Fed | automatisch | ⬜ niet uitgevoerd |  |  | D-98: hersteld in `87bb6840`. D-102: hersteld in `d84833ea` |
 
 ### Scarlet Monastery als eigen dungeon
 

@@ -1,13 +1,13 @@
 # Client tests of bosses from close by, each beside its boss. Login tester13, same password as tester.
 account: tester13
 characters:
-  # Six yards from Mr. Smite. Level 70 with a level 34 weapon, so that every phase is seen.
+  # On the deck, six yards from Mr. Smite: a hole in the floor is north of him. Level 70 with a level 34 weapon, so that every phase is seen.
   - name: Shipmate
     tests: "3.8, 3.9"
     race: human
     class: paladin
     level: 70
-    at: {map: 36, x: -26.0, y: -792.0, z: 20.5, o: 5.2}
+    at: {map: 36, x: -29.0, y: -798.0, z: 19.4, o: 0.1}
     zone: 1581
     spells: [199]                                         # Two-Handed Maces
     items: [13045, 30991, 30995]                          # Viscous Hammer; plate, for the blows of four in its back

@@ -413,6 +413,25 @@ Round 30 is the first one on the split spell code and with the normal run of 7 y
 for one, and slow ticks that were more than half for creatures, sessions or companions. A definition with `Files = $true` gets that. A pause that only the client saw is
 `INCONCLUSIVE`: another client that starts takes the disk and the processor.
 
+New for round 31:
+
+| Test | What | Seconds | Order |
+|---|---|---|---|
+| `6.500` | The imp of a warlock trainer is friendly and does not strike (D-97) | 100 | |
+| `6.512b` | Bilgerat falls from the gangway and nobody strikes through the floor (D-101) | 60 | |
+| `6.494` | Also `6.495`: a healer that is attacked goes to the tank, and the tank takes over | 140 | needs the whole chapel: after a second start of the world, never after `9.7` |
+| `6.496` | Threat goes down with Fade and comes back after ten seconds (D-96) | 150 | |
+| `6.497`, `6.498` | A walking character runs in a fight; with the box of `RunInCombat` off it does not | 200 and 180 | one of them after the second start: both fight the same Defias Cutpurse |
+| `6.501` | A companion in need drinks a potion | 330 | |
+| `6.502`, `6.503`, `6.505` | An elixir and food; better gear, also row 6.504; the junk of a companion | 90, 110, 90 | in this order, once after a start |
+| `6.507` | The player gets Well Fed, with stamina and spirit (D-98, D-102) | 70 | once an hour |
+| `6.510`, `6.511`, `6.509` | A companion with full bags refuses; the trade window; giving on the portrait | 90, 130, 90 | in this order, once after a start |
+
+Round 31 has these and the five that round 30 did not decide: `6.472`, `7.7`, `9.7` with row 9.10, `3.8` and `6.377 -Runs 5`. It begins with `6.491` (D-93), and after a second start of the
+world come `6.494` and `6.498`; those two have no place in the column `round`, because the check of the round does not know a second start.
+`6.498` needs the add-on `RunInCombat`. `6.503`, `6.509`, `6.510` and `6.511` need the `CompanionPartyBar` of `content/addons`. Without them these say `INCONCLUSIVE`.
+By hand stay `6.499` (the launcher), `6.504` and `6.508` as far as they need the mouse, `6.506` (loot of a boss) and `6.512`.
+
 **Nine out of ten.** A script that has to win its fight (`strike` in `scenarios.csv`) is played ten times by `ClientScenarioTest`, each time with other
 blows and with the pace of the runner, and has to win nine of them. Round 27 lost the chapel of `9.7` after two rehearsals that went well: without
 Consecration the group loses there ten times out of ten, with it seven out of ten were won, and since the warrior has Mortal Strike and Whirlwind ten
@@ -960,6 +979,9 @@ database file is a snapshot, so a spawn that changed later is not in it.
 `contact` says what the character does at the enemy: `none`, `leave` (it stays where it is), `meet` (it stands beside the enemy and
 is struck, with the second at which that begins) or `strike`. `heals` is the spell with which the script heals it. `|` stands
 between two names when the world chooses one of them at its start.
+
+A step with `Toward` goes after a name once a second: the nearest creature that is after the player, or else a companion, such as the one that
+strikes the enemy. The world tells where they stand (`attackers` and `companions` of inspect_player). It stops at arm's length and faces them.
 
 A step with `Route` walks past a list of points before its keys (`route.ps1`): the runner asks the world where the character stands and
 which way it looks, turns and walks, and looks again. The same points are in `walks`, and the check wants a floor under each and no

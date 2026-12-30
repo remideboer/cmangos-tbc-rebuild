@@ -102,7 +102,7 @@ Functionaliteit: De Deadmines als eigen dungeon
 
   Regel: Niemand slaat door een vloer
 
-    @TC-6.512b @handmatig
+    @TC-6.512b @auto
     Scenario: De bemanning op de loopplank raakt mij niet op de richel eronder
       Gegeven "Bilgerat" op tester25 valt bij het inloggen van de loopplank van het schip op de richel eronder
       En Mr. Smite en zijn bemanning staan ruim zes yard hoger en hebben mij gezien

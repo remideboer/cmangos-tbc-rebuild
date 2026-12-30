@@ -169,6 +169,45 @@ local function press(button, what)
     return true
 end
 
+-- An item from the bags onto something, as with the mouse: the first press of the key takes it up, the second one drops it, later ones do nothing.
+-- where is portrait1 to portrait4 of CompanionPartyBar, target for the frame of the target, trade for its window, or pack for the first bag.
+local held = {}
+function ClientE2E_Give(item, where, count)
+    local what = (where == "pack" and "pack " .. item) or "give " .. item .. " " .. where
+    local once = what .. (count or "")
+    if held[once] == 2 then return end
+    if CursorHasItem() then
+        held[once] = 2
+        if where == "pack" then
+            for slot = 1, GetContainerNumSlots(1) do
+                if not GetContainerItemLink(1, slot) then PickupContainerItem(1, slot) return told(what) end
+            end
+            return told(what, "no room")
+        end
+        if where == "target" then
+            DropItemOnUnit("target")
+            return told(what)
+        end
+        local frame = where == "trade" and CompanionPartyBarTradeSlot0 or getglobal("CompanionPartyBarPortrait" .. string.sub(where, -1))
+        if not frame or not frame:IsVisible() then return told(what, "not there") end
+        frame:GetScript("OnReceiveDrag")(frame)
+        return told(what)
+    end
+    -- Of two stacks the one in the extra bag: that is the one the test speaks of.
+    for bag = 4, 0, -1 do
+        for slot = 1, GetContainerNumSlots(bag) do
+            local link = GetContainerItemLink(bag, slot)
+            local _, there, locked = GetContainerItemInfo(bag, slot)
+            if link and not locked and string.find(link, "item:" .. item .. ":", 1, true) then
+                if count and count > 0 and count < there then SplitContainerItem(bag, slot, count) else PickupContainerItem(bag, slot) end
+                return
+            end
+        end
+    end
+    held[once] = 2
+    return told(what, "not in the bags")
+end
+
 -- The first of these buttons that is on the screen.
 function ClientE2E_Press(...)
     for i = 1, select("#", ...) do

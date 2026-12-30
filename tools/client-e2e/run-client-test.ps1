@@ -124,9 +124,10 @@ function WaitUntil([int] $seconds, [scriptblock] $condition) {
 }
 # Twice a second, for a test with Company, or as often as it can with Company = 'pace'; $script:doing is the step.
 function LookAtCompany {
-    if ((!$definition.Company -and !$definition.Chase) -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt $(if ($definition.Company -eq 'pace') { 0.1 } else { 0.5 })) { return }
+    if ((!$definition.Company -and !$definition.Chase -and !$definition.Goods) -or $script:doing -lt 0 -or ((Get-Date) - $script:counted).TotalSeconds -lt $(if ($definition.Company -eq 'pace') { 0.1 } else { 0.5 })) { return }
     $script:counted = Get-Date; $place = Place
-    if ($definition.Chase) { $script:company += @(ChaseLine $script:doing $place) + @(PartyLine $script:doing $place) }
+    if ($definition.Goods) { $script:company += GoodsLine $script:doing $place }
+    if ($definition.Chase) { $script:company += @(ChaseLine $script:doing $place) + @(PartyLine $script:doing $place) + @(AboveLine $script:doing $place) + @(SpotsLine $script:doing $place) }
     if (!$definition.Company) { return }
     $script:company += CompanyLine $script:doing $place
     if ($definition.Company -eq 'pace') { $script:company += PaceLine $script:doing $place }
@@ -212,7 +213,7 @@ SecondClient $Source $Client
 # Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
 function PressSteps([IntPtr] $window, $process, [datetime] $began) {
     $current = -1; $next = 0; $due = $null; $deadline = $null; $asked = Get-Date
-    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $try = $null
+    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $try = $null; $sought = [datetime]::MinValue
     while ($true) {
         if ($process.HasExited) { throw 'The client stopped during the test.' }
         $files = NewFiles $shots $began
@@ -248,6 +249,11 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
                 continue
             }
             $due = Get-Date
+        }
+        if ($turn -eq 'go' -and $current -lt $Steps.Count -and $Steps[$current].Toward -and ($now - $sought).TotalMilliseconds -ge 1000) {
+            $sought = $now; $me = Place; $move = TowardMove $me $Steps[$current].Toward
+            if ($move.Turn) { Key $window (KeyCode $move.Turn) ([int] ($move.Turn -split ':')[1]) }
+            if ($move.Walk) { Key $window 0x57 (HoldFor $move.Walk ([int] ($move.Walk -split ':')[1]) $me.runSpeed) }
         }
         $keys = @(if ($turn -eq 'go' -and $current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list
         if ($keys.Count -and $now -ge $due) {
@@ -288,6 +294,8 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
 }
 
 function OneRun([string] $id, [string] $dir) {
+    # The first time the client started too slowly and lost letters (6.377, 30 December).
+    $wait = $LoginScreenSeconds * $(if ($id -like '*b') { 2 } else { 1 })
     $script:keys = 0; $script:focused = 0; $script:turned = 0; $script:packets = ''
     $script:others = @{}; $script:watched = [datetime]::MinValue; $front = 0
     $script:company = @(); $script:doing = -1; $script:counted = [datetime]::MinValue
@@ -313,7 +321,7 @@ function OneRun([string] $id, [string] $dir) {
         $process = Start-Process -FilePath $exe -WorkingDirectory $Client -PassThru
         Tell $Meet $Role 'who' $CHARACTER; Tell $Meet $Role 'client' $process.Id
         if (!(WaitUntil 60 { $process.Refresh(); $process.MainWindowHandle -ne [IntPtr]::Zero })) { throw 'No client window.' }
-        $front = GiveBack $before $process (2 + $LoginScreenSeconds)
+        $front = GiveBack $before $process (2 + $wait)
         $process.Refresh(); $window = $process.MainWindowHandle
         Text $window $Account; Key $window 0x09; Text $window $Secret; Key $window 0x0D
         Start-Sleep -Seconds 10

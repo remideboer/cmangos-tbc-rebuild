@@ -719,6 +719,7 @@ local function sample(now)
         ClientE2EResult.kept = string.format("%.0f/%.0f/%d/%s", x * 100000, y * 100000, GetMoney(), belongings())
         fact("kept", "all=" .. ClientE2EResult.kept)
     end
+    if watch.stats then fact("stats", string.format("stamina=%d;spirit=%d", (select(2, UnitStat("player", 3))), (select(2, UnitStat("player", 5))))) end
     if watch.money then fact("money", "copper=" .. GetMoney()) end
     -- 0 mana, 1 rage, 3 energy.
     -- A test in which the player dies: that is no setup problem then.
@@ -788,6 +789,15 @@ local function sample(now)
         fact("aim", string.format("level=%d;target=%d;rating=%d;hand=%s", UnitLevel("player"), UnitLevel("target"), GetCombatRating(6),
             string.match(GetInventoryItemLink("player", 16) or "", "item:(%d+)") or "none"))
     end
+    -- As the client judges the target: side 1 to 8, 2 is hostile and 5 friendly; prey is whether it may be attacked.
+    if watch.regard then
+        fact("regard", string.format("name=%s;level=%d;side=%d;prey=%d", UnitName("target") or "none", UnitLevel("target") or 0,
+            UnitReaction("target", "player") or 0, flag(UnitCanAttack("player", "target"))))
+    end
+    if watch.checked and getglobal(watch.checked) then
+        local box = getglobal(watch.checked)
+        fact("checked", string.format("on=%d;enabled=%d", flag(box:GetChecked()), flag(box:IsEnabled())))
+    end
     if watch.combo then fact("combo", "count=" .. GetComboPoints()) end
     if watch.who then fact("who", "name=" .. (UnitName("target") or "none")) end
     if watch.inside then fact("inside", string.format("on=%d;zone=%s", flag((IsInInstance())), tostring(GetRealZoneText()))) end
@@ -803,6 +813,17 @@ local function sample(now)
     end
     if watch.items then
         fact("items", string.format("used=%d;made=%d", GetItemCount(watch.items.used), GetItemCount(watch.items.made)))
+    end
+    if watch.cursor then fact("cursor", "on=" .. flag(CursorHasItem())) end
+    if watch.offered then
+        -- The first place in the window for a trade with a companion: what the add-on would show in the tooltip.
+        local icon = CompanionPartyBarTradeSlot0 and CompanionPartyBarTradeSlot0.icon:GetTexture()
+        for _, item in ipairs(watch.offered) do
+            local name, _, _, _, _, _, _, _, _, texture = GetItemInfo(item)
+            if icon and texture and string.lower(icon) == string.lower(texture) then
+                fact("offered", string.format("name=%s;count=%s", name, CompanionPartyBarTradeSlot0.count:GetText() or "1"))
+            end
+        end
     end
     if watch.forms then
         local names = {}
@@ -972,6 +993,12 @@ local function combat(kind, source, sourceName, target, targetName, ...)
         if CRITICAL[kind] and sourceName and source ~= me and string.sub(sourceName, 1, string.len(start)) == start then
             event("helper", string.format("%s;spell=%s;by=%s;to=%s;amount=%s", kind, tostring(spell), sourceName, tostring(targetName),
                 tostring((select(from, ...)))))
+        end
+    end
+    -- Spells of others that do no damage, such as Taunt and Fade of a companion.
+    if sourceName and (kind == "SPELL_CAST_SUCCESS" or kind == "SPELL_AURA_APPLIED") then
+        for _, one in ipairs(plan.watch.uses or {}) do
+            if spell == one then event("uses", string.format("%s;spell=%s;by=%s;to=%s", kind, spell, sourceName, tostring(targetName))) end
         end
     end
     -- The blows of a companion and on it; the player is no party to them.

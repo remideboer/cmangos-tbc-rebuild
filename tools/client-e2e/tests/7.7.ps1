@@ -18,7 +18,7 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Wrath'; to = "to=$walker"; seconds = 15; setup = 'Holy Wrath struck no voidwalker' } }
         # One that Holy Wrath missed walks down the stairs and is back after some eighty seconds (round 28). The spell is ready again after a
         # minute, so it is used twice more. The nearest enemy is no good target: in round 29 that was a wolf on the other side of the wall.
-        @{ Keys = @('2', 'F8'); Every = 1200; Observe = @{ name = 'kill'; cond = 'wait'; wait = 130; seconds = 132 } }
+        @{ Toward = @($walker); Keys = @('2', 'F8'); Every = 1200; Observe = @{ name = 'kill'; cond = 'wait'; wait = 130; seconds = 132 } }
         # Once around: a voidwalker behind the player lives too.
         @{ Keys = @('F10', 'A:250'); Every = 600; Observe = @{ name = 'left'; cond = 'wait'; wait = 12; seconds = 14 } }
     )

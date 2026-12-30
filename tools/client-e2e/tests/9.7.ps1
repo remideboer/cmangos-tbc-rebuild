@@ -38,8 +38,9 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('F10', '2'); Every = 1500; Observe = @{ name = 'mind'; cond = 'debuff'; who = 'player'; spell = 'Dominate Mind'; seconds = 90 } }
         @{ Keys = @(); Observe = @{ name = 'taken'; cond = 'control'; on = $false; seconds = 4 } }
         @{ Keys = @(); Observe = @{ name = 'free'; cond = 'control'; on = $true; seconds = 20 } }
-        @{ Keys = @('F5', 'F8', 'W:150', '2'); Every = 900; Observe = @{ name = 'her end'; cond = 'death'; unit = $she; seconds = 90; setup = 'Whitemane lived on' } }
-        @{ Keys = @('F6', 'F8', 'W:150', '2'); Every = 900; Observe = @{ name = 'his end'; cond = 'death'; unit = $enemy; seconds = 90; setup = 'Mograine lived on' } }
+        # In round 30 only the warrior struck her, and she healed herself faster than that.
+        @{ Toward = @($she, 'Verger'); Keys = @('F5', 'F8', '2'); Every = 900; Observe = @{ name = 'her end'; cond = 'death'; unit = $she; seconds = 90; setup = 'Whitemane lived on' } }
+        @{ Toward = @($enemy, 'Verger'); Keys = @('F6', 'F8', '2'); Every = 900; Observe = @{ name = 'his end'; cond = 'death'; unit = $enemy; seconds = 90; setup = 'Mograine lived on' } }
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'stay'; cond = 'wait'; wait = 10; seconds = 12 } }
     )
     NotProven = 'That he lies on the ground and cannot be selected or looted, and the open door; see the pictures', 'His voice and hers', 'What the two carry', 'That she never uses Dominate Mind on a player alone', 'The way back after a lost fight (9.12)'
