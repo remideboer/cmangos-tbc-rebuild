@@ -2,6 +2,21 @@
 setlocal EnableExtensions
 cd /d "%~dp0"
 
+rem One build at a time in this folder: two at once both write TbcLauncher.exe and the jars, and corrupt them.
+rem Windows frees the handle when the build ends, crashes or is killed, so the file itself never blocks a later build.
+rem A bare "mvn package" does not take this lock.
+if not exist "logs\" mkdir "logs"
+set "BUILD_LOCK_HELD="
+9>"logs\build.lock" call :locked %*
+if defined BUILD_LOCK_HELD exit /b %ERRORLEVEL%
+echo Another build.bat is running in this folder. Wait until it is finished. Running now:
+type "logs\build.lock"
+exit /b 2
+
+:locked
+set "BUILD_LOCK_HELD=1"
+>&9 echo   started %DATE% %TIME%, arguments: %*
+
 if not defined JAVA_HOME set "JAVA_HOME=%USERPROFILE%\.jdks\jdk-21"
 set "PATH=%JAVA_HOME%\bin;%PATH%"
 
