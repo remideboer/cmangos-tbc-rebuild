@@ -3090,3 +3090,17 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan opent er geen venster, omdat hij dood is
       Als ik naar Grazlix loop en hem aanspreek
       Dan opent zijn winkel wel
+
+    @TC-6.492 @handmatig
+    Scenario: Een personage komt na een herstart compleet terug
+      Gegeven een eigen personage met items, quests, spells en een ingerichte actiebalk
+      Als ik uitlog, de worldserver herstart en weer inlog
+      Dan heb ik dezelfde items, quests, spells en actiebalk
+      En staat er in logs/world.log geen regel met "is not loaded"
+
+    @TC-6.493 @handmatig
+    Scenario: Een nieuw personage erft niets van een verwijderd personage
+      Gegeven mijn nieuwste personage is een wegwerppersonage met een brief in de postbus
+      Als ik dat personage verwijder, de worldserver herstart en een nieuw personage maak
+      Dan is de postbus van het nieuwe personage leeg
+      En heeft het geen vrienden, quests of spells van het oude personage

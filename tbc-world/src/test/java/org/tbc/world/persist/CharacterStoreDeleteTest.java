@@ -10,6 +10,7 @@ import java.sql.Statement;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,7 +37,7 @@ class CharacterStoreDeleteTest {
             CharacterStore afterRestart = new CharacterStore(chars);
             assertTrue(afterRestart.load(1, guid, mgr) != null);
 
-            assertDoesNotThrow(() -> assertTrue(afterRestart.delete(1, guid)));
+            assertDoesNotThrow(() -> assertEquals(CharacterStore.Deletion.DONE, afterRestart.delete(1, guid)));
             assertNull(afterRestart.load(1, guid, mgr));
         }
     }
@@ -51,7 +52,7 @@ class CharacterStoreDeleteTest {
                       orientation FLOAT, online INT, cinematic INT, totaltime INT, leveltime INT,
                       logout_time BIGINT, is_logout_resting INT, rest_bonus FLOAT, zone INT, at_login INT,
                       health INT, power1 INT, power2 INT, power3 INT, power4 INT, power5 INT,
-                      watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT)
+                      watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT, stable_slots INT DEFAULT 0, resettalents_time BIGINT DEFAULT 0, resettalents_cost INT DEFAULT 0, exploredZones TEXT, totalHonorPoints INT DEFAULT 0)
                     """);
             st.execute("""
                     CREATE TABLE character_spell (
@@ -61,7 +62,7 @@ class CharacterStoreDeleteTest {
                     CREATE TABLE character_skills (
                       guid INT, skill INT, `value` INT, `max` INT, PRIMARY KEY (guid, skill))
                     """);
-            st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY)");
+            st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY, owner_guid INT)");
             st.execute("""
                     CREATE TABLE character_action (
                       guid INT, button INT, action INT, type INT, PRIMARY KEY (guid, button))

@@ -10,6 +10,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.training.TrainerLessons;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -44,73 +45,75 @@ final class CharacterLoadSession {
         return copy;
     }
 
-    static Player fill(CharacterStore store, Connection c, int accountId, int g, ObjectMgr mgr) throws Exception {
-        Player p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
-        if (p == null) {
-            p = CharacterLoadPersist.loadRow(c, accountId, g, mgr, false);
+    private interface Read {
+        void run() throws Exception;
+    }
+
+    /**
+     * A part that the next save writes anew. If it cannot be read the character must not enter the world: that save
+     * would replace the rows by nothing. False when the database does not have the table, so nothing can be lost.
+     */
+    private static boolean part(Player p, String name, Read read) throws SQLException {
+        try {
+            read.run();
+            return true;
+        } catch (Exception e) {
+            if (!MissingTable.is(e)) {
+                throw new SQLException("the " + name + " of " + p.name + " cannot be read: " + e.getMessage(), e);
+            }
+            log.warn("load {} {}", name, e.getMessage());
+            return false;
         }
+    }
+
+    /** A part that a save leaves alone. */
+    private static void optional(String name, Read read) {
+        try {
+            read.run();
+        } catch (Exception e) {
+            log.warn("load {} {}", name, e.getMessage());
+        }
+    }
+
+    static Player fill(CharacterStore store, Connection c, int accountId, int g, ObjectMgr mgr) throws Exception {
+        Player row = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
+        Player p = row != null ? row : CharacterLoadPersist.loadRow(c, accountId, g, mgr, false);
         if (p == null) {
             return null;
         }
-        try {
+        boolean actions = part(p, "action bars", () -> {
             if (CharacterWritePersist.loadActions(c, p) == 0) {
                 CharacterStore.applyCreateActions(p, mgr);
             }
-        } catch (Exception e) {
+        });
+        if (!actions) {
             CharacterStore.applyCreateActions(p, mgr);
-            log.warn("load actions {}", e.getMessage());
         }
-        try {
+        part(p, "inventory", () -> {
             InventoryPersist.load(c, p);
             store.noteItemGuids(p);
-        } catch (Exception e) {
-            log.warn("load inventory {}", e.getMessage());
-        }
+        });
         boolean outfitted = store.attachStartItems(p, mgr);
-        try {
-            store.socialMail().loadSocialSql(c, p);
-        } catch (Exception e) {
-            log.warn("load social {}", e.getMessage());
-        }
-        try {
-            store.socialMail().loadMailSql(c, p, store::nextItemGuid);
-        } catch (Exception e) {
-            log.warn("load mail {}", e.getMessage());
-        }
-        try {
-            store.socialMail().loadDeclinedSql(c, p);
-        } catch (Exception e) {
-            log.warn("load declined {}", e.getMessage());
-        }
-        try {
-            SpellPersist.loadSpellCooldowns(c, p);
-        } catch (Exception e) {
-            log.warn("load spell cooldowns {}", e.getMessage());
-        }
-        try {
-            AuraPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load auras {}", e.getMessage());
-        }
-        try {
+        optional("social", () -> store.socialMail().loadSocialSql(c, p));
+        optional("mail", () -> store.socialMail().loadMailSql(c, p, store::nextItemGuid));
+        optional("declined", () -> store.socialMail().loadDeclinedSql(c, p));
+        part(p, "spell cooldowns", () -> SpellPersist.loadSpellCooldowns(c, p));
+        part(p, "auras", () -> AuraPersist.load(c, p));
+        part(p, "spells", () -> {
             if (!SpellPersist.loadSpells(c, p) && mgr != null && p.spells.isEmpty()) {
                 List<Integer> sp = mgr.createSpells.get((int) ObjectMgr.key(p.race, p.clazz));
                 if (sp != null) {
                     p.spells.addAll(sp);
                 }
             }
-        } catch (Exception e) {
-            log.warn("load spells {}", e.getMessage());
-        }
-        try {
+        });
+        boolean skills = part(p, "skills", () -> {
             if (!SpellPersist.loadSkills(c, p) && mgr != null) {
                 mgr.applyCreateSkills(p);
             }
-        } catch (Exception e) {
-            if (mgr != null) {
-                mgr.applyCreateSkills(p);
-            }
-            log.warn("load skills {}", e.getMessage());
+        });
+        if (!skills && mgr != null) {
+            mgr.applyCreateSkills(p);
         }
         // Player::_LoadSkills: MONO -> 1/1, LEVEL max = GetSkillMaxForLevel(); stale character_skills.max is ignored.
         p.skills.applySkillRangesOnLoad();
@@ -119,66 +122,24 @@ final class CharacterLoadSession {
             SkillRanks.known(p, mgr.skillLineAbilities);
             ProfessionSpells.grantKnown(p, mgr.skillLineAbilities, null);
         }
-        try {
+        part(p, "quest status", () -> {
             QuestStatusPersist.load(c, p);
             if (mgr != null) {
                 Content.adjustQuestReqItemCounts(p, mgr);
                 Content.syncQuestLogFields(p);
             }
-        } catch (Exception e) {
-            log.warn("load quest status {}", e.getMessage());
-        }
-        try {
-            p.reputationBackfillFromQuests = !ReputationPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load reputation {}", e.getMessage());
-        }
+        });
+        part(p, "reputation", () -> p.reputationBackfillFromQuests = !ReputationPersist.load(c, p));
         ReputationPersist.begin(p, mgr);
-        try {
-            HomebindPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load homebind {}", e.getMessage());
-        }
-        try {
-            HeroStatsPersist.load(c, p, mgr);
-        } catch (Exception e) {
-            log.warn("load hero stats {}", e.getMessage());
-        }
-        try {
-            HeroTrainerTierPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load hero trainer tiers {}", e.getMessage());
-        }
-        try {
-            HonorPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load honor {}", e.getMessage());
-        }
-        try {
-            ExploredPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load explored areas {}", e.getMessage());
-        }
-        try {
-            TaxiPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load flight paths {}", e.getMessage());
-        }
-        try {
-            DailyQuestPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load daily quests {}", e.getMessage());
-        }
-        try {
-            TalentResetPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load talent reset {}", e.getMessage());
-        }
-        try {
-            PetPersist.load(c, p);
-        } catch (Exception e) {
-            log.warn("load pet {}", e.getMessage());
-        }
+        part(p, "homebind", () -> HomebindPersist.load(c, p));
+        part(p, "hero stats", () -> HeroStatsPersist.load(c, p, mgr));
+        part(p, "hero trainer tiers", () -> HeroTrainerTierPersist.load(c, p));
+        part(p, "honor", () -> HonorPersist.load(c, p));
+        part(p, "explored areas", () -> ExploredPersist.load(c, p));
+        part(p, "flight paths", () -> TaxiPersist.load(c, p));
+        part(p, "daily quests", () -> DailyQuestPersist.load(c, p));
+        part(p, "talent reset", () -> TalentResetPersist.load(c, p));
+        part(p, "pet", () -> PetPersist.load(c, p));
         if (mgr != null) {
             mgr.grantCreateSecondaries(p);
         }

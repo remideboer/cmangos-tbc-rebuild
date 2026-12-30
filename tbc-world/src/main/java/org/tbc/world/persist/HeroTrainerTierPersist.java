@@ -64,11 +64,14 @@ final class HeroTrainerTierPersist {
         }
     }
 
-    private static boolean hasTable(Connection c) {
+    private static boolean hasTable(Connection c) throws SQLException {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT 1 FROM character_hero_trainer_tier WHERE guid = 0")) {
             return true;
-        } catch (SQLException missing) {
+        } catch (SQLException e) {
+            if (!MissingTable.is(e)) {
+                throw e;
+            }
             return false;
         }
     }

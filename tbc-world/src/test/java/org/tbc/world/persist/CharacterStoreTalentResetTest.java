@@ -33,7 +33,7 @@ class CharacterStoreTalentResetTest {
                           orientation FLOAT, online INT, cinematic INT, totaltime INT, leveltime INT,
                           logout_time BIGINT, is_logout_resting INT, rest_bonus FLOAT, zone INT, at_login INT,
                           health INT, power1 INT, power2 INT, power3 INT, power4 INT, power5 INT,
-                          watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT,
+                          watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT, stable_slots INT DEFAULT 0, exploredZones TEXT, totalHonorPoints INT DEFAULT 0,
                           resettalents_cost INT DEFAULT 0 NOT NULL, resettalents_time BIGINT DEFAULT 0 NOT NULL)
                         """);
                 st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY)");

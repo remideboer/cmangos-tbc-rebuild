@@ -91,6 +91,9 @@ final class HeroStatsPersist {
                 ps.setInt(1, Guid.low(p.guid));
                 rs = ps.executeQuery();
             } catch (Exception e2) {
+                if (!MissingTable.is(e2)) {
+                    throw e2;
+                }
                 p.hero.heroStats.backfillUnspent(ls, p.race, p.level);
                 org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);
                 return;

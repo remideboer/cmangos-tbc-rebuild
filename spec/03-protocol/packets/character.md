@@ -67,7 +67,8 @@ Empty slot: `0, 0, 0`.
 
 ## SMSG_CHAR_DELETE (0x03C)
 
-`uint8` result (`CHAR_DELETE_SUCCESS` = 0x3B, guild leader 0x3E, …).
+`uint8` result (`CHAR_DELETE_SUCCESS` = 0x3B, failed 0x3C, guild leader 0x3E, …). Rebuild: failed also when the rows cannot be
+deleted (nothing is deleted then) or the character is of another account, where CMaNGOS does not answer.
 
 ## CMSG_PLAYER_LOGIN (0x03D)
 
@@ -79,4 +80,5 @@ Normative ordered payloads: [login-burst.md](login-burst.md). Create-self block:
 
 ## SMSG_CHARACTER_LOGIN_FAILED
 
-`uint8` reason if guid invalid / already loading.
+`uint8` `CharLoginFailReasons`: duplicate 0x02, no such character 0x05, failed 0x08. Rebuild: 0x08 when a part of the
+character cannot be read, because the next save would wipe that part (D-94).

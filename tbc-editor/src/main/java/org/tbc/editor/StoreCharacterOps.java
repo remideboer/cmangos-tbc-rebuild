@@ -32,7 +32,7 @@ public final class StoreCharacterOps implements CharacterOps {
 
     @Override
     public boolean delete(int accountId, long guid) {
-        return store.delete(accountId, guid);
+        return store.delete(accountId, guid) == CharacterStore.Deletion.DONE;
     }
 
     @Override

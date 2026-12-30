@@ -46,28 +46,6 @@ class TestAccountPersistTest {
         }
     }
 
-    /** The other tables of the purge do not exist here: a smaller database must not stop it. */
-    @Test
-    void purgeCharacterShouldRemoveOnlyRowsOfThatCharacter() throws Exception {
-        try (DbPool chars = db()) {
-            run(chars, "CREATE TABLE character_queststatus (guid INT, quest INT)");
-            run(chars, "CREATE TABLE item_instance (guid INT, owner_guid INT)");
-            run(chars, "CREATE TABLE character_pet (id INT, owner INT)");
-            run(chars, "CREATE TABLE pet_spell (guid INT, spell INT)");
-            run(chars, "INSERT INTO character_queststatus VALUES (5, 166), (6, 166)");
-            run(chars, "INSERT INTO item_instance VALUES (50, 5), (60, 6)");
-            run(chars, "INSERT INTO character_pet VALUES (500, 5), (600, 6)");
-            run(chars, "INSERT INTO pet_spell VALUES (500, 1), (600, 1)");
-
-            TestAccountPersist.purgeCharacter(chars, 5);
-
-            assertEquals(6, onlyRow(chars, "guid", "character_queststatus"));
-            assertEquals(60, onlyRow(chars, "guid", "item_instance"));
-            assertEquals(600, onlyRow(chars, "id", "character_pet"));
-            assertEquals(600, onlyRow(chars, "guid", "pet_spell"));
-        }
-    }
-
     /** The logon exchange: a client with this password against the stored verifier and salt. */
     private static boolean loginProof(DbPool login, String password) throws Exception {
         byte[] salt = Bn.beHexToLe(text(login, "SELECT s FROM account WHERE username = 'TESTER'"), 32);
@@ -91,11 +69,6 @@ class TestAccountPersistTest {
         try (Connection c = db.get(); Statement s = c.createStatement()) {
             s.execute(sql);
         }
-    }
-
-    private static int onlyRow(DbPool db, String column, String table) throws Exception {
-        assertEquals(1, number(db, "SELECT COUNT(*) FROM " + table));
-        return number(db, "SELECT " + column + " FROM " + table);
     }
 
     private static int number(DbPool db, String sql) throws Exception {

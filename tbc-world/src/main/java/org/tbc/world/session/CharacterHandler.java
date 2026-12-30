@@ -22,6 +22,10 @@ import java.util.List;
  * through before login).
  */
 public final class CharacterHandler {
+    /** CharLoginFailReasons. */
+    private static final int LOGIN_NO_CHARACTER = 0x05;
+    private static final int LOGIN_FAILED = 0x08;
+
     private CharacterHandler() {}
 
     /** STATUS_AUTHED opcodes. */
@@ -122,9 +126,12 @@ public final class CharacterHandler {
 
     public static void charDelete(WorldSession s, World world, WowBuffer in) {
         long guid = in.getU64();
-        boolean ok = world.characters.delete(s.account().id(), guid);
-        s.send(Opcodes.SMSG_CHAR_DELETE,
-                new byte[]{(byte) (ok ? Codes.CHAR_DELETE_SUCCESS : Codes.CHAR_DELETE_FAILED_GUILD_LEADER)});
+        int result = switch (world.characters.delete(s.account().id(), guid)) {
+            case DONE -> Codes.CHAR_DELETE_SUCCESS;
+            case GUILD_LEADER -> Codes.CHAR_DELETE_FAILED_GUILD_LEADER;
+            case FAILED -> Codes.CHAR_DELETE_FAILED;
+        };
+        s.send(Opcodes.SMSG_CHAR_DELETE, new byte[]{(byte) result});
     }
 
     /** HandleCharRenameOpcode — STATUS_AUTHED, fail is uint8 only. */
@@ -198,7 +205,7 @@ public final class CharacterHandler {
         s.send(Opcodes.SMSG_SET_PLAYER_DECLINED_NAMES_RESULT, out.array());
     }
 
-    /** HandlePlayerLoginOpcode — load, refuse unknown (0x05) or already online elsewhere (0x02), then enter world. */
+    /** HandlePlayerLoginOpcode — load, refuse unknown (0x05), unreadable (0x08) or already online elsewhere (0x02), then enter world. */
     public static void login(WorldSession s, World world, WowBuffer in) {
         if (in.remaining() < 8) {
             return;
@@ -206,7 +213,8 @@ public final class CharacterHandler {
         long guid = in.getU64();
         Player p = world.characters.load(s.account().id(), guid, world.objectMgr);
         if (p == null) {
-            s.send(Opcodes.SMSG_CHARACTER_LOGIN_FAILED, new byte[]{0x05});
+            s.send(Opcodes.SMSG_CHARACTER_LOGIN_FAILED,
+                    new byte[]{(byte) (world.characters.unreadable(guid) ? LOGIN_FAILED : LOGIN_NO_CHARACTER)});
             return;
         }
         if (p.online && p.session != null && p.session != s) {

@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
+import org.tbc.world.persist.CharacterStore.Deletion;
 import org.tbc.world.persist.TestAccountPersist;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
@@ -146,10 +147,9 @@ public final class TestAccountService {
             if (!names.contains(old.name)) {
                 continue;
             }
-            if (world.characters.delete(accountId, old.guid)) {
-                TestAccountPersist.purgeCharacter(world.charsDb, old.guid);
-            } else {
-                problems.add(old.name + ": guild leader, not reset");
+            Deletion result = world.characters.delete(accountId, old.guid);
+            if (result != Deletion.DONE) {
+                problems.add(old.name + (result == Deletion.GUILD_LEADER ? ": guild leader, not reset" : ": not deleted"));
             }
         }
     }

@@ -87,7 +87,7 @@ package is in its `package-info.java`. Full rule: `.cursor/rules/class-docs.mdc`
 | a known 8606 client S2C→C2S handshake | `tbc-tests` `client-paths/*.path` + `ClientPathRunner` | see `docs/client-path-tests.md` (Ghidra exports; not `p0_client`) |
 | a spell effect | `spell/effects/<Family>Effects` | `EffectTable.standard()`; JaCoCo gated |
 | NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver` (`QuestObjectives`, `QuestTurnIn`, ...), `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
-| a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterStore.save`/`load`; H2 round-trip test |
+| a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterSavePersist`/`CharacterLoadSession`; add it to `CharacterRows`, or a deleted character leaves its rows behind; H2 round-trip test |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |
 | something that happens to an NPC | a method on `ai/NpcEvents`, called from the world | never call `c.eventAi.on...` from outside `ai` |
 | a function for NPC scripts | `scripting/NpcApi` | `docs/features/lua-scripts.md`; `NpcLuaScriptTest`, `BossLuaScriptTest` |

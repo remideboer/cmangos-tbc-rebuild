@@ -288,7 +288,9 @@ public final class CompanionService {
         if (snap.ghost || !snap.alive()) {
             return ERR_DEAD;
         }
-        world.characters.refreshCompanionAbilities(snap);
+        if (!world.characters.refreshCompanionAbilities(snap)) {
+            return ERR_NOT_FOUND; // without its spells, its next save would wipe them
+        }
         if (FreeEquipment.applies(snap)) {
             // What it never learned to wear counts for less.
             world.spells.rules.proficiencies.login(snap);

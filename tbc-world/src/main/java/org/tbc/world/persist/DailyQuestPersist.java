@@ -63,11 +63,14 @@ final class DailyQuestPersist {
         return QuestDay.of(System.currentTimeMillis(), ZoneId.systemDefault());
     }
 
-    private static boolean hasTable(Connection c) {
+    private static boolean hasTable(Connection c) throws SQLException {
         try (Statement st = c.createStatement();
              ResultSet rs = st.executeQuery("SELECT 1 FROM character_daily_quest WHERE guid = 0")) {
             return true;
-        } catch (SQLException missing) {
+        } catch (SQLException e) {
+            if (!MissingTable.is(e)) {
+                throw e;
+            }
             return false;
         }
     }

@@ -19,6 +19,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -41,6 +42,8 @@ public final class CharacterStore {
     private final Map<Integer, Player> memory = new ConcurrentHashMap<>();
     private final Map<Integer, List<Player>> byAccount = new ConcurrentHashMap<>();
     private final Map<Integer, Player> inWorld = new ConcurrentHashMap<>();
+    /** Characters whose last load went wrong. */
+    private final Set<Integer> unreadable = ConcurrentHashMap.newKeySet();
     private final AccountDataPersist accountData = new AccountDataPersist();
     private final TutorialPersist tutorials = new TutorialPersist();
     private final CharacterSocialMail socialMail;
@@ -52,11 +55,8 @@ public final class CharacterStore {
         this.socialMail = new CharacterSocialMail(chars);
         if (chars != null) {
             saveWriter.flush();
-            try (Connection c = chars.get(); Statement s = c.createStatement()) {
-                ResultSet rs = s.executeQuery("SELECT IFNULL(MAX(guid),0)+1 FROM characters");
-                if (rs.next()) {
-                    nextGuid.set(rs.getInt(1));
-                }
+            try (Connection c = chars.get()) {
+                nextGuid.set(CharacterRows.firstFree(c));
             } catch (Exception e) {
                 log.warn("guid max: {}", e.getMessage());
             }
@@ -143,11 +143,8 @@ public final class CharacterStore {
             return;
         }
         saveWriter.flush();
-        try (Connection c = chars.get();
-             PreparedStatement ps = c.prepareStatement(
-                     "DELETE FROM characters WHERE deleteDate IS NOT NULL AND deleteDate < ?")) {
-            ps.setLong(1, cutoff / 1000);
-            ps.executeUpdate();
+        try {
+            CharacterRows.deleteExpired(chars, cutoff / 1000);
         } catch (Exception e) {
             log.warn("deleteOldCharacters {}", e.getMessage());
         }
@@ -343,31 +340,26 @@ public final class CharacterStore {
         }
     }
 
-    public boolean delete(int accountId, long guid) {
+    public enum Deletion { DONE, GUILD_LEADER, FAILED }
+
+    /** All of the character goes, or nothing: {@link Deletion#FAILED} leaves it as it was. */
+    public Deletion delete(int accountId, long guid) {
         int g = Guid.low(guid);
         Player live = memory.get(g);
         if (live != null && live.guildLeader) {
-            return false;
+            return Deletion.GUILD_LEADER;
         }
         saveWriter.distrust(g);
         if (chars != null) {
             saveWriter.flush(g);
-            try (Connection c = chars.get()) {
-                PreparedStatement gl = c.prepareStatement("SELECT 1 FROM guild WHERE leaderGuid = ?");
-                gl.setInt(1, g);
-                if (gl.executeQuery().next()) {
-                    return false;
+            try {
+                Deletion result = CharacterRows.deleteOf(chars, accountId, g);
+                if (result != Deletion.DONE) {
+                    return result;
                 }
-            } catch (Exception ignored) {
-            }
-            saveWriter.flush(g);
-            try (Connection c = chars.get()) {
-                PreparedStatement ps = c.prepareStatement("DELETE FROM characters WHERE guid = ? AND account = ?");
-                ps.setInt(1, g);
-                ps.setInt(2, accountId);
-                ps.executeUpdate();
             } catch (Exception e) {
-                log.warn("delete {}", e.getMessage());
+                log.error("character {} is not deleted: {}", g, e.getMessage());
+                return Deletion.FAILED;
             }
         }
         inWorld.remove(g);
@@ -380,7 +372,7 @@ public final class CharacterStore {
                 list.removeIf(x -> Guid.low(x.guid) == g);
             }
         }
-        return true;
+        return Deletion.DONE;
     }
 
     public Player load(int accountId, long guid, ObjectMgr mgr) {
@@ -389,6 +381,7 @@ public final class CharacterStore {
         if (live != null) {
             return live.accountId == accountId ? live : null;
         }
+        unreadable.remove(g);
         saveWriter.distrust(g); // someone may have edited the database meanwhile
         Player snap = memory.get(g);
         if (snap != null) {
@@ -404,9 +397,16 @@ public final class CharacterStore {
         try (Connection c = chars.get()) {
             return CharacterLoadSession.fill(this, c, accountId, g, mgr);
         } catch (Exception e) {
-            log.warn("load {}", e.getMessage());
+            unreadable.add(g);
+            log.error("character {} is not loaded, or its next save would wipe what could not be read: {}", g,
+                    e.getMessage());
             return null;
         }
+    }
+
+    /** {@link #load} gave nothing because the database could not be read, not because there is no such character. */
+    public boolean unreadable(long guid) {
+        return unreadable.contains(Guid.low(guid));
     }
 
     /**

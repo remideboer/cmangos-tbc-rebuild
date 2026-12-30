@@ -55,4 +55,8 @@ Position on save: current map/xyz/o unless teleporting, then the teleport dest. 
 
 Hard delete (`DeleteFromDB` method 0) cascade-deletes inventory, `item_instance WHERE owner_guid`, spells, quests, mail, pets, social, homebind, etc. Delayed delete (`deleteDate`) unlinks `name`/`account` until keep-days purge.
 
+Rebuild (D-95): `CharacterRows` lists every table with rows of a character; deletion is one transaction. A parcel with cash on
+delivery stays (CMaNGOS returns it to the sender) and so do auctions (CMaNGOS ends them). A new character gets a number above
+every number that any of these rows still mentions, not `MAX(characters.guid)+1`, so it never inherits them.
+
 Source: `sql/base/characters.sql`, `Player::SaveToDB`.
