@@ -5,7 +5,9 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 
 /**
@@ -115,14 +117,18 @@ public final class EatDrink {
             return;
         }
         e.apply(eater, eater, fed, now);
-        if (send == null || since(eater, fed.id()) < due) {
+        if (since(eater, fed.id()) < due) {
+            // Something better holds its place, and then its other stats stay away too.
             return;
         }
-        AuraSlots.sendApply(eater, eater, fed.id(), fed.durationMs(), fed.durationMs(), send);
-        AuraStatPackets.send(eater, fed, send);
-        List<SpellInfo> extras = e.catalog.extraEffectsOf(fed.id());
-        if (extras != null) {
-            extras.forEach(x -> AuraStatPackets.send(eater, x, send));
+        List<SpellInfo> stats = new ArrayList<>(List.of(fed));
+        for (SpellInfo extra : Objects.requireNonNullElse(e.catalog.extraEffectsOf(fed.id()), List.<SpellInfo>of())) {
+            e.apply(eater, eater, extra, now);
+            stats.add(extra);
+        }
+        if (send != null) {
+            AuraSlots.sendApply(eater, eater, fed.id(), fed.durationMs(), fed.durationMs(), send);
+            stats.forEach(stat -> AuraStatPackets.send(eater, stat, send));
         }
     }
 

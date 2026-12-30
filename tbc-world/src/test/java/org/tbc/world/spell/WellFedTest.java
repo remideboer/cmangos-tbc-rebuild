@@ -58,6 +58,8 @@ class WellFedTest {
         feed(meal, 10_000);
         assertTrue(eater.hasAura(WELL_FED));
         assertFalse(sent.isEmpty(), "the client gets the icon and the stats");
+        assertEquals(20, eater.getInt(UpdateFields.UNIT_FIELD_POSSTAT0 + STRENGTH));
+        assertEquals(20, eater.getInt(UpdateFields.UNIT_FIELD_POSSTAT0 + STAMINA), "the second effect counts too");
         long until = until();
         feed(meal, 15_000);
         assertEquals(until, until());
@@ -105,6 +107,7 @@ class WellFedTest {
         feed(eat(MEAL, 0), 10_000);
         assertTrue(eater.hasAura(BETTER_FED));
         assertFalse(eater.hasAura(WELL_FED));
+        assertEquals(0, eater.getInt(UpdateFields.UNIT_FIELD_POSSTAT0 + STAMINA), "nor a part of it");
         assertTrue(sent.isEmpty());
     }
 

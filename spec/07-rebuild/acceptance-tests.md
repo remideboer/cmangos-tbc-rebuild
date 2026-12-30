@@ -2455,6 +2455,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1162` — D-93: the tiles around a player are read ahead, so that nobody waits on the way, and what someone waits for goes first. (**p0_junit** `BuildingFilesTest`; not client-tested)
 - [x] `TP-SL34-1163` — D-93: the log tells what was read, how long it took, which thread did it and who waited; a broken file keeps nobody at the loading screen. (**p0_junit** `BuildingFilesTest`; not client-tested)
 - [x] `TP-SL34-1236` — D-101: an enemy on the floor above does not strike through it, however long its arms, nor from far above in the open; it gives up after ten seconds. (**p0_junit** `BlowsThroughFloorsTest`; not client-tested)
+- [x] `TP-SL34-1242` — D-102: Well Fed gives a player all its stats (Spicy Crawdad: 30 stamina and 20 spirit), once however often one eats; they go when it ends or another meal takes its place, and are there after the next login. (**p0_junit** `CompanionConsumablesTest`, `WellFedTest`; not client-tested)
+- [x] `TP-SL34-1243` — D-102: the same for a companion, and for its character after a dismiss. (**p0_junit** `CompanionConsumablesTest`; not client-tested)
 - [x] `TP-SL34-1237` — D-101: with stairs it runs down to the player and strikes there. (**p0_junit** `BlowsThroughFloorsTest`; not client-tested)
 - [x] `TP-SL34-1238` — D-101: a pet and a companion do not strike through a floor either. (**p0_junit** `BlowsThroughFloorsTest`; not client-tested)
 - [x] `TP-SL34-1239` — D-101: on a slope, and a giant from a ledge in the open, it strikes as before. (**p0_junit** `BlowsThroughFloorsTest`; not client-tested)
