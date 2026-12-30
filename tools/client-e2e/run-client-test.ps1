@@ -40,13 +40,14 @@ function Slot([string] $account, [string] $character) {
     if ($slot -lt 0) { throw "$character is not a character of login $account." }
     $slot
 }
-# '4' and 'F9' are keys; 'W:400' goes as far as 400 ms of running at 7 yards a second (pace.ps1); A and D turn, Q and E step aside; SPACE jumps and swims up, X swims down.
+# '4' and 'F9' are keys; 'W:400' goes as far as 400 ms of running at 7 yards a second (pace.ps1); A and D turn, Q and E step aside; SPACE jumps and swims up, X swims down; DIVIDE, on the number pad, turns walking on and off.
 function KeyCode([string] $key) {
     switch -Regex ($key) {
         '^\d$' { return 0x30 + [int] $key }
         '^F(\d+)$' { return 0x6F + [int] $Matches[1] }
         '^([WASDQEX]):\d+$' { return [int] [char] $Matches[1] }
         '^SPACE:\d+$' { return 0x20 }
+        '^DIVIDE$' { return 0x6F }
     }
     throw "Unknown key $key."
 }

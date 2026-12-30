@@ -26,7 +26,9 @@ public enum Deviation {
     /** The flying animals know the way: every flight master of the own side or a neutral one flies everywhere. */
     ALL_FLIGHT_PATHS("AllFlightPaths.Enable"),
     /** On foot a character runs at the chosen speed, by default that of 2.4.3. */
-    CALM_PACE("CalmPace.Enable");
+    CALM_PACE("CalmPace.Enable"),
+    /** A character in walk mode runs as long as it is in combat. */
+    RUN_IN_COMBAT("RunInCombat.Enable");
 
     private static final Logger log = LoggerFactory.getLogger(Deviation.class);
 

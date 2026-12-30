@@ -3003,6 +3003,33 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een halve minuut rechtdoor loop
       Dan lopen beide naast of vlak achter mij, zonder te rennen en zonder telkens te wachten
 
+  Regel: Wie op lopen staat, rent in gevecht vanzelf
+
+    @TC-6.497 @auto
+    Scenario: Lopen, rennen in het gevecht en weer lopen
+      Gegeven "Stroller" op tester31 staat ten noorden van Goldshire op lopen
+      Als ik in gevecht raak met de Defias Cutpurse
+      Dan ren ik vanzelf op de normale snelheid
+      Als het gevecht voorbij is
+      Dan loop ik weer
+
+    @TC-6.498 @handmatig
+    Scenario: Het vinkje in het spel
+      Gegeven "Stroller" op tester31 staat ten noorden van Goldshire op lopen
+      Als ik bij Interface Options, AddOns, "Run in Combat" het vinkje uitzet en een vijand aanval
+      Dan blijf ik lopen
+      Als ik het vinkje weer aanzet, W ingedrukt houd en zo een vijand tegenkom
+      Dan ga ik onder het lopen over op rennen, zonder te stoppen of terug te springen
+      Als ik uitlog en weer inlog
+      Dan staat het vinkje zoals ik het achterliet
+
+    @TC-6.499 @handmatig
+    Scenario: Het vinkje in de launcher
+      Gegeven in de launcher staat "A walking character runs in combat" uit en de worldserver is opnieuw gestart
+      Als ik met "Stroller" op tester31 lopend een vijand aanval
+      Dan blijf ik lopen
+      En is het vinkje bij Interface Options, AddOns, "Run in Combat" grijs
+
   Regel: Companions reizen mee met de Hearthstone van hun baas
 
     @TC-6.433 @auto

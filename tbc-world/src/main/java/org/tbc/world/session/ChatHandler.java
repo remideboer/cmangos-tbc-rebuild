@@ -19,7 +19,7 @@ import org.tbc.world.world.World;
  * <p>Changes when: a kind of chat or the rule for who hears it changes, or an add-on starts to talk to the server.
  * <p>Works with: {@link Broadcaster} (reaches whoever is near), {@link CrossFaction} (who understands whom),
  * {@link Group} (party and raid chat), {@code CompanionPartyAddon}, {@code ClasslessPowerAddon} and
- * {@link FarewellAddon} (messages of add-ons).
+ * {@link FarewellAddon}, {@link RunInCombatAddon} (messages of add-ons).
  */
 public final class ChatHandler {
     private static final int LANG_UNIVERSAL = 0;
@@ -55,7 +55,8 @@ public final class ChatHandler {
                 && org.tbc.world.classless.ClasslessPowerAddon.handleInbound(s, world, msg)) {
             return;
         }
-        if (lang == LANG_ADDON && FarewellAddon.handleInbound(player, msg)) {
+        if (lang == LANG_ADDON && (FarewellAddon.handleInbound(player, msg)
+                || RunInCombatAddon.handleInbound(s, lang, msg))) {
             return;
         }
         if (msg.startsWith(".") || msg.startsWith("!")) {

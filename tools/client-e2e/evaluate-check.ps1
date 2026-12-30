@@ -4380,6 +4380,20 @@ ExpectFail 'jumps back' (Verdict $jump) 'three yards back'
 ExpectSetup 'over before' (Verdict ((Stroll) + '55.50|combat|on=0')) 'the thief died too soon'
 Expect 'INCONCLUSIVE' (Verdict (Without (Stroll) '*|position|*')) 'it never moved'
 
+$test = '6.497'
+function Amble([double] $walk = 4.5, [double] $fight = 7, [double] $after = 4.5) {
+    @('0.00|ready|Stroller', '0.10|combat|on=0') + (Met 'load' 0.1 14.1) + (Met 'key' 14.2 15.2) + (Along 15.5 $walk 2.1) + (Met 'walk' 15.3 18.1) + (Along 18.4 (-$walk) 2.1 10) + (Met 'back' 18.2 21) + (Met 'select' 21.1 22) +
+        '40.00|combat|on=1' + ($by -f '40.00', 'Defias Cutpurse', 'Stroller') + (Met 'pull' 22.1 40) + (Along 40.3 $fight 0.9) + (Met 'fight' 40.1 41.7) + '60.00|death|Defias Cutpurse' + (Met 'kill' 41.8 60) +
+        '66.00|combat|on=0' + (Met 'calm' 60.1 66) + (Along 66.3 $after 2.1) + (Met 'after' 66.1 68.9) + '69.00|done|hits=0'
+}
+Expect 'PASS' (Verdict (Amble)) 'good record'
+Expect 'PASS' (Verdict (Amble 2.5 7 2.5)) 'the walk of 2.4.3'
+ExpectFail 'runs in the fight' (Verdict (Amble 4.5 4.5)) 'it walks on in the fight'
+ExpectFail 'after it' (Verdict (Amble 4.5 7 7)) 'it runs on after the fight'
+ExpectSetup 'walk key' (Verdict (Amble 7 7 7)) 'it never walked'
+ExpectSetup 'over before' (Verdict ((Amble) + '40.50|combat|on=0')) 'the thief died too soon'
+Expect 'INCONCLUSIVE' (Verdict (Without (Amble) '*|position|*')) 'it never moved'
+
 $test = '6.461'
 function Stride([double] $walk = 7, [double] $cheetah = 9.1, [double] $donkey = 9.1) {
     @('0.00|ready|Strider', '0.10|buffs|names=') + (Met 'load' 0.1 14.1) + (Along 14.5 $walk 1.7) + (Met 'walk' 14.2 17) + '18.00|buffs|names=Aspect of the Cheetah' + (Met 'aspect' 17.1 18) + (Along 18.4 $cheetah 1.2) + (Met 'cheetah' 18.1 20.6) +

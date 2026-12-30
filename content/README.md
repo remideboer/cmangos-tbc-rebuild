@@ -172,6 +172,10 @@ Install with `build.bat` or [`install-addons.bat`](install-addons.bat). That cop
 
 [`addons/NpcFarewell`](addons/NpcFarewell/) has no window. It tells the server that you closed the window of an NPC, so that one who stood still to talk walks on at once ([npc-stands-still-to-talk.md](../docs/features/npc-stands-still-to-talk.md)). Enable **Npc Farewell** on the character AddOns list and `/reload`.
 
+## Run in Combat AddOn
+
+[`addons/RunInCombat`](addons/RunInCombat/) is a checkbox under Interface Options, tab AddOns: a character that walks runs as long as it is in combat ([run-in-combat.md](../docs/features/run-in-combat.md)). Enable **Run in Combat** on the character AddOns list and `/reload`.
+
 ## Sell Junk AddOn
 
 [`addons/SellJunk`](addons/SellJunk/) adds a **Sell Junk** button inside the vendor frame, at the bottom right above the coins. Clicking it sells every gray item in the backpack and bags through the normal merchant sell.

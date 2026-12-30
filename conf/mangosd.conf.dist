@@ -95,6 +95,8 @@ MaxHonorPoints = 75000
 # CalmPace.Speed = 7
 #   Walking, with CalmPace.Enable on or off: 1 to 4.5 yards per second. Fields for both speeds are in the launcher.
 # CalmPace.WalkSpeed = 2.5
+#   A character that walks runs as long as it is in combat. The game has a checkbox for it too (add-on RunInCombat).
+# RunInCombat.Enable = 1
 # Everyone can wear everything, and training makes it work (docs/features/free-equipment-and-proficiency.md).
 #   Read at world start. The launcher has a checkbox for Enable. A Hero keeps rules of its own.
 #   UntrainedSkill: maximum skill of an untrained weapon; MaxSkillShortfall: points it can be short in the hit tables.

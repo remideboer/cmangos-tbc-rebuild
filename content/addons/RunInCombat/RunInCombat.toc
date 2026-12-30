@@ -1,0 +1,8 @@
+## Interface: 20400
+## Title: Run in Combat
+## Notes: A character that walks runs as long as it is in combat; checkbox under Interface Options, AddOns
+## Author: tbc-server
+## Version: 1.0
+## SavedVariables: RunInCombatDB
+
+RunInCombat.lua

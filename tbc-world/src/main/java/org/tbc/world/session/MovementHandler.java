@@ -10,6 +10,7 @@ import org.tbc.world.spell.HunterTame;
 import org.tbc.world.world.FallOutOfWorld;
 import org.tbc.world.world.Falling;
 import org.tbc.world.world.Fright;
+import org.tbc.world.world.RunInCombat;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -146,6 +147,7 @@ public final class MovementHandler {
         m.write(echo, true, player.guid, m.stime);
         byte[] echoed = echo.array();
         Broadcaster.nearby(world.map(player.mapId, player.instanceId), player, GameMap.VISIBILITY, opcode, echoed);
+        RunInCombat.moved(world.map(player.mapId, player.instanceId), player, opcode);
         if (player.duel.duelOpponent != null && player.distance2d(player.duel.duelOpponent) > 50) {
             s.send(Opcodes.SMSG_DUEL_OUTOFBOUNDS, new byte[0]);
         }

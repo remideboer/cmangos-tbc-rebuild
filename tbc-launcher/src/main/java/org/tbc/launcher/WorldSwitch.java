@@ -32,6 +32,7 @@ record WorldSwitch(String key, boolean byDefault) {
         all.put("Automatic looting with a companion", new WorldSwitch("CompanionLoot.Enable", true));
         all.put("All flight paths known", new WorldSwitch("AllFlightPaths.Enable", true));
         all.put("Calm running speed out of combat", new WorldSwitch("CalmPace.Enable", true));
+        all.put("A walking character runs in combat", new WorldSwitch("RunInCombat.Enable", true));
         all.put("A Hero pays trainers with XP", new WorldSwitch("Hero.TrainerXp.Enable", false));
         all.put("WorldSim: habitats and guard posts", new WorldSwitch("WorldSim.Enable", false));
         return Collections.unmodifiableMap(all);

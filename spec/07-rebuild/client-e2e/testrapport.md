@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 400 | 270 | 0 | 1 | 2 | 127 |
+| Overig werk zonder eigen testpersonage | 403 | 270 | 0 | 1 | 2 | 130 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 598 | 403 | 0 | 1 | 6 | 188 |
+| **Totaal** | 601 | 403 | 0 | 1 | 6 | 191 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1254,6 +1254,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.481 | Loop- en rensnelheid instellen in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.482 | Lopen en rennen op de ingestelde snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.483 | Companions en de eigen pet lopen mee op de ingestelde snelheid | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Wie op lopen staat, rent in gevecht vanzelf**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.498 | Het vinkje in het spel | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.499 | Het vinkje in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 

@@ -471,6 +471,7 @@ public final class Player extends Unit {
     public Creature runner;
     /** Until the runner looks for what came into view. */
     public int revealInMs;
+    public final CombatRun combatRun = new CombatRun();
     /** UNIT_FLAG_IN_COMBAT as the clients last got it. */
     public boolean combatShown;
     private int lastPlayMusic;
