@@ -11,12 +11,9 @@ import java.util.ArrayList;
  * <p>Changes when: auras can make a unit immune to another kind of thing.
  */
 public final class Immunities {
+    private static final int MECHANIC_SHIELD = 19;
+    private static final int MECHANIC_INVULNERABILITY = 25;
     private final Unit unit;
-
-    Immunities(Unit unit) {
-        this.unit = unit;
-    }
-
     /** CMaNGOS m_spellImmune[IMMUNITY_EFFECT] types (SpellEffects). */
     private final java.util.ArrayList<Integer> effectImmunities = new java.util.ArrayList<>();
     /** CMaNGOS m_spellImmune[IMMUNITY_STATE] types (AuraType). */
@@ -31,8 +28,10 @@ public final class Immunities {
     private final java.util.ArrayList<Integer> mechanicImmunities = new java.util.ArrayList<>();
     /** SPELL_AURA_MECHANIC_IMMUNITY_MASK — misc bitmask of convertEnumToFlag(mechanic). */
     private final java.util.ArrayList<Integer> mechanicImmunityMasks = new java.util.ArrayList<>();
-    private static final int MECHANIC_SHIELD = 19;
-    private static final int MECHANIC_INVULNERABILITY = 25;
+
+    Immunities(Unit unit) {
+        this.unit = unit;
+    }
 
     /** CMaNGOS ApplySpellImmune(IMMUNITY_EFFECT, effect). */
     public void applyEffectImmunity(int effect, boolean apply) {

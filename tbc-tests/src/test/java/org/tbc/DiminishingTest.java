@@ -135,8 +135,8 @@ class DiminishingTest extends NpcScriptFixture {
         WowClientDouble c = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Rival", 1);
         Player other = c.session().player();
         other.relocate(p.x + 3, p.y, p.z, 0);
-        p.duelOpponent = other;
-        other.duelOpponent = p;
+        p.duel.duelOpponent = other;
+        other.duel.duelOpponent = p;
         return other;
     }
 

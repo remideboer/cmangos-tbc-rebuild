@@ -192,7 +192,7 @@ class ItemTricksTest {
     }
 
     private void rides(int skill) {
-        p.setSkill(0, CreateSecondaries.SKILL_RIDING, skill, 300);
+        p.skills.setSkill(0, CreateSecondaries.SKILL_RIDING, skill, 300);
     }
 
     /** TP-SL34-738 */

@@ -43,7 +43,7 @@ class AuraEngineModManaRegenFromStatTest {
         eng.apply(player, player, FROM_INT);
         assertTrue(player.hasAura(999319));
         float expectedBonus = intellect * 30 / 500.0f;
-        assertEquals(expectedBonus, player.manaRegenFromStatPerSecond(), 0.001f);
+        assertEquals(expectedBonus, player.recovery.manaRegenFromStatPerSecond(), 0.001f);
         assertEquals(before + expectedBonus, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN), 0.001f);
     }
 
@@ -54,7 +54,7 @@ class AuraEngineModManaRegenFromStatTest {
         float before = player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN);
         eng.apply(player, player, FROM_INT);
         eng.auras().unapply(player, FROM_INT);
-        assertEquals(0f, player.manaRegenFromStatPerSecond(), 0.001f);
+        assertEquals(0f, player.recovery.manaRegenFromStatPerSecond(), 0.001f);
         assertEquals(before, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN), 0.001f);
     }
 

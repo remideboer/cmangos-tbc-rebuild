@@ -46,7 +46,7 @@ class AuraEngineModCharmTest {
 
         assertTrue(target.hasAura(1098));
         assertEquals(0, target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_POSSESSED);
-        assertEquals(target.guid, caster.charmGuid());
+        assertEquals(target.guid, caster.charms.charmGuid());
         assertFalse(sink.last.containsKey(Opcodes.SMSG_CLIENT_CONTROL_UPDATE),
                 "charm does not hand client control to the target");
         WowBuffer bar = new WowBuffer(sink.last.get(Opcodes.SMSG_PET_SPELLS));
@@ -77,7 +77,7 @@ class AuraEngineModCharmTest {
 
         eng.auras().unapply(caster, target, ENSLAVE);
 
-        assertEquals(0L, caster.charmGuid());
+        assertEquals(0L, caster.charms.charmGuid());
         WowBuffer hide = new WowBuffer(sink.last.get(Opcodes.SMSG_PET_SPELLS));
         assertEquals(0L, hide.getU64());
     }
@@ -89,7 +89,7 @@ class AuraEngineModCharmTest {
         self.guid = 1L;
         self.setHealth(100);
         eng.apply(self, self, ENSLAVE);
-        assertEquals(0L, self.charmGuid());
+        assertEquals(0L, self.charms.charmGuid());
 
         Creature mob = new Creature();
         mob.guid = 2L;
@@ -107,7 +107,7 @@ class AuraEngineModCharmTest {
         caster.guid = 5L;
         caster.setHealth(100);
         eng.apply(caster, dead, ENSLAVE);
-        assertEquals(0L, caster.charmGuid());
+        assertEquals(0L, caster.charms.charmGuid());
 
         Creature orphan = new Creature();
         orphan.guid = 6L;

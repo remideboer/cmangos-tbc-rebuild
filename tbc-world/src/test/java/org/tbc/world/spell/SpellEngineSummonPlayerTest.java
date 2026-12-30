@@ -25,11 +25,11 @@ class SpellEngineSummonPlayerTest {
         Player target = new Player();
         SpellInfo ritual = new SpellInfo(7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, target, ritual);
-        assertEquals(10, target.summonerGuid);
-        assertEquals(0, target.summonMapId);
-        assertEquals(-9465f, target.summonX, 0.01f);
-        assertEquals(16f, target.summonY, 0.01f);
-        assertEquals(57f, target.summonZ, 0.01f);
+        assertEquals(10, target.summonOffer.summonerGuid);
+        assertEquals(0, target.summonOffer.summonMapId);
+        assertEquals(-9465f, target.summonOffer.summonX, 0.01f);
+        assertEquals(16f, target.summonOffer.summonY, 0.01f);
+        assertEquals(57f, target.summonOffer.summonZ, 0.01f);
         WowBuffer b = new WowBuffer(SpellMiscPackets.encodeSummonRequest(caster, SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS));
         assertEquals(10, b.getU64());
         assertEquals(12, b.getU32());
@@ -47,7 +47,7 @@ class SpellEngineSummonPlayerTest {
         twin.auras.add(new Unit.Aura(23445, 0, 1));
         SpellInfo ritual = new SpellInfo(7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, twin, ritual);
-        assertEquals(0, twin.summonerGuid);
+        assertEquals(0, twin.summonOffer.summonerGuid);
         Creature npc = new Creature();
         eng.apply(caster, npc, ritual);
     }

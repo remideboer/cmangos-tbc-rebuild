@@ -297,7 +297,7 @@ public final class AutoShot {
         }
         Unit target = resolveTarget(world, shooter);
         if (!shooter.alive() || target == null
-                || target != shooter.duelOpponent && !Relations.canAttack(shooter, target, world.factions)) {
+                || target != shooter.duel.duelOpponent && !Relations.canAttack(shooter, target, world.factions)) {
             cancel(world, shooter, send);
             return;
         }

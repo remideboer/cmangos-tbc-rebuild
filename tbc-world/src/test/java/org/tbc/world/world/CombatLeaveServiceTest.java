@@ -26,7 +26,7 @@ class CombatLeaveServiceTest {
         GameMap map = world.map(0, 0);
         Player a = new Player();
         Player b = new Player();
-        a.duelOpponent = b;
+        a.duel.duelOpponent = b;
         a.inCombat = true;
         a.setInt(UpdateFields.UNIT_FIELD_FLAGS, 0);
         map.add(a);

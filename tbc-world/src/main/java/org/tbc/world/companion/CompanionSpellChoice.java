@@ -132,7 +132,7 @@ public final class CompanionSpellChoice {
                 && ShadowWordDeath.safe(owner.companion.worldBody(), sp)
                 && world.spells.reagents.missing(snap, sp.id()) == 0
                 && world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, prey, sp) == 0
-                && (snap.clazz == Player.CLASS_WARRIOR || snap.comboPoints() >= ENOUGH_POINTS
+                && (snap.clazz == Player.CLASS_WARRIOR || snap.combo.comboPoints() >= ENOUGH_POINTS
                         || !world.spells.rules.finishes(world.spells, sp.id()));
     }
 

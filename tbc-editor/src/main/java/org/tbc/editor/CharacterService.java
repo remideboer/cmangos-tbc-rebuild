@@ -186,7 +186,7 @@ public final class CharacterService {
         p.hairColor = d.hairColor();
         p.facialHair = d.facialHair();
         p.level = d.level();
-        p.xp = d.xp();
+        p.experience.xp = d.xp();
         p.money = d.money();
         p.mapId = d.map();
         p.zoneId = d.zone();
@@ -211,7 +211,7 @@ public final class CharacterService {
     private static CharacterDetail detail(Player p, CharacterSummary s) {
         return new CharacterDetail(
                 p.guid, p.accountId, s.accountName(), p.name, p.race, p.clazz, p.gender,
-                p.level, p.xp, p.money, p.mapId, p.zoneId, p.x, p.y, p.z, p.o,
+                p.level, p.experience.xp, p.money, p.mapId, p.zoneId, p.x, p.y, p.z, p.o,
                 p.bindMap, p.bindZone, p.bindX, p.bindY, p.bindZ,
                 p.skin, p.face, p.hairStyle, p.hairColor, p.facialHair,
                 p.atLogin, p.cinematic, s.online());

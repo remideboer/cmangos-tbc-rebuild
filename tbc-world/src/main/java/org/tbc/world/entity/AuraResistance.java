@@ -10,11 +10,6 @@ import java.util.ArrayList;
  */
 public final class AuraResistance {
     private final Unit unit;
-
-    AuraResistance(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SPELL_AURA_MOD_MECHANIC_RESISTANCE — GetTotalAuraModifierByMiscValue. */
     private final java.util.ArrayList<int[]> mechanicResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MECHANIC_DURATION_MOD — stacking % by mechanic (CalculateAuraDuration). */
@@ -27,6 +22,10 @@ public final class AuraResistance {
     private final java.util.ArrayList<int[]> debuffResistanceMods = new java.util.ArrayList<>();
     /** SPELL_AURA_RESIST_PUSHBACK — GetTotalAuraModifier in Spell::Delayed. */
     private int resistPushbackBonus;
+
+    AuraResistance(Unit unit) {
+        this.unit = unit;
+    }
 
     /** CMaNGOS SPELL_AURA_MOD_MECHANIC_RESISTANCE apply/unapply. */
     public void applyMechanicResistanceMod(int mechanic, int amount, boolean apply) {

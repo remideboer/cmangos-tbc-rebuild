@@ -21,7 +21,7 @@ public final class ProfessionSpells {
     }
 
     public static void grant(Player p, int skillId, SkillLineAbility catalog, BiConsumer<Integer, byte[]> send) {
-        if (p == null || catalog == null || p.skillValue(skillId) < 1) {
+        if (p == null || catalog == null || p.skills.skillValue(skillId) < 1) {
             return;
         }
         if (skillId != Content.SKILL_HERBALISM && skillId != Content.SKILL_MINING
@@ -32,8 +32,8 @@ public final class ProfessionSpells {
         for (int spellId : catalog.learnedOnProfessionGet(skillId)) {
             learn(p, catalog, spellId, send);
         }
-        if (p.skillMax(skillId) > 0 && p.skillMax(skillId) < APPRENTICE_MAX) {
-            p.learnSkill(skillId, Math.max(1, p.skillValue(skillId)), APPRENTICE_MAX, p.skillStep(skillId));
+        if (p.skills.skillMax(skillId) > 0 && p.skills.skillMax(skillId) < APPRENTICE_MAX) {
+            p.skills.learnSkill(skillId, Math.max(1, p.skills.skillValue(skillId)), APPRENTICE_MAX, p.skills.skillStep(skillId));
         }
     }
 

@@ -27,14 +27,14 @@ public final class DuelService {
 
     /** DuelComplete(DUEL_INTERRUPTED): it ends without a winner. */
     public static void interrupt(Player p) {
-        Player opponent = p.duelOpponent;
+        Player opponent = p.duel.duelOpponent;
         if (opponent == null) {
             return;
         }
         byte[] complete = {0};
         Broadcaster.toPlayer(p, Opcodes.SMSG_DUEL_COMPLETE, complete);
         Broadcaster.toPlayer(opponent, Opcodes.SMSG_DUEL_COMPLETE, complete);
-        p.completeDuel();
+        p.duel.completeDuel();
     }
 
     /** Player::DuelComplete(DUEL_WON) — COMPLETE 1, WINNER 0 + names. */
@@ -42,7 +42,7 @@ public final class DuelService {
         if (loser == null) {
             return;
         }
-        Player winner = loser.duelOpponent;
+        Player winner = loser.duel.duelOpponent;
         if (winner == null) {
             return;
         }
@@ -77,6 +77,6 @@ public final class DuelService {
         }
         combat.stopAttack(loser);
         combat.stopAttack(winner);
-        loser.completeDuel();
+        loser.duel.completeDuel();
     }
 }

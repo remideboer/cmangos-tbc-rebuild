@@ -116,7 +116,7 @@ public final class Gems {
         }
         int[] worn = new int[COLORS];
         for (int slot = 0; slot < Player.EQUIPMENT_SLOT_END; slot++) {
-            Item item = p.usable(slot);
+            Item item = p.durability.usable(slot);
             for (int i = 0; item != null && i < item.gems.length; i++) {
                 int color = color(item.gems[i], items);
                 for (int bit = 0; bit < COLORS; bit++) {

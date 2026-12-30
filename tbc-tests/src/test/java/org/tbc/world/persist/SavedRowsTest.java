@@ -153,7 +153,7 @@ class SavedRowsTest {
                     p.spells.add(100 + n);
                 }
             }
-            case 2 -> p.learnSkill(40 + n, 1 + random.nextInt(5), 5, 0);
+            case 2 -> p.skills.learnSkill(40 + n, 1 + random.nextInt(5), 5, 0);
             case 3 -> p.questLogId[n] = p.questLogId[n] == 0 ? 500 + n : 0;
             case 4 -> p.questLogCounts[n][random.nextInt(4)]++;
             case 5 -> p.rewardedQuests.add(500 + n);

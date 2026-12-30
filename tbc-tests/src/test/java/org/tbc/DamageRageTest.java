@@ -33,26 +33,26 @@ class DamageRageTest extends NpcScriptFixture {
         foe.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 20f);
         foe.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 20f);
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 0);
-        p.setRage(0);
+        p.rageGains.setRage(0);
     }
 
     /** TP-SL34-663 */
     @Test
     void aBlowAndASpellMakeAWarriorAngry() {
         MeleeHitService.applyCreatureVsPlayer(world, foe, p);
-        int fromBlow = p.rage();
+        int fromBlow = p.rageGains.rage();
         assertTrue(fromBlow > 0);
         assertEquals(fromBlow, client.valuesField(p.guid, RAGE));
-        p.setRage(0);
+        p.rageGains.setRage(0);
         bolt(foe, p);
         assertEquals(FROM_BOLT, client.valuesField(p.guid, RAGE));
         p.auras.add(new Unit.Aura(BERSERKER_RAGE, 0, 1, 0, 0, 0, 0, p.guid));
-        p.setRage(0);
+        p.rageGains.setRage(0);
         bolt(foe, p);
-        assertEquals(86, p.rage(), "30 percent more");
-        p.setRage(990);
+        assertEquals(86, p.rageGains.rage(), "30 percent more");
+        p.rageGains.setRage(990);
         bolt(foe, p);
-        assertEquals(Player.POWER_RAGE_MAX, p.rage());
+        assertEquals(Player.POWER_RAGE_MAX, p.rageGains.rage());
     }
 
     /** TP-SL34-664 */
@@ -62,17 +62,17 @@ class DamageRageTest extends NpcScriptFixture {
         int before = p.health();
         bolt(foe, p);
         assertEquals(before, p.health());
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
         p.shields.removeSchoolAbsorb(SHIELD, ALL_SCHOOLS);
         DirectDamage.deal(world.spells, p, p, world.spells.catalog.info(BOLT));
         assertTrue(p.health() < before);
-        assertEquals(0, p.rage(), "nor does what the warrior does to itself");
+        assertEquals(0, p.rageGains.rage(), "nor does what the warrior does to itself");
         p.usePower(Player.POWER_MANA);
         bolt(foe, p);
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         bolt(foe, p);
-        assertEquals(FROM_BOLT, p.rage(), "a Hero has every bar");
+        assertEquals(FROM_BOLT, p.rageGains.rage(), "a Hero has every bar");
     }
 
     /** TP-SL34-665 */
@@ -86,13 +86,13 @@ class DamageRageTest extends NpcScriptFixture {
         CompanionBehavior.tick(world, p, 100);
         body.setInt(RAGE, 0);
         body.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 0);
-        p.companion.snapshot().setRage(0);
+        p.companion.snapshot().rageGains.setRage(0);
         bolt(foe, body);
         assertEquals(FROM_BOLT, body.getInt(RAGE));
         client.clear();
         CompanionBehavior.tick(world, p, 100);
-        assertTrue(p.companion.snapshot().rage() > 0);
-        assertEquals(p.companion.snapshot().rage(), client.valuesField(body.guid, RAGE));
+        assertTrue(p.companion.snapshot().rageGains.rage() > 0);
+        assertEquals(p.companion.snapshot().rageGains.rage(), client.valuesField(body.guid, RAGE));
     }
 
     private void bolt(Creature from, Unit at) {

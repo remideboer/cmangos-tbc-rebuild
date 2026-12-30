@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.entity.Recovery;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,7 +27,7 @@ class AuraEngineInterruptRegenTest {
         p.level = 1;
         p.initStatsForLevel(mgr.levelStats);
         p.applyCreateFields();
-        p.setRage(500);
+        p.rageGains.setRage(500);
         return p;
     }
 
@@ -45,8 +46,8 @@ class AuraEngineInterruptRegenTest {
         SpellEngine eng = new SpellEngine();
         Player player = warriorWithRage();
         eng.apply(player, player, INTERRUPT);
-        player.regenerateAll(Player.REGEN_TIME_FULL);
-        assertEquals(500, player.rage());
+        player.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
+        assertEquals(500, player.rageGains.rage());
     }
 
     @Test
@@ -56,9 +57,9 @@ class AuraEngineInterruptRegenTest {
         eng.apply(player, player, INTERRUPT);
         eng.auras().unapply(player, INTERRUPT);
         assertFalse(player.regeneration.interruptRegen());
-        player.regenerateAll(Player.REGEN_TIME_FULL);
+        player.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         // uint32(2000/200)*2.5 = 25 stored rage lost → 475
-        assertEquals(475, player.rage());
+        assertEquals(475, player.rageGains.rage());
     }
 
     @Test

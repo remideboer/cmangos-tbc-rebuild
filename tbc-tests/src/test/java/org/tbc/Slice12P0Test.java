@@ -32,9 +32,9 @@ class Slice12P0Test {
         Player created = world.characters.create(ACC.id(), "Skiller", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        p.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
         int skillValueField = skillValueField(p, WeaponSkills.SKILL_UNARMED);
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_UNARMED));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_UNARMED));
 
         Creature c = world.objectMgr.spawnCreature(6, 0, p.x, p.y, p.z, p.o, world.scripts);
         world.map(p.mapId, p.instanceId).add(c);
@@ -44,7 +44,7 @@ class Slice12P0Test {
         client.session().tick(world, 0);
 
         assertTrue(client.saw(Opcodes.SMSG_ATTACKERSTATEUPDATE));
-        assertEquals(2, p.skillValue(WeaponSkills.SKILL_UNARMED));
+        assertEquals(2, p.skills.skillValue(WeaponSkills.SKILL_UNARMED));
         int packed = client.valuesField(p.guid, skillValueField);
         assertEquals(2, packed & 0xFFFF);
         assertEquals(5, (packed >>> 16) & 0xFFFF);
@@ -59,7 +59,7 @@ class Slice12P0Test {
         Player created = world.characters.create(ACC.id(), "Capped", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        p.learnSkill(WeaponSkills.SKILL_UNARMED, 5, 5, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_UNARMED, 5, 5, 0);
         int skillValueField = skillValueField(p, WeaponSkills.SKILL_UNARMED);
 
         Creature c = world.objectMgr.spawnCreature(6, 0, p.x, p.y, p.z, p.o, world.scripts);
@@ -70,7 +70,7 @@ class Slice12P0Test {
         client.session().tick(world, 0);
 
         assertTrue(client.saw(Opcodes.SMSG_ATTACKERSTATEUPDATE));
-        assertEquals(5, p.skillValue(WeaponSkills.SKILL_UNARMED));
+        assertEquals(5, p.skills.skillValue(WeaponSkills.SKILL_UNARMED));
         assertThrows(AssertionError.class, () -> client.valuesField(p.guid, skillValueField));
     }
 

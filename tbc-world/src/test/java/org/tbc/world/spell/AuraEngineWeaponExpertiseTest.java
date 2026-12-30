@@ -54,10 +54,10 @@ class AuraEngineWeaponExpertiseTest {
         eng.apply(player, player, WEAPON_EXP_5);
         assertEquals(0, player.getInt(UpdateFields.PLAYER_EXPERTISE));
         Item sword = equipMainhand(player, Player.ITEM_CLASS_WEAPON, 7); // sword subclass
-        player.updateExpertise();
+        player.weaponPower.updateExpertise();
         assertEquals(5, player.getInt(UpdateFields.PLAYER_EXPERTISE));
         player.items.remove((int) sword.guid);
-        player.updateExpertise();
+        player.weaponPower.updateExpertise();
         assertEquals(0, player.getInt(UpdateFields.PLAYER_EXPERTISE));
     }
 

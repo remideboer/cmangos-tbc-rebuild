@@ -29,17 +29,17 @@ final class CreateSkillApplier {
                     continue;
                 }
                 if (ChrStatic.isLanguageSkill(cs.skill())) {
-                    p.learnSkill(cs.skill(), 300, 300, cs.step());
+                    p.skills.learnSkill(cs.skill(), 300, 300, cs.step());
                 } else if (SkillRange.isMonoRange(cs.skill())) {
                     // LearnDefaultSkills / addSpell end state for SKILL_RANGE_MONO: grey 1/1 bar.
-                    p.learnSkill(cs.skill(), 1, 1, cs.step());
+                    p.skills.learnSkill(cs.skill(), 1, 1, cs.step());
                 } else {
-                    p.learnSkill(cs.skill(), 1, Math.max(1, p.level * 5), cs.step());
+                    p.skills.learnSkill(cs.skill(), 1, Math.max(1, p.level * 5), cs.step());
                 }
             }
         }
-        if (p.clazz == 3 && p.skillValue(Content.SKILL_SKINNING) < 1 && !CreateSecondaries.withheld(Content.SKILL_SKINNING)) {
-            p.learnSkill(Content.SKILL_SKINNING, 1, Math.max(1, p.level * 5), 0);
+        if (p.clazz == 3 && p.skills.skillValue(Content.SKILL_SKINNING) < 1 && !CreateSecondaries.withheld(Content.SKILL_SKINNING)) {
+            p.skills.learnSkill(Content.SKILL_SKINNING, 1, Math.max(1, p.level * 5), 0);
         }
         ProfessionSpells.grantKnown(p, catalog, null);
     }

@@ -234,12 +234,12 @@ public final class MeleeAbility {
             }
         }
         float blow = !weapon ? 0 : shoots ? shotRoll(e, caster, normalized) : weaponRoll(e, caster, offhand)
-                + (normalized && caster.holder() != null ? caster.holder().normalizedDamage(offhand) : 0);
+                + (normalized && caster.holder() != null ? caster.holder().weaponPower.normalizedDamage(offhand) : 0);
         int swing = (int) (blow * percent);
         float seconds = !weapon ? 0f : seconds(caster, shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK
                 : Unit.BASE_ATTACK, normalized);
         int hand = shoots ? Unit.RANGED_ATTACK : offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK;
-        int extra = caster.holder() == null ? fixed : (int) (fixed * caster.holder().weaponDamagePercent(hand));
+        int extra = caster.holder() == null ? fixed : (int) (fixed * caster.holder().weaponPower.weaponDamagePercent(hand));
         return Math.max(1, Versus.blow(caster, shot.target(), shoots, seconds, direct + extra + swing));
     }
 
@@ -249,7 +249,7 @@ public final class MeleeAbility {
     }
 
     private static float seconds(Unit caster, int hand, boolean normalized) {
-        return caster.holder() != null ? caster.holder().weaponSeconds(hand, normalized)
+        return caster.holder() != null ? caster.holder().weaponPower.weaponSeconds(hand, normalized)
                 : caster.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + hand) / 1000f;
     }
 
@@ -290,7 +290,7 @@ public final class MeleeAbility {
         if (miss != 0) {
             return new Hit(miss, 0, 0, 0, false);
         }
-        int amount = Math.max(1, Versus.blow(gear, target, true, gear.weaponSeconds(Unit.RANGED_ATTACK, false),
+        int amount = Math.max(1, Versus.blow(gear, target, true, gear.weaponPower.weaponSeconds(Unit.RANGED_ATTACK, false),
                 (int) gear.ranged.damage(false, e.missRoll.getAsDouble())));
         boolean crit = rangedCrit(e, gear, target, from == gear ? 0 : from.chances.critChanceBonus());
         amount = crit ? CritRules.damage(from, target, amount, 2f, CritRules.Blow.RANGED, 1) : amount;

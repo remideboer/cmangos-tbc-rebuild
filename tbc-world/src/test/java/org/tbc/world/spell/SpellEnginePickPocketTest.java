@@ -23,7 +23,7 @@ class SpellEnginePickPocketTest {
         SpellInfo pick = new SpellInfo(
                 921, SpellEngine.EFFECT_PICKPOCKET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, victim, pick);
-        assertEquals(55, caster.lastPickpocketLootGuid());
+        assertEquals(55, caster.lootWindows.lastPickpocketLootGuid());
         WowBuffer b = new WowBuffer(SpellLootPackets.encodePickpocketLoot(victim.guid));
         assertEquals(55, b.getU64());
         assertEquals(2, b.getU8());
@@ -41,12 +41,12 @@ class SpellEnginePickPocketTest {
         SpellInfo pick = new SpellInfo(
                 921, SpellEngine.EFFECT_PICKPOCKET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, other, pick);
-        assertEquals(0, caster.lastPickpocketLootGuid());
+        assertEquals(0, caster.lootWindows.lastPickpocketLootGuid());
         Creature victim = new Creature();
         victim.guid = 8;
         eng.apply(new Creature(), victim, pick);
         LootEffects.pickPocket(null, victim);
         LootEffects.pickPocket(caster, null);
-        assertEquals(0, caster.lastPickpocketLootGuid());
+        assertEquals(0, caster.lootWindows.lastPickpocketLootGuid());
     }
 }

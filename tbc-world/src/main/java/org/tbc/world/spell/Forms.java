@@ -209,8 +209,8 @@ public final class Forms {
         }
         int form = sp.misc();
         if (STANCES.contains(form) && !ClasslessCharacterPolicy.isClassless(p)) {
-            p.setRage(Math.min(rage, keptRage(e, p)));
-            target.setInt(UpdateFields.UNIT_FIELD_POWER2, p.rage());
+            p.rageGains.setRage(Math.min(rage, keptRage(e, p)));
+            target.setInt(UpdateFields.UNIT_FIELD_POWER2, p.rageGains.rage());
         }
         boolean slips = SLIPS_AWAY.contains(form);
         for (Unit.Aura a : List.copyOf(target.auras)) {
@@ -293,7 +293,7 @@ public final class Forms {
         int model = racial.getOrDefault(about.model(), Map.of()).getOrDefault(p.race, about.model());
         shape.looks.showForm(model);
         p.attackTimes.form(about.attackMs());
-        p.updateWeaponDamage();
+        p.weaponPower.updateWeaponDamage();
         boolean cat = form == Unit.FORM_CAT;
         boolean bear = BEARS.contains(form);
         if ((cat || bear) && !ClasslessCharacterPolicy.isClassless(p)) {
@@ -352,7 +352,7 @@ public final class Forms {
     private void takeOff(SpellEngine e, Player p, Unit shape, BiConsumer<Integer, byte[]> send) {
         shape.looks.showForm(0);
         p.attackTimes.form(0);
-        p.updateWeaponDamage();
+        p.weaponPower.updateWeaponDamage();
         ownPower(p);
         for (Unit.Aura a : List.copyOf(shape.auras)) {
             if (bound.contains(a.spellId()) && a.casterGuid() == shape.guid) {

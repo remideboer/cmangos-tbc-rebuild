@@ -26,7 +26,7 @@ class SpellEngineProspectingTest {
         SpellInfo prospect = new SpellInfo(
                 31252, SpellEngine.EFFECT_PROSPECTING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), prospect);
-        assertEquals(8, caster.lastProspectingLootGuid());
+        assertEquals(8, caster.lootWindows.lastProspectingLootGuid());
         WowBuffer b = new WowBuffer(SpellLootPackets.encodeProspectingLoot(ore.guid));
         assertEquals(8, b.getU64());
         assertEquals(2, b.getU8());
@@ -42,11 +42,11 @@ class SpellEngineProspectingTest {
         SpellInfo prospect = new SpellInfo(
                 31252, SpellEngine.EFFECT_PROSPECTING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), prospect);
-        assertEquals(0, caster.lastProspectingLootGuid());
+        assertEquals(0, caster.lootWindows.lastProspectingLootGuid());
         Item ore = new Item(8, Content.ITEM_WORN_SHORTSWORD);
         eng.apply(new Creature(), new Creature(), prospect);
         LootEffects.prospecting(null, ore);
         LootEffects.prospecting(caster, null);
-        assertEquals(0, caster.lastProspectingLootGuid());
+        assertEquals(0, caster.lootWindows.lastProspectingLootGuid());
     }
 }

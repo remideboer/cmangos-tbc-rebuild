@@ -31,10 +31,10 @@ public record MainhandWeaponStats(float speedSec, float avgDamage, int delayMs, 
         if (player == null) {
             return fists();
         }
-        Item mh = player.usable(Player.EQUIPMENT_SLOT_MAINHAND);
+        Item mh = player.durability.usable(Player.EQUIPMENT_SLOT_MAINHAND);
         int attackTime = player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        float min = player.baseMainhandMinDamage();
-        float max = player.baseMainhandMaxDamage();
+        float min = player.weaponPower.baseMainhandMinDamage();
+        float max = player.weaponPower.baseMainhandMaxDamage();
         // UnitAuraProcHandler.cpp: GetBaseWeaponDamage, so attack power does not count.
         if (!isFistDefaultUnit(attackTime, min, max)) {
             int delayMs = attackTime > 0 ? attackTime : DEFAULT_DELAY_MS;

@@ -255,7 +255,7 @@ public final class DummySpells {
         } else if (LIFE_TAP.contains(id)) {
             lifeTap(e, caster, p, sp, wire);
         } else if (CHARGE.contains(id)) {
-            p.setRage(p.rage() + (sp.minDmg() + sp.maxDmg()) / 2);
+            p.rageGains.setRage(p.rageGains.rage() + (sp.minDmg() + sp.maxDmg()) / 2);
             energized(caster, p, CHARGE_ENERGIZE, Player.POWER_RAGE, (sp.minDmg() + sp.maxDmg()) / 2, wire);
         } else if (HOLY_SHOCK.containsKey(id)) {
             int[] pair = HOLY_SHOCK.get(id);
@@ -306,14 +306,14 @@ public final class DummySpells {
 
     /** WarriorExecute::OnCast, then WarriorExecuteDamage::OnHit empties the rage bar. A miss keeps the rage. */
     private static void execute(SpellEngine e, Unit body, Player p, Unit target, SpellInfo sp, long nowMs, CastWire wire) {
-        int damage = ClassScripts.executeDamage(e.rules.amount(p, e.catalog.info(sp.id())), p.rage(), e.rules.of(sp.id()).multiplier());
+        int damage = ClassScripts.executeDamage(e.rules.amount(p, e.catalog.info(sp.id())), p.rageGains.rage(), e.rules.of(sp.id()).multiplier());
         MeleeAbility.Hit hit = strike(e, body, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE,
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, damage, damage, 0f), nowMs, wire);
         if (hit == null) {
             return;
         }
         if (hit.landed()) {
-            p.setRage(0);
+            p.rageGains.setRage(0);
             sendPower(body, p, Player.POWER_RAGE, wire);
         } else {
             MeleeAbility.refund(e, p, sp, body == p ? wire::own

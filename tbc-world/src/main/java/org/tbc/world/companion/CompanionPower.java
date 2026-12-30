@@ -31,7 +31,7 @@ public final class CompanionPower {
         if (snap == null || !body.alive()) {
             return;
         }
-        int shown = snap.rage();
+        int shown = snap.rageGains.rage();
         // The buffs on the body raise what it regenerates to.
         int health = snap.maxHealth();
         int mana = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
@@ -39,9 +39,9 @@ public final class CompanionPower {
         snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, Math.max(mana, body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1)));
         syncBodyPowersToSnapshot(body, snap);
         // A blow made it angry since the last tick.
-        boolean angrier = snap.rage() > shown;
+        boolean angrier = snap.rageGains.rage() > shown;
         snap.inCombat = body.inCombat;
-        int[] changed = snap.regenerateAll(diff);
+        int[] changed = snap.recovery.regenerateAll(diff);
         snap.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, health);
         snap.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, mana);
         if (changed.length == 0 && !angrier) {

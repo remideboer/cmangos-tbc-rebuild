@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
@@ -205,12 +206,12 @@ class ReputationGainsTest {
     /** TP-SL34-696 */
     @Test
     void aTabardLikeAuraAddsToAGainAndSoftensALoss() {
-        p.applyReputationGainMod(10, true);
+        p.reputationGains.applyReputationGainMod(10, true);
         ReputationGains.spell(p, HONOR_HOLD, 100, this::send);
         assertEquals(110, p.reputationStanding(HONOR_HOLD));
         ReputationGains.spell(p, HONOR_HOLD, -100, this::send);
         assertEquals(20, p.reputationStanding(HONOR_HOLD));
-        p.applyFactionReputationGainMod(HONOR_HOLD, 40, true);
+        p.reputationGains.applyFactionReputationGainMod(HONOR_HOLD, 40, true);
         bounty(HONOR_HOLD, 10, 7, false);
         kill(60, 1);
         assertEquals(35, p.reputationStanding(HONOR_HOLD), "this one only for kills");

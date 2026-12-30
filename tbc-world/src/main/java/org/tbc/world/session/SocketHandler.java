@@ -118,7 +118,7 @@ public final class SocketHandler {
         var upd = UpdateBuilder.maybeCompress(UpdateBuilder.valuesItem(item, fields));
         s.send(upd.opcode(), upd.payload());
         if (worn(item)) {
-            p.setVisibleItemSlot(item.slot, item);
+            p.outfit.setVisibleItemSlot(item.slot, item);
             p.gearStale = true;
         }
     }

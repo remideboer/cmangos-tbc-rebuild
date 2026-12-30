@@ -161,10 +161,10 @@ class CompanionToolsTest extends NpcScriptFixture {
         assertEquals(1, casts(body, SEARING));
         assertTrue(foe.health() < HEALTH);
         foe.setHealth(1);
-        int xp = p.xp;
+        int xp = p.experience.xp;
         fight(3_000);
         assertFalse(foe.alive());
-        assertTrue(p.xp > xp);
+        assertTrue(p.experience.xp > xp);
         click(ELEMENTAL, 0);
         fight(1_000);
         assertEquals(1, casts(body, ELEMENTAL));
@@ -206,10 +206,10 @@ class CompanionToolsTest extends NpcScriptFixture {
         assertEquals(0, foe.threatManager.threatOf(p), 0.1f);
         assertFalse(map.gameObjects.containsKey(trap.guid));
         foe.setHealth(1);
-        int xp = p.xp;
+        int xp = p.experience.xp;
         fight(32_000);
         assertFalse(foe.alive());
-        assertTrue(p.xp > xp);
+        assertTrue(p.experience.xp > xp);
     }
 
     /** TP-SL34-630 */

@@ -54,10 +54,10 @@ public final class ClasslessStartingLoadout {
         for (int sub = 0; sub < WeaponSkills.ITEM_SUBCLASS_WEAPON_FISHING_POLE; sub++) {
             int skill = WeaponSkills.skillForWeaponSubclass(sub);
             if (skill != 0) {
-                p.learnSkill(skill, 1, max, 0);
+                p.skills.learnSkill(skill, 1, max, 0);
             }
         }
-        p.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, max, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, max, 0);
     }
 
     /**
@@ -79,12 +79,12 @@ public final class ClasslessStartingLoadout {
     }
 
     private static void refreshOneCombatSkill(Player p, int skillId, int newMax) {
-        if (!p.hasSkill(skillId)) {
-            p.learnSkill(skillId, 1, newMax, 0);
+        if (!p.skills.hasSkill(skillId)) {
+            p.skills.learnSkill(skillId, 1, newMax, 0);
             return;
         }
-        int value = Math.min(p.skillValue(skillId), newMax);
-        int step = p.skillStep(skillId);
-        p.learnSkill(skillId, value, newMax, step);
+        int value = Math.min(p.skills.skillValue(skillId), newMax);
+        int step = p.skills.skillStep(skillId);
+        p.skills.learnSkill(skillId, value, newMax, step);
     }
 }

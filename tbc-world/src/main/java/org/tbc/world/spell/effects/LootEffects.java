@@ -80,12 +80,12 @@ public final class LootEffects {
         }
         item.flags |= Content.ITEM_DYNFLAG_UNLOCKED;
         int skillId = Locks.skillForLockType(lockType);
-        int pure = skillId == 0 ? 0 : p.skillValue(skillId);
+        int pure = skillId == 0 ? 0 : p.skills.skillValue(skillId);
         if (pure > 0) {
-            p.updateGatherSkill(skillId, pure, e.rules.locks.required(Locks.lockId(e.objectMgr(), item), lockType),
+            p.skills.updateGatherSkill(skillId, pure, e.rules.locks.required(Locks.lockId(e.objectMgr(), item), lockType),
                     1, e.wiring().gatherSkillRoll());
         }
-        p.showOpenLockLoot(item.guid);
+        p.lootWindows.showOpenLockLoot(item.guid);
     }
 
     /**
@@ -96,7 +96,7 @@ public final class LootEffects {
         if (!(caster instanceof Player p) || item == null) {
             return;
         }
-        p.showProspectingLoot(item.guid);
+        p.lootWindows.showProspectingLoot(item.guid);
     }
 
     /**
@@ -107,7 +107,7 @@ public final class LootEffects {
         if (!(caster instanceof Player p) || item == null) {
             return;
         }
-        p.showDisenchantLoot(item.guid);
+        p.lootWindows.showDisenchantLoot(item.guid);
     }
 
     /**
@@ -118,7 +118,7 @@ public final class LootEffects {
         if (!(caster instanceof Player p) || !(target instanceof Creature c)) {
             return;
         }
-        p.showPickpocketLoot(c.guid);
+        p.lootWindows.showPickpocketLoot(c.guid);
     }
 
     /**
@@ -150,9 +150,9 @@ public final class LootEffects {
         if (bones == null) {
             return;
         }
-        victim.setLastSkinnedRepop(repop ? 1 : 0);
+        victim.lootWindows.setLastSkinnedRepop(repop ? 1 : 0);
         bones.corpseType = Corpse.CORPSE_BONES;
         bones.setInt(UpdateFields.CORPSE_FIELD_DYNAMIC_FLAGS, Corpse.CORPSE_DYNFLAG_LOOTABLE);
-        looter.showInsigniaLoot(bones.guid);
+        looter.lootWindows.showInsigniaLoot(bones.guid);
     }
 }

@@ -291,7 +291,7 @@ class CoinFromOreTest {
         World world = World.inMemory();
         Sink sink = login(world);
         Player p = sink.session.player();
-        p.learnSkill(Content.SKILL_MINING, 1, 75, 1);
+        p.skills.learnSkill(Content.SKILL_MINING, 1, 75, 1);
         org.tbc.world.entity.Creature vendor = world.objectMgr.spawnCreature(
                 Content.NPC_CORINA_STEELE, 0, p.x, p.y, p.z, p.o, null);
         vendor.npcFlags |= Content.UNIT_NPC_FLAG_VENDOR;
@@ -312,8 +312,8 @@ class CoinFromOreTest {
         World world = World.inMemory();
         Sink sink = login(world);
         Player p = sink.session.player();
-        p.learnSkill(Content.SKILL_MINING, 375, 375, 4);
-        p.learnSkill(Content.SKILL_BLACKSMITHING, 375, 375, 4);
+        p.skills.learnSkill(Content.SKILL_MINING, 375, 375, 4);
+        p.skills.learnSkill(Content.SKILL_BLACKSMITHING, 375, 375, 4);
         GameMap map = world.map(p.mapId, p.instanceId);
         placeForge(map, p);
         Item ore = give(world, p, CoinFromOre.ITEM_COPPER_ORE, 5);
@@ -347,8 +347,8 @@ class CoinFromOreTest {
         p.x = 0;
         p.y = 0;
         p.z = 0;
-        p.learnSkill(Content.SKILL_MINING, mining, 375, 4);
-        p.learnSkill(Content.SKILL_BLACKSMITHING, blacksmithing, 375, 4);
+        p.skills.learnSkill(Content.SKILL_MINING, mining, 375, 4);
+        p.skills.learnSkill(Content.SKILL_BLACKSMITHING, blacksmithing, 375, 4);
         p.setMoney(0);
         return p;
     }

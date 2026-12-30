@@ -40,7 +40,7 @@ final class Enslaved {
                 free(world, owner);
             }
         }
-        Creature next = map.creatures.get(owner.charmGuid());
+        Creature next = map.creatures.get(owner.charms.charmGuid());
         if (next != null && (owner.pet == null || !owner.pet.enslaved) && !next.playerControlledPet && next.alive()
                 && owner.alive() && owner.companion == null && Enslaving.spellOn(world.spells, owner, next) != 0) {
             take(world, map, owner, next);
@@ -69,7 +69,7 @@ final class Enslaved {
         body.playerControlledPet = true;
         map.controls(body);
 
-        Pet pet = owner.steers(body.guid) ? world.spells.rules.petSpells.possessed(world.spells, body)
+        Pet pet = owner.charms.steers(body.guid) ? world.spells.rules.petSpells.possessed(world.spells, body)
                 : world.spells.rules.petSpells.charmed(world.spells, body);
         pet.bindBody(body);
         owner.pet = pet;

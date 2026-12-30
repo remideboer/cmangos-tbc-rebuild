@@ -129,7 +129,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
         float least = body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         buff(AuraEngine.SPELL_AURA_MOD_STAT, STRENGTH, 70);
         assertEquals(power + 140, body.totalAttackPowerValue(), 0.01);
-        assertEquals(least + 10 * snap.weaponSeconds(Unit.BASE_ATTACK, false),
+        assertEquals(least + 10 * snap.weaponPower.weaponSeconds(Unit.BASE_ATTACK, false),
                 body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01);
         unbuff();
         assertEquals(power, body.totalAttackPowerValue(), 0.01);
@@ -193,7 +193,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
         float least = body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         buff(AuraEngine.SPELL_AURA_MOD_ATTACK_POWER, 0, 140);
         assertEquals((power + 140) * 1.1, body.totalAttackPowerValue(), 1);
-        assertEquals(least + 11 * snap.weaponSeconds(Unit.BASE_ATTACK, false),
+        assertEquals(least + 11 * snap.weaponPower.weaponSeconds(Unit.BASE_ATTACK, false),
                 body.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.2);
         forget();
         assertEquals(power + 140, body.totalAttackPowerValue(), 1);

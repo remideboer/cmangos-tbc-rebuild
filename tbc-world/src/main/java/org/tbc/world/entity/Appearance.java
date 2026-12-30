@@ -9,16 +9,15 @@ import org.tbc.world.net.wow8606.UpdateFields;
  */
 public final class Appearance {
     private final Unit unit;
-
-    Appearance(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SPELL_AURA_MOD_SCALE (61) total amount for HandleAuraModScale. */
     private int scaleMod;
     /** SPELL_AURA_MOD_SCALE_2 (239) total amount for HandleAuraModScale. */
     private int scale2Mod;
     private int formModel;
+
+    Appearance(Unit unit) {
+        this.unit = unit;
+    }
 
     /** CMaNGOS SPELL_AURA_MOD_SCALE apply/unapply → refresh OBJECT_FIELD_SCALE_X. */
     public void applyScaleMod(int amount, boolean apply) {

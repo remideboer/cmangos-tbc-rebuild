@@ -94,13 +94,13 @@ final class TestCharacterBuilder {
 
     private void stats() {
         if (ClasslessCharacterPolicy.isClassless(p)) {
-            p.heroStats.backfillUnspent(mgr.levelStats, p.race, p.level);
+            p.hero.heroStats.backfillUnspent(mgr.levelStats, p.race, p.level);
             ClasslessCharacterPolicy.applyStartingStats(p, mgr.levelStats);
         } else {
             p.initStatsForLevel(mgr.levelStats);
         }
-        p.xp = Math.min(spec.xp(), Math.max(0, mgr.levelStats.xpForLevel(p.level) - 1));
-        p.setInt(UpdateFields.PLAYER_XP, p.xp);
+        p.experience.xp = Math.min(spec.xp(), Math.max(0, mgr.levelStats.xpForLevel(p.level) - 1));
+        p.setInt(UpdateFields.PLAYER_XP, p.experience.xp);
     }
 
     /** Quest and talent spells first: a trainer teaches the higher ranks only after rank 1. */
@@ -148,16 +148,16 @@ final class TestCharacterBuilder {
         for (int slot = 0; slot < SKILL_SLOTS; slot++) {
             int skill = p.getInt(UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3) & 0xFFFF;
             if (skill != 0 && SkillRange.isLevelRange(skill)) {
-                p.learnSkill(skill, FreeEquipment.untrainedSkill(p, skill) ? 1 : max, FreeEquipment.skillMax(p, skill), 0);
+                p.skills.learnSkill(skill, FreeEquipment.untrainedSkill(p, skill) ? 1 : max, FreeEquipment.skillMax(p, skill), 0);
             }
         }
         spec.skills().forEach((skill, value) -> {
             if (SkillRange.isLevelRange(skill)) {
-                p.learnSkill(skill, value, FreeEquipment.skillMax(p, skill), 0);
+                p.skills.learnSkill(skill, value, FreeEquipment.skillMax(p, skill), 0);
                 return;
             }
             int rank = (value + SKILLS_PER_RANK - 1) / SKILLS_PER_RANK;
-            p.learnSkill(skill, value, rank * SKILLS_PER_RANK, rank);
+            p.skills.learnSkill(skill, value, rank * SKILLS_PER_RANK, rank);
             ProfessionSpells.grant(p, skill, mgr.skillLineAbilities, null);
         });
     }

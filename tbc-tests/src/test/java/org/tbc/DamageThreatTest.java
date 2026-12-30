@@ -139,7 +139,7 @@ class DamageThreatTest {
         cast(DEFENSIVE_STANCE, player);
         world.spells.rules.threats.put(HEROIC_STRIKE, new SpellThreats.Row(100, 1f, 0f));
         player.setInt(UpdateFields.UNIT_FIELD_POWER2, 1_000);
-        player.queueNextMeleeSpell(HEROIC_STRIKE, 0, 0);
+        player.nextSwing.queueNextMeleeSpell(HEROIC_STRIKE, 0, 0);
         int before = foe.health();
         float raised = raisedBy(() -> MeleeHitService.applyPlayerVsCreature(world, player, foe, false));
         assertEquals((before - foe.health() + 100) * 1.3f, raised, 0.05f);
@@ -155,7 +155,7 @@ class DamageThreatTest {
         assertTrue(player.power() > 500);
 
         player.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
-        player.queueNextMeleeSpell(HEROIC_STRIKE, 0, 0);
+        player.nextSwing.queueNextMeleeSpell(HEROIC_STRIKE, 0, 0);
         MeleeHitService.applyPlayerVsCreature(world, player, foe, false);
         assertTrue(player.power() <= 500, "at most its cost");
     }

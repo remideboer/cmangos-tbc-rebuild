@@ -23,7 +23,7 @@ class AuraEngineModOffhandDamagePctTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT));
         Player player = new Player();
-        player.setBaseOffhandWeapon(80f, 160f, 2000); // the off hand does half
+        player.weaponPower.setBaseOffhandWeapon(80f, 160f, 2000); // the off hand does half
 
         eng.apply(player, player, OFFHAND_PCT);
 
@@ -36,7 +36,7 @@ class AuraEngineModOffhandDamagePctTest {
     void unapplyWhenModOffhandDamagePctShouldRestoreOffhandDamage() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        player.setBaseOffhandWeapon(80f, 160f, 2000); // the off hand does half
+        player.weaponPower.setBaseOffhandWeapon(80f, 160f, 2000); // the off hand does half
         eng.apply(player, player, OFFHAND_PCT);
         eng.auras().unapply(player, OFFHAND_PCT);
         assertEquals(40f, player.getFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE), 1e-4f);

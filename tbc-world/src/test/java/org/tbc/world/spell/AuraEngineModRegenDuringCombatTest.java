@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Recovery;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +50,7 @@ class AuraEngineModRegenDuringCombatTest {
         eng.apply(player, player, COMBAT_REGEN);
         player.inCombat = true;
         // OOC baseline ≈ +3; in combat with 100% modifier → same +3.
-        player.regenerateAll(Player.REGEN_TIME_FULL);
+        player.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertEquals(23, player.health());
     }
 
@@ -57,7 +58,7 @@ class AuraEngineModRegenDuringCombatTest {
     void regenerateAllWhenInCombatWithoutAuraShouldNotHeal() {
         Player player = mageAtLowHealth();
         player.inCombat = true;
-        player.regenerateAll(Player.REGEN_TIME_FULL);
+        player.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertEquals(20, player.health());
     }
 

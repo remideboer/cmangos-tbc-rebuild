@@ -158,10 +158,10 @@ class ObjectMgrStartItemsTest {
         p.level = 1;
         mgr.applyCreateSkills(p);
         p.applyCreateFields();
-        assertTrue(p.hasSkill(95));
-        assertTrue(p.hasSkill(ChrStatic.SKILL_LANG_COMMON));
-        assertTrue(p.hasSkill(ChrStatic.SKILL_LANG_GNOMISH));
-        assertFalse(p.hasSkill(ChrStatic.SKILL_LANG_ORCISH));
+        assertTrue(p.skills.hasSkill(95));
+        assertTrue(p.skills.hasSkill(ChrStatic.SKILL_LANG_COMMON));
+        assertTrue(p.skills.hasSkill(ChrStatic.SKILL_LANG_GNOMISH));
+        assertFalse(p.skills.hasSkill(ChrStatic.SKILL_LANG_ORCISH));
     }
 
     @Test
@@ -173,13 +173,13 @@ class ObjectMgrStartItemsTest {
         AtomicLong next = new AtomicLong(40);
         mgr.applyCreateSkills(hunter);
         mgr.giveStartItems(hunter, next::getAndIncrement);
-        assertTrue(hunter.skillValue(Content.SKILL_SKINNING) >= 1);
+        assertTrue(hunter.skills.skillValue(Content.SKILL_SKINNING) >= 1);
         assertTrue(hunter.items.values().stream().anyMatch(i -> i.entry == Content.ITEM_SKINNING_KNIFE));
         Player warrior = player(1, 1, 0);
         warrior.level = 1;
         mgr.applyCreateSkills(warrior);
         mgr.giveStartItems(warrior, () -> 50L);
-        assertEquals(0, warrior.skillValue(Content.SKILL_SKINNING));
+        assertEquals(0, warrior.skills.skillValue(Content.SKILL_SKINNING));
         assertTrue(warrior.items.values().stream().noneMatch(i -> i.entry == Content.ITEM_SKINNING_KNIFE));
     }
 
@@ -192,18 +192,18 @@ class ObjectMgrStartItemsTest {
             p.level = 1;
             mgr.applyCreateSkills(p);
             mgr.grantCreateSecondaries(p);
-            assertEquals(1, p.skillValue(Content.SKILL_FIRST_AID), "class " + clazz);
-            assertEquals(1, p.skillValue(Content.SKILL_COOKING), "class " + clazz);
-            assertEquals(1, p.skillValue(Content.SKILL_FISHING), "class " + clazz);
-            assertEquals(1, p.skillStep(Content.SKILL_FIRST_AID), "class " + clazz);
-            assertEquals(1, p.skillStep(Content.SKILL_COOKING), "class " + clazz);
-            assertEquals(1, p.skillStep(Content.SKILL_FISHING), "class " + clazz);
-            assertEquals(75, p.skillMax(Content.SKILL_FIRST_AID));
-            assertEquals(75, p.skillMax(Content.SKILL_COOKING));
-            assertEquals(75, p.skillMax(Content.SKILL_FISHING));
-            assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING), "class " + clazz);
-            assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING));
-            assertEquals(1, p.skillStep(CreateSecondaries.SKILL_RIDING), "class " + clazz);
+            assertEquals(1, p.skills.skillValue(Content.SKILL_FIRST_AID), "class " + clazz);
+            assertEquals(1, p.skills.skillValue(Content.SKILL_COOKING), "class " + clazz);
+            assertEquals(1, p.skills.skillValue(Content.SKILL_FISHING), "class " + clazz);
+            assertEquals(1, p.skills.skillStep(Content.SKILL_FIRST_AID), "class " + clazz);
+            assertEquals(1, p.skills.skillStep(Content.SKILL_COOKING), "class " + clazz);
+            assertEquals(1, p.skills.skillStep(Content.SKILL_FISHING), "class " + clazz);
+            assertEquals(75, p.skills.skillMax(Content.SKILL_FIRST_AID));
+            assertEquals(75, p.skills.skillMax(Content.SKILL_COOKING));
+            assertEquals(75, p.skills.skillMax(Content.SKILL_FISHING));
+            assertEquals(75, p.skills.skillValue(CreateSecondaries.SKILL_RIDING), "class " + clazz);
+            assertEquals(75, p.skills.skillMax(CreateSecondaries.SKILL_RIDING));
+            assertEquals(1, p.skills.skillStep(CreateSecondaries.SKILL_RIDING), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), "class " + clazz);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE), "class " + clazz);
@@ -225,10 +225,10 @@ class ObjectMgrStartItemsTest {
         mgr.load(null, null);
         Player p = player(1, 1, 0);
         p.level = 1;
-        p.learnSkill(Content.SKILL_COOKING, 1, 75, 0);
+        p.skills.learnSkill(Content.SKILL_COOKING, 1, 75, 0);
         mgr.grantCreateSecondaries(p);
-        assertEquals(1, p.skillStep(Content.SKILL_COOKING));
-        assertEquals(1, p.skillValue(Content.SKILL_COOKING));
+        assertEquals(1, p.skills.skillStep(Content.SKILL_COOKING));
+        assertEquals(1, p.skills.skillValue(Content.SKILL_COOKING));
     }
 
     @Test

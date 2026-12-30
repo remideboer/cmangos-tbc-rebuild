@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.classless.ClasslessPowerAddon;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Rage;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -30,7 +31,7 @@ public final class DamageRage {
         if (!hero && character.powerType != Player.POWER_RAGE) {
             return damage;
         }
-        float rage = damage / Player.rageConversion(victim.level) * 2.5f * (victim.hasAura(BERSERKER_RAGE) ? BERSERKER_FACTOR : 1f);
+        float rage = damage / Rage.rageConversion(victim.level) * 2.5f * (victim.hasAura(BERSERKER_RAGE) ? BERSERKER_FACTOR : 1f);
         int before = victim.getInt(UpdateFields.UNIT_FIELD_POWER2);
         int after = Math.min(before + (int) (rage * STORED), Player.POWER_RAGE_MAX);
         // The next tick of a companion shows its rage.

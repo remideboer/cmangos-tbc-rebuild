@@ -154,11 +154,11 @@ class HarvestTest extends NpcScriptFixture {
         p.items.clear();
         Item cloak = carry(CLOAK, 1);
         long guid = UpdateBuilder.itemGuid(cloak);
-        p.learnSkill(ENCHANTING, 99, 300, 4);
+        p.skills.learnSkill(ENCHANTING, 99, 300, 4);
         cast(DISENCHANT, SpellCastTargets.ITEM, guid);
         assertEquals(Locks.SPELL_FAILED_LOW_CASTLEVEL, refusal());
 
-        p.learnSkill(ENCHANTING, 100, 300, 4);
+        p.skills.learnSkill(ENCHANTING, 100, 300, 4);
         cast(DISENCHANT, SpellCastTargets.ITEM, guid);
         assertEquals(1, lootCount());
         client.lootRelease(world, guid);
@@ -171,7 +171,7 @@ class HarvestTest extends NpcScriptFixture {
     void prospectingTakesFiveOresOfOneStack() {
         Item ore = carry(ORE, 4);
         long guid = UpdateBuilder.itemGuid(ore);
-        p.learnSkill(Content.SKILL_JEWELCRAFTING, 50, 75, 1);
+        p.skills.learnSkill(Content.SKILL_JEWELCRAFTING, 50, 75, 1);
         cast(PROSPECTING, SpellCastTargets.ITEM, guid);
         assertEquals(NEED_MORE_ITEMS, refusal());
         byte[] short1 = client.payload(Opcodes.SMSG_CAST_RESULT);
@@ -181,7 +181,7 @@ class HarvestTest extends NpcScriptFixture {
         ore.count = 11;
         cast(PROSPECTING, SpellCastTargets.ITEM, guid);
         assertEquals(1, lootCount());
-        assertEquals(51, p.skillValue(Content.SKILL_JEWELCRAFTING));
+        assertEquals(51, p.skills.skillValue(Content.SKILL_JEWELCRAFTING));
         client.autostoreLootItem(world, 0);
         client.lootRelease(world, guid);
         assertEquals(6, ore.count);
@@ -202,11 +202,11 @@ class HarvestTest extends NpcScriptFixture {
         assertEquals(UNSKINNABLE, refusal());
         c.setHealth(0);
         c.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
-        p.learnSkill(Content.SKILL_SKINNING, LEVEL * 5 - 1, 300, 4);
+        p.skills.learnSkill(Content.SKILL_SKINNING, LEVEL * 5 - 1, 300, 4);
         cast(SKINNING, SpellCastTargets.UNIT, c.guid);
         assertEquals(Locks.SPELL_FAILED_LOW_CASTLEVEL, refusal());
 
-        p.learnSkill(Content.SKILL_SKINNING, LEVEL * 5, 300, 4);
+        p.skills.learnSkill(Content.SKILL_SKINNING, LEVEL * 5, 300, 4);
         world.spells.rules.locks.roll((low, high) -> NEVER);
         cast(SKINNING, SpellCastTargets.UNIT, c.guid);
         run(SKINNING_MS + 100);

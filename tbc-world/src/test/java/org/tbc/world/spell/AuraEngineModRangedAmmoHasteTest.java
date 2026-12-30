@@ -29,7 +29,7 @@ class AuraEngineModRangedAmmoHasteTest {
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME));
         eng.apply(player, player, AMMO_HASTE);
         assertTrue(player.hasAura(999284));
-        assertEquals(15, player.highestAmmoMod());
+        assertEquals(15, player.ammoHaste.highestAmmoMod());
         assertEquals(Math.round(2000 * 100.0f / 115.0f),
                 player.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME));
     }
@@ -42,7 +42,7 @@ class AuraEngineModRangedAmmoHasteTest {
         eng.apply(player, player, AMMO_HASTE);
         int afterHigh = player.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME);
         eng.apply(player, player, AMMO_HASTE_LOW);
-        assertEquals(15, player.highestAmmoMod());
+        assertEquals(15, player.ammoHaste.highestAmmoMod());
         assertEquals(afterHigh, player.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME));
     }
 
@@ -53,7 +53,7 @@ class AuraEngineModRangedAmmoHasteTest {
         player.setHealth(100);
         eng.apply(player, player, AMMO_HASTE);
         eng.auras().unapply(player, AMMO_HASTE);
-        assertEquals(0, player.highestAmmoMod());
+        assertEquals(0, player.ammoHaste.highestAmmoMod());
         assertEquals(2000.0, player.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME), 1.0);
     }
 
@@ -63,7 +63,7 @@ class AuraEngineModRangedAmmoHasteTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, AMMO_HASTE);
-        assertEquals(0, dead.highestAmmoMod());
+        assertEquals(0, dead.ammoHaste.highestAmmoMod());
         assertEquals(2000, dead.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME));
 
         Player player = new Player();
@@ -71,7 +71,7 @@ class AuraEngineModRangedAmmoHasteTest {
         eng.apply(player, player, new SpellInfo(
                 999286, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.highestAmmoMod());
+        assertEquals(0, player.ammoHaste.highestAmmoMod());
         new AuraEngine().apply(null, AMMO_HASTE);
         new AuraEngine().unapply(null, AMMO_HASTE);
     }

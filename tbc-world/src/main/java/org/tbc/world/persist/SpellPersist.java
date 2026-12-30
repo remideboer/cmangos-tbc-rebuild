@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
@@ -79,7 +80,7 @@ final class SpellPersist {
             int skill = rs.getInt(1);
             int value = rs.getInt(2);
             int max = rs.getInt(3);
-            p.learnSkill(skill, value, max, 0);
+            p.skills.learnSkill(skill, value, max, 0);
         }
         return any;
     }

@@ -112,7 +112,7 @@ public final class FreeEquipment {
 
     /** The skill that the hit tables count for an untrained weapon. */
     public static int skill(Player holder, int hand, int level) {
-        int value = holder.skillValue(WeaponSkills.skillForWeaponSubclass(holder.worn.weapon(hand)));
+        int value = holder.skills.skillValue(WeaponSkills.skillForWeaponSubclass(holder.worn.weapon(hand)));
         return Math.max(Math.min(value, rules.skillCap), level * 5 - rules.shortfall);
     }
 
@@ -157,9 +157,9 @@ public final class FreeEquipment {
         for (int hand = Unit.BASE_ATTACK; hand <= Unit.RANGED_ATTACK; hand++) {
             int kind = p.worn.weapon(hand);
             int skill = untrainedKind(p, kind) ? WeaponSkills.skillForWeaponSubclass(kind) : 0;
-            if (SkillRange.isLevelRange(skill) && !p.hasSkill(skill)) {
-                p.learnSkill(skill, 1, skillMax(p, skill), 0);
-                fields.addAll(p.skillFields(skill));
+            if (SkillRange.isLevelRange(skill) && !p.skills.hasSkill(skill)) {
+                p.skills.learnSkill(skill, 1, skillMax(p, skill), 0);
+                fields.addAll(p.skills.skillFields(skill));
             }
         }
         Integer button = BUTTONS.get(p.worn.ranged());

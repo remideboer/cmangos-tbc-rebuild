@@ -172,13 +172,13 @@ class ShotTest extends NpcScriptFixture {
     @Test
     void autoShotRaisesTheSkillWithTheBow() {
         p.level = 10;
-        p.learnSkill(WeaponSkills.SKILL_BOWS, 1, 50, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_BOWS, 1, 50, 0);
         carried(BOW).subClass = AutoShot.SUBCLASS_BOW;
         Creature foe = npc(MONSTER, 10);
         world.spells.armAutoRepeat(p.guid);
         client.clear();
         assertTrue(AutoShot.tick(world, p, p, foe, p, (op, bytes) -> { }));
-        assertEquals(2, p.skillValue(WeaponSkills.SKILL_BOWS));
+        assertEquals(2, p.skills.skillValue(WeaponSkills.SKILL_BOWS));
         int slot = IntStream.range(0, 127).map(i -> UpdateFields.PLAYER_SKILL_INFO_1_1 + i * 3)
                 .filter(i -> (p.getInt(i) & 0xFFFF) == WeaponSkills.SKILL_BOWS).findFirst().orElseThrow();
         assertEquals(2, client.valuesField(p.guid, slot + 1) & 0xFFFF);

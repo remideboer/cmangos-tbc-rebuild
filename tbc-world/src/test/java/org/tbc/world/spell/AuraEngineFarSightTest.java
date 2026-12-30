@@ -29,8 +29,8 @@ class AuraEngineFarSightTest {
         eng.apply(caster, target, FAR_SIGHT);
 
         assertTrue(target.hasAura(6197));
-        assertEquals(777L, caster.farSightGuid());
-        assertEquals(777L, caster.cameraViewGuid());
+        assertEquals(777L, caster.charms.farSightGuid());
+        assertEquals(777L, caster.charms.cameraViewGuid());
         assertEquals(777L, caster.getGuid(UpdateFields.PLAYER_FARSIGHT));
     }
 
@@ -45,8 +45,8 @@ class AuraEngineFarSightTest {
 
         eng.auras().unapply(caster, target, FAR_SIGHT);
 
-        assertEquals(0L, caster.farSightGuid());
-        assertEquals(0L, caster.cameraViewGuid());
+        assertEquals(0L, caster.charms.farSightGuid());
+        assertEquals(0L, caster.charms.cameraViewGuid());
     }
 
     @Test
@@ -59,6 +59,6 @@ class AuraEngineFarSightTest {
         Player p = new Player();
         eng.auras().apply(null, FAR_SIGHT);
         eng.auras().unapply(null, FAR_SIGHT);
-        assertEquals(0L, p.farSightGuid());
+        assertEquals(0L, p.charms.farSightGuid());
     }
 }

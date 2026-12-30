@@ -43,7 +43,7 @@ public final class ItemEffects {
             // Guid from nextItemGuid / StoreNewItem — never items.size()+1 (overwrites prior crafts).
             Item created = createItem(e, target, sp.misc(), count, 0L, send);
             if (created != null && caster instanceof Player crafter) {
-                crafter.updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
+                crafter.skills.updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
             }
             return 0;
         });
@@ -60,7 +60,7 @@ public final class ItemEffects {
             Item item = itemTarget(caster);
             enchantItem(caster, item, sp.misc());
             if (item != null) {
-                ((Player) caster).updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
+                ((Player) caster).skills.updateCraftSkill(sp.id(), e.skillLineAbilities(), e.craftSkillRoll());
                 WeaponEnchants.lasting(caster, item, e.effectPackets());
             }
             return 0;
@@ -89,7 +89,7 @@ public final class ItemEffects {
             return;
         }
         if (slot < 0) {
-            p.durabilityPointsLossAll(points, slot < -1);
+            p.durability.durabilityPointsLossAll(points, slot < -1);
             return;
         }
         if (slot >= Player.INVENTORY_SLOT_BAG_END) {
@@ -97,7 +97,7 @@ public final class ItemEffects {
         }
         Item item = p.itemAt(0, slot);
         if (item != null) {
-            p.durabilityPointsLoss(item, points);
+            p.durability.durabilityPointsLoss(item, points);
         }
     }
 
@@ -114,7 +114,7 @@ public final class ItemEffects {
         }
         Item item = p.itemAt(0, slot);
         if (item != null) {
-            p.durabilityLoss(item, pct / 100.0);
+            p.durability.durabilityLoss(item, pct / 100.0);
         }
     }
 

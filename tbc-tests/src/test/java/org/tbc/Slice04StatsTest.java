@@ -99,7 +99,7 @@ class Slice04StatsTest {
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Xpbar", RACE_HUMAN, CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
                 world.objectMgr);
-        created.xp = 150;
+        created.experience.xp = 150;
         world.characters.save(created);
         client.login(world, created.guid);
         Map<Integer, Integer> self = client.selfCreateValues();

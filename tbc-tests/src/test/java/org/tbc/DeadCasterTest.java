@@ -113,11 +113,11 @@ class DeadCasterTest extends NpcScriptFixture {
     /** TP-SL34-808: a Heroic Strike that waited for the next swing dies with the warrior. */
     @Test
     void aWaitingStrikeShouldNotSurviveDeath() {
-        p.queueNextMeleeSpell(HEAL, 1, 10);
+        p.nextSwing.queueNextMeleeSpell(HEAL, 1, 10);
         DeathHandler.killPlayer(client.session(), world);
         client.clear();
         run(100);
         assertEquals(SpellEngine.SPELL_FAILED_INTERRUPTED, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
-        assertFalse(p.hasNextMeleeSpellQueued());
+        assertFalse(p.nextSwing.hasNextMeleeSpellQueued());
     }
 }

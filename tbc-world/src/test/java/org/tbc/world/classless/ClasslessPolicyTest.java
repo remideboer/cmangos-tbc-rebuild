@@ -261,7 +261,7 @@ class ClasslessPolicyTest {
         ClasslessCharacterPolicy.applyStartingStats(p);
         assertEquals(400, p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_NEXT_LEVEL_XP));
         assertEquals(0, p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_XP));
-        int[] changed = p.giveXp(50, null);
+        int[] changed = p.experience.giveXp(50, null);
         assertTrue(changed.length > 0);
         assertEquals(50, p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_XP));
     }
@@ -274,7 +274,7 @@ class ClasslessPolicyTest {
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         p.level = 1;
         ClasslessCharacterPolicy.applyStartingStats(p);
-        int[] changed = p.giveXp(400, null);
+        int[] changed = p.experience.giveXp(400, null);
         assertEquals(2, p.level);
         assertTrue(p.getInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXPOWER1) > 0);
         assertTrue(java.util.Arrays.stream(changed).anyMatch(
@@ -339,10 +339,10 @@ class ClasslessPolicyTest {
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_POWER1, 100);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(0);
+        p.rageGains.setRage(0);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_BASEATTACKTIME, 2000);
-        p.rewardRageFromHit(10, false);
-        assertTrue(p.rage() > 0, "Hero melee should gain stored rage");
+        p.rageGains.rewardRageFromHit(10, false);
+        assertTrue(p.rageGains.rage() > 0, "Hero melee should gain stored rage");
         assertEquals(100, p.power(), "mana primary must stay unchanged");
     }
 }

@@ -250,7 +250,7 @@ final class ScarletMonasteryInstance extends InstanceScript {
             return;
         }
         for (Player p : map.nearbyPlayers(mograine, PULSE_YARDS)) {
-            Item drawn = p.usable(Player.EQUIPMENT_SLOT_MAINHAND);
+            Item drawn = p.durability.usable(Player.EQUIPMENT_SLOT_MAINHAND);
             if (p.alive() && drawn != null && drawn.entry == ITEM_ASHBRINGER) {
                 sword = Sword.SEEN;
                 DbScripts.start(world, map, DbScriptStore.RELAY, RELAY_ASHBRINGER, mograine, p);

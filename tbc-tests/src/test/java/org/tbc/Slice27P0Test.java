@@ -131,7 +131,7 @@ class Slice27P0Test {
         WowClientDouble client = login(world, ACC_A, "Summoned");
         Player p = client.session().player();
         long summoner = 42L;
-        p.offerSummon(summoner, 1, -7200f, -200f, 10f, world.nowMs() + 60_000);
+        p.summonOffer.offerSummon(summoner, 1, -7200f, -200f, 10f, world.nowMs() + 60_000);
         client.clear();
         WowBuffer resp = new WowBuffer(9);
         resp.putU64(summoner);

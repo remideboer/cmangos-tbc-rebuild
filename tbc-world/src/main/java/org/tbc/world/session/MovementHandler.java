@@ -146,7 +146,7 @@ public final class MovementHandler {
         m.write(echo, true, player.guid, m.stime);
         byte[] echoed = echo.array();
         Broadcaster.nearby(world.map(player.mapId, player.instanceId), player, GameMap.VISIBILITY, opcode, echoed);
-        if (player.duelOpponent != null && player.distance2d(player.duelOpponent) > 50) {
+        if (player.duel.duelOpponent != null && player.distance2d(player.duel.duelOpponent) > 50) {
             s.send(Opcodes.SMSG_DUEL_OUTOFBOUNDS, new byte[0]);
         }
         Discovery.check(world, s.player());
@@ -296,7 +296,7 @@ public final class MovementHandler {
         player.movement = m;
         world.spells.rules.endings.moved(world.spells, player, ox, oy, oz, oo, before, m);
         // CheckAreaExploreAndOutdoor leave-inn (outdoor + outside leave radius).
-        player.leaveTavernIfOutside(true);
+        player.rest.leaveTavernIfOutside(true);
         Falling.moved(world, player, new Falling.Step(ox, oy, oz, m, opcode == Opcodes.MSG_MOVE_FALL_LAND));
         return FallOutOfWorld.caught(world, player);
     }

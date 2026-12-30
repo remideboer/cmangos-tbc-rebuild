@@ -29,7 +29,7 @@ public final class PrimaryProfessions {
 
     public static int places(Player p) {
         int most = Deviation.UNLIMITED_PROFESSIONS.on() ? SkillRanks.PRIMARY.size() : STANDARD;
-        return Math.max(0, most - (int) SkillRanks.PRIMARY.stream().filter(p::hasSkill).count());
+        return Math.max(0, most - (int) SkillRanks.PRIMARY.stream().filter(p.skills::hasSkill).count());
     }
 
     /**

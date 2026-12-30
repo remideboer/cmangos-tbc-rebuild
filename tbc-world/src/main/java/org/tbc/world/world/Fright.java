@@ -49,7 +49,7 @@ public final class Fright {
             if (steers(p)) {
                 byte[] stop = p.runner.motion.stop(p.runner, world.surfaces());
                 follow(world, map, p, stop);
-                p.updateClientControl(p, true);
+                p.charms.updateClientControl(p, true);
             }
             return;
         }
@@ -65,7 +65,7 @@ public final class Fright {
             runner.relocate(p.x, p.y, p.z, p.o);
             runner.motion.bindNavigation(world.pathFinder(), world.surfaces().lineOfSight());
             begin(runner, motion);
-            p.updateClientControl(p, false);
+            p.charms.updateClientControl(p, false);
         }
         runner.setRooted(p.rooted() || p.control.stunAuraCount() > 0 || (p.movement.moveFlags & AFLOAT) != 0);
         p.movement.moveFlags &= ~MovementInfo.MOVEFLAG_MASK_MOVING_OR_TURN;

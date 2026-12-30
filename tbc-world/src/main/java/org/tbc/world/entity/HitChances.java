@@ -11,11 +11,6 @@ import java.util.ArrayList;
  */
 public final class HitChances {
     private final Unit unit;
-
-    HitChances(Unit unit) {
-        this.unit = unit;
-    }
-
     /** CMaNGOS m_modWeaponHitChance[MAX_ATTACK] — SPELL_AURA_MOD_HIT_CHANCE + ratings. */
     final float[] modWeaponHitChance = new float[Unit.MAX_ATTACK];
     /** CMaNGOS m_modSpellHitChance — SPELL_AURA_MOD_SPELL_HIT_CHANCE + CR_HIT_SPELL. */
@@ -50,6 +45,10 @@ public final class HitChances {
     private final java.util.ArrayList<Integer> ignoreCombatResults = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_CRIT_PERCENT_VERSUS — [creatureTypeMask, amount]. */
     private final java.util.ArrayList<int[]> critPercentVersusMods = new java.util.ArrayList<>();
+
+    HitChances(Unit unit) {
+        this.unit = unit;
+    }
 
     /** CMaNGOS SPELL_AURA_MOD_COMBAT_RESULT_CHANCE apply/unapply by VICTIMSTATE misc. */
     public void applyCombatResultChanceMod(int victimState, int amount, boolean apply) {
@@ -274,7 +273,7 @@ public final class HitChances {
         ignoreCombatResults.remove((Integer) meleeHitOutcome);
     }
 
-    /** CMaNGOS CanDodge/Parry/BlockAbility — attacker ignores unit MeleeHitOutcome. */
+    /** CMaNGOS CanDodge/Parry/BlockAbility — attacker ignores this MeleeHitOutcome. */
     public boolean ignoresCombatResult(int meleeHitOutcome) {
         return ignoreCombatResults.contains(meleeHitOutcome);
     }

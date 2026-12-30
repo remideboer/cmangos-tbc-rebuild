@@ -111,8 +111,8 @@ class TrainerServiceTest {
     void stateWhenTwoPrimaryProfessionsShouldStillAllowAnother() {
         Player p = new Player();
         p.level = 1;
-        p.learnSkill(164, 1, 75, 1);
-        p.learnSkill(165, 1, 75, 1);
+        p.skills.learnSkill(164, 1, 75, 1);
+        p.skills.learnSkill(165, 1, 75, 1);
         TrainerSpell t = new TrainerSpell(Content.SPELL_APPRENTICE_BLACKSMITH, 10, 1,
                 0, 0, 0, 0, 0, true);
         assertEquals(TrainerHandler.TRAINER_SPELL_GREEN, TrainerService.state(p, t, null));

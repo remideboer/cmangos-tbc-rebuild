@@ -285,9 +285,9 @@ class CompanionOrdersTest extends NpcScriptFixture {
             fight(GLOBAL_MS);
         }
         assertEquals(1, casts(body, FINISH));
-        assertTrue(snap.comboPoints() < 5, "the points are gone");
+        assertTrue(snap.combo.comboPoints() < 5, "the points are gone");
         client.clear();
-        snap.clearComboPoints();
+        snap.combo.clearComboPoints();
         fight(50);
         click(FINISH, foe.guid);
         assertEquals(NO_COMBO_POINTS, refused(FINISH));

@@ -115,7 +115,7 @@ public final class ThreatPullService {
                     r.outcome() == MeleeTable.Outcome.CRIT, offhand);
         }
         Player character = body.representedCharacter;
-        int spell = character == null || offhand ? 0 : character.peekNextMeleeSpellId();
+        int spell = character == null || offhand ? 0 : character.nextSwing.peekNextMeleeSpellId();
         org.tbc.world.companion.CompanionSwing.emitAssistSwingCleU(world, owner, body, prey, r, hitMap,
                     offhand);
         if (wasAlive && !prey.alive()) {

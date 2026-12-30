@@ -66,11 +66,11 @@ class WornGearTest extends NpcScriptFixture {
         abilities();
         Creature foe = target();
         wield(SWORD, ONE_HAND, 2_000);
-        p.learnSkill(WeaponSkills.SKILL_SWORDS, 1, 50, 0);
-        p.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 50, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_SWORDS, 1, 50, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 50, 0);
         struck(foe, STRIKE);
         assertEquals(2, shown(WeaponSkills.SKILL_SWORDS));
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_DEFENSE));
         client.clear();
         new CreatureCasts(world, map).cast(foe, p, STRIKE);
         assertEquals(2, shown(WeaponSkills.SKILL_DEFENSE));
@@ -78,7 +78,7 @@ class WornGearTest extends NpcScriptFixture {
         foe.creatureType = Creature.CREATURE_TYPE_CRITTER;
         struck(foe, STRIKE);
         world.meleeHit(p, foe);
-        assertEquals(2, p.skillValue(WeaponSkills.SKILL_SWORDS), "a rabbit teaches nothing");
+        assertEquals(2, p.skills.skillValue(WeaponSkills.SKILL_SWORDS), "a rabbit teaches nothing");
     }
 
     @Test
@@ -90,17 +90,17 @@ class WornGearTest extends NpcScriptFixture {
         int strength = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
         client.clear();
 
-        p.durabilityPointsLoss(chest, 100);
-        p.durabilityPointsLoss(weapon, 99);
+        p.durability.durabilityPointsLoss(chest, 100);
+        p.durability.durabilityPointsLoss(weapon, 99);
         run(100);
         assertEquals(armor, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(strength - 40, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_STAT0));
         assertEquals(1_500, p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME), "one point left is enough");
 
-        p.durabilityPointsLoss(weapon, 1);
+        p.durability.durabilityPointsLoss(weapon, 1);
         run(100);
         assertEquals(2_000, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BASEATTACKTIME), "bare hands");
-        assertEquals(WeaponSkills.SKILL_UNARMED, p.weaponSkillIdForAttack(0));
+        assertEquals(WeaponSkills.SKILL_UNARMED, p.skills.weaponSkillIdForAttack(0));
 
         p.setMoney(1_000_000);
         repairAll();
@@ -115,7 +115,7 @@ class WornGearTest extends NpcScriptFixture {
         wield(SWORD, ONE_HAND, 1_500);
         Item off = wear(weapon(SWORD, ONE_HAND, 1_500), Player.EQUIPMENT_SLOT_OFFHAND);
         assertTrue(p.hasOffhandWeapon());
-        p.durabilityPointsLoss(off, 100);
+        p.durability.durabilityPointsLoss(off, 100);
         run(100);
         assertFalse(p.hasOffhandWeapon());
         assertEquals(0f, p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE));
@@ -124,7 +124,7 @@ class WornGearTest extends NpcScriptFixture {
         p.setCanBlock(true);
         run(100);
         assertTrue(p.getFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE) > 0);
-        p.durabilityPointsLoss(shield, 100);
+        p.durability.durabilityPointsLoss(shield, 100);
         run(100);
         assertEquals(0f, p.getFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE));
     }
@@ -163,7 +163,7 @@ class WornGearTest extends NpcScriptFixture {
     @Test
     void theSpiritHealerShowsAQuarterOfTheMaximumLost() {
         Item weapon = wield(SWORD, ONE_HAND, 1_500);
-        p.durabilityPointsLoss(weapon, 50);
+        p.durability.durabilityPointsLoss(weapon, 50);
         client.clear();
         DeathHandler.spiritHealer(client.session(), world);
         assertEquals(25, client.valuesField(UpdateBuilder.itemGuid(weapon), UpdateFields.ITEM_FIELD_DURABILITY));
@@ -215,7 +215,7 @@ class WornGearTest extends NpcScriptFixture {
 
     private Item wield(int subClass, int inventoryType, int delay) {
         Item item = wear(weapon(subClass, inventoryType, delay), Player.EQUIPMENT_SLOT_MAINHAND);
-        p.modifyAttackPowerAuraBonus(POWER - (int) p.totalAttackPowerValue());
+        p.weaponPower.modifyAttackPowerAuraBonus(POWER - (int) p.totalAttackPowerValue());
         return item;
     }
 

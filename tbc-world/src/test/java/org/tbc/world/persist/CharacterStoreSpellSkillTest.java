@@ -27,14 +27,14 @@ class CharacterStoreSpellSkillTest {
         mgr.load(null, null);
         Player p = store.create(1, "Trained", 1, 1, 0, 1, 1, 1, 1, 0, mgr);
         p.spells.add(SPELL_BATTLE_SHOUT);
-        p.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
+        p.skills.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
         store.save(p);
         Player loaded = store.load(1, p.guid, mgr);
         assertTrue(loaded.spells.contains(SPELL_BATTLE_SHOUT));
-        assertTrue(loaded.hasSkill(SKILL_BLACKSMITHING));
-        assertEquals(1, loaded.skillValue(SKILL_BLACKSMITHING));
-        assertEquals(75, loaded.skillMax(SKILL_BLACKSMITHING));
-        assertEquals(1, loaded.skillStep(SKILL_BLACKSMITHING));
+        assertTrue(loaded.skills.hasSkill(SKILL_BLACKSMITHING));
+        assertEquals(1, loaded.skills.skillValue(SKILL_BLACKSMITHING));
+        assertEquals(75, loaded.skills.skillMax(SKILL_BLACKSMITHING));
+        assertEquals(1, loaded.skills.skillStep(SKILL_BLACKSMITHING));
     }
 
     @Test
@@ -86,14 +86,14 @@ class CharacterStoreSpellSkillTest {
             CharacterStore store = new CharacterStore(chars);
             Player p = store.create(1, "Sqltrain", 1, 1, 0, 1, 1, 1, 1, 0, mgr);
             p.spells.add(SPELL_BATTLE_SHOUT);
-            p.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
+            p.skills.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
             store.save(p);
             CharacterStore again = new CharacterStore(chars);
             Player loaded = again.load(1, p.guid, mgr);
             assertTrue(loaded.spells.contains(SPELL_BATTLE_SHOUT));
-            assertTrue(loaded.hasSkill(SKILL_BLACKSMITHING));
-            assertEquals(1, loaded.skillValue(SKILL_BLACKSMITHING));
-            assertEquals(75, loaded.skillMax(SKILL_BLACKSMITHING));
+            assertTrue(loaded.skills.hasSkill(SKILL_BLACKSMITHING));
+            assertEquals(1, loaded.skills.skillValue(SKILL_BLACKSMITHING));
+            assertEquals(75, loaded.skills.skillMax(SKILL_BLACKSMITHING));
         }
     }
 

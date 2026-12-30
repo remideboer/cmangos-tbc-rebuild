@@ -11,12 +11,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
  * <p>Changes when: a unit can take another posture, or something else has to happen when it changes.
  */
 public final class Posture {
-    private final Unit unit;
-
-    Posture(Unit unit) {
-        this.unit = unit;
-    }
-
     public static final int UNIT_STAND_STATE_STAND = 0;
     public static final int UNIT_STAND_STATE_SIT = 1;
     public static final int UNIT_STAND_STATE_SLEEP = 3;
@@ -24,11 +18,16 @@ public final class Posture {
     public static final int UNIT_STAND_STATE_KNEEL = 8;
     /** UNIT_FIELD_BYTES_1 byte 3 — ghosts (BuildPlayerRepop). */
     public static final int UNIT_BYTE1_FLAG_ALWAYS_STAND = 0x01;
+    private final Unit unit;
     /**
      * CMaNGOS Unit::SetStandState → RemoveAurasWithInterruptFlags(STANDING_CANCELS) when leaving
      * a seated state. Wired by WorldSession to SpellEngine.
      */
     public java.util.function.Consumer<Unit> leaveSeatedAuras;
+
+    Posture(Unit unit) {
+        this.unit = unit;
+    }
 
     public void sit() {
         setStandState(UNIT_STAND_STATE_SIT);

@@ -55,14 +55,14 @@ final class CompanionSheet {
      * top. Who was full without the talents is full with them.
      */
     static void prepare(World world, Player snap) {
-        snap.rememberPools();
+        snap.pools.rememberPools();
         Forms.forget(snap);
         snap.applyCreateFields();
         world.objectMgr.applyEquippedMelee(snap);
         int mostHealth = snap.maxHealth();
         int mostMana = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
         settle(world, snap, snap);
-        snap.restorePools();
+        snap.pools.restorePools();
         if (snap.health() == mostHealth) {
             snap.setHealth(snap.maxHealth());
         }
@@ -176,10 +176,10 @@ final class CompanionSheet {
         float[] extra = {more, more, body.totalRangedAttackPowerValue() - Math.round(ranged)};
         for (int hand = 0; hand < HANDS; hand++) {
             float due = snap.getFloat(DAMAGE[hand * 2 + 1]) <= 0f ? 0f : extra[hand] / POWER_PER_DAMAGE
-                    * snap.weaponSeconds(hand, false) * snap.weaponDamagePercent(hand);
+                    * snap.weaponPower.weaponSeconds(hand, false) * snap.weaponPower.weaponDamagePercent(hand);
             if (hand == Unit.BASE_ATTACK) {
                 // An aura of attack power is in the damage of the main hand from the moment it lands.
-                due -= mods / POWER_PER_DAMAGE * snap.weaponSeconds(hand, false);
+                due -= mods / POWER_PER_DAMAGE * snap.weaponPower.weaponSeconds(hand, false);
             }
             if (due != ofPower[hand]) {
                 body.setFloat(DAMAGE[hand * 2], body.getFloat(DAMAGE[hand * 2]) + due - ofPower[hand]);

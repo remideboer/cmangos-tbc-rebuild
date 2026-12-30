@@ -98,7 +98,7 @@ public final class DebugInspect {
                 + ",\"o\":" + p.o
                 + ",\"runSpeed\":" + p.runSpeed()
                 + ",\"mount\":" + p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID)
-                + ",\"skillBeastMastery\":" + p.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)
+                + ",\"skillBeastMastery\":" + p.skills.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)
                 + ",\"hitBonus\":" + p.weaponHitChance(Unit.BASE_ATTACK)
                 + ",\"missOnVictim\":" + missOnVictim(world, p)
                 + ",\"spells\":" + spells

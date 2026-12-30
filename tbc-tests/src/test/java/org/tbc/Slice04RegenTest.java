@@ -108,7 +108,7 @@ class Slice04RegenTest {
         // Combat stops the health of spirit. For mana only the last five seconds count.
         assertEquals(20, p.health());
         assertEquals(107, p.power());
-        p.noteManaUse();
+        p.recovery.noteManaUse();
         world.tick(2000);
         assertEquals(107, p.power());
     }
@@ -119,7 +119,7 @@ class Slice04RegenTest {
         WowClientDouble client = enter(world, HUMAN, MAGE, "Fsrmage");
         Player p = client.session().player();
         p.setPower(100);
-        p.noteManaUse();
+        p.recovery.noteManaUse();
         client.clear();
 
         world.tick(2000);
@@ -149,14 +149,14 @@ class Slice04RegenTest {
         World world = World.inMemory();
         WowClientDouble client = enter(world, HUMAN, WARRIOR, "Ragewar");
         Player p = client.session().player();
-        p.setRage(500);
+        p.rageGains.setRage(500);
         client.clear();
 
         world.tick(2000);
 
         // Regenerate(RAGE): uint32(2000 / 200) * 2.5 = 25 (2.5 rage), floor 0.
         assertEquals(475, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER2));
-        p.setRage(10);
+        p.rageGains.setRage(10);
         client.clear();
         world.tick(2000);
         assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER2));
@@ -167,13 +167,13 @@ class Slice04RegenTest {
         World world = World.inMemory();
         WowClientDouble client = enter(world, HUMAN, WARRIOR, "Fightwar");
         Player p = client.session().player();
-        p.setRage(500);
+        p.rageGains.setRage(500);
         p.inCombat = true;
         client.clear();
 
         world.tick(2000);
 
-        assertEquals(500, p.rage());
+        assertEquals(500, p.rageGains.rage());
     }
 
     /** TP-SL04-018 — Regenerate(POWER_ENERGY): uint32(diff / 100) * EnergyRate; not gated on combat. */

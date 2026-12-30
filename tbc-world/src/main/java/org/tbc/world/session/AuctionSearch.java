@@ -84,7 +84,7 @@ record AuctionSearch(int from, String name, int minLevel, int maxLevel, int slot
     /** Player::CanUseItem, and a recipe that is not known yet. */
     private static boolean usable(World world, Player p, ItemTemplate t) {
         if (p.level < t.requiredLevel || !allows(t.allowableClass, p.clazz) || !allows(t.allowableRace, p.race)
-                || t.requiredSkill != 0 && p.skillTotal(t.requiredSkill) < Math.max(1, t.requiredSkillRank)
+                || t.requiredSkill != 0 && p.skills.skillTotal(t.requiredSkill) < Math.max(1, t.requiredSkillRank)
                 || t.requiredSpell != 0 && !p.spells.contains(t.requiredSpell)) {
             return false;
         }

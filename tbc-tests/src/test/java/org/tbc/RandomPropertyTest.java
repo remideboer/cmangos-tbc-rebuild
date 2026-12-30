@@ -119,7 +119,7 @@ class RandomPropertyTest extends NpcScriptFixture {
         p.setHealth(1_000);
         p.inCombat = true;
         for (int i = 0; i < 200; i++) {
-            p.regenerateAll(100);
+            p.recovery.regenerateAll(100);
         }
         assertEquals(1_016, p.health(), 1, "4 per 5 seconds for 20 seconds, no part of it rounded away");
     }

@@ -123,7 +123,7 @@ public final class PlayerEffects {
         if (!(target instanceof Player b) || a == b) {
             return;
         }
-        if (a.duelOpponent != null || b.duelOpponent != null) {
+        if (a.duel.duelOpponent != null || b.duel.duelOpponent != null) {
             return;
         }
         if (flagEntry <= 0) {
@@ -133,11 +133,11 @@ public final class PlayerEffects {
         flag.entry = flagEntry;
         flag.guid = Guid.HIGH_GAMEOBJECT | (a.guid & 0xFFFFFFFFL);
         flag.relocate((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, a.z, a.o);
-        a.setDuelFlag(flag);
-        a.duelArbiterGuid = flag.guid;
-        b.duelArbiterGuid = flag.guid;
-        a.duelOpponent = b;
-        b.duelOpponent = a;
+        a.duel.setDuelFlag(flag);
+        a.duel.duelArbiterGuid = flag.guid;
+        b.duel.duelArbiterGuid = flag.guid;
+        a.duel.duelOpponent = b;
+        b.duel.duelOpponent = a;
     }
 
     /**
@@ -181,8 +181,8 @@ public final class PlayerEffects {
         if (caster == null || focusGuid == 0) {
             return;
         }
-        caster.setFarSightGuid(focusGuid);
-        caster.setCameraViewGuid(focusGuid);
+        caster.charms.setFarSightGuid(focusGuid);
+        caster.charms.setCameraViewGuid(focusGuid);
     }
 
     /** Effect 45 — add honor points from damage (spell-algorithms.md). */

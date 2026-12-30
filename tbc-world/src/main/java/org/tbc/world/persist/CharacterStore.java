@@ -10,11 +10,11 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Rest;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Savepoint;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -223,20 +223,20 @@ public final class CharacterStore {
      * inRestPlace = is_logout_resting).
      */
     static void applyOfflineRest(Player p) {
-        if (p == null || p.logoutTimeSec <= 0) {
+        if (p == null || p.rest.logoutTimeSec <= 0) {
             return;
         }
         long now = System.currentTimeMillis() / 1000;
-        long timeDiff = now - p.logoutTimeSec;
+        long timeDiff = now - p.rest.logoutTimeSec;
         if (timeDiff <= 0) {
             return;
         }
-        p.setRestBonus(p.restBonus + p.computeRest(timeDiff, true, p.resting));
+        p.rest.setRestBonus(p.rest.restBonus + p.rest.computeRest(timeDiff, true, p.rest.resting));
     }
 
     /** The clock of a temporary enchant stands still while its owner is offline. For a character kept in memory. */
     static void pauseEnchants(Player p) {
-        long offlineMs = p.logoutTimeSec <= 0 ? 0 : Math.max(0, System.currentTimeMillis() - p.logoutTimeSec * 1000);
+        long offlineMs = p.rest.logoutTimeSec <= 0 ? 0 : Math.max(0, System.currentTimeMillis() - p.rest.logoutTimeSec * 1000);
         for (Item item : p.items.values()) {
             item.tempEnchantUntilMs += item.tempEnchantUntilMs == 0 ? 0 : offlineMs;
         }
@@ -467,10 +467,10 @@ public final class CharacterStore {
     public void save(Player p) {
         p.dirty = false;
         int g = Guid.low(p.guid);
-        boolean logoutResting = p.resting
-                || (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING) != 0;
-        p.resting = logoutResting;
-        p.logoutTimeSec = System.currentTimeMillis() / 1000;
+        boolean logoutResting = p.rest.resting
+                || (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS) & Rest.PLAYER_FLAGS_RESTING) != 0;
+        p.rest.resting = logoutResting;
+        p.rest.logoutTimeSec = System.currentTimeMillis() / 1000;
         memory.put(g, PlayerPersist.copy(p));
         saveWriter.submit(g, PlayerPersist.copy(p)); // DB write off the world thread (own detached copy)
     }

@@ -126,11 +126,11 @@ class CompanionScriptsTest extends NpcScriptFixture {
         rage(400);
         foe.setHealth(500);
         world.engage(foe, p);
-        int xp = p.xp;
+        int xp = p.experience.xp;
         fight(200);
         assertFalse(foe.alive());
         assertEquals(1, casts(body, EXECUTE), "a weapon attack goes before a spell for a tank");
-        assertTrue(p.xp > xp);
+        assertTrue(p.experience.xp > xp);
         assertEquals(0, p.pet.victim);
     }
 
@@ -170,7 +170,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
     void lifeTapTurnsItsHealthIntoManaUnlessItWouldDie() {
         summon(Player.CLASS_WARLOCK, LIFE_TAP, 0);
         mana(1_000, 100);
-        snap.noteManaUse(); // no mana from spirit for five seconds
+        snap.recovery.noteManaUse(); // no mana from spirit for five seconds
         fight(2_000);
         assertEquals(0, casts(body, LIFE_TAP), "never by itself");
         click(LIFE_TAP, p.guid);
@@ -366,7 +366,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
     }
 
     private void rage(int tenths) {
-        snap.setRage(tenths);
+        snap.rageGains.setRage(tenths);
         body.setInt(UpdateFields.UNIT_FIELD_POWER2, tenths);
     }
 

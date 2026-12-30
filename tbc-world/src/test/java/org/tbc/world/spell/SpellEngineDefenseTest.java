@@ -24,7 +24,7 @@ class SpellEngineDefenseTest {
         SpellInfo defense = new SpellInfo(
                 204, SpellEngine.EFFECT_DEFENSE, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, defense));
-        assertFalse(p.hasSkill(SKILL_DEFENSE));
+        assertFalse(p.skills.hasSkill(SKILL_DEFENSE));
         assertEquals(1, p.spells.size());
         assertEquals(0, p.auras.size());
     }

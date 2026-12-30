@@ -521,7 +521,7 @@ public final class CompanionPartyAddon {
             }
         }
         int level = snap != null ? snap.level : 0;
-        int xp = snap != null ? Math.max(0, snap.xp) : 0;
+        int xp = snap != null ? Math.max(0, snap.experience.xp) : 0;
         int nextXp = snap != null ? Math.max(0, snap.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP)) : 0;
         send(session, "Vitals;" + wireSlot + ';'
                 + hp + ';' + maxHp + ';'

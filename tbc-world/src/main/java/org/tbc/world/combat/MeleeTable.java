@@ -174,7 +174,7 @@ public final class MeleeTable {
     /** CMaNGOS CalculateEffectiveMissChance — subtract GetHitChance(attType). */
     public static double missChance(Unit attacker, Unit victim, boolean offhand) {
         Player holder = attacker.holder();
-        boolean dualWield = holder != null && holder.hasOffhandWeapon() && !holder.hasNextMeleeSwingQueued();
+        boolean dualWield = holder != null && holder.hasOffhandWeapon() && !holder.nextSwing.hasNextMeleeSwingQueued();
         return missChance(attacker, victim, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, dualWield);
     }
 
@@ -419,7 +419,7 @@ public final class MeleeTable {
         if (p == null || p.attackTimes.claws()) {
             return attacker.level * 5;
         }
-        return skill(attacker, p.weaponSkillIdForAttack(hand), victim, WEAPON_SHORTFALL) + skillRatings(p, hand);
+        return skill(attacker, p.skills.weaponSkillIdForAttack(hand), victim, WEAPON_SHORTFALL) + skillRatings(p, hand);
     }
 
     private static int skillRatings(Player p, int hand) {
@@ -452,12 +452,12 @@ public final class MeleeTable {
      */
     private static int skill(Unit unit, int skillId, Unit other, int shortfall) {
         Player p = unit.holder();
-        int max = p.skillMax(skillId);
+        int max = p.skills.skillMax(skillId);
         if (max == 0) {
             return unit.level * 5;
         }
         int least = unit == p ? 0 : unit.level * 5 - shortfall;
-        return Math.max(other instanceof Player ? max : least, p.skillValue(skillId));
+        return Math.max(other instanceof Player ? max : least, p.skills.skillValue(skillId));
     }
 
     /**

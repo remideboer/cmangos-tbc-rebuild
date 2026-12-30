@@ -3,6 +3,7 @@ package org.tbc.world.classless;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Concealment;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -27,11 +28,11 @@ public final class CasterArmorPolicy {
     public static final int SPELL_BATTLECASTER_PLATE = 900_103;
 
     /** Trainer reqLevel: floor(MAX_LEVEL / 8) = 8 at 70. */
-    public static final int REQ_LEVEL_BATTLECASTER_LEATHER = Player.MAX_LEVEL / 8;
+    public static final int REQ_LEVEL_BATTLECASTER_LEATHER = Experience.MAX_LEVEL / 8;
     /** floor(MAX_LEVEL / 4) = 17. */
-    public static final int REQ_LEVEL_BATTLECASTER_MAIL = Player.MAX_LEVEL / 4;
+    public static final int REQ_LEVEL_BATTLECASTER_MAIL = Experience.MAX_LEVEL / 4;
     /** floor(MAX_LEVEL / 2) = 35. */
-    public static final int REQ_LEVEL_BATTLECASTER_PLATE = Player.MAX_LEVEL / 2;
+    public static final int REQ_LEVEL_BATTLECASTER_PLATE = Experience.MAX_LEVEL / 2;
 
     public static final int TRAINER_COST_BATTLECASTER = 100;
 

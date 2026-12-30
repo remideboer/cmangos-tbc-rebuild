@@ -95,7 +95,7 @@ class FishingTest extends NpcScriptFixture {
                 return areas;
             }
         };
-        p.learnSkill(Content.SKILL_FISHING, 60, 75, 1);
+        p.skills.learnSkill(Content.SKILL_FISHING, 60, 75, 1);
         Item pole = new Item(world.nextItemGuid(), POLE);
         pole.slot = MAIN_HAND;
         pole.itemClass = 2;
@@ -210,7 +210,7 @@ class FishingTest extends NpcScriptFixture {
         client.lootRelease(world, bobber.guid);
         assertEquals(1, carried(COMMON));
         assertNull(bobber());
-        assertEquals(61, p.skillValue(Content.SKILL_FISHING));
+        assertEquals(61, p.skills.skillValue(Content.SKILL_FISHING));
     }
 
     @Test
@@ -222,7 +222,7 @@ class FishingTest extends NpcScriptFixture {
         assertTrue(client.saw(Opcodes.SMSG_FISH_NOT_HOOKED));
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
         assertNull(bobber());
-        assertEquals(60, p.skillValue(Content.SKILL_FISHING));
+        assertEquals(60, p.skills.skillValue(Content.SKILL_FISHING));
     }
 
     @Test
@@ -258,7 +258,7 @@ class FishingTest extends NpcScriptFixture {
         click(bobber);
         assertTrue(client.saw(Opcodes.SMSG_FISH_ESCAPED));
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
-        assertEquals(61, p.skillValue(Content.SKILL_FISHING), "that teaches as much");
+        assertEquals(61, p.skills.skillValue(Content.SKILL_FISHING), "that teaches as much");
 
         luck = 0;
         world.objectMgr.loot.fishingSkill.put(LAKE, 62);
@@ -282,8 +282,8 @@ class FishingTest extends NpcScriptFixture {
         p.gearStale = true;
         run(200);
 
-        assertEquals(60, p.skillValue(Content.SKILL_FISHING));
-        assertEquals(80, p.skillTotal(Content.SKILL_FISHING));
+        assertEquals(60, p.skills.skillValue(Content.SKILL_FISHING));
+        assertEquals(80, p.skills.skillTotal(Content.SKILL_FISHING));
         click(bite());
         assertTrue(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
     }

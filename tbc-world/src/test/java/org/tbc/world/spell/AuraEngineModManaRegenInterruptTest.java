@@ -39,7 +39,7 @@ class AuraEngineModManaRegenInterruptTest {
         float spiritRegen = player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN);
         eng.apply(player, player, INTERRUPT_50);
         assertTrue(player.hasAura(999271));
-        assertEquals(50, player.manaRegenInterruptBonus());
+        assertEquals(50, player.recovery.manaRegenInterruptBonus());
         assertEquals(spiritRegen * 0.5f, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT), 0.001f);
     }
 
@@ -49,7 +49,7 @@ class AuraEngineModManaRegenInterruptTest {
         Player player = mage();
         eng.apply(player, player, INTERRUPT_50);
         eng.auras().unapply(player, INTERRUPT_50);
-        assertEquals(0, player.manaRegenInterruptBonus());
+        assertEquals(0, player.recovery.manaRegenInterruptBonus());
         assertEquals(0f, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT), 0.001f);
     }
 
@@ -59,19 +59,19 @@ class AuraEngineModManaRegenInterruptTest {
         Player dead = mage();
         dead.setHealth(0);
         eng.apply(dead, dead, INTERRUPT_50);
-        assertEquals(0, dead.manaRegenInterruptBonus());
+        assertEquals(0, dead.recovery.manaRegenInterruptBonus());
 
         Player player = mage();
         eng.apply(player, player, new SpellInfo(
                 999272, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.manaRegenInterruptBonus());
+        assertEquals(0, player.recovery.manaRegenInterruptBonus());
 
         eng.apply(player, player, new SpellInfo(
                 999273, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
                 0, 0, 150, 150, 0f));
         float spiritRegen = player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN);
-        assertEquals(150, player.manaRegenInterruptBonus());
+        assertEquals(150, player.recovery.manaRegenInterruptBonus());
         assertEquals(spiritRegen, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN_INTERRUPT), 0.001f);
         new AuraEngine().apply(null, INTERRUPT_50);
         new AuraEngine().unapply(null, INTERRUPT_50);

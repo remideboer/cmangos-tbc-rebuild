@@ -1,7 +1,7 @@
 package org.tbc.world.content;
 
 import org.tbc.world.combat.XpFormulas;
-import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Experience;
 
 /** Flat quest XP by nameplate color. At max level the original RewMoneyMaxLevel is scaled by that color. */
 public final class QuestXp {
@@ -42,7 +42,7 @@ public final class QuestXp {
      * At 70 the client shows it as gold.
      */
     public static int queryRewMoneyMaxLevel(int playerLevel, int questLevel, int rewMoneyMaxLevel) {
-        if (playerLevel >= Player.MAX_LEVEL) {
+        if (playerLevel >= Experience.MAX_LEVEL) {
             return moneyAtCap(playerLevel, questLevel, rewMoneyMaxLevel);
         }
         int level = questLevel < 0 ? playerLevel : questLevel;

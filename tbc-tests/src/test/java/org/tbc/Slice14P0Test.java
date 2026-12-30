@@ -10,6 +10,7 @@ import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.ZoneWeather;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Outfit;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -651,8 +652,8 @@ class Slice14P0Test {
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         p.items.put((int) sword.guid, sword);
         p.setGuid(invSlotField(Player.EQUIPMENT_SLOT_MAINHAND), UpdateBuilder.itemGuid(sword));
-        p.setVisibleItemSlot(Player.EQUIPMENT_SLOT_MAINHAND, sword);
-        p.refreshSheath();
+        p.outfit.setVisibleItemSlot(Player.EQUIPMENT_SLOT_MAINHAND, sword);
+        p.outfit.refreshSheath();
         world.objectMgr.applyEquippedMelee(p);
         int dest = p.firstFreeBagSlot();
 
@@ -672,7 +673,7 @@ class Slice14P0Test {
         assertEquals(dest, sword.slot);
         // CMaNGOS SetVisibleItemSlot(nullptr) — model must leave the hand, not stay dual-shown.
         assertEquals(0, client.valuesField(p.guid, UpdateFields.PLAYER_VISIBLE_ITEM_1_0
-                + Player.EQUIPMENT_SLOT_MAINHAND * Player.MAX_VISIBLE_ITEM_OFFSET));
+                + Player.EQUIPMENT_SLOT_MAINHAND * Outfit.MAX_VISIBLE_ITEM_OFFSET));
         assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
     }
 
@@ -4348,9 +4349,9 @@ class Slice14P0Test {
 
         assertTrue(client.saw(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
         assertTrue(p.spells.contains(Content.SPELL_APPRENTICE_BLACKSMITH));
-        assertTrue(p.hasSkill(Content.SKILL_BLACKSMITHING));
-        assertEquals(1, p.skillValue(Content.SKILL_BLACKSMITHING));
-        assertEquals(75, p.skillMax(Content.SKILL_BLACKSMITHING));
+        assertTrue(p.skills.hasSkill(Content.SKILL_BLACKSMITHING));
+        assertEquals(1, p.skills.skillValue(Content.SKILL_BLACKSMITHING));
+        assertEquals(75, p.skills.skillMax(Content.SKILL_BLACKSMITHING));
     }
 
     /** TP-SL14-018 — buy with missing reqAbility is ignored (stays red). */
@@ -4856,7 +4857,7 @@ class Slice14P0Test {
         Player created = world.characters.create(1, "Huntstart", 1, 3, 0, 1, 1, 1, 1, 0, world.objectMgr);
         assertNotNull(created);
         assertEquals(3, created.clazz);
-        assertTrue(created.skillValue(Content.SKILL_SKINNING) >= 1);
+        assertTrue(created.skills.skillValue(Content.SKILL_SKINNING) >= 1);
         assertTrue(created.items.values().stream().anyMatch(i -> i.entry == Content.ITEM_SKINNING_KNIFE));
     }
 
@@ -4872,15 +4873,15 @@ class Slice14P0Test {
         Player hero = world.characters.create(1, "Sechero", 1, 6, 0, 1, 1, 1, 1, 0, world.objectMgr);
         for (Player p : new Player[]{warrior, hunter, hero}) {
             assertNotNull(p);
-            assertEquals(1, p.skillValue(Content.SKILL_FIRST_AID), p.name);
-            assertEquals(1, p.skillValue(Content.SKILL_COOKING), p.name);
-            assertEquals(1, p.skillValue(Content.SKILL_FISHING), p.name);
-            assertEquals(1, p.skillStep(Content.SKILL_FIRST_AID), p.name);
-            assertEquals(1, p.skillStep(Content.SKILL_COOKING), p.name);
-            assertEquals(1, p.skillStep(Content.SKILL_FISHING), p.name);
-            assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING), p.name);
-            assertEquals(75, p.skillMax(CreateSecondaries.SKILL_RIDING), p.name);
-            assertEquals(1, p.skillStep(CreateSecondaries.SKILL_RIDING), p.name);
+            assertEquals(1, p.skills.skillValue(Content.SKILL_FIRST_AID), p.name);
+            assertEquals(1, p.skills.skillValue(Content.SKILL_COOKING), p.name);
+            assertEquals(1, p.skills.skillValue(Content.SKILL_FISHING), p.name);
+            assertEquals(1, p.skills.skillStep(Content.SKILL_FIRST_AID), p.name);
+            assertEquals(1, p.skills.skillStep(Content.SKILL_COOKING), p.name);
+            assertEquals(1, p.skills.skillStep(Content.SKILL_FISHING), p.name);
+            assertEquals(75, p.skills.skillValue(CreateSecondaries.SKILL_RIDING), p.name);
+            assertEquals(75, p.skills.skillMax(CreateSecondaries.SKILL_RIDING), p.name);
+            assertEquals(1, p.skills.skillStep(CreateSecondaries.SKILL_RIDING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING), p.name);
             assertTrue(p.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE), p.name);
@@ -5087,7 +5088,7 @@ class Slice14P0Test {
             for (int slot = 0; slot < 127; slot++) {
                 int base = org.tbc.world.net.wow8606.UpdateFields.PLAYER_SKILL_INFO_1_1 + slot * 3;
                 if ((created.getInt(base) & 0xFFFF) == (skill & 0xFFFF)) {
-                    created.setSkill(slot, 0, 0, 0, 0);
+                    created.skills.setSkill(slot, 0, 0, 0, 0);
                     break;
                 }
             }
@@ -5095,8 +5096,8 @@ class Slice14P0Test {
         world.characters.save(created);
         Player loaded = world.characters.load(1, created.guid, world.objectMgr);
         assertNotNull(loaded);
-        assertEquals(1, loaded.skillValue(Content.SKILL_COOKING));
-        assertEquals(1, loaded.skillStep(Content.SKILL_COOKING));
+        assertEquals(1, loaded.skills.skillValue(Content.SKILL_COOKING));
+        assertEquals(1, loaded.skills.skillStep(Content.SKILL_COOKING));
         assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_COOKING));
         assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID));
         assertTrue(loaded.spells.contains(CreateSecondaries.SPELL_APPRENTICE_FISHING));

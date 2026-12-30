@@ -55,7 +55,7 @@ public final class CompanionCasting {
         SpellInfo sp = choice.spell();
         if (world.spells.rules.nextSwing(spellId)) {
             // Queue CURRENT_MELEE_SPELL on the offline snap; power spent on the assist swing.
-            snap.queueNextMeleeSpell(spellId, 0, 0);
+            snap.nextSwing.queueNextMeleeSpell(spellId, 0, 0);
             if (choice.requested()) {
                 companion.clearRequestedSpell();
             }
@@ -307,7 +307,7 @@ public final class CompanionCasting {
             SpellInfo sp = world != null ? world.spells.catalog.info(spellId) : null;
             int pt = sp != null ? sp.powerType() : 0;
             if (pt == Player.POWER_RAGE) {
-                snap.setRage(snap.rage() + refund);
+                snap.rageGains.setRage(snap.rageGains.rage() + refund);
             } else if (pt == Player.POWER_ENERGY) {
                 int cur = snap.getInt(UpdateFields.UNIT_FIELD_POWER4);
                 int max = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4);

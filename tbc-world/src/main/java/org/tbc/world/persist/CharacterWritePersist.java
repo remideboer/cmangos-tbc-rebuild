@@ -2,6 +2,7 @@ package org.tbc.world.persist;
 
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Rest;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -37,7 +38,7 @@ final class CharacterWritePersist {
         ins.setInt(i++, p.clazz);
         ins.setInt(i++, p.gender);
         ins.setInt(i++, p.level);
-        ins.setInt(i++, p.xp);
+        ins.setInt(i++, p.experience.xp);
         ins.setInt(i++, p.money);
         int pb = (p.skin & 0xFF) | ((p.face & 0xFF) << 8) | ((p.hairStyle & 0xFF) << 16) | ((p.hairColor & 0xFF) << 24);
         ins.setInt(i++, pb);
@@ -54,14 +55,14 @@ final class CharacterWritePersist {
         ins.setInt(i++, 0);
         ins.setInt(i++, 0);
         long logoutSec = System.currentTimeMillis() / 1000;
-        p.logoutTimeSec = logoutSec;
+        p.rest.logoutTimeSec = logoutSec;
         ins.setLong(i++, logoutSec);
         // Persist inn rest from live RESTING flag (SetRestType) or the logout resting bit.
-        boolean logoutResting = p.resting
-                || (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING) != 0;
-        p.resting = logoutResting;
+        boolean logoutResting = p.rest.resting
+                || (p.getInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FLAGS) & Rest.PLAYER_FLAGS_RESTING) != 0;
+        p.rest.resting = logoutResting;
         ins.setInt(i++, logoutResting ? 1 : 0);
-        ins.setFloat(i++, p.restBonus);
+        ins.setFloat(i++, p.rest.restBonus);
         ins.setInt(i++, p.zoneId);
         ins.setInt(i++, p.atLogin);
         ins.setInt(i++, p.health());

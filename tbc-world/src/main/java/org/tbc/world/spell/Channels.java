@@ -105,8 +105,8 @@ public final class Channels {
             }
         }
         // The aura does not know who has the control, so the end of the channel gives it back.
-        if (caster.steers(channel.target.guid)) {
-            caster.uncharm(channel.target);
+        if (caster.charms.steers(channel.target.guid)) {
+            caster.charms.uncharm(channel.target);
         }
         e.rules.ground.remove(e, caster, spell);
         e.rules.fishing.ended(caster);
@@ -222,7 +222,7 @@ public final class Channels {
 
     /** The control was dispelled, or the creature went out of sight. */
     private static boolean controlLost(Player caster, Running channel) {
-        return caster.steers(channel.target.guid) && (!channel.target.hasAura(channel.spell.id())
+        return caster.charms.steers(channel.target.guid) && (!channel.target.hasAura(channel.spell.id())
                 || caster.distance2d(channel.target) > GameMap.VISIBILITY);
     }
 

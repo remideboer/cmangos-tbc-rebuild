@@ -25,7 +25,7 @@ class ProfessionSpellsTest {
                 SkillLineAbility.LEARN_ON_GET_PROFESSION);
         sla.put(2383, Content.SKILL_HERBALISM, 1, 75, 0, 0, 0);
         Player p = new Player();
-        p.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
+        p.skills.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
         List<Integer> opcodes = new ArrayList<>();
         List<Integer> spells = new ArrayList<>();
         ProfessionSpells.grantKnown(p, sla, (op, payload) -> {
@@ -61,11 +61,11 @@ class ProfessionSpellsTest {
         sla.put(8613, Content.SKILL_SKINNING, 0, 0, 0, 0, 0, 8617);
         sla.put(8617, Content.SKILL_SKINNING, 0, 0, 0, 0, 0, 8618);
         Player p = new Player();
-        p.learnSkill(Content.SKILL_SKINNING, 1, 5, 0);
+        p.skills.learnSkill(Content.SKILL_SKINNING, 1, 5, 0);
         ProfessionSpells.grantKnown(p, sla, null);
         assertTrue(p.spells.contains(8613));
         assertFalse(p.spells.contains(8617));
-        assertEquals(ProfessionSpells.APPRENTICE_MAX, p.skillMax(Content.SKILL_SKINNING));
-        assertEquals(1, p.skillValue(Content.SKILL_SKINNING));
+        assertEquals(ProfessionSpells.APPRENTICE_MAX, p.skills.skillMax(Content.SKILL_SKINNING));
+        assertEquals(1, p.skills.skillValue(Content.SKILL_SKINNING));
     }
 }

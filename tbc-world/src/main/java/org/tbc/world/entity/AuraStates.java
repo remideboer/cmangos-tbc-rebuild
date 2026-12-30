@@ -11,19 +11,18 @@ import java.util.Map;
  * <p>Changes when: a spell can ask for another state.
  */
 public final class AuraStates {
-    private final Unit unit;
-
-    AuraStates(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SpellAuraDefines.h AuraState. State n is bit n-1 of UNIT_FIELD_AURASTATE; the client greys spells by it. */
     public static final int AURA_STATE_HEALTHLESS_20_PERCENT = 2;
     public static final int AURA_STATE_HEALTHLESS_35_PERCENT = 13;
     public static final int AURA_STATE_FORBEARANCE = 17;
     public static final int AURA_STATE_WEAKENED_SOUL = 18;
+    private final Unit unit;
     /** The auras that Conflagrate, Swiftmend and Envenom need, with the AuraState each one gives. */
     public final Map<Integer, Integer> statesByAura = new HashMap<>();
+
+    AuraStates(Unit unit) {
+        this.unit = unit;
+    }
 
     public boolean hasAuraState(int state) {
         return (unit.getInt(UpdateFields.UNIT_FIELD_AURASTATE) & (1 << (state - 1))) != 0;

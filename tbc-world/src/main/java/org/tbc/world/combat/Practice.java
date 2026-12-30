@@ -22,7 +22,7 @@ public final class Practice {
         if (defends) {
             student = teaches(from) ? victim.holder() : null;
         }
-        if (student == null || !student.updateCombatSkills(defends, defends ? Unit.BASE_ATTACK : hand, roll)) {
+        if (student == null || !student.skills.updateCombatSkills(defends, defends ? Unit.BASE_ATTACK : hand, roll)) {
             return null;
         }
         if (student != from && student != victim) {

@@ -385,10 +385,10 @@ class RaidTest extends NpcScriptFixture {
         Creature foe = npc(MONSTER, 5);
         foe.level = 1;
         foe.taggedBy = p.guid;
-        int before = p.companions[0].snapshot().xp;
-        int mine = p.xp;
+        int before = p.companions[0].snapshot().experience.xp;
+        int mine = p.experience.xp;
         world.onCreatureKilled(p, foe);
-        assertTrue(p.xp > mine);
-        assertEquals(p.xp - mine, p.companions[0].snapshot().xp - before);
+        assertTrue(p.experience.xp > mine);
+        assertEquals(p.experience.xp - mine, p.companions[0].snapshot().experience.xp - before);
     }
 }

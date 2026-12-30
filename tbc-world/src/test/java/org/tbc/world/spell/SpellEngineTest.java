@@ -140,17 +140,17 @@ class SpellEngineTest {
     void castWhenHeroicStrike78ShouldQueueNextMeleeWithoutDamageLog() {
         p.powerType = Player.POWER_RAGE;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(200);
+        p.rageGains.setRage(200);
         int hp = c.health();
         engine.cast(p, map, 0, 78, 1, unitTarget(c.guid), this::capture);
-        assertTrue(p.hasNextMeleeSpellQueued());
-        assertEquals(SpellEngine.HEROIC_STRIKE, p.peekNextMeleeSpellId());
+        assertTrue(p.nextSwing.hasNextMeleeSpellQueued());
+        assertEquals(SpellEngine.HEROIC_STRIKE, p.nextSwing.peekNextMeleeSpellId());
         assertEquals(hp, c.health());
-        assertEquals(200, p.rage(), "TakePower waits for the swing (Spell::cast)");
+        assertEquals(200, p.rageGains.rage(), "TakePower waits for the swing (Spell::cast)");
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_START));
         assertFalse(ops.contains(Opcodes.SMSG_SPELL_GO));
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
-        assertEquals(2, p.queuedNextMeleeBonus());
+        assertEquals(2, p.nextSwing.queuedNextMeleeBonus());
     }
 
     private static MeleeTable.Result landed(int damage) {
@@ -161,19 +161,19 @@ class SpellEngineTest {
     void finishNextMeleeSwingWhenHeroicStrikeShouldSendGoAndDamageLog() {
         p.powerType = Player.POWER_RAGE;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(200);
+        p.rageGains.setRage(200);
         p.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 5f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 5f);
         c.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         c.setHealth(50);
         engine.cast(p, map, 0, SpellEngine.HEROIC_STRIKE, 1, unitTarget(c.guid), this::capture);
         ops.clear();
-        int bonus = p.queuedNextMeleeBonus();
+        int bonus = p.nextSwing.queuedNextMeleeBonus();
         int damage = 5 + bonus;
         c.setHealth(c.health() - damage);
-        p.consumeNextMeleeSwing();
+        p.nextSwing.consumeNextMeleeSwing();
         SpellMeleeProcs.finishNextMeleeSwing(engine, p, map, c, SpellEngine.HEROIC_STRIKE, 1, landed(damage), 100, this::capture);
-        assertEquals(50, p.rage());
+        assertEquals(50, p.rageGains.rage());
         assertTrue(ops.contains(Opcodes.SMSG_SPELL_GO));
         WowBuffer log = new WowBuffer(last.get(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertEquals(c.guid, log.getPackedGuid());
@@ -285,7 +285,7 @@ class SpellEngineTest {
         engine.cast(p, map, 10, SpellEngine.FROST_NOVA, 1, empty(), this::capture);
         p.powerType = Player.POWER_RAGE;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(200);
+        p.rageGains.setRage(200);
         ops.clear();
         assertTrue(engine.cast(p, map, 20, 78, 2, unitTarget(c.guid), this::capture));
         assertFalse(ops.contains(Opcodes.SMSG_CAST_RESULT));
@@ -436,11 +436,11 @@ class SpellEngineTest {
         ops.clear();
         p.powerType = Player.POWER_RAGE;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(200);
+        p.rageGains.setRage(200);
         engine.cast(p, map, 0, 78, 1, unitTarget(c.guid), this::capture);
-        assertTrue(p.hasNextMeleeSpellQueued());
+        assertTrue(p.nextSwing.hasNextMeleeSpellQueued());
         assertFalse(ops.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
-        assertEquals(200, p.rage(), "rage taken on the swing, not on queue");
+        assertEquals(200, p.rageGains.rage(), "rage taken on the swing, not on queue");
         engine.apply(p, c, engine.catalog.info(78));
         engine.apply(p, c, engine.catalog.info(ClassScripts.SPELL_EXECUTE));
         engine.apply(p, p, new SpellInfo(1, SpellEngine.EFFECT_SCRIPT, 0, 0, 0, 0, 0, 0f));
@@ -1062,7 +1062,7 @@ class SpellEngineTest {
         mh.inventoryType = 13;
         mh.delay = 0;
         p.items.put(9, mh);
-        p.setBaseMainhandWeapon(80f, 100f, 3500);
+        p.weaponPower.setBaseMainhandWeapon(80f, 100f, 3500);
         assertEquals(9, SpellMeleeProcs.sealOfRighteousnessDamage(p, engine.catalog.info(SpellEngine.SEAL_OF_RIGHTEOUSNESS)));
     }
 

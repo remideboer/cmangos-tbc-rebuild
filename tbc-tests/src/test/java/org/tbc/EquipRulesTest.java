@@ -8,6 +8,7 @@ import org.tbc.world.content.EquipRules;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Outfit;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -65,7 +66,7 @@ class EquipRulesTest extends NpcScriptFixture {
         assertRefused(EquipRules.NEVER, vest(t -> t.allowableRace = 1 << 4));
         assertRefused(EquipRules.PROFICIENCY, vest(t -> t.subClass = PLATE));
         assertRefused(EquipRules.PROFICIENCY, vest(t -> t.requiredSkill = JEWELCRAFTING));
-        p.learnSkill(JEWELCRAFTING, 50, 75, 1);
+        p.skills.learnSkill(JEWELCRAFTING, 50, 75, 1);
         assertRefused(EquipRules.SKILL, vest(t -> {
             t.requiredSkill = JEWELCRAFTING;
             t.requiredSkillRank = 100;
@@ -81,7 +82,7 @@ class EquipRulesTest extends NpcScriptFixture {
     /** TP-SL34-385 */
     @Test
     void whoMeetsThemWearsIt() {
-        p.learnSkill(JEWELCRAFTING, 100, 150, 1);
+        p.skills.learnSkill(JEWELCRAFTING, 100, 150, 1);
         p.spells.add(9_999);
         assertWorn(vest(t -> {
             t.requiredLevel = 20;
@@ -203,7 +204,7 @@ class EquipRulesTest extends NpcScriptFixture {
         assertWorn(great, MAIN_HAND);
         assertNull(p.itemAt(0, OFF_HAND));
         assertEquals(0, client.valuesField(p.guid, field(OFF_HAND)));
-        assertEquals(0, client.valuesField(p.guid, Player.visibleItemEntryField(OFF_HAND)));
+        assertEquals(0, client.valuesField(p.guid, Outfit.visibleItemEntryField(OFF_HAND)));
         assertTrue(shield.slot >= Player.INVENTORY_SLOT_ITEM_START);
         equip(shield);
         assertAnswer(EquipRules.TWO_HANDER_IN_USE, shield);
@@ -272,10 +273,10 @@ class EquipRulesTest extends NpcScriptFixture {
         vest.bag = FIRST_BAG;
         drag(FIRST_BAG, 2, 255, CHEST);
         assertEquals(armor + 60, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(vest.entry, client.valuesField(p.guid, Player.visibleItemEntryField(CHEST)));
+        assertEquals(vest.entry, client.valuesField(p.guid, Outfit.visibleItemEntryField(CHEST)));
         drag(255, CHEST, FIRST_BAG, 2);
         assertEquals(armor, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(0, client.valuesField(p.guid, Player.visibleItemEntryField(CHEST)));
+        assertEquals(0, client.valuesField(p.guid, Outfit.visibleItemEntryField(CHEST)));
     }
 
     private Item vest(Consumer<ItemTemplate> change) {

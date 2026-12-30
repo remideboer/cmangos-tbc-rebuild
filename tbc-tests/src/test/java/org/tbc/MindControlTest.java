@@ -254,8 +254,8 @@ class MindControlTest extends NpcScriptFixture {
 
         assertFalse(p.channeling);
         assertNull(p.pet);
-        assertEquals(0L, p.farSightGuid());
-        assertEquals(0L, p.charmGuid());
+        assertEquals(0L, p.charms.farSightGuid());
+        assertEquals(0L, p.charms.charmGuid());
     }
 
     /** TP-SL34-781 */
@@ -266,7 +266,7 @@ class MindControlTest extends NpcScriptFixture {
 
         assertEquals(HIGHLEVEL, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
         assertFalse(p.channeling);
-        assertEquals(0L, p.charmGuid());
+        assertEquals(0L, p.charms.charmGuid());
     }
 
     /** TP-SL34-782: Eyes of the Beast moves the own pet, which is a pet again afterwards. */
@@ -295,7 +295,7 @@ class MindControlTest extends NpcScriptFixture {
         assertTrue(pet.distance2d(p) < 5, "distance " + pet.distance2d(p));
         assertEquals(pet.guid, p.pet.guid);
         assertEquals(flags, pet.getInt(UpdateFields.UNIT_FIELD_FLAGS));
-        assertEquals(0L, p.farSightGuid());
+        assertEquals(0L, p.charms.farSightGuid());
     }
 
     /** TP-SL34-782: the eyes of Mind Vision are the own eyes again afterwards. */
@@ -323,7 +323,7 @@ class MindControlTest extends NpcScriptFixture {
         run(300);
 
         assertFalse(p.channeling);
-        assertEquals(0L, p.farSightGuid());
+        assertEquals(0L, p.charms.farSightGuid());
         assertEquals(p.guid, guard.victim);
     }
 }

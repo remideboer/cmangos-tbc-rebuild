@@ -141,7 +141,7 @@ public final class TaxiFlight {
         p.mount(look == null ? 0 : look.display(), true);
         p.setInt(UpdateFields.UNIT_FIELD_FLAGS, p.getInt(UpdateFields.UNIT_FIELD_FLAGS)
                 | UNIT_FLAG_CLIENT_CONTROL_LOST | UNIT_FLAG_TAXI_FLIGHT);
-        p.updateClientControl(p, false);
+        p.charms.updateClientControl(p, false);
         show(world, p);
         GameMap map = world.map(p.mapId, p.instanceId);
         Broadcaster.nearbyAndSelf(map, p, GameMap.VISIBILITY, Opcodes.SMSG_MONSTER_MOVE, packet(p, ride));
@@ -216,7 +216,7 @@ public final class TaxiFlight {
 
     private static void end(World world, Player p) {
         grounded(p);
-        p.updateClientControl(p, true);
+        p.charms.updateClientControl(p, true);
         show(world, p);
     }
 

@@ -24,7 +24,7 @@ class SpellEngineWeaponTest {
         SpellInfo axes = new SpellInfo(
                 196, SpellEngine.EFFECT_WEAPON, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, axes));
-        assertFalse(p.hasSkill(SKILL_AXES));
+        assertFalse(p.skills.hasSkill(SKILL_AXES));
         assertEquals(1, p.spells.size());
         assertEquals(0, p.auras.size());
     }

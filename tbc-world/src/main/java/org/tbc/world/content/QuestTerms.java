@@ -58,7 +58,7 @@ final class QuestTerms {
             return q.prevQuestId() == 0 || passed(p, Math.abs(q.prevQuestId()), q.prevQuestId() < 0);
         }
         QuestPage.Terms t = mgr.questBook.page(q).terms();
-        return ofRace(p, q) && ofClass(p, t) && p.skillValue(t.skill()) >= t.skillValue()
+        return ofRace(p, q) && ofClass(p, t) && p.skills.skillValue(t.skill()) >= t.skillValue()
                 && (t.condition() == 0 || mgr.questBook.conditions.met(p, t.condition()))
                 && (t.events().isEmpty() || t.events().stream().anyMatch(mgr.questBook.activeEvent::test))
                 && alone(p, q.id(), t) && opened(p, q, t) && inOrder(p, q.id(), t) && leads(p, t, depth);

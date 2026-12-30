@@ -9,6 +9,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Recovery;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -273,7 +274,7 @@ class CompanionServiceTest {
         sword.displayId = 1542;
         sword.itemClass = Player.ITEM_CLASS_WEAPON;
         alt.items.put((int) sword.guid, sword);
-        alt.applyEquippedVisuals();
+        alt.outfit.applyEquippedVisuals();
         world.characters.save(alt);
 
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
@@ -1069,7 +1070,7 @@ class CompanionServiceTest {
         body.inCombat = false;
         snap.inCombat = false;
 
-        CompanionBehavior.tick(world, owner, Player.REGEN_TIME_FULL);
+        CompanionBehavior.tick(world, owner, Recovery.REGEN_TIME_FULL);
 
         assertTrue(body.health() > hpBefore);
         assertTrue(snap.health() > hpBefore);
@@ -1096,7 +1097,7 @@ class CompanionServiceTest {
         snap.inCombat = false;
         int hpBefore = body.health();
 
-        CompanionBehavior.tick(world, owner, Player.REGEN_TIME_FULL);
+        CompanionBehavior.tick(world, owner, Recovery.REGEN_TIME_FULL);
 
         assertTrue(body.health() > hpBefore, "OOC regen must heal body after combat damage");
         assertEquals(body.health(), snap.health());
@@ -1114,13 +1115,13 @@ class CompanionServiceTest {
         Creature body = owner.companion.worldBody();
         Player snap = owner.companion.snapshot();
         assertTrue(body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2) > 0, "spawn must init rage pool on body");
-        snap.setRage(500);
+        snap.rageGains.setRage(500);
         body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
         body.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
         body.inCombat = false;
         snap.inCombat = false;
 
-        CompanionBehavior.tick(world, owner, Player.REGEN_TIME_FULL);
+        CompanionBehavior.tick(world, owner, Recovery.REGEN_TIME_FULL);
 
         assertTrue(snap.getInt(UpdateFields.UNIT_FIELD_POWER2) < 500, "OOC rage must decay on snap");
         assertEquals(snap.getInt(UpdateFields.UNIT_FIELD_POWER2), body.getInt(UpdateFields.UNIT_FIELD_POWER2));
@@ -2300,7 +2301,7 @@ class CompanionServiceTest {
         body.y = owner.y;
         body.z = owner.z;
         Player snap = owner.companion.snapshot();
-        snap.setRage(500);
+        snap.rageGains.setRage(500);
         body.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
         body.setInt(UpdateFields.UNIT_FIELD_POWER2, 500);
         Creature mob = spawnPrey(world, owner, body, 50_000);
@@ -2370,7 +2371,7 @@ class CompanionServiceTest {
         body.y = owner.y;
         body.z = owner.z;
         Player snap = owner.companion.snapshot();
-        snap.setRage(0);
+        snap.rageGains.setRage(0);
         body.setInt(UpdateFields.UNIT_FIELD_POWER2, 0);
         Creature mob = spawnPrey(world, owner, body, 50_000);
         owner.victim = mob.guid;
@@ -2668,10 +2669,10 @@ class CompanionServiceTest {
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
         owner.level = 1;
-        owner.xp = 0;
+        owner.experience.xp = 0;
         Player alt = world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         alt.level = 1;
-        alt.xp = 0;
+        alt.experience.xp = 0;
         world.characters.save(alt);
         world.companions.summon(world, owner, "Alt");
         Creature mob = new Creature();
@@ -2680,11 +2681,11 @@ class CompanionServiceTest {
         mob.entry = 6;
         mob.setHealth(0);
         mob.mapId = owner.mapId;
-        int beforeOwner = owner.xp;
-        int beforeAlt = owner.companion.snapshot().xp;
+        int beforeOwner = owner.experience.xp;
+        int beforeAlt = owner.companion.snapshot().experience.xp;
         world.onCreatureKilled(owner, mob);
-        assertTrue(owner.xp > beforeOwner);
-        assertTrue(owner.companion.snapshot().xp > beforeAlt);
+        assertTrue(owner.experience.xp > beforeOwner);
+        assertTrue(owner.companion.snapshot().experience.xp > beforeAlt);
     }
 
     /**

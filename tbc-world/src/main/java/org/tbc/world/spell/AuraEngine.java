@@ -586,7 +586,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        player.expireRetainComboPoints(amount);
+        player.combo.expireRetainComboPoints(amount);
     }
 
     /** Apply the modifier named by {@code sp.aura} to {@code target}. Unknown auras mutate nothing. */
@@ -1921,7 +1921,7 @@ public final class AuraEngine {
                 continue;
             }
             if (i == 0 && target instanceof Player p) {
-                p.modifyItemArmorPercent(amount, apply);
+                p.armor.modifyItemArmorPercent(amount, apply);
                 continue;
             }
             target.applied.scaled.percent(target, UpdateFields.UNIT_FIELD_RESISTANCES + i, amount, apply);
@@ -1994,10 +1994,10 @@ public final class AuraEngine {
         }
         if (target instanceof Player p) {
             if (touchSta) {
-                p.recalculateMaxHealthFromStamina();
+                p.pools.recalculateMaxHealthFromStamina();
             }
             if (touchInt) {
-                p.recalculateMaxManaFromIntellect();
+                p.pools.recalculateMaxManaFromIntellect();
             }
         } else if (target instanceof Creature body && body.playerControlledPet) {
             fitCompanionPools(body, stamina, intellect);
@@ -2014,15 +2014,15 @@ public final class AuraEngine {
             return;
         }
         int own = snap.getInt(UpdateFields.UNIT_FIELD_STAT2);
-        int health = snap.healthPoolForStamina(own + body.getInt(UpdateFields.UNIT_FIELD_STAT2))
-                - snap.healthPoolForStamina(own + stamina);
+        int health = snap.pools.healthPoolForStamina(own + body.getInt(UpdateFields.UNIT_FIELD_STAT2))
+                - snap.pools.healthPoolForStamina(own + stamina);
         health = Math.round(health * snap.applied.scaled.factor(UpdateFields.UNIT_FIELD_MAXHEALTH));
         if (health != 0) {
             scalePool(body, UpdateFields.UNIT_FIELD_MAXHEALTH, UpdateFields.UNIT_FIELD_HEALTH, Math.max(1, body.maxHealth() + health));
         }
         own = snap.getInt(UpdateFields.UNIT_FIELD_STAT3);
-        int mana = snap.manaPoolForIntellect(own + body.getInt(UpdateFields.UNIT_FIELD_STAT3))
-                - snap.manaPoolForIntellect(own + intellect);
+        int mana = snap.pools.manaPoolForIntellect(own + body.getInt(UpdateFields.UNIT_FIELD_STAT3))
+                - snap.pools.manaPoolForIntellect(own + intellect);
         mana = Math.round(mana * snap.applied.scaled.factor(UpdateFields.UNIT_FIELD_MAXPOWER1));
         if (mana != 0) {
             scalePool(body, UpdateFields.UNIT_FIELD_MAXPOWER1, UpdateFields.UNIT_FIELD_POWER1,
@@ -2106,7 +2106,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        player.applyManaRegenInterruptMod(amount, apply);
+        player.recovery.applyManaRegenInterruptMod(amount, apply);
     }
 
     /** Aura 219 — HandleModManaRegen → UpdateManaRegen GetStat(misc)*amount/500. */
@@ -2123,7 +2123,7 @@ public final class AuraEngine {
         if (amount == 0 || stat < 0 || stat > 4) {
             return;
         }
-        player.applyManaRegenFromStatMod(stat, amount, apply);
+        player.recovery.applyManaRegenFromStatMod(stat, amount, apply);
     }
 
     /**
@@ -2744,7 +2744,7 @@ public final class AuraEngine {
             int signed = apply ? amount : -amount;
             if ((mask & 1) != 0) {
                 if (sp.equippedItemClass() == -1) {
-                    ((Player) target).modifyMainhandDamageFlat(signed);
+                    ((Player) target).weaponPower.modifyMainhandDamageFlat(signed);
                 }
                 int field = positive
                         ? UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS
@@ -2789,7 +2789,7 @@ public final class AuraEngine {
         int weapons = ((Player) target).passives.getOrDefault(sp.id(), 0);
         if (weapons != 0) {
             // A specialization: only what it names, also a wand of any school.
-            ((Player) target).modifyWeaponDamagePercent(amount, apply, weapons);
+            ((Player) target).weaponPower.modifyWeaponDamagePercent(amount, apply, weapons);
             return;
         }
         if (sp.equippedItemClass() != ITEM_CLASS_WEAPON) {
@@ -2798,7 +2798,7 @@ public final class AuraEngine {
         float delta = (apply ? amount : -amount) / 100.0f;
         if ((mask & 1) != 0) {
             if (sp.equippedItemClass() == -1 && amount > -100) {
-                ((Player) target).modifyWeaponDamagePercent(amount, apply);
+                ((Player) target).weaponPower.modifyWeaponDamagePercent(amount, apply);
             }
             target.setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT,
                     target.getFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT) + delta);
@@ -3096,7 +3096,7 @@ public final class AuraEngine {
         if (amount == 0 || faction == 0) {
             return;
         }
-        player.applyFactionReputationGainMod(faction, amount, apply);
+        player.reputationGains.applyFactionReputationGainMod(faction, amount, apply);
     }
 
     /** Aura 191 — HandleAuraModUseNormalSpeed → UpdateSpeed clamp (players). */
@@ -3172,7 +3172,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        player.applyXpPctMod(amount, apply);
+        player.experience.applyXpPctMod(amount, apply);
     }
 
     /** Aura 202 — HandleNoImmediateEffect → ignore MeleeHitOutcome in combat checks. */
@@ -3289,7 +3289,7 @@ public final class AuraEngine {
         if (amount == 0 || stat < 0 || stat > 4) {
             return;
         }
-        player.applyRangedAttackPowerOfStatPercentMod(stat, amount, apply);
+        player.weaponPower.applyRangedAttackPowerOfStatPercentMod(stat, amount, apply);
     }
 
     /** Aura 213 — HandleNoImmediateEffect → RewardRage attacker percent. */
@@ -3301,7 +3301,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        player.applyRageFromDamageDealtMod(amount, apply);
+        player.rageGains.applyRageFromDamageDealtMod(amount, apply);
     }
 
     /** Aura 215 — HandleArenaPreparation → UNIT_FLAG_PREPARATION + power snapshot. */
@@ -3388,11 +3388,11 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            player.setFarSightGuid(target.guid);
-            player.setCameraViewGuid(target.guid);
+            player.charms.setFarSightGuid(target.guid);
+            player.charms.setCameraViewGuid(target.guid);
         } else {
-            player.setFarSightGuid(0);
-            player.setCameraViewGuid(0);
+            player.charms.setFarSightGuid(0);
+            player.charms.setCameraViewGuid(0);
         }
     }
 
@@ -3411,10 +3411,10 @@ public final class AuraEngine {
             if (caster.guid == target.guid) {
                 return;
             }
-            player.takePossessOf(target);
+            player.charms.takePossessOf(target);
             return;
         }
-        player.uncharm(target);
+        player.charms.uncharm(target);
     }
 
     /**
@@ -3437,10 +3437,10 @@ public final class AuraEngine {
             if (caster.guid == target.guid) {
                 return;
             }
-            player.takeCharmOf(target);
+            player.charms.takeCharmOf(target);
             return;
         }
-        player.uncharm(target);
+        player.charms.uncharm(target);
     }
 
     /**
@@ -3457,10 +3457,10 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            player.takePossessOf(target);
+            player.charms.takePossessOf(target);
             return;
         }
-        player.uncharm(target);
+        player.charms.uncharm(target);
     }
 
     private static void modEmpathy(Unit target, boolean apply) {
@@ -3627,14 +3627,14 @@ public final class AuraEngine {
         if (amount == 0 || sp.misc() == 0) {
             return;
         }
-        player.modifySkillBonus(sp.misc(), apply ? amount : -amount, permanent);
+        player.skills.modifySkillBonus(sp.misc(), apply ? amount : -amount, permanent);
     }
 
     /** Stamina and intellect carry health and mana. */
     private static void fitPools(Unit target, int stamina, int intellect) {
         if (target instanceof Player p) {
-            p.recalculateMaxHealthFromStamina();
-            p.recalculateMaxManaFromIntellect();
+            p.pools.recalculateMaxHealthFromStamina();
+            p.pools.recalculateMaxManaFromIntellect();
         } else if (target instanceof Creature body && body.playerControlledPet) {
             fitCompanionPools(body, stamina, intellect);
         }
@@ -4038,7 +4038,7 @@ public final class AuraEngine {
         }
         int delta = apply ? amount : -amount;
         if (target instanceof Player player) {
-            player.modifyAttackPowerAuraBonus(delta);
+            player.weaponPower.modifyAttackPowerAuraBonus(delta);
             return;
         }
         target.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS,
@@ -4071,7 +4071,7 @@ public final class AuraEngine {
             return;
         }
         if (target instanceof Player player) {
-            player.modifyOffhandDamagePercent(amount, apply);
+            player.weaponPower.modifyOffhandDamagePercent(amount, apply);
             return;
         }
         float factor = (100.0f + amount) / 100.0f;
@@ -4123,7 +4123,7 @@ public final class AuraEngine {
         target.setFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER,
                 target.getFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER) + delta);
         if (target instanceof Player player) {
-            player.updateWeaponDamage();
+            player.weaponPower.updateWeaponDamage();
         }
     }
 
@@ -4164,7 +4164,7 @@ public final class AuraEngine {
 
     private static void showRangedDamage(Unit target) {
         if (target instanceof Player player) {
-            player.updateWeaponDamage();
+            player.weaponPower.updateWeaponDamage();
         }
     }
 
@@ -4263,7 +4263,7 @@ public final class AuraEngine {
             player.attackTimes.aura(Unit.BASE_ATTACK, amount, apply);
             if (isSealOfTheCrusader(sp.id())) {
                 float reduction = -100.0f * amount / (amount + 100.0f);
-                player.modifyMainhandDamagePercent(reduction, apply);
+                player.weaponPower.modifyMainhandDamagePercent(reduction, apply);
             }
             return;
         }
@@ -4333,29 +4333,29 @@ public final class AuraEngine {
             return;
         }
         if (apply) {
-            if (player.highestAmmoMod() >= amount) {
-                player.addRangedAmmoHasteMod(amount);
+            if (player.ammoHaste.highestAmmoMod() >= amount) {
+                player.ammoHaste.addRangedAmmoHasteMod(amount);
                 return;
             }
-            int oldHighest = player.highestAmmoMod();
-            player.addRangedAmmoHasteMod(amount);
+            int oldHighest = player.ammoHaste.highestAmmoMod();
+            player.ammoHaste.addRangedAmmoHasteMod(amount);
             if (oldHighest > 0) {
                 applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, oldHighest, false);
             }
             applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, amount, true);
-            player.setHighestAmmoMod(amount);
+            player.ammoHaste.setHighestAmmoMod(amount);
             return;
         }
-        int oldHighest = player.highestAmmoMod();
-        player.removeRangedAmmoHasteMod(amount);
-        int newHighest = player.maxRangedAmmoHasteMod();
+        int oldHighest = player.ammoHaste.highestAmmoMod();
+        player.ammoHaste.removeRangedAmmoHasteMod(amount);
+        int newHighest = player.ammoHaste.maxRangedAmmoHasteMod();
         if (oldHighest > 0) {
             applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, oldHighest, false);
         }
         if (newHighest > 0) {
             applyAttackTimePercentMod(player, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME, newHighest, true);
         }
-        player.setHighestAmmoMod(newHighest);
+        player.ammoHaste.setHighestAmmoMod(newHighest);
     }
 
     /** CMaNGOS Unit::ApplyAttackTimePercentMod without attack-timer / m_modAttackSpeedPct side effects. */
@@ -4414,7 +4414,7 @@ public final class AuraEngine {
         if (amount == 0) {
             return;
         }
-        player.applyReputationGainMod(amount, apply);
+        player.reputationGains.applyReputationGainMod(amount, apply);
     }
 
     /** Aura 159 — RewardHonor HasAuraType(NO_PVP_CREDIT). */
@@ -4638,10 +4638,10 @@ public final class AuraEngine {
             return;
         }
         if (sp.equippedItemClass() == -1) {
-            player.applyExpertiseMod(amount, apply);
+            player.weaponPower.applyExpertiseMod(amount, apply);
             return;
         }
-        player.applyWeaponExpertiseMod(amount, sp.equippedItemClass(), sp.miscB(), apply);
+        player.weaponPower.applyWeaponExpertiseMod(amount, sp.equippedItemClass(), sp.miscB(), apply);
     }
 
     /** Aura 241 — CMaNGOS HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE. */

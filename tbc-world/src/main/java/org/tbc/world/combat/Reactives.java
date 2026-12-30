@@ -64,7 +64,7 @@ public final class Reactives {
     /** The target of the owner's swing or weapon ability dodged. */
     public void targetDodged(Unit target, long nowMs) {
         if (is(Player.CLASS_WARRIOR)) {
-            owner.addComboPoints(target, 1);
+            owner.combo.addComboPoints(target, 1);
             overpowerUntil = nowMs + WINDOW_MS;
         }
     }
@@ -100,7 +100,7 @@ public final class Reactives {
         if (overpowerUntil != 0 && (dead || overpowerUntil <= nowMs)) {
             overpowerUntil = 0;
             if (owner.clazz == Player.CLASS_WARRIOR) {
-                owner.clearComboPoints();
+                owner.combo.clearComboPoints();
             }
         }
     }

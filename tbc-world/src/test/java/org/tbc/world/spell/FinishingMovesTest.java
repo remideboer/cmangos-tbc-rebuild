@@ -92,7 +92,7 @@ class FinishingMovesTest {
         foe.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 5_000);
         finish(EXPOSE_ARMOR, 3);
         assertEquals(5_000 - 3 * 410, foe.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        assertEquals(0, p.comboPoints());
+        assertEquals(0, p.combo.comboPoints());
     }
 
     /** TP-SL34-679 */
@@ -101,7 +101,7 @@ class FinishingMovesTest {
         atOnce(ENVENOM, ROGUE, 0x800800000L, ConsumedAuras.AURA_STATE_DEADLY_POISON, 180, 1f);
         overTime(DEADLY_POISON, ROGUE, 0x10000L, 45, 12_000, 3_000);
         spells.rules.enchants.putStackLimit(DEADLY_POISON, 5);
-        p.addComboPoints(foe, 3);
+        p.combo.addComboPoints(foe, 3);
         assertFalse(cast(ENVENOM), "nothing to use");
         poison(4);
         assertTrue(foe.states.hasAuraState(ConsumedAuras.AURA_STATE_DEADLY_POISON));
@@ -147,9 +147,9 @@ class FinishingMovesTest {
 
     /** Returns the damage it did at once. */
     private int finish(int spell, int points) {
-        p.clearComboPoints();
+        p.combo.clearComboPoints();
         if (points > 0) {
-            p.addComboPoints(foe, points);
+            p.combo.addComboPoints(foe, points);
         }
         int before = foe.health();
         assertTrue(cast(spell));

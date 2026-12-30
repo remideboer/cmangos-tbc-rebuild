@@ -59,7 +59,7 @@ public final class MeleeHitService {
         if (dealt > 0) {
             BiConsumer<Integer, byte[]> vicSend = Broadcaster.sinkOrNull(victim);
             AuraRemoval.removeWithInterruptFlags(world.spells, victim, SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE, vicSend);
-            if (p.duelOpponent == victim && dealt >= before - 1) {
+            if (p.duel.duelOpponent == victim && dealt >= before - 1) {
                 dealt = Math.max(0, before - 1);
                 duelEnded = true;
             } else if (dealt > before) {
@@ -99,9 +99,9 @@ public final class MeleeHitService {
         // CMaNGOS AttackerStateUpdate → RemoveAurasWithInterruptFlags(ATTACKING) (Stealth 1784).
         BiConsumer<Integer, byte[]> send = Broadcaster.sinkOrNull(p);
         AuraRemoval.removeWithInterruptFlags(world.spells, p, SpellEngine.AURA_INTERRUPT_FLAG_ATTACKING, send);
-        boolean nextMeleeSpell = !offhand && p.hasNextMeleeSpellQueued();
-        int spellId = nextMeleeSpell ? p.peekNextMeleeSpellId() : 0;
-        int castCount = nextMeleeSpell ? p.peekNextMeleeCastCount() : 0;
+        boolean nextMeleeSpell = !offhand && p.nextSwing.hasNextMeleeSpellQueued();
+        int spellId = nextMeleeSpell ? p.nextSwing.peekNextMeleeSpellId() : 0;
+        int castCount = nextMeleeSpell ? p.nextSwing.peekNextMeleeCastCount() : 0;
         MeleeTable.Result r = world.combat.swing(p, c, world.nowMs(),
                 new CreatureCasts(world, hitMap), offhand);
         if (r.outcome() == MeleeTable.Outcome.DODGE) {
@@ -120,7 +120,7 @@ public final class MeleeHitService {
             world.spells.rules.struck(world.spells, p, c, r.damage());
             if (!nextMeleeSpell) {
                 // Unit::DealDamage: only a plain swing gives rage, not Heroic Strike or Cleave.
-                p.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT, offhand);
+                p.rageGains.rewardRageFromHit(r.damage(), r.outcome() == MeleeTable.Outcome.CRIT, offhand);
             }
             if (p.session != null) {
                 world.objectMgr.syncEquippedWeaponAttack(p);
@@ -325,7 +325,7 @@ public final class MeleeHitService {
         if (p.session == null) {
             return;
         }
-        List<Integer> fields = p.takeDirtySkillFields();
+        List<Integer> fields = p.skills.takeDirtySkillFields();
         if (fields.isEmpty()) {
             return;
         }

@@ -894,7 +894,7 @@ public final class CompanionService {
             if (c == null || c.snapshot() == null) {
                 continue;
             }
-            c.snapshot().giveXp(xp, null, 1f);
+            c.snapshot().experience.giveXp(xp, null, 1f);
             c.snapshot().companionSavePending = true;
         }
     }
@@ -904,7 +904,7 @@ public final class CompanionService {
         if (owner == null || c == null || c.snapshot() == null || xp <= 0) {
             return;
         }
-        c.snapshot().giveXp(xp, null, 1f);
+        c.snapshot().experience.giveXp(xp, null, 1f);
         c.snapshot().companionSavePending = true;
         if (owner.session != null && owner.session.companionPartyAddonEnabled()) {
             CompanionPartyAddon.pushVitals(owner.session);

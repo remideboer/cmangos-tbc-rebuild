@@ -50,14 +50,14 @@ public final class Skinning {
         c.clearSkinnableFlag();
         c.skinned = true;
         int skill = skillFor(objects, c);
-        int pure = p.skillValue(skill);
+        int pure = p.skills.skillValue(skill);
         if (pure > 0) {
             int mult = c.rank > 0 ? 2 : 1;
-            p.updateGatherSkill(skill, pure, required(c, pure), mult,
+            p.skills.updateGatherSkill(skill, pure, required(c, pure), mult,
                     gatherRoll != null ? gatherRoll : () -> 1);
         }
         fill(objects, p, c);
-        p.showSkinningLoot(c.guid);
+        p.lootWindows.showSkinningLoot(c.guid);
         p.lootGuid = c.guid;
         if (send != null) {
             send.accept(Opcodes.SMSG_LOOT_RESPONSE, encode(c));

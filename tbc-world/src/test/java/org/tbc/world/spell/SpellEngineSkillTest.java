@@ -24,7 +24,7 @@ class SpellEngineSkillTest {
         SpellInfo blacksmithing = new SpellInfo(
                 2018, SpellEngine.EFFECT_SKILL, 0, 0, 0, 0, 0, 0f, SKILL_BLACKSMITHING);
         assertEquals(0, eng.apply(p, p, blacksmithing));
-        assertFalse(p.hasSkill(SKILL_BLACKSMITHING));
+        assertFalse(p.skills.hasSkill(SKILL_BLACKSMITHING));
         assertEquals(0, p.auras.size());
     }
 }

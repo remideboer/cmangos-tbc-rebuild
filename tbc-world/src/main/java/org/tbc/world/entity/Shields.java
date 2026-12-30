@@ -13,11 +13,6 @@ import java.util.List;
  */
 public final class Shields {
     private final Unit unit;
-
-    Shields(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SPELL_AURA_SCHOOL_ABSORB stacks — Unit::CalculateAbsorbAndResist. */
     private final java.util.ArrayList<SchoolAbsorb> schoolAbsorbs = new java.util.ArrayList<>();
     /** SPELL_AURA_MANA_SHIELD — absorb burns mana × multiplier. */
@@ -32,6 +27,10 @@ public final class Shields {
         bearer.setHealth(bearer.health() - damage);
         return true;
     };
+
+    Shields(Unit unit) {
+        this.unit = unit;
+    }
 
     /** What happens to the part of the damage that another unit takes. */
     @FunctionalInterface
@@ -143,7 +142,7 @@ public final class Shields {
         }
     }
 
-    /** What to keep of {@code aura} when unit unit logs out. */
+    /** What to keep of {@code aura} when this unit logs out. */
     public AppliedAuras.Saved worthOf(Unit.Aura aura) {
         return unit.applied.worth(aura.spellId(), aura.stacks(), effect -> switch (effect.aura()) {
             case org.tbc.world.spell.AuraEngine.SPELL_AURA_SCHOOL_ABSORB -> schoolAbsorbs.stream()
@@ -287,7 +286,7 @@ public final class Shields {
 
     /**
      * CMaNGOS CalculateAbsorbAndResist SPLIT_DAMAGE_FLAT — redirect flat of remaining to
-     * each alive aura caster (not self); returns remaining on unit unit.
+     * each alive aura caster (not self); returns remaining on this unit.
      */
     public int applySplitDamageFlat(int schoolMask, int damage) {
         if (damage <= 0 || schoolMask == 0) {
@@ -313,7 +312,7 @@ public final class Shields {
 
     /**
      * CMaNGOS CalculateAbsorbAndResist SPLIT_DAMAGE_PCT — redirect pct of remaining to
-     * each alive aura caster (not self); returns remaining on unit unit.
+     * each alive aura caster (not self); returns remaining on this unit.
      */
     public int applySplitDamagePct(int schoolMask, int damage) {
         if (damage <= 0 || schoolMask == 0) {

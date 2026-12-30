@@ -30,17 +30,17 @@ class CharacterStoreHeroStatsTest {
         World world = World.inMemory();
         Player p = world.characters.create(1, "HeroMem", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        p.giveXp(400, null);
-        assertTrue(p.spendHeroStat(HeroStatAllocation.STR, 1));
-        assertTrue(p.resetHeroStats());
-        assertTrue(p.spendHeroStat(HeroStatAllocation.STR, 1));
+        p.experience.giveXp(400, null);
+        assertTrue(p.hero.spendHeroStat(HeroStatAllocation.STR, 1));
+        assertTrue(p.hero.resetHeroStats());
+        assertTrue(p.hero.spendHeroStat(HeroStatAllocation.STR, 1));
         int str = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
-        int unspent = p.heroStats.unspent();
+        int unspent = p.hero.heroStats.unspent();
         world.characters.save(p);
         Player loaded = world.characters.load(1, p.guid, world.objectMgr);
-        assertEquals(unspent, loaded.heroStats.unspent());
-        assertEquals(1, loaded.heroStats.spent(HeroStatAllocation.STR));
-        assertEquals(1, loaded.heroStats.resetCount());
+        assertEquals(unspent, loaded.hero.heroStats.unspent());
+        assertEquals(1, loaded.hero.heroStats.spent(HeroStatAllocation.STR));
+        assertEquals(1, loaded.hero.heroStats.resetCount());
         assertEquals(str, loaded.getInt(UpdateFields.UNIT_FIELD_STAT0));
     }
 
@@ -102,24 +102,24 @@ class CharacterStoreHeroStatsTest {
             CharacterStore store = new CharacterStore(chars);
             Player p = store.create(1, "HeroSql", 1, ClasslessConfig.CLASS_CLASSLESS,
                     0, 1, 1, 1, 1, 0, mgr);
-            p.giveXp(400, null);
-            assertTrue(p.spendHeroStat(HeroStatAllocation.STR, 1));
+            p.experience.giveXp(400, null);
+            assertTrue(p.hero.spendHeroStat(HeroStatAllocation.STR, 1));
             int str = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
-            int unspent = p.heroStats.unspent();
-            p.heroTrainerTiers.open(1, 3);
+            int unspent = p.hero.heroStats.unspent();
+            p.hero.heroTrainerTiers.open(1, 3);
             store.save(p);
 
             CharacterStore again = new CharacterStore(chars);
             Player loaded = again.load(1, p.guid, mgr);
-            assertEquals(unspent, loaded.heroStats.unspent());
-            assertEquals(1, loaded.heroStats.spent(HeroStatAllocation.STR));
+            assertEquals(unspent, loaded.hero.heroStats.unspent());
+            assertEquals(1, loaded.hero.heroStats.spent(HeroStatAllocation.STR));
             assertEquals(str, loaded.getInt(UpdateFields.UNIT_FIELD_STAT0));
-            assertEquals(3, loaded.heroTrainerTiers.bought(1));
+            assertEquals(3, loaded.hero.heroTrainerTiers.bought(1));
 
             // A new Hero with the guid of a deleted one starts without its tiers.
-            loaded.heroTrainerTiers.replaceWith(java.util.Map.of());
+            loaded.hero.heroTrainerTiers.replaceWith(java.util.Map.of());
             again.save(loaded);
-            assertEquals(0, new CharacterStore(chars).load(1, p.guid, mgr).heroTrainerTiers.bought(1));
+            assertEquals(0, new CharacterStore(chars).load(1, p.guid, mgr).hero.heroTrainerTiers.bought(1));
         }
     }
 
@@ -181,7 +181,7 @@ class CharacterStoreHeroStatsTest {
             CharacterStore store = new CharacterStore(chars);
             Player p = store.create(1, "HeroOld", 1, ClasslessConfig.CLASS_CLASSLESS,
                     0, 1, 1, 1, 1, 0, mgr);
-            p.giveXp(400, null);
+            p.experience.giveXp(400, null);
             store.save(p);
             store.flushSaves();
             try (Connection c = chars.get(); Statement st = c.createStatement()) {
@@ -190,8 +190,8 @@ class CharacterStoreHeroStatsTest {
             CharacterStore again = new CharacterStore(chars);
             Player loaded = again.load(1, p.guid, mgr);
             assertEquals(HeroStatAllocation.pointsForGain(LevelStats.defaults(), 1, 1, 2),
-                    loaded.heroStats.unspent());
-            assertEquals(0, loaded.heroStats.spent(HeroStatAllocation.STR));
+                    loaded.hero.heroStats.unspent());
+            assertEquals(0, loaded.hero.heroStats.spent(HeroStatAllocation.STR));
         }
     }
 }

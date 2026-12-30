@@ -34,7 +34,7 @@ public final class GearWear {
         }
         Item item = p.itemAt(0, ThreadLocalRandom.current().nextInt(Player.EQUIPMENT_SLOT_END));
         if (item != null && item.durability > 0) {
-            p.durabilityPointsLoss(item, 1);
+            p.durability.durabilityPointsLoss(item, 1);
             show(item, sink(p));
         }
     }
@@ -46,7 +46,7 @@ public final class GearWear {
             boolean carried = item.bag == 0 ? item.slot < Player.BANK_SLOT_ITEM_START
                     : item.bag < Player.INVENTORY_SLOT_BAG_END;
             if (carried) {
-                p.durabilityLoss(item, SPIRIT_HEALER);
+                p.durability.durabilityLoss(item, SPIRIT_HEALER);
             }
             if (item.durability != before) {
                 show(item, sink(p));

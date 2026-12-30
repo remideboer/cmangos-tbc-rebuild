@@ -35,13 +35,13 @@ class SpellEnginePowerTypeTest {
     void hasPowerAndTakePowerWhenRageShouldUsePower2() {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(100);
+        p.rageGains.setRage(100);
         SpellInfo sp = new SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
         assertTrue(SpellPowerCost.hasPower(p, sp));
         SpellPowerCost.takePower(p, sp, null);
-        assertEquals(90, p.rage());
-        p.setRage(5);
+        assertEquals(90, p.rageGains.rage());
+        p.rageGains.setRage(5);
         assertFalse(SpellPowerCost.hasPower(p, sp));
     }
 
@@ -83,12 +83,12 @@ class SpellEnginePowerTypeTest {
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         p.session = session;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(50);
+        p.rageGains.setRage(50);
         session.setHeroPowerAddonEnabled(true);
         SpellInfo sp = new SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
         SpellPowerCost.takePower(p, sp, sink::send);
-        assertEquals(40, p.rage());
+        assertEquals(40, p.rageGains.rage());
         assertTrue(sink.ops.contains(Opcodes.SMSG_MESSAGECHAT)
                 || sink.ops.contains(Opcodes.SMSG_UPDATE_OBJECT)
                 || sink.ops.contains(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
@@ -100,12 +100,12 @@ class SpellEnginePowerTypeTest {
         p.clazz = ClasslessConfig.CLASS_CLASSLESS;
         p.session = null;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        p.setRage(50);
+        p.rageGains.setRage(50);
         SpellInfo sp = new SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
         SpellPowerCost.takePower(p, sp, (op, pl) -> {
         });
-        assertEquals(40, p.rage());
+        assertEquals(40, p.rageGains.rage());
     }
 
     @Test

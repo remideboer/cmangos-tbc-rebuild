@@ -39,7 +39,7 @@ final class HeroTrainer {
 
     /** Bought, or already used before tiers existed: a Hero who knows a spell of a tier has that tier. */
     static int openTier(Player p, Creature c, ObjectMgr mgr) {
-        int tier = Math.max(1, p.heroTrainerTiers.bought(trainerClass(c, mgr)));
+        int tier = Math.max(1, p.hero.heroTrainerTiers.bought(trainerClass(c, mgr)));
         for (TrainerSpell row : TrainerHandler.rowsFor(p, c.entry, mgr)) {
             if (p.spells.contains(row.spell())) {
                 tier = Math.max(tier, HeroTrainerXp.tierOf(requiredLevel(row, mgr)));
@@ -61,8 +61,8 @@ final class HeroTrainer {
 
     /** Spends from the bar of the current level; never costs a level. */
     static void payXp(Player p, int price, BiConsumer<Integer, byte[]> send) {
-        p.xp -= price;
-        p.setInt(UpdateFields.PLAYER_XP, p.xp);
+        p.experience.xp -= price;
+        p.setInt(UpdateFields.PLAYER_XP, p.experience.xp);
         p.dirty = true;
         var bar = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_XP));
         send.accept(bar.opcode(), bar.payload());
@@ -72,7 +72,7 @@ final class HeroTrainer {
     static String greeting(Player p, Creature c, ObjectMgr mgr) {
         StringBuilder out = new StringBuilder();
         if (HeroTrainerXp.paysXp(p)) {
-            out.append("You have ").append(p.xp).append(" XP. A spell costs ").append(HeroTrainerXp.perLevel())
+            out.append("You have ").append(p.experience.xp).append(" XP. A spell costs ").append(HeroTrainerXp.perLevel())
                     .append(" XP per required level, at least ").append(HeroTrainerXp.spellPrice(0)).append('.');
         } else {
             out.append(TrainerHandler.DEFAULT_GREETING);
@@ -106,9 +106,9 @@ final class HeroTrainer {
         }
         int next = nextTier(p, c, mgr);
         boolean xp = HeroTrainerXp.paysXp(p);
-        if (xp ? p.xp < HeroTrainerXp.tierPrice(next) : p.money < HeroTrainerXp.tierPriceCopper(next)) {
+        if (xp ? p.experience.xp < HeroTrainerXp.tierPrice(next) : p.money < HeroTrainerXp.tierPriceCopper(next)) {
             send.accept(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(0, 0, 0, 0,
-                    "Levels " + levels(next) + " cost " + price(p, next) + (xp ? "; you have " + p.xp + "." : "."), 0));
+                    "Levels " + levels(next) + " cost " + price(p, next) + (xp ? "; you have " + p.experience.xp + "." : "."), 0));
             send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
             return;
         }
@@ -119,7 +119,7 @@ final class HeroTrainer {
             var coin = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, UpdateFields.PLAYER_FIELD_COINAGE));
             send.accept(coin.opcode(), coin.payload());
         }
-        p.heroTrainerTiers.open(trainerClass(c, mgr), next);
+        p.hero.heroTrainerTiers.open(trainerClass(c, mgr), next);
         p.dirty = true;
         TrainerHandler.sendList(p, c, mgr, send);
     }

@@ -9,6 +9,7 @@ import java.sql.DriverManager;
 import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
+
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Player;
 
@@ -60,14 +61,14 @@ class SpellPersistTest {
         try (Connection c = h2()) {
             Player p = new Player();
             p.guid = 9;
-            p.learnSkill(44, 5, 75, 0);
+            p.skills.learnSkill(44, 5, 75, 0);
 
             SpellPersist.writeSkills(c, p, new SavedRows());
             Player loaded = new Player();
             loaded.guid = 9;
 
             assertTrue(SpellPersist.loadSkills(c, loaded));
-            assertEquals(5, loaded.skillValue(44));
+            assertEquals(5, loaded.skills.skillValue(44));
         }
     }
 }

@@ -42,7 +42,7 @@ class Slice04LogoutTest {
         World world = World.inMemory();
         WowClientDouble a = enter(world, ACC, "DuelA");
         WowClientDouble b = enter(world, ACC2, "DuelB");
-        a.session().player().engageDuel(b.session().player());
+        a.session().player().duel.engageDuel(b.session().player());
         a.clear();
         a.logout(world);
         WowBuffer r = new WowBuffer(a.payload(Opcodes.SMSG_LOGOUT_RESPONSE));

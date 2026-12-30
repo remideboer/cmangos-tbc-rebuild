@@ -105,7 +105,7 @@ class CompanionPartyBarP0Test {
         Companion c = CompanionService.companionAt(f.owner, 0);
         Player snap = c.snapshot();
         assertEquals(snap.level, Integer.parseInt(fields[10]), vitals);
-        assertEquals(snap.xp, Integer.parseInt(fields[11]), vitals);
+        assertEquals(snap.experience.xp, Integer.parseInt(fields[11]), vitals);
         assertEquals(snap.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
         assertTrue(Integer.parseInt(fields[12]) > 0, vitals);
     }
@@ -117,7 +117,7 @@ class CompanionPartyBarP0Test {
         assertEquals(CompanionService.OK_SUMMON,
                 f.world.companions.summon(f.world, f.owner, "Acantha"));
         Companion c = CompanionService.companionAt(f.owner, 0);
-        int xpBefore = c.snapshot().xp;
+        int xpBefore = c.snapshot().experience.xp;
         f.client.clear();
 
         f.world.companions.awardXp(f.world, f.owner, c, 50);
@@ -128,7 +128,7 @@ class CompanionPartyBarP0Test {
         assertEquals(13, fields.length, vitals);
         int xpAfter = Integer.parseInt(fields[11]);
         assertTrue(xpAfter > xpBefore, "expected xp push after award: before=" + xpBefore + " wire=" + vitals);
-        assertEquals(c.snapshot().xp, xpAfter, vitals);
+        assertEquals(c.snapshot().experience.xp, xpAfter, vitals);
         assertEquals(c.snapshot().level, Integer.parseInt(fields[10]), vitals);
         assertEquals(c.snapshot().getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP), Integer.parseInt(fields[12]), vitals);
     }
@@ -181,14 +181,14 @@ class CompanionPartyBarP0Test {
         elite.rank = 1;
         elite.level = f.owner.level;
         f.world.map(f.owner.mapId, f.owner.instanceId).add(elite);
-        int ownerBefore = f.owner.xp;
-        int companionBefore = companion.xp;
+        int ownerBefore = f.owner.experience.xp;
+        int companionBefore = companion.experience.xp;
         companion.level = f.owner.level;
 
         f.world.onCreatureKilledBySpell(f.owner, elite);
 
-        assertEquals(ownerBefore + 9, f.owner.xp);
-        assertEquals(companionBefore + 9, companion.xp);
+        assertEquals(ownerBefore + 9, f.owner.experience.xp);
+        assertEquals(companionBefore + 9, companion.experience.xp);
     }
 
     /**

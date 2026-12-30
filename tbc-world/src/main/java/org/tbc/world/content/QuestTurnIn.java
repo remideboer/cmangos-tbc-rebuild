@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -126,9 +127,9 @@ class QuestTurnIn {
         int xp;
         int money = q.rewMoney();
         int shown = QuestGiver.shownQuestLevel(q);
-        if (p.level < Player.MAX_LEVEL) {
+        if (p.level < Experience.MAX_LEVEL) {
             xp = QuestXp.xpValue(p.level, shown, q.rewMoneyMaxLevel());
-            int[] changed = p.giveXp(xp, null);
+            int[] changed = p.experience.giveXp(xp, null);
             if (changed.length > 0) {
                 var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, changed));
                 send.accept(upd.opcode(), upd.payload());

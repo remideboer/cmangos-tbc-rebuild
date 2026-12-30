@@ -111,10 +111,10 @@ class SpellWatchersTest extends NpcScriptFixture {
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + 3, 100);
         p.setPower(10);
 
-        p.addComboPoints(foe, 4);
+        p.combo.addComboPoints(foe, 4);
         cast(SCORCH, foe);
         assertEquals(0, casts(p, energy), "80 percent, and the roll was high");
-        p.addComboPoints(foe, 1);
+        p.combo.addComboPoints(foe, 1);
         cast(SCORCH, foe);
         assertEquals(1, casts(p, energy));
         assertEquals(35, p.power());

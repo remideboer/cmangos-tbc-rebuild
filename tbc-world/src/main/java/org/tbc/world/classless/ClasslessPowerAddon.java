@@ -122,7 +122,7 @@ public final class ClasslessPowerAddon {
         int cur;
         int max;
         if (powerType == Player.POWER_RAGE) {
-            cur = p.rage() / 10;
+            cur = p.rageGains.rage() / 10;
             max = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2) / 10;
         } else if (powerType == Player.POWER_ENERGY) {
             cur = p.getInt(UpdateFields.UNIT_FIELD_POWER4);
@@ -144,12 +144,12 @@ public final class ClasslessPowerAddon {
         if (!ClasslessCharacterPolicy.isClassless(p)) {
             return;
         }
-        send(session, "StatUpdate;" + p.heroStats.unspent()
-                + ";" + p.heroStats.spent(HeroStatAllocation.STR)
-                + ";" + p.heroStats.spent(HeroStatAllocation.AGI)
-                + ";" + p.heroStats.spent(HeroStatAllocation.STA)
-                + ";" + p.heroStats.spent(HeroStatAllocation.INTELLECT)
-                + ";" + p.heroStats.spent(HeroStatAllocation.SPI));
+        send(session, "StatUpdate;" + p.hero.heroStats.unspent()
+                + ";" + p.hero.heroStats.spent(HeroStatAllocation.STR)
+                + ";" + p.hero.heroStats.spent(HeroStatAllocation.AGI)
+                + ";" + p.hero.heroStats.spent(HeroStatAllocation.STA)
+                + ";" + p.hero.heroStats.spent(HeroStatAllocation.INTELLECT)
+                + ";" + p.hero.heroStats.spent(HeroStatAllocation.SPI));
     }
 
     public static void pushResetCost(WorldSession session) {
@@ -160,7 +160,7 @@ public final class ClasslessPowerAddon {
         if (!ClasslessCharacterPolicy.isClassless(p)) {
             return;
         }
-        int count = p.heroStats.resetCount();
+        int count = p.hero.heroStats.resetCount();
         send(session, "ResetCost;" + HeroStatResetCost.nextCopperCost(count) + ";" + count);
     }
 
@@ -197,7 +197,7 @@ public final class ClasslessPowerAddon {
         int oldMaxHp = p.maxHealth();
         int oldMana = p.getInt(UpdateFields.UNIT_FIELD_POWER1);
         int oldMaxMana = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
-        if (!p.spendHeroStat(stat, amount)) {
+        if (!p.hero.spendHeroStat(stat, amount)) {
             return;
         }
         pushStatValues(session, world, p, oldHp, oldMaxHp, oldMana, oldMaxMana);
@@ -225,7 +225,7 @@ public final class ClasslessPowerAddon {
         int oldMaxHp = p.maxHealth();
         int oldMana = p.getInt(UpdateFields.UNIT_FIELD_POWER1);
         int oldMaxMana = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
-        if (!p.applyHeroStats(spent)) {
+        if (!p.hero.applyHeroStats(spent)) {
             return;
         }
         pushStatValues(session, world, p, oldHp, oldMaxHp, oldMana, oldMaxMana);
@@ -241,7 +241,7 @@ public final class ClasslessPowerAddon {
         int oldMaxHp = p.maxHealth();
         int oldMana = p.getInt(UpdateFields.UNIT_FIELD_POWER1);
         int oldMaxMana = p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1);
-        if (!p.resetHeroStats()) {
+        if (!p.hero.resetHeroStats()) {
             return;
         }
         pushStatValues(session, world, p, oldHp, oldMaxHp, oldMana, oldMaxMana);
@@ -260,7 +260,7 @@ public final class ClasslessPowerAddon {
             return;
         }
         world.objectMgr.applyEquippedMelee(p);
-        p.restoreResourcePercent(oldHp, oldMaxHp, oldMana, oldMaxMana);
+        p.pools.restoreResourcePercent(oldHp, oldMaxHp, oldMana, oldMaxMana);
         var upd = UpdateBuilder.maybeCompress(
                 UpdateBuilder.values(p,
                         UpdateFields.UNIT_FIELD_STAT0, UpdateFields.UNIT_FIELD_STAT1,

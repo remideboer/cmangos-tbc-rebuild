@@ -299,15 +299,15 @@ public final class WorldSession {
         AccountDataHandler.loadGlobal(this, world);
         AccountDataHandler.loadCharacter(this, world);
         TutorialHandler.applyLoaded(this, world);
-        p.rememberPools();
+        p.pools.rememberPools();
         p.applyCreateFields();
         // Re-apply after create fields so UNIT_FIELD weapon avg/speed reach LoginBurst createUnit
         // (action-bar SoR $mw); otherwise fist defaults 1–3 stay on the wire until first swing.
         world.objectMgr.applyEquippedMelee(p);
         status = STATUS_LOGGEDIN;
         log.info("login {} race={} commonSkill={} gnomishSkill={} langSpell={}",
-                p.name, p.race, p.hasSkill(ChrStatic.SKILL_LANG_COMMON),
-                p.hasSkill(ChrStatic.SKILL_LANG_GNOMISH), p.spells.contains(ChrStatic.SPELL_LANG_COMMON));
+                p.name, p.race, p.skills.hasSkill(ChrStatic.SKILL_LANG_COMMON),
+                p.skills.hasSkill(ChrStatic.SKILL_LANG_GNOMISH), p.spells.contains(ChrStatic.SPELL_LANG_COMMON));
         org.tbc.world.persist.ReputationPersist.begin(p, world.objectMgr);
         p.instanceId = world.instances.enter(p, p.mapId);
         LoginBurst.send(this, p, world);

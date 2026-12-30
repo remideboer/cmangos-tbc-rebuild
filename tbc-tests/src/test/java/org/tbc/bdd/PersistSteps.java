@@ -72,8 +72,8 @@ public class PersistSteps {
     public void restingInn(int bonus) {
         enterWorld("SliceFive");
         Player p = client.session().player();
-        p.resting = true;
-        p.restBonus = bonus;
+        p.rest.resting = true;
+        p.rest.restBonus = bonus;
     }
 
     @Given("a character left online as after a crash")
@@ -244,8 +244,8 @@ public class PersistSteps {
 
     @Then("rest bonus is not below {int}")
     public void restNotBelow(int min) {
-        assertTrue(client.session().player().restBonus >= min);
-        assertTrue(client.session().player().resting);
+        assertTrue(client.session().player().rest.restBonus >= min);
+        assertTrue(client.session().player().rest.resting);
     }
 
     @And("the login burst still contains SMSG_SET_REST_START")

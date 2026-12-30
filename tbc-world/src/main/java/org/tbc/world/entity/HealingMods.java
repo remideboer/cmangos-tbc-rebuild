@@ -9,11 +9,6 @@ import java.util.ArrayList;
  */
 public final class HealingMods {
     private final Unit unit;
-
-    HealingMods(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SPELL_AURA_MOD_HEALING — SpellBaseHealingBonusTaken by school mask. */
     private final java.util.ArrayList<int[]> healingTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_HEALING_DONE — SpellBaseHealingBonusDone by school mask. */
@@ -26,6 +21,10 @@ public final class HealingMods {
     private final java.util.ArrayList<int[]> spellHealingOfStatPercentMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER — [schoolMask, amount]. */
     private final java.util.ArrayList<int[]> spellHealingOfAttackPowerMods = new java.util.ArrayList<>();
+
+    HealingMods(Unit unit) {
+        this.unit = unit;
+    }
 
     /** CMaNGOS SPELL_AURA_MOD_HEALING apply/unapply. */
     public void applyHealingTakenMod(int schoolMask, int amount, boolean apply) {

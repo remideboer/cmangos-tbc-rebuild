@@ -113,7 +113,7 @@ public final class Passives {
             return;
         }
         List<Item> worn = p.items.values().stream().filter(i -> i.bag == 0 && i.slot < Player.EQUIPMENT_SLOT_END)
-                .map(i -> p.usable(i.slot)).filter(Objects::nonNull).toList();
+                .map(i -> p.durability.usable(i.slot)).filter(Objects::nonNull).toList();
         int state = Objects.hash(p.spells, p.gear.spells, p.shapeshiftForm(), worn.stream().map(i -> i.slot << 24 ^ i.entry).sorted()
                 .toList(), e.rules.growth.loaded() ? p.level : 0, low(p));
         if (state == p.passivesState) {

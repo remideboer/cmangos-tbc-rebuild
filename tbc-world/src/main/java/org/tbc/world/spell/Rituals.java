@@ -307,7 +307,7 @@ public final class Rituals {
         if (caster == null || !(target instanceof Player p) || p.hasAura(EVIL_TWIN)) {
             return;
         }
-        p.offerSummon(caster.guid, caster.mapId, caster.x, caster.y, caster.z,
+        p.summonOffer.offerSummon(caster.guid, caster.mapId, caster.x, caster.y, caster.z,
                 nowMs + SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS);
         Broadcaster.toPlayer(p, Opcodes.SMSG_SUMMON_REQUEST,
                 SpellMiscPackets.encodeSummonRequest(caster, SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS));

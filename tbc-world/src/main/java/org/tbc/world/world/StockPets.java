@@ -94,7 +94,7 @@ public final class StockPets {
             use(world, map, owner, pet, body, foe);
         }
         // CMaNGOS PossessedAI: a creature that the player moves does not choose anything itself.
-        boolean steered = owner.steers(body.guid);
+        boolean steered = owner.charms.steers(body.guid);
         if (body.casting == null && !pet.retreating && !steered) {
             help(world, map, owner, pet, body);
         }
@@ -137,7 +137,7 @@ public final class StockPets {
         }
         pet.victim = 0;
         pet.opener = 0;
-        if (pet.retreating || pet.reactState == PetHandler.REACT_PASSIVE || owner.steers(body.guid)) {
+        if (pet.retreating || pet.reactState == PetHandler.REACT_PASSIVE || owner.charms.steers(body.guid)) {
             return null;
         }
         Creature next = null;
@@ -447,7 +447,7 @@ public final class StockPets {
         }
         GameMap here = world.map(owner.mapId, owner.instanceId);
         if (here.creatures.get(body.guid) == body) {
-            if (body.distance2d(owner) > GameMap.VISIBILITY && !owner.steers(body.guid)) {
+            if (body.distance2d(owner) > GameMap.VISIBILITY && !owner.charms.steers(body.guid)) {
                 place(world, here, here, owner, body);
             }
             return;

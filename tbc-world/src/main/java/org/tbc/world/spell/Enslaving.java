@@ -72,12 +72,12 @@ public final class Enslaving {
     public static void letGo(SpellEngine e, Player p, Pet pet) {
         Unit body = pet.asUnit();
         int spell = spellOn(e, p, body);
-        if (p.channeling && p.steers(body.guid)) {
+        if (p.channeling && p.charms.steers(body.guid)) {
             e.cancelChannel(p, Procs.wire(p));
         } else if (spell != 0) {
             AuraRemoval.drop(e, body, spell, Procs.wire(p));
         }
-        p.uncharm(body);
+        p.charms.uncharm(body);
     }
 
     /** The spell with which {@code p} controls {@code body}, 0 when it does not. */

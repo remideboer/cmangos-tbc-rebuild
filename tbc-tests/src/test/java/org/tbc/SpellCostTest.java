@@ -78,10 +78,10 @@ class SpellCostTest extends NpcScriptFixture {
     @Test
     void aPartOfTheRageBar() {
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, 1_000);
-        p.setRage(300);
+        p.rageGains.setRage(300);
         costs(0, 25, 1);
         client.castSpell(world, SPELL, 1, p.guid);
-        assertEquals(50, p.rage());
+        assertEquals(50, p.rageGains.rage());
         assertTrue(client.saw(Opcodes.SMSG_SPELL_GO));
     }
 

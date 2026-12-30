@@ -83,7 +83,7 @@ class CharacterStoreTalentResetTest {
             assertEquals(1_766_000_000L, loaded.talentResetSec);
             assertTrue(loaded.spells.contains(LEARNED), "the character list must not save a half loaded character");
             loaded.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, FULL_MANA + 1);
-            loaded.restorePools();
+            loaded.pools.restorePools();
             assertEquals(FULL_MANA, loaded.getInt(UpdateFields.UNIT_FIELD_POWER1), "mana above what the level gives");
             again.flushSaves();
             assertTrue(new CharacterStore(chars).load(1, p.guid, mgr).spells.contains(LEARNED));

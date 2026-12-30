@@ -78,9 +78,9 @@ final class EquippedItemBonuses {
         }
         // GetWeaponForAttack: Class == ITEM_CLASS_WEAPON only — shields must not keep OH swing fields.
         if (off != null && off.itemClass == Player.ITEM_CLASS_WEAPON && off.dmgMax[0] > 0f) {
-            p.setBaseOffhandWeapon(off.dmgMin[0], off.dmgMax[0], off.delay > 0 ? off.delay : 2000);
+            p.weaponPower.setBaseOffhandWeapon(off.dmgMin[0], off.dmgMax[0], off.delay > 0 ? off.delay : 2000);
         } else {
-            p.setBaseOffhandWeapon(0f, 0f, 2000);
+            p.weaponPower.setBaseOffhandWeapon(0f, 0f, 2000);
         }
         ItemTemplate ranged = equippedTemplate(p, Player.EQUIPMENT_SLOT_RANGED);
         p.attackTimes.arm(Unit.RANGED_ATTACK,
@@ -119,7 +119,7 @@ final class EquippedItemBonuses {
         publish(p, mods, gear);
         p.speeds.setEquipmentSpeedPenaltyPct(classless ? classlessSpeedPenalty : 0f);
         applyEquippedItemSpells(p);
-        p.updateExpertise();
+        p.weaponPower.updateExpertise();
     }
 
     private WornKinds kinds(Player p) {
@@ -255,8 +255,8 @@ final class EquippedItemBonuses {
         p.base(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS, gear.physical());
         p.updateSpellDamageBonusDone(gear.spellDamage(2), gear.spellDamage(4), gear.spellDamage(8),
                 gear.spellDamage(16), gear.spellDamage(32), gear.spellDamage(64));
-        p.updateManaRegen();
-        p.setEquippedAttackPowerBonus(gear.attackPower(p.shapeshiftForm()));
+        p.recovery.updateManaRegen();
+        p.weaponPower.setEquippedAttackPowerBonus(gear.attackPower(p.shapeshiftForm()));
         p.gearStale = false;
         SheetAttackPower.refresh(p, null);
     }
@@ -291,17 +291,17 @@ final class EquippedItemBonuses {
         healEquippedWeaponLine(p, Player.EQUIPMENT_SLOT_OFFHAND);
         ItemTemplate main = equippedTemplate(p, Player.EQUIPMENT_SLOT_MAINHAND);
         if (main != null && main.dmgMax[0] > 0f) {
-            p.setBaseMainhandWeapon(main.dmgMin[0], main.dmgMax[0],
+            p.weaponPower.setBaseMainhandWeapon(main.dmgMin[0], main.dmgMax[0],
                     main.delay > 0 ? main.delay : 2000);
         } else {
-            p.setBaseMainhandWeapon(1.0f, 3.0f, 2000);
+            p.weaponPower.setBaseMainhandWeapon(1.0f, 3.0f, 2000);
         }
         armRanged(p);
     }
 
     /** The ranged weapon and the arrows or bullets for it. A wand and a thrown weapon use none. */
     private void armRanged(Player p) {
-        Item it = p.usable(Player.EQUIPMENT_SLOT_RANGED);
+        Item it = p.durability.usable(Player.EQUIPMENT_SLOT_RANGED);
         ItemTemplate t = equippedTemplate(p, Player.EQUIPMENT_SLOT_RANGED);
         if (it == null || (t == null ? it.itemClass : t.itemClass) != Player.ITEM_CLASS_WEAPON) {
             p.ranged.arm(0f, 0f, 1, 0f, 0f);
@@ -355,7 +355,7 @@ final class EquippedItemBonuses {
 
     /** Player::_ApplyItemMods skips a broken item. */
     private ItemTemplate equippedTemplate(Player p, int slot) {
-        Item it = p.usable(slot);
+        Item it = p.durability.usable(slot);
         return it == null ? null : templates.get(it.entry);
     }
 }

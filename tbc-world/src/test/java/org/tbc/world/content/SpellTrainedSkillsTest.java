@@ -24,8 +24,8 @@ class SpellTrainedSkillsTest {
         List<Integer> fields = SpellTrainedSkills.applyAndSend(p, sla, SPELL_CROSSBOWS);
 
         assertEquals(2, fields.size(), "id word + value word");
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_CROSSBOWS));
-        assertEquals(100, p.skillMax(WeaponSkills.SKILL_CROSSBOWS));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_CROSSBOWS));
+        assertEquals(100, p.skills.skillMax(WeaponSkills.SKILL_CROSSBOWS));
     }
 
     @Test
@@ -33,8 +33,8 @@ class SpellTrainedSkillsTest {
         Player p = player(40);
         SpellTrainedSkills.apply(p, sla(SPELL_MAIL, SkillRange.SKILL_MAIL, 0, 0, RACE_OR_CLASS), SPELL_MAIL);
 
-        assertEquals(1, p.skillValue(SkillRange.SKILL_MAIL));
-        assertEquals(1, p.skillMax(SkillRange.SKILL_MAIL));
+        assertEquals(1, p.skills.skillValue(SkillRange.SKILL_MAIL));
+        assertEquals(1, p.skills.skillMax(SkillRange.SKILL_MAIL));
     }
 
     @Test
@@ -43,7 +43,7 @@ class SpellTrainedSkillsTest {
         int lang = ChrStatic.languageSkills(1)[0];
         SpellTrainedSkills.apply(p, sla(1, lang, 0, 0, RACE_OR_CLASS), 1);
 
-        assertEquals(300, p.skillMax(lang));
+        assertEquals(300, p.skills.skillMax(lang));
     }
 
     @Test
@@ -53,28 +53,28 @@ class SpellTrainedSkillsTest {
                 sla(SPELL_CROSSBOWS, WeaponSkills.SKILL_CROSSBOWS, 0, 0, 0), SPELL_CROSSBOWS);
 
         assertTrue(fields.isEmpty());
-        assertFalse(p.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
+        assertFalse(p.skills.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
     }
 
     @Test
     void poisonsRowWithMaxValueIsSkippedAndWithoutMaxValueLearns() {
         Player p = player(20);
         SpellTrainedSkills.apply(p, sla(SPELL_POISONS, SkillRange.SKILL_POISONS, 0, 300, 0), SPELL_POISONS);
-        assertFalse(p.hasSkill(SkillRange.SKILL_POISONS));
+        assertFalse(p.skills.hasSkill(SkillRange.SKILL_POISONS));
 
         SpellTrainedSkills.apply(p, sla(SPELL_POISONS, SkillRange.SKILL_POISONS, 0, 0, 0), SPELL_POISONS);
-        assertEquals(100, p.skillMax(SkillRange.SKILL_POISONS));
+        assertEquals(100, p.skills.skillMax(SkillRange.SKILL_POISONS));
     }
 
     @Test
     void knownSkillIsNotReset() {
         Player p = player(20);
-        p.learnSkill(WeaponSkills.SKILL_CROSSBOWS, 42, 100, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_CROSSBOWS, 42, 100, 0);
 
         SpellTrainedSkills.apply(p, sla(SPELL_CROSSBOWS, WeaponSkills.SKILL_CROSSBOWS, 0, 0, RACE_OR_CLASS),
                 SPELL_CROSSBOWS);
 
-        assertEquals(42, p.skillValue(WeaponSkills.SKILL_CROSSBOWS));
+        assertEquals(42, p.skills.skillValue(WeaponSkills.SKILL_CROSSBOWS));
     }
 
     @Test
@@ -89,8 +89,8 @@ class SpellTrainedSkillsTest {
         SpellTrainedSkills.apply(p, sla, SPELL_CROSSBOWS);
         SpellTrainedSkills.apply(p, sla, SPELL_MAIL);
 
-        assertFalse(p.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
-        assertFalse(p.hasSkill(SkillRange.SKILL_MAIL));
+        assertFalse(p.skills.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
+        assertFalse(p.skills.hasSkill(SkillRange.SKILL_MAIL));
     }
 
     @Test

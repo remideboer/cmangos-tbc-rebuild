@@ -91,7 +91,7 @@ public final class SpellPowerCost {
         int pt = sp.powerType();
         int field = UpdateFields.UNIT_FIELD_POWER1 + pt;
         if (pt == Player.POWER_RAGE) {
-            caster.setRage(caster.rage() - cost);
+            caster.rageGains.setRage(caster.rageGains.rage() - cost);
             field = UpdateFields.UNIT_FIELD_POWER2;
         } else if (pt == Player.POWER_ENERGY) {
             int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER4);
@@ -103,7 +103,7 @@ public final class SpellPowerCost {
         } else {
             int cur = caster.getInt(UpdateFields.UNIT_FIELD_POWER1);
             caster.setInt(UpdateFields.UNIT_FIELD_POWER1, Math.max(0, cur - cost));
-            caster.noteManaUse();
+            caster.recovery.noteManaUse();
             field = UpdateFields.UNIT_FIELD_POWER1;
         }
         if (send != null) {
@@ -122,7 +122,7 @@ public final class SpellPowerCost {
 
     public static int currentPower(Player caster, int powerType) {
         if (powerType == Player.POWER_RAGE) {
-            return caster.rage();
+            return caster.rageGains.rage();
         }
         if (powerType == Player.POWER_ENERGY) {
             return caster.getInt(UpdateFields.UNIT_FIELD_POWER4);

@@ -21,8 +21,8 @@ class SpellEngineFarsightTest {
         focus.guid = 888L;
         SpellInfo sp = new SpellInfo(6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, focus, sp);
-        assertEquals(888L, p.farSightGuid());
-        assertEquals(888L, p.cameraViewGuid());
+        assertEquals(888L, p.charms.farSightGuid());
+        assertEquals(888L, p.charms.cameraViewGuid());
         assertEquals(888L, p.getGuid(UpdateFields.PLAYER_FARSIGHT));
     }
 
@@ -36,6 +36,6 @@ class SpellEngineFarsightTest {
         eng.apply(caster, focus, sp);
         Player p = new Player();
         eng.apply(p, null, sp);
-        assertEquals(0L, p.farSightGuid());
+        assertEquals(0L, p.charms.farSightGuid());
     }
 }

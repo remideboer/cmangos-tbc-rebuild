@@ -180,7 +180,7 @@ class SpellTemplateLoaderTest {
             mob.guid = 9L;
             mob.setHealth(1_000);
             map.add(mob);
-            rogue.addComboPoints(mob, 5);
+            rogue.combo.addComboPoints(mob, 5);
             assertTrue(spells.cast(rogue, map, 0, 5171, 1, unitTarget(mob.guid), (op, payload) -> { }));
             Unit.Aura haste = null;
             for (Unit.Aura aura : rogue.auras) {
@@ -192,7 +192,7 @@ class SpellTemplateLoaderTest {
             assertEquals(21_000, haste.durationMs());
             assertTrue(mob.auras.stream().noneMatch(a -> a.spellId() == 5171));
             assertFalse(spells.cast(rogue, map, 1_500, 88001, 1, unitTarget(mob.guid), (op, payload) -> { }));
-            rogue.addComboPoints(mob, 2);
+            rogue.combo.addComboPoints(mob, 2);
             int before = mob.health();
             assertTrue(spells.cast(rogue, map, 3_000, 88001, 1, unitTarget(mob.guid), (op, payload) -> { }));
             assertEquals(13, before - mob.health());

@@ -36,7 +36,7 @@ public final class TrainerService {
         }
         boolean classless = ClasslessCharacterPolicy.isClassless(p);
         if (!classless) {
-            if (t.reqSkill() != 0 && p.skillValue(t.reqSkill()) < t.reqSkillValue()) {
+            if (t.reqSkill() != 0 && p.skills.skillValue(t.reqSkill()) < t.reqSkillValue()) {
                 return TrainerHandler.TRAINER_SPELL_RED;
             }
             if (t.reqAbility0() != 0 && !p.spells.contains(t.reqAbility0())) {

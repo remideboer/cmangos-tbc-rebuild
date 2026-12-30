@@ -140,11 +140,11 @@ class Slice35P0Test {
                 created.armorProficiency() & ClasslessConfig.ALL_ARMOR_PROFICIENCY_MASK);
         assertEquals(ClasslessConfig.ALL_WEAPON_PROFICIENCY_MASK,
                 created.weaponProficiency() & ClasslessConfig.ALL_WEAPON_PROFICIENCY_MASK);
-        assertEquals(1, created.skillValue(org.tbc.world.content.WeaponSkills.SKILL_SWORDS));
-        assertEquals(1, created.skillValue(org.tbc.world.content.WeaponSkills.SKILL_AXES));
-        assertEquals(1, created.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
-        assertEquals(1, created.skillValue(org.tbc.world.content.WeaponSkills.SKILL_DEFENSE));
-        assertEquals(5, created.skillMax(org.tbc.world.content.WeaponSkills.SKILL_SWORDS));
+        assertEquals(1, created.skills.skillValue(org.tbc.world.content.WeaponSkills.SKILL_SWORDS));
+        assertEquals(1, created.skills.skillValue(org.tbc.world.content.WeaponSkills.SKILL_AXES));
+        assertEquals(1, created.skills.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
+        assertEquals(1, created.skills.skillValue(org.tbc.world.content.WeaponSkills.SKILL_DEFENSE));
+        assertEquals(5, created.skills.skillMax(org.tbc.world.content.WeaponSkills.SKILL_SWORDS));
         assertTrue(created.spells.contains(ClasslessConfig.AUTO_ATTACK));
         assertFalse(created.spells.contains(78), "no Heroic Strike");
         assertFalse(created.spells.contains(Content.SPELL_BATTLE_SHOUT), "no free class abilities");
@@ -457,7 +457,7 @@ class Slice35P0Test {
         world.tick(2000);
         assertEquals(10, p.health(), "no spirit HP in combat");
         assertEquals(56, p.power(), "a fight does not stop mana");
-        p.noteManaUse();
+        p.recovery.noteManaUse();
         world.tick(2000);
         assertEquals(56, p.power(), "spending mana does, without Meditation");
     }
@@ -497,7 +497,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Dinghero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 397;
+        created.experience.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         sendHeroPowerEnable(client, world);
@@ -530,7 +530,7 @@ class Slice35P0Test {
                 "rage addon after ding: " + chats);
         assertTrue(chats.stream().anyMatch(m -> m.startsWith("HeroPowerBars\tPowerUpdate#3;")),
                 "energy addon after ding: " + chats);
-        int unspent = p.heroStats.unspent();
+        int unspent = p.hero.heroStats.unspent();
         assertTrue(unspent > 0);
         assertTrue(chats.stream().anyMatch(m -> m.equals(
                 "HeroPowerBars\tStatUpdate;" + unspent + ";0;0;0;0;0")),
@@ -545,7 +545,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Statding", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 397;
+        created.experience.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         Player p = client.session().player();
@@ -570,7 +570,7 @@ class Slice35P0Test {
             assertEquals(0, WowClientDouble.u32le(info, i * 4), "LEVELUP_INFO dword " + i);
         }
         assertEquals(str, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_STAT0));
-        assertTrue(p.heroStats.unspent() > 0);
+        assertTrue(p.hero.heroStats.unspent() > 0);
     }
 
     /** TP-SL35-029 — SpendStat raises STAT0 and StatUpdate; warriors are ignored. */
@@ -581,7 +581,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Spendhero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 397;
+        created.experience.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         sendHeroPowerEnable(client, world);
@@ -598,7 +598,7 @@ class Slice35P0Test {
             world.meleeHit(p, c);
         }
         int str = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
-        int unspent = p.heroStats.unspent();
+        int unspent = p.hero.heroStats.unspent();
         client.clear();
         sendHeroSpend(client, world, 0, 1);
         assertEquals(str + 1, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_STAT0));
@@ -632,7 +632,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Applyhero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 397;
+        created.experience.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         client.clear();
@@ -654,7 +654,7 @@ class Slice35P0Test {
         }
         int str = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
         int agi = p.getInt(UpdateFields.UNIT_FIELD_STAT1);
-        int unspent = p.heroStats.unspent();
+        int unspent = p.hero.heroStats.unspent();
         assertTrue(unspent >= 3);
         client.clear();
         sendHeroApplyStats(client, world, 2, 1, 0, 0, 0);
@@ -673,7 +673,7 @@ class Slice35P0Test {
         world.addSession(client.connect(ACC));
         Player created = world.characters.create(ACC.id(), "Resethero", 1, ClasslessConfig.CLASS_CLASSLESS,
                 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 397;
+        created.experience.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         sendHeroPowerEnable(client, world);
@@ -689,14 +689,14 @@ class Slice35P0Test {
         while (c.alive() && n++ < 400) {
             world.meleeHit(p, c);
         }
-        int budget = p.heroStats.unspent();
+        int budget = p.hero.heroStats.unspent();
         int baseStr = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
         sendHeroApplyStats(client, world, 1, 0, 0, 0, 0);
-        assertEquals(1, p.heroStats.spent(0));
+        assertEquals(1, p.hero.heroStats.spent(0));
         client.clear();
         sendHeroResetStats(client, world);
-        assertEquals(0, p.heroStats.spent(0));
-        assertEquals(budget, p.heroStats.unspent());
+        assertEquals(0, p.hero.heroStats.spent(0));
+        assertEquals(budget, p.hero.heroStats.unspent());
         assertEquals(baseStr, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_STAT0));
         List<String> chats = messageChatBodies(client);
         assertTrue(chats.stream().anyMatch(m -> m.equals(
@@ -710,8 +710,8 @@ class Slice35P0Test {
         client.clear();
         sendHeroResetStats(client, world);
         assertEquals(5_000, p.money);
-        assertEquals(0, p.heroStats.spent(0));
-        assertEquals(2, p.heroStats.resetCount());
+        assertEquals(0, p.hero.heroStats.spent(0));
+        assertEquals(2, p.hero.heroStats.resetCount());
         assertEquals(5_000, client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_COINAGE));
 
         sendHeroApplyStats(client, world, 1, 0, 0, 0, 0);
@@ -719,8 +719,8 @@ class Slice35P0Test {
         int spentStr = p.getInt(UpdateFields.UNIT_FIELD_STAT0);
         client.clear();
         sendHeroResetStats(client, world);
-        assertEquals(1, p.heroStats.spent(0));
-        assertEquals(2, p.heroStats.resetCount());
+        assertEquals(1, p.hero.heroStats.spent(0));
+        assertEquals(2, p.hero.heroStats.resetCount());
         assertEquals(9_999, p.money);
         assertEquals(spentStr, p.getInt(UpdateFields.UNIT_FIELD_STAT0));
         List<String> refused = messageChatBodies(client);
@@ -872,16 +872,16 @@ class Slice35P0Test {
         world.map(p.mapId, p.instanceId).add(c);
         p.relocate(c.x, c.y, c.z, c.o);
         int manaBefore = p.power();
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
         client.clear();
         WowBuffer atk = new WowBuffer(8);
         atk.putU64(c.guid);
         client.handle(world, Opcodes.CMSG_ATTACKSWING, atk.array());
         client.session().tick(world, 0);
         assertTrue(client.saw(Opcodes.SMSG_ATTACKERSTATEUPDATE));
-        assertTrue(p.rage() > 0, "Hero melee should gain rage on POWER2");
+        assertTrue(p.rageGains.rage() > 0, "Hero melee should gain rage on POWER2");
         assertEquals(manaBefore, p.power(), "mana must not change from melee rage");
-        assertEquals(p.rage(), client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER2));
+        assertEquals(p.rageGains.rage(), client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER2));
     }
 
     /**
@@ -897,12 +897,12 @@ class Slice35P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
         p.spells.add(Content.SPELL_BATTLE_SHOUT);
-        p.setRage(100);
+        p.rageGains.setRage(100);
         int manaBefore = p.power();
         client.clear();
         client.castSpell(world, Content.SPELL_BATTLE_SHOUT, 1, p.guid);
         assertTrue(client.saw(Opcodes.SMSG_SPELL_GO), "Battle Shout should cast");
-        assertEquals(90, p.rage(), "rage cost 10 from POWER2");
+        assertEquals(90, p.rageGains.rage(), "rage cost 10 from POWER2");
         assertEquals(manaBefore, p.power(), "mana unchanged");
         assertEquals(90, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER2));
     }
@@ -917,7 +917,7 @@ class Slice35P0Test {
         client.login(world, created.guid);
         Player p = client.session().player();
         p.spells.add(Content.SPELL_BATTLE_SHOUT);
-        p.setRage(5);
+        p.rageGains.setRage(5);
         int manaBefore = p.power();
         client.clear();
         client.castSpell(world, Content.SPELL_BATTLE_SHOUT, 1, p.guid);
@@ -926,7 +926,7 @@ class Slice35P0Test {
         assertEquals(Content.SPELL_BATTLE_SHOUT, WowClientDouble.u32le(fail, 0));
         assertEquals(org.tbc.world.spell.SpellEngine.SPELL_FAILED_NO_POWER, fail[4] & 0xFF);
         assertFalse(client.saw(Opcodes.SMSG_SPELL_GO));
-        assertEquals(5, p.rage());
+        assertEquals(5, p.rageGains.rage());
         assertEquals(manaBefore, p.power());
     }
 

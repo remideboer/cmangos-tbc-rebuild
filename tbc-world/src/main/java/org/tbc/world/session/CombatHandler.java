@@ -124,7 +124,7 @@ public final class CombatHandler {
             s.send(Opcodes.SMSG_ATTACKSWING_DEADTARGET, new byte[0]);
             return;
         }
-        if (player.duelOpponent != target) {
+        if (player.duel.duelOpponent != target) {
             return;
         }
         if (!MeleeReach.canReachWithMeleeAttack(player, target)) {

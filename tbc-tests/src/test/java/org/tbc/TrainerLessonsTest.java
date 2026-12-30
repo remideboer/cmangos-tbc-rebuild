@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
@@ -116,10 +117,10 @@ class TrainerLessonsTest extends NpcScriptFixture {
     void aJourneymanMinerCanMineUpTo150() {
         teaches(2, new TrainerSpell(JOURNEYMAN_MINER, 500, 0, MINING, 50).teaching(List.of(JOURNEYMAN)));
         p.spells.add(APPRENTICE);
-        p.learnSkill(MINING, 60, 75, 1);
+        p.skills.learnSkill(MINING, 60, 75, 1);
         buy(JOURNEYMAN_MINER);
-        assertEquals(60, p.skillValue(MINING));
-        assertEquals(150, p.skillMax(MINING));
+        assertEquals(60, p.skills.skillValue(MINING));
+        assertEquals(150, p.skills.skillMax(MINING));
         assertFalse(p.spells.contains(JOURNEYMAN_MINER), "the learn spell is not in the book");
         assertTrue(client.saw(Opcodes.SMSG_SUPERCEDED_SPELL));
         assertEquals(GRAY, shown(JOURNEYMAN_MINER));
@@ -134,12 +135,12 @@ class TrainerLessonsTest extends NpcScriptFixture {
         TrainerLessons.catchUp(p, world.objectMgr);
         assertFalse(p.spells.contains(SECOND_SEAL), "no Judgement yet");
         p.spells.addAll(List.of(Judgement.SPELL, APPRENTICE, JOURNEYMAN_MINER));
-        p.learnSkill(MINING, 60, 75, 1);
+        p.skills.learnSkill(MINING, 60, 75, 1);
         p.dirty = false;
         TrainerLessons.catchUp(p, world.objectMgr);
         SkillRanks.known(p, world.objectMgr.skillLineAbilities);
         assertTrue(p.dirty);
-        assertEquals(150, p.skillMax(MINING));
+        assertEquals(150, p.skills.skillMax(MINING));
         assertFalse(p.spells.contains(JOURNEYMAN_MINER));
         assertEquals(GREEN, shown(SEAL_LEVEL_10));
         p.dirty = false;

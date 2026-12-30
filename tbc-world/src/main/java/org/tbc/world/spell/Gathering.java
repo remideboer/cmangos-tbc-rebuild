@@ -49,7 +49,7 @@ public final class Gathering {
             world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_BAD_TARGETS, castCount);
             return true;
         }
-        if (gather && p.skillValue(skill) <= 0) {
+        if (gather && p.skills.skillValue(skill) <= 0) {
             world.spells.sendFail(send, spellId, SpellEngine.SPELL_FAILED_NOT_KNOWN, castCount);
             return true;
         }
@@ -65,9 +65,9 @@ public final class Gathering {
     static void opened(World world, Player p, GameObject go, SpellInfo sp, boolean byKey,
                        BiConsumer<Integer, byte[]> send) {
         int skill = byKey ? 0 : Locks.skillForLockType(sp.misc());
-        if (skill != 0 && p.skillValue(skill) > 0 && go.gatherSkilled.add(p.guid)) {
+        if (skill != 0 && p.skills.skillValue(skill) > 0 && go.gatherSkilled.add(p.guid)) {
             int lock = Locks.lockId(world.objectMgr, go);
-            p.updateGatherSkill(skill, p.skillValue(skill), world.spells.rules.locks.required(lock, sp.misc()), 1,
+            p.skills.updateGatherSkill(skill, p.skills.skillValue(skill), world.spells.rules.locks.required(lock, sp.misc()), 1,
                     Gathering::roll);
         }
         if (!GameObjectUse.isChest(go)) {

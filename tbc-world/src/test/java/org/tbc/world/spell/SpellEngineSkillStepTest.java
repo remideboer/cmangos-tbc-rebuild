@@ -23,8 +23,8 @@ class SpellEngineSkillStepTest {
         SpellInfo apprentice = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 1, 1, 0f, 164);
         eng.apply(p, p, apprentice);
-        assertTrue(p.hasSkill(164));
-        assertEquals(1, p.skillStep(164));
+        assertTrue(p.skills.hasSkill(164));
+        assertEquals(1, p.skills.skillStep(164));
     }
 
     @Test
@@ -38,13 +38,13 @@ class SpellEngineSkillStepTest {
         SpellInfo none = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 1, 1, 0f, 0);
         eng.apply(p, p, none);
-        assertFalse(p.hasSkill(164));
+        assertFalse(p.skills.hasSkill(164));
         SpellInfo zeroStep = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 0, 0, 0f, 164);
         eng.apply(p, p, zeroStep);
-        assertFalse(p.hasSkill(164));
+        assertFalse(p.skills.hasSkill(164));
         LearningEffects.skillStep(null, 164, 1);
         LearningEffects.skillStep(p, 164, 17);
-        assertFalse(p.hasSkill(164));
+        assertFalse(p.skills.hasSkill(164));
     }
 }

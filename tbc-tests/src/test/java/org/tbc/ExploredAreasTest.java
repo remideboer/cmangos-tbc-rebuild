@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -72,7 +73,7 @@ class ExploredAreasTest {
     @Test
     void aNewAreaIsNamedOnce() {
         WowClientDouble c = enter();
-        int xp = c.session().player().xp;
+        int xp = c.session().player().experience.xp;
         walkInto(c, WESTBROOK);
         byte[] said = c.payload(Opcodes.SMSG_EXPLORATION_EXPERIENCE);
         assertEquals(WESTBROOK, WowClientDouble.u32le(said, 0));
@@ -89,17 +90,17 @@ class ExploredAreasTest {
     void aDiscoveryCanCompleteALevelButGivesNothingAtTheTop() {
         WowClientDouble c = enter();
         Player p = c.session().player();
-        p.xp = p.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP) - 10;
+        p.experience.xp = p.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP) - 10;
         walkInto(c, WESTBROOK);
         assertEquals(2, p.level);
-        assertEquals(15, p.xp);
+        assertEquals(15, p.experience.xp);
         assertTrue(c.opcodes.contains(Opcodes.SMSG_LEVELUP_INFO));
 
         world.areas.add(NAMELESS, 12, NAMELESS_FLAG, 7);
-        p.level = Player.MAX_LEVEL;
+        p.level = Experience.MAX_LEVEL;
         walkInto(c, NAMELESS);
         assertEquals(0, WowClientDouble.u32le(c.payload(Opcodes.SMSG_EXPLORATION_EXPERIENCE), 4));
-        assertEquals(15, p.xp);
+        assertEquals(15, p.experience.xp);
     }
 
     /** TP-SL34-854: after a restart of the server the map still shows it, and it is not discovered again. */

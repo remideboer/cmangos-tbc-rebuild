@@ -82,13 +82,13 @@ public final class CreateSecondaries {
     }
 
     private static void skill(Player p, int id, int value, int max) {
-        if (p.skillValue(id) < 1) {
-            p.learnSkill(id, value, max, APPRENTICE_STEP);
-        } else if (p.skillStep(id) > SkillRanks.MAX_STEP) {
+        if (p.skills.skillValue(id) < 1) {
+            p.skills.learnSkill(id, value, max, APPRENTICE_STEP);
+        } else if (p.skills.skillStep(id) > SkillRanks.MAX_STEP) {
             // playercreateinfo_skills of TBC-DB has Riding with step 300, which left a rider at 1 of 5.
-            p.learnSkill(id, value, max, APPRENTICE_STEP);
-        } else if (p.skillStep(id) < APPRENTICE_STEP) {
-            p.learnSkill(id, p.skillValue(id), Math.max(p.skillMax(id), max), APPRENTICE_STEP);
+            p.skills.learnSkill(id, value, max, APPRENTICE_STEP);
+        } else if (p.skills.skillStep(id) < APPRENTICE_STEP) {
+            p.skills.learnSkill(id, p.skills.skillValue(id), Math.max(p.skills.skillMax(id), max), APPRENTICE_STEP);
         }
     }
 

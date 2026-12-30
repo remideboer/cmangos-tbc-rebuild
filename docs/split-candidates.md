@@ -6,5 +6,4 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | Class | Reasons to change | A natural cut |
 |---|---|---|
 | `tbc-auth` `AuthSession` | the login protocol; the account, ban and realm tables | the SQL into an account store, as `persist` does for the world |
-| `entity` `Player` | what a character remembers; regeneration and stats; skills; experience and rest; duels; control over other units | the pure calculations first; the quest log stays deferred, see [architecture.md](architecture.md) |
 | `tbc-editor` `QuestDomain` | the layout of the screen; what each button does; the form of an NPC | the form of an NPC |

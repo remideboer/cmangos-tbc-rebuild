@@ -136,11 +136,11 @@ public final class HunterBeastControl {
 
     /** CMaNGOS playercreateinfo_skills hunter Beast Mastery 50, value 1. */
     static boolean grantBeastMastery(Player player) {
-        if (player == null || player.skillValue(SKILL_BEAST_MASTERY) >= 1) {
+        if (player == null || player.skills.skillValue(SKILL_BEAST_MASTERY) >= 1) {
             return false;
         }
-        player.learnSkill(SKILL_BEAST_MASTERY, 1, Math.max(1, player.level * 5), 0);
-        return player.skillValue(SKILL_BEAST_MASTERY) >= 1;
+        player.skills.learnSkill(SKILL_BEAST_MASTERY, 1, Math.max(1, player.level * 5), 0);
+        return player.skills.skillValue(SKILL_BEAST_MASTERY) >= 1;
     }
 
     private static void sendBeastMastery(Player player, WorldSession session) {

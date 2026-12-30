@@ -12,14 +12,14 @@ final class PlayerCamera {
     }
 
     static void attend(World world, Player p) {
-        long at = p.farSightGuid();
-        if (at == 0L || p.steers(at) || p.channeling && looksFar(world.spells.catalog.info(p.channelSpell))) {
+        long at = p.charms.farSightGuid();
+        if (at == 0L || p.charms.steers(at) || p.channeling && looksFar(world.spells.catalog.info(p.channelSpell))) {
             return;
         }
         Unit eyes = world.maps.unitByGuid(world.map(p.mapId, p.instanceId), at);
         if (eyes == null || eyes.auras.stream().noneMatch(a -> a.casterGuid() == p.guid && lends(world, a.spellId()))) {
-            p.setFarSightGuid(0L);
-            p.setCameraViewGuid(0L);
+            p.charms.setFarSightGuid(0L);
+            p.charms.setCameraViewGuid(0L);
         }
     }
 

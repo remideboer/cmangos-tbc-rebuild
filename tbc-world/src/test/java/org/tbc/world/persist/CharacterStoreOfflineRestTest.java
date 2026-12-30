@@ -22,11 +22,11 @@ class CharacterStoreOfflineRestTest {
         p.level = 1;
         p.initStatsForLevel(mgr.levelStats);
         p.applyCreateFields();
-        p.resting = true;
-        p.logoutTimeSec = System.currentTimeMillis() / 1000 - 28_800;
-        float before = p.restBonus;
+        p.rest.resting = true;
+        p.rest.logoutTimeSec = System.currentTimeMillis() / 1000 - 28_800;
+        float before = p.rest.restBonus;
         CharacterStore.applyOfflineRest(p);
-        assertTrue(p.restBonus > before);
+        assertTrue(p.rest.restBonus > before);
         assertTrue(p.getInt(UpdateFields.PLAYER_REST_STATE_EXPERIENCE) > 0);
     }
 
@@ -40,10 +40,10 @@ class CharacterStoreOfflineRestTest {
         p.level = 1;
         p.initStatsForLevel(mgr.levelStats);
         p.applyCreateFields();
-        p.resting = false;
-        p.logoutTimeSec = System.currentTimeMillis() / 1000 - 28_800;
-        float innRate = p.computeRest(28_800, true, true);
+        p.rest.resting = false;
+        p.rest.logoutTimeSec = System.currentTimeMillis() / 1000 - 28_800;
+        float innRate = p.rest.computeRest(28_800, true, true);
         CharacterStore.applyOfflineRest(p);
-        assertEquals(innRate / 4f, p.restBonus, 0.5f);
+        assertEquals(innRate / 4f, p.rest.restBonus, 0.5f);
     }
 }

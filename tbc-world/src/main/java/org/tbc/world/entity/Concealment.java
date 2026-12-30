@@ -9,18 +9,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
  * chance to notice somebody that sneaks is in {@code StealthDetection}.
  */
 public final class Concealment {
-    private final Unit unit;
-
-    Concealment(Unit unit) {
-        this.unit = unit;
-    }
-
-    /** Active SPELL_AURA_MOD_STEALTH holders — HasAuraType before clearing visibility. */
-    private int stealthAuraCount;
-    /** Active SPELL_AURA_DETECT_STEALTH holders — Shadow Sight / isVisibleForOrDetect. */
-    private int detectStealthAuraCount;
-    /** Active SPELL_AURA_MOD_INVISIBILITY holders. */
-    private int invisAuraCount;
     /** ObjectVisibility.h StealthType — unit vs trap. */
     public static final int STEALTH_UNIT = 0;
     public static final int STEALTH_TRAP = 1;
@@ -28,6 +16,17 @@ public final class Concealment {
     /** ObjectVisibility.h InvisibilityType. */
     public static final int INVISIBILITY_TRAP = 3;
     public static final int INVISIBILITY_TYPE_MAX = 32;
+    /** UNIT_FIELD_BYTES_1 byte 2 — UNIT_VIS_FLAG_CREEP (Unit.h). */
+    public static final int UNIT_VIS_FLAG_CREEP = 0x02;
+    /** UNIT_FIELD_BYTES_1 byte 2 — UNIT_VIS_FLAG_UNTRACKABLE (Unit.h). */
+    public static final int UNIT_VIS_FLAG_UNTRACKABLE = 0x04;
+    private final Unit unit;
+    /** Active SPELL_AURA_MOD_STEALTH holders — HasAuraType before clearing visibility. */
+    private int stealthAuraCount;
+    /** Active SPELL_AURA_DETECT_STEALTH holders — Shadow Sight / isVisibleForOrDetect. */
+    private int detectStealthAuraCount;
+    /** Active SPELL_AURA_MOD_INVISIBILITY holders. */
+    private int invisAuraCount;
     /** CMaNGOS VisibilityData::m_stealthDetectStrength[STEALTH_TYPE_MAX]. */
     private final int[] stealthDetectStrength = new int[STEALTH_TYPE_MAX];
     /** CMaNGOS VisibilityData::m_stealthStrength[STEALTH_TYPE_MAX]. */
@@ -41,14 +40,14 @@ public final class Concealment {
     /** SPELL_AURA_MOD_DETECTED_RANGE — target GetTotalAuraModifier in GetAttackDistance. */
     private int detectedRangeBonus;
     /**
-     * CMaNGOS UnitVisibility — stealth/invis adjust who sees unit unit (UpdateVisibilityAndView).
+     * CMaNGOS UnitVisibility — stealth/invis adjust who sees this unit (UpdateVisibilityAndView).
      * Default VISIBILITY_ON.
      */
     private Visibility visibility = Visibility.ON;
-    /** UNIT_FIELD_BYTES_1 byte 2 — UNIT_VIS_FLAG_CREEP (Unit.h). */
-    public static final int UNIT_VIS_FLAG_CREEP = 0x02;
-    /** UNIT_FIELD_BYTES_1 byte 2 — UNIT_VIS_FLAG_UNTRACKABLE (Unit.h). */
-    public static final int UNIT_VIS_FLAG_UNTRACKABLE = 0x04;
+
+    Concealment(Unit unit) {
+        this.unit = unit;
+    }
 
     /**
      * CMaNGOS UnitVisibility (Unit.h). Values match the C++ enum.

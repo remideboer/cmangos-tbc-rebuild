@@ -23,7 +23,7 @@ class AuraEngineModReputationGainTest {
         player.setHealth(100);
         eng.apply(player, player, REP_GAIN);
         assertTrue(player.hasAura(999307));
-        assertEquals(25, player.reputationGainBonus());
+        assertEquals(25, player.reputationGains.reputationGainBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModReputationGainTest {
         player.setHealth(100);
         eng.apply(player, player, REP_GAIN);
         eng.auras().unapply(player, REP_GAIN);
-        assertEquals(0, player.reputationGainBonus());
+        assertEquals(0, player.reputationGains.reputationGainBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModReputationGainTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, REP_GAIN);
-        assertEquals(0, dead.reputationGainBonus());
+        assertEquals(0, dead.reputationGains.reputationGainBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999308, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_REPUTATION_GAIN,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.reputationGainBonus());
+        assertEquals(0, player.reputationGains.reputationGainBonus());
         new AuraEngine().apply(null, REP_GAIN);
         new AuraEngine().unapply(null, REP_GAIN);
     }

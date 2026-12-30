@@ -36,22 +36,22 @@ class WeaponSkillMaxTest {
     void levelUpFromOneToTenRaisesWeaponAndDefenseMaxToFiftyAndSendsSkillValues() {
         WowClientDouble client = new WowClientDouble();
         Player p = loginFresh(World.inMemory(), client, "Dinger");
-        p.learnSkill(WeaponSkills.SKILL_SWORDS, 3, 5, 0);
-        p.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 5, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_SWORDS, 3, 5, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 5, 0);
         int swordsField = skillValueField(p, WeaponSkills.SKILL_SWORDS);
 
         boolean swordsSent = false;
         while (p.level < 10) {
             int before = p.level;
-            int[] changed = p.giveXp(xpToNextLevel(p), null);
+            int[] changed = p.experience.giveXp(xpToNextLevel(p), null);
             assertTrue(p.level > before, "giveXp must ding");
             swordsSent |= Arrays.stream(changed).anyMatch(f -> f == swordsField);
         }
 
-        assertEquals(50, p.skillMax(WeaponSkills.SKILL_SWORDS));
-        assertEquals(50, p.skillMax(WeaponSkills.SKILL_DEFENSE));
-        assertEquals(3, p.skillValue(WeaponSkills.SKILL_SWORDS), "current value does not rise on ding");
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_DEFENSE), "current value does not rise on ding");
+        assertEquals(50, p.skills.skillMax(WeaponSkills.SKILL_SWORDS));
+        assertEquals(50, p.skills.skillMax(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(3, p.skills.skillValue(WeaponSkills.SKILL_SWORDS), "current value does not rise on ding");
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_DEFENSE), "current value does not rise on ding");
         assertTrue(swordsSent, "level-up VALUES must carry the PLAYER_SKILL_INFO value word");
     }
 
@@ -61,8 +61,8 @@ class WeaponSkillMaxTest {
         Player created = world.characters.create(ACC.id(), "Veteran", RACE_HUMAN, CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
                 world.objectMgr);
         created.level = 30;
-        created.learnSkill(WeaponSkills.SKILL_MACES, 7, 5, 0);
-        created.learnSkill(WeaponSkills.SKILL_DEFENSE, 4, 5, 0);
+        created.skills.learnSkill(WeaponSkills.SKILL_MACES, 7, 5, 0);
+        created.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 4, 5, 0);
         world.characters.save(created);
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
@@ -84,16 +84,16 @@ class WeaponSkillMaxTest {
         WowClientDouble client = new WowClientDouble();
         Player p = loginFresh(World.inMemory(), client, "Learner");
         while (p.level < 20) {
-            p.giveXp(xpToNextLevel(p), null);
+            p.experience.giveXp(xpToNextLevel(p), null);
         }
 
-        p.learnSkill(WeaponSkills.SKILL_DAGGERS, 1, SkillRange.maxForLevel(p.level), 0);
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_DAGGERS));
-        assertEquals(100, p.skillMax(WeaponSkills.SKILL_DAGGERS));
+        p.skills.learnSkill(WeaponSkills.SKILL_DAGGERS, 1, SkillRange.maxForLevel(p.level), 0);
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_DAGGERS));
+        assertEquals(100, p.skills.skillMax(WeaponSkills.SKILL_DAGGERS));
 
-        p.giveXp(xpToNextLevel(p), null);
-        assertEquals(105, p.skillMax(WeaponSkills.SKILL_DAGGERS));
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_DAGGERS));
+        p.experience.giveXp(xpToNextLevel(p), null);
+        assertEquals(105, p.skills.skillMax(WeaponSkills.SKILL_DAGGERS));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_DAGGERS));
     }
 
     @Test
@@ -114,7 +114,7 @@ class WeaponSkillMaxTest {
         WowClientDouble client = new WowClientDouble();
         Player p = loginFresh(world, client, "Weaponbuyer");
         while (p.level < 20) {
-            p.giveXp(xpToNextLevel(p), null);
+            p.experience.giveXp(xpToNextLevel(p), null);
         }
         // SkillLineAbility.dbc row: Crossbows spell 5011 -> skill 226, learnOnGetSkill = RACE_OR_CLASS.
         world.objectMgr.skillLineAbilities.put(SPELL_CROSSBOWS, WeaponSkills.SKILL_CROSSBOWS, 0, 0, 0, 0,
@@ -138,8 +138,8 @@ class WeaponSkillMaxTest {
 
         LearningEffects.learnSpell(world.spells, p, SPELL_MAIL);
 
-        assertEquals(1, p.skillValue(SkillRange.SKILL_MAIL));
-        assertEquals(1, p.skillMax(SkillRange.SKILL_MAIL));
+        assertEquals(1, p.skills.skillValue(SkillRange.SKILL_MAIL));
+        assertEquals(1, p.skills.skillMax(SkillRange.SKILL_MAIL));
     }
 
     @Test
@@ -151,7 +151,7 @@ class WeaponSkillMaxTest {
 
         LearningEffects.learnSpell(world.spells, p, SPELL_CROSSBOWS);
 
-        assertFalse(p.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
+        assertFalse(p.skills.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
     }
 
     @Test
@@ -160,7 +160,7 @@ class WeaponSkillMaxTest {
         Player created = world.characters.create(ACC.id(), "Leatherman", RACE_HUMAN, CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
                 world.objectMgr);
         created.level = 30;
-        created.learnSkill(SkillRange.SKILL_LEATHER, 1, 5, 0);
+        created.skills.learnSkill(SkillRange.SKILL_LEATHER, 1, 5, 0);
         world.characters.save(created);
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
@@ -182,7 +182,7 @@ class WeaponSkillMaxTest {
     }
 
     private static int xpToNextLevel(Player p) {
-        return Math.max(1, p.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP) - p.xp);
+        return Math.max(1, p.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP) - p.experience.xp);
     }
 
     private static int skillValueField(Player p, int skillId) {

@@ -155,10 +155,10 @@ class FormsTest extends NpcScriptFixture {
         spell(17057, 30, 0, 100);
         p.spells.add(furor);
         world.spells.apply(p, p, world.spells.catalog.info(BEAR_FORM), world.nowMs());
-        assertEquals(100, p.rage(), "10 rage");
+        assertEquals(100, p.rageGains.rage(), "10 rage");
         world.spells.apply(p, p, world.spells.catalog.info(CAT_FORM), world.nowMs());
         assertEquals(40, p.power());
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
         assertEquals(2, packets(Opcodes.SMSG_SPELLENERGIZELOG).size());
     }
 
@@ -172,7 +172,7 @@ class FormsTest extends NpcScriptFixture {
         float power = p.totalAttackPowerValue() / 14f;
         assertEquals(20 * 0.85f + power, p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
         assertEquals(20 * 1.25f + power, p.getFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE), 0.01f);
-        assertFalse(p.updateWeaponSkill(Unit.BASE_ATTACK), "no practice with the staff");
+        assertFalse(p.skills.updateWeaponSkill(Unit.BASE_ATTACK), "no practice with the staff");
         end(CAT_FORM);
         assertEquals(speed, field(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
         assertEquals(weapon, p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
@@ -281,14 +281,14 @@ class FormsTest extends NpcScriptFixture {
         become(Player.CLASS_WARRIOR, 1);
         cast(BATTLE);
         p.inCombat = true;
-        p.setRage(800);
+        p.rageGains.setRage(800);
         world.spells.apply(p, p, world.spells.catalog.info(DEFENSIVE), world.nowMs());
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
         spell(12677, SpellEngine.EFFECT_APPLY_AURA, 4, 15);
         p.spells.add(12677);
-        p.setRage(800);
+        p.rageGains.setRage(800);
         world.spells.apply(p, p, world.spells.catalog.info(BATTLE), world.nowMs());
-        assertEquals(150, p.rage());
+        assertEquals(150, p.rageGains.rage());
         assertEquals(Player.POWER_RAGE, powerType());
     }
 
@@ -304,12 +304,12 @@ class FormsTest extends NpcScriptFixture {
     @Test
     void aHeroShouldKeepManaInCatForm() {
         become(Player.CLASS_CLASSLESS, 1);
-        p.setRage(500);
+        p.rageGains.setRage(500);
         cast(CAT_FORM);
         assertEquals(Player.POWER_MANA, powerType());
         assertEquals(CAT_MODEL, field(UpdateFields.UNIT_FIELD_DISPLAYID));
         cast(DEFENSIVE);
-        assertTrue(p.rage() > 400);
+        assertTrue(p.rageGains.rage() > 400);
     }
 
     /** TP-SL34-356 (D-40) */

@@ -40,9 +40,9 @@ class TravelDonkeyTest extends NpcScriptFixture {
     void levelOneRidesWithoutTraining() {
         assertEquals(1, p.level);
         assertTrue(book().contains(DONKEY));
-        p.learnSkill(RIDING, 75, 75, 0, true);
-        p.unlearnSkill(RIDING);
-        assertEquals(0, p.skillValue(RIDING));
+        p.skills.learnSkill(RIDING, 75, 75, 0, true);
+        p.skills.unlearnSkill(RIDING);
+        assertEquals(0, p.skills.skillValue(RIDING));
         client.clear();
         client.castSpell(world, DONKEY, 1, 0);
         run(2_800);
@@ -113,7 +113,7 @@ class TravelDonkeyTest extends NpcScriptFixture {
         client.castSpell(world, DONKEY, 1, 0);
         run(3_200);
         assertFalse(p.mounted, "also for a client that asks for it");
-        assertTrue(p.skillValue(RIDING) > 0, "ordinary riding stays as it was");
+        assertTrue(p.skills.skillValue(RIDING) > 0, "ordinary riding stays as it was");
 
         TravelDonkey.setEnabled(true);
         relog();

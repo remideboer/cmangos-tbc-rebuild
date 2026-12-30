@@ -176,7 +176,7 @@ public final class LoginBurst {
         PersistedAuraRestore.restore(world.spells, p, world.nowMs());
         Forms.startInBattleStance(world.spells, p);
         world.spells.rules.passives.refresh(world.spells, p);
-        p.restorePools();
+        p.pools.restorePools();
         sendInventory(s, p, world);
         var upd = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(p, true, (int) world.nowMs()));
         s.send(upd.opcode(), upd.payload());

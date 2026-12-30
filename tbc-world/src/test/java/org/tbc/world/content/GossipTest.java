@@ -5,13 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateFields;
 
 /** Gossip encodings owned by the Gossip split out of Content (plan cycle 5.2). */
 class GossipTest {
@@ -70,7 +70,7 @@ class GossipTest {
     }
 
     private static void select(Content gossip, Player p, GameMap map, Creature c, int option, List<Integer> seen) {
-        p.prepareGossipMenu(5, new int[] {option}, new int[1], new int[1]);
+        p.gossip.prepareGossipMenu(5, new int[] {option}, new int[1], new int[1]);
         WowBuffer b = new WowBuffer(16);
         b.putU64(c.guid);
         b.putU32(5);

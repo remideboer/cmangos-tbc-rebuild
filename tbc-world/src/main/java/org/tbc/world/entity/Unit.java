@@ -930,7 +930,7 @@ public class Unit extends Entity {
         List<Player> held = new ArrayList<>(comboHolders);
         comboHolders.clear();
         for (Player player : held) {
-            player.clearComboPoints();
+            player.combo.clearComboPoints();
         }
     }
 

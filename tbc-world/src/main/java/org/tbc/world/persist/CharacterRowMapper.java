@@ -39,13 +39,13 @@ final class CharacterRowMapper {
         p.atLogin = rs.getInt("at_login");
         p.cinematic = rs.getInt("cinematic");
         p.money = col(rs, "money", 0);
-        p.xp = col(rs, "xp", 0);
+        p.experience.xp = col(rs, "xp", 0);
         p.watchedFaction = (int) col(rs, "watchedFaction", 0L); // unsigned: none is 4294967295
         // Player::LoadFromDB: an unknown difficulty is normal. Custom: heroic asks for no level (FR-INS-003).
         p.difficulty = col(rs, "dungeon_difficulty", 0) == 1 ? 1 : 0;
-        p.resting = col(rs, "is_logout_resting", 0) != 0;
-        p.restBonus = col(rs, "rest_bonus", 0f);
-        p.logoutTimeSec = col(rs, "logout_time", 0L);
+        p.rest.resting = col(rs, "is_logout_resting", 0) != 0;
+        p.rest.restBonus = col(rs, "rest_bonus", 0f);
+        p.rest.logoutTimeSec = col(rs, "logout_time", 0L);
         CharacterStore.fillRace(p);
         if (mgr != null) {
             var ci = mgr.create(p.race, p.clazz);
@@ -86,7 +86,7 @@ final class CharacterRowMapper {
         fieldBytes = (fieldBytes & ~(0xFF << shift)) | (actionBars << shift);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_BYTES, fieldBytes);
         p.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_HEALTH, Math.max(1, col(rs, "health", 50)));
-        p.rememberPools(p.health(), col(rs, "power1", 0));
+        p.pools.rememberPools(p.health(), col(rs, "power1", 0));
         if ((flags & Player.PLAYER_FLAGS_GHOST) != 0) {
             p.setGhost(true);
         }

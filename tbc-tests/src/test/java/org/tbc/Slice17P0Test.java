@@ -11,6 +11,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Posture;
+import org.tbc.world.entity.Recovery;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -645,7 +646,7 @@ class Slice17P0Test {
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 40);
         world.tick(1);   // the look of the ghost goes out
         client.clear();
-        world.tick(Player.REGEN_TIME_FULL);
+        world.tick(Recovery.REGEN_TIME_FULL);
         assertEquals(1, p.health());
         assertEquals(40, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
         assertFalse(client.saw(Opcodes.SMSG_UPDATE_OBJECT));

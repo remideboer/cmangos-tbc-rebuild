@@ -104,13 +104,13 @@ class CombatTest {
     @Test
     void swingAtACritterShouldNotTrainTheWeapon() {
         Combat trains = new Combat(MeleeTable.alwaysHit(), () -> 0.0);
-        p.learnSkill(org.tbc.world.content.WeaponSkills.SKILL_UNARMED, 1, 50, 0);
+        p.skills.learnSkill(org.tbc.world.content.WeaponSkills.SKILL_UNARMED, 1, 50, 0);
         c.creatureType = Creature.CREATURE_TYPE_CRITTER;
         trains.swing(p, c, 1000);
-        assertEquals(1, p.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
+        assertEquals(1, p.skills.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
         c.creatureType = 7;
         trains.swing(p, c, 1000);
-        assertEquals(2, p.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
+        assertEquals(2, p.skills.skillValue(org.tbc.world.content.WeaponSkills.SKILL_UNARMED));
     }
 
     /** Idle engage has no OOC spline to clear — no MonsterMoveStop. */
@@ -335,13 +335,13 @@ class CombatTest {
 
     @Test
     void swingWhenNextMeleeQueuedShouldConsumeAfterTheRollNotWhenSkipped() {
-        p.queueNextMeleeSwing();
+        p.nextSwing.queueNextMeleeSwing();
         c.setHealth(0);
         combat.swing(p, c, 1);
-        assertTrue(p.hasNextMeleeSwingQueued());
+        assertTrue(p.nextSwing.hasNextMeleeSwingQueued());
         c.setHealth(42);
         combat.swing(p, c, 2);
-        assertFalse(p.hasNextMeleeSwingQueued());
+        assertFalse(p.nextSwing.hasNextMeleeSwingQueued());
     }
 
     @Test
@@ -370,7 +370,7 @@ class CombatTest {
 
     @Test
     void swingWhenNextMeleeBonusShouldAddToWeaponRange() {
-        p.queueNextMeleeSwing(2);
+        p.nextSwing.queueNextMeleeSwing(2);
         assertEquals(3, combat.swing(p, c, 1).damage());
         assertEquals(39, c.health());
     }
@@ -387,9 +387,9 @@ class CombatTest {
     void swingOffhandWhenOffhandDamageFieldsSetShouldRollThatRangeWithoutConsumingNextMelee() {
         p.setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, 7f);
         p.setFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE, 7f);
-        p.queueNextMeleeSwing(2);
+        p.nextSwing.queueNextMeleeSwing(2);
         assertEquals(7, combat.swingOffhand(p, c, 1).damage());
-        assertTrue(p.hasNextMeleeSwingQueued());
+        assertTrue(p.nextSwing.hasNextMeleeSwingQueued());
         assertEquals(35, c.health());
     }
 
@@ -717,7 +717,7 @@ class CombatTest {
         c.victim = p.guid;
         assertFalse(combat.shouldLeaveCombat(p, java.util.List.of(c)));
         c.inCombat = false;
-        p.duelOpponent = new Player();
+        p.duel.duelOpponent = new Player();
         assertFalse(combat.shouldLeaveCombat(p, java.util.List.of(c)));
         assertFalse(combat.shouldLeaveCombat(null, java.util.List.of(c)));
     }

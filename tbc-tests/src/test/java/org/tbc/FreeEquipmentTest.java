@@ -103,7 +103,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
     private void level(int level) {
         p.level = level;
         p.setInt(UpdateFields.UNIT_FIELD_LEVEL, level);
-        p.updateSkillsForLevel();
+        p.skills.updateSkillsForLevel();
     }
 
     private void teaches(int spell, int itemClass, int kind) {
@@ -221,20 +221,20 @@ class FreeEquipmentTest extends NpcScriptFixture {
     @Test
     void anUntrainedWeaponShowsAndStopsAtFive() {
         mace();
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_MACES));
-        assertEquals(5, p.skillMax(WeaponSkills.SKILL_MACES));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_MACES));
+        assertEquals(5, p.skills.skillMax(WeaponSkills.SKILL_MACES));
         for (int i = 0; i < 20; i++) {
-            p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0);
+            p.skills.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0);
         }
-        assertEquals(5, p.skillValue(WeaponSkills.SKILL_MACES));
+        assertEquals(5, p.skills.skillValue(WeaponSkills.SKILL_MACES));
         level(30);
-        assertEquals(5, p.skillMax(WeaponSkills.SKILL_MACES));
+        assertEquals(5, p.skills.skillMax(WeaponSkills.SKILL_MACES));
 
         client.clear();
         p.spells.add(MACES);
         run(200);
-        assertEquals(150, p.skillMax(WeaponSkills.SKILL_MACES), "trained");
-        assertEquals(150 << 16 | 5, client.valuesField(p.guid, p.skillFields(WeaponSkills.SKILL_MACES).get(1)));
+        assertEquals(150, p.skills.skillMax(WeaponSkills.SKILL_MACES), "trained");
+        assertEquals(150 << 16 | 5, client.valuesField(p.guid, p.skills.skillFields(WeaponSkills.SKILL_MACES).get(1)));
     }
 
     /** TP-SL34-784 */
@@ -242,11 +242,11 @@ class FreeEquipmentTest extends NpcScriptFixture {
     void anUntrainedWeaponIsLearnedAtAFifthOfThePace() {
         mace();
         // At level 20 a new weapon always learns: 7/100 + 0.352 * ln(104/12) = 0.83.
-        assertFalse(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.17));
-        assertTrue(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.16));
+        assertFalse(p.skills.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.17));
+        assertTrue(p.skills.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.16));
         p.spells.add(MACES);
         run(200);
-        assertTrue(p.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.80));
+        assertTrue(p.skills.updateCombatSkills(false, Unit.BASE_ATTACK, () -> 0.80));
     }
 
     /** TP-SL34-785 */
@@ -261,7 +261,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
 
         p.spells.add(MACES);
         run(200);
-        p.learnSkill(WeaponSkills.SKILL_MACES, 100, 100, 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_MACES, 100, 100, 0);
         assertEquals(0.05, MeleeTable.missChance(p, foe, false), 0.0001);
         assertTrue(AbilityTable.critChance(p, foe, false) >= 0.4);
         assertTrue(sheet(UpdateFields.PLAYER_CRIT_PERCENTAGE) >= 40);
@@ -289,7 +289,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
     void aBowComesWithTheButtonThatShootsIt() {
         wear(RANGED, 15, WEAPON, BOW, this::blunt);
         assertTrue(p.spells.contains(SHOOT));
-        assertEquals(5, p.skillMax(WeaponSkills.SKILL_BOWS));
+        assertEquals(5, p.skills.skillMax(WeaponSkills.SKILL_BOWS));
     }
 
     /** TP-SL34-786 */

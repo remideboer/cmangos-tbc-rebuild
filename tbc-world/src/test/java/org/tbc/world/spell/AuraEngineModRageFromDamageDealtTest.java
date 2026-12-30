@@ -23,7 +23,7 @@ class AuraEngineModRageFromDamageDealtTest {
         player.setHealth(100);
         eng.apply(player, player, RAGE);
         assertTrue(player.hasAura(999213));
-        assertEquals(25, player.rageFromDamageDealtBonus());
+        assertEquals(25, player.rageGains.rageFromDamageDealtBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModRageFromDamageDealtTest {
         player.setHealth(100);
         eng.apply(player, player, RAGE);
         eng.auras().unapply(player, RAGE);
-        assertEquals(0, player.rageFromDamageDealtBonus());
+        assertEquals(0, player.rageGains.rageFromDamageDealtBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModRageFromDamageDealtTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, RAGE);
-        assertEquals(0, dead.rageFromDamageDealtBonus());
+        assertEquals(0, dead.rageGains.rageFromDamageDealtBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999321, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.rageFromDamageDealtBonus());
+        assertEquals(0, player.rageGains.rageFromDamageDealtBonus());
         new AuraEngine().apply(null, RAGE);
         new AuraEngine().unapply(null, RAGE);
     }

@@ -26,7 +26,7 @@ class SpellEngineCookingSkillUpTest {
         p.setHealth(100);
         p.guid = 1L;
         p.spells.add(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT);
-        p.learnSkill(Content.SKILL_COOKING, 1, 75, 1);
+        p.skills.learnSkill(Content.SKILL_COOKING, 1, 75, 1);
         p.relocate(0f, 0f, 0f, 0f);
         Item meat = new Item(50L, SpellProfessionSeed.REAGENT_STRINGY_WOLF_MEAT);
         meat.bag = 0;
@@ -44,6 +44,6 @@ class SpellEngineCookingSkillUpTest {
         map.add(fire);
         assertTrue(eng.cast(p, map, 0, CreateSecondaries.SPELL_CHARRED_WOLF_MEAT, 1,
                 new WowBuffer(new byte[0]), (op, pay) -> {}));
-        assertEquals(2, p.skillValue(Content.SKILL_COOKING));
+        assertEquals(2, p.skills.skillValue(Content.SKILL_COOKING));
     }
 }

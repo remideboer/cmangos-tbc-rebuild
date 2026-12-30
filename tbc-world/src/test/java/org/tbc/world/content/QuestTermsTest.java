@@ -133,7 +133,7 @@ class QuestTermsTest {
     void aSkillAConditionAndAGameEventCount() {
         quest(A, 0, forWhom(0, COOKING, 50, 0, List.of()), 0);
         assertFalse(offered(A));
-        p.setSkill(0, COOKING, 60, 75);
+        p.skills.setSkill(0, COOKING, 60, 75);
         assertTrue(offered(A));
 
         quest(B, 0, forWhom(0, 0, 0, 7, List.of()), 0);

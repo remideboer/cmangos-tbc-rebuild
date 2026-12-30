@@ -6,6 +6,7 @@ import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Outfit;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -97,11 +98,11 @@ class EquipBonusTest extends NpcScriptFixture {
         sheet(AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, 124, -20, UpdateFields.PLAYER_FIELD_MOD_TARGET_RESISTANCE);
         sheet(AuraEngine.SPELL_AURA_MOD_STAT, 0, 9, UpdateFields.UNIT_FIELD_STAT0);
         ring(aura(AuraEngine.SPELL_AURA_MOD_POWER_REGEN, 0, 10));
-        float before = p.manaRegenFromStatPerSecond();
+        float before = p.recovery.manaRegenFromStatPerSecond();
         Item ring = wear(RING, FIRST_RING);
-        assertEquals(before + 2f, p.manaRegenFromStatPerSecond(), 0.01, "10 mana per 5 seconds");
+        assertEquals(before + 2f, p.recovery.manaRegenFromStatPerSecond(), 0.01, "10 mana per 5 seconds");
         swap(ring.slot, BACKPACK);
-        assertEquals(before, p.manaRegenFromStatPerSecond(), 0.01);
+        assertEquals(before, p.recovery.manaRegenFromStatPerSecond(), 0.01);
     }
 
     private void sheet(int aura, int misc, int amount, int field) {
@@ -166,7 +167,7 @@ class EquipBonusTest extends NpcScriptFixture {
         enchant(sword);
 
         assertEquals(ENCHANT, client.valuesField(UpdateBuilder.itemGuid(sword), UpdateFields.ITEM_FIELD_ENCHANTMENT_1_1));
-        assertEquals(ENCHANT, client.valuesField(p.guid, Player.visibleItemEntryField(Player.EQUIPMENT_SLOT_MAINHAND) + 1));
+        assertEquals(ENCHANT, client.valuesField(p.guid, Outfit.visibleItemEntryField(Player.EQUIPMENT_SLOT_MAINHAND) + 1));
         run(100);
         assertEquals(strength + 15, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_STAT0));
         assertTrue(p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE) >= damage + 7);

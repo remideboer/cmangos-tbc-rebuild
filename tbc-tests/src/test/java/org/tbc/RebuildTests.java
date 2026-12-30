@@ -15,6 +15,7 @@ import org.tbc.world.content.CreateItem;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Outfit;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.AddonInfo;
@@ -313,7 +314,7 @@ class SliceTests {
         assertEquals(25, sword.entry);
         assertEquals(1542, sword.displayId);
         assertEquals(21, sword.inventoryType);
-        assertEquals(25, p.getInt(UpdateFields.PLAYER_VISIBLE_ITEM_1_0 + 15 * Player.MAX_VISIBLE_ITEM_OFFSET));
+        assertEquals(25, p.getInt(UpdateFields.PLAYER_VISIBLE_ITEM_1_0 + 15 * Outfit.MAX_VISIBLE_ITEM_OFFSET));
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF, "SHEATH_STATE_UNARMED — weapon on back");
         assertEquals(Player.POWER_RAGE, p.powerType);
         assertEquals(Player.POWER_RAGE_MAX, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2));
@@ -424,12 +425,12 @@ class SliceTests {
         assertEquals(0xFFFFFFFF, addonChat.getU32());
 
         Player gnome = w.characters.create(1, "Gnomey", 7, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
-        assertTrue(gnome.hasSkill(ChrStatic.SKILL_LANG_COMMON));
-        assertTrue(gnome.hasSkill(ChrStatic.SKILL_LANG_GNOMISH));
+        assertTrue(gnome.skills.hasSkill(ChrStatic.SKILL_LANG_COMMON));
+        assertTrue(gnome.skills.hasSkill(ChrStatic.SKILL_LANG_GNOMISH));
         assertTrue(gnome.spells.contains(ChrStatic.SPELL_LANG_COMMON));
         assertTrue(gnome.spells.contains(ChrStatic.SPELL_LANG_GNOMISH));
-        gnome.setSkill(-1, 98, 300, 300);
-        gnome.setSkill(127, 98, 300, 300);
+        gnome.skills.setSkill(-1, 98, 300, 300);
+        gnome.skills.setSkill(127, 98, 300, 300);
 
         assertEquals(UpdateFields.PRIVATE, UpdateFields.visibility(929));
         assertEquals(UpdateFields.PRIVATE, UpdateFields.visibility(1311));
@@ -475,7 +476,7 @@ class SliceTests {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = loggedIn(w, sink, "Camper", 0);
-        assertFalse(s.player().resting);
+        assertFalse(s.player().rest.resting);
         clear(sink);
         s.handle(w, Opcodes.CMSG_LOGOUT_REQUEST, new byte[0]);
         WowBuffer r = new WowBuffer(payloadOf(sink, Opcodes.SMSG_LOGOUT_RESPONSE));
@@ -556,7 +557,7 @@ class SliceTests {
         assertFalse(sink.opcodes.contains(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG));
         assertFalse(sink.opcodes.contains(Opcodes.SMSG_CAST_RESULT));
         assertEquals(hp, kobold.health());
-        assertTrue(p.hasNextMeleeSpellQueued());
+        assertTrue(p.nextSwing.hasNextMeleeSpellQueued());
         assertEquals(150, p.power(), "TakePower on the swing");
         p.relocate(kobold.x + 40f, kobold.y, kobold.z, kobold.o);
         clear(sink);

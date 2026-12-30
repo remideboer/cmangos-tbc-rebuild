@@ -10,6 +10,7 @@ import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -89,7 +90,7 @@ class HeroTrainerXpTest {
     void tierWhenXpIsShortShouldStayClosedAndSayWhy() {
         xp(99);
         select(tierOption());
-        assertEquals(99, p.xp);
+        assertEquals(99, p.experience.xp);
         String chat = new String(client.payload(Opcodes.SMSG_MESSAGECHAT), java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(chat.contains("Levels 10-19 cost 100 XP; you have 99."), chat);
         assertNull(list().get(SPELL));
@@ -100,13 +101,13 @@ class HeroTrainerXpTest {
 
     @Test
     void spellWhenXpIsShortShouldBeRedAndRefused() {
-        p.heroTrainerTiers.open(WARRIOR, 2);
+        p.hero.heroTrainerTiers.open(WARRIOR, 2);
         xp(23);
         assertEquals(new Offer(RED, 0), list().get(SPELL));
         client.clear();
         buy();
         assertFalse(client.saw(Opcodes.SMSG_TRAINER_BUY_SUCCEEDED));
-        assertEquals(23, p.xp);
+        assertEquals(23, p.experience.xp);
     }
 
     @Test
@@ -119,7 +120,7 @@ class HeroTrainerXpTest {
     /** Trainers in a starting area teach up to level 6 only; a tier bought there would open an empty list. */
     @Test
     void tierWhenTrainerHasNoSpellsBeyondShouldNotBeOffered() {
-        p.heroTrainerTiers.open(WARRIOR, 6);
+        p.hero.heroTrainerTiers.open(WARRIOR, 6);
         p.level = 60;
         xp(900);
         assertNull(tierOption());
@@ -134,7 +135,7 @@ class HeroTrainerXpTest {
 
     @Test
     void levelCapShouldAskTheOrdinaryCopperPrice() {
-        p.level = Player.MAX_LEVEL;
+        p.level = Experience.MAX_LEVEL;
         Option tier = tierOption();
         assertEquals(100_000, tier.boxMoney());
         p.setMoney(1_000_000);
@@ -157,7 +158,7 @@ class HeroTrainerXpTest {
         p.setMoney(1_000_000);
         buy();
         assertTrue(p.spells.contains(SPELL));
-        assertEquals(390, p.xp);
+        assertEquals(390, p.experience.xp);
     }
 
     @Test
@@ -182,7 +183,7 @@ class HeroTrainerXpTest {
     }
 
     private void xp(int amount) {
-        p.xp = amount;
+        p.experience.xp = amount;
         p.setInt(UpdateFields.PLAYER_XP, amount);
     }
 

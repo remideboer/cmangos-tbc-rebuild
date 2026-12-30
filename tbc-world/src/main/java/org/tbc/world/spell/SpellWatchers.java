@@ -133,7 +133,7 @@ public final class SpellWatchers {
                 if (!target.alive() || !script && !watches(row, effect, TRIGGERS, sp)) {
                     continue;
                 }
-                float chance = script ? 100f : effect.amount() + effect.perCombo() * caster.comboPoints();
+                float chance = script ? 100f : effect.amount() + effect.perCombo() * caster.combo.comboPoints();
                 SpellInfo second = e.catalog.info(script ? CASTS.get(effect.what()) : effect.what());
                 if (second == null || rules.auraTargets.harmful(second.id()) && rules.friendly(caster, target)
                         || chance < 100f && e.missRoll.getAsDouble() * 100 >= chance) {

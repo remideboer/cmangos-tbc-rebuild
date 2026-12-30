@@ -12,11 +12,6 @@ import java.util.ArrayList;
  */
 public final class DamageTaken {
     private final Unit unit;
-
-    DamageTaken(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SPELL_AURA_MOD_DAMAGE_TAKEN stacks — GetTotalAuraModifierByMiscMask. */
     private final java.util.ArrayList<int[]> damageTakenMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN — GetTotalAuraModifier (no mask). */
@@ -41,6 +36,10 @@ public final class DamageTaken {
     private final java.util.ArrayList<int[]> damageTakenPctMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_AOE_AVOIDANCE — GetTotalAuraModifier in MagicSpellHitResult. */
     private int aoeAvoidanceBonus;
+
+    DamageTaken(Unit unit) {
+        this.unit = unit;
+    }
 
     /**
      * CMaNGOS SPELL_AURA_MOD_DAMAGE_TAKEN apply/unapply — store mask+amount for
@@ -116,7 +115,7 @@ public final class DamageTaken {
         return rangedAttackPowerAttackerBonus;
     }
 
-    /** SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS: attack power for whoever strikes unit unit in melee. */
+    /** SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS: attack power for whoever strikes this unit in melee. */
     public void applyMeleeAttackPowerAttackerBonus(int amount, boolean apply) {
         meleeAttackPowerAttackerBonus += apply ? amount : -amount;
     }

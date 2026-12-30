@@ -31,13 +31,13 @@ class DebugInspectTest {
 
         String json = DebugInspect.inspectPlayer(world, "Hunt");
         assertTrue(json.contains("\"name\":\"Hunt\""), json);
-        assertTrue(hunter.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY) >= 1);
+        assertTrue(hunter.skills.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY) >= 1);
         assertTrue(json.contains("\"runSpeed\":7.0,"), json);
         assertTrue(json.contains("\"mount\":0"), json);
         hunter.setInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID, 2404);
         assertTrue(DebugInspect.inspectPlayer(world, "Hunt").contains("\"mount\":2404"));
         assertTrue(json.contains("\"skillBeastMastery\":"
-                + hunter.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)), json);
+                + hunter.skills.skillValue(HunterBeastControl.SKILL_BEAST_MASTERY)), json);
         assertTrue(json.contains(String.valueOf(HunterBeastControl.CALL_PET)), json);
         assertTrue(json.contains("\"summoned\":true"), json);
         assertTrue(json.contains("\"controllingPet\":true"), json);

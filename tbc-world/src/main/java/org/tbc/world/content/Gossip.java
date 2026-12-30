@@ -67,10 +67,10 @@ final class Gossip {
         if (c == null) {
             return;
         }
-        if (!p.hasGossipOption(menuId, gossipListId)) {
+        if (!p.gossip.hasGossipOption(menuId, gossipListId)) {
             return;
         }
-        int option = p.gossipOptionId(gossipListId);
+        int option = p.gossip.gossipOptionId(gossipListId);
         if (option == GOSSIP_OPTION_VENDOR) {
             if ((c.npcFlags & UNIT_NPC_FLAG_VENDOR) == 0) {
                 return;
@@ -103,14 +103,14 @@ final class Gossip {
             confirm.putU64(c.guid);
             send.accept(Opcodes.SMSG_SPIRIT_HEALER_CONFIRM, confirm.array());
         } else if (option == GOSSIP_OPTION_GOSSIP) {
-            int poiId = p.gossipActionPoi(gossipListId);
+            int poiId = p.gossip.gossipActionPoi(gossipListId);
             if (poiId != 0) {
                 PointOfInterest poi = mgr.pointsOfInterest.get(poiId);
                 if (poi != null) {
                     send.accept(Opcodes.SMSG_GOSSIP_POI, encodeGossipPoi(poi));
                 }
             }
-            int next = p.gossipActionMenu(gossipListId);
+            int next = p.gossip.gossipActionMenu(gossipListId);
             if (next > 0) {
                 send.accept(Opcodes.SMSG_GOSSIP_MESSAGE, encodeGossip(p, c, next));
             } else if (next < 0) {
@@ -161,8 +161,8 @@ final class Gossip {
             actionMenus[i] = items.get(i).actionMenu();
             actionPois[i] = items.get(i).actionPoi();
         }
-        p.prepareGossipMenu(menuId, optionIds, actionMenus, actionPois);
-        p.gossipActionScripts(items.stream().mapToInt(GossipMenuItem::actionScript).toArray());
+        p.gossip.prepareGossipMenu(menuId, optionIds, actionMenus, actionPois);
+        p.gossip.gossipActionScripts(items.stream().mapToInt(GossipMenuItem::actionScript).toArray());
         WowBuffer b = new WowBuffer(64);
         b.putU64(c.guid);
         b.putU32(menuId);

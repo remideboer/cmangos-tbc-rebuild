@@ -26,7 +26,7 @@ class SpellEngineDisenchantTest {
         SpellInfo de = new SpellInfo(
                 13262, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), de);
-        assertEquals(7, caster.lastDisenchantLootGuid());
+        assertEquals(7, caster.lootWindows.lastDisenchantLootGuid());
         WowBuffer b = new WowBuffer(SpellLootPackets.encodeDisenchantLoot(sword.guid));
         assertEquals(7, b.getU64());
         assertEquals(2, b.getU8());
@@ -42,11 +42,11 @@ class SpellEngineDisenchantTest {
         SpellInfo de = new SpellInfo(
                 13262, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), de);
-        assertEquals(0, caster.lastDisenchantLootGuid());
+        assertEquals(0, caster.lootWindows.lastDisenchantLootGuid());
         Item sword = new Item(7, Content.ITEM_WORN_SHORTSWORD);
         eng.apply(new Creature(), new Creature(), de);
         LootEffects.disenchant(null, sword);
         LootEffects.disenchant(caster, null);
-        assertEquals(0, caster.lastDisenchantLootGuid());
+        assertEquals(0, caster.lootWindows.lastDisenchantLootGuid());
     }
 }

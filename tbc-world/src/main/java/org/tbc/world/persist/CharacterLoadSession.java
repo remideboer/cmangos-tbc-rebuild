@@ -29,9 +29,9 @@ final class CharacterLoadSession {
     /** In-memory snapshot load (no SQL): copy, then the same post-load fixes as the SQL path. */
     static Player fromSnapshot(CharacterStore store, Player snap, ObjectMgr mgr) {
         Player copy = PlayerPersist.copy(snap);
-        copy.rememberPools();
+        copy.pools.rememberPools();
         // Player::_LoadSkills: MONO -> 1/1, LEVEL max from current level, not the stored max.
-        copy.applySkillRangesOnLoad();
+        copy.skills.applySkillRangesOnLoad();
         CharacterStore.applyOfflineRest(copy);
         CharacterStore.pauseEnchants(copy);
         if (mgr != null) {
@@ -113,7 +113,7 @@ final class CharacterLoadSession {
             log.warn("load skills {}", e.getMessage());
         }
         // Player::_LoadSkills: MONO -> 1/1, LEVEL max = GetSkillMaxForLevel(); stale character_skills.max is ignored.
-        p.applySkillRangesOnLoad();
+        p.skills.applySkillRangesOnLoad();
         if (mgr != null) {
             TrainerLessons.catchUp(p, mgr);
             SkillRanks.known(p, mgr.skillLineAbilities);

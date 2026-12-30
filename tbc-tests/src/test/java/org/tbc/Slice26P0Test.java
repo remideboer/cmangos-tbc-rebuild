@@ -124,18 +124,18 @@ class Slice26P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Caster");
         Player p = client.session().player();
-        p.learnSkill(171, 1, 75, 1, true);
-        assertTrue(p.hasSkill(171));
+        p.skills.learnSkill(171, 1, 75, 1, true);
+        assertTrue(p.skills.hasSkill(171));
         client.clear();
         WowBuffer unlearn = new WowBuffer(4);
         unlearn.putU32(171);
         client.handle(world, Opcodes.CMSG_UNLEARN_SKILL, unlearn.array());
-        assertFalse(p.hasSkill(171));
-        p.learnSkill(98, 300, 300, 0, false);
+        assertFalse(p.skills.hasSkill(171));
+        p.skills.learnSkill(98, 300, 300, 0, false);
         WowBuffer refuse = new WowBuffer(4);
         refuse.putU32(98);
         client.handle(world, Opcodes.CMSG_UNLEARN_SKILL, refuse.array());
-        assertTrue(p.hasSkill(98));
+        assertTrue(p.skills.hasSkill(98));
     }
 
     @Test
@@ -186,24 +186,24 @@ class Slice26P0Test {
         totem.guid = 777L;
         totem.applyTemplate(1, "Sight", 1, 35, 100, 1);
         world.map(p.mapId, p.instanceId).creatures.put(totem.guid, totem);
-        p.setFarSightGuid(totem.guid);
-        assertEquals(0L, p.cameraViewGuid());
+        p.charms.setFarSightGuid(totem.guid);
+        assertEquals(0L, p.charms.cameraViewGuid());
         client.clear();
         WowBuffer setView = new WowBuffer(1);
         setView.putU8(1);
         client.handle(world, Opcodes.CMSG_FAR_SIGHT, setView.array());
-        assertEquals(totem.guid, p.cameraViewGuid());
-        assertEquals(totem.guid, p.farSightGuid());
+        assertEquals(totem.guid, p.charms.cameraViewGuid());
+        assertEquals(totem.guid, p.charms.farSightGuid());
         WowBuffer reset = new WowBuffer(1);
         reset.putU8(0);
         client.handle(world, Opcodes.CMSG_FAR_SIGHT, reset.array());
-        assertEquals(0L, p.cameraViewGuid());
-        assertEquals(totem.guid, p.farSightGuid());
+        assertEquals(0L, p.charms.cameraViewGuid());
+        assertEquals(totem.guid, p.charms.farSightGuid());
         world.map(p.mapId, p.instanceId).creatures.remove(totem.guid);
         WowBuffer missing = new WowBuffer(1);
         missing.putU8(1);
         client.handle(world, Opcodes.CMSG_FAR_SIGHT, missing.array());
-        assertEquals(0L, p.cameraViewGuid());
+        assertEquals(0L, p.charms.cameraViewGuid());
     }
 
     /**

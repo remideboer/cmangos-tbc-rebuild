@@ -114,8 +114,8 @@ class CurseOfDoomTest extends NpcScriptFixture {
     void aPlayerShouldNotBeCursedWithDoom() {
         p.spells.add(DOOM);
         Player rival = enter(FOE, "Rival", 1).session().player();
-        p.duelOpponent = rival;
-        rival.duelOpponent = p;
+        p.duel.duelOpponent = rival;
+        rival.duel.duelOpponent = p;
         client.clear();
         client.castSpell(world, DOOM, 1, rival.guid);
         assertEquals(SpellEngine.SPELL_FAILED_BAD_TARGETS, client.payload(Opcodes.SMSG_CAST_RESULT)[4]);

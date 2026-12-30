@@ -68,11 +68,11 @@ class MeleeSheetTest extends NpcScriptFixture {
 
     @Test
     void theOffHandDoesHalfAndAnEmptyOneNothing() {
-        p.setBaseOffhandWeapon(10f, 20f, 1400);
+        p.weaponPower.setBaseOffhandWeapon(10f, 20f, 1400);
         float power = p.totalAttackPowerValue() / 14f * 1.4f;
         assertEquals((10f + power) / 2, p.getFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE), 0.01f);
         assertEquals((20f + power) / 2, p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE), 0.01f);
-        p.setBaseOffhandWeapon(0f, 0f, 2000);
+        p.weaponPower.setBaseOffhandWeapon(0f, 0f, 2000);
         assertEquals(0f, p.getFloat(UpdateFields.UNIT_FIELD_MAXOFFHANDDAMAGE));
     }
 

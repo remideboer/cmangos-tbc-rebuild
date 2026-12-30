@@ -485,7 +485,7 @@ public final class SpellRules {
                     || CompanionService.companionByPetGuid(caster, target.guid) != null
                     || caster.pet != null && target.guid == caster.pet.guid;
         }
-        return target != caster.duelOpponent && !Relations.canAttack(caster, target, factions);
+        return target != caster.duel.duelOpponent && !Relations.canAttack(caster, target, factions);
     }
 
     /** Own query, so an export without these columns still loads every spell. */

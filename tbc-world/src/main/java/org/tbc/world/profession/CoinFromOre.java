@@ -120,8 +120,8 @@ public final class CoinFromOre {
         if (maxCrafts > 0 && p.coinFromOreCrafts >= maxCrafts) {
             return Result.LIMIT;
         }
-        if (p.skillValue(Content.SKILL_MINING) < recipe.miningRank()
-                || p.skillValue(Content.SKILL_BLACKSMITHING) < recipe.blacksmithingRank()) {
+        if (p.skills.skillValue(Content.SKILL_MINING) < recipe.miningRank()
+                || p.skills.skillValue(Content.SKILL_BLACKSMITHING) < recipe.blacksmithingRank()) {
             return Result.SKILL;
         }
         if (!forgeNearby(p, map)) {

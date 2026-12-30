@@ -23,7 +23,7 @@ class AuraEngineModXpPctTest {
         player.setHealth(100);
         eng.apply(player, player, XP_PCT);
         assertTrue(player.hasAura(999200));
-        assertEquals(25, player.xpPctBonus());
+        assertEquals(25, player.experience.xpPctBonus());
     }
 
     @Test
@@ -33,7 +33,7 @@ class AuraEngineModXpPctTest {
         player.setHealth(100);
         eng.apply(player, player, XP_PCT);
         eng.auras().unapply(player, XP_PCT);
-        assertEquals(0, player.xpPctBonus());
+        assertEquals(0, player.experience.xpPctBonus());
     }
 
     @Test
@@ -42,14 +42,14 @@ class AuraEngineModXpPctTest {
         Player dead = new Player();
         dead.setHealth(0);
         eng.apply(dead, dead, XP_PCT);
-        assertEquals(0, dead.xpPctBonus());
+        assertEquals(0, dead.experience.xpPctBonus());
 
         Player player = new Player();
         player.setHealth(100);
         eng.apply(player, player, new SpellInfo(
                 999307, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_XP_PCT,
                 0, 0, 0, 0, 0f));
-        assertEquals(0, player.xpPctBonus());
+        assertEquals(0, player.experience.xpPctBonus());
         new AuraEngine().apply(null, XP_PCT);
         new AuraEngine().unapply(null, XP_PCT);
     }

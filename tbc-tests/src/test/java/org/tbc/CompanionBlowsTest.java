@@ -161,11 +161,11 @@ class CompanionBlowsTest extends NpcScriptFixture {
         body.auras.add(new Unit.Aura(LINE, 0, 1));
         blow();
         foe.setHealth(50);
-        int xp = p.xp;
+        int xp = p.experience.xp;
         client.clear();
         world.creatureMeleeHit(foe, body);
         assertFalse(foe.alive());
-        assertTrue(p.xp > xp);
+        assertTrue(p.experience.xp > xp);
         assertEquals(1, packets(Opcodes.SMSG_LOG_XPGAIN).size(), "once");
         run(300);
         assertFalse(body.inCombat);
@@ -346,10 +346,10 @@ class CompanionBlowsTest extends NpcScriptFixture {
         assertTrue(second.inCombat);
         assertEquals(body.guid, second.victim);
         second.setHealth(1);
-        int xp = p.xp;
+        int xp = p.experience.xp;
         blow();
         assertFalse(second.alive());
-        assertTrue(p.xp > xp, "a kill of the owner");
+        assertTrue(p.experience.xp > xp, "a kill of the owner");
     }
 
     /** A companion next to the enemy, with {@code spell} on its bar. */

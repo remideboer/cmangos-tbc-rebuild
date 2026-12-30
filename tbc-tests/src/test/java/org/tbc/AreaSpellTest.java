@@ -111,8 +111,8 @@ class AreaSpellTest extends NpcScriptFixture {
         client.castSpell(world, AREA, 1, 0);
         assertEquals(before, other.health());
 
-        p.duelOpponent = other;
-        other.duelOpponent = p;
+        p.duel.duelOpponent = other;
+        other.duel.duelOpponent = p;
         client.castSpell(world, AREA, 2, 0);
         assertTrue(other.health() < before);
     }
@@ -243,7 +243,7 @@ class AreaSpellTest extends NpcScriptFixture {
             p.spells.add(rank);
 
             client.castSpell(world, rank, 1, target.guid);
-            assertTrue(p.hasNextMeleeSpellQueued());
+            assertTrue(p.nextSwing.hasNextMeleeSpellQueued());
             assertEquals(HEALTH, neighbour.health());
             hit(target);
             run(6_000);

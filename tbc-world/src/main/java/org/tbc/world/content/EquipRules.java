@@ -122,7 +122,7 @@ public final class EquipRules {
     }
 
     private static int profession(Player p, ItemTemplate t) {
-        int skill = t.requiredSkill == 0 ? 0 : p.skillTotal(t.requiredSkill);
+        int skill = t.requiredSkill == 0 ? 0 : p.skills.skillTotal(t.requiredSkill);
         return t.requiredSkill == 0 || skill >= Math.max(1, t.requiredSkillRank) ? OK : skill == 0 ? PROFICIENCY : SKILL;
     }
 
@@ -152,7 +152,7 @@ public final class EquipRules {
     private static boolean proficient(Player p, ItemTemplate t) {
         boolean weapon = t.itemClass == Player.ITEM_CLASS_WEAPON;
         if (weapon && t.subClass == FISHING_POLE) {
-            return p.skillTotal(SKILL_FISHING) > 0;
+            return p.skills.skillTotal(SKILL_FISHING) > 0;
         }
         int mask = weapon ? p.weaponProficiency() : t.itemClass == Player.ITEM_CLASS_ARMOR ? p.armorProficiency() : 0;
         int kind = 1 << t.subClass;

@@ -118,7 +118,7 @@ public final class Mounts {
 
     /** Spell::SelectMountByAreaAndSkill: {@code spells} for riding 75, 150, 225 and 300. 0 for who cannot ride. */
     int bySkill(SpellEngine e, Player p, int[] spells) {
-        int skill = p.skillValue(CreateSecondaries.SKILL_RIDING);
+        int skill = p.skills.skillValue(CreateSecondaries.SKILL_RIDING);
         if (skill <= 0) {
             return 0;
         }

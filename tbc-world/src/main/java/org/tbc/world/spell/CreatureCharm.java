@@ -31,7 +31,7 @@ public final class CreatureCharm {
         if (target instanceof Player p) {
             p.victim = 0;
             p.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0L);
-            p.updateClientControl(p, false);
+            p.charms.updateClientControl(p, false);
         }
     }
 
@@ -43,7 +43,7 @@ public final class CreatureCharm {
         target.restoreOriginalFaction();
         flag(target, target instanceof Player || target instanceof Creature c && c.playerControlledPet);
         if (target instanceof Player p) {
-            p.updateClientControl(p, true);
+            p.charms.updateClientControl(p, true);
         }
     }
 

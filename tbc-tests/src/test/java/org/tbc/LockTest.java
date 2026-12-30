@@ -170,12 +170,12 @@ class LockTest extends NpcScriptFixture {
     @Test
     void oreAsksForItsSkillAndTheWholeCastBar() {
         GameObject vein = object(GameObjectUse.TYPE_CHEST, VEIN_LOCK, 0);
-        p.learnSkill(Content.SKILL_MINING, VEIN_SKILL - 1, 300, 4);
+        p.skills.learnSkill(Content.SKILL_MINING, VEIN_SKILL - 1, 300, 4);
         castAt(MINING, vein);
         assertEquals(Locks.SPELL_FAILED_LOW_CASTLEVEL, refusal());
         assertFalse(client.saw(Opcodes.SMSG_SPELL_START));
 
-        p.learnSkill(Content.SKILL_MINING, VEIN_SKILL, 300, 4);
+        p.skills.learnSkill(Content.SKILL_MINING, VEIN_SKILL, 300, 4);
         castAt(MINING, vein);
         assertTrue(client.saw(Opcodes.SMSG_SPELL_START));
         run(3_000);
@@ -187,7 +187,7 @@ class LockTest extends NpcScriptFixture {
     @Test
     void walkingAwayFromAVeinLeavesItClosed() {
         GameObject vein = object(GameObjectUse.TYPE_CHEST, VEIN_LOCK, 0);
-        p.learnSkill(Content.SKILL_MINING, 300, 300, 4);
+        p.skills.learnSkill(Content.SKILL_MINING, 300, 300, 4);
         castAt(MINING, vein);
         run(1_000);
         client.heartbeat(world, p.x + 1, p.y, p.z, p.o);
@@ -199,7 +199,7 @@ class LockTest extends NpcScriptFixture {
     @Test
     void aVeinThatIsJustWithinReachMayResist() {
         GameObject vein = object(GameObjectUse.TYPE_CHEST, VEIN_LOCK, 0);
-        p.learnSkill(Content.SKILL_MINING, VEIN_SKILL, 300, 4);
+        p.skills.learnSkill(Content.SKILL_MINING, VEIN_SKILL, 300, 4);
         world.spells.rules.locks.roll((low, high) -> NEVER);
         castAt(MINING, vein);
         assertEquals(0, refusal(), "the attempt itself starts");
@@ -207,7 +207,7 @@ class LockTest extends NpcScriptFixture {
         assertEquals(Locks.SPELL_FAILED_TRY_AGAIN, refusal());
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
 
-        p.learnSkill(Content.SKILL_MINING, 375, 375, 5);
+        p.skills.learnSkill(Content.SKILL_MINING, 375, 375, 5);
         castAt(MINING, vein);
         run(3_400);
         assertEquals(1, lootCount(), "a master never fails");
@@ -231,13 +231,13 @@ class LockTest extends NpcScriptFixture {
     @Test
     void aRogueCanPickTheSameDoor() {
         GameObject door = object(GameObjectUse.TYPE_DOOR, DOOR_LOCK, GameObjectUse.GO_FLAG_LOCKED);
-        p.learnSkill(Content.SKILL_LOCKPICKING, DOOR_SKILL - 1, 350, 1);
+        p.skills.learnSkill(Content.SKILL_LOCKPICKING, DOOR_SKILL - 1, 350, 1);
         castAt(PICK_LOCK, door);
         assertEquals(Locks.SPELL_FAILED_LOW_CASTLEVEL, refusal());
-        p.learnSkill(Content.SKILL_LOCKPICKING, DOOR_SKILL, 350, 1);
+        p.skills.learnSkill(Content.SKILL_LOCKPICKING, DOOR_SKILL, 350, 1);
         castAt(PICK_LOCK, door);
         assertEquals(GameObjectUse.STATE_ACTIVE, door.state);
-        assertEquals(DOOR_SKILL + 1, p.skillValue(Content.SKILL_LOCKPICKING), "a hard lock always teaches");
+        assertEquals(DOOR_SKILL + 1, p.skills.skillValue(Content.SKILL_LOCKPICKING), "a hard lock always teaches");
     }
 
     @Test
@@ -247,10 +247,10 @@ class LockTest extends NpcScriptFixture {
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
         castAt(OPENING, chest);
         assertEquals(SpellEngine.SPELL_FAILED_BAD_TARGETS, refusal());
-        p.learnSkill(Content.SKILL_LOCKPICKING, 350, 350, 1);
+        p.skills.learnSkill(Content.SKILL_LOCKPICKING, 350, 350, 1);
         castAt(PICK_LOCK, chest);
         assertEquals(1, lootCount());
-        assertEquals(350, p.skillValue(Content.SKILL_LOCKPICKING), "an easy lock teaches nothing");
+        assertEquals(350, p.skills.skillValue(Content.SKILL_LOCKPICKING), "an easy lock teaches nothing");
 
         GameObject open = object(GameObjectUse.TYPE_CHEST, BOX_LOCK, 0);
         castAt(OPENING, open);
@@ -269,14 +269,14 @@ class LockTest extends NpcScriptFixture {
                 "without it the client keeps the box locked for Pick Lock (TP-SL34-384)");
         assertFalse(client.saw(Opcodes.SMSG_LOOT_RESPONSE));
 
-        p.learnSkill(Content.SKILL_LOCKPICKING, BOX_SKILL, 350, 1);
+        p.skills.learnSkill(Content.SKILL_LOCKPICKING, BOX_SKILL, 350, 1);
         world.spells.rules.locks.roll((low, high) -> ALWAYS);
         cast(PICK_LOCK, SpellCastTargets.ITEM, guid);
         byte[] window = client.payload(Opcodes.SMSG_LOOT_RESPONSE);
         assertEquals(COPPER, new WowBuffer(java.util.Arrays.copyOfRange(window, 9, 13)).getU32());
         assertEquals(1, lootCount());
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, client.valuesField(guid, UpdateFields.ITEM_FIELD_FLAGS));
-        assertEquals(BOX_SKILL + 1, p.skillValue(Content.SKILL_LOCKPICKING));
+        assertEquals(BOX_SKILL + 1, p.skills.skillValue(Content.SKILL_LOCKPICKING));
         cast(PICK_LOCK, SpellCastTargets.ITEM, guid);
         assertTrue(refusal() != 0, "it is open already");
 

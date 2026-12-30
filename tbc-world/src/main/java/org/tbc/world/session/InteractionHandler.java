@@ -50,7 +50,7 @@ public final class InteractionHandler {
         }
         int skill = in.getU32();
         org.tbc.world.content.SkillRanks.forget(player, world.objectMgr.skillLineAbilities, skill, s::send);
-        player.unlearnSkill(skill);
+        player.skills.unlearnSkill(skill);
     }
 
     /** spell.md CMSG_GET_MIRRORIMAGE_DATA — SMSG_MIRRORIMAGE_DATA (CMaNGOS HandleGetMirrorimageData). */
@@ -110,7 +110,7 @@ public final class InteractionHandler {
             return;
         }
         int op = in.getU8() & 0xFF;
-        long far = player.farSightGuid();
+        long far = player.charms.farSightGuid();
         if (far == 0) {
             return;
         }
@@ -119,8 +119,8 @@ public final class InteractionHandler {
             return;
         }
         switch (op) {
-            case 0 -> player.setCameraViewGuid(0);
-            case 1 -> player.setCameraViewGuid(far);
+            case 0 -> player.charms.setCameraViewGuid(0);
+            case 1 -> player.charms.setCameraViewGuid(far);
             default -> {
             }
         }
@@ -137,10 +137,10 @@ public final class InteractionHandler {
         }
         long summoner = in.getU64();
         boolean agree = (in.getU8() & 0xFF) != 0;
-        if (!player.summonIfPossible(agree, summoner, world.nowMs())) {
+        if (!player.summonOffer.summonIfPossible(agree, summoner, world.nowMs())) {
             return;
         }
-        Teleports.teleport(world, player, player.summonMapId, player.summonX, player.summonY, player.summonZ, player.o);
+        Teleports.teleport(world, player, player.summonOffer.summonMapId, player.summonOffer.summonX, player.summonOffer.summonY, player.summonOffer.summonZ, player.o);
     }
 
     public static void gameObjectUse(WorldSession s, World world, WowBuffer in) {
@@ -161,10 +161,10 @@ public final class InteractionHandler {
             Player other = world.maps.playerByGuid(player.selection);
             if (other != null && other.session != null) {
                 other.session.send(Opcodes.SMSG_DUEL_REQUESTED, d.array());
-                player.duelOpponent = other;
-                other.duelOpponent = player;
-                player.duelArbiterGuid = guid;
-                other.duelArbiterGuid = guid;
+                player.duel.duelOpponent = other;
+                other.duel.duelOpponent = player;
+                player.duel.duelArbiterGuid = guid;
+                other.duel.duelArbiterGuid = guid;
             }
         }
         if (player.mapId == 489) {
@@ -303,11 +303,11 @@ public final class InteractionHandler {
         cd.putU32(3000);
         s.send(Opcodes.SMSG_DUEL_COUNTDOWN, cd.array());
         long started = world.nowMs();
-        player.duelCountdownStartMs = started;
-        if (player.duelOpponent != null) {
-            player.duelOpponent.duelCountdownStartMs = started;
-            if (player.duelOpponent.session != null) {
-                player.duelOpponent.session.send(Opcodes.SMSG_DUEL_COUNTDOWN, cd.array());
+        player.duel.duelCountdownStartMs = started;
+        if (player.duel.duelOpponent != null) {
+            player.duel.duelOpponent.duel.duelCountdownStartMs = started;
+            if (player.duel.duelOpponent.session != null) {
+                player.duel.duelOpponent.session.send(Opcodes.SMSG_DUEL_COUNTDOWN, cd.array());
             }
         }
     }
@@ -324,12 +324,12 @@ public final class InteractionHandler {
         if (in.remaining() >= 8) {
             in.getU64();
         }
-        Player opponent = player.duelOpponent;
+        Player opponent = player.duel.duelOpponent;
         if (opponent == null) {
             return;
         }
-        player.promoteDuel(world.nowMs());
-        if (player.duelStartedAtMs != 0) {
+        player.duel.promoteDuel(world.nowMs());
+        if (player.duel.duelStartedAtMs != 0) {
             world.forfeitDuel(player);
             return;
         }

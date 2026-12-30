@@ -20,8 +20,8 @@ class PlayerPersistTest {
         src.accountId = 1;
         src.name = "Copy";
         src.money = 9;
-        src.resting = true;
-        src.restBonus = 12.5f;
+        src.rest.resting = true;
+        src.rest.restBonus = 12.5f;
         src.deleteDateMs = 99;
         src.actionButtons[3] = 78;
         Item back = new Item(99, 25);
@@ -29,8 +29,8 @@ class PlayerPersistTest {
         Player d = PlayerPersist.copy(src);
         assertNotSame(src, d);
         assertEquals(9, d.money);
-        assertEquals(12.5f, d.restBonus);
-        assertTrue(d.resting);
+        assertEquals(12.5f, d.rest.restBonus);
+        assertTrue(d.rest.resting);
         assertEquals(99, d.deleteDateMs);
         assertEquals(78, d.actionButtons[3]);
         assertTrue(d.items.isEmpty());
@@ -142,14 +142,14 @@ class PlayerPersistTest {
     void copyWhenSkillLearnedShouldMirrorSkillInfo() {
         Player src = new Player();
         src.guid = 15;
-        src.learnSkill(164, 1, 75, 1);
+        src.skills.learnSkill(164, 1, 75, 1);
         Player d = PlayerPersist.copy(src);
-        assertTrue(d.hasSkill(164));
-        assertEquals(1, d.skillValue(164));
-        assertEquals(75, d.skillMax(164));
-        assertEquals(1, d.skillStep(164));
-        src.learnSkill(164, 50, 75, 1);
-        assertEquals(1, d.skillValue(164), "clone is independent");
+        assertTrue(d.skills.hasSkill(164));
+        assertEquals(1, d.skills.skillValue(164));
+        assertEquals(75, d.skills.skillMax(164));
+        assertEquals(1, d.skills.skillStep(164));
+        src.skills.learnSkill(164, 50, 75, 1);
+        assertEquals(1, d.skills.skillValue(164), "clone is independent");
     }
 
     @Test
@@ -203,14 +203,14 @@ class PlayerPersistTest {
         Player src = new Player();
         src.guid = 19;
         src.clazz = org.tbc.world.classless.ClasslessConfig.CLASS_CLASSLESS;
-        src.heroStats.awardGain(org.tbc.world.content.LevelStats.defaults(), 1, 1, 2);
-        assertTrue(src.heroStats.spend(0, 1));
+        src.hero.heroStats.awardGain(org.tbc.world.content.LevelStats.defaults(), 1, 1, 2);
+        assertTrue(src.hero.heroStats.spend(0, 1));
         Player d = PlayerPersist.copy(src);
-        assertEquals(src.heroStats.unspent(), d.heroStats.unspent());
-        assertEquals(1, d.heroStats.spent(0));
-        assertEquals(src.heroStats.resetCount(), d.heroStats.resetCount());
-        src.heroStats.spend(0, 1);
-        assertEquals(1, d.heroStats.spent(0), "clone is independent");
+        assertEquals(src.hero.heroStats.unspent(), d.hero.heroStats.unspent());
+        assertEquals(1, d.hero.heroStats.spent(0));
+        assertEquals(src.hero.heroStats.resetCount(), d.hero.heroStats.resetCount());
+        src.hero.heroStats.spend(0, 1);
+        assertEquals(1, d.hero.heroStats.spent(0), "clone is independent");
     }
 
     @Test

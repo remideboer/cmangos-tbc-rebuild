@@ -42,9 +42,9 @@ public final class CompanionSwing {
             Companion c = CompanionService.companionAt(owner, CompanionService.slotOfBody(owner, body));
             snap = c != null ? c.snapshot() : null;
         }
-        if (!offhand && snap != null && snap.hasNextMeleeSpellQueued()) {
-            int spellId = snap.peekNextMeleeSpellId();
-            snap.consumeNextMeleeSwing();
+        if (!offhand && snap != null && snap.nextSwing.hasNextMeleeSpellQueued()) {
+            int spellId = snap.nextSwing.peekNextMeleeSpellId();
+            snap.nextSwing.consumeNextMeleeSwing();
             SpellInfo sp = world.spells.catalog.info(spellId);
             if (sp != null) {
                 SpellPowerCost.takePower(snap, sp, null);
@@ -97,7 +97,7 @@ public final class CompanionSwing {
         if (snap == null) {
             return;
         }
-        snap.rewardRageFromHit(damage, crit, offhand);
+        snap.rageGains.rewardRageFromHit(damage, crit, offhand);
         int maxRage = snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER2);
         if (maxRage <= 0) {
             return;

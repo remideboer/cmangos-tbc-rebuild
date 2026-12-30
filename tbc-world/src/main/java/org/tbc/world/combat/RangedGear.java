@@ -62,7 +62,7 @@ public final class RangedGear {
 
     /** Player::GetWeaponForAttack without broken weapons. */
     private static Item weapon(ItemCatalog mgr, Player gear) {
-        Item weapon = gear == null ? null : gear.usable(Player.EQUIPMENT_SLOT_RANGED);
+        Item weapon = gear == null ? null : gear.durability.usable(Player.EQUIPMENT_SLOT_RANGED);
         return weapon != null && itemClass(mgr, weapon) == Player.ITEM_CLASS_WEAPON ? weapon : null;
     }
 
@@ -130,7 +130,7 @@ public final class RangedGear {
         if (weapon.maxDurability <= 0) {
             return;
         }
-        gear.durabilityPointsLoss(weapon, 1);
+        gear.durability.durabilityPointsLoss(weapon, 1);
         GearWear.show(weapon, send);
     }
 

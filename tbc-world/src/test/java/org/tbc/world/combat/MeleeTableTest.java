@@ -136,7 +136,7 @@ class MeleeTableTest {
         off.slot = Player.EQUIPMENT_SLOT_OFFHAND;
         off.itemClass = Player.ITEM_CLASS_WEAPON;
         a.items.put(1, off);
-        a.queueNextMeleeSwing();
+        a.nextSwing.queueNextMeleeSwing();
         Creature v = new Creature();
         v.level = 1;
         v.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
@@ -600,13 +600,13 @@ class MeleeTableTest {
     void tpSl12WeaponSkillValueShouldAffectMissVsNpc() {
         Player a = new Player();
         a.level = 1;
-        a.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
+        a.skills.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
         Creature v = new Creature();
         v.level = 1;
         v.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         assertEquals(4, MeleeTable.defenseSkill(v, a) - MeleeTable.weaponSkill(a, v, false));
         assertEquals(MeleeTable.Outcome.MISS, table(0.052).rollOne(a, v, 2, 2).outcome());
-        a.learnSkill(WeaponSkills.SKILL_UNARMED, 5, 5, 0);
+        a.skills.learnSkill(WeaponSkills.SKILL_UNARMED, 5, 5, 0);
         assertEquals(0, MeleeTable.defenseSkill(v, a) - MeleeTable.weaponSkill(a, v, false));
         assertEquals(MeleeTable.Outcome.DODGE, table(0.052).rollOne(a, v, 2, 2).outcome());
     }
@@ -620,10 +620,10 @@ class MeleeTableTest {
         Player v = new Player();
         v.level = 1;
         v.setHealth(100);
-        v.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 5, 0);
+        v.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, 5, 0);
         // defense 1 − creature skill 5 = −4 → miss 5 − 0.16 = 4.84%; roll 0.048 is miss
         assertEquals(MeleeTable.Outcome.MISS, table(0.048).rollOne(a, v, 2, 2).outcome());
-        v.learnSkill(WeaponSkills.SKILL_DEFENSE, 5, 5, 0);
+        v.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 5, 5, 0);
         // At cap: miss 5%; roll 0.051 clears miss → creature 5% crit
         assertEquals(MeleeTable.Outcome.CRIT, table(0.051).rollOne(a, v, 2, 2).outcome());
     }
@@ -644,7 +644,7 @@ class MeleeTableTest {
     void clawsShouldAlwaysBeFullySkilled() {
         Player a = new Player();
         a.level = 40;
-        a.setSkill(0, org.tbc.world.content.WeaponSkills.SKILL_UNARMED, 1, 200);
+        a.skills.setSkill(0, org.tbc.world.content.WeaponSkills.SKILL_UNARMED, 1, 200);
         Creature v = new Creature();
         assertEquals(1, MeleeTable.weaponSkill(a, v, false));
         a.attackTimes.form(2_500);
@@ -664,10 +664,10 @@ class MeleeTableTest {
     void weaponSkillWhenVsPlayerShouldUseSkillMax() {
         Player a = new Player();
         a.level = 1;
-        a.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
+        a.skills.learnSkill(WeaponSkills.SKILL_UNARMED, 1, 5, 0);
         Player v = new Player();
         v.level = 1;
-        v.learnSkill(WeaponSkills.SKILL_DEFENSE, 2, 5, 0);
+        v.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 2, 5, 0);
         assertEquals(5, MeleeTable.weaponSkill(a, v, false));
         assertEquals(5, MeleeTable.defenseSkill(v, a));
     }
@@ -805,9 +805,9 @@ class MeleeTableTest {
         character.items.put(1, off);
         assertEquals(plain + 0.19, MeleeTable.missChance(body, v, false), 0.0001);
         assertEquals(plain + 0.19, MeleeTable.missChance(body, v, true), 0.0001);
-        character.queueNextMeleeSwing();
+        character.nextSwing.queueNextMeleeSwing();
         assertEquals(plain, MeleeTable.missChance(body, v, false), 0.0001);
-        character.consumeNextMeleeSwing();
+        character.nextSwing.consumeNextMeleeSwing();
         body.totem = true;
         assertEquals(plain, MeleeTable.missChance(body, v, false), 0.0001);
     }
@@ -852,23 +852,23 @@ class MeleeTableTest {
     void theSkillOfACompanionCountsWithinLimits() {
         Player character = new Player();
         character.level = 20;
-        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 100, 100);
-        character.setSkill(1, WeaponSkills.SKILL_DEFENSE, 100, 100);
+        character.skills.setSkill(0, WeaponSkills.SKILL_UNARMED, 100, 100);
+        character.skills.setSkill(1, WeaponSkills.SKILL_DEFENSE, 100, 100);
         Creature body = leveled(20);
         body.representedCharacter = character;
         Creature v = leveled(20);
         double trained = MeleeTable.missChance(body, v, false);
-        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 90, 100);
+        character.skills.setSkill(0, WeaponSkills.SKILL_UNARMED, 90, 100);
         double less = MeleeTable.missChance(body, v, false);
         assertTrue(less > trained);
-        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 1, 100);
+        character.skills.setSkill(0, WeaponSkills.SKILL_UNARMED, 1, 100);
         double least = MeleeTable.missChance(body, v, false);
         assertTrue(least > less);
-        character.setSkill(0, WeaponSkills.SKILL_UNARMED, 75, 100);
+        character.skills.setSkill(0, WeaponSkills.SKILL_UNARMED, 75, 100);
         assertEquals(least, MeleeTable.missChance(body, v, false), 0.0001);
         character.attackTimes.form(2_500);
         assertEquals(trained, MeleeTable.missChance(body, v, false), 0.0001, "claws need no training");
-        character.setSkill(1, WeaponSkills.SKILL_DEFENSE, 1, 100);
+        character.skills.setSkill(1, WeaponSkills.SKILL_DEFENSE, 1, 100);
         assertEquals(90, MeleeTable.defenseSkill(body, v));
         assertEquals(100, MeleeTable.defenseSkill(body, new Player()));
         assertEquals(1, MeleeTable.defenseSkill(character, v), "a player has no such limit");

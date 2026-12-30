@@ -40,7 +40,7 @@ class GatherNodeTest {
         World world = World.inMemory();
         Sink sink = login(world);
         Player p = sink.session.player();
-        p.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
+        p.skills.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
         p.spells.add(HERB_GATHERING);
         world.spells.catalog.putTemplate(HERB_GATHERING, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 5f,
                 0, 0, 0, 0,
@@ -79,7 +79,7 @@ class GatherNodeTest {
         assertEquals(1, b.getU8());
         b.getU8();
         assertEquals(Content.ITEM_REFRESHING_SPRING_WATER, b.getU32());
-        assertEquals(2, p.skillValue(Content.SKILL_HERBALISM));
+        assertEquals(2, p.skills.skillValue(Content.SKILL_HERBALISM));
         WowBuffer release = new WowBuffer(8);
         release.putU64(go.guid);
         sink.session.handle(world, Opcodes.CMSG_LOOT_RELEASE, release.array());
@@ -128,7 +128,7 @@ class GatherNodeTest {
         cast.putU32(SpellCastTargets.GAMEOBJECT);
         cast.putPackedGuid(go.guid);
         sink.session.handle(world, Opcodes.CMSG_CAST_SPELL, cast.array());
-        assertEquals(0, p.skillValue(Content.SKILL_HERBALISM));
+        assertEquals(0, p.skills.skillValue(Content.SKILL_HERBALISM));
         assertTrue(go.spawned);
         assertFalse(sink.opcodes.contains(Opcodes.SMSG_LOOT_RESPONSE));
     }

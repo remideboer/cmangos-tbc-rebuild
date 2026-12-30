@@ -3,6 +3,7 @@ package org.tbc.world.content;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiConsumer;
+
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.ReputationMgr;
@@ -41,7 +42,7 @@ public final class ReputationGains {
         if (faction == 0) {
             return;
         }
-        float percent = percent(p, bounty.value(), p.factionReputationGainBonus(faction)) * fifths(p.level, level) / 5;
+        float percent = percent(p, bounty.value(), p.reputationGains.factionReputationGainBonus(faction)) * fifths(p.level, level) / 5;
         int amount = (int) (gain(bounty.value(), percent, p.reputations.rules().ratesOf(faction).kill()) * share);
         if (p.reputations.rank(faction) <= bounty.maxRank()) {
             give(p, faction, amount, false, send);
@@ -80,7 +81,7 @@ public final class ReputationGains {
 
     /** Auras in percent: they add to a gain and soften a loss. */
     private static float percent(Player p, int value, int bonus) {
-        int auras = p.reputationGainBonus() + bonus;
+        int auras = p.reputationGains.reputationGainBonus() + bonus;
         return Math.max(0, 100 + (value > 0 ? auras : -auras));
     }
 

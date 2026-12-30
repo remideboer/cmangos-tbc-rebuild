@@ -78,8 +78,8 @@ class TestAccountTest {
         world.testers.refreshAtStart(world);
         Player p = world.characters.enumAccount(client(TESTER).session().account().id(), world.objectMgr).stream()
                 .filter(c -> c.name.equals("Execute")).findFirst().orElseThrow();
-        assertEquals(340, p.skillValue(186));
-        assertEquals(375, p.skillMax(186));
+        assertEquals(340, p.skills.skillValue(186));
+        assertEquals(375, p.skills.skillMax(186));
     }
 
     @Test
@@ -121,7 +121,7 @@ class TestAccountTest {
         assertEquals(HEROIC_STRIKE, WowClientDouble.u32le(bar, 72 * 4), "battle stance bar");
         assertEquals(HEROIC_STRIKE, WowClientDouble.u32le(bar, 84 * 4), "defensive stance bar");
         Player p = client.session().player();
-        assertEquals(350, p.skillValue(SKILL_SWORDS));
+        assertEquals(350, p.skills.skillValue(SKILL_SWORDS));
         assertEquals(5000, p.getInt(UpdateFields.PLAYER_FIELD_COINAGE));
         assertEquals(p.maxHealth(), p.health());
         assertEquals(-8900f, p.x, 0.01f);
@@ -198,12 +198,12 @@ class TestAccountTest {
             WowClientDouble client = client(TESTER);
             client.login(world, guid("Execute"));
             Player p = client.session().player();
-            assertEquals(1, p.skillValue(SKILL_SWORDS));
-            assertEquals(5, p.skillMax(SKILL_SWORDS));
-            assertEquals(350, p.skillValue(54), "maces are trained");
+            assertEquals(1, p.skills.skillValue(SKILL_SWORDS));
+            assertEquals(5, p.skills.skillMax(SKILL_SWORDS));
+            assertEquals(350, p.skills.skillValue(54), "maces are trained");
             client = client(TESTER);
             client.login(world, guid("Turnin"));
-            assertEquals(1, client.session().player().skillValue(SKILL_SWORDS), "5 is the maximum of a low level too");
+            assertEquals(1, client.session().player().skills.skillValue(SKILL_SWORDS), "5 is the maximum of a low level too");
         } finally {
             FreeEquipment.setEnabled(false);
         }
@@ -375,7 +375,7 @@ class TestAccountTest {
         assertEquals(350, p.getInt(UpdateFields.PLAYER_XP));
         assertTrue(p.spells.contains(Content.SPELL_BATTLE_SHOUT));
         assertFalse(p.spells.contains(Content.SPELL_BATTLE_SHOUT_RANK2), "the Hero still has to buy this one");
-        assertTrue(p.heroStats.unspent() > 0);
+        assertTrue(p.hero.heroStats.unspent() > 0);
     }
 
     /** TC-4.1 on c5d0cfce: the arrows were in the bag and the client answered every shot with "Ammo needs to be in the paper doll". */

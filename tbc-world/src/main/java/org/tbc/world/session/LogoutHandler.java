@@ -24,9 +24,9 @@ public final class LogoutHandler {
         Player player = s.player();
         int fallMask = MovementInfo.MOVEFLAG_FALLING | MovementInfo.MOVEFLAG_FALLINGFAR;
         boolean cant = player.inCombat
-                || player.duelOpponent != null
+                || player.duel.duelOpponent != null
                 || (player.movement.moveFlags & fallMask) != 0;
-        boolean inst = player.resting
+        boolean inst = player.rest.resting
                 || player.taxiPath != 0
                 || s.account().gmlevel() >= world.config.instantLogout();
         WowBuffer b = new WowBuffer(5);

@@ -6,6 +6,7 @@ import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -453,7 +454,7 @@ class ContentTest {
 
         p.rewardedQuests.clear();
         content.acceptQuest(p, map, quest(willem.guid, Content.QUEST_A_THREAT_WITHIN), () -> 0L, this::capture);
-        p.level = Player.MAX_LEVEL;
+        p.level = Experience.MAX_LEVEL;
         int moneyBefore = p.money;
         ops.clear();
         last.clear();
@@ -851,7 +852,7 @@ class ContentTest {
         try {
             p.clazz = ClasslessConfig.CLASS_CLASSLESS;
             p.level = 12;
-            p.xp = 150;
+            p.experience.xp = 150;
             p.rewardedQuests.add(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON);
             Creature trainer = spawn(Content.NPC_LLANE_BESHERE, 0, 0);
             content.gossipHello(p, map, u64(trainer.guid), this::capture);

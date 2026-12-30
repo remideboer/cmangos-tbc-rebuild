@@ -18,7 +18,7 @@ class PlayerExpertiseRatingTest {
         Player player = level70();
         // TBC L70: ~3.9423 rating per expertise → 16 rating → 4 points (trunc).
         player.setInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_EXPERTISE, 16);
-        player.updateExpertise();
+        player.weaponPower.updateExpertise();
         assertEquals(4, player.getInt(UpdateFields.PLAYER_EXPERTISE));
         assertEquals(4, player.getInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE));
     }
@@ -27,7 +27,7 @@ class PlayerExpertiseRatingTest {
     void updateExpertiseWhenRatingPlusAuraShouldSum() {
         Player player = level70();
         player.setInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_EXPERTISE, 16);
-        player.applyExpertiseMod(5, true);
+        player.weaponPower.applyExpertiseMod(5, true);
         assertEquals(9, player.getInt(UpdateFields.PLAYER_EXPERTISE));
         assertEquals(9, player.getInt(UpdateFields.PLAYER_OFFHAND_EXPERTISE));
     }
@@ -35,7 +35,7 @@ class PlayerExpertiseRatingTest {
     @Test
     void updateExpertiseWhenZeroRatingShouldKeepAuraOnly() {
         Player player = level70();
-        player.applyExpertiseMod(3, true);
+        player.weaponPower.applyExpertiseMod(3, true);
         assertEquals(3, player.getInt(UpdateFields.PLAYER_EXPERTISE));
     }
 

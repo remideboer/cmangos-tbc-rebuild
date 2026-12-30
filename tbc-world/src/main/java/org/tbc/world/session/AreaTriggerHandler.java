@@ -2,6 +2,7 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Rest;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.AuraRemoval;
@@ -33,8 +34,8 @@ final class AreaTriggerHandler {
         }
         // MiscHandler: tavern → SetRestType(IN_TAVERN); do not overwrite city rest.
         if (world.objectMgr.isTavernAreaTrigger(trigger)) {
-            if (player.restType != Player.REST_TYPE_IN_CITY) {
-                player.setRestType(Player.REST_TYPE_IN_TAVERN, trigger);
+            if (player.rest.restType != Rest.REST_TYPE_IN_CITY) {
+                player.rest.setRestType(Rest.REST_TYPE_IN_TAVERN, trigger);
             }
             return;
         }

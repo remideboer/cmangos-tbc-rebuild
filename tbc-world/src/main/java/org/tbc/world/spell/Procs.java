@@ -260,7 +260,7 @@ public final class Procs {
             return true;
         }
         boolean shield = rule.itemClass() == Player.ITEM_CLASS_ARMOR;
-        Item item = owner.usable(shield || hand == Unit.OFF_ATTACK ? Player.EQUIPMENT_SLOT_OFFHAND
+        Item item = owner.durability.usable(shield || hand == Unit.OFF_ATTACK ? Player.EQUIPMENT_SLOT_OFFHAND
                 : hand == Unit.RANGED_ATTACK ? Player.EQUIPMENT_SLOT_RANGED : Player.EQUIPMENT_SLOT_MAINHAND);
         ItemTemplate t = item == null || e.objectMgr() == null ? null : e.objectMgr().item(item.entry);
         return t != null && t.itemClass == rule.itemClass() && (1 << t.subClass & rule.subClasses()) != 0;

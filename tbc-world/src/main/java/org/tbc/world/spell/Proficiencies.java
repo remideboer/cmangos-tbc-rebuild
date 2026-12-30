@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
@@ -46,7 +47,7 @@ public final class Proficiencies {
         tell(p, Player.ITEM_CLASS_WEAPON, free ? FreeEquipment.ALL_WEAPONS : p.weaponProficiency());
         tell(p, Player.ITEM_CLASS_ARMOR, free ? FreeEquipment.ALL_ARMOR : p.armorProficiency());
         if (free) {
-            p.updateSkillsForLevel();
+            p.skills.updateSkillsForLevel();
         }
     }
 
@@ -74,7 +75,7 @@ public final class Proficiencies {
         List<Integer> buttons = new ArrayList<>();
         List<Integer> fields = FreeEquipment.takeUp(p, buttons);
         if (learned) {
-            fields.addAll(p.updateSkillsForLevel());
+            fields.addAll(p.skills.updateSkillsForLevel());
         }
         if (p.session == null) {
             return;

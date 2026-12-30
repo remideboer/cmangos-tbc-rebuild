@@ -123,7 +123,7 @@ public final class TrainerHandler {
         b.putU32(listed.size());
         for (TrainerSpell s : listed) {
             int state = TrainerService.state(p, s, mgr);
-            if (paysXp && state == TRAINER_SPELL_GREEN && p.xp < HeroTrainer.spellPrice(s, mgr)) {
+            if (paysXp && state == TRAINER_SPELL_GREEN && p.experience.xp < HeroTrainer.spellPrice(s, mgr)) {
                 state = TRAINER_SPELL_RED;
             }
             int reqAb0 = s.reqAbility0();
@@ -285,7 +285,7 @@ public final class TrainerHandler {
         boolean hero = HeroTrainer.active(p, npc, world.objectMgr);
         int cost = copperCost(p, npc, row, hero, world.objectMgr);
         int xpPrice = hero && HeroTrainerXp.paysXp(p) ? HeroTrainer.spellPrice(row, world.objectMgr) : 0;
-        if (p.money < cost || p.xp < xpPrice) {
+        if (p.money < cost || p.experience.xp < xpPrice) {
             return;
         }
         if (hero && HeroTrainerXp.tierOf(HeroTrainer.requiredLevel(row, world.objectMgr))
@@ -353,15 +353,15 @@ public final class TrainerHandler {
         if (row.primaryProfessionFirstRank()) {
             int skill = skillForProfessionSpell(spell);
             if (skill != 0) {
-                p.learnSkill(skill, 1, 75, 1);
+                p.skills.learnSkill(skill, 1, 75, 1);
             }
         }
-        if (spell == SPELL_APPRENTICE_BLACKSMITH && !p.hasSkill(SKILL_BLACKSMITHING)) {
-            p.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
+        if (spell == SPELL_APPRENTICE_BLACKSMITH && !p.skills.hasSkill(SKILL_BLACKSMITHING)) {
+            p.skills.learnSkill(SKILL_BLACKSMITHING, 1, 75, 1);
         }
         int gather = gatherSkill(world, spell);
-        if (gather != 0 && p.skillValue(gather) < 1) {
-            p.learnSkill(gather, 1, 75, 1);
+        if (gather != 0 && p.skills.skillValue(gather) < 1) {
+            p.skills.learnSkill(gather, 1, 75, 1);
         }
     }
 

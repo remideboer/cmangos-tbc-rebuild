@@ -83,7 +83,7 @@ class ProcsTest extends NpcScriptFixture {
         Item trinket = wear(TRINKET_SLOT_1, TRINKET, LINE);
         trinket.maxDurability = 50;
         trinket.durability = 50;
-        p.durabilityPointsLoss(trinket, 50);
+        p.durability.durabilityPointsLoss(trinket, 50);
         run(100);
         client.clear();
         world.meleeHit(p, foe);

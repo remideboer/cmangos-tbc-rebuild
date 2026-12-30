@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Recovery;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
@@ -49,7 +50,7 @@ class AuraEngineModHealthRegenPercentTest {
         eng.apply(player, player, REGEN_PCT);
         // Baseline OOC: spirit 22 * gtOCTRegenHP(mage L1) * 2 s ≈ 3.49 → +3 → 23.
         // With +100%: ×2 → +6 → 26.
-        player.regenerateAll(Player.REGEN_TIME_FULL);
+        player.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertEquals(26, player.health());
     }
 

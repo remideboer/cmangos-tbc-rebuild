@@ -7,6 +7,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Rest;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -753,7 +754,7 @@ class Slice06P0Test {
         WowClientDouble client = new WowClientDouble();
         client.connect(ACC);
         Player created = world.characters.create(ACC.id(), "Dinger", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
-        created.xp = 397;
+        created.experience.xp = 397;
         world.characters.save(created);
         client.login(world, created.guid);
         Player p = client.session().player();
@@ -1003,15 +1004,15 @@ class Slice06P0Test {
         WowBuffer at = new WowBuffer(4);
         at.putU32(562);
         client.handle(world, Opcodes.CMSG_AREATRIGGER, at.array());
-        assertEquals(Player.REST_TYPE_IN_TAVERN, p.restType);
-        assertTrue((p.getInt(UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING) != 0);
+        assertEquals(Rest.REST_TYPE_IN_TAVERN, p.rest.restType);
+        assertTrue((p.getInt(UpdateFields.PLAYER_FLAGS) & Rest.PLAYER_FLAGS_RESTING) != 0);
         client.heartbeat(world,
-                Content.GOLDSHIRE_X + Player.INN_LEAVE_RADIUS + 5f,
+                Content.GOLDSHIRE_X + Rest.INN_LEAVE_RADIUS + 5f,
                 Content.GOLDSHIRE_Y,
                 Content.GOLDSHIRE_Z,
                 0);
-        assertEquals(Player.REST_TYPE_NO, p.restType);
-        assertEquals(0, p.getInt(UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_RESTING);
+        assertEquals(Rest.REST_TYPE_NO, p.rest.restType);
+        assertEquals(0, p.getInt(UpdateFields.PLAYER_FLAGS) & Rest.PLAYER_FLAGS_RESTING);
     }
 
     /**
@@ -1026,7 +1027,7 @@ class Slice06P0Test {
         Player created = world.characters.create(ACC.id(), "Rested", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player p = client.session().player();
-        p.setRestBonus(100f);
+        p.rest.setRestBonus(100f);
         client.clear();
         Creature c = killKobold(world, client, p);
         byte[] log = client.payload(Opcodes.SMSG_LOG_XPGAIN);
@@ -1034,9 +1035,9 @@ class Slice06P0Test {
         assertEquals(6, WowClientDouble.u32le(log, 8));
         assertEquals(0, log[12]);
         assertEquals(3, WowClientDouble.u32le(log, 13));
-        assertEquals(97f, p.restBonus, 0.01f);
+        assertEquals(97f, p.rest.restBonus, 0.01f);
         assertEquals(97, client.valuesField(p.guid, UpdateFields.PLAYER_REST_STATE_EXPERIENCE));
-        assertEquals(Player.REST_STATE_RESTED,
+        assertEquals(Rest.REST_STATE_RESTED,
                 (client.valuesField(p.guid, UpdateFields.PLAYER_BYTES_2) >>> 24) & 0xFF);
     }
 

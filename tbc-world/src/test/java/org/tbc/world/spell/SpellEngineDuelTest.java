@@ -32,13 +32,13 @@ class SpellEngineDuelTest {
         SpellInfo duel = new SpellInfo(
                 7266, SpellEngine.EFFECT_DUEL, 0, 0, 0, 0, 0, 0f, 21680);
         eng.apply(caster, target, duel);
-        GameObject flag = caster.duelFlag();
+        GameObject flag = caster.duel.duelFlag();
         assertNotNull(flag);
         assertEquals(21680, flag.entry);
         assertEquals(5f, flag.x, 0.01f);
         assertEquals(0f, flag.y, 0.01f);
-        assertEquals(target, caster.duelOpponent);
-        assertEquals(caster, target.duelOpponent);
+        assertEquals(target, caster.duel.duelOpponent);
+        assertEquals(caster, target.duel.duelOpponent);
         WowBuffer b = new WowBuffer(SpellMiscPackets.encodeDuelRequested(flag.guid, caster.guid));
         assertEquals(flag.guid, b.getU64());
         assertEquals(caster.guid, b.getU64());
@@ -54,22 +54,22 @@ class SpellEngineDuelTest {
         caster.guid = 3;
         Player target = new Player();
         eng.apply(caster, new Creature(), duel);
-        assertNull(caster.duelOpponent);
+        assertNull(caster.duel.duelOpponent);
         eng.apply(new Creature(), target, duel);
         eng.apply(caster, caster, duel);
-        assertNull(caster.duelOpponent);
+        assertNull(caster.duel.duelOpponent);
         SpellInfo none = new SpellInfo(
                 7266, SpellEngine.EFFECT_DUEL, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(caster, target, none);
-        assertNull(caster.duelOpponent);
-        caster.duelOpponent = target;
+        assertNull(caster.duel.duelOpponent);
+        caster.duel.duelOpponent = target;
         eng.apply(caster, target, duel);
-        assertNull(caster.duelFlag());
-        caster.duelOpponent = null;
+        assertNull(caster.duel.duelFlag());
+        caster.duel.duelOpponent = null;
         Player busy = new Player();
-        busy.duelOpponent = new Player();
+        busy.duel.duelOpponent = new Player();
         eng.apply(caster, busy, duel);
-        assertNull(caster.duelOpponent);
+        assertNull(caster.duel.duelOpponent);
         PlayerEffects.duel(null, target, 21680);
         PlayerEffects.duel(caster, null, 21680);
     }

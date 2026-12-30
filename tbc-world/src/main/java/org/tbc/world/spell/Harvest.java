@@ -89,7 +89,7 @@ public final class Harvest {
         if ((c.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE) == 0) {
             return SPELL_FAILED_TARGET_UNSKINNABLE;
         }
-        int skill = p.skillTotal(Skinning.skillFor(e.wiring().objectMgr(), c));
+        int skill = p.skills.skillTotal(Skinning.skillFor(e.wiring().objectMgr(), c));
         int required = Skinning.required(c, skill);
         if (required > skill) {
             return Locks.SPELL_FAILED_LOW_CASTLEVEL;
@@ -107,7 +107,7 @@ public final class Harvest {
         if (t == null || t.disenchantId == 0) {
             return SPELL_FAILED_CANT_BE_DISENCHANTED;
         }
-        return t.requiredDisenchantSkill > p.skillTotal(SKILL_ENCHANTING) ? Locks.SPELL_FAILED_LOW_CASTLEVEL : 0;
+        return t.requiredDisenchantSkill > p.skills.skillTotal(SKILL_ENCHANTING) ? Locks.SPELL_FAILED_LOW_CASTLEVEL : 0;
     }
 
     private static int prospectError(ObjectMgr mgr, Player p, SpellCastTargets targets) {
@@ -115,7 +115,7 @@ public final class Harvest {
         if (t == null || (t.flags & ITEM_FLAG_IS_PROSPECTABLE) == 0 || !mgr.loot.prospected.containsKey(t.entry)) {
             return SPELL_FAILED_CANT_BE_PROSPECTED;
         }
-        if (t.requiredSkillRank > p.skillTotal(Content.SKILL_JEWELCRAFTING)) {
+        if (t.requiredSkillRank > p.skills.skillTotal(Content.SKILL_JEWELCRAFTING)) {
             return Locks.SPELL_FAILED_LOW_CASTLEVEL;
         }
         return WeaponEnchants.carried(p, targets.itemGuid).count < ORES ? SPELL_FAILED_NEED_MORE_ITEMS : 0;
@@ -138,10 +138,10 @@ public final class Harvest {
             return;
         }
         if (sp.effect() == SpellEngine.EFFECT_DISENCHANT) {
-            p.updateCraftSkill(sp.id(), world.spells.skillLineAbilities(), world.spells.craftSkillRoll());
+            p.skills.updateCraftSkill(sp.id(), world.spells.skillLineAbilities(), world.spells.craftSkillRoll());
             send.accept(Opcodes.SMSG_LOOT_RESPONSE, LootBag.disenchant(world, p, it));
         } else if (sp.effect() == SpellEngine.EFFECT_PROSPECTING) {
-            p.updateGatherSkill(Content.SKILL_JEWELCRAFTING, p.skillValue(Content.SKILL_JEWELCRAFTING),
+            p.skills.updateGatherSkill(Content.SKILL_JEWELCRAFTING, p.skills.skillValue(Content.SKILL_JEWELCRAFTING),
                     world.objectMgr.item(it.entry).requiredSkillRank, 1, world.spells.craftSkillRoll());
             send.accept(Opcodes.SMSG_LOOT_RESPONSE, LootBag.prospect(world, p, it));
         }

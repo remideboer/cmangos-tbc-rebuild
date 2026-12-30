@@ -119,9 +119,9 @@ public final class Conditions {
             case Condition.REPUTATION_AT_LEAST -> p.reputations.rank(c.value1()) >= c.value2();
             case Condition.REPUTATION_AT_MOST -> p.reputations.rank(c.value1()) <= c.value2();
             case Condition.TEAM -> p.team == c.value1();
-            case Condition.SKILL -> p.hasSkill(c.value1()) && p.skillValue(c.value1()) >= c.value2();
-            case Condition.SKILL_BELOW -> c.value2() == 1 ? !p.hasSkill(c.value1())
-                    : p.hasSkill(c.value1()) && p.skillValue(c.value1()) < c.value2();
+            case Condition.SKILL -> p.skills.hasSkill(c.value1()) && p.skills.skillValue(c.value1()) >= c.value2();
+            case Condition.SKILL_BELOW -> c.value2() == 1 ? !p.skills.hasSkill(c.value1())
+                    : p.skills.hasSkill(c.value1()) && p.skills.skillValue(c.value1()) < c.value2();
             case Condition.ARGENT_DAWN_COMMISSION -> Arrays.stream(ARGENT_DAWN).anyMatch(p::hasAura);
             case Condition.QUEST_REWARDED -> p.rewardedQuests.contains(c.value1());
             case Condition.QUEST_TAKEN -> questTaken(p, c.value1(), c.value2());

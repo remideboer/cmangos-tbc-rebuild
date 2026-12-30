@@ -88,7 +88,7 @@ class InvisibilityTest extends NpcScriptFixture {
         run(1_200);
         assertTrue(sees(elekk));
         assertEquals(60 * 256, client.valuesField(p.guid, UpdateFields.PLAYER_BYTES_3) & 0xFFFE);
-        assertTrue(p.drunkValue() >= 12_800);
+        assertTrue(p.drunkenness.drunkValue() >= 12_800);
         client.clear();
         Drink.soberUp(map, p, world.nowMs());
         for (int i = 0; i < 12; i++) {

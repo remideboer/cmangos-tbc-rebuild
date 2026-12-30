@@ -19,36 +19,36 @@ class ClasslessCombatSkillMaxTest {
     @Test
     void giveXpWhenHeroDingsShouldRaiseCombatSkillMaxByFive() {
         Player p = heroWithCombatSkillsAtLevel(1);
-        assertEquals(5, p.skillMax(WeaponSkills.SKILL_SWORDS));
-        assertEquals(5, p.skillMax(WeaponSkills.SKILL_DEFENSE));
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_SWORDS));
+        assertEquals(5, p.skills.skillMax(WeaponSkills.SKILL_SWORDS));
+        assertEquals(5, p.skills.skillMax(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_SWORDS));
 
-        p.giveXp(400, null);
+        p.experience.giveXp(400, null);
         assertEquals(2, p.level);
-        assertEquals(10, p.skillMax(WeaponSkills.SKILL_SWORDS));
-        assertEquals(10, p.skillMax(WeaponSkills.SKILL_DEFENSE));
-        assertEquals(1, p.skillValue(WeaponSkills.SKILL_SWORDS));
+        assertEquals(10, p.skills.skillMax(WeaponSkills.SKILL_SWORDS));
+        assertEquals(10, p.skills.skillMax(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(1, p.skills.skillValue(WeaponSkills.SKILL_SWORDS));
 
-        p.learnSkill(WeaponSkills.SKILL_SWORDS, 5, p.skillMax(WeaponSkills.SKILL_SWORDS), 0);
+        p.skills.learnSkill(WeaponSkills.SKILL_SWORDS, 5, p.skills.skillMax(WeaponSkills.SKILL_SWORDS), 0);
         int need = p.getInt(UpdateFields.PLAYER_NEXT_LEVEL_XP);
-        p.giveXp(need, null);
+        p.experience.giveXp(need, null);
         assertEquals(3, p.level);
-        assertEquals(15, p.skillMax(WeaponSkills.SKILL_SWORDS));
-        assertEquals(5, p.skillValue(WeaponSkills.SKILL_SWORDS));
+        assertEquals(15, p.skills.skillMax(WeaponSkills.SKILL_SWORDS));
+        assertEquals(5, p.skills.skillValue(WeaponSkills.SKILL_SWORDS));
     }
 
     @Test
     void ensureStartingProficienciesWhenHeroAboveLevelOneShouldRefreshCombatSkillMax() {
         Player p = heroWithCombatSkillsAtLevel(1);
-        assertEquals(5, p.skillMax(WeaponSkills.SKILL_SWORDS));
-        p.learnSkill(WeaponSkills.SKILL_SWORDS, 3, 5, 0);
+        assertEquals(5, p.skills.skillMax(WeaponSkills.SKILL_SWORDS));
+        p.skills.learnSkill(WeaponSkills.SKILL_SWORDS, 3, 5, 0);
         p.level = 10;
 
         ClasslessCharacterPolicy.ensureStartingProficiencies(p);
 
-        assertEquals(50, p.skillMax(WeaponSkills.SKILL_SWORDS));
-        assertEquals(50, p.skillMax(WeaponSkills.SKILL_DEFENSE));
-        assertEquals(3, p.skillValue(WeaponSkills.SKILL_SWORDS));
+        assertEquals(50, p.skills.skillMax(WeaponSkills.SKILL_SWORDS));
+        assertEquals(50, p.skills.skillMax(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(3, p.skills.skillValue(WeaponSkills.SKILL_SWORDS));
     }
 
     private static Player heroWithCombatSkillsAtLevel(int level) {

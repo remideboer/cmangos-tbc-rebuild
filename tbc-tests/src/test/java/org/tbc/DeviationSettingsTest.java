@@ -144,7 +144,7 @@ class DeviationSettingsTest extends NpcScriptFixture {
             buy(trainer, APPRENTICES[i]);
             assertEquals(9 - i, places());
         }
-        assertTrue(p.hasSkill(BLACKSMITHING) && p.hasSkill(LEATHERWORKING) && p.hasSkill(ALCHEMY));
+        assertTrue(p.skills.hasSkill(BLACKSMITHING) && p.skills.hasSkill(LEATHERWORKING) && p.skills.hasSkill(ALCHEMY));
     }
 
     /** TP-SL34-1015 */
@@ -161,7 +161,7 @@ class DeviationSettingsTest extends NpcScriptFixture {
         assertEquals(0, places());
         assertEquals(new Row(TrainerHandler.TRAINER_SPELL_RED, 1, 0), list(trainer).get(APPRENTICES[2]));
         buy(trainer, APPRENTICES[2]);
-        assertFalse(p.hasSkill(ALCHEMY));
+        assertFalse(p.skills.hasSkill(ALCHEMY));
 
         WowBuffer unlearn = new WowBuffer(4);
         unlearn.putU32(BLACKSMITHING);
@@ -169,7 +169,7 @@ class DeviationSettingsTest extends NpcScriptFixture {
         client.handle(world, Opcodes.CMSG_UNLEARN_SKILL, unlearn.array());
         assertEquals(1, places());
         buy(trainer, APPRENTICES[2]);
-        assertTrue(p.hasSkill(ALCHEMY));
+        assertTrue(p.skills.hasSkill(ALCHEMY));
     }
 
     /** TP-SL34-1016 */
@@ -207,19 +207,19 @@ class DeviationSettingsTest extends NpcScriptFixture {
     void aNewCharacterStartsWithOrWithoutProfessions() {
         world.objectMgr.createSkills.add(new CreateSkill(0, 0, CreateSecondaries.SKILL_RIDING, 300));
         Player with = made("Withall", 3);
-        assertEquals(75, with.skillValue(CreateSecondaries.SKILL_RIDING));
-        assertTrue(with.hasSkill(Content.SKILL_COOKING) && with.hasSkill(Content.SKILL_SKINNING));
+        assertEquals(75, with.skills.skillValue(CreateSecondaries.SKILL_RIDING));
+        assertTrue(with.skills.hasSkill(Content.SKILL_COOKING) && with.skills.hasSkill(Content.SKILL_SKINNING));
 
         Deviation.STARTING_PROFESSIONS.set(false);
         Player without = made("Without", 3);
         for (int skill : new int[] {CreateSecondaries.SKILL_RIDING, Content.SKILL_COOKING, Content.SKILL_FIRST_AID,
                 Content.SKILL_FISHING, Content.SKILL_SKINNING}) {
-            assertFalse(without.hasSkill(skill), "skill " + skill);
+            assertFalse(without.skills.hasSkill(skill), "skill " + skill);
         }
         assertFalse(without.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE));
         assertTrue(without.spells.contains(TravelDonkey.SPELL), "has a setting of its own");
         CreateSecondaries.grant(with);
-        assertTrue(with.hasSkill(Content.SKILL_COOKING), "who has it keeps it");
+        assertTrue(with.skills.hasSkill(Content.SKILL_COOKING), "who has it keeps it");
     }
 
     private Player made(String name, int clazz) {
@@ -229,8 +229,8 @@ class DeviationSettingsTest extends NpcScriptFixture {
     /** TP-SL34-1020 */
     @Test
     void oreBecomesCoinOnlyWithTheSetting() {
-        p.learnSkill(Content.SKILL_MINING, 375, 375, 5);
-        p.learnSkill(BLACKSMITHING, 375, 375, 5);
+        p.skills.learnSkill(Content.SKILL_MINING, 375, 375, 5);
+        p.skills.learnSkill(BLACKSMITHING, 375, 375, 5);
         p.setMoney(0);
         GameObject forge = new GameObject();
         forge.guid = 0xF110000000000001L;

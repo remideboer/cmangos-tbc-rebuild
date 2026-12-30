@@ -507,7 +507,7 @@ public final class SpellEngine {
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
         if (rules.nextSwing(spellId)) {
             int bonus = Math.max(1, SpellMods.value(this, caster, sp, 0, (sp.minDmg() + sp.maxDmg()) / 2));
-            caster.queueNextMeleeSpell(spellId, castCount, bonus);
+            caster.nextSwing.queueNextMeleeSpell(spellId, castCount, bonus);
             startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id(), castCount, 0, targets));
             return true;
         }

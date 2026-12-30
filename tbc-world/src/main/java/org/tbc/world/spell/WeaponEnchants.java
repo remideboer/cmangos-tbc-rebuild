@@ -297,7 +297,7 @@ public final class WeaponEnchants {
     /** The weapon of a companion that gets {@code sp}: one without such an enchant, else the one that loses it first. */
     public Item toImbue(SpellEngine e, Player character, SpellInfo sp) {
         Fits needed = fits.get(sp.id());
-        return Stream.of(Player.EQUIPMENT_SLOT_MAINHAND, Player.EQUIPMENT_SLOT_OFFHAND).map(character::usable)
+        return Stream.of(Player.EQUIPMENT_SLOT_MAINHAND, Player.EQUIPMENT_SLOT_OFFHAND).map(character.durability::usable)
                 .filter(item -> item != null && item.itemClass == Player.ITEM_CLASS_WEAPON)
                 .filter(item -> needed == null || e.objectMgr().item(item.entry) == null
                         || needed.covers(e.objectMgr().item(item.entry)))
@@ -437,7 +437,7 @@ public final class WeaponEnchants {
             long nowMs, BiConsumer<Integer, byte[]> send) {
         Player character = Procs.character(attacker);
         Item weapon = character == null ? null
-                : character.usable(offhand ? Player.EQUIPMENT_SLOT_OFFHAND : Player.EQUIPMENT_SLOT_MAINHAND);
+                : character.durability.usable(offhand ? Player.EQUIPMENT_SLOT_OFFHAND : Player.EQUIPMENT_SLOT_MAINHAND);
         if (weapon == null || character.attackTimes.claws()) {
             return;
         }

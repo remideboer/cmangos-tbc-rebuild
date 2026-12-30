@@ -26,7 +26,7 @@ class SpellEngineOpenLockItemTest {
                 3366, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, crate.flags & Content.ITEM_DYNFLAG_UNLOCKED);
-        assertEquals(10, caster.lastOpenLockLootGuid());
+        assertEquals(10, caster.lootWindows.lastOpenLockLootGuid());
         WowBuffer b = new WowBuffer(SpellLootPackets.encodeOpenLockLoot(crate.guid));
         assertEquals(10, b.getU64());
         assertEquals(2, b.getU8());
@@ -42,10 +42,10 @@ class SpellEngineOpenLockItemTest {
         SpellInfo opening = new SpellInfo(
                 3366, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
-        assertEquals(0, caster.lastOpenLockLootGuid());
+        assertEquals(0, caster.lootWindows.lastOpenLockLootGuid());
         Item crate = new Item(10, Content.ITEM_DENTED_CRATE);
         eng.apply(new Creature(), new Creature(), opening);
         assertEquals(0, crate.flags);
-        assertEquals(0, caster.lastOpenLockLootGuid());
+        assertEquals(0, caster.lootWindows.lastOpenLockLootGuid());
     }
 }

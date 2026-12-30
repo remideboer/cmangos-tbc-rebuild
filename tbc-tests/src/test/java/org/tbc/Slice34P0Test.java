@@ -58,7 +58,7 @@ class Slice34P0Test {
     void tpSl34ExecuteDealsRageScaledDamageAndEmptiesRage() {
         Creature c = target(10_000, 1_900);
         learn(EXECUTE);
-        p.setRage(500);
+        p.rageGains.setRage(500);
         client.clear();
         client.castSpell(world, EXECUTE, 1, c.guid);
         assertEquals(125 + 105, damageLogged(EXECUTE_DAMAGE));
@@ -76,7 +76,7 @@ class Slice34P0Test {
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, RAGE);
         world.spells.rules.put(25236, new SpellRules.Row(4, 0x20000000L, 2, 2.1f, 0f, 70, 0));
         learn(25236);
-        p.setRage(1000);
+        p.rageGains.setRage(1000);
         client.clear();
         client.castSpell(world, 25236, 1, c.guid);
         assertEquals(925 + 1784, damageLogged(EXECUTE_DAMAGE));
@@ -87,12 +87,12 @@ class Slice34P0Test {
     void tpSl34ExecuteAboveTwentyPercentShouldFailWithTargetAuraState() {
         Creature c = target(10_000, 2_000);
         learn(EXECUTE);
-        p.setRage(500);
+        p.rageGains.setRage(500);
         client.clear();
         client.castSpell(world, EXECUTE, 1, c.guid);
         assertEquals(0x6A, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
         assertFalse(client.saw(Opcodes.SMSG_SPELL_GO));
-        assertEquals(500, p.rage());
+        assertEquals(500, p.rageGains.rage());
         assertEquals(2_000, c.health());
     }
 
@@ -118,7 +118,7 @@ class Slice34P0Test {
         p.level = 1;
         Creature c = target(1_000, 100);
         learn(EXECUTE);
-        p.setRage(200);
+        p.rageGains.setRage(200);
         client.clear();
         client.castSpell(world, EXECUTE, 1, c.guid);
         assertFalse(c.alive());
@@ -179,7 +179,7 @@ class Slice34P0Test {
         world.spells.catalog.putTemplate(100, SpellEngine.EFFECT_CHARGE, 0, 1, 0, 1, 1, 25f, 0, 0, 15_000, 0,
                 DUMMY, 0, 90, 90, 0, 0, 0, 0, 0, 0);
         learn(100);
-        p.setRage(0);
+        p.rageGains.setRage(0);
         Creature c = target(5_000, 5_000);
         client.clear();
         client.castSpell(world, 100, 1, c.guid);
@@ -284,7 +284,7 @@ class Slice34P0Test {
         client.castSpell(world, 5938, 2, c.guid);
         assertEquals(50, damageLogged(5940));
         assertEquals(4_950, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_HEALTH));
-        assertEquals(1, p.comboPoints);
+        assertEquals(1, p.combo.comboPoints);
     }
 
     /** TP-SL34-036: a white hit sets off the poison on that weapon, and a poison that kills pays out. */

@@ -7,6 +7,7 @@ import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Skills;
 import org.tbc.world.loot.LootBag;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -93,7 +94,7 @@ public final class Fishing {
         if (!throwsBobber(e, sp)) {
             return 0;
         }
-        Item pole = p.usable(Player.EQUIPMENT_SLOT_MAINHAND);
+        Item pole = p.durability.usable(Player.EQUIPMENT_SLOT_MAINHAND);
         if (pole == null || pole.itemClass != Player.ITEM_CLASS_WEAPON
                 || pole.subClass != WeaponSkills.ITEM_SUBCLASS_WEAPON_FISHING_POLE) {
             return WeaponEnchants.SPELL_FAILED_EQUIPPED_ITEM_CLASS;
@@ -197,7 +198,7 @@ public final class Fishing {
     /** GameObject::Use. A school gives its fish whatever the skill (SkillFail.Possible.FishingPool). */
     private void reelIn(World world, Player p, Line line, BiConsumer<Integer, byte[]> send) {
         int[] areas = waters.areas(p, line.bobber.x, line.bobber.y);
-        int spare = p.skillTotal(Content.SKILL_FISHING) - required(world.objectMgr.loot.fishingSkill, areas);
+        int spare = p.skills.skillTotal(Content.SKILL_FISHING) - required(world.objectMgr.loot.fishingSkill, areas);
         boolean hooked = spare >= 0 && spare + 5 >= between.applyAsInt(1, 100);
         GameObject school = school(line);
         practise(p);
@@ -248,8 +249,8 @@ public final class Fishing {
     }
 
     private void practise(Player p) {
-        int steps = Player.fishingStepsNeededToLevelUp(p.skillValue(Content.SKILL_FISHING));
-        p.updateFishingSkill(() -> between.applyAsInt(0, steps));
+        int steps = Skills.fishingStepsNeededToLevelUp(p.skills.skillValue(Content.SKILL_FISHING));
+        p.skills.updateFishingSkill(() -> between.applyAsInt(0, steps));
     }
 
     /** Loot::Release: the bobber goes; a school goes after a few catches and comes back later. */

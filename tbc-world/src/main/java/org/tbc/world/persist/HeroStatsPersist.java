@@ -33,10 +33,10 @@ final class HeroStatsPersist {
         if (!saved.knows(guid, STATS.name())) {
             ensureTable(c);
         }
-        saved.write(c, STATS, guid, List.of(List.of(p.heroStats.unspent(),
-                p.heroStats.spent(HeroStatAllocation.STR), p.heroStats.spent(HeroStatAllocation.AGI),
-                p.heroStats.spent(HeroStatAllocation.STA), p.heroStats.spent(HeroStatAllocation.INTELLECT),
-                p.heroStats.spent(HeroStatAllocation.SPI), p.heroStats.resetCount())));
+        saved.write(c, STATS, guid, List.of(List.of(p.hero.heroStats.unspent(),
+                p.hero.heroStats.spent(HeroStatAllocation.STR), p.hero.heroStats.spent(HeroStatAllocation.AGI),
+                p.hero.heroStats.spent(HeroStatAllocation.STA), p.hero.heroStats.spent(HeroStatAllocation.INTELLECT),
+                p.hero.heroStats.spent(HeroStatAllocation.SPI), p.hero.heroStats.resetCount())));
     }
 
     /** CREATE and ALTER TABLE commit the open transaction in MySQL, so only when something is really missing. */
@@ -91,28 +91,28 @@ final class HeroStatsPersist {
                 ps.setInt(1, Guid.low(p.guid));
                 rs = ps.executeQuery();
             } catch (Exception e2) {
-                p.heroStats.backfillUnspent(ls, p.race, p.level);
+                p.hero.heroStats.backfillUnspent(ls, p.race, p.level);
                 org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);
                 return;
             }
             if (!rs.next()) {
-                p.heroStats.backfillUnspent(ls, p.race, p.level);
+                p.hero.heroStats.backfillUnspent(ls, p.race, p.level);
             } else {
-                p.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
+                p.hero.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
                         rs.getInt("sta"), rs.getInt("inte"), rs.getInt("spi"), 0);
             }
             org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);
             return;
         }
         if (!rs.next()) {
-            p.heroStats.backfillUnspent(ls, p.race, p.level);
+            p.hero.heroStats.backfillUnspent(ls, p.race, p.level);
         } else {
             int resets = 0;
             try {
                 resets = rs.getInt("reset_count");
             } catch (Exception ignored) {
             }
-            p.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
+            p.hero.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
                     rs.getInt("sta"), rs.getInt("inte"), rs.getInt("spi"), resets);
         }
         org.tbc.world.classless.ClasslessCharacterPolicy.applyStartingStats(p, ls);

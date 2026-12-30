@@ -7,6 +7,7 @@ import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
@@ -316,7 +317,7 @@ public final class PetCare {
     /** Pet::SetRequiredXpForNextLoyaltyLevel: the experience that it wants to see before it trusts its owner more. */
     static int needed(SpellEngine e, Player owner, Pet pet) {
         return pet.loyalty >= BEST_FRIEND || e.objectMgr() == null ? 0
-                : e.objectMgr().levelStats.xpForLevel(Math.min(owner.level, Player.MAX_LEVEL - 1)) / 20;
+                : e.objectMgr().levelStats.xpForLevel(Math.min(owner.level, Experience.MAX_LEVEL - 1)) / 20;
     }
 
     /** A beast that was just tamed: what it can do already is paid from points that it does not have yet. */

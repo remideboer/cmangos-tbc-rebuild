@@ -76,7 +76,7 @@ class SpellEngineEffectGuardsTest {
         SpellEngine eng = new SpellEngine();
         Player rogue = new Player();
         UnitEffects.addComboPoints(rogue, null, 2);
-        assertEquals(0, rogue.comboPoints());
+        assertEquals(0, rogue.combo.comboPoints());
     }
 
     @Test
@@ -95,7 +95,7 @@ class SpellEngineEffectGuardsTest {
         SpellInfo ritual = new SpellInfo(
                 7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
         eng.apply(null, target, ritual);
-        assertEquals(0, target.summonerGuid);
+        assertEquals(0, target.summonOffer.summonerGuid);
         assertEquals(0, SpellMiscPackets.encodeSummonRequest(null, 1).length);
     }
 
@@ -277,9 +277,9 @@ class SpellEngineEffectGuardsTest {
         SpellInfo eagle = new SpellInfo(
                 6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, focus, eagle);
-        assertEquals(0L, p.farSightGuid());
+        assertEquals(0L, p.charms.farSightGuid());
         PlayerEffects.addFarsight(null, 8L);
-        assertEquals(0L, p.farSightGuid());
+        assertEquals(0L, p.charms.farSightGuid());
     }
 
     private static Player livingPlayer() {

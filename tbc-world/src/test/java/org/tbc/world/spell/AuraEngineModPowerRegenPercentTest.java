@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Recovery;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 
@@ -51,7 +52,7 @@ class AuraEngineModPowerRegenPercentTest {
         Player player = mageLowMana();
         eng.apply(player, player, MANA_PCT);
         // Baseline OOC: ~3.689/s * 2 s → +7 → 107. With +100%: ×2 → +14 → 114.
-        player.regenerateAll(Player.REGEN_TIME_FULL);
+        player.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertEquals(114, player.power());
     }
 

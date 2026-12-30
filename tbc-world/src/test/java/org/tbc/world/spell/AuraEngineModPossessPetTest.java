@@ -53,7 +53,7 @@ class AuraEngineModPossessPetTest {
         assertTrue(body.hasAura(1002));
         assertEquals(Unit.UNIT_FLAG_POSSESSED,
                 body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_POSSESSED);
-        assertEquals(petGuid, caster.charmGuid());
+        assertEquals(petGuid, caster.charms.charmGuid());
         WowBuffer ctrl = new WowBuffer(sink.last.get(Opcodes.SMSG_CLIENT_CONTROL_UPDATE));
         assertEquals(petGuid, ctrl.getPackedGuid());
         assertEquals(1, ctrl.getU8());
@@ -81,7 +81,7 @@ class AuraEngineModPossessPetTest {
         eng.auras().unapply(caster, body, EYES);
 
         assertEquals(0, body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_POSSESSED);
-        assertEquals(0L, caster.charmGuid());
+        assertEquals(0L, caster.charms.charmGuid());
         WowBuffer ctrl = new WowBuffer(sink.last.get(Opcodes.SMSG_CLIENT_CONTROL_UPDATE));
         assertEquals(petGuid, ctrl.getPackedGuid());
         assertEquals(0, ctrl.getU8());
@@ -99,14 +99,14 @@ class AuraEngineModPossessPetTest {
         npc.setHealth(100);
         eng.apply(caster, npc, EYES);
         assertEquals(0, npc.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_POSSESSED);
-        assertEquals(0L, caster.charmGuid());
+        assertEquals(0L, caster.charms.charmGuid());
 
         Creature deadPet = new Creature();
         deadPet.guid = 3L;
         deadPet.pet = true;
         deadPet.setHealth(0);
         eng.apply(caster, deadPet, EYES);
-        assertEquals(0L, caster.charmGuid());
+        assertEquals(0L, caster.charms.charmGuid());
 
         Creature other = new Creature();
         other.guid = 4L;

@@ -38,15 +38,15 @@ final class PlayerTick {
             player.nextTimeSyncMs = world.nowMs() + 10_000;
         }
         if (player.alive()) {
-            int[] regen = player.regenerateAll(diff);
+            int[] regen = player.recovery.regenerateAll(diff);
             if (regen.length > 0) {
                 Broadcaster.ownValues(player, regen);
                 org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(s, regen);
             }
-            Broadcaster.ownValues(player, player.updateRestBonus(world.nowMs() / 1000));
+            Broadcaster.ownValues(player, player.rest.updateRestBonus(world.nowMs() / 1000));
         }
-        if (player.duelCountdownStartMs != 0 && world.nowMs() >= player.duelCountdownStartMs + 3000) {
-            player.promoteDuel(world.nowMs());
+        if (player.duel.duelCountdownStartMs != 0 && world.nowMs() >= player.duel.duelCountdownStartMs + 3000) {
+            player.duel.promoteDuel(world.nowMs());
         }
         PlayerCombatTick.swings(s, world);
         NearbyReveal.lookAround(s, world);

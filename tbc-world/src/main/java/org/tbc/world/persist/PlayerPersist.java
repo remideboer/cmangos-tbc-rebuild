@@ -43,7 +43,7 @@ public final class PlayerPersist {
         d.money = src.money;
         d.talentResetCost = src.talentResetCost;
         d.talentResetSec = src.talentResetSec;
-        d.xp = src.xp;
+        d.experience.xp = src.experience.xp;
         d.cinematic = src.cinematic;
         d.atLogin = src.atLogin;
         d.difficulty = src.difficulty;
@@ -64,11 +64,11 @@ public final class PlayerPersist {
         d.lineupIndex = src.lineupIndex;
         d.lineupSet = src.lineupSet;
         d.online = src.online;
-        d.resting = src.resting;
-        d.restBonus = src.restBonus;
-        d.logoutTimeSec = src.logoutTimeSec;
-        d.restType = src.restType;
-        d.innTriggerId = src.innTriggerId;
+        d.rest.resting = src.rest.resting;
+        d.rest.restBonus = src.rest.restBonus;
+        d.rest.logoutTimeSec = src.rest.logoutTimeSec;
+        d.rest.restType = src.rest.restType;
+        d.rest.innTriggerId = src.rest.innTriggerId;
         d.deleteDateMs = src.deleteDateMs;
         d.watchedFaction = src.watchedFaction;
         d.reputations.copyFrom(src.reputations);
@@ -113,7 +113,7 @@ public final class PlayerPersist {
         d.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, Math.max(1, src.maxHealth()));
         d.setInt(UpdateFields.UNIT_FIELD_POWER1, src.getInt(UpdateFields.UNIT_FIELD_POWER1));
         d.setInt(UpdateFields.UNIT_FIELD_POWER4, src.getInt(UpdateFields.UNIT_FIELD_POWER4));
-        d.rememberPoolsOf(src);
+        d.pools.rememberPoolsOf(src);
         copySkills(src, d);
         copyExploredZones(src, d);
         copyAuras(src, d);

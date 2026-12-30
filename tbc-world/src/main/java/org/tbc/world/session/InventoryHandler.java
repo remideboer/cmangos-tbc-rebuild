@@ -8,6 +8,7 @@ import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.combat.GearFields;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Outfit;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -64,23 +65,23 @@ public final class InventoryHandler {
         boolean srcEquip = srcSlot >= 0 && srcSlot < Player.EQUIPMENT_SLOT_END;
         boolean dstEquip = dstSlot >= 0 && dstSlot < Player.EQUIPMENT_SLOT_END;
         if (srcEquip) {
-            p.setVisibleItemSlot(srcSlot, p.itemAt(0, srcSlot));
+            p.outfit.setVisibleItemSlot(srcSlot, p.itemAt(0, srcSlot));
         }
         if (dstEquip) {
-            p.setVisibleItemSlot(dstSlot, p.itemAt(0, dstSlot));
+            p.outfit.setVisibleItemSlot(dstSlot, p.itemAt(0, dstSlot));
         }
         if (!srcEquip && !dstEquip) {
             return fields;
         }
-        p.refreshSheath();
+        p.outfit.refreshSheath();
         int extra = (srcEquip ? 1 : 0) + (dstEquip ? 1 : 0) + 1;
         int[] all = Arrays.copyOf(fields, fields.length + extra);
         int i = fields.length;
         if (srcEquip) {
-            all[i++] = Player.visibleItemEntryField(srcSlot);
+            all[i++] = Outfit.visibleItemEntryField(srcSlot);
         }
         if (dstEquip) {
-            all[i++] = Player.visibleItemEntryField(dstSlot);
+            all[i++] = Outfit.visibleItemEntryField(dstSlot);
         }
         all[i] = UpdateFields.UNIT_FIELD_BYTES_2;
         return all;

@@ -15,12 +15,12 @@ public final class Drink {
     }
 
     public static void soberUp(GameMap map, Player p, long nowMs) {
-        if (p.drunkValue() == 0) {
-            p.soberAtMs = 0;
-        } else if (p.soberAtMs == 0) {
-            p.soberAtMs = nowMs + EVERY_MS;
-        } else if (nowMs >= p.soberAtMs) {
-            p.soberAtMs = nowMs + EVERY_MS;
+        if (p.drunkenness.drunkValue() == 0) {
+            p.drunkenness.soberAtMs = 0;
+        } else if (p.drunkenness.soberAtMs == 0) {
+            p.drunkenness.soberAtMs = nowMs + EVERY_MS;
+        } else if (nowMs >= p.drunkenness.soberAtMs) {
+            p.drunkenness.soberAtMs = nowMs + EVERY_MS;
             change(map, p, -A_LITTLE);
         }
     }
@@ -28,7 +28,7 @@ public final class Drink {
     /** The client blurs the screen by PLAYER_BYTES_3. */
     private static void change(GameMap map, Player p, int by) {
         SheetDiff look = SheetDiff.of(p);
-        p.setDrunkValue(p.drunkValue() + by);
+        p.drunkenness.setDrunkValue(p.drunkenness.drunkValue() + by);
         look.send(map);
     }
 }

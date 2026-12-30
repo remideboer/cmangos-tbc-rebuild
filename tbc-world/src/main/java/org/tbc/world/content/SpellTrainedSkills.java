@@ -59,7 +59,7 @@ public final class SpellTrainedSkills {
             } else if (e.learnOnGet() != LEARN_ON_GET_RACE_OR_CLASS) {
                 continue;
             }
-            if (p.hasSkill(skillId) || !obtainable(p, e)) {
+            if (p.skills.hasSkill(skillId) || !obtainable(p, e)) {
                 continue;
             }
             int value;
@@ -76,7 +76,7 @@ public final class SpellTrainedSkills {
             } else {
                 continue;
             }
-            p.learnSkill(skillId, value, max, 0);
+            p.skills.learnSkill(skillId, value, max, 0);
             addSlotFields(p, skillId, fields);
         }
         return fields;

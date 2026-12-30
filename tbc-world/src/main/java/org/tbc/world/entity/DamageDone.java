@@ -10,11 +10,6 @@ import java.util.ArrayList;
  */
 public final class DamageDone {
     private final Unit unit;
-
-    DamageDone(Unit unit) {
-        this.unit = unit;
-    }
-
     /** SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS — [creatureTypeMask, amount]. */
     private final java.util.ArrayList<int[]> flatSpellDamageVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE — GetTotalAuraModifier on victim. */
@@ -41,6 +36,10 @@ public final class DamageDone {
     private final java.util.ArrayList<int[]> meleeApVersusMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS — GetTotalAuraModifierByMiscMask in MeleeDamageBonusDone. */
     private final java.util.ArrayList<int[]> rangedApVersusMods = new java.util.ArrayList<>();
+
+    DamageDone(Unit unit) {
+        this.unit = unit;
+    }
 
     /** CMaNGOS SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS apply/unapply. */
     public void applyFlatSpellDamageVersusMod(int creatureTypeMask, int amount, boolean apply) {

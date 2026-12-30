@@ -106,8 +106,8 @@ class LearningTest extends NpcScriptFixture {
     @Test
     void trainerWhenAProfessionIsBoughtShouldGiveTheSkillAndWhatEveryBeginnerCanMake() {
         buy(alchemist(), APPRENTICE);
-        assertEquals(1, p.skillValue(ALCHEMY));
-        assertEquals(75, p.skillMax(ALCHEMY));
+        assertEquals(1, p.skills.skillValue(ALCHEMY));
+        assertEquals(75, p.skills.skillMax(ALCHEMY));
         assertTrue(p.spells.contains(MINOR_HEALING_POTION));
         assertEquals(2, client.opcodes.stream().filter(o -> o == Opcodes.SMSG_LEARNED_SPELL).count());
     }
@@ -116,18 +116,18 @@ class LearningTest extends NpcScriptFixture {
     void trainerWhenTheNextRankIsBoughtShouldRaiseTheCapAndKeepTheSkill() {
         Creature trainer = alchemist();
         buy(trainer, APPRENTICE);
-        p.learnSkill(ALCHEMY, 60, 75, 1);
+        p.skills.learnSkill(ALCHEMY, 60, 75, 1);
         buy(trainer, JOURNEYMAN);
-        assertEquals(60, p.skillValue(ALCHEMY));
-        assertEquals(150, p.skillMax(ALCHEMY));
+        assertEquals(60, p.skills.skillValue(ALCHEMY));
+        assertEquals(150, p.skills.skillMax(ALCHEMY));
         assertTrue(client.saw(Opcodes.SMSG_SUPERCEDED_SPELL), "one Alchemy in the book");
         assertTrue(SkillRanks.raise(p, ALCHEMY, 1).isEmpty(), "a lower rank takes nothing away");
-        assertEquals(150, p.skillMax(ALCHEMY));
+        assertEquals(150, p.skills.skillMax(ALCHEMY));
     }
 
     @Test
     void recipeWhenReadShouldTeachAndBeGone() {
-        p.learnSkill(ALCHEMY, 60, 75, 1);
+        p.skills.learnSkill(ALCHEMY, 60, 75, 1);
         read(recipe());
         assertTrue(p.spells.contains(ELIXIR));
         assertEquals(ELIXIR, firstWord(Opcodes.SMSG_LEARNED_SPELL));
@@ -136,7 +136,7 @@ class LearningTest extends NpcScriptFixture {
 
     @Test
     void recipeWhenAlreadyKnownShouldStayInTheBag() {
-        p.learnSkill(ALCHEMY, 60, 75, 1);
+        p.skills.learnSkill(ALCHEMY, 60, 75, 1);
         p.spells.add(ELIXIR);
         read(recipe());
         assertEquals(Learning.SPELL_FAILED_SPELL_LEARNED, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
@@ -146,16 +146,16 @@ class LearningTest extends NpcScriptFixture {
     @Test
     void npcWhenItTeachesByASpellShouldTellTheClientAndRaiseTheRank() {
         teaches(ARTISAN_FIRST_AID, FIRST_AID_ARTISAN_RANK);
-        p.learnSkill(Content.SKILL_FIRST_AID, 225, 225, 3);
+        p.skills.learnSkill(Content.SKILL_FIRST_AID, 225, 225, 3);
         Creature doctor = npc(85, 2);
         client.clear();
         world.sendEventAiCast(map, doctor, p, ARTISAN_FIRST_AID);
         assertEquals(FIRST_AID_ARTISAN_RANK, firstWord(Opcodes.SMSG_LEARNED_SPELL));
-        assertEquals(225, p.skillValue(Content.SKILL_FIRST_AID));
-        assertEquals(300, p.skillMax(Content.SKILL_FIRST_AID));
+        assertEquals(225, p.skills.skillValue(Content.SKILL_FIRST_AID));
+        assertEquals(300, p.skills.skillMax(Content.SKILL_FIRST_AID));
         LearningEffects.skillStep(p, Content.SKILL_FIRST_AID, 5);
-        assertEquals(225, p.skillValue(Content.SKILL_FIRST_AID));
-        assertEquals(375, p.skillMax(Content.SKILL_FIRST_AID));
+        assertEquals(225, p.skills.skillValue(Content.SKILL_FIRST_AID));
+        assertEquals(375, p.skills.skillMax(Content.SKILL_FIRST_AID));
     }
 
     @Test
@@ -165,11 +165,11 @@ class LearningTest extends NpcScriptFixture {
         b.putU32(ALCHEMY);
         client.clear();
         client.handle(world, Opcodes.CMSG_UNLEARN_SKILL, b.array());
-        assertFalse(p.hasSkill(ALCHEMY));
+        assertFalse(p.skills.hasSkill(ALCHEMY));
         assertFalse(p.spells.contains(APPRENTICE) || p.spells.contains(MINOR_HEALING_POTION));
         assertTrue(client.saw(Opcodes.SMSG_REMOVED_SPELL));
         SkillRanks.known(p, catalog);
-        assertFalse(p.hasSkill(ALCHEMY), "nothing brings it back at the next login");
+        assertFalse(p.skills.hasSkill(ALCHEMY), "nothing brings it back at the next login");
     }
 
     @Test
@@ -177,17 +177,17 @@ class LearningTest extends NpcScriptFixture {
         p.spells.add(APPRENTICE);
         p.spells.add(JOURNEYMAN);
         SkillRanks.known(p, catalog);
-        assertEquals(150, p.skillMax(ALCHEMY));
+        assertEquals(150, p.skills.skillMax(ALCHEMY));
         assertTrue(p.spells.contains(MINOR_HEALING_POTION));
     }
 
     @Test
     void ridingWhenTheTableNamesStepThreeHundredShouldStillLetTheRiderRide() {
-        p.learnSkill(CreateSecondaries.SKILL_RIDING, 1, 5, 300);
+        p.skills.learnSkill(CreateSecondaries.SKILL_RIDING, 1, 5, 300);
         CreateSecondaries.grant(p);
-        assertEquals(75, p.skillValue(CreateSecondaries.SKILL_RIDING));
+        assertEquals(75, p.skills.skillValue(CreateSecondaries.SKILL_RIDING));
         assertFalse(SkillRanks.raise(p, CreateSecondaries.SKILL_RIDING, 2).isEmpty());
-        assertEquals(150, p.skillValue(CreateSecondaries.SKILL_RIDING), "riding is known at once");
+        assertEquals(150, p.skills.skillValue(CreateSecondaries.SKILL_RIDING), "riding is known at once");
         assertTrue(SkillRanks.raise(p, 99, 1).isEmpty());
         assertTrue(SkillRanks.raise(p, ALCHEMY, 0).isEmpty());
         assertTrue(SkillRanks.raise(p, ALCHEMY, 17).isEmpty());

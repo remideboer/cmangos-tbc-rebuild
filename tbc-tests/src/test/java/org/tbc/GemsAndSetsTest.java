@@ -176,7 +176,7 @@ class GemsAndSetsTest extends NpcScriptFixture {
         carry(HELMET + 20, 4);
         run(100);
         assertEquals(power, p.totalAttackPowerValue(), 0.01f);
-        p.learnSkill(197, 1, 300, 0);
+        p.skills.learnSkill(197, 1, 300, 0);
         p.gearStale = true;
         run(100);
         assertEquals(power, p.totalAttackPowerValue(), 0.01f, "skill 1 of 300");

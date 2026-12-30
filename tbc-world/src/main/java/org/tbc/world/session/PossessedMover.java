@@ -24,7 +24,7 @@ final class PossessedMover {
 
     /** CMSG_SET_ACTIVE_MOVER: raw guid. */
     static void named(Player player, long guid) {
-        player.possessedMover = guid != 0L && player.steers(guid) ? guid : 0L;
+        player.charms.possessedMover = guid != 0L && player.charms.steers(guid) ? guid : 0L;
     }
 
     /**
@@ -32,12 +32,12 @@ final class PossessedMover {
      * can send a few more of those; they count for nobody, or the player would jump to where the creature was.
      */
     static boolean moved(World world, Player player, int opcode, MovementInfo m) {
-        if (player.possessedMover == 0L) {
+        if (player.charms.possessedMover == 0L) {
             return false;
         }
         GameMap map = world.map(player.mapId, player.instanceId);
-        Creature body = map.creatures.get(player.possessedMover);
-        if (body == null || !player.steers(body.guid) || !body.alive() || !MapCoords.valid(m.x, m.y, m.z, m.o)
+        Creature body = map.creatures.get(player.charms.possessedMover);
+        if (body == null || !player.charms.steers(body.guid) || !body.alive() || !MapCoords.valid(m.x, m.y, m.z, m.o)
                 || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & NOT_BY_CLIENT) != 0) {
             return true;
         }

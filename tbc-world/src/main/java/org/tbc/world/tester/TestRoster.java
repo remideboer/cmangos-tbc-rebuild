@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.Codes;
 import org.tbc.world.classless.ClasslessConfig;
-import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.PlayerNames;
 import org.yaml.snakeyaml.Yaml;
 
@@ -122,8 +122,8 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
         String name = name(String.valueOf(m.get("name")));
         int race = id(RACES, m, "race", name);
         int clazz = id(CLASSES, m, "class", name);
-        int level = number(m.get("level"), Player.MAX_LEVEL).intValue();
-        if (level < 1 || level > Player.MAX_LEVEL) {
+        int level = number(m.get("level"), Experience.MAX_LEVEL).intValue();
+        if (level < 1 || level > Experience.MAX_LEVEL) {
             throw new IllegalArgumentException(name + ": level " + level);
         }
         Map<?, ?> near = m.get("near") instanceof Map<?, ?> n ? n : Map.of();

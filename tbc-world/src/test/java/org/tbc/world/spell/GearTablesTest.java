@@ -73,7 +73,7 @@ class GearTablesTest {
         assertEquals(List.of(901), sets.spells(p, 7, 3));
         assertEquals(List.of(900, 901), sets.spells(p, 7, 4));
         assertEquals(List.of(), sets.spells(p, 8, 4));
-        p.setSkill(0, 164, 300, 375);
+        p.skills.setSkill(0, 164, 300, 375);
         assertEquals(List.of(900, 901), sets.spells(p, 8, 4));
         assertEquals(List.of(), sets.spells(p, 9, 4));
     }

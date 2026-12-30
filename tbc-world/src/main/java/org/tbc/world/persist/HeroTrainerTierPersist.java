@@ -23,7 +23,7 @@ final class HeroTrainerTierPersist {
 
     static void write(Connection c, Player p, SavedRows saved) throws SQLException {
         int guid = Guid.low(p.guid);
-        Map<Integer, Integer> tiers = p.heroTrainerTiers.all();
+        Map<Integer, Integer> tiers = p.hero.heroTrainerTiers.all();
         if (!saved.knows(guid, TIERS.name())) {
             if (tiers.isEmpty() && (!ClasslessCharacterPolicy.isClassless(p) || !hasTable(c))) {
                 return;
@@ -50,7 +50,7 @@ final class HeroTrainerTierPersist {
                 }
             }
         }
-        p.heroTrainerTiers.replaceWith(tiers);
+        p.hero.heroTrainerTiers.replaceWith(tiers);
     }
 
     /** CREATE TABLE commits the open save in MySQL, so only when it is really missing. */

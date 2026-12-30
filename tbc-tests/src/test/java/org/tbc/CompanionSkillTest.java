@@ -27,8 +27,8 @@ class CompanionSkillTest extends NpcScriptFixture {
         world.characters.save(alt);
         world.companions.summon(world, p, "Rookie");
         take();
-        snap.learnSkill(WeaponSkills.SKILL_UNARMED, 1, LEVEL * 5, 0);
-        snap.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, LEVEL * 5, 0);
+        snap.skills.learnSkill(WeaponSkills.SKILL_UNARMED, 1, LEVEL * 5, 0);
+        snap.skills.learnSkill(WeaponSkills.SKILL_DEFENSE, 1, LEVEL * 5, 0);
         snap.level = LEVEL;
         body.level = LEVEL;
         body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 5_000);
@@ -78,11 +78,11 @@ class CompanionSkillTest extends NpcScriptFixture {
     }
 
     private int weapon() {
-        return snap.skillValue(snap.weaponSkillIdForAttack(0));
+        return snap.skills.skillValue(snap.skills.weaponSkillIdForAttack(0));
     }
 
     private int defense() {
-        return snap.skillValue(WeaponSkills.SKILL_DEFENSE);
+        return snap.skills.skillValue(WeaponSkills.SKILL_DEFENSE);
     }
 
     private void take() {

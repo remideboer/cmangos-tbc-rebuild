@@ -9,18 +9,16 @@ import java.util.ArrayList;
  * <p>Changes when: something new works on speed, or the auras for it add up in another way.
  */
 public final class Speeds {
-    private final Unit unit;
-
-    Speeds(Unit unit) {
-        this.unit = unit;
-    }
-
     /** Unit.cpp baseMoveSpeed[MOVE_RUN]. */
     public static final float BASE_RUN_SPEED = 7.0f;
     /** Unit.cpp baseMoveSpeed[MOVE_SWIM]. */
     public static final float BASE_SWIM_SPEED = 4.722222f;
     /** Unit.cpp baseMoveSpeed[MOVE_FLIGHT]. */
     public static final float BASE_FLIGHT_SPEED = 7.0f;
+    public static final float BASE_WALK_SPEED = 2.5f;
+    /** Percent from which something is meant to get along faster: Aspect of the Cheetah, Ghost Wolf, Travel Form, Sprint. */
+    private static final int TRAVELS_FASTER = 30;
+    private final Unit unit;
     /** SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS — GetTotalAuraMultiplier when mounted. */
     private final java.util.ArrayList<Integer> mountedSpeedAlwaysMods = new java.util.ArrayList<>();
     /** SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK — GetMaxPositiveAuraModifier non_stack when mounted. */
@@ -51,17 +49,18 @@ public final class Speeds {
     private int safeFallBonus;
     /** CMaNGOS m_speed_rate[MOVE_RUN]; default 1.0. */
     float runSpeedRate = 1.0f;
-    public static final float BASE_WALK_SPEED = 2.5f;
     private float walkSpeed = BASE_WALK_SPEED;
     /** Custom: the part of the running speed that is left on foot at peace; 1 = all of it. */
     private float footPace = 1.0f;
-    /** Percent from which something is meant to get along faster: Aspect of the Cheetah, Ghost Wolf, Travel Form, Sprint. */
-    private static final int TRAVELS_FASTER = 30;
     /** CMaNGOS m_speed_rate[MOVE_SWIM]; default 1.0. */
     private float swimSpeedRate = 1.0f;
     private float flightSpeedRate = 1.0f;
     /** Classless unproficient-armor move-speed penalty (negative percent points, e.g. -15). */
     private float equipmentSpeedPenaltyPct;
+
+    Speeds(Unit unit) {
+        this.unit = unit;
+    }
 
     /** Something makes it run slower. */
     public boolean slowed() {

@@ -104,7 +104,7 @@ class SpiritRegenTest extends NpcScriptFixture {
     /** In a fight, and it has just spent mana. Without an enemy the fight is over after every step. */
     private void fighting(Creature body) {
         body.inCombat = true;
-        p.companions[0].snapshot().noteManaUse();
+        p.companions[0].snapshot().recovery.noteManaUse();
         pass();
     }
 

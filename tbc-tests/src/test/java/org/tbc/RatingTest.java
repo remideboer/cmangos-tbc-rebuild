@@ -135,7 +135,7 @@ class RatingTest extends NpcScriptFixture {
         wear(RING, FINGER, DODGE, 189);
         assertEquals(dodge + 9.99f, shown(UpdateFields.PLAYER_DODGE_PERCENTAGE), 0.01f);
         wear(RING, FINGER, DEFENSE, 237);
-        int unlearned = Math.max(0, p.skillMax(95) == 0 ? 0 : p.level * 5 - p.skillValue(95));
+        int unlearned = Math.max(0, p.skills.skillMax(95) == 0 ? 0 : p.level * 5 - p.skills.skillValue(95));
         assertEquals(dodge + Math.max(0, 100 - unlearned) * 0.04f, p.getFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE), 0.01f);
     }
 

@@ -416,7 +416,7 @@ class Slice08P0Test {
         assertEquals(0, complete.getU32());
         assertEquals(0, complete.getU32());
         assertEquals(0, complete.getU32());
-        assertEquals(25, p.xp);
+        assertEquals(25, p.experience.xp);
         assertEquals(25, p.getInt(UpdateFields.PLAYER_XP));
 
         world.objectMgr.questGivers.put(Content.NPC_INNKEEPER_FARLEY,

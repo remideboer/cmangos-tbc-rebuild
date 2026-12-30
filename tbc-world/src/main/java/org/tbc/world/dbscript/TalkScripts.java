@@ -61,8 +61,8 @@ public final class TalkScripts {
         in.rpos(at);
         GameMap map = world.map(p.mapId, p.instanceId);
         Creature npc = world.content.npcs.find(p, map, guid, NpcAccess.ANY);
-        boolean chosen = npc != null && p.hasGossipOption(menu, option);
-        int script = chosen ? p.gossipActionScript(option) : 0;
+        boolean chosen = npc != null && p.gossip.hasGossipOption(menu, option);
+        int script = chosen ? p.gossip.gossipActionScript(option) : 0;
         handle.run();
         DbScripts.start(world, map, DbScriptStore.GOSSIP, script, npc, p);
         if (chosen && map.instance != null) {

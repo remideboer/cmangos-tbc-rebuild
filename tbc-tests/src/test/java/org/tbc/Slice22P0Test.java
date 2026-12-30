@@ -105,8 +105,8 @@ class Slice22P0Test {
         assertEquals(0, lastPayload(b, Opcodes.SMSG_DUEL_COMPLETE)[0] & 0xFF);
         assertFalse(a.saw(Opcodes.SMSG_DUEL_WINNER));
         assertFalse(b.saw(Opcodes.SMSG_DUEL_WINNER));
-        assertNull(initiator.duelOpponent);
-        assertNull(target.duelOpponent);
+        assertNull(initiator.duel.duelOpponent);
+        assertNull(target.duel.duelOpponent);
     }
 
     /**
@@ -140,8 +140,8 @@ class Slice22P0Test {
         assertEquals(0, win.getU8());
         assertEquals("Killer", win.getCString());
         assertEquals("Victim", win.getCString());
-        assertNull(initiator.duelOpponent);
-        assertNull(target.duelOpponent);
+        assertNull(initiator.duel.duelOpponent);
+        assertNull(target.duel.duelOpponent);
     }
 
     /**

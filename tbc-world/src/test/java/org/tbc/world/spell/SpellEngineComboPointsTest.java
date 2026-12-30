@@ -19,12 +19,12 @@ class SpellEngineComboPointsTest {
         target.guid = 11L;
         SpellInfo ss = new SpellInfo(1752, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 0, 0, 1, 1, 5f);
         eng.apply(rogue, target, ss);
-        assertEquals(1, rogue.comboPoints());
+        assertEquals(1, rogue.combo.comboPoints());
         eng.apply(rogue, target, ss);
-        assertEquals(2, rogue.comboPoints());
+        assertEquals(2, rogue.combo.comboPoints());
         SpellInfo five = new SpellInfo(1752, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 0, 0, 5, 5, 5f);
         eng.apply(rogue, target, five);
-        assertEquals(5, rogue.comboPoints());
+        assertEquals(5, rogue.combo.comboPoints());
     }
 
     @Test
@@ -37,12 +37,12 @@ class SpellEngineComboPointsTest {
         b.guid = 12L;
         SpellInfo ss = new SpellInfo(1752, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 0, 0, 2, 2, 5f);
         eng.apply(rogue, a, ss);
-        assertEquals(2, rogue.comboPoints());
+        assertEquals(2, rogue.combo.comboPoints());
         eng.apply(rogue, b, ss);
-        assertEquals(2, rogue.comboPoints());
+        assertEquals(2, rogue.combo.comboPoints());
         assertEquals(0, eng.apply(new Creature(), b, ss));
         SpellInfo zero = new SpellInfo(1752, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 0, 0, 0, 0, 5f);
         assertEquals(0, eng.apply(rogue, b, zero));
-        assertEquals(2, rogue.comboPoints());
+        assertEquals(2, rogue.combo.comboPoints());
     }
 }

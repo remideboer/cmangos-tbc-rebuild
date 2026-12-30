@@ -109,7 +109,7 @@ class AuraEngineModDamageDoneTest {
     void aWeakeningDebuffShouldLowerTheMeleeDamageAndGiveItBack() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        player.setBaseMainhandWeapon(20f, 30f, 2_000);
+        player.weaponPower.setBaseMainhandWeapon(20f, 30f, 2_000);
         float min = player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         SpellInfo flat = new SpellInfo(9035, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 0, 0, -4, -4, 0f, 1, -1);

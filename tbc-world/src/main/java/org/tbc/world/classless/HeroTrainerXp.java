@@ -1,6 +1,7 @@
 package org.tbc.world.classless;
 
 import org.tbc.common.Conf;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Player;
 
 /**
@@ -41,7 +42,7 @@ public final class HeroTrainerXp {
 
     /** False at the level cap: the XP bar is gone there, so a Hero pays copper. */
     public static boolean paysXp(Player p) {
-        return active(p) && p.level < Player.MAX_LEVEL;
+        return active(p) && p.level < Experience.MAX_LEVEL;
     }
 
     public static int perLevel() {
@@ -61,7 +62,7 @@ public final class HeroTrainerXp {
     }
 
     public static int lastLevel(int tier) {
-        return tier >= TIERS ? Player.MAX_LEVEL : tier * TIER_LEVELS - 1;
+        return tier >= TIERS ? Experience.MAX_LEVEL : tier * TIER_LEVELS - 1;
     }
 
     /** The first tier comes with the class quest. */

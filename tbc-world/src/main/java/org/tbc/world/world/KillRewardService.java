@@ -249,7 +249,7 @@ public final class KillRewardService {
 
     /** Player::GiveXP with what the client has to see of it; {@code victim} is null when it was not a kill. */
     public static void giveXp(Player p, int amount, Creature victim, float groupRate) {
-        int[] changed = p.giveXp(amount, victim, groupRate);
+        int[] changed = p.experience.giveXp(amount, victim, groupRate);
         if (changed.length > 0 && p.session != null) {
             var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, changed));
             p.session.send(upd.opcode(), upd.payload());

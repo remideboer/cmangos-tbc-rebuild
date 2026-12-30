@@ -27,7 +27,7 @@ class SpellEngineOpenLockTest {
                 3365, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, crate.flags & Content.ITEM_DYNFLAG_UNLOCKED);
-        assertEquals(9, caster.lastOpenLockLootGuid());
+        assertEquals(9, caster.lootWindows.lastOpenLockLootGuid());
         WowBuffer b = new WowBuffer(SpellLootPackets.encodeOpenLockLoot(crate.guid));
         assertEquals(9, b.getU64());
         assertEquals(2, b.getU8());
@@ -40,14 +40,14 @@ class SpellEngineOpenLockTest {
     void applyOpenLockWhenHerbalismLockTypeShouldRaiseHerbalism() {
         SpellEngine eng = SpellEngine.alwaysHit();
         Player caster = new Player();
-        caster.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
+        caster.skills.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
         Item herb = new Item(9, Content.ITEM_DENTED_CRATE);
         caster.items.put(9, herb);
         caster.setSpellItemTarget(herb);
         SpellInfo opening = new SpellInfo(
                 2366, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f, Locks.LOCKTYPE_HERBALISM);
         eng.apply(caster, new Creature(), opening);
-        assertEquals(2, caster.skillValue(Content.SKILL_HERBALISM));
+        assertEquals(2, caster.skills.skillValue(Content.SKILL_HERBALISM));
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, herb.flags & Content.ITEM_DYNFLAG_UNLOCKED);
     }
 
@@ -67,12 +67,12 @@ class SpellEngineOpenLockTest {
         SpellInfo opening = new SpellInfo(
                 3365, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
-        assertEquals(0, caster.lastOpenLockLootGuid());
+        assertEquals(0, caster.lootWindows.lastOpenLockLootGuid());
         Item crate = new Item(9, Content.ITEM_DENTED_CRATE);
         eng.apply(new Creature(), new Creature(), opening);
         LootEffects.openLock(eng, null, crate, 0);
         LootEffects.openLock(eng, caster, null, 0);
         assertEquals(0, crate.flags);
-        assertEquals(0, caster.lastOpenLockLootGuid());
+        assertEquals(0, caster.lootWindows.lastOpenLockLootGuid());
     }
 }

@@ -61,9 +61,9 @@ class AftermathTest extends NpcScriptFixture {
         strike(MANGLE, DRUID, 0x40000000000L, 100);
         strike(HEMORRHAGE, ROGUE, 0x2000000L, 100);
         cast(MANGLE, foe);
-        assertEquals(1, p.comboPoints());
+        assertEquals(1, p.combo.comboPoints());
         cast(HEMORRHAGE, foe);
-        assertEquals(2, p.comboPoints());
+        assertEquals(2, p.combo.comboPoints());
     }
 
     /** TP-SL34-711 */

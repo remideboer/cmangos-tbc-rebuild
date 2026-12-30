@@ -32,7 +32,7 @@ class PowerGainTest {
 
     @Test
     void bloodrageShowsItsRage() {
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
         cast(BLOODRAGE, 100, Player.POWER_RAGE);
         assertEquals(100, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER2));
     }
@@ -44,7 +44,7 @@ class PowerGainTest {
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 950);
         cast(POTION, 200, Player.POWER_MANA);
         assertEquals(1_000, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_POWER1));
-        assertEquals(0, p.rage());
+        assertEquals(0, p.rageGains.rage());
     }
 
     private void cast(int spell, int amount, int power) {

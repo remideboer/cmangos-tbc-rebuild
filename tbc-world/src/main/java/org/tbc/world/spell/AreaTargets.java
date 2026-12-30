@@ -379,7 +379,7 @@ public final class AreaTargets {
             return Relations.canAttack(caster, target, e.rules.factions)
                     && (caster.playerControlled() || e.rules.factions.isHostile(caster, target));
         }
-        return mine.duelOpponent == target
+        return mine.duel.duelOpponent == target
                 || mine.pvpFlagged && theirs.pvpFlagged && Relations.canAttack(caster, target, e.rules.factions);
     }
 

@@ -235,7 +235,7 @@ public final class TalentAuras {
 
     /** The blow leaves one health; the end of the step makes a spirit of the priest. */
     private static int redeemed(Player p, int left) {
-        if (!p.alive() || p.ghost || p.duelOpponent != null) {
+        if (!p.alive() || p.ghost || p.duel.duelOpponent != null) {
             return 0;
         }
         p.redemption = p.redemption == Player.Redemption.NONE ? Player.Redemption.STRUCK : p.redemption;

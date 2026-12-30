@@ -236,7 +236,7 @@ public final class Combat {
 
     /** ProcSkillsAndReactives: a shot can raise the skill with the bow or gun. */
     void shotTrains(Player shooter) {
-        shooter.updateCombatSkills(false, Unit.RANGED_ATTACK, skillChanceRoll);
+        shooter.skills.updateCombatSkills(false, Unit.RANGED_ATTACK, skillChanceRoll);
     }
 
     public void stopAttack(Player p) {
@@ -303,7 +303,7 @@ public final class Combat {
      * in combat also keeps the owner flagged (pet tanks while owner threat is zero).
      */
     public boolean shouldLeaveCombat(Player p, Iterable<Creature> creatures) {
-        return p != null && p.inCombat && p.duelOpponent == null
+        return p != null && p.inCombat && p.duel.duelOpponent == null
                 && !hasHostiles(p, creatures)
                 && !companionHoldsCombat(p);
     }
@@ -358,15 +358,15 @@ public final class Combat {
         }
         int min = offhand ? offhandMin(p) : meleeMin(p);
         int max = offhand ? offhandMax(p) : meleeMax(p);
-        int bonus = offhand ? 0 : p.queuedNextMeleeBonus();
+        int bonus = offhand ? 0 : p.nextSwing.queuedNextMeleeBonus();
         int spell = offhand ? 0 : DamageThreat.nextSwing(p);
         MeleeTable.Result r = land(p, c, table.rollOne(p, c, min + bonus, max + bonus, offhand));
         if (!offhand) {
-            p.consumeNextMeleeSwing();
+            p.nextSwing.consumeNextMeleeSwing();
         }
         // ProcSkillsAndReactives attacker path vs creature (not player/critter).
         if (Practice.teaches(c)) {
-            p.updateCombatSkills(false, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, skillChanceRoll);
+            p.skills.updateCombatSkills(false, offhand ? Unit.OFF_ATTACK : Unit.BASE_ATTACK, skillChanceRoll);
         }
         if (r.damage() > 0) {
             float hate = threat.swing(p, r.threat(), spell);
@@ -483,7 +483,7 @@ public final class Combat {
         }
         MeleeTable.Result r = land(attacker, victim, table.rollOne(attacker, victim, meleeMin(attacker), meleeMax(attacker)));
         // ProcSkillsAndReactives victim defense path vs creature attacker.
-        victim.updateCombatSkills(true, Unit.BASE_ATTACK, skillChanceRoll);
+        victim.skills.updateCombatSkills(true, Unit.BASE_ATTACK, skillChanceRoll);
         if (r.struck()) {
             refreshCombatTimer(attacker, nowMs);
             DamageShields.proc(victim, attacker, threat);

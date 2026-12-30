@@ -30,7 +30,7 @@ class SealOfTheCrusaderTest {
         player.setHealth(100);
         player.guid = 1;
         player.spells.add(SEAL_OF_THE_CRUSADER);
-        player.setBaseMainhandWeapon(70f, 70f, 2000);
+        player.weaponPower.setBaseMainhandWeapon(70f, 70f, 2000);
         GameMap map = new GameMap(0, 0);
         map.add(player);
 
@@ -44,7 +44,7 @@ class SealOfTheCrusaderTest {
         assertEquals(sealedDamage,
                 player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
 
-        player.setBaseMainhandWeapon(140f, 140f, 2000);
+        player.weaponPower.setBaseMainhandWeapon(140f, 140f, 2000);
         assertEquals((140f + attackPowerDamage) * 100f / 140f,
                 player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.001f);
 

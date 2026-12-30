@@ -126,7 +126,7 @@ public final class ComboPoints {
         if (row == null || (row.attributesEx & (FINISHING_MOVE_DAMAGE | FINISHING_MOVE_DURATION)) == 0) {
             return 0;
         }
-        if (target != null && target.guid == caster.comboTargetGuid()) {
+        if (target != null && target.guid == caster.combo.comboTargetGuid()) {
             return 0;
         }
         return SPELL_FAILED_NO_COMBO_POINTS;
@@ -140,7 +140,7 @@ public final class ComboPoints {
 
     private static int points(Unit caster) {
         Player player = caster == null ? null : Procs.character(caster);
-        return player == null ? 0 : player.comboPoints();
+        return player == null ? 0 : player.combo.comboPoints();
     }
 
     /**
@@ -226,7 +226,7 @@ public final class ComboPoints {
         Row row = rows.get(sp.id());
         Player player = caster == null ? null : Procs.character(caster);
         if (row != null && row.maxDurationMs > explicit && player != null) {
-            return explicit + (row.maxDurationMs - explicit) * player.comboPoints() / 5;
+            return explicit + (row.maxDurationMs - explicit) * player.combo.comboPoints() / 5;
         }
         return AuraLanding.auraDurationMs(explicit == sp.durationMs() ? sp : sp.withDuration(explicit));
     }
@@ -245,7 +245,7 @@ public final class ComboPoints {
     public static void add(Unit caster, Unit target, int count) {
         Player p = caster == null ? null : Procs.character(caster);
         if (p != null && target != null && count > 0) {
-            p.addComboPoints(target, count);
+            p.combo.addComboPoints(target, count);
         }
     }
 
@@ -263,6 +263,6 @@ public final class ComboPoints {
         if (row == null || (row.attributesEx & (FINISHING_MOVE_DAMAGE | FINISHING_MOVE_DURATION)) == 0) {
             return;
         }
-        caster.clearComboPoints();
+        caster.combo.clearComboPoints();
     }
 }

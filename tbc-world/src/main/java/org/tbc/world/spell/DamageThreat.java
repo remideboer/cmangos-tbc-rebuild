@@ -36,7 +36,7 @@ public final class DamageThreat {
     /** The ability that takes the place of the next swing of {@code attacker}, 0 for a plain swing. */
     public static int nextSwing(Unit attacker) {
         Player character = ThreatModifiers.characterOf(attacker);
-        return character != null && character.hasNextMeleeSpellQueued() ? character.peekNextMeleeSpellId() : 0;
+        return character != null && character.nextSwing.hasNextMeleeSpellQueued() ? character.nextSwing.peekNextMeleeSpellId() : 0;
     }
 
     /** A swing that did damage; {@code spellId} as from {@link #nextSwing}. */

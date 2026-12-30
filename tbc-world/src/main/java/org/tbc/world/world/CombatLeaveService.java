@@ -25,7 +25,7 @@ public final class CombatLeaveService {
                     continue;
                 }
                 showCombat(m, p);
-                if (!p.inCombat || p.duelOpponent != null) {
+                if (!p.inCombat || p.duel.duelOpponent != null) {
                     continue;
                 }
                 var nearby = m.nearbyCreatures(p, GameMap.VISIBILITY);

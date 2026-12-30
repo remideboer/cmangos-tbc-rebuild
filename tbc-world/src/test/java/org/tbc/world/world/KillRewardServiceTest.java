@@ -35,7 +35,7 @@ class KillRewardServiceTest {
         Player killer = new Player();
         killer.guid = 1;
         killer.level = 1;
-        killer.xp = 0;
+        killer.experience.xp = 0;
         killer.setInt(UpdateFields.PLAYER_NEXT_LEVEL_XP, 400);
         killer.relocate(0, 0, 0, 0);
         killer.session = session;
@@ -47,7 +47,7 @@ class KillRewardServiceTest {
 
         world.onCreatureKilled(killer, mob);
 
-        assertTrue(killer.xp > 0 || ops.contains(Opcodes.SMSG_LOG_XPGAIN)
+        assertTrue(killer.experience.xp > 0 || ops.contains(Opcodes.SMSG_LOG_XPGAIN)
                 || ops.contains(Opcodes.SMSG_UPDATE_OBJECT)
                 || ops.contains(Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT));
     }

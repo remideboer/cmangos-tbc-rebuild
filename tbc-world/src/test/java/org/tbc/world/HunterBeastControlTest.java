@@ -57,7 +57,7 @@ class HunterBeastControlTest {
         for (int id : BEAST) {
             assertTrue(hunter.spells.contains(id), "missing " + id);
         }
-        assertTrue(hunter.skillValue(50) >= 1,
+        assertTrue(hunter.skills.skillValue(50) >= 1,
                 "Beast Mastery 50 must be active so Call Pet / Tame stay usable");
     }
 
@@ -76,7 +76,7 @@ class HunterBeastControlTest {
         for (int id : BEAST) {
             assertTrue(known.contains(id), "INITIAL_SPELLS missing " + id);
         }
-        assertTrue(s.player().skillValue(50) >= 1);
+        assertTrue(s.player().skills.skillValue(50) >= 1);
     }
 
     @Test

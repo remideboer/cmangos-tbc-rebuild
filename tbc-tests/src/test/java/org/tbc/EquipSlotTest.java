@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Item;
+import org.tbc.world.entity.Outfit;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -43,7 +44,7 @@ class EquipSlotTest extends NpcScriptFixture {
         equip(ring, FINGER_2);
         assertShown(ring, FINGER_2);
         assertEquals(0, client.valuesField(p.guid, field(BACKPACK)));
-        assertEquals(RING, client.valuesField(p.guid, Player.visibleItemEntryField(FINGER_2)));
+        assertEquals(RING, client.valuesField(p.guid, Outfit.visibleItemEntryField(FINGER_2)));
 
         equip(ring, FINGER_1);
         assertShown(ring, FINGER_1);

@@ -248,7 +248,7 @@ class MeleeAbilityTest {
         assertEquals(MISS, missLogged(EXECUTE_DAMAGE));
         assertEquals(1_000, target.health());
         // 500 - 150 for the cast, 120 back.
-        assertEquals(470, rogue.rage());
+        assertEquals(470, rogue.rageGains.rage());
     }
 
     @Test
@@ -260,7 +260,7 @@ class MeleeAbilityTest {
         cast(EXECUTE);
         // 125 + 350 * 0.3 = 230, doubled, less 42.17%.
         assertEquals(new Damage(EXECUTE_DAMAGE, 265, CRIT), damage(EXECUTE_DAMAGE));
-        assertEquals(0, rogue.rage());
+        assertEquals(0, rogue.rageGains.rage());
     }
 
     /** TP-SL34-033 */
@@ -273,7 +273,7 @@ class MeleeAbilityTest {
         cast(SHIV);
         assertEquals(new Damage(INSTANT_POISON_HIT, 20, 0), damage(INSTANT_POISON_HIT));
         assertEquals(MISS, missLogged(SHIV_HIT));
-        assertEquals(0, rogue.comboPoints());
+        assertEquals(0, rogue.combo.comboPoints());
         assertEquals(10_000 - 20, target.health());
     }
 
@@ -285,7 +285,7 @@ class MeleeAbilityTest {
         assertEquals(20, damage(INSTANT_POISON_HIT).amount());
         // The 1 of Shiv itself is halved in the off hand, as its weapon damage already is.
         assertEquals(50, damage(SHIV_HIT).amount());
-        assertEquals(1, rogue.comboPoints());
+        assertEquals(1, rogue.combo.comboPoints());
     }
 
     @Test
@@ -423,7 +423,7 @@ class MeleeAbilityTest {
     private void warrior() {
         rogue.powerType = Player.POWER_RAGE;
         rogue.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
-        rogue.setRage(500);
+        rogue.rageGains.setRage(500);
         rogue.spells.add(EXECUTE);
         engine.rules.putAbility(EXECUTE, new SpellRules.Ability(true, 0, DISCOUNT_ON_MISS, 0, 0, 2, 0, false));
         target.setHealth(1_000);

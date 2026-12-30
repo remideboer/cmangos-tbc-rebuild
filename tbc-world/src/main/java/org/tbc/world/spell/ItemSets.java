@@ -36,7 +36,7 @@ public final class ItemSets {
     /** The spells that {@code pieces} worn pieces of a set give. */
     public List<Integer> spells(Player p, int set, int pieces) {
         Set s = sets.get(set);
-        if (s == null || s.skill() != 0 && p.skillValue(s.skill()) < s.skillValue()) {
+        if (s == null || s.skill() != 0 && p.skills.skillValue(s.skill()) < s.skillValue()) {
             return List.of();
         }
         return s.bonuses().stream().filter(b -> b.pieces() <= pieces).map(Bonus::spell).toList();

@@ -30,8 +30,8 @@ class AuraEngineBindSightTest {
         eng.apply(caster, target, BIND_SIGHT);
 
         assertTrue(target.hasAura(2585));
-        assertEquals(888L, caster.farSightGuid());
-        assertEquals(888L, caster.cameraViewGuid());
+        assertEquals(888L, caster.charms.farSightGuid());
+        assertEquals(888L, caster.charms.cameraViewGuid());
         assertEquals(888L, caster.getGuid(UpdateFields.PLAYER_FARSIGHT));
     }
 
@@ -46,8 +46,8 @@ class AuraEngineBindSightTest {
 
         eng.auras().unapply(caster, target, BIND_SIGHT);
 
-        assertEquals(0L, caster.farSightGuid());
-        assertEquals(0L, caster.cameraViewGuid());
+        assertEquals(0L, caster.charms.farSightGuid());
+        assertEquals(0L, caster.charms.cameraViewGuid());
         assertEquals(0L, caster.getGuid(UpdateFields.PLAYER_FARSIGHT));
     }
 
@@ -62,7 +62,7 @@ class AuraEngineBindSightTest {
         Player p = new Player();
         eng.auras().apply(null, BIND_SIGHT);
         eng.auras().unapply(null, BIND_SIGHT);
-        assertEquals(0L, p.farSightGuid());
-        assertEquals(0L, p.cameraViewGuid());
+        assertEquals(0L, p.charms.farSightGuid());
+        assertEquals(0L, p.charms.cameraViewGuid());
     }
 }

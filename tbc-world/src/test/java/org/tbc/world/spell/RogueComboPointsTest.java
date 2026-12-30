@@ -36,11 +36,11 @@ class RogueComboPointsTest {
     void sinisterStrikeShouldGrantOnePointAndTellTheClient() {
         Fixture f = new Fixture();
         assertTrue(f.cast(0, SINISTER_STRIKE, f.mob.guid));
-        assertEquals(1, f.rogue.comboPoints());
+        assertEquals(1, f.rogue.combo.comboPoints());
         assertCombo(f.combos.get(f.combos.size() - 1), f.mob.guid, 1);
 
         assertTrue(f.cast(1_500, SINISTER_STRIKE, f.mob.guid));
-        assertEquals(2, f.rogue.comboPoints());
+        assertEquals(2, f.rogue.combo.comboPoints());
         assertCombo(f.combos.get(f.combos.size() - 1), f.mob.guid, 2);
     }
 
@@ -51,11 +51,11 @@ class RogueComboPointsTest {
         assertTrue(f.cast(0, SINISTER_STRIKE, f.mob.guid));
         assertTrue(f.cast(1_500, SINISTER_STRIKE, f.mob.guid));
         assertTrue(f.cast(3_000, SINISTER_STRIKE, other.guid));
-        assertEquals(1, f.rogue.comboPoints());
+        assertEquals(1, f.rogue.combo.comboPoints());
         assertCombo(f.combos.get(f.combos.size() - 1), other.guid, 1);
 
         f.mob.setHealth(0);
-        assertEquals(1, f.rogue.comboPoints());
+        assertEquals(1, f.rogue.combo.comboPoints());
     }
 
     @Test
@@ -63,13 +63,13 @@ class RogueComboPointsTest {
         Fixture f = new Fixture();
         assertFalse(f.cast(5_000, EVISCERATE, f.mob.guid));
         assertEquals(NO_COMBO_POINTS, f.lastFail());
-        assertEquals(0, f.rogue.comboPoints());
+        assertEquals(0, f.rogue.combo.comboPoints());
         assertTrue(f.cast(5_000, SINISTER_STRIKE, f.mob.guid), "a refused finisher must not start the GCD");
 
         Creature other = f.mob(22L);
         assertFalse(f.cast(6_500, EVISCERATE, other.guid));
         assertEquals(NO_COMBO_POINTS, f.lastFail());
-        assertEquals(1, f.rogue.comboPoints());
+        assertEquals(1, f.rogue.combo.comboPoints());
     }
 
     @Test
@@ -89,23 +89,23 @@ class RogueComboPointsTest {
         for (int i = 0; i < 3; i++) {
             assertTrue(f.cast(i * 1_500L, SINISTER_STRIKE, f.mob.guid));
         }
-        assertEquals(3, f.rogue.comboPoints());
+        assertEquals(3, f.rogue.combo.comboPoints());
         int before = f.mob.health();
         assertTrue(f.cast(4_500, EVISCERATE, f.mob.guid));
         // Spell.dbc base 1..5 averages 3, plus 5 * 3, plus 100 * 3 * 0.03.
         assertEquals(27, before - f.mob.health());
-        assertEquals(0, f.rogue.comboPoints());
+        assertEquals(0, f.rogue.combo.comboPoints());
         assertCombo(f.combos.get(f.combos.size() - 1), f.mob.guid, 0);
     }
 
     @Test
     void missedEviscerateShouldKeepComboPoints() {
         Fixture f = new Fixture(() -> 0.0);
-        f.rogue.addComboPoints(f.mob, 3);
+        f.rogue.combo.addComboPoints(f.mob, 3);
         int before = f.mob.health();
         assertTrue(f.cast(0, EVISCERATE, f.mob.guid));
         assertEquals(before, f.mob.health());
-        assertEquals(3, f.rogue.comboPoints());
+        assertEquals(3, f.rogue.combo.comboPoints());
     }
 
     /** TP-SL34-656 */
@@ -120,15 +120,15 @@ class RogueComboPointsTest {
         mob.guid = 0xF130000000000077L;
         ComboPoints.add(rogue, mob, 3);
         engine.combo.consume(rogue, kidneyShot, true);
-        assertEquals(3, rogue.comboPoints());
+        assertEquals(3, rogue.combo.comboPoints());
         engine.combo.consume(rogue, kidneyShot, false);
-        assertEquals(0, rogue.comboPoints());
+        assertEquals(0, rogue.combo.comboPoints());
     }
 
     @Test
     void sliceAndDiceAtFivePointsShouldLastTheFullDurationOnTheRogue() {
         Fixture f = new Fixture();
-        f.rogue.addComboPoints(f.mob, 5);
+        f.rogue.combo.addComboPoints(f.mob, 5);
         assertTrue(f.cast(0, SLICE_AND_DICE, f.mob.guid));
         Unit.Aura haste = null;
         for (Unit.Aura aura : f.rogue.auras) {
@@ -138,7 +138,7 @@ class RogueComboPointsTest {
         }
         assertTrue(haste != null, "haste lands on the caster");
         assertEquals(21_000, haste.durationMs());
-        assertEquals(0, f.rogue.comboPoints());
+        assertEquals(0, f.rogue.combo.comboPoints());
         assertTrue(f.mob.auras.stream().noneMatch(a -> a.spellId() == SLICE_AND_DICE));
     }
 
@@ -147,7 +147,7 @@ class RogueComboPointsTest {
         Fixture f = new Fixture();
         assertTrue(f.cast(0, SINISTER_STRIKE, f.mob.guid));
         f.mob.setHealth(0);
-        assertEquals(0, f.rogue.comboPoints());
+        assertEquals(0, f.rogue.combo.comboPoints());
         assertCombo(f.combos.get(f.combos.size() - 1), f.mob.guid, 0);
     }
 
@@ -157,9 +157,9 @@ class RogueComboPointsTest {
         f.rogue.clazz = Player.CLASS_WARRIOR;
         assertFalse(f.cast(0, EVISCERATE, f.mob.guid));
         f.rogue.reactives.targetDodged(f.mob, 0);
-        assertEquals(1, f.rogue.comboPoints());
+        assertEquals(1, f.rogue.combo.comboPoints());
         assertTrue(f.cast(0, EVISCERATE, f.mob.guid));
-        assertEquals(0, f.rogue.comboPoints());
+        assertEquals(0, f.rogue.combo.comboPoints());
     }
 
     private static void assertCombo(byte[] payload, long guid, int points) {

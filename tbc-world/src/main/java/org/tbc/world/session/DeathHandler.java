@@ -117,7 +117,7 @@ public final class DeathHandler {
                 continue;
             }
             int before = it.durability;
-            p.durabilityLoss(it, 0.10);
+            p.durability.durabilityLoss(it, 0.10);
             if (it.durability == before) {
                 continue;
             }

@@ -19,13 +19,13 @@ class SpellEngineInebriateTest {
         SpellInfo grog = new SpellInfo(
                 22789, SpellEngine.EFFECT_INEBRIATE, 0, 0, 0, 1, 1, 0f);
         eng.apply(p, p, grog);
-        assertEquals(256, p.drunkValue());
+        assertEquals(256, p.drunkenness.drunkValue());
         assertEquals(256, p.getInt(UpdateFields.PLAYER_BYTES_3) & 0xFFFE);
         eng.apply(p, p, grog);
-        assertEquals(512, p.drunkValue());
-        p.setDrunkValue(0xFF00);
+        assertEquals(512, p.drunkenness.drunkValue());
+        p.drunkenness.setDrunkValue(0xFF00);
         eng.apply(p, p, grog);
-        assertEquals(0xFFFF, p.drunkValue());
+        assertEquals(0xFFFF, p.drunkenness.drunkValue());
     }
 
     @Test
@@ -39,6 +39,6 @@ class SpellEngineInebriateTest {
         SpellInfo zero = new SpellInfo(
                 22789, SpellEngine.EFFECT_INEBRIATE, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, zero);
-        assertEquals(0, p.drunkValue());
+        assertEquals(0, p.drunkenness.drunkValue());
     }
 }

@@ -23,13 +23,13 @@ class AuraEngineModSkillTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_MOD_SKILL));
         Player player = new Player();
-        player.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
+        player.skills.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
 
         eng.apply(player, player, DEFENSE_BONUS);
 
         assertTrue(player.hasAura(999030));
-        assertEquals(10, player.skillTempBonus(WeaponSkills.SKILL_DEFENSE));
-        assertEquals(0, player.skillPermBonus(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(10, player.skills.skillTempBonus(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(0, player.skills.skillPermBonus(WeaponSkills.SKILL_DEFENSE));
         int bonusWord = player.getInt(UpdateFields.PLAYER_SKILL_INFO_1_1 + 2);
         assertEquals(10, bonusWord & 0xFFFF);
     }
@@ -38,10 +38,10 @@ class AuraEngineModSkillTest {
     void unapplyWhenModSkillShouldClearTemporarySkillBonus() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        player.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
+        player.skills.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
         eng.apply(player, player, DEFENSE_BONUS);
         eng.auras().unapply(player, DEFENSE_BONUS);
-        assertEquals(0, player.skillTempBonus(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(0, player.skills.skillTempBonus(WeaponSkills.SKILL_DEFENSE));
     }
 
     @Test
@@ -56,11 +56,11 @@ class AuraEngineModSkillTest {
     void applyWhenAmountZeroOrCreatureShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        player.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
+        player.skills.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
         eng.apply(player, player, new SpellInfo(
                 999031, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SKILL,
                 0, 0, 0, 0, 0f, WeaponSkills.SKILL_DEFENSE));
-        assertEquals(0, player.skillTempBonus(WeaponSkills.SKILL_DEFENSE));
+        assertEquals(0, player.skills.skillTempBonus(WeaponSkills.SKILL_DEFENSE));
         eng.apply(new Player(), new Creature(), DEFENSE_BONUS);
     }
 

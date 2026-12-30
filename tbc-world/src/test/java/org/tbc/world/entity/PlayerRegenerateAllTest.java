@@ -28,7 +28,7 @@ class PlayerRegenerateAllTest {
 
     @Test
     void regenerateAllWhenAliveOutOfCombatShouldRaiseHealthAndMana() {
-        int[] changed = p.regenerateAll(Player.REGEN_TIME_FULL);
+        int[] changed = p.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertTrue(changed.length > 0);
         assertTrue(p.health() > 20);
         assertTrue(p.getInt(UpdateFields.UNIT_FIELD_POWER1) > 100);
@@ -38,7 +38,7 @@ class PlayerRegenerateAllTest {
     void regenerateAllWhenGhostShouldNotRaiseHealthOrMana() {
         p.setGhost(true);
         p.setHealth(1);
-        int[] changed = p.regenerateAll(Player.REGEN_TIME_FULL);
+        int[] changed = p.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertEquals(0, changed.length);
         assertEquals(1, p.health());
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
@@ -47,7 +47,7 @@ class PlayerRegenerateAllTest {
     @Test
     void regenerateAllWhenCorpseShouldNotRaiseHealthOrMana() {
         p.setHealth(0);
-        int[] changed = p.regenerateAll(Player.REGEN_TIME_FULL);
+        int[] changed = p.recovery.regenerateAll(Recovery.REGEN_TIME_FULL);
         assertEquals(0, changed.length);
         assertEquals(0, p.health());
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_POWER1));

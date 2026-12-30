@@ -37,13 +37,13 @@ public final class SkillRanks {
             return List.of();
         }
         int max = step * PER_STEP;
-        int now = p.skillStep(skill);
-        if (now >= step && now <= MAX_STEP && p.skillMax(skill) >= max) {
+        int now = p.skills.skillStep(skill);
+        if (now >= step && now <= MAX_STEP && p.skills.skillMax(skill) >= max) {
             return List.of();
         }
-        int value = skill == CreateSecondaries.SKILL_RIDING ? max : Math.max(1, p.skillValue(skill));
-        p.learnSkill(skill, value, Math.max(max, now > MAX_STEP ? 0 : p.skillMax(skill)), step, PRIMARY.contains(skill));
-        List<Integer> fields = new ArrayList<>(p.skillFields(skill));
+        int value = skill == CreateSecondaries.SKILL_RIDING ? max : Math.max(1, p.skills.skillValue(skill));
+        p.skills.learnSkill(skill, value, Math.max(max, now > MAX_STEP ? 0 : p.skills.skillMax(skill)), step, PRIMARY.contains(skill));
+        List<Integer> fields = new ArrayList<>(p.skills.skillFields(skill));
         if (PrimaryProfessions.refresh(p)) {
             fields.add(UpdateFields.PLAYER_CHARACTER_POINTS2);
         }
@@ -68,12 +68,12 @@ public final class SkillRanks {
 
     /** CMSG_UNLEARN_SKILL: a primary profession goes with everything that was learned in it. */
     public static void forget(Player p, SkillLineAbility catalog, int skill, BiConsumer<Integer, byte[]> send) {
-        List<Integer> fields = new ArrayList<>(p.skillFields(skill));
+        List<Integer> fields = new ArrayList<>(p.skills.skillFields(skill));
         if (!PRIMARY.contains(skill) || fields.isEmpty()) {
             return;
         }
-        p.learnSkill(skill, p.skillValue(skill), p.skillMax(skill), p.skillStep(skill), true);
-        p.unlearnSkill(skill);
+        p.skills.learnSkill(skill, p.skills.skillValue(skill), p.skills.skillMax(skill), p.skills.skillStep(skill), true);
+        p.skills.unlearnSkill(skill);
         for (int spell : catalog.spellsOf(skill)) {
             if (p.spells.contains(spell)) {
                 p.removeSpell(spell);

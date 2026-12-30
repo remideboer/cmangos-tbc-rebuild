@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
+import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.Broadcaster;
@@ -34,7 +35,7 @@ final class Discovery {
         Broadcaster.ownValues(p, field);
         int area = world.areas.areaId(flag);
         if (world.areas.level(area) > 0) {
-            int xp = p.level < Player.MAX_LEVEL ? XP : 0;
+            int xp = p.level < Experience.MAX_LEVEL ? XP : 0;
             KillRewardService.giveXp(p, xp, null, 1f);
             WowBuffer b = new WowBuffer(8);
             b.putU32(area);

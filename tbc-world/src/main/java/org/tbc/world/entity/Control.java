@@ -10,11 +10,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
  */
 public final class Control {
     private final Unit unit;
-
-    Control(Unit unit) {
-        this.unit = unit;
-    }
-
     /** Active SPELL_AURA_MOD_ROOT holders — SetImmobilizedState stacking. */
     private int rootAuraCount;
     /** Active SPELL_AURA_MOD_STUN holders — HasAuraType stacking before SetStunned(false). */
@@ -22,12 +17,16 @@ public final class Control {
     /** Active SPELL_AURA_MOD_FEAR holders — HasAuraType for PREVENTS_FLEEING. */
     private int fearAuraCount;
 
+    Control(Unit unit) {
+        this.unit = unit;
+    }
+
     /** Stacking SPELL_AURA_MOD_ROOT — CMaNGOS HasAuraType before SetImmobilizedState(false). */
     public int rootAuraCount() {
         return rootAuraCount;
     }
 
-    /** @return true if unit was the first root (should SendMoveRoot true). */
+    /** @return true if this was the first root (should SendMoveRoot true). */
     public boolean addRootAura() {
         rootAuraCount++;
         unit.rooted = true;
@@ -51,7 +50,7 @@ public final class Control {
         return stunAuraCount;
     }
 
-    /** @return true if unit was the first stun. */
+    /** @return true if this was the first stun. */
     public boolean addStunAura() {
         stunAuraCount++;
         return stunAuraCount == 1;

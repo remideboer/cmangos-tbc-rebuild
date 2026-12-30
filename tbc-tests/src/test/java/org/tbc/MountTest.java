@@ -150,11 +150,11 @@ class MountTest extends NpcScriptFixture {
         Item it = new Item(world.nextItemGuid(), reins.entry);
         it.slot = 23;
         p.items.put((int) it.guid, it);
-        p.learnSkill(RIDING, 75, 75, 0, true);
+        p.skills.learnSkill(RIDING, 75, 75, 0, true);
         use(it);
         assertEquals(2, client.payload(Opcodes.SMSG_INVENTORY_CHANGE_FAILURE)[0]);
         assertFalse(p.mounted);
-        p.learnSkill(RIDING, 150, 150, 0, true);
+        p.skills.learnSkill(RIDING, 150, 150, 0, true);
         use(it);
         assertTrue(p.mounted);
     }

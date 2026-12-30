@@ -192,7 +192,7 @@ public final class Locks {
                 return 0;
             }
             // The value of a skeleton key is on the key; that of a player's spell is the skill of the player.
-            int value = castItem != 0 ? sp.minDmg() : p.skillTotal(skill);
+            int value = castItem != 0 ? sp.minDmg() : p.skills.skillTotal(skill);
             if (value < way.skill()) {
                 return SPELL_FAILED_LOW_CASTLEVEL;
             }

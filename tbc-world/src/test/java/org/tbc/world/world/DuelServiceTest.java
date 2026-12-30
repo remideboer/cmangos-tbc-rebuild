@@ -27,7 +27,7 @@ class DuelServiceTest {
         Player loser = new Player();
         loser.name = "Loser";
         DuelService.completeWon(world, combat, loser);
-        assertNull(loser.duelOpponent);
+        assertNull(loser.duel.duelOpponent);
     }
 
     @Test
@@ -44,14 +44,14 @@ class DuelServiceTest {
         Player winner = new Player();
         winner.name = "Winner";
         winner.guid = 2;
-        loser.duelOpponent = winner;
-        winner.duelOpponent = loser;
+        loser.duel.duelOpponent = winner;
+        winner.duel.duelOpponent = loser;
         world.map(0, 0).add(loser);
         world.map(0, 0).add(winner);
         DuelService.completeWon(world, combat, loser);
         assertTrue(sink.ops.contains(Opcodes.SMSG_DUEL_COMPLETE));
         assertTrue(sink.ops.contains(Opcodes.SMSG_DUEL_WINNER));
-        assertNull(loser.duelOpponent);
+        assertNull(loser.duel.duelOpponent);
     }
 
     @Test
@@ -62,15 +62,15 @@ class DuelServiceTest {
         Player winner = new Player();
         winner.name = "Win";
         winner.guid = forfeiter.guid + 1;
-        forfeiter.duelOpponent = winner;
-        winner.duelOpponent = forfeiter;
+        forfeiter.duel.duelOpponent = winner;
+        winner.duel.duelOpponent = forfeiter;
         world.map(forfeiter.mapId, forfeiter.instanceId).add(winner);
         sink.ops.clear();
         DuelService.forfeit(world, forfeiter);
-        assertNull(forfeiter.duelOpponent);
+        assertNull(forfeiter.duel.duelOpponent);
         assertTrue(sink.ops.contains(Opcodes.SMSG_DUEL_COMPLETE)
                 || sink.ops.contains(Opcodes.SMSG_DUEL_WINNER));
-        assertFalse(forfeiter.inCombat && forfeiter.duelOpponent != null);
+        assertFalse(forfeiter.inCombat && forfeiter.duel.duelOpponent != null);
     }
 
     private static Sink login(World world) {
