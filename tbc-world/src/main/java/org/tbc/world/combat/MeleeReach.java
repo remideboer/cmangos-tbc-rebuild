@@ -1,14 +1,16 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.ai.MotionMaster;
+import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 /**
- * Whether a blow can reach: how far the arms of both sides go, and whether the attacker faces the victim (CMaNGOS
- * Unit::CanReachWithMeleeAttack, HasInArc).
+ * Whether a blow can reach: how far the arms of both sides go, whether a floor lies between them, and whether the
+ * attacker faces the victim (CMaNGOS Unit::CanReachWithMeleeAttack, HasInArc).
  *
  * <p>Changes when: distance or facing in melee is worked out in another way.
- * <p>Works with: {@link Combat} (asks it before a swing).
+ * <p>Works with: {@link Combat} (asks it before a swing), {@link MotionMaster} (sees a floor in between).
  */
 public final class MeleeReach {
     /** Even the shortest arms reach this far. */
@@ -47,15 +49,23 @@ public final class MeleeReach {
     }
 
     /**
-     * CMaNGOS Unit::CanReachWithMeleeAttack: height counts for whoever a player controls, as it does in the client,
-     * and not for a creature. Equality hits so chase-stop can swing.
+     * CMaNGOS Unit::CanReachWithMeleeAttack: height counts for whoever a player controls, as it does in the client.
+     * There it does not count for a creature at all, so that one strikes through a floor (D-101). Here no creature
+     * strikes at who is a storey higher or lower. Equality hits so chase-stop can swing.
      */
     public static boolean canReachWithMeleeAttack(Unit attacker, Unit victim) {
         if (attacker == null || victim == null || !victim.alive()) {
             return false;
         }
         double away = attacker.playerControlled() ? attacker.distance3d(victim) : attacker.distance2d(victim);
-        return away <= meleeRange(attacker, victim, meleeLeeway(attacker, victim));
+        return away <= meleeRange(attacker, victim, meleeLeeway(attacker, victim))
+                && !(attacker instanceof Creature c && !c.motion.onLevelWith(c, victim));
+    }
+
+    /** From {@code z}, {@code victim} is not further up or down than arms go; CMaNGOS uses it to give up a chase. */
+    public static boolean withinHeight(Unit attacker, float z, Unit victim) {
+        return Math.abs(z - victim.z) - attacker.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
+                - victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH) <= CREATURE_Z_ATTACK_RANGE_MELEE;
     }
 
     /** CMaNGOS UpdateMeleeAttackingState HasInArc — stacked targets count as facing. */

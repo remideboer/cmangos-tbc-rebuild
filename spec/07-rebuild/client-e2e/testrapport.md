@@ -16,13 +16,13 @@ Laatste resultaat: 2026-12-30.
 | Dreiging (threat) | 8 | 7 | 0 | 0 | 0 | 1 |
 | Gedrag van vijanden en NPC's | 24 | 13 | 0 | 0 | 1 | 10 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 7 | 0 | 0 | 0 | 7 |
-| De Deadmines als eigen dungeon | 13 | 3 | 0 | 0 | 0 | 10 |
+| De Deadmines als eigen dungeon | 14 | 3 | 0 | 0 | 0 | 11 |
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
 | Overig werk zonder eigen testpersonage | 400 | 270 | 0 | 1 | 2 | 127 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 597 | 403 | 0 | 1 | 6 | 187 |
+| **Totaal** | 598 | 403 | 0 | 1 | 6 | 188 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -485,6 +485,12 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 | TC-3.11 | Terugkeren | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.12 | Sterven in de dungeon | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-3.13 | De dungeon resetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Niemand slaat door een vloer**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.512b | De bemanning op de loopplank raakt mij niet op de richel eronder | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Shadowfang Keep als eigen dungeon
 
@@ -1176,7 +1182,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.490b | Een healer die ik zelf op een vijand stuur, gaat wel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.495 | Een tankende companion haalt een vijand van de healer af | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.496 | Na Fade komt mijn dreiging terug | handmatig | ⬜ niet uitgevoerd |  |  | D-96: hersteld in `24dc9e5f` |
+| TC-6.496 | Na Fade komt mijn dreiging terug | handmatig | ⬜ niet uitgevoerd |  |  | D-96: hersteld in `3f64785a` |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1419,7 +1425,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 | 5e480f15 | hersteld, nog niet bevestigd |
 | D-94 | TC-6.492 | Mislukte het lezen van items, quests of een ander deel bij het inloggen, dan kwam de speler toch binnen en wiste de volgende save die rijen. Gevonden bij de evaluatie van de databasecode en nagespeeld in een test; niet in het spel gezien | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
-| D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 24dc9e5f | hersteld, nog niet bevestigd |
+| D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 3f64785a | hersteld, nog niet bevestigd |
 | D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded | b428dbe8 | hersteld, nog niet bevestigd |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab |  | open |
 

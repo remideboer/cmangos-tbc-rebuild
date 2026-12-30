@@ -651,13 +651,7 @@ public final class Combat {
         if (c.motion.shootsFrom(c, victim)) {
             return true;
         }
-        float z = Math.abs(c.z - victim.z)
-                - c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH)
-                - victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
-        if (z < 0f) {
-            z = 0f;
-        }
-        return z <= MeleeReach.CREATURE_Z_ATTACK_RANGE_MELEE;
+        return MeleeReach.withinHeight(c, c.z, victim);
     }
 
     private static void refreshCombatTimer(Creature c, long nowMs) {

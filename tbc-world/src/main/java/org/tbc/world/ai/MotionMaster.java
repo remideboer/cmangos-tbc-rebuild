@@ -228,6 +228,17 @@ public final class MotionMaster {
         return lineOfSight == null || lineOfSight.canEngage(c, victim);
     }
 
+    /** A blow can go from {@code c} to {@code victim}: not too far up or down, and no floor in between. */
+    public boolean onLevelWith(Creature c, Unit victim) {
+        return onLevelWith(c, c.x, c.y, c.z, victim);
+    }
+
+    private boolean onLevelWith(Creature c, float x, float y, float z, Unit victim) {
+        return MeleeReach.withinHeight(c, z, victim) && (lineOfSight == null
+                || Math.abs(z - victim.z) <= MeleeReach.CREATURE_Z_ATTACK_RANGE_MELEE
+                || lineOfSight.clearMove(c.mapId, x, y, z, victim.x, victim.y, victim.z));
+    }
+
     private static float reaches(Creature c, Unit victim) {
         return c.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH) + victim.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH);
     }
@@ -630,7 +641,7 @@ public final class MotionMaster {
         // Whoever fights hand to hand counts height, so that both can hit on a slope. A jump of its master moves no pet.
         boolean slope = melee || chaseDistance >= 0f && target instanceof Creature;
         double dist = slope && flat > near * STEEPEST ? c.distance3d(target) : flat;
-        if (dist <= stop) {
+        if (dist <= stop && (!slope || onLevelWith(c, target))) {
             // HandleTargetedMovement: who needs no new position can reach the victim, whatever held it up before.
             c.chaseUnreachable = false;
             recheckMs = 0;
@@ -657,7 +668,8 @@ public final class MotionMaster {
         double ny = target.y - c.y;
         double len = Math.hypot(nx, ny);
         if (len < 1e-6) {
-            return null;
+            // Right above or below it, on another floor.
+            return dist <= stop ? heldUp(c) : null;
         }
         // Aim just inside the range: a point exactly on it can round to just outside, where nobody can hit.
         float inside = Math.max(0f, near - CHASE_MARGIN);
@@ -673,7 +685,7 @@ public final class MotionMaster {
         float mz = SurfaceQuery.resolveOrHint(ground, target.z);
         boolean targetMoved = hasDest && Math.hypot(target.x - lastTargetX, target.y - lastTargetY) > TARGET_MOVE_YARDS;
         if (!hasDest || targetMoved) {
-            if (!routeToReach(c, mx, my, mz, melee ? reach : stop, sq)) {
+            if (!routeToReach(c, mx, my, mz, melee ? reach : stop, slope, sq)) {
                 return heldUp(c);
             }
             lastTargetX = target.x;
@@ -739,26 +751,27 @@ public final class MotionMaster {
     /**
      * The point at arm's length can lie inside a tree or a rock, and the mesh then ends on the near side of it, too far
      * away to hit. ChaseMovementGenerator::_setLocation goes for the victim itself, so that is the second try. A route
-     * that still ends out of reach is walked, but the victim counts as unreachable.
+     * that still ends out of reach is walked, but the victim counts as unreachable. For {@code blows} the floor above or
+     * below the victim is out of reach too.
      */
-    private boolean routeToReach(Creature c, float mx, float my, float mz, float stop, SurfaceQuery sq) {
+    private boolean routeToReach(Creature c, float mx, float my, float mz, float stop, boolean blows, SurfaceQuery sq) {
         boolean found = applyNavPath(c, mx, my, mz, false, false, sq);
-        if (found && endsWithin(stop)) {
+        if (found && endsWithin(c, stop, blows)) {
             c.chaseUnreachable = false;
             return true;
         }
         if (applyNavPath(c, target.x, target.y, target.z, false, false, sq)) {
-            c.chaseUnreachable = !endsWithin(stop);
+            c.chaseUnreachable = !endsWithin(c, stop, blows);
             return true;
         }
         c.chaseUnreachable = true;
         return found && applyNavPath(c, mx, my, mz, false, false, sq);
     }
 
-    private boolean endsWithin(float reach) {
-        float x = pathRest.isEmpty() ? destX : pathRest.get(pathRest.size() - 1).x();
-        float y = pathRest.isEmpty() ? destY : pathRest.get(pathRest.size() - 1).y();
-        return Math.hypot(target.x - x, target.y - y) <= reach;
+    private boolean endsWithin(Creature c, float reach, boolean blows) {
+        Waypoint end = pathRest.isEmpty() ? new Waypoint(destX, destY, destZ) : pathRest.get(pathRest.size() - 1);
+        return Math.hypot(target.x - end.x(), target.y - end.y()) <= reach
+                && (!blows || onLevelWith(c, end.x(), end.y(), end.z(), target));
     }
 
     /**

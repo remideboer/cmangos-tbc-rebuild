@@ -99,3 +99,13 @@ Functionaliteit: De Deadmines als eigen dungeon
       Dan krijg ik een foutmelding
       Als ik buiten "Reset all instances" kies
       Dan staat er "The Deadmines has been reset" en leeft alles weer
+
+  Regel: Niemand slaat door een vloer
+
+    @TC-6.512b @handmatig
+    Scenario: De bemanning op de loopplank raakt mij niet op de richel eronder
+      Gegeven "Bilgerat" op tester25 valt bij het inloggen van de loopplank van het schip op de richel eronder
+      En Mr. Smite en zijn bemanning staan ruim zes yard hoger en hebben mij gezien
+      Als ik een halve minuut op de richel blijf staan
+      Dan krijg ik na de val geen klappen meer
+      En gaan de vijanden na ongeveer tien seconden terug naar hun plek, of komen ze eerst naar mij toe

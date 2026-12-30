@@ -61,11 +61,14 @@ final class CompanionApproach {
         double length = 0;
         float x = body.x;
         float y = body.y;
+        float z = body.z;
         for (Waypoint p : path.points()) {
             length += Math.hypot(p.x() - x, p.y() - y);
             x = p.x();
             y = p.y();
+            z = p.z();
         }
-        return length <= longest && Math.hypot(toX - x, toY - y) <= within;
+        return length <= longest && Math.hypot(toX - x, toY - y) <= within
+                && Math.abs(toZ - z) <= LineOfSight.FLOOR_STEP_YARDS;
     }
 }

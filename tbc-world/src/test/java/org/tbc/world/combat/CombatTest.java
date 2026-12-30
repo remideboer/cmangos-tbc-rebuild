@@ -1112,7 +1112,7 @@ class CombatTest {
 
     /** TP-SL34-791: Unit::CanReachWithMeleeAttack. */
     @Test
-    void heightCountsForAPlayerAndNotForACreature() {
+    void heightCountsMoreForAPlayerThanForACreature() {
         for (Unit unit : new Unit[] {p, c}) {
             unit.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
             unit.setHealth(50);
@@ -1123,6 +1123,16 @@ class CombatTest {
         assertTrue(MeleeReach.canReachWithMeleeAttack(c, p));
         c.relocate(4, 0, 2, 0);
         assertTrue(MeleeReach.canReachWithMeleeAttack(p, c));
+    }
+
+    /** TP-SL34-1236 (D-101): CMaNGOS lets a creature strike at any height. */
+    @Test
+    void aCreatureDoesNotStrikeAStoreyLower() {
+        p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
+        p.setHealth(50);
+        p.relocate(0, 0, 0, 0);
+        c.relocate(1, 0, 8, 0);
+        assertFalse(MeleeReach.canReachWithMeleeAttack(c, p));
     }
 
     @Test

@@ -1,0 +1,14 @@
+# Enemies on another floor (D-101). Login tester25, same password as tester.
+account: tester25
+characters:
+  # In the air beside the gangway of the ship: the crew sees it, and then it falls on the ledge eight yards lower.
+  - name: Bilgerat
+    tests: "6.512b"
+    race: human
+    class: paladin
+    level: 70
+    at: {map: 36, x: -26.0, y: -792.0, z: 20.5, o: 5.2}
+    zone: 1581
+    spells: [199]                                         # Two-Handed Maces
+    items: [13045, 30991, 30995]                          # Viscous Hammer; plate
+    bar: [6603]                                           # Attack
