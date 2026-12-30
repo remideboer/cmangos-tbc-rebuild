@@ -3,7 +3,14 @@ package org.tbc.editor.quest;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Authoring document: runtime overlay fields plus editor-only metadata. */
+/**
+ * One quest as the author works on it: the fields that the server reads, and what only the editor needs, such as
+ * places in the graph and the state of the draft.
+ *
+ * <p>Changes when: the author can fill in something new.
+ * <p>Works with: {@link QuestYamlStore} (reads and writes it), {@link QuestValidator} (checks it), {@link QuestDomain}
+ * (edits it), {@link QuestGraphModel} (its ties with other quests).
+ */
 public final class QuestDocument {
     public static final int MIN_OWNED_ID = 95000;
     public static final int MAX_OWNED_ID = 99999;

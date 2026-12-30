@@ -8,7 +8,15 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
-/** Auth/world process rules. Admin/editor are separate JVMs, not stopped with servers. */
+/**
+ * Starts and stops the servers and the tools, each in a process of its own, and passes on what the servers write.
+ * Account tool and editor stay open when the servers stop.
+ *
+ * <p>Changes when: another program has to be started, or one is started in another way.
+ * <p>Works with: {@link LauncherFrame} (its buttons), {@link ProcessStarter} (starts a process, or pretends to in
+ * tests), {@link ProcessLogPump} (reads what it writes), {@link StaleJavaProcesses} (stops servers that a former
+ * launcher left behind).
+ */
 public final class ServerProcessService {
     public static final String AUTH_JAR = "tbc-auth/target/tbc-auth-0.1.0-SNAPSHOT.jar";
     public static final String WORLD_JAR = "tbc-world/target/tbc-world-0.1.0-SNAPSHOT.jar";

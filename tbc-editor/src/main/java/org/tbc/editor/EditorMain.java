@@ -18,7 +18,14 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Path;
 
-/** Swing operator tool. Character DB + login names. No SOAP/RA, no world RPC. */
+/**
+ * Starts the editor: opens the databases, loads the game data and the maps, and puts the parts in one window. It works
+ * on the databases and files, not on a running server.
+ *
+ * <p>Changes when: the editor gets another part, or a part needs something else to start.
+ * <p>Works with: {@link EditorFrame} (the window), {@link CharacterDomain} and {@link QuestDomain} (the parts),
+ * {@link ObjectMgr} (the game data, as the server reads it), {@link WorldMapBlp} (the maps of the client).
+ */
 public final class EditorMain {
     private EditorMain() {}
 

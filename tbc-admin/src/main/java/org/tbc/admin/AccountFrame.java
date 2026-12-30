@@ -25,7 +25,14 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
-/** Operator UI. SQL/SRP live in AccountService. */
+/**
+ * The window of the account tool: the list of accounts, and buttons to create or delete one and to change its password
+ * or role. All rules are in {@link AccountService}.
+ *
+ * <p>Changes when: the window looks or works in another way.
+ * <p>Works with: {@link AccountService} (does the work, and explains what is not allowed), {@link AccountRow} (one
+ * line in the list), {@link AdminMain} (opens it).
+ */
 public final class AccountFrame extends JFrame {
     private static final String[] COLS = {"Id", "Username", "Role", "Expansion"};
     private static final String[] ROLES = {"Player", "Moderator", "Gamemaster", "Administrator"};

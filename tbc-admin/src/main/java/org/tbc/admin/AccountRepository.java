@@ -2,6 +2,7 @@ package org.tbc.admin;
 
 import java.util.List;
 
+/** Where accounts are stored. {@link JdbcAccountRepository} for real, {@link MemoryAccountRepository} in tests. */
 public interface AccountRepository {
     List<AccountRow> list();
 

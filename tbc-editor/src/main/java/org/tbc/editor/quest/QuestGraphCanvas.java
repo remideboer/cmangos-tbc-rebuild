@@ -15,7 +15,12 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 import java.util.function.IntConsumer;
 
-/** Mind-map of quest relationships. Layout drag does not move world coordinates. */
+/**
+ * Mind-map of quest relationships. Layout drag does not move world coordinates.
+ *
+ * <p>Changes when: the graph looks different, or reacts to the mouse in another way.
+ * <p>Works with: {@link QuestGraphModel} (what it draws and changes), {@link QuestDomain} (the screen around it).
+ */
 public final class QuestGraphCanvas extends JPanel {
     private QuestGraphModel model = new QuestGraphModel();
     private boolean panning;

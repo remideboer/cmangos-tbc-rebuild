@@ -13,8 +13,12 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Minimal MPQ version-1 creator (uncompressed single-unit files).
- * Hash/crypt match StormLib / wowdev.wiki/MPQ so viewers and the 8606 client can list files.
+ * Writes a small archive (MPQ version 1) with our changes that the 8606 client loads as a patch. The files are not
+ * compressed; names and encryption are as in StormLib, so that viewers can open it as well.
+ *
+ * <p>Changes when: the client asks something else of a patch.
+ * <p>Works with: {@code ContentCompiler} (hands over the files), {@link ClientMpq} and {@link MpqReader} (read with
+ * the same keys).
  */
 public final class MpqWriter {
     private static final int MPQ_MAGIC = 0x1A51504D; // 'MPQ\x1A' LE

@@ -12,7 +12,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Mutable compile state: loaded DBCs, SQL statements, paths. */
+/**
+ * What the parts of one build share: the client files that are open, the SQL so far, and where things are.
+ *
+ * <p>Changes when: a kind of content needs something else from the build.
+ * <p>Works with: {@link ContentCompiler} (makes it, and writes the result), {@code ContentDomain} (each kind of
+ * content changes the files through it), {@link ClientMpq} (files out of the client itself).
+ */
 public final class CompileContext {
     /** Archives of the client, the one that wins first. */
     private static final List<String> CLIENT_ARCHIVES = List.of("patch-2.MPQ", "patch.MPQ", "expansion.MPQ", "common.MPQ");

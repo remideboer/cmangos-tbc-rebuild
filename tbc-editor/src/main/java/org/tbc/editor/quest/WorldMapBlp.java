@@ -14,10 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Client world-map tiles: {@code Interface\WorldMap\<name>\<name>1.blp} … {@code 12},
- * four columns by three rows, the same layout the 8606 map frame uses.
- * Every WorldMapOverlay for the zone is stamped on that sheet. Sunstrider Isle
- * is the Eversong sheet cropped after those overlays, including SunstriderIsle.
+ * Puts the map of a zone together from the pictures of the client: twelve tiles, four by three
+ * ({@code Interface\WorldMap}), and on top of that the parts that the client only shows once they are explored.
+ * Sunstrider Isle is a cut of the map of Eversong Woods.
+ *
+ * <p>Changes when: a zone needs a map that the client makes up in another way.
+ * <p>Works with: {@link ClientMpq} and {@link BlpImage} (the pictures), {@link WorldMapOverlays} (the explored parts),
+ * {@link WorldMapAreas} (which zones there are), {@code EditorMain} (loads it for the editor).
  */
 public final class WorldMapBlp {
     /** Highest-priority archive first. Locale files live under {@code Data/enUS}. */

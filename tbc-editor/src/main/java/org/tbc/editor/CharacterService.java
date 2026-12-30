@@ -7,7 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Character CRUD rules. List/search via repository; persist via CharacterOps. */
+/**
+ * What the editor may do with characters: find, create, change and delete them, and the checks for that.
+ *
+ * <p>Changes when: another field can be edited, or a check changes.
+ * <p>Works with: {@link CharacterRepository} (finds characters), {@link CharacterOps} (loads and saves with the
+ * server's own code), {@link AccountLookup} (whose they are), {@link ChrStatic} (which race may be which class).
+ */
 public final class CharacterService {
     public static final int MIN_NAME = 2;
     public static final int MAX_NAME = 12;

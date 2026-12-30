@@ -11,7 +11,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Headless 2D quest map: place/select/move/nudge/orient/undo. */
+/**
+ * The marks of a quest on the map, without a screen: put down, choose, move, turn and undo.
+ *
+ * <p>Changes when: a new kind of mark comes, or something else can be done with one.
+ * <p>Works with: {@link QuestMapCanvas} (draws it), {@link WorldMapAreaMapper} (from picture to world and back),
+ * {@link QuestDocument} (keeps the marks).
+ */
 public final class QuestMapModel {
     public enum Tool {
         SELECT,

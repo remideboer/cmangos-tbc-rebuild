@@ -29,7 +29,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Paints a region minimap plus quest markers. No client MPQ assets. */
+/**
+ * Draws the map of a zone with the marks of a quest and the NPCs on it, and passes on the mouse.
+ *
+ * <p>Changes when: the map looks different, or reacts to the mouse in another way.
+ * <p>Works with: {@link QuestMapModel} (the marks, and what the mouse does), {@link MapSpawnLayer} (who stands there),
+ * {@link RegionMinimap} (the ground), {@link NpcGround} (the height at a place), {@link QuestDomain} (the screen
+ * around it).
+ */
 public final class QuestMapCanvas extends JPanel {
     private QuestMapModel model = new QuestMapModel();
     private Path overlayPath;

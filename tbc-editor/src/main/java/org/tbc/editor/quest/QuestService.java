@@ -22,7 +22,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Public quest-authoring API used by {@link QuestDomain}. */
+/**
+ * What the editor can do with quests, without a screen: find them by zone, make one, check it, save a draft and
+ * publish it.
+ *
+ * <p>Changes when: authoring a quest gets another step.
+ * <p>Works with: {@link QuestDomain} (the screen), {@link QuestYamlStore} (the files), {@link QuestValidator} (the
+ * checks), {@link NpcEditStore} (changes to NPCs), {@link ObjectMgr} (the quests and NPCs of the database).
+ */
 public final class QuestService {
     public record CreatureHit(int entry, String name, int faction, int npcFlags, float x, float y, int level, int type,
                               String factionName) {

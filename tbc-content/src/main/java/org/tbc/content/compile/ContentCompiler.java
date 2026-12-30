@@ -21,7 +21,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** YAML deltas → merged DBC + SQL + patch MPQ. */
+/**
+ * Turns our own changes, written as YAML, into what client and server need: changed client files in a patch, and SQL
+ * for the server.
+ *
+ * <p>Changes when: the build gets another result or another step. What one kind of content does is in its
+ * {@link ContentDomain}.
+ * <p>Works with: {@link YamlDeltaLoader} (reads the changes), {@link ContentDomain} (one for each kind),
+ * {@link CompileContext} (what they share), {@link MpqWriter} (the patch), {@link Backup} (keeps the former files).
+ */
 public final class ContentCompiler {
     private final Map<String, ContentDomain> domains;
 

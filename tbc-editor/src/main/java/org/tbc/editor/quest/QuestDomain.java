@@ -41,7 +41,14 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-/** Quest authoring domain: named map, canvas, inspector, draft/publish. */
+/**
+ * The part of the editor for quests: the map of a zone, the graph of quests, the form for one, and the buttons to save
+ * and publish.
+ *
+ * <p>Changes when: the screen for quests looks or works in another way (docs/split-candidates.md).
+ * <p>Works with: {@link QuestService} (does the work), {@link QuestMapCanvas} and {@link QuestGraphCanvas} (map and
+ * graph), {@link QuestDocument} (what is edited), {@link NpcEditSession} (changes to NPCs).
+ */
 public final class QuestDomain implements EditorDomain {
     private final QuestService service;
     private final Consumer<String> status;

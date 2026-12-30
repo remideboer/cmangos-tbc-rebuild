@@ -10,7 +10,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** tbcrealmd.account. Parameterized SQL only. */
+/**
+ * The accounts in the login database ({@code account}). Values only go in as parameters, never as text in the SQL.
+ *
+ * <p>Changes when: the tables of the login server change.
+ * <p>Works with: {@link AccountRepository} (what it offers), {@link AccountRow} (what it returns), {@link DbPool} (the
+ * connection).
+ */
 public final class JdbcAccountRepository implements AccountRepository {
     private final DbPool db;
 

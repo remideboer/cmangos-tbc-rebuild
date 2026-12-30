@@ -12,7 +12,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** Loads {@code kind: spell} (etc.) YAML documents from a content tree. */
+/**
+ * Reads all changes from a directory with YAML files, and says in which file a mistake is.
+ *
+ * <p>Changes when: the format of such a file changes.
+ * <p>Works with: {@link ContentCompiler} (its only caller), {@link ContentDelta} (one change).
+ */
 public final class YamlDeltaLoader {
     private YamlDeltaLoader() {}
 

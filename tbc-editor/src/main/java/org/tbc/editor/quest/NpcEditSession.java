@@ -8,6 +8,10 @@ import java.util.Map;
 /**
  * Unsaved NPC edits. Position is one creature guid. Name, display, type, faction, and gear are the shared template.
  * Clear copies the snapshot back. Save reads {@link #moved()} and {@link #changedLooks()}.
+ *
+ * <p>Changes when: something else about an NPC can be edited. Writing it to the database is in {@link NpcEditStore}.
+ * <p>Works with: {@link QuestDomain} (the screen that edits), {@link MapSpawnLayer} (the NPC on the map),
+ * {@link NpcEditStore} (saves it), {@link NpcFacing} (the sixteen directions).
  */
 public final class NpcEditSession {
     public record Pose(int guid, int entry, float x, float y, float z, float o) {}

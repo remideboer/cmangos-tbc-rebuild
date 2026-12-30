@@ -9,7 +9,14 @@ import org.tbc.world.map.MapSurfaceService;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Blocking errors vs warnings for quest publish. */
+/**
+ * Checks a quest before it is published: errors stop it, warnings do not.
+ *
+ * <p>Changes when: something else has to be right about a quest.
+ * <p>Works with: {@link QuestService} (asks it), {@link QuestDocument} (what is checked), {@link ObjectMgr} (whether
+ * NPCs, items and quests exist), {@link MapSurfaceService} (whether a place has ground), {@link QuestGraphModel}
+ * (quests in a circle).
+ */
 public final class QuestValidator {
     public static final float MAP_HALFSIZE = 533.33333f * 64 / 2;
     public static final float DUPLICATE_SPAWN_YARDS = 5f;

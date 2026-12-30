@@ -10,7 +10,13 @@ import java.sql.SQLException;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 
-/** Writes dragged positions and shared template name, display, and gear. Verifies each row. */
+/**
+ * Writes dragged positions and shared template name, display, and gear. Verifies each row.
+ *
+ * <p>Changes when: something else about an NPC has to be saved, or in another table.
+ * <p>Works with: {@link QuestService} (its caller), {@link NpcEditSession} (what was changed), {@link Spawn} and
+ * {@link ObjectMgr} (what was there).
+ */
 public final class NpcEditStore {
     public record Result(int updated, int inserted, int templates) {
         public int spawns() {

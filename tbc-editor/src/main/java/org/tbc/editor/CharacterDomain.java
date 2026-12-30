@@ -34,7 +34,15 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Nested master–detail: accounts, character table, scalar form. */
+/**
+ * The part of the editor for characters: accounts on the left, their characters beside them, and a form for one. All
+ * rules are in {@link CharacterService}.
+ *
+ * <p>Changes when: the screen for characters looks or works in another way.
+ * <p>Works with: {@link CharacterService} (does the work), {@link CharacterDraft} (what is filled in),
+ * {@link CharacterDetail} and {@link CharacterSummary} (what is shown), {@link CharacterLabels} (names of races and
+ * classes).
+ */
 public final class CharacterDomain implements EditorDomain {
     private static final String[] COLS = {
             "Guid", "Account", "Name", "Race", "Class", "Level", "Map", "Online"

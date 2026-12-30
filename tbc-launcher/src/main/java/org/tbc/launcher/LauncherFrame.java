@@ -30,7 +30,14 @@ import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
-/** Operator UI. Process rules live in ServerProcessService. */
+/**
+ * The window of the launcher: lights for the servers, buttons to start and stop, their logs, and the settings.
+ *
+ * <p>Changes when: the window looks or works in another way.
+ * <p>Works with: {@link ServerProcessService} (starts and stops), {@link StatusPoller} (keeps the lights right),
+ * {@link ClientLauncher} (starts the game), {@link WorldSwitch}, {@link SpeedPanel} and {@link RealmlistPanel} (the
+ * settings).
+ */
 public final class LauncherFrame extends JFrame {
     static final int LOG_ROWS = 10;
     static final int LOG_MAX_LINES = 500;

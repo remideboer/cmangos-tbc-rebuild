@@ -10,7 +10,13 @@ import org.tbc.world.map.WorldMapAreaMapper;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Creatures and gameobjects already spawned inside a quest-editor zone. */
+/**
+ * Creatures and gameobjects already spawned inside a quest-editor zone.
+ *
+ * <p>Changes when: the map has to show something else that is there already.
+ * <p>Works with: {@link ObjectMgr} (what stands where), {@link QuestMapCanvas} (draws it), {@link NpcEditSession}
+ * (moves it), {@link WorldMapAreaMapper} (from world to picture).
+ */
 public final class MapSpawnLayer {
     public enum Kind { CREATURE, OBJECT }
 

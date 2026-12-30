@@ -17,7 +17,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Atomic draft/publish YAML under {@code content/quests}. */
+/**
+ * The quest files: a draft, and the published one that the server reads. A file is replaced as a whole or not at all.
+ *
+ * <p>Changes when: the format or the place of the files changes. {@link QuestOverlayYaml} reads them in the server, so
+ * both have to change together.
+ * <p>Works with: {@link QuestService} (its only caller), {@link QuestDocument} (what it reads and writes),
+ * {@link QuestOverlayYaml} (the same format, in the server).
+ */
 public final class QuestYamlStore {
     private final Path contentRoot;
 

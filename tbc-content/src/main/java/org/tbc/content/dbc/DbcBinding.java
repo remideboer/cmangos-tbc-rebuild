@@ -15,6 +15,10 @@ import java.util.Optional;
 /**
  * Loads {@code Name.txt} bindings (ported from WoW-Spell-Editor Bindings_243_tbc).
  * Lines: {@code uint Field}, {@code int Field}, {@code float Field}, or {@code uint Field string}.
+ *
+ * <p>Changes when: the description of a client file has another format.
+ * <p>Works with: {@code ContentCompiler} (loads them all), {@link BindingField} (one column), {@link WdbcFile} (finds
+ * columns by name with it).
  */
 public final class DbcBinding {
     private final String dbcName;

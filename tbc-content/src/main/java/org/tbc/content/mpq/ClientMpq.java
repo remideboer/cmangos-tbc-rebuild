@@ -14,6 +14,10 @@ import java.util.zip.DataFormatException;
 /**
  * Reads one file from a Storm MPQ v1 archive without loading the whole archive.
  * Uncompressed files match {@link MpqWriter}. Zlib sectors cover the 8606 client archives.
+ *
+ * <p>Changes when: an archive holds files in a form that is not read yet.
+ * <p>Works with: {@link MpqWriter} (the same encryption and names), {@link BlpImage} (unpacks), {@code CompileContext}
+ * and {@code WorldMapBlp} (ask for files).
  */
 public final class ClientMpq {
     private static final int MAGIC = 0x1A51504D;

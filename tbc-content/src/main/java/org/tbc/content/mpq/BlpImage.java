@@ -6,8 +6,12 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 /**
- * BLP2 mip 0, following Noggit {@code blp_texture}: palette images are expanded
- * here, DXT blocks are decoded to ARGB instead of being uploaded to GL.
+ * Reads a picture of the client (BLP2, the largest size) into plain colors. Follows {@code blp_texture} of Noggit, but
+ * unpacks the DXT blocks itself, because there is no video card here to do it.
+ *
+ * <p>Changes when: the client has pictures in a form that is not read yet.
+ * <p>Works with: {@link ClientMpq} (where the pictures come from; it also unpacks with {@code zlib} from here),
+ * {@code WorldMapBlp} (the maps in the quest editor).
  */
 public final class BlpImage {
     public record Image(int width, int height, int[] argb) {}

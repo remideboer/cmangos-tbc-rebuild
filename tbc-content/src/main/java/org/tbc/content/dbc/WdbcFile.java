@@ -12,7 +12,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Mutable WDBC (read + write). Layout: spec/03-protocol/dbc-files.md */
+/**
+ * One client file with a table (WDBC) that can be read, changed and written again. Layout:
+ * spec/03-protocol/dbc-files.md
+ *
+ * <p>Changes when: rows or texts in such a file have to be changed in a new way.
+ * <p>Works with: {@link DbcBinding} (the names of the columns), {@code CompileContext} (opens them),
+ * {@code SpellDomain} (changes rows, as its siblings do).
+ */
 public final class WdbcFile {
     public static final int MAGIC = 0x43424457; // WDBC
 

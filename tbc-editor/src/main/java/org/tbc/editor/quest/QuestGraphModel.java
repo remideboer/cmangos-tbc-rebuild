@@ -8,8 +8,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Headless questline graph. Positions are authoring layout only; relationship
- * edits write through {@link QuestDocument}.
+ * The graph of quests that hang together, without a screen: which comes before which, and where each stands. A place
+ * in the graph is only for the author; a tie between quests is written to the {@link QuestDocument}.
+ *
+ * <p>Changes when: quests can hang together in another way.
+ * <p>Works with: {@link QuestGraphCanvas} (draws it), {@link QuestDocument} (holds the ties), {@link QuestValidator}
+ * (asks whether quests wait for each other in a circle).
  */
 public final class QuestGraphModel {
     public enum Kind { QUEST, GIVER, TURN_IN, OBJECTIVE, NOTE }
