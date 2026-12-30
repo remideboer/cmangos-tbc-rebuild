@@ -10,7 +10,7 @@ Lab bug (fixed): buffs survived relog as icons/modifiers but the client showed *
 | Server holder | `expireAtMs = now + remaintime` after load |
 | Client | `SMSG_UPDATE_AURA_DURATION` (slot + remain ms) after create-self |
 
-Cast already sends duration via `AuraSlots.sendApply`. Login must call `SpellEngine.sendPersistedAuraDurations` **after** create-self in `LoginBurst` (CMaNGOS `SpellAuraHolder::SendAuraDuration`).
+Cast already sends duration via `AuraSlots.sendApply`. Login must call `PersistedAuraRestore.sendDurations` **after** create-self in `LoginBurst` (CMaNGOS `SpellAuraHolder::SendAuraDuration`).
 
 ## Do not
 
@@ -22,8 +22,8 @@ Cast already sends duration via `AuraSlots.sendApply`. Login must call `SpellEng
 | Step | Type |
 |------|------|
 | Save / load | `CharacterStore.writeAuras` / `loadAuras` |
-| Re-apply mods + slots | `SpellEngine.restorePersistedAuras` |
-| Wire duration | `SpellEngine.sendPersistedAuraDurations` ← `LoginBurst` |
+| Re-apply mods + slots | `PersistedAuraRestore.restore` |
+| Wire duration | `PersistedAuraRestore.sendDurations` ← `LoginBurst` |
 | Expire pulse | `AuraSlots.expireTimed` (needs `durationMs > 0` **and** `expireAtMs > 0`) |
 
 ## Tests

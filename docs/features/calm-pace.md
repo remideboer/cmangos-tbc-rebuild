@@ -2,7 +2,7 @@
 
 **Status:** built on 2026-12-27, not yet tested in the client. Wish of Rémi of the same day: the normal running speed lies
 between running and walking, to enjoy the world more without getting slow; the donkey is for travelling.
-**Code:** `world/CalmPace`, `Unit.footPace`, `Unit.walkSpeed`, launcher `SpeedPanel`. **Settings:** `CalmPace.Enable` (default 1, a checkbox in the launcher, see
+**Code:** `world/CalmPace`, `Speeds.footPace`, `Speeds.walkSpeed`, launcher `SpeedPanel`. **Settings:** `CalmPace.Enable` (default 1, a checkbox in the launcher, see
 [deviation settings](deviation-settings.md)) and `CalmPace.Speed` (default 4.75), and `CalmPace.WalkSpeed`
 (default 2.5), read at world start. Both speeds have a field in the launcher (wish of Rémi, 2026-12-28).
 **Tests:** `TP-SL34-1036` to `1041`, `1076` to `1080` and `1120` to `1127`, client 6.460 to 6.463, 6.470 and 6.481 to 6.483, account `tester31`, 6.462 with `Rambler` and `Outrider` on `tester23`.

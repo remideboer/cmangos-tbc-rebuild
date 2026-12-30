@@ -48,4 +48,4 @@ The phrase **see combat log** is an overlay marker: if tips still show a holy **
 
 - YAML: `content/spells/seal-of-righteousness.yaml`
 - Unsigned client: `content/unsigned-client-8606.md`
-- Java: `SpellEngine.sealOfRighteousnessDamage`
+- Java: `SpellMeleeProcs.sealOfRighteousnessDamage`
