@@ -1,19 +1,16 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.CritRules;
 import org.tbc.world.combat.Versus;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.training.TravelDonkey;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -27,8 +24,6 @@ import java.util.Set;
  * {@link Reflection} and {@link SpellResists} (ask it), {@link FreeEquipment} (untrained gear lowers the chance).
  */
 public final class SpellTraits {
-    private static final Logger log = LoggerFactory.getLogger(SpellTraits.class);
-
     /** SpellDmgClass. */
     public static final int MAGIC = 1;
     public static final int MELEE = 2;
@@ -92,20 +87,13 @@ public final class SpellTraits {
         return traits.getOrDefault(spellId, PLAIN);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery(
-                     "SELECT Id, DmgClass, Attributes, AttributesEx2, AttributesEx3, AttributesEx5 FROM spell_template")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), new Trait(rs.getInt("DmgClass"), SpellTemplateLoader.sqlInt(rs, "Attributes"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx2"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3")));
-                if ((SpellTemplateLoader.sqlInt(rs, "AttributesEx5") & ATTR_EX5_HASTE_AFFECTS_PERIODIC) != 0) {
-                    putHasted(rs.getInt("Id"));
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            SpellTemplate.Attributes a = s.attributes();
+            put(s.id(), new Trait(s.damageClass(), a.basic(), a.ex2(), a.ex3()));
+            if ((a.ex5() & ATTR_EX5_HASTE_AFFECTS_PERIODIC) != 0) {
+                putHasted(s.id());
             }
-        } catch (Exception e) {
-            log.warn("spell_template damage classes not loaded, every spell counts as magic: {}", e.getMessage());
         }
     }
 

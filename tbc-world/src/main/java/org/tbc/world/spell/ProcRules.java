@@ -1,12 +1,9 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTables;
+import org.tbc.world.gamedata.SpellTemplate;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,8 +20,6 @@ import java.util.TreeSet;
  * {@link SpellRules} (holds the rows).
  */
 public final class ProcRules {
-    private static final Logger log = LoggerFactory.getLogger(ProcRules.class);
-
     /** SpellMgr.h ProcFlags. */
     public static final int KILL = 0x2;
     public static final int DEAL_SWING = 0x4;
@@ -67,6 +62,8 @@ public final class ProcRules {
     public static final int HEALING_TICK = 0x40000;
 
     /** Auras that a player raises, or puts on an enemy, for a number of blows or spells. */
+    /** SPELL_AURA_PROC_TRIGGER_SPELL, PROC_TRIGGER_DAMAGE and PROC_TRIGGER_SPELL_WITH_VALUE. */
+    private static final Set<Integer> ANSWERS = Set.of(42, 43, 231);
     private static final Set<Integer> COUNTED = Set.of(AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN,
             AuraEngine.SPELL_AURA_MOD_RESISTANCE, AuraEngine.SPELL_AURA_REFLECT_SPELLS,
             AuraEngine.SPELL_AURA_PROC_TRIGGER_DAMAGE, AuraEngine.SPELL_AURA_MOD_BLOCK_PERCENT,
@@ -259,57 +256,34 @@ public final class ProcRules {
     }
 
     /** Buffs in {@code mods} end after a cast, not after a blow. */
-    void load(Connection c, SpellMods mods) {
+    void load(GameData data, SpellMods mods) {
         Map<Integer, Event> events = new HashMap<>();
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT * FROM spell_proc_event")) {
-            while (rs.next()) {
-                int flags = SpellTemplateLoader.sqlInt(rs, "procFlags");
-                events.put(rs.getInt("entry"), new Event(rs.getInt("SchoolMask"), rs.getInt("SpellFamilyName"),
-                        new long[] {mask(rs, 0), mask(rs, 1), mask(rs, 2)}, flags == TICKS_AND_TAKEN ? DEAL_PERIODIC : flags,
-                        SpellTemplateLoader.sqlInt(rs, "procEx"), rs.getFloat("ppmRate"), rs.getFloat("CustomChance"),
-                        rs.getInt("Cooldown") * 1000));
+        data.tables().procEvents().forEach(e -> events.put(e.spell(), event(e)));
+        for (SpellTemplate s : data.spells()) {
+            if (DummyProcs.has(s.id()) || s.effects().stream().anyMatch(e -> ANSWERS.contains(e.aura()))) {
+                put(read(s, events));
             }
-        } catch (Exception e) {
-            log.warn("spell_proc_event not loaded, procs follow spell_template alone: {}", e.getMessage());
-        }
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE 42 IN (EffectApplyAuraName1, "
-                     + "EffectApplyAuraName2, EffectApplyAuraName3) OR 43 IN (EffectApplyAuraName1, "
-                     + "EffectApplyAuraName2, EffectApplyAuraName3) OR 231 IN (EffectApplyAuraName1, "
-                     + "EffectApplyAuraName2, EffectApplyAuraName3) OR Id IN (" + DummyProcs.ids() + ")")) {
-            while (rs.next()) {
-                put(read(rs, events));
-            }
-        } catch (Exception e) {
-            log.warn("procs not loaded, trinkets and talents do not answer blows: {}", e.getMessage());
         }
         shareAmongRanks(rules, events);
+        loadSpent(data, mods, events);
+        shareAmongRanks(spent, events);
+        for (SpellTemplate s : data.spells()) {
+            SpellTemplate.Attributes a = s.attributes();
+            causes.put(s.id(), cause(s.damageClass(), a.basic(), a.ex2(), a.ex3()));
+        }
+    }
+
+    /** Buffs that a number of blows uses up. */
+    private void loadSpent(GameData data, SpellMods mods, Map<Integer, Event> events) {
         Set<Integer> cast = new TreeSet<>();
         rules.values().forEach(r -> r.effects().stream().filter(Effect::casts).forEach(x -> cast.add(x.spell())));
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE ProcCharges > 0 AND ProcFlags <> 0")) {
-            while (rs.next()) {
-                Rule rule = read(rs, events);
-                boolean ofOneCast = mods.knows(rule.id());
-                if (!ofOneCast && (EarthShields.is(rule.id()) || cast.contains(rule.id()) || rules.containsKey(rule.id())
-                        || rule.effects().stream().anyMatch(x -> COUNTED.contains(x.aura())))) {
-                    putSpent(rule);
-                }
+        for (SpellTemplate s : data.spells()) {
+            boolean ofOneCast = mods.knows(s.id());
+            if (s.proc().charges() != 0 && s.proc().flags() != 0 && !ofOneCast
+                    && (EarthShields.is(s.id()) || cast.contains(s.id()) || rules.containsKey(s.id())
+                    || s.effects().stream().anyMatch(e -> COUNTED.contains(e.aura())))) {
+                putSpent(read(s, events));
             }
-        } catch (Exception e) {
-            log.warn("proc charges not loaded: {}", e.getMessage());
-        }
-        shareAmongRanks(spent, events);
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, DmgClass, Attributes, AttributesEx2, AttributesEx3 "
-                     + "FROM spell_template")) {
-            while (rs.next()) {
-                causes.put(rs.getInt(1), cause(rs.getInt(2), SpellTemplateLoader.sqlInt(rs, "Attributes"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx2"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3")));
-            }
-        } catch (Exception e) {
-            log.warn("kinds of spells not loaded for procs: {}", e.getMessage());
         }
     }
 
@@ -337,24 +311,18 @@ public final class ProcRules {
         return text != null && text.matches("Rank \\d+") ? Integer.parseInt(text.substring(5)) : 0;
     }
 
-    private static long mask(ResultSet rs, int effect) throws SQLException {
-        return rs.getBigDecimal("SpellFamilyMask" + effect).longValue();
+    private static Event event(SpellTables.ProcEvent e) {
+        return new Event(e.schools(), e.family(), e.masks().stream().mapToLong(Long::longValue).toArray(),
+                e.flags() == TICKS_AND_TAKEN ? DEAL_PERIODIC : e.flags(), e.outcomes(), e.perMinute(), e.chance(),
+                e.cooldownSeconds() * 1000);
     }
 
-    private static Rule read(ResultSet rs, Map<Integer, Event> events) throws SQLException {
-        List<Effect> effects = new java.util.ArrayList<>();
-        for (int i = 1; i <= EFFECTS; i++) {
-            effects.add(new Effect(rs.getInt("EffectApplyAuraName" + i), rs.getInt("EffectTriggerSpell" + i),
-                    SpellTemplateLoader.sqlInt(rs, "EffectBasePoints" + i)
-                            + SpellTemplateLoader.sqlInt(rs, "EffectBaseDice" + i),
-                    Integer.toUnsignedLong(SpellTemplateLoader.sqlInt(rs, "EffectItemType" + i))));
-        }
-        int id = rs.getInt("Id");
-        return new Rule(id, rs.getString("SpellName") + ":" + rs.getInt("SpellFamilyName"),
-                rank(rs.getString("Rank1")), (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0,
-                SpellTemplateLoader.sqlInt(rs, "ProcFlags"), rs.getInt("ProcChance"), rs.getInt("ProcCharges"),
-                SpellTemplateLoader.sqlInt(rs, "AttributesEx3"), rs.getInt("EquippedItemClass"),
-                SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"), List.copyOf(effects),
-                events.getOrDefault(id, Event.NONE));
+    private static Rule read(SpellTemplate s, Map<Integer, Event> events) {
+        List<Effect> effects = s.effects().stream()
+                .map(e -> new Effect(e.aura(), e.trigger(), e.amount(), e.itemAsMask())).toList();
+        return new Rule(s.id(), s.name() + ":" + s.family().id(), rank(s.rank()),
+                (s.attributes().basic() & ATTR_PASSIVE) != 0, s.proc().flags(), s.proc().chance(), s.proc().charges(),
+                s.attributes().ex3(), s.gear().itemClass(), s.gear().subClasses(), effects,
+                events.getOrDefault(s.id(), Event.NONE));
     }
 }

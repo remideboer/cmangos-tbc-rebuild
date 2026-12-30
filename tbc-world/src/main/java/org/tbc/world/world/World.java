@@ -116,7 +116,7 @@ public final class World implements Runnable {
         this.characters = new CharacterStore(charsDb);
         this.characters.clearOnline();
         this.ticker = buildTicker();
-        WorldBootstrap.Assets boot = WorldBootstrap.loadCatalogs(conf, worldDb, objectMgr, scripts, spells);
+        WorldBootstrap.Assets boot = WorldBootstrap.loadCatalogs(conf, worldDb, objectMgr, spells);
         this.terrain = boot.terrain();
         this.surfaces = boot.surfaces();
         this.arrivals = new Arrivals(surfaces.tiles());

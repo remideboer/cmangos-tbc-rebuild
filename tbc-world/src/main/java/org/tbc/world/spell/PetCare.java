@@ -12,6 +12,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.CreatureTables;
 import org.tbc.world.map.BattlegroundMaps;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -19,10 +20,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -138,15 +135,8 @@ public final class PetCare {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT entry, FoodType, ItemLevel FROM item_template WHERE FoodType > 0")) {
-            while (rs.next()) {
-                putFood(rs.getInt(1), rs.getInt(2), rs.getInt(3));
-            }
-        } catch (SQLException e) {
-            log.warn("food for pets not loaded: {}", e.getMessage());
-        }
+    void load(CreatureTables creatures) {
+        creatures.food().forEach(f -> putFood(f.item(), f.type(), f.level()));
     }
 
     /** Spell::CheckCast for Feed Pet. True: the player hears why not. */

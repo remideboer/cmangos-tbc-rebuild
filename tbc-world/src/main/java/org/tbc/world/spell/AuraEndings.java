@@ -1,15 +1,12 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.MovementInfo;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,8 +22,6 @@ import java.util.function.BiConsumer;
  * (whether a player swims or turns).
  */
 public final class AuraEndings {
-    private static final Logger log = LoggerFactory.getLogger(AuraEndings.class);
-
     /** SpellAuraInterruptFlags. */
     public static final int HOSTILE_ACTION = 0x1;
     public static final int ACTION = 0x4;
@@ -174,21 +169,12 @@ public final class AuraEndings {
         return p.session == null ? null : p.session::send;
     }
 
-    void load(Connection c, SpellEngine e) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, AuraInterruptFlags, Dispel, AttributesEx, AttributesEx2"
-                     + " FROM spell_template")) {
-            while (rs.next()) {
-                int id = rs.getInt("Id");
-                int ends = SpellTemplateLoader.sqlInt(rs, "AuraInterruptFlags");
-                if (ends != 0) {
-                    putFlags(e, id, ends);
-                }
-                put(id, rs.getInt("Dispel"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx2"));
+    void load(SpellTemplates spells, SpellEngine e) {
+        for (SpellTemplate s : spells) {
+            if (s.auraEndsOn() != 0) {
+                putFlags(e, s.id(), s.auraEndsOn());
             }
-        } catch (Exception x) {
-            log.warn("spell_template AuraInterruptFlags not loaded: {}", x.getMessage());
+            put(s.id(), s.dispel(), s.attributes().ex(), s.attributes().ex2());
         }
     }
 }

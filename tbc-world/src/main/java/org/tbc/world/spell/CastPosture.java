@@ -1,17 +1,13 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -26,8 +22,6 @@ import java.util.Set;
  * front or behind), {@link ClasslessCharacterPolicy} (a Hero needs no stance or form).
  */
 public final class CastPosture {
-    private static final Logger log = LoggerFactory.getLogger(CastPosture.class);
-
     /** SpellDefines.h SpellCastResult. */
     static final int SPELL_FAILED_NOT_BEHIND = 0x35;
     static final int SPELL_FAILED_NOT_INFRONT = 0x39;
@@ -68,21 +62,14 @@ public final class CastPosture {
         likeNormal.add(form);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, Attributes, AttributesEx, AttributesEx2, AttributesServerside, "
-                     + "Stances, StancesNot, FacingCasterFlags, SpellFamilyName, SpellFamilyFlags FROM spell_template")) {
-            while (rs.next()) {
-                int ex2 = (int) rs.getLong("AttributesEx2");
-                boolean back = ((int) rs.getLong("AttributesServerside") & SERVER_SIDE_FACING_BACK) != 0
-                        || (ex2 & ATTR_EX2_COMBAT_AFTER_CAST) != 0
-                        && ((int) rs.getLong("AttributesEx") & ATTR_EX_STARTS_ATTACK) != 0
-                        && !(rs.getInt("SpellFamilyName") == FAMILY_DRUID && (rs.getBigDecimal("SpellFamilyFlags").longValue() & POUNCE) != 0);
-                put(rs.getInt("Id"), new Row((int) rs.getLong("Attributes"), ex2, (int) rs.getLong("Stances"),
-                        (int) rs.getLong("StancesNot"), back, (rs.getInt("FacingCasterFlags") & FACING_IN_FRONT) != 0));
-            }
-        } catch (SQLException e) {
-            log.warn("stances and facing of spells not loaded: {}", e.getMessage());
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            SpellTemplate.Attributes a = s.attributes();
+            boolean pounce = s.family().id() == FAMILY_DRUID && (s.family().flags() & POUNCE) != 0;
+            boolean back = (a.server() & SERVER_SIDE_FACING_BACK) != 0 || (a.ex2() & ATTR_EX2_COMBAT_AFTER_CAST) != 0
+                    && (a.ex() & ATTR_EX_STARTS_ATTACK) != 0 && !pounce;
+            put(s.id(), new Row(a.basic(), a.ex2(), s.demands().stances(), s.demands().notStances(), back,
+                    (s.demands().facing() & FACING_IN_FRONT) != 0));
         }
     }
 

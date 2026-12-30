@@ -4,15 +4,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
+import org.tbc.world.gamedata.CreatureTables;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -144,52 +141,16 @@ public final class PetStats {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT p.creature_entry, p.level, p.hp, p.mana, p.armor, p.str, p.agi, "
-                    + "p.sta, p.inte, p.spi, (IF(t.Expansion > 0, s.BaseDamageExp1, s.BaseDamageExp0) * t.DamageVariance "
-                    + "+ s.BaseMeleeAttackPower / 14 * t.MeleeBaseAttackTime / 1000) * t.DamageMultiplier AS damage "
-                    + "FROM pet_levelstats p LEFT JOIN creature_template t ON t.Entry = p.creature_entry "
-                    + "LEFT JOIN creature_template_classlevelstats s ON s.Class = t.UnitClass AND s.Level = p.level")) {
-                while (rs.next()) {
-                    int entry = rs.getInt(1);
-                    put(entry, rs.getInt(2), new Level(rs.getInt(3), rs.getInt(4), rs.getInt(5),
-                            entry == BEAST ? 0 : rs.getFloat("damage"),
-                            rs.getInt(6), rs.getInt(7), rs.getInt(8), rs.getInt(9), rs.getInt(10)));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT DISTINCT t.Entry, s.Level, t.MeleeBaseAttackTime, "
-                    + "IF(t.Expansion > 0, s.BaseHealthExp1, s.BaseHealthExp0) * t.HealthMultiplier AS health, "
-                    + "s.BaseMana * t.PowerMultiplier AS mana, s.BaseArmor * t.ArmorMultiplier AS armor, "
-                    + "(IF(t.Expansion > 0, s.BaseDamageExp1, s.BaseDamageExp0) * t.DamageVariance "
-                    + "+ s.BaseMeleeAttackPower / 14 * t.MeleeBaseAttackTime / 1000) * t.DamageMultiplier AS damage "
-                    + "FROM (SELECT EffectMiscValue1 AS entry FROM spell_template WHERE Effect1 = 28 UNION "
-                    + "SELECT EffectMiscValue2 FROM spell_template WHERE Effect2 = 28 UNION "
-                    + "SELECT EffectMiscValue3 FROM spell_template WHERE Effect3 = 28) called "
-                    + "JOIN creature_template t ON t.Entry = called.entry JOIN creature_template_classlevelstats s "
-                    + "ON s.Class = t.UnitClass AND s.Level BETWEEN t.MinLevel AND t.MaxLevel")) {
-                while (rs.next()) {
-                    putGuardian(rs.getInt(1), rs.getInt(2), new Level(rs.getInt("health"), rs.getInt("mana"),
-                            rs.getInt("armor"), rs.getFloat("damage"), 0, 0, 0, 0, 0));
-                    putSwing(rs.getInt(1), rs.getInt(3));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT entry, Spell1, Spell2, Spell3, Spell4 FROM petcreateinfo_spell")) {
-                while (rs.next()) {
-                    for (int i = 2; i <= 5; i++) {
-                        if (rs.getInt(i) > 0) {
-                            teach(rs.getInt(1), rs.getInt(i));
-                        }
-                    }
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Entry, PetSpellDataId FROM creature_template WHERE PetSpellDataId > 0")) {
-                while (rs.next()) {
-                    bind(rs.getInt(1), rs.getInt(2));
-                }
-            }
-        } catch (SQLException e) {
-            log.warn("pets keep the values of their template: {}", e.getMessage());
+    void load(CreatureTables creatures) {
+        for (CreatureTables.PetLevel p : creatures.petLevels()) {
+            put(p.entry(), p.level(), new Level(p.health(), p.mana(), p.armor(), p.entry() == BEAST ? 0 : p.damage(),
+                    p.stats().stream().mapToInt(Integer::intValue).toArray()));
         }
+        for (CreatureTables.PetLevel g : creatures.guardianLevels()) {
+            putGuardian(g.entry(), g.level(), new Level(g.health(), g.mana(), g.armor(), g.damage(), 0, 0, 0, 0, 0));
+            putSwing(g.entry(), g.attackMs());
+        }
+        creatures.petSpells().forEach(k -> teach(k.entry(), k.spell()));
+        creatures.kinds().stream().filter(k -> k.petSpellData() != 0).forEach(k -> bind(k.entry(), k.petSpellData()));
     }
 }

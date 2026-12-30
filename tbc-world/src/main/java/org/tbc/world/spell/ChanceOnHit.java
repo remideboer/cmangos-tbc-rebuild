@@ -1,16 +1,12 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.map.GameMap;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +14,6 @@ import java.util.function.BiConsumer;
 
 /** The "Chance on hit" lines of a weapon. CMaNGOS Player::CastItemCombatSpell. */
 public final class ChanceOnHit {
-    private static final Logger log = LoggerFactory.getLogger(ChanceOnHit.class);
     /** ItemPrototype.h ITEM_SPELLTRIGGER_CHANCE_ON_HIT. */
     private static final int TRIGGER = 2;
     private static final int ALWAYS = 100;
@@ -32,16 +27,9 @@ public final class ChanceOnHit {
         chances.put(spellId, percent);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, ProcChance FROM spell_template WHERE ProcChance BETWEEN 0 AND "
-                     + ALWAYS)) {
-            while (rs.next()) {
-                putChance(rs.getInt("Id"), rs.getInt("ProcChance"));
-            }
-        } catch (Exception e) {
-            log.warn("proc chances not loaded, weapons use their speed: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.stream().filter(s -> s.proc().chance() >= 0 && s.proc().chance() <= ALWAYS)
+                .forEach(s -> putChance(s.id(), s.proc().chance()));
     }
 
     void hit(SpellEngine e, Unit attacker, GameMap map, Unit victim, Item weapon, long nowMs,

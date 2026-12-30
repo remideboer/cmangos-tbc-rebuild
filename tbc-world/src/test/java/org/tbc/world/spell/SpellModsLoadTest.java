@@ -4,11 +4,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.TestWorldDb;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,16 +25,11 @@ class SpellModsLoadTest {
 
     private final SpellRules rules = new SpellRules();
     private final Player player = new Player();
-    private Connection db;
+    private TestWorldDb db;
 
     @BeforeEach
     void tables() throws SQLException {
-        db = DriverManager.getConnection("jdbc:h2:mem:mods;DATABASE_TO_UPPER=FALSE;CASE_INSENSITIVE_IDENTIFIERS=TRUE");
-        run("CREATE TABLE spell_affect (entry INT, effectId INT, SpellFamilyMask DECIMAL(20))");
-        run("CREATE TABLE spell_template (Id INT, SpellName VARCHAR(64), Rank1 VARCHAR(16), SpellFamilyName INT, "
-                + "ProcCharges INT DEFAULT 0, EffectApplyAuraName1 INT DEFAULT 0, EffectApplyAuraName2 INT DEFAULT 0, "
-                + "EffectApplyAuraName3 INT DEFAULT 0, EffectItemType1 BIGINT DEFAULT 0, "
-                + "EffectItemType2 BIGINT DEFAULT 0, EffectItemType3 BIGINT DEFAULT 0)");
+        db = new TestWorldDb();
         rules.put(FIREBALL, new SpellRules.Row(MAGE, 1, 0, 1f, 0f, 1, 0));
         rules.put(FROSTBOLT, new SpellRules.Row(MAGE, 32, 0, 1f, 0f, 1, 0));
         rules.put(HEROIC_STRIKE, new SpellRules.Row(WARRIOR, 1, 0, 1f, 0f, 1, 0));
@@ -51,7 +45,7 @@ class SpellModsLoadTest {
         talent(11069, "Improved Fireball", 1, 0, 0);
         talent(12341, "Improved Fireball", 5, 0, 0);
         run("INSERT INTO spell_affect VALUES (11069, 0, 1)");
-        rules.mods.load(db);
+        load();
         add(12341, 0);
         assertEquals(3_000, castMs(FIREBALL));
         assertEquals(3_500, castMs(FROSTBOLT));
@@ -61,7 +55,7 @@ class SpellModsLoadTest {
     @Test
     void eachEffectHasItsOwnSpells() throws SQLException {
         talent(500, "Two Things", 1, 1, 32);
-        rules.mods.load(db);
+        load();
         add(500, 1);
         assertEquals(3_500, castMs(FIREBALL));
         assertEquals(3_000, castMs(FROSTBOLT));
@@ -70,7 +64,7 @@ class SpellModsLoadTest {
     @Test
     void aTalentWithoutSpellsInTheDatabaseChangesNone() throws SQLException {
         talent(500, "Nothing", 1, 0, 0);
-        rules.mods.load(db);
+        load();
         add(500, 0);
         assertEquals(3_500, castMs(FIREBALL));
     }
@@ -78,7 +72,7 @@ class SpellModsLoadTest {
     @Test
     void aSpellThatIgnoresItsCasterStaysAsItIs() throws SQLException {
         talent(500, "Quick", 1, 1, 0);
-        rules.mods.load(db);
+        load();
         rules.traits.put(FIREBALL, new SpellTraits.Trait(SpellTraits.MAGIC, 0, 0, IGNORES));
         add(500, 0);
         assertEquals(3_500, castMs(FIREBALL));
@@ -96,8 +90,8 @@ class SpellModsLoadTest {
     void withoutTheTablesNothingBreaks() throws SQLException {
         run("DROP TABLE spell_affect");
         run("DROP TABLE spell_template");
-        rules.mods.load(db);
-        rules.passives.load(db);
+        load();
+        rules.passives.load(db.read().spells());
         assertFalse(rules.mods.knows(500));
     }
 
@@ -105,7 +99,7 @@ class SpellModsLoadTest {
     void aBuffForOneCastIsKnownWithItsCharges() throws SQLException {
         run("INSERT INTO spell_template (Id, SpellName, Rank1, SpellFamilyName, ProcCharges, EffectApplyAuraName1, "
                 + "EffectItemType1) VALUES (12536, 'Clearcasting', '', 3, 1, 108, 1)");
-        rules.mods.load(db);
+        load();
         assertTrue(rules.mods.knows(12536));
         assertTrue(rules.mods.used(player, FIREBALL).isEmpty());
     }
@@ -128,9 +122,12 @@ class SpellModsLoadTest {
                 + "', 3, 107, 107, " + first + ", " + second + ")");
     }
 
+    private void load() {
+        GameData data = db.read();
+        rules.mods.load(data.spells(), new AffectedSpells(data));
+    }
+
     private void run(String sql) throws SQLException {
-        try (Statement st = db.createStatement()) {
-            st.execute(sql);
-        }
+        db.run(sql);
     }
 }

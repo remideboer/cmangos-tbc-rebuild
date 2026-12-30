@@ -5,11 +5,9 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTables;
 import org.tbc.world.map.GameMap;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -81,16 +79,9 @@ public final class SpellScriptTargets {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT entry, type, targetEntry, inverseEffectMask FROM spell_script_target")) {
-            while (rs.next()) {
-                add(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4));
-            }
-            log.info("loaded script targets for {} spells", wanted.size());
-        } catch (Exception e) {
-            log.warn("spell_script_target load failed: {}", e.getMessage());
-        }
+    void load(SpellTables tables) {
+        tables.named().forEach(n -> add(n.spell(), n.type(), n.target(), n.notForEffects()));
+        log.info("loaded script targets for {} spells", wanted.size());
     }
 
     public boolean picksOwnTarget(int spell) {

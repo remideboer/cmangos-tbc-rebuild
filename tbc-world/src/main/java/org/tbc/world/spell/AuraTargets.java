@@ -1,13 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -21,8 +18,6 @@ import java.util.Set;
  * the pet).
  */
 public final class AuraTargets {
-    private static final Logger log = LoggerFactory.getLogger(AuraTargets.class);
-
     private static final int EFFECTS = 3;
     private static final int TARGET_UNIT_CASTER = 1;
     private static final int TARGET_UNIT_ENEMY = 6;
@@ -202,27 +197,8 @@ public final class AuraTargets {
         return onCaster || row == null || index >= row.a.length || row.a[index] != TARGET_UNIT_CASTER;
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, Attributes, AttributesEx3, AttributesEx4, Effect1, Effect2, Effect3, "
-                     + "EffectImplicitTargetA1, EffectImplicitTargetA2, EffectImplicitTargetA3, "
-                     + "EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3 FROM spell_template")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), new Row(SpellTemplateLoader.sqlInt(rs, "Attributes"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3"), SpellTemplateLoader.sqlInt(rs, "AttributesEx4"),
-                        three(rs, "Effect"),
-                        three(rs, "EffectImplicitTargetA"), three(rs, "EffectImplicitTargetB")));
-            }
-        } catch (Exception e) {
-            log.warn("targets of spell effects not loaded, every aura is shown as a buff: {}", e.getMessage());
-        }
-    }
-
-    static int[] three(ResultSet rs, String column) throws java.sql.SQLException {
-        int[] out = new int[EFFECTS];
-        for (int i = 0; i < EFFECTS; i++) {
-            out[i] = SpellTemplateLoader.sqlInt(rs, column + (i + 1));
-        }
-        return out;
+    void load(SpellTemplates spells) {
+        spells.forEach(s -> put(s.id(), new Row(s.attributes().basic(), s.attributes().ex3(), s.attributes().ex4(),
+                s.each(SpellEffect::kind), s.each(SpellEffect::targetA), s.each(SpellEffect::targetB))));
     }
 }

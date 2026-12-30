@@ -1,12 +1,8 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.GearPower;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +17,6 @@ import java.util.Set;
  * (where it adds them).
  */
 public final class EquipSpells {
-    private static final Logger log = LoggerFactory.getLogger(EquipSpells.class);
     private static final int NORMAL = 1;
     private static final int STATS = 5;
 
@@ -46,15 +41,8 @@ public final class EquipSpells {
         forms.put(spellId, mask);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, Stances FROM spell_template WHERE Stances <> 0")) {
-            while (rs.next()) {
-                putForms(SpellTemplateLoader.sqlInt(rs, "Id"), SpellTemplateLoader.sqlInt(rs, "Stances"));
-            }
-        } catch (Exception e) {
-            log.warn("spell_template Stances load failed: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.stream().filter(s -> s.demands().stances() != 0).forEach(s -> putForms(s.id(), s.demands().stances()));
     }
 
     /** Adds every effect of {@code spellId} that is a plain sum to {@code into}. */

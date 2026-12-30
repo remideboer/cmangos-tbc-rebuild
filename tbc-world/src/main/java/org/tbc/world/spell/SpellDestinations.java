@@ -2,10 +2,8 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.SpellTables;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -27,16 +25,8 @@ public final class SpellDestinations {
         return places.get(spell);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT id, target_map, target_position_x, target_position_y, "
-                     + "target_position_z, target_orientation FROM spell_target_position")) {
-            while (rs.next()) {
-                put(rs.getInt(1), new Place(rs.getInt(2), rs.getFloat(3), rs.getFloat(4), rs.getFloat(5), rs.getFloat(6)));
-            }
-            log.info("loaded {} spell destinations", places.size());
-        } catch (Exception e) {
-            log.warn("spell_target_position load failed: {}", e.getMessage());
-        }
+    void load(SpellTables tables) {
+        tables.places().forEach(p -> put(p.spell(), new Place(p.map(), p.x(), p.y(), p.z(), p.facing())));
+        log.info("loaded {} spell destinations", places.size());
     }
 }

@@ -1,13 +1,8 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.GameData;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -17,7 +12,6 @@ import java.util.function.BiConsumer;
 
 /** Where a spell works: spell_area, and AreaId of the spell itself. */
 public final class SpellAreas {
-    private static final Logger log = LoggerFactory.getLogger(SpellAreas.class);
     public static final int EITHER_GENDER = 2;
 
     /** What a player must be or have done; {@code condition} takes the place of all the others. 0 asks for nothing. */
@@ -60,23 +54,9 @@ public final class SpellAreas {
         AuraRemoval.drop(e, p, spell, send);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Id, AreaId FROM spell_template WHERE AreaId > 0")) {
-                while (rs.next()) {
-                    putArea(rs.getInt(1), rs.getInt(2));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT * FROM spell_area")) {
-                while (rs.next()) {
-                    put(new Row(rs.getInt("spell"), rs.getInt("area"), new Who(rs.getInt("condition_id"),
-                            rs.getInt("quest_start"), rs.getBoolean("quest_start_active"), rs.getInt("quest_end"),
-                            rs.getInt("racemask"), rs.getInt("gender")), rs.getInt("aura_spell"),
-                            rs.getBoolean("autocast")));
-                }
-            }
-        } catch (SQLException e) {
-            log.warn("auras of areas not loaded: {}", e.getMessage());
-        }
+    void load(GameData data) {
+        data.spells().stream().filter(s -> s.demands().area() != 0).forEach(s -> putArea(s.id(), s.demands().area()));
+        data.tables().areaAuras().forEach(a -> put(new Row(a.spell(), a.area(), new Who(a.condition(), a.questStart(),
+                a.questStartActive(), a.questEnd(), a.races(), a.gender()), a.needsAura(), a.castsItself())));
     }
 }

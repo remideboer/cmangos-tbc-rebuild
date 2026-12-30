@@ -1,13 +1,12 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.TotemAI;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.CreatureTables;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
@@ -15,9 +14,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.effects.UnitEffects;
 import org.tbc.world.world.Broadcaster;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -37,7 +33,6 @@ import java.util.stream.Stream;
  * (Grounding Totem, which draws a spell).
  */
 public final class Totems {
-    private static final Logger log = LoggerFactory.getLogger(Totems.class);
     public static final int SLOTS = 4;
     private static final float DISTANCE = 2f;
     private static final int SPELL_COLUMNS = 10;
@@ -331,29 +326,10 @@ public final class Totems {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM creature_template_spells WHERE setId = 0")) {
-            while (rs.next()) {
-                List<Integer> casts = new ArrayList<>();
-                for (int i = 1; i <= SPELL_COLUMNS; i++) {
-                    if (rs.getInt("spell" + i) != 0) {
-                        casts.add(rs.getInt("spell" + i));
-                    }
-                }
-                put(rs.getInt("entry"), casts.stream().mapToInt(Integer::intValue).toArray());
-            }
-        } catch (Exception e) {
-            log.warn("creature_template_spells not loaded, totems do nothing: {}", e.getMessage());
-        }
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT modelid, racemask, modelid_racial FROM creature_model_race "
-                     + "WHERE modelid_racial <> 0")) {
-            while (rs.next()) {
-                putModel(rs.getInt(1), rs.getInt(2), rs.getInt(3));
-            }
-        } catch (Exception e) {
-            log.warn("creature_model_race not loaded: {}", e.getMessage());
-        }
+    void load(CreatureTables creatures) {
+        Map<Integer, List<Integer>> casts = new HashMap<>();
+        creatures.totemSpells().forEach(k -> casts.computeIfAbsent(k.entry(), e -> new ArrayList<>()).add(k.spell()));
+        casts.forEach((entry, own) -> put(entry, own.stream().mapToInt(Integer::intValue).toArray()));
+        creatures.racialModels().forEach(m -> putModel(m.model(), m.races(), m.own()));
     }
 }

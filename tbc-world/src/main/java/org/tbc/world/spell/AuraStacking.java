@@ -1,11 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -13,9 +12,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,7 +27,6 @@ import java.util.Map;
  * spell).
  */
 public final class AuraStacking {
-    private static final Logger log = LoggerFactory.getLogger(AuraStacking.class);
     /** "A more powerful spell is already active". */
     static final int SPELL_FAILED_AURA_BOUNCED = 0x08;
     /** SpellGroupRule: one of each caster. Rule 1 is one on the unit. */
@@ -241,29 +236,14 @@ public final class AuraStacking {
         return held == null ? amounts(e, null, spell) : held.stream().distinct().toList();
     }
 
-    void load(Connection c) {
-        pairs.load(c);
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT spell_id, first_spell, `rank` FROM spell_chain")) {
-            while (rs.next()) {
-                putRank(rs.getInt(1), rs.getInt(2), rs.getInt(3));
-            }
-        } catch (Exception e) {
-            log.warn("ranks for auras not loaded: {}", e.getMessage());
-        }
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT s.Id, g.Rule, s.SpellId FROM spell_group_spell s JOIN spell_group g ON g.Id = s.Id ORDER BY s.Id")) {
-            Map<Integer, Groups> own = new HashMap<>(groups);
+    void load(GameData data) {
+        pairs.load(data.spells());
+        data.tables().ranks().forEach(r -> putRank(r.spell(), r.first(), r.rank()));
+        // Without groups in the database the bundled ones stay.
+        if (!data.tables().groups().isEmpty()) {
             groups.clear();
-            while (rs.next()) {
-                putGroup(rs.getInt(1), rs.getInt(2), rs.getInt(3));
-            }
-            if (groups.isEmpty()) {
-                groups.putAll(own);
-            }
+            data.tables().groups().forEach(g -> putGroup(g.group(), g.rule(), g.spell()));
             seals();
-        } catch (Exception e) {
-            log.info("no spell_group in this database, using the bundled groups: {}", e.getMessage());
         }
     }
 

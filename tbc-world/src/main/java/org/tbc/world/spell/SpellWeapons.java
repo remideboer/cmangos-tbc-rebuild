@@ -1,11 +1,8 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,7 +13,6 @@ import java.util.Map;
  * <p>Works with: {@link SpellRules} (loads it), {@code CompanionUpgrades} (keeps the weapon that the bar needs).
  */
 public final class SpellWeapons {
-    private static final Logger log = LoggerFactory.getLogger(SpellWeapons.class);
     private static final int WEAPON = 2;
 
     private final Map<Integer, Integer> kinds = new HashMap<>();
@@ -30,15 +26,11 @@ public final class SpellWeapons {
         return kinds.getOrDefault(spell, 0);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, EquippedItemSubClassMask FROM spell_template "
-                     + "WHERE EquippedItemClass = " + WEAPON + " AND EquippedItemSubClassMask <> 0")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"));
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            if (s.gear().itemClass() == WEAPON && s.gear().subClasses() != 0) {
+                put(s.id(), s.gear().subClasses());
             }
-        } catch (Exception e) {
-            log.warn("weapons that spells ask for not loaded: {}", e.getMessage());
         }
     }
 }

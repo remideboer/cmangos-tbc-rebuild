@@ -2,7 +2,11 @@ package org.tbc.world.content;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tbc.world.content.SpellChainNode;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTables;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.spell.SpellEngine;
 
 import java.sql.Connection;
@@ -32,15 +36,9 @@ final class TrainerLoader {
     }
 
     /** Same order and failure handling as ObjectMgr.load. */
-    static void load(ObjectMgr m, Connection c) {
+    static void load(ObjectMgr m, Connection c, GameData data) {
         TrainerLoader l = new TrainerLoader(m);
-        for (int i = 1; i <= 3; i++) {
-            try {
-                l.loadLessons(c, i);
-            } catch (Exception e) {
-                log.debug("trainer lessons load skipped: {}", e.getMessage());
-            }
-        }
+        l.loadSpells(data.spells());
         try {
             l.loadTrainers(c);
         } catch (Exception e) {
@@ -51,33 +49,24 @@ final class TrainerLoader {
         } catch (Exception e) {
             log.debug("trainer meta load skipped: {}", e.getMessage());
         }
-        try {
-            l.loadSpellChains(c);
-        } catch (Exception e) {
-            log.debug("spell_chain load skipped: {}", e.getMessage());
-        }
-        try {
-            l.loadSpellBaseLevels(c);
-        } catch (Exception e) {
-            log.debug("spell BaseLevel load skipped: {}", e.getMessage());
-        }
-        for (int i = 1; i <= 3; i++) {
-            try {
-                l.loadSkillRanks(c, i);
-            } catch (Exception e) {
-                log.debug("skill ranks load skipped: {}", e.getMessage());
-            }
+        for (SpellTables.Rank r : data.tables().ranks()) {
+            m.spellChain.put(r.spell(), new SpellChainNode(r.spell(), r.previous(), r.first(), r.rank(), r.required()));
         }
     }
-    /** TrainerSpell::learnedSpell: the spells that a learn spell teaches the player. */
-    private void loadLessons(Connection c, int effect) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement("SELECT Id, EffectTriggerSpell" + effect
-                + " FROM spell_template WHERE Effect" + effect + " = " + SpellEngine.EFFECT_LEARN_SPELL
-                + " AND EffectTriggerSpell" + effect + " <> 0 AND EffectImplicitTargetA" + effect + " <> "
-                + TARGET_UNIT_CASTER_PET);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                lessons.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>()).add(rs.getInt(2));
+
+    private void loadSpells(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            if (s.levels().base() != 0) {
+                m.spellBaseLevel.put(s.id(), s.levels().base());
+            }
+            for (SpellEffect e : s.effects()) {
+                if (e.kind() == SpellEngine.EFFECT_LEARN_SPELL && e.trigger() != 0 && e.targetA() != TARGET_UNIT_CASTER_PET) {
+                    // TrainerSpell::learnedSpell: the spells that a learn spell teaches the player.
+                    lessons.computeIfAbsent(s.id(), k -> new ArrayList<>()).add(e.trigger());
+                } else if (e.kind() == SpellEngine.EFFECT_SKILL) {
+                    // Alchemy (Journeyman), Riding (Artisan) and the like: the skill and the step.
+                    m.skillLineAbilities.ranks.put(s.id(), new SkillLineAbility.Rank(e.misc(), e.basePoints() + 1));
+                }
             }
         }
     }
@@ -138,42 +127,5 @@ final class TrainerLoader {
             n++;
         }
         log.info("loaded trainer meta for {} creature_template rows", n);
-    }
-
-    /** CMaNGOS SpellMgr::LoadSpellChains. */
-    private void loadSpellChains(Connection c) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT spell_id, prev_spell, first_spell, `rank`, req_spell FROM spell_chain");
-        ResultSet rs = ps.executeQuery();
-        int n = 0;
-        while (rs.next()) {
-            int id = rs.getInt(1);
-            m.spellChain.put(id, new SpellChainNode(id, rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5)));
-            n++;
-        }
-        log.info("loaded {} spell_chain rows", n);
-    }
-
-    /** spell_template.BaseLevel for trainer reqLevel fallback when SQL reqlevel is 0. */
-    private void loadSpellBaseLevels(Connection c) throws Exception {
-        PreparedStatement ps = c.prepareStatement("SELECT Id, BaseLevel FROM spell_template WHERE BaseLevel > 0");
-        ResultSet rs = ps.executeQuery();
-        int n = 0;
-        while (rs.next()) {
-            m.spellBaseLevel.put(rs.getInt(1), rs.getInt(2));
-            n++;
-        }
-        log.info("loaded BaseLevel for {} spells", n);
-    }
-
-    /** The spells Alchemy (Journeyman), Riding (Artisan) and the like: SPELL_EFFECT_SKILL with the skill and the step. */
-    private void loadSkillRanks(Connection c, int effect) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement("SELECT Id, EffectMiscValue" + effect + ", EffectBasePoints" + effect
-                + " + 1 FROM spell_template WHERE Effect" + effect + " = " + SpellEngine.EFFECT_SKILL);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                m.skillLineAbilities.ranks.put(rs.getInt(1), new SkillLineAbility.Rank(rs.getInt(2), rs.getInt(3)));
-            }
-        }
     }
 }

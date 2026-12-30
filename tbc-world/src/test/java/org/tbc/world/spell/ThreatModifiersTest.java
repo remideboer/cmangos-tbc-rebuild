@@ -1,16 +1,12 @@
 package org.tbc.world.spell;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.tbc.common.DbPool;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-
-import java.sql.Connection;
-import java.sql.Statement;
-import java.util.UUID;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.TestWorldDb;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -29,47 +25,37 @@ class ThreatModifiersTest {
 
     private final SpellRules rules = new SpellRules();
     private final Player player = new Player();
-    private DbPool db;
 
     @BeforeEach
     void load() throws Exception {
-        db = new DbPool("jdbc:h2:mem:threat_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "threat");
-        StringBuilder columns = new StringBuilder("Id INT, SpellName VARCHAR(60), SpellFamilyName INT, Attributes BIGINT, "
-                + "Stances BIGINT");
-        for (int i = 1; i <= 3; i++) {
-            columns.append(", EffectApplyAuraName").append(i).append(" INT, EffectMiscValue").append(i)
-                    .append(" INT, EffectBasePoints").append(i).append(" INT, EffectBaseDice").append(i)
-                    .append(" INT, EffectItemType").append(i).append(" BIGINT");
-        }
-        try (Connection c = db.get(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE spell_template (" + columns + ")");
-            row(st, "12303, 'Defiance', 4, 64, 0", "10, 127, 4, 1, 0", NOTHING, NOTHING);
-            row(st, "12789, 'Defiance', 4, 64, 0", "10, 127, 14, 1, 0", NOTHING, NOTHING);
-            row(st, "12295, 'Tactical Mastery', 4, 64, 131072", NOTHING, NOTHING, "108, 2, 20, 1, 0");
-            row(st, "12677, 'Tactical Mastery', 4, 64, 131072", NOTHING, NOTHING, "108, 2, 62, 1, 0");
-            row(st, "15318, 'Shadow Affinity', 6, 64, 0", "108, 2, -9, 1, 0", NOTHING, NOTHING);
-            row(st, "15320, 'Shadow Affinity', 6, 64, 0", "108, 2, -26, 1, 0", NOTHING, NOTHING);
-            row(st, "31883, 'Fanaticism', 10, 64, 0", "107, 7, 14, 1, 0", "10, 127, -31, 1, 0", NOTHING);
-            row(st, "28808, 'Reduced Threat', 6, 0, 0", "107, 2, -11, 1, 8192", NOTHING, NOTHING);
-            row(st, "25780, 'Righteous Fury', 10, 0, 0", "10, 2, 59, 1, 0", NOTHING, NOTHING);
-            st.execute("CREATE TABLE spell_affect (entry INT, effectId INT, SpellFamilyMask DECIMAL(20))");
-            st.execute("INSERT INTO spell_affect VALUES (12303, 1, 18446744073709551615), (12295, 2, 4398046511104), (15318, 0, 8192)");
-            rules.threatModifiers.load(c);
+        try (TestWorldDb db = new TestWorldDb()) {
+            row(db, "12303, 'Defiance', 4, 64, 0", "10, 127, 4, 1, 0", NOTHING, NOTHING);
+            row(db, "12789, 'Defiance', 4, 64, 0", "10, 127, 14, 1, 0", NOTHING, NOTHING);
+            row(db, "12295, 'Tactical Mastery', 4, 64, 131072", NOTHING, NOTHING, "108, 2, 20, 1, 0");
+            row(db, "12677, 'Tactical Mastery', 4, 64, 131072", NOTHING, NOTHING, "108, 2, 62, 1, 0");
+            row(db, "15318, 'Shadow Affinity', 6, 64, 0", "108, 2, -9, 1, 0", NOTHING, NOTHING);
+            row(db, "15320, 'Shadow Affinity', 6, 64, 0", "108, 2, -26, 1, 0", NOTHING, NOTHING);
+            row(db, "31883, 'Fanaticism', 10, 64, 0", "107, 7, 14, 1, 0", "10, 127, -31, 1, 0", NOTHING);
+            row(db, "28808, 'Reduced Threat', 6, 0, 0", "107, 2, -11, 1, 8192", NOTHING, NOTHING);
+            row(db, "25780, 'Righteous Fury', 10, 0, 0", "10, 2, 59, 1, 0", NOTHING, NOTHING);
+            db.run("INSERT INTO spell_affect VALUES (12303, 1, 18446744073709551615), (12295, 2, 4398046511104), (15318, 0, 8192)");
+            GameData data = db.read();
+            rules.threatModifiers.load(data.spells(), new AffectedSpells(data));
         }
         rules.put(BLOODTHIRST, new SpellRules.Row(4, 0x40000000000L, 0, 1f, 0f, 70, 0));
         rules.put(MIND_BLAST, new SpellRules.Row(6, 0x2000L, 0, 1f, 0f, 70, 0));
     }
 
-    @AfterEach
-    void close() {
-        db.close();
-    }
-
     private static final String NOTHING = "0, 0, 0, 0, 0";
 
-    private static void row(Statement st, String head, String first, String second, String third) throws Exception {
-        st.execute("INSERT INTO spell_template VALUES (" + String.join(", ", head, first, second, third) + ")");
+    private static void row(TestWorldDb db, String head, String first, String second, String third) throws Exception {
+        StringBuilder columns = new StringBuilder("Id, SpellName, SpellFamilyName, Attributes, Stances");
+        for (int i = 1; i <= 3; i++) {
+            columns.append(", EffectApplyAuraName").append(i).append(", EffectMiscValue").append(i)
+                    .append(", EffectBasePoints").append(i).append(", EffectBaseDice").append(i)
+                    .append(", EffectItemType").append(i);
+        }
+        db.spells(columns.toString(), "(" + String.join(", ", head, first, second, third) + ")");
     }
 
     @Test

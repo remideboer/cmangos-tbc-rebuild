@@ -1,23 +1,19 @@
 package org.tbc.world.spell;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
-import java.util.HashSet;
-import java.util.Set;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.SheetDiff;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Polymorph, Fear, Hunter's Mark, Earth Shield and the like lie on one target of a caster at a time: the second one
  * ends the first (SPELL_ATTR_EX5_LIMIT_N, SpellMgr::IsSingleTargetSpells). A sheep and a pig count as the same.
  */
 public final class OneTarget {
-    private static final Logger log = LoggerFactory.getLogger(OneTarget.class);
     private static final int ATTR_EX5_LIMIT_N = 0x20;
 
     private final Set<Integer> limited = new HashSet<>();
@@ -62,14 +58,7 @@ public final class OneTarget {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT Id FROM spell_template WHERE (AttributesEx5 & " + ATTR_EX5_LIMIT_N + ") <> 0")) {
-            while (rs.next()) {
-                put(rs.getInt(1));
-            }
-        } catch (Exception e) {
-            log.warn("spells for one target at a time not loaded: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.stream().filter(s -> (s.attributes().ex5() & ATTR_EX5_LIMIT_N) != 0).forEach(s -> put(s.id()));
     }
 }

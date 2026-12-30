@@ -6,6 +6,8 @@ import org.tbc.world.classless.ClasslessCharacterPolicy;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -13,10 +15,6 @@ import org.tbc.world.spell.effects.UnitEffects;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +36,11 @@ import java.util.function.BiConsumer;
 public final class Forms {
     private static final Logger log = LoggerFactory.getLogger(Forms.class);
     private static final int SPIRIT = 4;
+    private static final int ATTR_NEGATIVE = 0x04000000;
+    private static final int ATTR_NOT_IN_FORM = 0x10000;
+    private static final int ATTR_EX2_OUTLASTS_FORM = 0x80000;
+    /** Vanish of rank 1 to 3, which would otherwise stay. */
+    private static final Set<Integer> WITH_STEALTH = Set.of(11327, 11329, 26888);
     private static final int FLAGS = 19;
     /** SpellShapeshiftForm.dbc m_flags: spells work as without a form. */
     private static final int LIKE_NORMAL = 1;
@@ -145,25 +148,16 @@ public final class Forms {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT modelid, racemask, modelid_racial FROM creature_model_race "
-                    + "WHERE modelid_racial <> 0")) {
-                while (rs.next()) {
-                    putRacial(rs.getInt(1), rs.getInt(2), rs.getInt(3));
-                }
-            }
-            // IsRemovedOnShapeshiftLost: not a debuff, not passive in any shape, not one that outlasts the form.
-            try (ResultSet rs = st.executeQuery("SELECT Id FROM spell_template WHERE (Attributes & 0x04000000) = 0 "
-                    + "AND ((Stances <> 0 AND (AttributesEx2 & 0x80000) = 0 AND (Attributes & 0x10000) = 0) "
-                    + "OR Id IN (11327, 11329, 26888))")) {
-                while (rs.next()) {
-                    bind(rs.getInt(1));
-                }
-            }
-        } catch (SQLException e) {
-            log.warn("models and buffs of forms not loaded: {}", e.getMessage());
-        }
+    void load(GameData data) {
+        data.creatures().racialModels().forEach(m -> putRacial(m.model(), m.races(), m.own()));
+        data.spells().stream().filter(Forms::endsWithForm).forEach(s -> bind(s.id()));
+    }
+
+    /** IsRemovedOnShapeshiftLost: not a debuff, not passive in any shape, not one that outlasts the form. */
+    private static boolean endsWithForm(SpellTemplate s) {
+        int basic = s.attributes().basic();
+        return (basic & ATTR_NEGATIVE) == 0 && (WITH_STEALTH.contains(s.id()) || s.demands().stances() != 0
+                && (s.attributes().ex2() & ATTR_EX2_OUTLASTS_FORM) == 0 && (basic & ATTR_NOT_IN_FORM) == 0);
     }
 
     /** The passive spells of the form of {@code p}, and the talents that only work through a form. */

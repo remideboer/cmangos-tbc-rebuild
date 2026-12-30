@@ -1,21 +1,18 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Auras 107 and 108: a talent, buff or item that changes some spells of its owner, such as the cast time of Fireball.
@@ -26,7 +23,6 @@ import java.util.Map;
  * {@link AuraModifiers} (puts them on), {@link Procs} (spends a charge).
  */
 public final class SpellMods {
-    private static final Logger log = LoggerFactory.getLogger(SpellMods.class);
     private static final int EFFECTS = 3;
     /** Shadow Trance, Netherwind Focus and Backlash: one cast, though the row does not say so. */
     private static final java.util.Set<Integer> ONE_CAST = java.util.Set.of(17941, 22008, 34936);
@@ -216,50 +212,11 @@ public final class SpellMods {
         });
     }
 
-    /** spell_affect by spell and effect, and by the name of the talent for the ranks that it leaves out. */
-    static Map<String, Long> affects(Connection c) {
-        Map<String, Long> affects = new HashMap<>();
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT a.entry, a.effectId, a.SpellFamilyMask, s.SpellName, "
-                     + "s.SpellFamilyName FROM spell_affect a JOIN spell_template s ON s.Id = a.entry")) {
-            while (rs.next()) {
-                String effect = ":" + rs.getInt(2);
-                long mask = rs.getBigDecimal(3).longValue();
-                affects.put(rs.getInt(1) + effect, mask);
-                // spell_affect has rank 1 only; talents are missing from spell_chain, so ranks go by name.
-                affects.putIfAbsent(rs.getString(4) + rs.getInt(5) + effect, mask);
+    void load(SpellTemplates spells, AffectedSpells affected) {
+        for (SpellTemplate s : spells) {
+            if (s.hasAura(SpellModifiers.SPELLMOD_FLAT) || s.hasAura(SpellModifiers.SPELLMOD_PCT)) {
+                put(s.id(), s.proc().charges(), affected.by(s, 0), affected.by(s, 1), affected.by(s, 2));
             }
-        } catch (Exception e) {
-            log.warn("spell_affect not loaded, some talents change no spell: {}", e.getMessage());
         }
-        return affects;
-    }
-
-    void load(Connection c) {
-        Map<String, Long> affects = affects(c);
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE EffectApplyAuraName1 IN (107, 108) "
-                     + "OR EffectApplyAuraName2 IN (107, 108) OR EffectApplyAuraName3 IN (107, 108)")) {
-            while (rs.next()) {
-                read(rs, affects);
-            }
-        } catch (Exception e) {
-            log.warn("talents that change spells not loaded: {}", e.getMessage());
-        }
-    }
-
-    private void read(ResultSet rs, Map<String, Long> affects) throws SQLException {
-        long[] covered = new long[EFFECTS];
-        for (int i = 0; i < EFFECTS; i++) {
-            covered[i] = mask(rs, affects, i);
-        }
-        put(rs.getInt("Id"), rs.getInt("ProcCharges"), covered);
-    }
-
-    /** The family flags of the spells that effect {@code i} of this row of spell_template is about. */
-    static long mask(ResultSet rs, Map<String, Long> affects, int i) throws SQLException {
-        long own = Integer.toUnsignedLong(SpellTemplateLoader.sqlInt(rs, "EffectItemType" + (i + 1)));
-        return affects.getOrDefault(rs.getInt("Id") + ":" + i, own != 0 ? own
-                : affects.getOrDefault(rs.getString("SpellName") + rs.getInt("SpellFamilyName") + ":" + i, 0L));
     }
 }

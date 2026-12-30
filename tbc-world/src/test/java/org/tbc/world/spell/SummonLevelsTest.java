@@ -2,13 +2,10 @@ package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.gamedata.TestWorldDb;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -20,9 +17,13 @@ class SummonLevelsTest {
     @Test
     void loadWhenTrainerOfLevelEightCallsAnImpShouldGiveAnImpOfLevelEight() throws SQLException {
         SummonLevels levels = new SummonLevels();
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL")) {
-            tables(c);
-            levels.load(c);
+        try (TestWorldDb db = new TestWorldDb()) {
+            db.spells("Id, Effect1, EffectMiscValue1, EffectMiscValueB1", "(11939, 28, 12922, 67)");
+            db.run("INSERT INTO creature_template (Entry, MinLevel, MaxLevel, UnitClass, MeleeBaseAttackTime, HealthMultiplier, "
+                    + "PowerMultiplier, ArmorMultiplier, DamageMultiplier, DamageVariance) VALUES "
+                    + "(12922, 46, 46, 8, 2000, 0.36, 0.33, 0.75, 1.59981, 0.4), (459, 5, 5, 1, 1500, 1, 1, 1, 1, 0.4)");
+            db.run("INSERT INTO creature_template_classlevelstats VALUES (8, 8, 143, 143, 319, 5.44965, 5.44965, 16, 172)");
+            levels.load(db.read());
         }
         Creature imp = new Creature();
         imp.applyTemplate(IMP_MINION, "Imp Minion", 4449, 90, 166, 46);
@@ -38,8 +39,10 @@ class SummonLevelsTest {
     @Test
     void loadWhenDatabaseLacksTheTablesShouldKeepTheTemplate() throws SQLException {
         SummonLevels levels = new SummonLevels();
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:" + UUID.randomUUID() + ";MODE=MySQL")) {
-            levels.load(c);
+        try (TestWorldDb db = new TestWorldDb()) {
+            db.run("DROP TABLE creature_template");
+            db.run("DROP TABLE creature_template_classlevelstats");
+            levels.load(db.read());
         }
         Creature imp = new Creature();
         imp.applyTemplate(IMP_MINION, "Imp Minion", 4449, 90, 166, 46);
@@ -48,25 +51,4 @@ class SummonLevelsTest {
         assertEquals(166, imp.maxHealth());
     }
 
-    static void tables(Connection c) throws SQLException {
-        try (Statement st = c.createStatement()) {
-            StringBuilder effects = new StringBuilder("CREATE TABLE spell_template (Id INT");
-            for (int i = 1; i <= 3; i++) {
-                effects.append(", Effect").append(i).append(" INT DEFAULT 0, EffectMiscValue").append(i)
-                        .append(" INT DEFAULT 0, EffectMiscValueB").append(i).append(" INT DEFAULT 0, EffectMultipleValue")
-                        .append(i).append(" FLOAT DEFAULT 0");
-            }
-            st.execute(effects + ")");
-            st.execute("CREATE TABLE creature_template (Entry INT, MinLevel INT, MaxLevel INT, UnitClass INT, Expansion INT, "
-                    + "MeleeBaseAttackTime INT, HealthMultiplier FLOAT, PowerMultiplier FLOAT, ArmorMultiplier FLOAT, "
-                    + "DamageMultiplier FLOAT, DamageVariance FLOAT)");
-            st.execute("CREATE TABLE creature_template_classlevelstats (Level INT, Class INT, BaseHealthExp0 INT, "
-                    + "BaseHealthExp1 INT, BaseMana INT, BaseDamageExp0 FLOAT, BaseDamageExp1 FLOAT, "
-                    + "BaseMeleeAttackPower INT, BaseArmor INT)");
-            st.execute("INSERT INTO spell_template (Id, Effect1, EffectMiscValue1, EffectMiscValueB1) VALUES (11939, 28, 12922, 67)");
-            st.execute("INSERT INTO creature_template VALUES (12922, 46, 46, 8, 0, 2000, 0.36, 0.33, 0.75, 1.59981, 0.4)");
-            st.execute("INSERT INTO creature_template VALUES (459, 5, 5, 1, 0, 1500, 1, 1, 1, 1, 0.4)");
-            st.execute("INSERT INTO creature_template_classlevelstats VALUES (8, 8, 143, 143, 319, 5.44965, 5.44965, 16, 172)");
-        }
-    }
 }

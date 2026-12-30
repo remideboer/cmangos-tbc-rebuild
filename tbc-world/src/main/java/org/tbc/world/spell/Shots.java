@@ -1,17 +1,13 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.combat.RangedGear;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.training.FreeEquipment;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -27,7 +23,7 @@ import java.util.function.BiConsumer;
  * {@link WandShot} (the shot of a wand), {@link SpellRules} (asks it at a cast).
  */
 public final class Shots {
-    private static final Logger log = LoggerFactory.getLogger(Shots.class);
+    private static final int DAZE_ICON = 15;
     private static final int FAMILY_HUNTER = 9;
     private static final long FLAG_STEADY_SHOT = 0x100000000L;
 
@@ -53,26 +49,11 @@ public final class Shots {
         dazes.add(spellId);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id FROM spell_template WHERE SpellIconID = 15 AND Dispel = 0 AND "
-                     + AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED
-                     + " IN (EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3)")) {
-            while (rs.next()) {
-                putDaze(rs.getInt(1));
-            }
-        } catch (Exception e) {
-            log.warn("spell_template daze effects not loaded, Steady Shot never gets its bonus: {}", e.getMessage());
-        }
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Entry, MinRangedDmg, MaxRangedDmg FROM creature_template "
-                     + "WHERE MaxRangedDmg > 0")) {
-            while (rs.next()) {
-                putBow(rs.getInt(1), new Bow(rs.getFloat(2), Math.max(rs.getFloat(2), rs.getFloat(3))));
-            }
-        } catch (Exception e) {
-            log.warn("creature_template ranged damage not loaded, enemies shoot as hard as they hit: {}", e.getMessage());
-        }
+    void load(GameData data) {
+        data.spells().stream().filter(s -> s.icon() == DAZE_ICON && s.dispel() == 0
+                && s.hasAura(AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED)).forEach(s -> putDaze(s.id()));
+        data.creatures().kinds().stream().filter(k -> k.maxShot() > 0)
+                .forEach(k -> putBow(k.entry(), new Bow(k.minShot(), Math.max(k.minShot(), k.maxShot()))));
     }
 
     /** Spell::CheckCast asks for a weapon and ammunition only for the plain weapon shots. */

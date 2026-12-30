@@ -6,15 +6,12 @@ import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.DbcFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -164,14 +161,7 @@ public final class PetPassives {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT Id FROM spell_template WHERE (Attributes & " + KIND + ") = " + KIND)) {
-            while (rs.next()) {
-                passive.add(rs.getInt(1));
-            }
-        } catch (SQLException e) {
-            log.warn("passive spells of pets not loaded: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.stream().filter(s -> (s.attributes().basic() & KIND) == KIND).forEach(s -> passive.add(s.id()));
     }
 }

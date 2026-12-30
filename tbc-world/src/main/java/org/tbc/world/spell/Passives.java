@@ -1,14 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -30,7 +26,6 @@ import java.util.TreeMap;
  * {@link ProcRules} (passive spells that answer a blow).
  */
 public final class Passives {
-    private static final Logger log = LoggerFactory.getLogger(Passives.class);
     private static final int ATTR_PASSIVE = 0x40;
     private static final Set<Integer> KINDS = Set.of(
             AuraEngine.SPELL_AURA_MOD_STEALTH_DETECT, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
@@ -209,39 +204,18 @@ public final class Passives {
         return all;
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE EffectApplyAuraName1 <> 0 "
-                     + "OR EffectApplyAuraName2 <> 0 OR EffectApplyAuraName3 <> 0")) {
-            while (rs.next()) {
-                if (((SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0 || Forms.isHeartOfTheWild(rs.getInt("Id")))
-                        && applies(rs)) {
-                    put(rs.getInt("Id"), new Row(rs.getString("SpellName") + ":" + rs.getInt("SpellFamilyName"),
-                            ProcRules.rank(rs.getString("Rank1")), rs.getInt("EquippedItemClass"),
-                            SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
-                            SpellTemplateLoader.sqlInt(rs, "Stances"), rs.getInt("EffectMiscValueB1"),
-                            rs.getInt("EffectMiscValueB2"), rs.getInt("EffectMiscValueB3")));
-                    if (rs.getInt("CasterAuraState") == STATE_LOW) {
-                        putWhenLow(rs.getInt("Id"));
-                    }
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            boolean always = (s.attributes().basic() & ATTR_PASSIVE) != 0 || Forms.isHeartOfTheWild(s.id());
+            if (!always || s.effects().stream().noneMatch(e -> KINDS.contains(e.aura()))) {
+                continue;
             }
-        } catch (Exception e) {
-            log.warn("passive spells not loaded, talents and racial traits do nothing: {}", e.getMessage());
-        }
-    }
-
-    private static boolean gives(ResultSet rs, int aura) throws SQLException {
-        return rs.getInt("EffectApplyAuraName1") == aura || rs.getInt("EffectApplyAuraName2") == aura
-                || rs.getInt("EffectApplyAuraName3") == aura;
-    }
-
-    private static boolean applies(ResultSet rs) throws SQLException {
-        for (int i = 1; i <= 3; i++) {
-            if (KINDS.contains(rs.getInt("EffectApplyAuraName" + i))) {
-                return true;
+            put(s.id(), new Row(s.name() + ":" + s.family().id(), ProcRules.rank(s.rank()), s.gear().itemClass(),
+                    s.gear().subClasses(), s.demands().stances(), s.effect(0).miscB(), s.effect(1).miscB(),
+                    s.effect(2).miscB()));
+            if (s.demands().casterState() == STATE_LOW) {
+                putWhenLow(s.id());
             }
         }
-        return false;
     }
 }

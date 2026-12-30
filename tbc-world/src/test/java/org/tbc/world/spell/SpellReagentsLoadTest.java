@@ -1,16 +1,13 @@
 package org.tbc.world.spell;
 
 import org.junit.jupiter.api.Test;
-import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.TestWorldDb;
 import org.tbc.world.map.GameMap;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,21 +49,9 @@ class SpellReagentsLoadTest {
     }
 
     private static void load(SpellReagents reagents, String... rows) throws Exception {
-        StringBuilder columns = new StringBuilder("Id INT PRIMARY KEY");
-        for (int i = 1; i <= 8; i++) {
-            columns.append(", Reagent").append(i).append(" INT DEFAULT 0, ReagentCount").append(i)
-                    .append(" BIGINT DEFAULT 0");
-        }
-        String url = "jdbc:h2:mem:reagents_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        try (DbPool worldDb = new DbPool(url, "sa", "", "reagents-test"); Connection c = worldDb.get()) {
-            try (Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE spell_template (" + columns + ")");
-                for (String row : rows) {
-                    st.execute("INSERT INTO spell_template (Id, Reagent1, ReagentCount1) VALUES " + row);
-                }
-            }
-            reagents.load(c);
+        try (TestWorldDb db = new TestWorldDb()) {
+            db.spells("Id, Reagent1, ReagentCount1", rows);
+            reagents.load(db.read().spells());
         }
     }
 }

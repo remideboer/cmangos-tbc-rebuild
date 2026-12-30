@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.Broadcaster;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * The way of a player who charges: the client only moves its own character when the server sends it the way (CMaNGOS

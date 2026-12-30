@@ -1,12 +1,9 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -15,8 +12,6 @@ import java.util.function.DoubleSupplier;
 
 /** Auras that damage ends: always (Polymorph, Gouge, Sap), or with a chance (fear and roots). */
 public final class AuraBreaks {
-    private static final Logger log = LoggerFactory.getLogger(AuraBreaks.class);
-
     /** PROC_FLAG_TAKE_*: every way to get hurt. */
     private static final int PROC_TAKEN_DAMAGE = 0x1A22A8;
 
@@ -57,25 +52,15 @@ public final class AuraBreaks {
         return damage / (double) (level > 8 ? 25 * level - 150 : 50);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Id FROM spell_template WHERE AuraInterruptFlags & "
-                    + SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE)) {
-                while (rs.next()) {
-                    putAlways(rs.getInt(1));
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            if ((s.auraEndsOn() & SpellEngine.AURA_INTERRUPT_FLAG_DAMAGE) != 0) {
+                putAlways(s.id());
             }
-            String broken = "(" + AuraEngine.SPELL_AURA_MOD_FEAR + ", " + AuraEngine.SPELL_AURA_MOD_ROOT + ", "
-                    + AuraEngine.SPELL_AURA_MOD_PACIFY_SILENCE + ")";
-            try (ResultSet rs = st.executeQuery("SELECT Id FROM spell_template WHERE ProcFlags & " + PROC_TAKEN_DAMAGE + " AND ("
-                    + "EffectApplyAuraName1 IN " + broken + " OR EffectApplyAuraName2 IN " + broken
-                    + " OR EffectApplyAuraName3 IN " + broken + ")")) {
-                while (rs.next()) {
-                    putByChance(rs.getInt(1));
-                }
+            if ((s.proc().flags() & PROC_TAKEN_DAMAGE) != 0 && (s.hasAura(AuraEngine.SPELL_AURA_MOD_FEAR)
+                    || s.hasAura(AuraEngine.SPELL_AURA_MOD_ROOT) || s.hasAura(AuraEngine.SPELL_AURA_MOD_PACIFY_SILENCE))) {
+                putByChance(s.id());
             }
-        } catch (Exception e) {
-            log.warn("auras that damage ends not loaded: {}", e.getMessage());
         }
     }
 }

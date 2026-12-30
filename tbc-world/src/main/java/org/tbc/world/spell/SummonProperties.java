@@ -2,14 +2,12 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.DbcFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -117,18 +115,13 @@ public final class SummonProperties {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            for (int effect = 1; effect <= 3; effect++) {
-                try (ResultSet rs = st.executeQuery("SELECT Id, EffectMiscValue" + effect + ", EffectMiscValueB" + effect
-                        + " FROM spell_template WHERE Effect" + effect + " = " + SpellEngine.EFFECT_SUMMON)) {
-                    while (rs.next()) {
-                        bind(rs.getInt(1), rs.getInt(2), rs.getInt(3));
-                    }
+    void load(SpellTemplates spells) {
+        for (int i = 0; i < SpellTemplate.EFFECTS; i++) {
+            for (SpellTemplate s : spells) {
+                if (s.effect(i).kind() == SpellEngine.EFFECT_SUMMON) {
+                    bind(s.id(), s.effect(i).misc(), s.effect(i).miscB());
                 }
             }
-        } catch (SQLException e) {
-            log.warn("summon properties of spells not loaded: {}", e.getMessage());
         }
     }
 }

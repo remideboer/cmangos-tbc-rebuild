@@ -1,17 +1,13 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.training.TravelDonkey;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -23,7 +19,6 @@ import java.util.Map;
  * {@link SchoolLockout} (the school that is locked), {@link SpellCastBar} (which casts a blow can stop).
  */
 public final class SpellInterrupts {
-    private static final Logger log = LoggerFactory.getLogger(SpellInterrupts.class);
     /** SpellInterruptFlags. */
     public static final int BY_MOVEMENT = 0x01;
     public static final int DELAYED_BY_DAMAGE = 0x02;
@@ -126,15 +121,8 @@ public final class SpellInterrupts {
         p.session.send(Opcodes.SMSG_SPELL_COOLDOWN, b.array());
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, InterruptFlags, PreventionType, Attributes FROM spell_template")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), new Row(SpellTemplateLoader.sqlInt(rs, "InterruptFlags"), rs.getInt("PreventionType"),
-                        (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_COOLDOWN_ON_EVENT) != 0));
-            }
-        } catch (Exception e) {
-            log.warn("interrupt flags of spells not loaded, every cast can be interrupted: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.forEach(s -> put(s.id(), new Row(s.casting().interruptedBy(), s.casting().prevention(),
+                (s.attributes().basic() & ATTR_COOLDOWN_ON_EVENT) != 0)));
     }
 }

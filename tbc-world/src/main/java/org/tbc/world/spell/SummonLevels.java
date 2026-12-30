@@ -1,15 +1,13 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.CreatureTables;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTemplate;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -25,7 +23,6 @@ import java.util.Set;
  * same for the pets of players).
  */
 public final class SummonLevels {
-    private static final Logger log = LoggerFactory.getLogger(SummonLevels.class);
     private static final int EFFECTS = 3;
     private static final float ATTACK_POWER_PER_DAMAGE = 14f;
     private static final float SECOND_MS = 1_000f;
@@ -105,59 +102,35 @@ public final class SummonLevels {
         body.applyCombatStats(min, min * SPREAD, kind.swingMs, body.getFloat(UpdateFields.UNIT_FIELD_COMBATREACH));
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            for (int i = 1; i <= EFFECTS; i++) {
-                loadExtra(st, i);
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Entry, MinLevel, MaxLevel, UnitClass, Expansion, "
-                    + "MeleeBaseAttackTime, HealthMultiplier, PowerMultiplier, ArmorMultiplier, DamageMultiplier, "
-                    + "DamageVariance FROM creature_template")) {
-                while (rs.next()) {
-                    loadKind(rs);
+    void load(GameData data) {
+        for (int i = 0; i < SpellTemplate.EFFECTS; i++) {
+            for (SpellTemplate s : data.spells()) {
+                SpellEffect e = s.effect(i);
+                if (e.kind() == SpellEngine.EFFECT_SUMMON || e.kind() == SpellEngine.EFFECT_SUMMON_PET) {
+                    putExtra(s.id(), e.misc(), e.multiple());
                 }
             }
-            try (ResultSet rs = st.executeQuery("SELECT Class, Level, BaseHealthExp0, BaseHealthExp1, BaseMana, "
-                    + "BaseArmor, BaseDamageExp0, BaseDamageExp1, BaseMeleeAttackPower "
-                    + "FROM creature_template_classlevelstats")) {
-                while (rs.next()) {
-                    for (int exp = 0; exp <= 1; exp++) {
-                        putBase(rs.getInt("Class"), rs.getInt("Level"), exp == 1, new Base(
-                                rs.getInt("BaseHealthExp" + exp), rs.getInt("BaseMana"), rs.getInt("BaseArmor"),
-                                rs.getFloat("BaseDamageExp" + exp), rs.getInt("BaseMeleeAttackPower")));
-                    }
-                }
-            }
-        } catch (SQLException e) {
-            log.warn("the pets of NPCs keep the level of their template: {}", e.getMessage());
         }
-    }
-
-    private void loadExtra(Statement st, int effect) throws SQLException {
-        try (ResultSet rs = st.executeQuery("SELECT Id, EffectMiscValue" + effect + ", EffectMultipleValue" + effect
-                + " FROM spell_template WHERE Effect" + effect + " IN (" + SpellEngine.EFFECT_SUMMON + ", "
-                + SpellEngine.EFFECT_SUMMON_PET + ")")) {
-            while (rs.next()) {
-                putExtra(rs.getInt(1), rs.getInt(2), rs.getFloat(3));
-            }
+        data.creatures().kinds().forEach(this::loadKind);
+        for (CreatureTables.ClassLevel b : data.creatures().classLevels()) {
+            putBase(b.unitClass(), b.level(), false,
+                    new Base(b.health(), b.mana(), b.armor(), b.damage(), b.attackPower()));
+            putBase(b.unitClass(), b.level(), true,
+                    new Base(b.outlandHealth(), b.mana(), b.armor(), b.outlandDamage(), b.attackPower()));
         }
     }
 
     /** Only what some spell calls. */
-    private void loadKind(ResultSet rs) throws SQLException {
-        int entry = rs.getInt("Entry");
-        if (!called.contains(entry)) {
-            return;
+    private void loadKind(CreatureTables.Kind k) {
+        if (called.contains(k.entry())) {
+            put(k.entry(), new Kind(k.minLevel(), k.maxLevel(), k.unitClass(), k.expansion() > 0, k.attackMs(),
+                    new Factors(factor(k.health()), factor(k.power()), factor(k.armor()), factor(k.damage()),
+                            k.variance())));
         }
-        put(entry, new Kind(rs.getInt("MinLevel"), rs.getInt("MaxLevel"), rs.getInt("UnitClass"),
-                rs.getInt("Expansion") > 0, rs.getInt("MeleeBaseAttackTime"),
-                new Factors(factor(rs, "HealthMultiplier"), factor(rs, "PowerMultiplier"),
-                        factor(rs, "ArmorMultiplier"), factor(rs, "DamageMultiplier"), rs.getFloat("DamageVariance"))));
     }
 
     /** Zero or less stands for no factor. */
-    private static float factor(ResultSet rs, String column) throws SQLException {
-        float value = rs.getFloat(column);
+    private static float factor(float value) {
         return value > 0f ? value : 1f;
     }
 }

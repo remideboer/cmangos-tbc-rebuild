@@ -12,13 +12,13 @@ import org.tbc.world.content.Spawn;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.entity.Creature;
+import org.tbc.world.gamedata.GameData;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.map.AreaTable;
 import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.Terrain;
 import org.tbc.world.mmap.MMapManager;
-import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellTemplateLoader;
 import org.tbc.world.training.FreeEquipment;
@@ -62,8 +62,7 @@ public final class WorldBootstrap {
      * Load DataDir terrain/vmaps, ObjectMgr catalogs, spell templates, factions, graveyards, GM overlay config.
      * Ordering matches the former {@link World} constructor body.
      */
-    public static Assets loadCatalogs(Conf conf, DbPool worldDb, ObjectMgr objectMgr, ScriptRegistry scripts,
-                                      SpellEngine spells) {
+    public static Assets loadCatalogs(Conf conf, DbPool worldDb, ObjectMgr objectMgr, SpellEngine spells) {
         Path dataDir = conf == null ? null : Path.of(conf.get("DataDir", "."));
         Terrain terrain = Terrain.fromDataDir(dataDir);
         VMapManager buildings = VMapManager.fromDataDir(dataDir);
@@ -91,8 +90,9 @@ public final class WorldBootstrap {
             spells.rules.wear.chance(org.tbc.world.content.CreatureModels.rate(
                     conf.get(GearWear.KEY, GearWear.DEFAULT_PERCENT)));
         }
-        objectMgr.load(worldDb, scripts, dataDir);
-        SpellTemplateLoader.load(worldDb, dataDir, spells);
+        GameData data = GameData.read(worldDb);
+        org.tbc.world.content.ObjectMgrLoad.load(objectMgr, worldDb, dataDir, data);
+        SpellTemplateLoader.load(data, dataDir, spells);
         org.tbc.world.content.FlightPaths.leaveOutSpellFlights(objectMgr, spells.catalog.taxiPaths);
         spells.rules.enchants.load(dataDir);
         spells.rules.gems.load(dataDir);

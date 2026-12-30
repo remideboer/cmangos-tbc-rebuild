@@ -6,18 +6,19 @@ import java.sql.Connection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.DbPool;
+import org.tbc.world.gamedata.GameData;
 
 /**
  * The order in which {@link ObjectMgr} is filled from the database, and the switch to the built-in rows where a table
  * is missing. Its log lines carry the name {@code ObjectMgr}.
  */
-final class ObjectMgrLoad {
+public final class ObjectMgrLoad {
     private static final Logger log = LoggerFactory.getLogger(ObjectMgr.class);
 
     private ObjectMgrLoad() {
     }
 
-    static void load(ObjectMgr mgr, DbPool world, Path dataDir) {
+    public static void load(ObjectMgr mgr, DbPool world, Path dataDir, GameData data) {
         if (world == null) {
             WorldDefaultsSeed.defaults(mgr);
             WorldDefaultsSeed.queryDefaults(mgr);
@@ -56,7 +57,7 @@ final class ObjectMgrLoad {
             GameObjectLoader.load(mgr, c);
             SpawnLoader.resolveGameObjectEntries(mgr, c);
             WorldTableLoader.weatherAndBattlemasters(mgr, c);
-            TrainerLoader.load(mgr, c);
+            TrainerLoader.load(mgr, c, data);
             CreatureDisplayCheck.run(mgr, dataDir);
         } catch (Exception e) {
             log.warn("ObjectMgr SQL load failed, using defaults: {}", e.getMessage());

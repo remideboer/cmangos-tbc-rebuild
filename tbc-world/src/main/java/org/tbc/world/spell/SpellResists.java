@@ -1,15 +1,11 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.Resistance;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -26,7 +22,6 @@ import java.util.stream.IntStream;
  * shot).
  */
 public final class SpellResists {
-    private static final Logger log = LoggerFactory.getLogger(SpellResists.class);
     private static final int EX3_NO_AVOIDANCE = 0x40;
     private static final int EX3_NORMAL_RANGED_ATTACK = 0x8000;
     private static final int EX3_ALWAYS_HIT = 0x40000;
@@ -217,27 +212,9 @@ public final class SpellResists {
         last = amount;
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT Id, DmgClass, Dispel, Mechanic, AttributesEx3, AttributesEx5, Effect1, Effect2, Effect3, "
-                        + "EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, EffectImplicitTargetA1, "
-                        + "EffectImplicitTargetA2, EffectImplicitTargetA3, EffectImplicitTargetB1, "
-                        + "EffectImplicitTargetB2, EffectImplicitTargetB3, EffectMechanic1, EffectMechanic2, "
-                        + "EffectMechanic3 FROM spell_template")) {
-            while (rs.next()) {
-                Effect[] effects = new Effect[3];
-                for (int i = 0; i < effects.length; i++) {
-                    int n = i + 1;
-                    effects[i] = new Effect(rs.getInt("Effect" + n), rs.getInt("EffectApplyAuraName" + n),
-                            rs.getInt("EffectImplicitTargetA" + n), rs.getInt("EffectImplicitTargetB" + n),
-                            rs.getInt("EffectMechanic" + n));
-                }
-                put(rs.getInt("Id"), rs.getInt("DmgClass"), rs.getInt("Dispel"), rs.getInt("Mechanic"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx5"), effects);
-            }
-        } catch (Exception e) {
-            log.warn("spell resistance not loaded, only plain damage spells can be resisted: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.forEach(s -> put(s.id(), s.damageClass(), s.dispel(), s.mechanic(), s.attributes().ex3(),
+                s.attributes().ex5(), s.effects().stream().map(e -> new Effect(e.kind(), e.aura(), e.targetA(),
+                        e.targetB(), e.mechanic())).toArray(Effect[]::new)));
     }
 }

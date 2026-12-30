@@ -1,10 +1,19 @@
 package org.tbc.world.spell;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.MeleeReach;
+import org.tbc.world.combat.Relations;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Entity;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.map.GameMap;
+import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -15,16 +24,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.tbc.world.combat.Relations;
-import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Entity;
-import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.map.GameMap;
-import org.tbc.world.net.wow8606.UpdateFields;
 
 /**
  * Spells with more than one target (Spell::FillTargetMap): everyone around the caster or a spot, in a cone, in the
@@ -452,61 +451,32 @@ public final class AreaTargets {
     }
 
     /** {@code radii} is SpellRadius.dbc: index to yards. Own query, so an export without these columns still loads. */
-    void load(Connection c, Map<Integer, Float> radii, GroundAreas ground, Leaps leaps, SpellScriptTargets named) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, EffectImplicitTargetA1, EffectImplicitTargetA2, "
-                     + "Effect1, Effect2, Effect3, EffectImplicitTargetA3, EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3, "
-                     + "EffectRadiusIndex1, EffectRadiusIndex2, EffectRadiusIndex3, EffectChainTarget1, "
-                     + "EffectChainTarget2, EffectChainTarget3, DmgMultiplier1, DmgMultiplier2, DmgMultiplier3, "
-                     + "MaxAffectedTargets, AttributesEx2, DmgClass FROM spell_template")) {
-            while (rs.next()) {
-                int[] index = three(rs, "EffectRadiusIndex");
-                float[] radius = new float[EFFECTS];
-                float[] multiplier = new float[EFFECTS];
-                for (int i = 0; i < EFFECTS; i++) {
-                    radius[i] = radii.getOrDefault(index[i], 0f);
-                    multiplier[i] = rs.getFloat("DmgMultiplier" + (i + 1));
-                }
-                List<Integer> effects = List.of(rs.getInt("Effect1"), rs.getInt("Effect2"), rs.getInt("Effect3"));
-                leaps.read(rs.getInt("Id"), effects, three(rs, "EffectImplicitTargetB"), radius);
-                if (effects.get(0) == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
-                    putPartyAura(rs.getInt("Id"), radius[0]);
-                }
-                int patch = effects.indexOf(SpellEngine.EFFECT_PERSISTENT_AREA_AURA);
-                if (patch >= 0) {
-                    ground.put(rs.getInt("Id"), GroundAreas.Row.of(three(rs, "EffectImplicitTargetA")[patch],
-                            three(rs, "EffectImplicitTargetB")[patch], radius));
-                }
-                boolean names = named.namesCreatures(rs.getInt("Id"));
-                put(rs.getInt("Id"), new Row(known(three(rs, "EffectImplicitTargetA"), names),
-                        known(three(rs, "EffectImplicitTargetB"), names),
-                        radius, three(rs, "EffectChainTarget"), multiplier, rs.getInt("MaxAffectedTargets"),
-                        (SpellTemplateLoader.sqlInt(rs, "AttributesEx2") & ATTR_EX2_CHAIN_FROM_CASTER) != 0,
-                        rs.getInt("DmgClass") == DMG_CLASS_MELEE));
+    void load(GameData data, Map<Integer, Float> radii, GroundAreas ground, Leaps leaps, SpellScriptTargets named) {
+        for (SpellTemplate s : data.spells()) {
+            float[] radius = new float[EFFECTS];
+            float[] multiplier = new float[EFFECTS];
+            for (int i = 0; i < EFFECTS; i++) {
+                radius[i] = radii.getOrDefault(s.effect(i).radius(), 0f);
+                multiplier[i] = s.effect(i).nextTarget();
             }
-            log.info("loaded area targets of {} spells", rows.size());
-        } catch (Exception e) {
-            log.warn("area targets not loaded, every spell hits one unit: {}", e.getMessage());
-        }
-        pairs(c, "SELECT Id, ConeDegrees FROM spell_cone", cones);
-        pairs(c, "SELECT spell_id, first_spell FROM spell_chain", firstRanks);
-    }
-
-    private static void pairs(Connection c, String sql, Map<Integer, Integer> into) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                into.put(rs.getInt(1), rs.getInt(2));
+            int[] a = s.each(SpellEffect::targetA);
+            int[] b = s.each(SpellEffect::targetB);
+            List<Integer> effects = s.effects().stream().map(SpellEffect::kind).toList();
+            leaps.read(s.id(), effects, b, radius);
+            if (effects.get(0) == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
+                putPartyAura(s.id(), radius[0]);
             }
-        } catch (Exception e) {
-            log.warn("cones of area spells not loaded: {}", e.getMessage());
+            int patch = effects.indexOf(SpellEngine.EFFECT_PERSISTENT_AREA_AURA);
+            if (patch >= 0) {
+                ground.put(s.id(), GroundAreas.Row.of(a[patch], b[patch], radius));
+            }
+            boolean names = named.namesCreatures(s.id());
+            put(s.id(), new Row(known(a, names), known(b, names), radius, s.each(SpellEffect::chainTargets), multiplier,
+                    s.maxTargets(), (s.attributes().ex2() & ATTR_EX2_CHAIN_FROM_CASTER) != 0,
+                    s.damageClass() == DMG_CLASS_MELEE));
         }
-    }
-
-    private static int[] three(ResultSet rs, String column) throws java.sql.SQLException {
-        int[] out = new int[EFFECTS];
-        for (int i = 0; i < EFFECTS; i++) {
-            out[i] = SpellTemplateLoader.sqlInt(rs, column + (i + 1));
-        }
-        return out;
+        log.info("loaded area targets of {} spells", rows.size());
+        data.tables().cones().forEach(k -> cones.put(k.spell(), k.degrees()));
+        data.tables().ranks().forEach(r -> firstRanks.put(r.spell(), r.first()));
     }
 }

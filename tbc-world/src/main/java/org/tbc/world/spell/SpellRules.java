@@ -13,20 +13,18 @@ import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.effects.SummonEffects;
 import org.tbc.world.training.FreeEquipment;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * The rules around {@link SpellEngine} in one place: one object for each subject, such as immunity, channels or
@@ -38,8 +36,6 @@ import org.slf4j.LoggerFactory;
  * columns), {@link AuraStacking}, {@link SpellImmunity} and {@link ProcRules} (three of the subjects).
  */
 public final class SpellRules {
-    private static final Logger log = LoggerFactory.getLogger(SpellRules.class);
-
     /** {@code multiplier} is DmgMultiplier1; {@code perLevel} is EffectRealPointsPerLevel1. */
     public record Row(int family, long familyFlags, int targetAuraState, float multiplier, float perLevel,
                       int spellLevel, int maxLevel) {
@@ -491,70 +487,54 @@ public final class SpellRules {
     }
 
     /** Own query, so an export without these columns still loads every spell. */
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, SpellFamilyName, SpellFamilyFlags, TargetAuraState, "
-                     + "DmgMultiplier1, EffectRealPointsPerLevel1, SpellLevel, MaxLevel FROM spell_template"
-                     + " WHERE SpellFamilyName <> 0 OR TargetAuraState <> 0")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), new Row(rs.getInt("SpellFamilyName"), rs.getBigDecimal("SpellFamilyFlags").longValue(),
-                        rs.getInt("TargetAuraState"), rs.getFloat("DmgMultiplier1"),
-                        rs.getFloat("EffectRealPointsPerLevel1"), rs.getInt("SpellLevel"), rs.getInt("MaxLevel")));
+    void load(GameData data, AffectedSpells affected) {
+        SpellTemplates spells = data.spells();
+        for (SpellTemplate s : spells) {
+            if (s.family().id() != 0 || s.demands().targetState() != 0) {
+                put(s.id(), new Row(s.family().id(), s.family().flags(), s.demands().targetState(),
+                        s.effect(0).nextTarget(), s.effect(0).perLevel(), s.levels().spell(), s.levels().max()));
             }
-        } catch (Exception e) {
-            log.warn("spell_template script columns not loaded: {}", e.getMessage());
-        }
-        loadAbilities(c);
-        traits.load(c);
-        chanceOnHit.load(c);
-        mods.load(c);
-        growth.load(c);
-        passives.load(c);
-        proficiencies.load(c);
-        weapons.load(c);
-        oneTarget.load(c);
-        stacking.load(c);
-        diminishing.load(c);
-        drains.load(c);
-        forms.load(c);
-        posture.load(c);
-        summons.load(c);
-        summonLevels.load(c);
-        totems.load(c);
-        pets.load(c);
-        petSpells.load(c);
-        petPassives.load(c);
-        petCare.load(c);
-        talentAuras.load(c);
-        learnsWith.load(c);
-        procRules.load(c, mods);
-        shots.load(c);
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, StackAmount FROM spell_template WHERE StackAmount > 1")) {
-            while (rs.next()) {
-                enchants.putStackLimit(rs.getInt("Id"), rs.getInt("StackAmount"));
+            if (s.stacks() > 1) {
+                enchants.putStackLimit(s.id(), s.stacks());
             }
-        } catch (Exception e) {
-            log.warn("spell_template StackAmount not loaded: {}", e.getMessage());
         }
+        loadAbilities(spells);
+        traits.load(spells);
+        chanceOnHit.load(spells);
+        mods.load(spells, affected);
+        growth.load(data);
+        passives.load(spells);
+        proficiencies.load(spells);
+        weapons.load(spells);
+        oneTarget.load(spells);
+        stacking.load(data);
+        diminishing.load(spells);
+        drains.load(spells);
+        forms.load(data);
+        posture.load(spells);
+        summons.load(spells);
+        summonLevels.load(data);
+        totems.load(data.creatures());
+        pets.load(data.creatures());
+        petSpells.load(data);
+        petPassives.load(spells);
+        petCare.load(data.creatures());
+        talentAuras.load(data);
+        learnsWith.load(data);
+        procRules.load(data, mods);
+        shots.load(data);
     }
 
-    private void loadAbilities(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, DmgClass, Attributes, AttributesEx, AttributesEx2, "
-                     + "AttributesEx3, AttributesEx4, EquippedItemClass, RangeIndex, CasterAuraState FROM spell_template WHERE DmgClass = "
-                     + DMG_CLASS_MELEE + " OR DmgClass = " + SpellTraits.RANGED + " OR CasterAuraState <> 0")) {
-            while (rs.next()) {
-                putAbility(rs.getInt("Id"), new Ability(rs.getInt("DmgClass") == DMG_CLASS_MELEE,
-                        SpellTemplateLoader.sqlInt(rs, "Attributes"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx2"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx3"), rs.getInt("RangeIndex"),
-                        rs.getInt("CasterAuraState"), rs.getInt("DmgClass") == DMG_CLASS_MELEE
-                        && rs.getInt("EquippedItemClass") == Player.ITEM_CLASS_WEAPON
-                        && (SpellTemplateLoader.sqlInt(rs, "AttributesEx4") & ATTR_EX4_SUPPRESS_WEAPON_PROCS) == 0));
+    private void loadAbilities(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            boolean melee = s.damageClass() == DMG_CLASS_MELEE;
+            if (!melee && s.damageClass() != SpellTraits.RANGED && s.demands().casterState() == 0) {
+                continue;
             }
-        } catch (Exception e) {
-            log.warn("spell_template melee columns not loaded, abilities always hit: {}", e.getMessage());
+            SpellTemplate.Attributes a = s.attributes();
+            putAbility(s.id(), new Ability(melee, a.basic(), a.ex(), a.ex2(), a.ex3(), s.casting().range(),
+                    s.demands().casterState(), melee && s.gear().itemClass() == Player.ITEM_CLASS_WEAPON
+                    && (a.ex4() & ATTR_EX4_SUPPRESS_WEAPON_PROCS) == 0));
         }
     }
 }

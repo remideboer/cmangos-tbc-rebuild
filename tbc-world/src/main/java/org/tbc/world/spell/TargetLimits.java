@@ -1,13 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -15,7 +12,6 @@ import java.util.Set;
 
 /** Which creatures a spell may be aimed at: Polymorph no elementals, Sap nobody who is already fighting. */
 public final class TargetLimits {
-    private static final Logger log = LoggerFactory.getLogger(TargetLimits.class);
     /** SPELL_ATTR_EX_ONLY_PEACEFUL_TARGETS. */
     private static final int ATTR_EX_ONLY_PEACEFUL_TARGETS = 0x00000100;
     /** Dismiss Pet, Taming Lesson and Control Robot: Spell::CheckTargetCreatureType skips them. */
@@ -46,16 +42,12 @@ public final class TargetLimits {
         return peaceful.contains(spell) && c.inCombat ? DummySpells.SPELL_FAILED_TARGET_AFFECTING_COMBAT : 0;
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, TargetCreatureType, AttributesEx FROM spell_template "
-                     + "WHERE TargetCreatureType <> 0 OR AttributesEx & " + ATTR_EX_ONLY_PEACEFUL_TARGETS)) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "TargetCreatureType"),
-                        (SpellTemplateLoader.sqlInt(rs, "AttributesEx") & ATTR_EX_ONLY_PEACEFUL_TARGETS) != 0);
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            boolean peaceful = (s.attributes().ex() & ATTR_EX_ONLY_PEACEFUL_TARGETS) != 0;
+            if (peaceful || s.demands().creatureTypes() != 0) {
+                put(s.id(), s.demands().creatureTypes(), peaceful);
             }
-        } catch (Exception e) {
-            log.warn("creature types of spell targets not loaded: {}", e.getMessage());
         }
     }
 }

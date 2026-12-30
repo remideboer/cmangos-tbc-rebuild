@@ -8,6 +8,9 @@ behavior family, collaborator injection shape, or JaCoCo / ratchet policy for
 |---|---|---|
 | [ADR-0001](0001-record-architecture-decisions.md) | Record architecture decisions here | Accepted |
 | [ADR-0002](0002-kill-rewards-in-world-package.md) | Kill/XP rewards in `world.KillRewardService` | Accepted |
+| [ADR-0003](0003-sql-behind-a-data-layer.md) | Only the data layer knows SQL | Accepted |
+| [ADR-0004](0004-one-reader-for-spell-template.md) | One class reads `spell_template` | Accepted |
+| [ADR-0015](0015-spell-model-of-our-own.md) | The spell model is ours, not a copy of the table | Accepted |
 
 ## When to write an ADR
 

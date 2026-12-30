@@ -2,12 +2,11 @@ package org.tbc.world.spell;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.DbcFile;
 
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -68,7 +67,7 @@ public final class NpcSpellRules {
         return level >= 1 && level <= costScale.length;
     }
 
-    void load(Connection c, Path dataDir) {
+    void load(SpellTemplates spells, Path dataDir) {
         Map<Integer, int[]> ranges = new HashMap<>();
         for (int[] row : dbc(dataDir, "SpellRange.dbc")) {
             ranges.put(row[0], row);
@@ -78,20 +77,11 @@ public final class NpcSpellRules {
         for (int i = 0; i < costScale.length; i++) {
             costScale[i] = Float.intBitsToFloat(scale.get(i)[0]);
         }
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Id, RangeIndex, PreventionType, ManaCostPercentage, Attributes, "
-                    + "AttributesEx, SpellLevel FROM spell_template")) {
-                while (rs.next()) {
-                    int[] range = ranges.getOrDefault(rs.getInt("RangeIndex"), new int[4]);
-                    put(rs.getInt("Id"), new Row(Float.intBitsToFloat(range[1]), range[3], rs.getInt("PreventionType"),
-                            rs.getInt("ManaCostPercentage"),
-                            (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_SCALES_WITH_LEVEL) != 0,
-                            rs.getInt("SpellLevel"),
-                            (SpellTemplateLoader.sqlInt(rs, "AttributesEx") & ATTR_EX_EXCLUDE_CASTER) != 0));
-                }
-            }
-        } catch (Exception e) {
-            log.warn("minimum range and scaled mana cost of creature spells not loaded: {}", e.getMessage());
+        for (SpellTemplate s : spells) {
+            int[] range = ranges.getOrDefault(s.casting().range(), new int[4]);
+            put(s.id(), new Row(Float.intBitsToFloat(range[1]), range[3], s.casting().prevention(), s.cost().percent(),
+                    (s.attributes().basic() & ATTR_SCALES_WITH_LEVEL) != 0, s.levels().spell(),
+                    (s.attributes().ex() & ATTR_EX_EXCLUDE_CASTER) != 0));
         }
     }
 

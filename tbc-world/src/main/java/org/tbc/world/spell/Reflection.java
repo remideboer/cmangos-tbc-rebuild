@@ -1,12 +1,8 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +14,6 @@ import java.util.Set;
 public final class Reflection {
     /** SpellMissInfo SPELL_MISS_REFLECT. */
     static final int MISS_REFLECT = 11;
-    private static final Logger log = LoggerFactory.getLogger(Reflection.class);
     private static final Set<Integer> AURAS =
             Set.of(AuraEngine.SPELL_AURA_REFLECT_SPELLS, AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL);
     /** SPELL_ATTR_IS_ABILITY, SPELL_ATTR_PASSIVE and SPELL_ATTR_NO_IMMUNITIES. */
@@ -68,15 +63,7 @@ public final class Reflection {
                 || more != null && more.stream().anyMatch(x -> AURAS.contains(x.aura()));
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT Id, DmgClass, Attributes, AttributesEx FROM spell_template")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), rs.getInt("DmgClass"), SpellTemplateLoader.sqlInt(rs, "Attributes"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx"));
-            }
-        } catch (Exception e) {
-            log.warn("spell reflection not loaded, no spell is sent back: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.forEach(s -> put(s.id(), s.damageClass(), s.attributes().basic(), s.attributes().ex()));
     }
 }

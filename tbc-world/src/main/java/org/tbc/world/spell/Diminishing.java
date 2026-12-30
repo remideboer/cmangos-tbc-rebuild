@@ -1,15 +1,12 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -29,7 +26,6 @@ import java.util.WeakHashMap;
  * {@link Relations} (whether caster and target are enemies).
  */
 public final class Diminishing {
-    private static final Logger log = LoggerFactory.getLogger(Diminishing.class);
     private static final long FORGOTTEN_MS = 15_000;
     private static final int LONGEST_MS = 10_000;
     /** What is left of the first, second and third in percent; after that nothing. */
@@ -286,25 +282,13 @@ public final class Diminishing {
         return u instanceof Player || u instanceof Creature c && (c.playerControlledPet || c.totemOf instanceof Player);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Id, Attributes FROM spell_template WHERE SpellFamilyName IN ("
-                    + DRUID + ", " + PALADIN + ")")) {
-                while (rs.next()) {
-                    put(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "Attributes"));
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            if (s.family().id() == DRUID || s.family().id() == PALADIN) {
+                put(s.id(), s.attributes().basic());
             }
-            for (int i = 1; i <= 3; i++) {
-                try (ResultSet rs = st.executeQuery("SELECT DISTINCT EffectTriggerSpell" + i + " FROM spell_template "
-                        + "WHERE Effect" + i + " = " + SpellEngine.EFFECT_APPLY_AURA + " AND EffectTriggerSpell" + i
-                        + " > 0")) {
-                    while (rs.next()) {
-                        putTriggered(rs.getInt(1));
-                    }
-                }
-            }
-        } catch (Exception ex) {
-            log.warn("diminishing returns: spells of auras not loaded: {}", ex.getMessage());
+            s.effects().stream().filter(e -> e.kind() == SpellEngine.EFFECT_APPLY_AURA && e.trigger() != 0)
+                    .forEach(e -> putTriggered(e.trigger()));
         }
     }
 }

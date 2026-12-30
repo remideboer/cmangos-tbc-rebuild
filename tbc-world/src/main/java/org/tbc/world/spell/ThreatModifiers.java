@@ -1,15 +1,12 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -30,7 +27,6 @@ import java.util.Set;
  * (talents that change it), {@link SpellRules} (the family of a spell).
  */
 public final class ThreatModifiers {
-    private static final Logger log = LoggerFactory.getLogger(ThreatModifiers.class);
     private static final int EFFECTS = 3;
     private static final int AURA_MOD_THREAT = 10;
     private static final int SPELLMOD_THREAT = 2;
@@ -181,54 +177,26 @@ public final class ThreatModifiers {
         }
     }
 
-    void load(Connection c) {
-        Map<String, Long> affects = new HashMap<>();
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT a.entry, a.effectId, a.SpellFamilyMask, s.SpellName, "
-                     + "s.SpellFamilyName FROM spell_affect a JOIN spell_template s ON s.Id = a.entry")) {
-            while (rs.next()) {
-                String effect = ":" + rs.getInt(2);
-                long mask = rs.getBigDecimal(3).longValue();
-                affects.put(rs.getInt(1) + effect, mask);
-                // spell_affect has rank 1 only; talents are missing from spell_chain, so ranks go by name.
-                affects.putIfAbsent(rs.getString(4) + rs.getInt(5) + effect, mask);
-            }
-        } catch (Exception e) {
-            log.warn("spell_affect not loaded, talents for the threat of single spells do nothing: {}", e.getMessage());
-        }
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template")) {
-            while (rs.next()) {
-                read(rs, affects);
-            }
-        } catch (Exception e) {
-            log.warn("threat of talents not loaded: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells, AffectedSpells affected) {
+        spells.forEach(s -> read(s, affected));
     }
 
-    private void read(ResultSet rs, Map<String, Long> affects) throws SQLException {
-        int id = rs.getInt("Id");
-        boolean passive = (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0;
+    private void read(SpellTemplate s, AffectedSpells affected) {
+        boolean passive = (s.attributes().basic() & ATTR_PASSIVE) != 0;
         List<Effect> found = new ArrayList<>();
-        for (int i = 0; i < EFFECTS; i++) {
-            int aura = SpellTemplateLoader.sqlInt(rs, "EffectApplyAuraName" + (i + 1));
-            int misc = SpellTemplateLoader.sqlInt(rs, "EffectMiscValue" + (i + 1));
-            boolean modifier = misc == SPELLMOD_THREAT
-                    && (aura == SpellModifiers.SPELLMOD_FLAT || aura == SpellModifiers.SPELLMOD_PCT);
-            if (!modifier && (aura != AURA_MOD_THREAT || !passive)) {
+        for (int i = 0; i < SpellTemplate.EFFECTS; i++) {
+            SpellEffect e = s.effect(i);
+            boolean modifier = e.misc() == SPELLMOD_THREAT
+                    && (e.aura() == SpellModifiers.SPELLMOD_FLAT || e.aura() == SpellModifiers.SPELLMOD_PCT);
+            if (!modifier && (e.aura() != AURA_MOD_THREAT || !passive)) {
                 continue;
             }
-            int amount = SpellTemplateLoader.sqlInt(rs, "EffectBasePoints" + (i + 1))
-                    + SpellTemplateLoader.sqlInt(rs, "EffectBaseDice" + (i + 1));
-            int family = SpellTemplateLoader.sqlInt(rs, "SpellFamilyName");
-            long own = Integer.toUnsignedLong(SpellTemplateLoader.sqlInt(rs, "EffectItemType" + (i + 1)));
-            long spells = affects.getOrDefault(id + ":" + i,
-                    own != 0 ? own : affects.getOrDefault(rs.getString("SpellName") + family + ":" + i, 0L));
-            Effect effect = new Effect(aura, amount, misc, family, spells, SpellTemplateLoader.sqlInt(rs, "Stances"));
-            found.add(DEFIANCE.contains(id) ? effect.inStances(DEFENSIVE_ONLY) : effect);
+            Effect effect = new Effect(e.aura(), e.amount(), e.misc(), s.family().id(), affected.by(s, i),
+                    s.demands().stances());
+            found.add(DEFIANCE.contains(s.id()) ? effect.inStances(DEFENSIVE_ONLY) : effect);
         }
         if (!found.isEmpty()) {
-            (passive ? passives : others).put(id, List.copyOf(found));
+            (passive ? passives : others).put(s.id(), List.copyOf(found));
         }
     }
 }

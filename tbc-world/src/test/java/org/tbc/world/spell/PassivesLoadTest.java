@@ -5,12 +5,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.TestWorldDb;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -24,18 +22,11 @@ class PassivesLoadTest {
 
     private final SpellEngine engine = new SpellEngine();
     private final Player player = new Player();
-    private Connection db;
+    private TestWorldDb db;
 
     @BeforeEach
     void tables() throws SQLException {
-        db = DriverManager.getConnection("jdbc:h2:mem:passives;DATABASE_TO_UPPER=FALSE;CASE_INSENSITIVE_IDENTIFIERS=TRUE");
-        run("CREATE TABLE spell_template (Id INT, SpellName VARCHAR(64), Rank1 VARCHAR(16), SpellFamilyName INT DEFAULT 0, "
-                + "Attributes INT DEFAULT 64, Stances BIGINT DEFAULT 0, EquippedItemClass INT DEFAULT -1, "
-                + "EquippedItemSubClassMask INT DEFAULT 0, EffectApplyAuraName1 INT, EffectApplyAuraName2 INT DEFAULT 0, "
-                + "EffectApplyAuraName3 INT DEFAULT 0, EffectMiscValueB1 INT DEFAULT 0, EffectMiscValueB2 INT DEFAULT 0, "
-                + "EffectMiscValueB3 INT DEFAULT 0, SpellLevel INT DEFAULT 0, MaxLevel INT DEFAULT 0, "
-                + "EffectRealPointsPerLevel1 FLOAT DEFAULT 0, EffectRealPointsPerLevel2 FLOAT DEFAULT 0, "
-                + "EffectRealPointsPerLevel3 FLOAT DEFAULT 0)");
+        db = new TestWorldDb();
         player.setHealth(100);
     }
 
@@ -47,9 +38,9 @@ class PassivesLoadTest {
     @Test
     void expertiseOfAHumanNeedsASword() throws SQLException {
         spell(SWORD_SPECIALIZATION, AuraEngine.SPELL_AURA_MOD_EXPERTISE, 5, 0, 2);
-        run("INSERT INTO spell_template (Id, SpellName, Rank1, EquippedItemClass, EquippedItemSubClassMask, "
-                + "EffectApplyAuraName1) VALUES (20597, 'Sword Specialization', 'Racial Passive', 2, " + SWORDS + ", 240)");
-        engine.rules.passives.load(db);
+        run("INSERT INTO spell_template (Id, SpellName, Rank1, Attributes, EquippedItemClass, EquippedItemSubClassMask, "
+                + "EffectApplyAuraName1) VALUES (20597, 'Sword Specialization', 'Racial Passive', 64, 2, " + SWORDS + ", 240)");
+        engine.rules.passives.load(db.read().spells());
         player.spells.add(SWORD_SPECIALIZATION);
         engine.rules.passives.refresh(engine, player);
         assertEquals(0, player.getInt(UpdateFields.PLAYER_EXPERTISE));
@@ -67,11 +58,11 @@ class PassivesLoadTest {
     void mindMasteryCountsIntellectAndAnOrdinaryBuffIsNotPassive() throws SQLException {
         spell(MIND_MASTERY, AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, 50, 126, 0);
         spell(500, AuraEngine.SPELL_AURA_MOD_DODGE_PERCENT, 50, 0, 0);
-        run("INSERT INTO spell_template (Id, SpellName, Rank1, EffectApplyAuraName1, EffectMiscValueB1) "
-                + "VALUES (31584, 'Mind Mastery', 'Rank 1', 174, 3)");
+        run("INSERT INTO spell_template (Id, SpellName, Rank1, Attributes, EffectApplyAuraName1, EffectMiscValueB1) "
+                + "VALUES (31584, 'Mind Mastery', 'Rank 1', 64, 174, 3)");
         run("INSERT INTO spell_template (Id, SpellName, Rank1, Attributes, EffectApplyAuraName1) "
                 + "VALUES (500, 'Evasion', '', 0, 49)");
-        engine.rules.passives.load(db);
+        engine.rules.passives.load(db.read().spells());
         player.setInt(UpdateFields.UNIT_FIELD_STAT0 + INTELLECT, 80);
         player.spells.add(MIND_MASTERY);
         player.spells.add(500);
@@ -87,8 +78,6 @@ class PassivesLoadTest {
     }
 
     private void run(String sql) throws SQLException {
-        try (Statement st = db.createStatement()) {
-            st.execute(sql);
-        }
+        db.run(sql);
     }
 }

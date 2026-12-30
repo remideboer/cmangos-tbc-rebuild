@@ -1,21 +1,17 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.CastClock;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AreaTargets.Point;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -32,7 +28,6 @@ import java.util.Set;
  * {@link Pushback} (a blow shortens it), {@link SpellCastFinish} (casts its second spells), {@link SpellMods} (range).
  */
 public final class Channels {
-    private static final Logger log = LoggerFactory.getLogger(Channels.class);
     /** AURA_INTERRUPT_FLAG_MOVING, which ChannelInterruptFlags share. */
     public static final int BY_MOVEMENT = 0x8;
     public static final int BY_DAMAGE = 0x2;
@@ -263,15 +258,7 @@ public final class Channels {
         GroundAreas.broadcast(map, caster, fields.opcode(), fields.payload());
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT Id, ChannelInterruptFlags, EffectImplicitTargetA1 FROM spell_template")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "ChannelInterruptFlags"),
-                        rs.getInt("EffectImplicitTargetA1"));
-            }
-        } catch (Exception e) {
-            log.warn("channels not loaded, moving does not end them: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.forEach(s -> put(s.id(), s.channelEndsOn(), s.effect(0).targetA()));
     }
 }

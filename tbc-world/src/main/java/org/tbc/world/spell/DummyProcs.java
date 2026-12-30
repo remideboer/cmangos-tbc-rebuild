@@ -13,7 +13,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Talents, buffs and set bonuses whose first aura is a dummy: the row says when they answer, and only the server knows
@@ -131,9 +130,9 @@ final class DummyProcs {
         return COUNTS.contains(spell);
     }
 
-    /** The ids for the WHERE of the loader. */
-    static String ids() {
-        return ALL.stream().map(String::valueOf).collect(Collectors.joining(", "));
+    /** True for a spell whose answer to a blow is written here. */
+    static boolean has(int spell) {
+        return ALL.contains(spell);
     }
 
     static List<Cast> of(SpellEngine e, GameMap map, ProcRules.Rule rule, Unit owner, Unit other, Procs.Blow blow) {

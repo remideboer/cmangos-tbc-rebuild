@@ -16,6 +16,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Guild;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.GameData;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
 
@@ -185,11 +186,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
 
 
     public void load(DbPool world, ScriptRegistry scripts) {
-        load(world, scripts, null);
-    }
-
-    public void load(DbPool world, ScriptRegistry scripts, Path dataDir) {
-        ObjectMgrLoad.load(this, world, dataDir);
+        ObjectMgrLoad.load(this, world, null, GameData.NONE);
     }
 
     public void loadPublishedQuestOverlays() {

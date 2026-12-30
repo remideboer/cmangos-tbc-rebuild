@@ -7,6 +7,8 @@ import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -16,16 +18,14 @@ import org.tbc.world.spell.effects.ItemEffects;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.IntFunction;
+import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.IntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -41,6 +41,8 @@ import java.util.stream.Stream;
  */
 public final class WeaponEnchants {
     private static final Logger log = LoggerFactory.getLogger(WeaponEnchants.class);
+    /** SPELL_EFFECT_ENCHANT_ITEM and SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY. */
+    private static final Set<Integer> ENCHANTS = Set.of(53, 54);
     private static final int PERM_ENCHANTMENT_SLOT = 0;
     private static final int TEMP_ENCHANTMENT_SLOT = 1;
     private static final int TYPE_COMBAT_SPELL = 1;
@@ -237,26 +239,14 @@ public final class WeaponEnchants {
     }
 
     /** What the spells of enchanters ask of the item, and the procs per minute. */
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, EquippedItemClass, EquippedItemSubClassMask, "
-                     + "EquippedItemInventoryTypeMask, BaseLevel FROM spell_template WHERE Effect1 IN (53, 54)")) {
-            while (rs.next()) {
-                putFits(rs.getInt("Id"), new Fits(rs.getInt("EquippedItemClass"),
-                        SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"),
-                        SpellTemplateLoader.sqlInt(rs, "EquippedItemInventoryTypeMask"), rs.getInt("BaseLevel")));
+    void load(GameData data) {
+        for (SpellTemplate s : data.spells()) {
+            if (ENCHANTS.contains(s.effect(0).kind())) {
+                putFits(s.id(), new Fits(s.gear().itemClass(), s.gear().subClasses(), s.gear().inventoryTypes(),
+                        s.levels().base()));
             }
-        } catch (Exception e) {
-            log.warn("enchant requirements not loaded, every item takes every enchant: {}", e.getMessage());
         }
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT entry, ppmRate FROM spell_proc_item_enchant")) {
-            while (rs.next()) {
-                putPerMinute(rs.getInt("entry"), rs.getFloat("ppmRate"));
-            }
-        } catch (Exception e) {
-            log.warn("spell_proc_item_enchant not loaded: {}", e.getMessage());
-        }
+        data.tables().enchantProcs().forEach(p -> putPerMinute(p.enchant(), p.perMinute()));
     }
 
     /** Spell::CheckCast and CheckItems for an enchant: 0 when the item takes it. */

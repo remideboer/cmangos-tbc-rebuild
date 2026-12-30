@@ -1,22 +1,18 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreateSecondaries;
+import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -34,8 +30,6 @@ import java.util.function.BiConsumer;
  */
 public final class SpellReagents {
 
-    private static final Logger log = LoggerFactory.getLogger(SpellReagents.class);
-
     record Need(int itemId, int count) {}
 
     private final Map<Integer, List<Need>> bySpell = new HashMap<>();
@@ -51,23 +45,15 @@ public final class SpellReagents {
      * spell_template Reagent1-8. Own query, so an export without these columns still loads every spell.
      * Basic Campfire is free on this server, as content/spells/basic-campfire.yaml shows it in the client.
      */
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE Reagent1 > 0 OR Reagent2 > 0"
-                     + " OR Reagent3 > 0 OR Reagent4 > 0 OR Reagent5 > 0 OR Reagent6 > 0 OR Reagent7 > 0"
-                     + " OR Reagent8 > 0")) {
-            while (rs.next()) {
-                int spellId = rs.getInt("Id");
-                bySpell.remove(spellId);
-                if (spellId == CreateSecondaries.SPELL_BASIC_CAMPFIRE) {
-                    continue;
-                }
-                for (int i = 1; i <= 8; i++) {
-                    put(spellId, rs.getInt("Reagent" + i), (int) rs.getLong("ReagentCount" + i));
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            if (s.cost().reagents().isEmpty()) {
+                continue;
             }
-        } catch (SQLException e) {
-            log.warn("spell_template reagents not loaded: {}", e.getMessage());
+            bySpell.remove(s.id());
+            if (s.id() != CreateSecondaries.SPELL_BASIC_CAMPFIRE) {
+                s.cost().reagents().forEach(r -> put(s.id(), r.item(), r.count()));
+            }
         }
     }
 

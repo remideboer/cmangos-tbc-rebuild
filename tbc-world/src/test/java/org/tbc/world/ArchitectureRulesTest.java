@@ -48,6 +48,15 @@ class ArchitectureRulesTest {
     private static final int LARGE_CLASS_LINES = 100;
     static final int LARGE_CLASSES_WITHOUT_HEADER_MAX = 0;
 
+    /** Take names off; never put one on. */
+    private static final List<String> SQL_STILL_OUTSIDE = List.of(
+            "ai/DbScriptStore.java", "ai/EventAiStore.java", "ai/WaypointStore.java", "content/CreatureAddons.java",
+            "content/CreatureElements.java", "content/CreatureLinks.java", "content/LevelStats.java",
+            "content/ObjectMgr.java", "content/ObjectMgrLoad.java", "content/PetNames.java",
+            "content/RandomProperties.java", "dbscript/DbScriptData.java", "events/EventTables.java",
+            "events/GameEventMgr.java", "map/GraveyardManager.java", "session/QueryHandler.java",
+            "world/Accounts.java", "world/RealmStatus.java", "world/World.java");
+
     private static final Path MAIN = mainRoot();
 
     private static Path mainRoot() {
@@ -71,6 +80,24 @@ class ArchitectureRulesTest {
                 .filter(h -> !h.contains("/net/") && !h.contains("WorldMain.java"))
                 .toList();
         assertEquals(List.of(), hits, "io.netty is transport-only (net/ and WorldMain)");
+    }
+
+    /**
+     * docs/adr/0003-sql-behind-a-data-layer.md. The data layer is {@code persist}, {@code gamedata} and the loaders of
+     * {@code content}. The start of the server opens the databases and hands them out.
+     */
+    @Test
+    void sqlOutsideTheDataLayerShouldOnlyBeWhereItStillWas() {
+        List<String> hits = filesMatching(l -> l.contains("java.sql") || l.contains("import org.tbc.common.DbPool")).stream()
+                .filter(f -> !f.matches("(persist|gamedata)/.*|content/\\w+Loader\\.java|WorldMain\\.java|world/WorldBootstrap\\.java"))
+                .toList();
+        assertEquals(SQL_STILL_OUTSIDE, hits, "SQL belongs in the data layer; a class that is cleaned up leaves the list");
+    }
+
+    /** docs/adr/0004-one-reader-for-spell-template.md */
+    @Test
+    void spellTemplateShouldBeReadByOneClass() {
+        assertEquals(List.of("gamedata/SpellTemplateReader.java"), filesMatching(l -> l.matches("(?i).*\"[^\"]*\\b(from|join) spell_template\\b.*")));
     }
 
     /** docs/features/lua-scripts.md: another script language must be able to take its place. */
@@ -209,6 +236,16 @@ class ArchitectureRulesTest {
     private static List<String> read(Path p) {
         try {
             return Files.readAllLines(p);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Paths under the package of the world, sorted. */
+    private static List<String> filesMatching(java.util.function.Predicate<String> line) {
+        try (Stream<Path> files = Files.walk(MAIN)) {
+            return files.filter(f -> f.toString().endsWith(".java") && read(f).stream().anyMatch(line))
+                    .map(f -> MAIN.relativize(f).toString().replace('\\', '/')).sorted().toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

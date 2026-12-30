@@ -1,14 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -22,7 +18,6 @@ import java.util.Set;
  * <p>Works with: {@link SpellRules} (asks it for each effect), {@link AuraEngine} (kinds of auras that grow along).
  */
 public final class SpellGrowth {
-    private static final Logger log = LoggerFactory.getLogger(SpellGrowth.class);
     private static final int ATTR_SCALES_WITH_CREATURE_LEVEL = 0x80000;
     private static final int EFFECTS = 3;
     private static final Set<Integer> DAMAGE_AURAS = Set.of(SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
@@ -103,41 +98,17 @@ public final class SpellGrowth {
         return its <= 0f || spells <= 0f ? amount : (int) (amount * (its / spells));
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Id, BaseLevel, SpellLevel, MaxLevel, Attributes, "
-                    + "EffectRealPointsPerLevel1, EffectRealPointsPerLevel2, EffectRealPointsPerLevel3 FROM spell_template")) {
-                while (rs.next()) {
-                    row(rs);
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Class, Level, BaseDamageExp0, BaseDamageExp1 "
-                    + "FROM creature_template_classlevelstats")) {
-                while (rs.next()) {
-                    putDamage(rs.getInt(1), rs.getInt(2), rs.getFloat(3), rs.getFloat(4));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Entry FROM creature_template WHERE Expansion = 1")) {
-                while (rs.next()) {
-                    outland.add(rs.getInt(1));
-                }
-            }
-        } catch (SQLException e) {
-            log.warn("spells do not grow with the level of the caster: {}", e.getMessage());
-        }
+    void load(GameData data) {
+        data.spells().forEach(this::row);
+        data.creatures().classLevels().forEach(b -> putDamage(b.unitClass(), b.level(), b.damage(), b.outlandDamage()));
+        data.creatures().kinds().stream().filter(k -> k.expansion() == 1).forEach(k -> outland.add(k.entry()));
     }
 
-    private void row(ResultSet rs) throws SQLException {
-        float[] perLevel = new float[EFFECTS];
-        boolean any = false;
-        for (int i = 0; i < EFFECTS; i++) {
-            perLevel[i] = rs.getFloat("EffectRealPointsPerLevel" + (i + 1));
-            any |= perLevel[i] != 0f;
-        }
-        boolean ofCreature = (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_SCALES_WITH_CREATURE_LEVEL) != 0;
-        if (any || ofCreature) {
-            put(rs.getInt("Id"), new Row(rs.getInt("BaseLevel"), rs.getInt("SpellLevel"), rs.getInt("MaxLevel"),
-                    ofCreature, perLevel));
+    private void row(SpellTemplate s) {
+        float[] perLevel = {s.effect(0).perLevel(), s.effect(1).perLevel(), s.effect(2).perLevel()};
+        boolean ofCreature = (s.attributes().basic() & ATTR_SCALES_WITH_CREATURE_LEVEL) != 0;
+        if (ofCreature || s.effects().stream().anyMatch(e -> e.perLevel() != 0f)) {
+            put(s.id(), new Row(s.levels().base(), s.levels().spell(), s.levels().max(), ofCreature, perLevel));
         }
     }
 }

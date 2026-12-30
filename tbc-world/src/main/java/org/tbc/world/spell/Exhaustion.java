@@ -1,13 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -16,7 +13,6 @@ import java.util.Map;
  * Recently Bandaged. CMaNGOS Spell::AddPrecastSpell and CasterAuraStateNot/TargetAuraStateNot in Spell::CheckCast.
  */
 public final class Exhaustion {
-    private static final Logger log = LoggerFactory.getLogger(Exhaustion.class);
     /** SpellAuraDefines.h AuraState. */
     public static final int FORBEARANCE = AuraStates.AURA_STATE_FORBEARANCE;
     public static final int WEAKENED_SOUL = AuraStates.AURA_STATE_WEAKENED_SOUL;
@@ -67,23 +63,22 @@ public final class Exhaustion {
         return state != null && unit != null && unit.hasAura(DEBUFFS.get(state));
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, CasterAuraStateNot, TargetAuraStateNot, Mechanic, SpellIconID "
-                     + "FROM spell_template WHERE CasterAuraStateNot > 0 OR TargetAuraStateNot > 0 "
-                     + "OR SpellFamilyName = 0 AND (Mechanic = " + MECHANIC_BANDAGE + " OR SpellIconID = "
-                     + BLOOD_FURY_ICON + " AND AttributesEx & " + ATTR_EX_BLOOD_FURY + ")")) {
-            while (rs.next()) {
-                int id = rs.getInt("Id");
-                if (rs.getInt("Mechanic") == MECHANIC_BANDAGE) {
-                    putBandage(id);
-                } else if (rs.getInt("SpellIconID") == BLOOD_FURY_ICON) {
-                    brings.put(id, BLOOD_FURY_WOUND);
-                }
-                put(id, rs.getInt("CasterAuraStateNot"), rs.getInt("TargetAuraStateNot"));
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            int caster = s.demands().notCasterState();
+            int target = s.demands().notTargetState();
+            boolean bandage = s.mechanic() == MECHANIC_BANDAGE;
+            boolean fury = s.icon() == BLOOD_FURY_ICON;
+            if (caster == 0 && target == 0 && (s.family().id() != 0
+                    || !bandage && (!fury || (s.attributes().ex() & ATTR_EX_BLOOD_FURY) == 0))) {
+                continue;
             }
-        } catch (Exception e) {
-            log.warn("Forbearance and its like not loaded, shields can follow each other: {}", e.getMessage());
+            if (bandage) {
+                putBandage(s.id());
+            } else if (fury) {
+                brings.put(s.id(), BLOOD_FURY_WOUND);
+            }
+            put(s.id(), caster, target);
         }
     }
 }

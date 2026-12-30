@@ -1,19 +1,15 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.Broadcaster;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,8 +23,6 @@ import java.util.function.BiConsumer;
  * {@link MovementInfo} (whether a rider swims), {@link AuraRemoval} (ends the ride).
  */
 public final class Mounts {
-    private static final Logger log = LoggerFactory.getLogger(Mounts.class);
-
     static final int SPELL_FAILED_AFFECTING_COMBAT = 0x00;
     static final int SPELL_FAILED_NOT_MOUNTED = 0x3C;
     static final int SPELL_FAILED_NOT_ON_TAXI = 0x3D;
@@ -192,21 +186,9 @@ public final class Mounts {
         return p.session == null ? null : p.session::send;
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT map FROM instance_template WHERE mountAllowed = 0")) {
-                while (rs.next()) {
-                    putOnFootOnly(rs.getInt(1));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Id FROM spell_template WHERE AttributesEx4 & "
-                    + ATTR_EX4_ONLY_FLYING_AREAS)) {
-                while (rs.next()) {
-                    putFlies(rs.getInt(1));
-                }
-            }
-        } catch (Exception e) {
-            log.warn("where players may ride not loaded: {}", e.getMessage());
-        }
+    void load(GameData data) {
+        data.creatures().mapsOnFoot().forEach(this::putOnFootOnly);
+        data.spells().stream().filter(s -> (s.attributes().ex4() & ATTR_EX4_ONLY_FLYING_AREAS) != 0)
+                .forEach(s -> putFlies(s.id()));
     }
 }

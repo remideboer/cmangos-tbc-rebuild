@@ -1,21 +1,18 @@
 package org.tbc.world.spell;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import org.tbc.common.WowBuffer;
+import org.tbc.world.content.SkillLineAbility;
+import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.training.FreeEquipment;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.tbc.common.WowBuffer;
-import org.tbc.world.content.SkillLineAbility;
-import org.tbc.world.entity.Player;
-import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateBuilder;
-import org.tbc.world.training.FreeEquipment;
 
 /**
  * What the spells in the spellbook let a player wear and wield: Leather, Bows, Dual Wield. They are never cast;
@@ -27,8 +24,6 @@ import org.tbc.world.training.FreeEquipment;
  * the client).
  */
 public final class Proficiencies {
-
-    private static final Logger log = LoggerFactory.getLogger(Proficiencies.class);
 
     /** Kinds of item, one bit for each subclass, and whether the spell gives an off hand weapon. */
     public record Taught(int itemClass, int kinds, boolean dualWield) {
@@ -127,18 +122,12 @@ public final class Proficiencies {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, EquippedItemClass, EquippedItemSubClassMask, "
-                     + SpellEngine.EFFECT_DUAL_WIELD + " IN (Effect1, Effect2, Effect3) AS off_hand FROM spell_template WHERE "
-                     + SpellEngine.EFFECT_DUAL_WIELD + " IN (Effect1, Effect2, Effect3) OR "
-                     + SpellEngine.EFFECT_PROFICIENCY + " IN (Effect1, Effect2, Effect3)")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), new Taught(rs.getInt("EquippedItemClass"),
-                        SpellTemplateLoader.sqlInt(rs, "EquippedItemSubClassMask"), rs.getBoolean("off_hand")));
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            boolean offHand = s.hasEffect(SpellEngine.EFFECT_DUAL_WIELD);
+            if (offHand || s.hasEffect(SpellEngine.EFFECT_PROFICIENCY)) {
+                put(s.id(), new Taught(s.gear().itemClass(), s.gear().subClasses(), offHand));
             }
-        } catch (Exception e) {
-            log.warn("weapon and armor spells not loaded, anyone can wear any kind: {}", e.getMessage());
         }
     }
 }

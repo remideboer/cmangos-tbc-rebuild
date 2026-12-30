@@ -37,10 +37,11 @@ Arrows point from the depender to the dependency. The domain row must not depend
 | `session` | `WorldSession` (auth, login, logout, ping, seen objects), `PlayerTick` (what a player needs every step), `SessionGate` (status routing), `OpcodeTable` + one `*Handler` per opcode family, `LoginBurst`, `PacketSink` | handlers are static `PacketOperation`s registered in `OpcodeTable.loggedIn()`; `WorldSession.handle(world, opcode, payload)` is frozen for `WowClientDouble` |
 | `world` | `World` composition root, `Maps` (every loaded map and who is on it), `Accounts`, `Teleports`, `CreatureSight` (what clients see of a creature that dies or returns), `WorldConfig` (record), `WorldTicker` (ordered tick steps), `Broadcaster` (`toPlayer`, `nearby`, `nearbyAndSelf`), `ChannelRegistry`, `WorldTimers`, `CreatureLifecycle` / `CreatureTickService`, `KillRewardService` (ADR-0002) | `World.inMemory()` is the test harness entry |
 | `content` | `ObjectMgr` (templates, relations, spawns) + `*Seed` (in-memory defaults) + `*Loader` (one SQL table each) + `SqlText`; `catalog/` read interfaces; `Content` facade over `QuestGiver`, `Gossip`, `Vendor`, `Banker` | consumers read through `catalog/*Catalog`; spawn mutation only via `addSpawnIfMissing` / `moveSpawn` (`RAW_CATALOG_MAP_READS_MAX = 0`) |
+| `gamedata` | What the rules read from the world database, as records in the words of the game: `SpellTemplate`, `SpellTables`, `CreatureTables`, together `GameData` | read once at the start; `SpellTemplateReader` is the only reader of `spell_template` (ADR-0004); no layout of a table leaves this package (ADR-0015) |
 | `spell` | `SpellEngine` (the course of a cast), `SpellCatalog` (what every spell is), `AuraLanding` / `PeriodicAuraTicks` / `AuraRemoval` (the life of an aura), `SpellCastTargets`, `effects/` (`EffectTable` → `<Family>Effects`) | each effect family does its own work and gets the `SpellEngine` handed; direct hits and heals are in `DirectDamage` and `DirectHeal`; `SMSG_CAST_RESULT = 0x130` |
 | `combat` | `Combat`, `MeleeReach`, `MeleeTable`, threat | formulas from `docs/tbc-game-mechanics.md` |
 | `entity` | `Unit` with one class per subject that auras change (`Speeds`, `Shields`, `Immunities`, `HitChances`, `DamageDone`, `DamageTaken`, ...), `Player` with one per subject (`Skills`, `Experience`, `Rest`, `Recovery`, `WeaponPower`, `Duel`, `Charms`, ...), `Creature`, `GameObject`, `Item`, `Guid`, update-field storage | no SQL, no packets |
-| `persist` | `CharacterStore` (orchestrates `save`/`load`/`clearOnline`), `PlayerPersist` (snapshot copy), `InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` (one table family each) | SQL lives only here; `load` returns a new `Player`; null `DbPool` = in-memory |
+| `persist` | `CharacterStore` (orchestrates `save`/`load`/`clearOnline`), `PlayerPersist` (snapshot copy), `InventoryPersist`, `QuestStatusPersist`, `AuraPersist`, `SpellPersist` (one table family each) | all that the game writes; `load` returns a new `Player`; null `DbPool` = in-memory |
 | `map`, `vmap`, `mmap` | `GameMap`, grids, visibility, graveyards, LoS / pathing | |
 | `instance` | `Instances` (binds, reset, entrances), `InstanceScript` + one class per dungeon, the Java boss AIs; new bosses are Lua | a dungeon script reaches the client through `CreatureCasts` and `Doors`; rules in `spec/05-domain/scripts/` |
 | `routine` | WorldSim routines of humanoid NPCs: a guard post where two guards relieve each other | data in `content/worldsim/posts`; asks `MotionMaster` for ordinary walks; off by default |
@@ -55,6 +56,8 @@ Arrows point from the depender to the dependency. The domain row must not depend
   refs, `ObjectMgr`, `SpellEngine`, `Content`, `CharacterStore` lines, domain → session lines,
   raw catalog map reads. Current values are the constants at the top of `ArchitectureRulesTest`.
 - Sizes count code lines only, without blank and comment lines, so documentation never trips a ratchet.
+- SQL stands in `persist`, `gamedata` and the `content/*Loader` classes. `SQL_STILL_OUTSIDE` names the classes that still
+  break this; a name may leave the list, none may be added (ADR-0003).
 - No production class of more than 100 code lines without a header (`LARGE_CLASSES_WITHOUT_HEADER_MAX`).
 - JaCoCo `BRANCH` 1.00 on `PlayerPersist`, `Combat`, `CombatPackets`, `MeleeReach`, `CorpseLoot`, `MeleeTable`,
   `SpellEngine`, `SpellCastTargets`, `spell/effects/*`, `DirectDamage`, `DirectHeal`, `SpellCatalog`, `SpellInfo`,
@@ -88,6 +91,7 @@ package is in its `package-info.java`. Full rule: `.cursor/rules/class-docs.mdc`
 | a spell effect | `spell/effects/<Family>Effects` | `EffectTable.standard()`; JaCoCo gated |
 | NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver` (`QuestObjectives`, `QuestTurnIn`, ...), `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
 | a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterSavePersist`/`CharacterLoadSession`; add it to `CharacterRows`, or a deleted character leaves its rows behind; H2 round-trip test |
+| something about a spell from the world database | `gamedata/SpellTemplate`, filled by `SpellTemplateReader` | a rule takes it in `load(SpellTemplates)`; compare all spells on a full TBC-DB |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |
 | something that happens to an NPC | a method on `ai/NpcEvents`, called from the world | never call `c.eventAi.on...` from outside `ai` |
 | a function for NPC scripts | `scripting/NpcApi` | `docs/features/lua-scripts.md`; `NpcLuaScriptTest`, `BossLuaScriptTest` |

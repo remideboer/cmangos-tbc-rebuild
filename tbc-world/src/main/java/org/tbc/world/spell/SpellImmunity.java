@@ -4,12 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
 import org.tbc.world.training.TravelDonkey;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,53 +147,32 @@ public final class SpellImmunity {
                 || (creatures.getOrDefault(c.entry, NOTHING).schools() & sp.school()) != 0);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Entry, MechanicImmuneMask, SchoolImmuneMask "
-                    + "FROM creature_template WHERE MechanicImmuneMask <> 0 OR SchoolImmuneMask <> 0")) {
-                while (rs.next()) {
-                    putCreature(rs.getInt("Entry"), SpellTemplateLoader.sqlInt(rs, "MechanicImmuneMask"),
-                            SpellTemplateLoader.sqlInt(rs, "SchoolImmuneMask"));
-                }
+    void load(GameData data) {
+        for (var kind : data.creatures().kinds()) {
+            if (kind.immuneMechanics() != 0 || kind.immuneSchools() != 0) {
+                putCreature(kind.entry(), kind.immuneMechanics(), kind.immuneSchools());
             }
-            try (ResultSet rs = st.executeQuery("SELECT Id, Attributes, Mechanic, Effect1, Effect2, Effect3, "
-                    + "EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, "
-                    + "EffectMechanic1, EffectMechanic2, EffectMechanic3 FROM spell_template "
-                    + "WHERE Mechanic <> 0 OR EffectMechanic1 <> 0 OR EffectMechanic2 <> 0 OR EffectMechanic3 <> 0 "
-                    + "OR Attributes & " + ATTR_NO_IMMUNITIES)) {
-                while (rs.next()) {
-                    List<Effect> effects = new ArrayList<>(3);
-                    for (int i = 1; i <= 3; i++) {
-                        if (rs.getInt("EffectMechanic" + i) != 0) {
-                            effects.add(new Effect(rs.getInt("Effect" + i), rs.getInt("EffectApplyAuraName" + i),
-                                    rs.getInt("EffectMechanic" + i)));
-                        }
-                    }
-                    putSpell(rs.getInt("Id"),
-                            (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_NO_IMMUNITIES) != 0,
-                            rs.getInt("Mechanic"), effects.toArray(new Effect[0]));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Id, AttributesEx FROM spell_template WHERE AttributesEx & "
-                    + ImmunityPurge.ATTR_EX_PURGES)) {
-                while (rs.next()) {
-                    purge.note(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"));
-                }
-            }
-            try (ResultSet rs = st.executeQuery("SELECT Id, Dispel, AttributesEx, AttributesEx2 FROM spell_template "
-                    + "WHERE Dispel <> 0 OR AttributesEx & " + AuraImmunity.ATTR_EX_PIERCES
-                    + " OR AttributesEx2 & " + AuraImmunity.ATTR_EX2_PIERCES)) {
-                while (rs.next()) {
-                    putDispel(rs.getInt("Id"), rs.getInt("Dispel"));
-                    if ((SpellTemplateLoader.sqlInt(rs, "AttributesEx") & AuraImmunity.ATTR_EX_PIERCES) != 0
-                            || (SpellTemplateLoader.sqlInt(rs, "AttributesEx2") & AuraImmunity.ATTR_EX2_PIERCES) != 0) {
-                        putPiercing(rs.getInt("Id"));
-                    }
-                }
-            }
-            log.info("loaded immunities of {} creature templates", creatures.size());
-        } catch (Exception e) {
-            log.warn("immunities of creatures not loaded: {}", e.getMessage());
         }
+        for (SpellTemplate s : data.spells()) {
+            boolean ignores = (s.attributes().basic() & ATTR_NO_IMMUNITIES) != 0;
+            Effect[] effects = s.effects().stream().filter(e -> e.mechanic() != 0)
+                    .map(e -> new Effect(e.kind(), e.aura(), e.mechanic())).toArray(Effect[]::new);
+            if (ignores || s.mechanic() != 0 || effects.length > 0) {
+                putSpell(s.id(), ignores, s.mechanic(), effects);
+            }
+            int ex = s.attributes().ex();
+            if ((ex & ImmunityPurge.ATTR_EX_PURGES) != 0) {
+                purge.note(s.id(), ex);
+            }
+            boolean pierces = (ex & AuraImmunity.ATTR_EX_PIERCES) != 0
+                    || (s.attributes().ex2() & AuraImmunity.ATTR_EX2_PIERCES) != 0;
+            if (s.dispel() != 0 || pierces) {
+                putDispel(s.id(), s.dispel());
+            }
+            if (pierces) {
+                putPiercing(s.id());
+            }
+        }
+        log.info("loaded immunities of {} creature templates", creatures.size());
     }
 }

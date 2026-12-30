@@ -1,19 +1,15 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.combat.CritRules;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,7 +29,6 @@ import java.util.TreeMap;
  * {@link TriggeredSpells} (what it is worth).
  */
 public final class TalentAuras {
-    private static final Logger log = LoggerFactory.getLogger(TalentAuras.class);
     /** Cast on the pet; the others are passive. */
     static final int SOUL_LINK = 19028;
     private static final int DEMONIC_KNOWLEDGE = 35696;
@@ -79,14 +74,12 @@ public final class TalentAuras {
         auras.add(aura);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT s.SpellName, a.spell, a.pet, a.aura "
-                + "FROM spell_pet_auras a JOIN spell_template s ON s.Id = a.spell")) {
-            while (rs.next()) {
-                put(rs.getString(1), rs.getInt(2), rs.getInt(3), rs.getInt(4));
+    void load(GameData data) {
+        for (var link : data.tables().petAuras()) {
+            SpellTemplate talent = data.spells().find(link.spell());
+            if (talent != null) {
+                put(talent.name(), link.spell(), link.pet(), link.aura());
             }
-        } catch (SQLException e) {
-            log.warn("talents that strengthen a pet do nothing: {}", e.getMessage());
         }
     }
 

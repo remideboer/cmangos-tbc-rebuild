@@ -1,13 +1,10 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,8 +18,6 @@ import java.util.Set;
  * is a buff).
  */
 public final class AuraPairs {
-    private static final Logger log = LoggerFactory.getLogger(AuraPairs.class);
-
     private static final int EFFECTS = 3;
     private static final int ATTR_PASSIVE = 0x40;
     private static final int ATTR_NO_AURA_CANCEL = 0x80000000;
@@ -278,34 +273,16 @@ public final class AuraPairs {
         return sameDispel(one, two) || fires ? Verdict.APART : Verdict.NOTHING;
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(
-                "SELECT Id, Attributes, AttributesEx, AttributesEx2, AttributesEx3, AttributesEx4, AttributesEx5, "
-                        + "SpellFamilyName, SpellFamilyFlags, SpellIconID, Dispel, DmgClass, PreventionType, "
-                        + "Effect1, Effect2, Effect3, EffectApplyAuraName1, EffectApplyAuraName2, EffectApplyAuraName3, "
-                        + "EffectMiscValue1, EffectMiscValue2, EffectMiscValue3, "
-                        + "EffectBasePoints1, EffectBasePoints2, EffectBasePoints3, "
-                        + "EffectTriggerSpell1, EffectTriggerSpell2, EffectTriggerSpell3, "
-                        + "EffectImplicitTargetA1, EffectImplicitTargetA2, EffectImplicitTargetA3, "
-                        + "EffectImplicitTargetB1, EffectImplicitTargetB2, EffectImplicitTargetB3 FROM spell_template "
-                        + "WHERE EffectApplyAuraName1 + EffectApplyAuraName2 + EffectApplyAuraName3 > 0")) {
-            while (rs.next()) {
-                put(rs.getInt("Id"), read(rs));
-            }
-        } catch (Exception e) {
-            log.warn("spells do not exclude each other, spell_template not loaded: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells) {
+        spells.stream().filter(s -> s.effects().stream().anyMatch(e -> e.aura() != 0)).forEach(s -> put(s.id(), read(s)));
     }
 
-    private static Row read(ResultSet rs) throws SQLException {
-        int[] attributes = {SpellTemplateLoader.sqlInt(rs, "Attributes"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"),
-                SpellTemplateLoader.sqlInt(rs, "AttributesEx2"), SpellTemplateLoader.sqlInt(rs, "AttributesEx3"),
-                SpellTemplateLoader.sqlInt(rs, "AttributesEx4"), SpellTemplateLoader.sqlInt(rs, "AttributesEx5")};
-        return new Row(attributes, rs.getInt("SpellFamilyName"), rs.getBigDecimal("SpellFamilyFlags").longValue(),
-                rs.getInt("SpellIconID"), rs.getInt("Dispel"), rs.getInt("DmgClass"), rs.getInt("PreventionType"),
-                AuraTargets.three(rs, "Effect"), AuraTargets.three(rs, "EffectApplyAuraName"),
-                AuraTargets.three(rs, "EffectMiscValue"), AuraTargets.three(rs, "EffectBasePoints"),
-                AuraTargets.three(rs, "EffectTriggerSpell"), AuraTargets.three(rs, "EffectImplicitTargetA"),
-                AuraTargets.three(rs, "EffectImplicitTargetB"));
+    private static Row read(SpellTemplate s) {
+        SpellTemplate.Attributes a = s.attributes();
+        return new Row(new int[] {a.basic(), a.ex(), a.ex2(), a.ex3(), a.ex4(), a.ex5()}, s.family().id(),
+                s.family().flags(), s.icon(), s.dispel(), s.damageClass(), s.casting().prevention(),
+                s.each(SpellEffect::kind), s.each(SpellEffect::aura), s.each(SpellEffect::misc),
+                s.each(SpellEffect::basePoints), s.each(SpellEffect::trigger), s.each(SpellEffect::targetA),
+                s.each(SpellEffect::targetB));
     }
 }

@@ -9,6 +9,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 

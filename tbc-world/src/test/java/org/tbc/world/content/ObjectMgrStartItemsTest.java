@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.gamedata.GameData;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -50,7 +51,7 @@ class ObjectMgrStartItemsTest {
         Files.createDirectories(dbcDir);
         writeOutfit(dbcDir.resolve("CharStartOutfit.dbc"), 1 | (1 << 8), 25);
         ObjectMgr mgr = new ObjectMgr();
-        mgr.load(null, null, tmp);
+        ObjectMgrLoad.load(mgr, null, tmp, GameData.NONE);
         Player p = player(1, 1, 0);
         mgr.giveStartItems(p, () -> 3L);
         Item mh = p.itemAt(0, 15);
@@ -122,7 +123,7 @@ class ObjectMgrStartItemsTest {
     @Test
     void missingOutfitDbcIsNoOp() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.load(null, null, tmp);
+        ObjectMgrLoad.load(mgr, null, tmp, GameData.NONE);
         assertTrue(mgr.startOutfit.isEmpty());
         Player p = player(1, 1, 0);
         mgr.giveStartItems(p, () -> 1L);
@@ -238,7 +239,7 @@ class ObjectMgrStartItemsTest {
         writeTalent(dbcDir.resolve("Talent.dbc"), 124, 161, 12282);
         writeTalentTab(dbcDir.resolve("TalentTab.dbc"), 161, 1);
         ObjectMgr mgr = new ObjectMgr();
-        mgr.load(null, null, tmp);
+        ObjectMgrLoad.load(mgr, null, tmp, GameData.NONE);
         Talent t = mgr.talents.get(124);
         assertNotNull(t);
         assertEquals(12282, t.rank0());
@@ -248,7 +249,7 @@ class ObjectMgrStartItemsTest {
     @Test
     void missingTalentDbcKeepsSeed() {
         ObjectMgr mgr = new ObjectMgr();
-        mgr.load(null, null, tmp);
+        ObjectMgrLoad.load(mgr, null, tmp, GameData.NONE);
         assertEquals(12282, mgr.talents.get(124).rank0());
     }
 

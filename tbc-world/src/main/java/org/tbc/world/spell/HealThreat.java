@@ -1,23 +1,18 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashSet;
 import java.util.Set;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Threat of heals. CMaNGOS Spell::DoAllEffectOnTarget and PeriodicTick: half of the health that was really gained,
  * times the multiplier of spell_threat, goes to every enemy that hates the healed unit.
  */
 public final class HealThreat {
-    private static final Logger log = LoggerFactory.getLogger(HealThreat.class);
     private static final float PER_HEALTH = 0.5f;
     private static final int ATTR_EX_NO_THREAT = 0x400;
     private static final int ATTR_EX2_NO_INITIAL_THREAT = 0x00400000;
@@ -67,18 +62,13 @@ public final class HealThreat {
         assist.assist(healer, target, rules.threatModifiers.scale(healer, threat, sp.school(), sp.id()));
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, AttributesEx, AttributesEx2, AttributesEx4 FROM spell_template")) {
-            while (rs.next()) {
-                if ((SpellTemplateLoader.sqlInt(rs, "AttributesEx") & ATTR_EX_NO_THREAT) != 0
-                        || (SpellTemplateLoader.sqlInt(rs, "AttributesEx2") & ATTR_EX2_NO_INITIAL_THREAT) != 0
-                        || (SpellTemplateLoader.sqlInt(rs, "AttributesEx4") & ATTR_EX4_NO_HELPFUL_THREAT) != 0) {
-                    putSilent(rs.getInt("Id"));
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            SpellTemplate.Attributes a = s.attributes();
+            if ((a.ex() & ATTR_EX_NO_THREAT) != 0 || (a.ex2() & ATTR_EX2_NO_INITIAL_THREAT) != 0
+                    || (a.ex4() & ATTR_EX4_NO_HELPFUL_THREAT) != 0) {
+                putSilent(s.id());
             }
-        } catch (Exception e) {
-            log.warn("spells without threat not loaded: {}", e.getMessage());
         }
     }
 }

@@ -1,11 +1,19 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.companion.PetHandlerBar;
+import org.tbc.world.content.SkillLineAbility;
+import org.tbc.world.content.SpellBook;
+import org.tbc.world.entity.Creature;
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.effects.LearningEffects;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -15,19 +23,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.tbc.world.companion.PetHandlerBar;
-import org.tbc.world.content.SkillLineAbility;
-import org.tbc.world.content.SpellBook;
-import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Pet;
-import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateBuilder;
-import org.tbc.world.net.wow8606.UpdateFields;
-
 /**
  * What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell.
  *
@@ -36,7 +31,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
  * points), {@link SpellBook} (ranks, and what the client hears), {@code PetCombat} (uses a spell).
  */
 public final class PetSpells {
-    private static final Logger log = LoggerFactory.getLogger(PetSpells.class);
     static final int TARGET_UNIT_CASTER_PET = 5;
     private static final int ATTR_PASSIVE = 0x40;
     private static final int ATTR_EX_NO_AUTOCAST_AI = 0x20000;
@@ -67,26 +61,18 @@ public final class PetSpells {
         }
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT g.Id, t.Id, t.Attributes, "
-                + "t.AttributesEx FROM spell_template g JOIN spell_template t ON t.Id = g.EffectTriggerSpell1 "
-                + "WHERE g.Effect1 = " + SpellEngine.EFFECT_LEARN_SPELL
-                + " AND g.EffectImplicitTargetA1 = " + TARGET_UNIT_CASTER_PET)) {
-            while (rs.next()) {
-                put(rs.getInt(1), rs.getInt(2), (int) rs.getLong(3), (int) rs.getLong(4));
+    void load(GameData data) {
+        for (SpellTemplate grimoire : data.spells()) {
+            var first = grimoire.effect(0);
+            if (first.kind() != SpellEngine.EFFECT_LEARN_SPELL || first.targetA() != TARGET_UNIT_CASTER_PET) {
+                continue;
             }
-        } catch (SQLException e) {
-            log.warn("demons learn nothing from grimoires: {}", e.getMessage());
-        }
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT t.Entry, l.SpellId "
-                + "FROM creature_template t JOIN creature_spell_list l ON l.Id = t.CharmedSpellList "
-                + "WHERE t.CharmedSpellList <> 0 ORDER BY t.Entry, l.Position")) {
-            while (rs.next()) {
-                putUnderControl(rs.getInt(1), rs.getInt(2));
+            SpellTemplate taught = data.spells().find(first.trigger());
+            if (taught != null) {
+                put(grimoire.id(), taught.id(), taught.attributes().basic(), taught.attributes().ex());
             }
-        } catch (SQLException e) {
-            log.warn("no spells of their own for creatures under Mind Control: {}", e.getMessage());
         }
+        data.creatures().charmedSpells().forEach(k -> putUnderControl(k.entry(), k.spell()));
     }
 
     /** One more spell of CharmedSpellList: what a player can do with this creature, instead of its own spells. */

@@ -1,16 +1,13 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.AuraStates;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellEffect;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.map.GameMap;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -31,7 +28,6 @@ import java.util.function.BiConsumer;
  * chance).
  */
 public final class SpellWatchers {
-    private static final Logger log = LoggerFactory.getLogger(SpellWatchers.class);
     private static final int TRIGGERS = AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER;
     private static final int SCRIPTS = AuraEngine.SPELL_AURA_OVERRIDE_CLASS_SCRIPTS;
     private static final int ATTR_PASSIVE = 0x40;
@@ -258,33 +254,20 @@ public final class SpellWatchers {
         });
     }
 
-    void load(Connection c) {
-        Map<String, Long> affects = SpellMods.affects(c);
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spell_template WHERE EffectApplyAuraName1 IN (109, 112) "
-                     + "OR EffectApplyAuraName2 IN (109, 112) OR EffectApplyAuraName3 IN (109, 112)")) {
-            while (rs.next()) {
-                put(read(rs, affects));
-            }
-        } catch (Exception e) {
-            log.warn("talents that watch spells not loaded, such as Improved Scorch and Shatter: {}", e.getMessage());
-        }
+    void load(SpellTemplates spells, AffectedSpells affected) {
+        spells.stream().filter(s -> s.hasAura(TRIGGERS) || s.hasAura(SCRIPTS)).forEach(s -> put(read(s, affected)));
     }
 
-    private static Row read(ResultSet rs, Map<String, Long> affects) throws SQLException {
-        int id = rs.getInt("Id");
+    private static Row read(SpellTemplate s, AffectedSpells affected) {
         List<Effect> effects = new ArrayList<>();
-        for (int i = 0; i < EFFECTS; i++) {
-            int aura = rs.getInt("EffectApplyAuraName" + (i + 1));
-            int what = rs.getInt((aura == TRIGGERS ? "EffectTriggerSpell" : "EffectMiscValue") + (i + 1));
-            long mask = SpellMods.mask(rs, affects, i);
-            effects.add(new Effect(aura, what, SpellTemplateLoader.sqlInt(rs, "EffectBasePoints" + (i + 1))
-                    + SpellTemplateLoader.sqlInt(rs, "EffectBaseDice" + (i + 1)),
-                    rs.getFloat("EffectPointsPerComboPoint" + (i + 1)),
-                    mask != 0 || aura != SCRIPTS ? mask : POWER.getOrDefault(what, WATCHED.getOrDefault(what, 0L))));
+        for (int i = 0; i < SpellTemplate.EFFECTS; i++) {
+            SpellEffect e = s.effect(i);
+            int what = e.aura() == TRIGGERS ? e.trigger() : e.misc();
+            long mask = affected.by(s, i);
+            effects.add(new Effect(e.aura(), what, e.amount(), e.perComboPoint(), mask != 0 || e.aura() != SCRIPTS
+                    ? mask : POWER.getOrDefault(what, WATCHED.getOrDefault(what, 0L))));
         }
-        return new Row(id, rs.getString("SpellName") + ":" + rs.getInt("SpellFamilyName"),
-                ProcRules.rank(rs.getString("Rank1")), rs.getInt("SpellFamilyName"),
-                (SpellTemplateLoader.sqlInt(rs, "Attributes") & ATTR_PASSIVE) != 0, List.copyOf(effects));
+        return new Row(s.id(), s.name() + ":" + s.family().id(), ProcRules.rank(s.rank()), s.family().id(),
+                (s.attributes().basic() & ATTR_PASSIVE) != 0, List.copyOf(effects));
     }
 }

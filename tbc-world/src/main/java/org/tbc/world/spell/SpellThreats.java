@@ -1,11 +1,9 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.SpellTables;
+import org.tbc.world.gamedata.SpellTemplate;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -13,7 +11,6 @@ import java.util.Set;
 
 /** Table spell_threat, and the spells whose attributes forbid threat on an enemy. */
 public final class SpellThreats {
-    private static final Logger log = LoggerFactory.getLogger(SpellThreats.class);
     private static final int ATTR_EX_NO_THREAT = 0x400;
     private static final int ATTR_EX_THREAT_ONLY_ON_MISS = 0x200000;
     private static final int ATTR_EX2_NO_INITIAL_THREAT = 0x400000;
@@ -62,34 +59,24 @@ public final class SpellThreats {
         return harmless.contains(spellId);
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT Id, AttributesEx, AttributesEx2, AttributesEx3, AttributesEx4 "
-                     + "FROM spell_template")) {
-            while (rs.next()) {
-                putAttributes(rs.getInt("Id"), SpellTemplateLoader.sqlInt(rs, "AttributesEx"),
-                        SpellTemplateLoader.sqlInt(rs, "AttributesEx2"), SpellTemplateLoader.sqlInt(rs, "AttributesEx3"));
-                if ((SpellTemplateLoader.sqlInt(rs, "AttributesEx") & ATTR_EX_NO_THREAT) != 0
-                        || (SpellTemplateLoader.sqlInt(rs, "AttributesEx4") & ATTR_EX4_NO_HARMFUL_THREAT) != 0) {
-                    putHarmless(rs.getInt("Id"));
-                }
+    void load(GameData data) {
+        for (SpellTemplate s : data.spells()) {
+            SpellTemplate.Attributes a = s.attributes();
+            putAttributes(s.id(), a.ex(), a.ex2(), a.ex3());
+            if ((a.ex() & ATTR_EX_NO_THREAT) != 0 || (a.ex4() & ATTR_EX4_NO_HARMFUL_THREAT) != 0) {
+                putHarmless(s.id());
             }
-        } catch (Exception e) {
-            log.warn("spells without threat not loaded: {}", e.getMessage());
+        }
+        Map<Integer, Row> own = new HashMap<>();
+        for (SpellTables.Threat t : data.tables().threats()) {
+            own.put(t.spell(), new Row(t.flat(), t.multiplier(), t.perAttackPower()));
         }
         // The row of rank 1 counts for the ranks without a row of their own, so the own rows come last.
-        load(c, "SELECT r.spell_id, t.Threat, t.multiplier, t.ap_bonus FROM spell_threat t "
-                + "JOIN spell_chain r ON r.first_spell = t.entry");
-        load(c, "SELECT entry, Threat, multiplier, ap_bonus FROM spell_threat");
-    }
-
-    private void load(Connection c, String sql) {
-        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery(sql)) {
-            while (rs.next()) {
-                put(rs.getInt(1), new Row(rs.getInt(2), rs.getFloat(3), rs.getFloat(4)));
+        for (SpellTables.Rank rank : data.tables().ranks()) {
+            if (own.containsKey(rank.first())) {
+                put(rank.spell(), own.get(rank.first()));
             }
-        } catch (Exception e) {
-            log.warn("spell_threat not loaded, spells use the default threat: {}", e.getMessage());
         }
+        own.forEach(this::put);
     }
 }

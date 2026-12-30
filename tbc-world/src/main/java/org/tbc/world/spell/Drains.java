@@ -1,19 +1,17 @@
 package org.tbc.world.spell;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.gamedata.SpellTemplate;
+import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.stream.IntStream;
 
@@ -28,13 +26,12 @@ import java.util.stream.IntStream;
  * log).
  */
 public final class Drains {
-    private static final Logger log = LoggerFactory.getLogger(Drains.class);
     private static final int EFFECTS = 3;
-    private static final String EFFECT_IDS = "(" + SpellEngine.EFFECT_POWER_DRAIN + ", "
-            + SpellEngine.EFFECT_HEALTH_LEECH + ", " + SpellEngine.EFFECT_POWER_BURN + ")";
-    private static final String AURA_IDS = "(" + AuraEngine.SPELL_AURA_PERIODIC_LEECH + ", "
-            + AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH + ", " + AuraEngine.SPELL_AURA_MANA_SHIELD + ", "
-            + AuraEngine.SPELL_AURA_POWER_BURN_MANA + ")";
+    private static final Set<Integer> EFFECT_IDS = Set.of(SpellEngine.EFFECT_POWER_DRAIN,
+            SpellEngine.EFFECT_HEALTH_LEECH, SpellEngine.EFFECT_POWER_BURN);
+    private static final Set<Integer> AURA_IDS = Set.of(AuraEngine.SPELL_AURA_PERIODIC_LEECH,
+            AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH, AuraEngine.SPELL_AURA_MANA_SHIELD,
+            AuraEngine.SPELL_AURA_POWER_BURN_MANA);
 
     private final Map<Integer, float[]> multipliers = new HashMap<>();
     private final Map<Integer, Integer> perSecond = new HashMap<>();
@@ -185,26 +182,14 @@ public final class Drains {
         send.accept(value.opcode(), value.payload());
     }
 
-    void load(Connection c) {
-        try (Statement st = c.createStatement()) {
-            try (ResultSet rs = st.executeQuery("SELECT Id, EffectMultipleValue1, EffectMultipleValue2, "
-                    + "EffectMultipleValue3 FROM spell_template WHERE Effect1 IN " + EFFECT_IDS + " OR Effect2 IN "
-                    + EFFECT_IDS + " OR Effect3 IN " + EFFECT_IDS + " OR EffectApplyAuraName1 IN " + AURA_IDS
-                    + " OR EffectApplyAuraName2 IN " + AURA_IDS + " OR EffectApplyAuraName3 IN " + AURA_IDS)) {
-                while (rs.next()) {
-                    put(rs.getInt(1), rs.getFloat(2), rs.getFloat(3), rs.getFloat(4));
-                }
+    void load(SpellTemplates spells) {
+        for (SpellTemplate s : spells) {
+            if (s.effects().stream().anyMatch(e -> EFFECT_IDS.contains(e.kind()) || AURA_IDS.contains(e.aura()))) {
+                put(s.id(), s.effect(0).multiple(), s.effect(1).multiple(), s.effect(2).multiple());
             }
-            try (ResultSet rs = st.executeQuery("SELECT Id, PowerType, ManaPerSecond FROM spell_template "
-                    + "WHERE ManaPerSecond > 0")) {
-                while (rs.next()) {
-                    if ((int) rs.getLong(2) == SpellPowerCost.POWER_HEALTH) {
-                        putHealthPerSecond(rs.getInt(1), rs.getInt(3));
-                    }
-                }
+            if (s.cost().perSecond() != 0 && s.cost().power() == SpellPowerCost.POWER_HEALTH) {
+                putHealthPerSecond(s.id(), s.cost().perSecond());
             }
-        } catch (Exception ex) {
-            log.warn("drains give back what they take: {}", ex.getMessage());
         }
     }
 }
