@@ -198,10 +198,10 @@ class BuildingFilesTest extends NpcScriptFixture {
         for (int i = 1; i <= 60; i++) {
             client.heartbeat(world, X - i * GRID / 20, Y, Z, 0f);
             ticks(1);
-            until(() -> disk.getQueueLength() == 0);
+            until(() -> readAround(p)); // walking takes time, so the reader has it too
         }
         assertTrue(tilesRead.contains(EASTERN + ":" + (tile(X) + 4) + "," + tile(Y)), "one ahead of three tiles further");
-        assertTrue(logged("ahead").size() >= 3, () -> "in " + logged(""));
+        until(() -> logged("ahead").size() >= 3);
         assertEquals(List.of(), logged("waited"));
         assertEquals(List.of(), logged("itself had to wait"));
         assertQuickTicks();
@@ -299,6 +299,17 @@ class BuildingFilesTest extends NpcScriptFixture {
                 throw new AssertionError(e);
             }
         }
+    }
+
+    private boolean readAround(Player who) {
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                if (!tilesRead.contains(EASTERN + ":" + (tile(who.x) + x) + "," + (tile(who.y) + y))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private List<String> logged(String part) {
