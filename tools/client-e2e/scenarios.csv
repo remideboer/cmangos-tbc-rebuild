@@ -1,5 +1,5 @@
 test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries;heals;kills;moves;remark;companions;talk;walks;follows
-2.1;21;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
+2.1;23;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;150;;;;;;
 2.11;;Knocked;;Defias Bandit;30;12;leave;50;130;;;635;;;Alone with one bandit
 2.4;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;240;;;;;yes;Charge moves it
 2.5-cooldown;;Lifetap;;;;;none;60;100;27222*1;;;;;
@@ -17,12 +17,12 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.101;;Wandshot;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;150;27079*1;;;;yes;
 6.102;;Marksman;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;165;;;;;yes;
 6.103;;Struck;;Razormane Defender;20;12;meet;80;190;;;;;yes;
-6.107;23;Quickblade;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;26669*1;;;;;Also judges 6.105
+6.107;;Quickblade;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;26669*1;;;;;Also judges 6.105
 6.110;;Proccer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;185;;;;;;
 6.111;;Proccer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;250;;;;;;
 6.112;;Flurried;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;135;;;;;;
 6.114;;Stormshield;;Razormane Defender;20;12;leave;40;110;403*1/325*1;;;;yes;
-6.115;24;Commander;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;20375*3;;;;;
+6.115;;Commander;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;20375*3;;;;;
 6.116;;Pyromancer;1 -3703.1 -4505.8;Theramore Combat Dummy;30;12;none;60;200;27070*5/27072*1/27079*1/133*12;;;;;Also judges 6.117 and 6.143
 6.118;;Heroics;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;95;;;;;;
 6.119;;Innerfocus;1 -3703.1 -4505.8;Theramore Combat Dummy;30;12;none;60;115;25368*3;;;;;
@@ -67,7 +67,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.60;;Blinker;1 -3703.1 -4505.8;;;;none;30;93;1953*1;;;;yes;Also judges 6.104, and after 6.56 rows 6.78 and 6.106
 6.61;;Firstbow;;Young Nightsaber|Young Thistle Boar;35;12;leave;40;80;;2512*200;;;yes;
 6.62;;Frostring;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;70;27088*1/27082*1/27087*1;;;;yes;Before 6.65, where it is the companion
-6.63;22;Whirler;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;;;;;;
+6.63;24;Whirler;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;90;;;;;;
 6.64;;Chainbolt;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;70;25442*3;;;;;
 6.65;;Massprayer;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;80;25308*1/25331*1;;;;;
 6.66;;Stormcaller;1 -3703.1 -4505.8;Theramore Combat Dummy;25;12;none;60;133;38699*2;;;;yes;
@@ -122,7 +122,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.196;;Stoker;;Lesser Water Elemental;45;12;leave;60;110;8444*15/6143*1;;;;yes;With Diver as companion
 6.198;;Shifter;1 -3689.1 -4506.1;;;;none;1;65;26990*1;;;;;
 6.202;;Shifter;1 -3689.1 -4506.1;;;;none;1;70;9634*2/768*1;;;;;
-6.172;;Shifter;1 -3689.1 -4506.1;;;;none;1;75;783*1/768*1;;;;;Steps aside and back
+6.172;26;Shifter;1 -3689.1 -4506.1;;;;none;1;75;783*1/768*1;;;;;Steps aside and back
 6.173;27;Shifter;any;;;;none;1;50;;;;;;Right after 6.172, which logs out as a cat
 6.40;;Salute;;General Marcus Jonathan;12;12;none;20;55;;;;;;
 4.4;;Commander;;Theramore Combat Dummy;8;12;none;60;130;;;;;;With Heroics as companion
@@ -262,7 +262,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
 6.406;;Bolter;;Starving Mountain Lion;25;12;meet;100;270;;;;;yes;22 blows from the front, then in the back
 6.472;3;Stowaway;;Edwin VanCleef/Defias Blackguard;14;12;none;40;130;;;;;;Behind the cabin of VanCleef, the script walks to him after 30 seconds. Once per start of the world;;;-74.5 -830.2/-73.5 -822/-77.5 -821/-73.5 -822/-74.5 -830.2/-85 -830
-6.473;20;Blindside;;Edwin VanCleef/Defias Blackguard;14;12;none;40;150;;;;;;Once per start of the world;;;-74.5 -830.2/-71.5 -820/-75 -820
+6.473;;Blindside;;Edwin VanCleef/Defias Blackguard;14;12;none;40;150;;;;;;Once per start of the world;;;-74.5 -830.2/-71.5 -820/-75 -820
 6.474;;Caver;1 -93.5 -4294.8;Vile Familiar/Felstalker;30;12;leave;45;150;;;;;;;;;-106.7 -4288/-132 -4282.4
 6.446;;Smithling;;;;;none;1;80;;;;;;Once per start of the world;;Grumnus Steelshaper SMSG_GOSSIP_MESSAGE
 6.475;;Shunned;1 -979 -3688.5;Brewmaster Drohn;6;12;strike 25;60;210;;;;yes;yes;Once per start of the world;;;-979 -3688.5/-970 -3686/-966 -3680/-968 -3674/-972 -3674.5/-980 -3679
@@ -280,11 +280,13 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.408;;Kingmaker;;;;;none;1;200;20217*2;;;;;With Sturdy as companion. Right after 6.408-self
 6.409-on;30;Firstbow;;;;;none;30;50;;;;;;Right before 6.409-off
 6.409-off;31;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-on
-6.409;32;Firstbow;;;;;none;30;90;;;;;;Right after 6.409-off
+6.409;33;Firstbow;;;;;none;30;90;;;;;;After 6.409-off and the second start of the world
+6.493b-before;32;Bidder;;;;;none;30;30;;;;;;After 6.178 and before the second start of the world
+6.493b;34;Bidder;;;;;none;30;30;;;;;;After 6.493b-before and the second start of the world
 6.440;;Scripted;;Makasgar;14;12;none;60;70;;;;;;Needs Scripts.Enable = 1
 6.441;;Scripted;;Makasgar;14;12;leave;60;200;;;;yes;yes;Needs Scripts.Enable = 1. After 6.440
 6.251;;Lastbreath;;Hulking Mountain Lion;34;12;none;30;210;9472*1;;;;yes;Dies. Only after a new start of the world
-6.301;26;Bleeder;;Theramore Combat Dummy;16;12;none;60;190;27222*5/27209*2;;;;;With Medic as companion, before 6.348
+6.301;25;Bleeder;;Theramore Combat Dummy;16;12;none;60;190;27222*5/27209*2;;;;;With Medic as companion, before 6.348
 6.262;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;230;1499*1/14303*1;;;;yes;
 6.275;;Captain;;Theramore Combat Dummy;8;12;none;60;180;;;;;;With Pyrene as companion
 6.294;;Redeemer;;Hulking Mountain Lion;34;12;none;30;180;;;;yes;yes;With Rager as companion, who kills the lion
@@ -308,9 +310,9 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.451;;Donkeyrider;;;;;none;60;310;60002*1;;;;;
 6.452;;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
 6.453;;Wayfarer;;Defias Cutpurse;34;12;none;60;170;60002*1;;;yes;yes;With Outrider as companion
-6.461;;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
-6.462;;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
-6.460;;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
+6.461;21;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
+6.462;22;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
+6.460;20;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
 6.415;;Raidlead;;Theramore Combat Dummy;20;12;none;60;190;;;;;yes;With nine companions
 6.416;;Raidlead;any;;;;none;60;190;27149*1;;;;;With nine companions
 6.417;;Raidlead;any;;;;none;60;160;;;;;;With nine companions
@@ -369,7 +371,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.379;14;Dealbreaker;;Calvin Montague;;;none;1;140;;;;;;Once per start of the world;;Calvin Montague SMSG_GOSSIP_MESSAGE
 6.478;;Tamer;any;;;;none;1;120;;;;;;After 6.420 and 6.421
 6.479;10;Wounded;;;;;none;60;140;;;;;;Life Tap makes the wounds;Nurse/Medica;;;
-6.487;25;Wellspring;;Theramore Combat Dummy;20;12;none;60;170;25235*7/25312*1;;;;yes;;;;;
+6.487;;Wellspring;;Theramore Combat Dummy;20;12;none;60;170;25235*7/25312*1;;;;yes;;;;;
 6.488;;Shifter;;Theramore Combat Dummy;20;12;none;60;230;9634*1;;;;yes;;;;;
 6.10;;Netherdrake;530 4271.6 2127.7;;;;none;1;170;;;;;;Flies a round of a minute;;Protectorate Nether Drake SMSG_GOSSIP_MESSAGE
 6.491-a;1;Defender;;Theramore Combat Dummy;8;12;none;60;430;;;;;;Two clients: run-two-clients.ps1 -Test 6.491

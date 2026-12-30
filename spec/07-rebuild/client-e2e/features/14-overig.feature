@@ -3107,3 +3107,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik dat personage verwijder, de worldserver herstart en een nieuw personage maak
       Dan is de postbus van het nieuwe personage leeg
       En heeft het geen vrienden, quests of spells van het oude personage
+
+    @TC-6.493b @auto
+    Scenario: Een nieuw gemaakt testpersonage krijgt de post van zijn voorganger niet
+      Gegeven "Bidder" op tester13 heeft in TC-6.178 iets gekocht, en na opnieuw inloggen staat de brief bij de minimap
+      Als de worldserver opnieuw start en alle testpersonages opnieuw maakt
+      En ik met de nieuwe "Bidder" inlog
+      Dan staat er geen brief bij de minimap
+      En staat er in logs/world.log geen regel met "is not loaded"

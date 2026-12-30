@@ -735,7 +735,10 @@ local function sample(now)
         fact("popup", string.format("one=%s;two=%s", texts[1], texts[2]))
     end
     -- The letter beside the minimap: something waits in a mailbox.
-    if watch.mail then fact("mail", "waiting=" .. flag(HasNewMail())) end
+    if watch.mail then
+        ClientE2EResult.mail = flag(HasNewMail())
+        fact("mail", "waiting=" .. ClientE2EResult.mail)
+    end
     if watch.powerType then fact("powertype", "kind=" .. (UnitPowerType("player"))) end
     if watch.difficulty then fact("difficulty", "mode=" .. GetCurrentDungeonDifficulty()) end
     if watch.dodge then fact("dodge", string.format("tenths=%.0f", GetDodgeChance() * 10)) end
@@ -1074,9 +1077,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s", tostring(previous.character), tostring(previous.stance),
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s;mail=%s", tostring(previous.character), tostring(previous.stance),
                 tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
-                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp)))
+                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp), tostring(previous.mail)))
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end

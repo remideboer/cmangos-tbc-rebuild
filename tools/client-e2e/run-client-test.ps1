@@ -358,6 +358,10 @@ function OneRun([string] $id, [string] $dir) {
         $now = Saves
         $script:packets += "`nserver saves slow=$($now.Slow - $saves.Slow) lost=$($now.Lost - $saves.Lost) measured=$($now.Measured)"
     }
+    if ($definition.NewStart) {
+        $listens = Get-NetTCPConnection -State Listen -LocalPort 8085 -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($listens) { $script:packets += "`nserver up minutes=$([int] [math]::Floor(($began - (Get-Process -Id $listens.OwningProcess).StartTime).TotalMinutes))" }
+    }
     if ($definition.WorldLog) {
         Start-Sleep -Seconds 3 # written after the logout
         $script:packets += "`nserver log new=$((LinesInLog) - $told)"

@@ -3886,6 +3886,25 @@ ExpectFail 'without an error' (Verdict $good 20 ($quiet -replace 'new=0', 'new=2
 Expect 'INCONCLUSIVE' (Verdict @($good | Where-Object { [double] $_.Split('|')[0] -lt 20 -and $_ -notlike '*look*' }) 20 $quiet) 'the record breaks off'
 ExpectSetup 'run 6.409-off' (Verdict ($good -replace 'tutorials=1$', 'tutorials=0') 20 $quiet) 'no tip in the login before'
 
+$test = '6.493b-before'
+$good = @('0.00|ready|Bidder', '0.10|mail|waiting=1') + (Met 'look' 0.1 22.1) + '22.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'waiting=1', 'waiting=0')) 'no letter: 6.178 did not run'
+
+$test = '6.493b'
+$anew = "server up minutes=3`nserver log new=0"
+$good = @('0.00|previous|character=Bidder;minutes=6;mail=1', '0.00|ready|Bidder', '0.10|mail|waiting=0') + (Met 'look' 0.1 22.1) + '22.20|done|hits=0'
+Expect 'PASS' (Verdict $good 20 $anew) 'good record'
+ExpectFail 'no mail' (Verdict ($good -replace 'waiting=0', 'waiting=1') 20 $anew) 'the letter of the old character (D-95)'
+ExpectFail 'no mail' (Verdict ($good + '9.00|mail|waiting=1' + '9.10|mail|waiting=0') 20 $anew) 'a letter for a moment'
+ExpectFail 'whole character' (Verdict $good 20 ($anew -replace 'new=0', 'new=1')) 'a part could not be read (D-94)'
+Expect 'INCONCLUSIVE' (Verdict (Without $good '*|mail|*') 20 $anew) 'nobody looked at the mail'
+Expect 'INCONCLUSIVE' (Verdict $good 20 'server up minutes=3') 'nobody read world.log'
+ExpectSetup 'run 6.178' (Verdict ($good -replace 'mail=1', 'mail=0') 20 $anew) 'no letter before'
+ExpectSetup 'run 6.178' (Verdict ($good -replace 'character=Bidder', 'character=Shipmate') 20 $anew) 'somebody else before'
+ExpectSetup 'not started anew' (Verdict ($good -replace 'waiting=0', 'waiting=1') 20 ($anew -replace 'minutes=3', 'minutes=95')) 'the same world'
+ExpectSetup 'since when' (Verdict $good 20 'server log new=0') 'no word about the start'
+
 $test = '6.423'
 $start = @('0.00|ready|Midcaller', '0.10|combat|on=0', '0.10|portrait|shown=0;name=none;drawn=0;bar=0') + (Met 'summon' 0.1 14) + (Met 'pull' 30 32) + '32.10|combat|on=1'
 $good = $start + (Met 'imp' 32.2 44) + '46.00|petcast|spell=Firebolt' + '44.10|petbar|level=50;names=PET_ACTION_ATTACK/Firebolt' + (Met 'along' 44.1 54.1) + (Met 'over' 54.2 60) + '60.00|combat|on=0' + '60.20|portrait|shown=1;name=Pizrik;drawn=1;bar=1' + (Met 'end' 60.1 63.1) + '63.20|done|hits=0'
@@ -4366,12 +4385,12 @@ ExpectFail 'The donkey' (Verdict (Stride 7 9.1 11.8)) 'aspect and donkey togethe
 
 $test = '6.462'
 # Looks of the world every 150 ms during one way; $behind: how far the follower is, in yards, after so many seconds. Out of step with the clock by a tick now and then.
-function Walked([int] $step, [scriptblock] $behind, [string] $who = 'Outrider') {
+function Walked([int] $step, [scriptblock] $behind, [string] $who = 'Outrider', [double] $speed = 4.75) {
     $c = [cultureinfo]::InvariantCulture; $spot = { param($yards) '{0}/0.00' -f ([double] $yards).ToString('0.00', $c) }
     $rows = for ($ms = 0; $ms -le 16000; $ms += 150) {
         $seconds = [math]::Min($ms, 14700) / 1000 + $(if ($ms % 450) { 0 } else { 0.05 })
-        $imp = [math]::Max(0.0, $seconds - 1) * 4.75
-        "pace step=$step at=$(1000000 * $step + $ms) who=me=$(& $spot ([math]::Floor($seconds * 2) / 2 * 4.75)),$who=$(& $spot (& $behind $seconds)),pet=$(& $spot $imp)"
+        $imp = [math]::Max(0.0, $seconds - 1) * $speed
+        "pace step=$step at=$(1000000 * $step + $ms) who=me=$(& $spot ([math]::Floor($seconds * 2) / 2 * $speed)),$who=$(& $spot (& $behind $seconds)),pet=$(& $spot $imp)"
     }
     ($rows -join "`n") + "`n"
 }
@@ -4379,6 +4398,12 @@ $even = { param($s) [math]::Max(0.0, $s - 0.5) * 4.75 }
 $good = @('0.00|ready|Rambler', $summon) + (Met 'summon' 0.1 3) + '12.00|petnear|ten=1' + (Met 'imp' 3.1 14) + (Met 'stand' 14.1 17.1) + (Along 17.4 4.75 14.7) + (Met 'there' 17.2 33.2) + (Along 33.5 -4.75 14.7 70) + (Met 'back' 33.3 49.3) + '49.40|done|hits=0'
 $say = { param($away = '3.5') (Companions 3 28 4.75 0 "Outrider=$away/0/0") + (Companions 4 28 4.75 0 "Outrider=$away/0/0") + (Walked 3 $even) + (Walked 4 $even) }
 Expect 'PASS' (Verdict $good -packets (& $say)) 'good record'
+$full = { param($s) [math]::Max(0.0, $s - 0.5) * 7 }
+$fast = @('0.00|ready|Rambler', $summon) + (Met 'summon' 0.1 3) + '12.00|petnear|ten=1' + (Met 'imp' 3.1 14) + (Met 'stand' 14.1 17.1) + (Along 17.4 7 9.7) + (Met 'there' 17.2 33.2) + (Along 33.5 -7 9.7 70) + (Met 'back' 33.3 49.3) + '49.40|done|hits=0'
+$quick = { param($behind) (Companions 3 28 7 0 'Outrider=3.5/0/0') + (Companions 4 28 7 0 'Outrider=3.5/0/0') + (Walked 3 $behind -Speed 7) + (Walked 4 $behind -Speed 7) }
+Expect 'PASS' (Verdict $fast -packets (& $quick $full)) 'at the normal speed'
+ExpectFail 'without stopping' (Verdict $fast -packets (& $quick { param($s) [math]::Floor($s) * 7 })) 'a jump each second at the normal speed'
+ExpectFail 'companion stays close' (Verdict $fast -packets ((& $quick $full) -replace 'Outrider=3\.5', 'Outrider=24.0')) 'it falls behind at the normal speed'
 $told = (Companions 3 28 4.75 0 'Outrider=2.4/0/0') + (Companions 4 28 4.75 0 'Outrider=2.4/0/0')
 # The walk of this test played on build eb8a8af, where the companion ran and stood still by turns and the imp did not.
 $played = ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'checks\6.462-eb8a8af.txt')) -replace "`r")

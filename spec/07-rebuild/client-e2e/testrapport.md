@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 395 | 268 | 0 | 0 | 3 | 124 |
+| Overig werk zonder eigen testpersonage | 396 | 268 | 0 | 0 | 3 | 125 |
 | Scarlet Monastery als eigen dungeon | 15 | 8 | 0 | 1 | 3 | 3 |
-| **Totaal** | 591 | 398 | 0 | 1 | 9 | 183 |
+| **Totaal** | 592 | 398 | 0 | 1 | 9 | 184 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1269,6 +1269,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.475 | Een NPC die te ver weg of dood is, opent geen venster | automatisch | ✅ pass | c8fed60 | Te ver weg en dood geven geen venster, van dichtbij opent de winkel | Klik op de NPC zelf niet getest |
 | TC-6.492 | Een personage komt na een herstart compleet terug | handmatig | ⬜ niet uitgevoerd |  |  | D-94: hersteld in `198ac38e` |
 | TC-6.493 | Een nieuw personage erft niets van een verwijderd personage | handmatig | ⬜ niet uitgevoerd |  |  | D-95: hersteld in `198ac38e` |
+| TC-6.493b | Een nieuw gemaakt testpersonage krijgt de post van zijn voorganger niet | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Scarlet Monastery als eigen dungeon
 

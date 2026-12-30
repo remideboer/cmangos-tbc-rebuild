@@ -21,7 +21,7 @@ $friend = 'Outrider'
         $there = Step 'there'; $back = Step 'back'
         if (!$there -or !$back) { return }
         $speed = PeakSpeed $there.From $back.To 3470.83 2314.58 # yards, WorldMapArea.dbc Elwynn
-        $ran = $speed -ge 4.4 -and $speed -le 5.2
+        $ran = $speed -ge 4.4 -and $speed -le 7.8 # whatever CalmPace.Speed is
         $far = @(foreach ($name in 'there', 'back') { Company $name | Where-Object { $_.Who[$friend] } | ForEach-Object { $_.Who[$friend].Away } }) | Measure-Object -Maximum
         Check 'The companion stays close' $(if ($ran -and $far.Count -ge 20) { $far.Maximum -le 10 }) ('at most {0:0.0} yards away, {1} looks, {2:0.0} yards a second' -f $far.Maximum, $far.Count, $speed)
         # About ten yards; the client gives no distance.

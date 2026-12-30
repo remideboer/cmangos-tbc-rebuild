@@ -396,15 +396,18 @@ New for round 30:
 
 | Test | What | Seconds | Order |
 |---|---|---|---|
+| `6.493b-before`, `6.493b` | Bidder has the letter of 6.178, and after a new start of the world the new Bidder has none (D-95) | 30 and 30 | the last before the second start, and after it |
 | `6.491` | Two clients. Defender fights on in Theramore while Horizon logs in where nobody was since the start and rides 700 yards (D-93) | 430 | first, before anybody comes to the Shimmering Flats |
 
-Round 30 is the first one on the split spell code, so it goes through every system once. The column `round` of `scenarios.csv` has the order:
+Round 30 is the first one on the split spell code and with the normal run of 7 yards a second, so it goes through every system once. `6.473`, `6.107`, `6.115` and
+`6.487` made room for the three tests of the run and for `6.172`, without which `6.173` says nothing; they passed before. The column `round` of `scenarios.csv` has the order:
 
 1. `6.491` and what round 29 did not decide: `6.472`, `7.7`, `9.7`, `6.325`. The first four need a new start of the world.
 2. Away from Theramore, while `6.300` plays in Theramore as if it were the player (see "Playing during a round"): spells `6.225`, `6.214`; companions `6.476`,
    `6.479`; a pet `6.206`; quests `6.464`, `6.465`, `6.379`; a trainer `6.24`; auction house and mail `6.178-preparation`, `6.181`, `6.178`; the Deadmines `3.8`.
-3. `6.473`, and in Theramore fights and spells: `2.1`, `6.63`, `6.107`, `6.115`, `6.487`, `6.301`; login and logout `6.173` and `6.377 -Runs 5`; the hearthstone `6.433`.
-4. `6.409-on`, `6.409-off`, a new start of the world, `6.409`: what the login of a player has comes from the database then.
+3. The normal run: `6.460`, `6.461` and who follows, `6.462`. In Theramore fights and spells: `2.1`, `6.63`, `6.301`; login and logout `6.172`, `6.173` and `6.377 -Runs 5`; the hearthstone `6.433`.
+4. `6.409-on`, `6.409-off`, `6.493b-before`, a new start of the world, `6.409`, `6.493b`: what the login of a player has comes from the database then, and a
+   character that was made anew does not get the mail of the one before it (D-95).
 
 `building-files.ps1` reads for `6.491` what `world.log` says since the test began: which files were read and for whom, whether the world itself had to wait
 for one, and slow ticks that were more than half for creatures, sessions or companions. A definition with `Files = $true` gets that. A pause that only the client saw is
