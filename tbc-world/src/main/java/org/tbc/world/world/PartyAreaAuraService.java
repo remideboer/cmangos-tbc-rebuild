@@ -7,7 +7,7 @@ import org.tbc.world.spell.SpellEngine;
 
 import java.util.Collection;
 
-/** AreaAura::Update — party copies (CMaNGOS AREA_AURA_PARTY). */
+/** Every tick: auras for the party reach who came near, and leave who went away (CMaNGOS AreaAura::Update). */
 public final class PartyAreaAuraService {
     private PartyAreaAuraService() {}
 

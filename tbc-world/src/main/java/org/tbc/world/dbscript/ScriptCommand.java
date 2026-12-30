@@ -1,6 +1,6 @@
 package org.tbc.world.dbscript;
 
-/** ScriptMgr.h ScriptCommand. */
+/** The numbers of the commands in the scripts of the database (CMaNGOS ScriptMgr.h). */
 final class ScriptCommand {
     static final int TALK = 0;
     static final int EMOTE = 1;

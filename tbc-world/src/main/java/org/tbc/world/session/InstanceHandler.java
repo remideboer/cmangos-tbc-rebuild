@@ -7,7 +7,7 @@ import org.tbc.world.instance.Instances;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** Instance reset + dungeon difficulty (MiscHandler.cpp, instance.md). */
+/** A player resets dungeons or chooses normal or heroic (CMaNGOS MiscHandler.cpp; instance.md). */
 public final class InstanceHandler {
     private InstanceHandler() {}
 

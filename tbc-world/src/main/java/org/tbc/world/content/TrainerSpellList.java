@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * CMaNGOS SendTrainerList — npc_trainer rows for the entry plus npc_trainer_template via TrainerTemplateId.
- * Both lists are appended. A spell that appears on the entry and the template stays twice.
+ * The lessons of one trainer: those of its own and those of its template, one after the other. A spell that is in both
+ * stands there twice (CMaNGOS SendTrainerList).
  */
 public final class TrainerSpellList {
 

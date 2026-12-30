@@ -1,8 +1,6 @@
 package org.tbc.world.companion;
 
-/**
- * Offline-character companion (Vision-Out carve-out). Default on; opt out with {@code withEnabled(false)}.
- */
+/** Whether characters of the same account may come along as companions, and how many. On by default. */
 public final class CompanionConfig {
     private static volatile CompanionConfig instance = defaults();
 

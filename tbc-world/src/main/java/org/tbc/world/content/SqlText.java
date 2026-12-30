@@ -1,6 +1,6 @@
 package org.tbc.world.content;
 
-/** Null-safe text helpers for the SQL loaders. */
+/** Reads a text from a row, with an empty text for NULL. */
 final class SqlText {
 
     private SqlText() {

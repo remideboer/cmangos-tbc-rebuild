@@ -1,6 +1,9 @@
 package org.tbc.world.content;
 
-/** creature_template row used by spawn/query/AI. */
+/**
+ * One kind of creature, as {@code creature_template} describes it: name, looks, level, side, and what it can do for a
+ * player. Each creature on the map is made from one.
+ */
 public record CreatureTemplate(int entry, String name, int display, int faction, int hp, int level, int npcFlags,
                                String scriptName, String gossip, int trainerType,
                                String subName, String iconName, int display2, int display3, int display4,

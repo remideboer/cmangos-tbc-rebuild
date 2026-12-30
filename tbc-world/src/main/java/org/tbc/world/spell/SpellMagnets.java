@@ -3,7 +3,8 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Unit;
 
 /**
- * CMaNGOS Unit::SelectMagnetTarget — magic (SPELL_MAGNET) and melee/ranged (ADD_CASTER_HIT_TRIGGER).
+ * Who catches a spell or blow that was meant for another, such as a Grounding Totem (CMaNGOS
+ * Unit::SelectMagnetTarget).
  */
 final class SpellMagnets {
     private SpellMagnets() {

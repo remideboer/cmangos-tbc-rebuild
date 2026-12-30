@@ -5,9 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.tbc.world.entity.ArenaTeam;
 
-/**
- * Runtime arena-team registry (AuctionRegistry / GuildRegistry pattern).
- */
+/** All arena teams of this server, in memory. */
 public final class ArenaTeamRegistry {
     private final Map<Integer, ArenaTeam> byId = new HashMap<>();
 

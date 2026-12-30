@@ -3,11 +3,9 @@ package org.tbc.world.content;
 import java.util.Set;
 
 /**
- * CMaNGOS GetSkillRangeType (Globals/ObjectMgr.cpp) for SKILL_RANGE_LEVEL, plus
- * Unit::GetSkillMaxForLevel (level x 5) capped by CONFIG_UINT32_MAX_SKILL_VALUE (default 375).
- * SkillLine.dbc is not loaded, so the level-range lines are listed explicitly:
- * SKILL_CATEGORY_WEAPON (incl. Defense) except Fist Weapons (MONO), and the class lines
- * Poisons / Lockpicking. Armor lines are SKILL_RANGE_MONO (1/1) and stay out.
+ * How high a skill can go: with the level (five a level), or fixed, as for a language (CMaNGOS GetSkillRangeType,
+ * Unit::GetSkillMaxForLevel). SkillLine.dbc is not loaded, so the skills that go with the level are listed here:
+ * weapons and defense, except fist weapons, and those of the classes.
  */
 public final class SkillRange {
     /** SharedDefines.h SkillType. */

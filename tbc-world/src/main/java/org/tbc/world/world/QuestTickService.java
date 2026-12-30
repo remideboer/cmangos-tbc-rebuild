@@ -8,9 +8,7 @@ import org.tbc.world.map.GameMap;
 import java.time.ZoneId;
 import java.util.Collection;
 
-/**
- * Daily reset, expired-quest fail, and escort tick (former {@code World#tickQuests}).
- */
+/** Every tick: daily quests start again in the morning, quests with a time limit fail, and escorts go on. */
 public final class QuestTickService {
     private long nextDailyResetMs;
 

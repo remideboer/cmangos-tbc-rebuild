@@ -2,7 +2,7 @@ package org.tbc.world.ai;
 
 import java.util.List;
 
-/** CMaNGOS PathFinder.h PathType bits. */
+/** What came of the search for a path: whole, a part, a shortcut or none (the bits of CMaNGOS PathFinder.h). */
 public final class PathType {
     public static final int BLANK = 0;
     public static final int NORMAL = 0x0001;

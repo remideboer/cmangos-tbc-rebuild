@@ -1,8 +1,8 @@
 package org.tbc.world.world;
 
 /**
- * World.h WorldTimers + IntervalTimer. Intervals: spec/05-domain/world-loop.md
- * AH-bot / metrics / Warden are Vision-Out.
+ * The clocks of the world loop: one interval for each thing that does not have to happen every tick (CMaNGOS World.h
+ * WorldTimers). Intervals: spec/05-domain/world-loop.md
  */
 public final class WorldTimers {
     public static final int AUCTIONS = 0;

@@ -9,8 +9,9 @@ import java.sql.ResultSet;
 import java.util.Map;
 
 /**
- * CMaNGOS Creature::SelectLevel armor: creature_template_classlevelstats BaseArmor of the creature's own level and
- * class times ArmorMultiplier. The Armor column counts only without such a row, or with a negative multiplier.
+ * The armor of each kind of creature: that of its class and level, times a factor of its own
+ * ({@code creature_template_classlevelstats}; CMaNGOS Creature::SelectLevel). The column Armor only counts without
+ * such a row, or with a negative factor.
  */
 final class CreatureArmorLoader {
     private static final Logger log = LoggerFactory.getLogger(CreatureArmorLoader.class);

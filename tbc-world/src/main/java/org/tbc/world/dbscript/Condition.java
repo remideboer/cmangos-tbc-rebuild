@@ -1,6 +1,9 @@
 package org.tbc.world.dbscript;
 
-/** One conditions row (CMaNGOS ConditionEntry). */
+/**
+ * One condition from the database, such as "has this quest", or a combination of two others (CMaNGOS ConditionEntry).
+ * {@link Conditions} checks them.
+ */
 public record Condition(int id, int type, int value1, int value2, int value3, int value4, int flags) {
     public static final int NOT = -3;
     public static final int OR = -2;

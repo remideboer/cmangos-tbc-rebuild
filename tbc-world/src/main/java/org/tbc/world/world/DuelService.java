@@ -9,8 +9,8 @@ import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
 
 /**
- * Player::DuelComplete / HandleDuelCancelledOpcode forfeit (inspect-duel.md).
- * Beg cast + COMPLETE/WINNER packets; combat stop stays via {@link Combat}.
+ * The end of a duel: somebody lost, or gave up; both stop fighting and the clients hear who won (CMaNGOS
+ * Player::DuelComplete; inspect-duel.md).
  */
 public final class DuelService {
     private DuelService() {}

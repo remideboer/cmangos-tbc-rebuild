@@ -1,6 +1,6 @@
 package org.tbc.world.map;
 
-/** GridDefines.h MaNGOS::IsValidMapCoord. */
+/** Whether a place lies on a map at all (CMaNGOS MaNGOS::IsValidMapCoord). */
 public final class MapCoords {
     /** MAP_HALFSIZE = SIZE_OF_GRIDS * MAX_NUMBER_OF_GRIDS / 2. */
     public static final float MAP_HALFSIZE = 533.33333f * 64 / 2;

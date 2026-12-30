@@ -4,7 +4,9 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 
-/** LFG list query. Layout: spec/03-protocol/packets/lfg.md */
+/**
+ * The window for finding a group. The answer holds only the player who asks. Layout: spec/03-protocol/packets/lfg.md
+ */
 public final class LfgHandler {
     private LfgHandler() {}
 

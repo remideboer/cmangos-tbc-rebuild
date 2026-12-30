@@ -1,6 +1,6 @@
 package org.tbc.world.content;
 
-/** npc_text row (eight gossip text options). */
+/** What an NPC says above its menu: up to eight texts, of which one is chosen ({@code npc_text}). */
 public record NpcText(int id, NpcTextSlot[] slots) {
     public NpcText {
         NpcTextSlot[] eight = new NpcTextSlot[Content.MAX_GOSSIP_TEXT_OPTIONS];

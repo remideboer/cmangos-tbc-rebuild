@@ -5,7 +5,10 @@ import org.tbc.world.content.ItemTemplate;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Spell.dbc Category / CategoryRecoveryTime per spell id (spell_template), plus the item_template override. */
+/**
+ * Which spells share a cooldown, and how long: the category of a spell in Spell.dbc, unless the item that casts it
+ * says otherwise.
+ */
 public final class SpellCategories {
     private final Map<Integer, int[]> bySpell = new HashMap<>();
 

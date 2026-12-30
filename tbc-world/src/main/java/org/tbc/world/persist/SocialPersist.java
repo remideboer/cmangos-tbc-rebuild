@@ -8,7 +8,7 @@ import java.util.List;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
-/** character_social rows for {@link CharacterStore} friend list. */
+/** The friends and ignored players of a character ({@code character_social}), for {@link CharacterSocialMail}. */
 final class SocialPersist {
     private SocialPersist() {}
 

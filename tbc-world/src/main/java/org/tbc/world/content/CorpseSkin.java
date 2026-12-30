@@ -8,7 +8,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
-/** CMaNGOS SetLootStatus(LOOTED) when the corpse has nothing left to loot. */
+/** Whether a corpse is empty, so that it can be skinned (CMaNGOS SetLootStatus). */
 public final class CorpseSkin {
     private CorpseSkin() {}
 

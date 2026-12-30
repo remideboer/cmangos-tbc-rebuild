@@ -8,7 +8,10 @@ import org.tbc.world.map.GameMap;
 
 import java.util.function.BiConsumer;
 
-/** CMaNGOS GameObjectFocusCheck — SPELL_FOCUS (type 8) within data1 radius. */
+/**
+ * Whether a spell that needs a forge, a fire or an altar has one near enough (CMaNGOS GameObjectFocusCheck; objects of
+ * type 8).
+ */
 final class SpellFocusCheck {
 
     private SpellFocusCheck() {

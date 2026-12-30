@@ -4,9 +4,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Runtime charter/petition registry (AuctionRegistry / GuildRegistry pattern).
- */
+/** All charters that are still going round, in memory. */
 public final class PetitionRegistry {
     private final Map<Integer, Petition> byLow = new HashMap<>();
 

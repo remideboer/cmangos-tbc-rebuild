@@ -4,7 +4,10 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** CMSG_UPDATE_ACCOUNT_DATA / REQUEST_ACCOUNT_DATA (CMaNGOS MiscHandler account-data path). */
+/**
+ * The client saves its settings on the server, or asks for them back (CMSG_UPDATE_ACCOUNT_DATA,
+ * CMSG_REQUEST_ACCOUNT_DATA). What is kept is in {@link AccountData}.
+ */
 public final class AccountDataHandler {
     private AccountDataHandler() {}
 

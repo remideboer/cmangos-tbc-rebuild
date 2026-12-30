@@ -15,7 +15,10 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.IntSupplier;
 
-/** SPELL_EFFECT_SKINNING. Flag must already be set; loot comes from SkinningLootId. */
+/**
+ * Skinning a corpse: what may be skinned, the skill it asks for, and the hide that comes of it
+ * (SPELL_EFFECT_SKINNING).
+ */
 final class Skinning {
     /** CreatureTypeFlags. */
     private static final int SKIN_WITH_HERBALISM = 0x4000;

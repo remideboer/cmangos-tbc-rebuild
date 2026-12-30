@@ -8,8 +8,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.session.TrainerHandler;
 
 /**
- * CMaNGOS {@code Creature::IsTrainerOf} — non-empty spell list (entry or template) and type/class rules.
- * Mount race/exalted gating stays deferred: a mount trainer with spells offers training.
+ * Whether an NPC is a trainer for this player: it has lessons, and the class or profession fits (CMaNGOS
+ * Creature::IsTrainerOf). It does not look at the standing that a riding trainer asks for.
  */
 public final class TrainerEligibility {
 

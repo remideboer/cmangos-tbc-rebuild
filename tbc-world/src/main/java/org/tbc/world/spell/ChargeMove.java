@@ -13,7 +13,10 @@ import org.tbc.world.world.Broadcaster;
 
 import java.util.List;
 
-/** CMaNGOS MotionMaster::MoveCharge: the client only moves its own character when it gets a spline. */
+/**
+ * The way of a player who charges: the client only moves its own character when the server sends it the way (CMaNGOS
+ * MotionMaster::MoveCharge).
+ */
 public final class ChargeMove {
     /** SpellEffects.cpp BASE_CHARGE_SPEED in yards per second. */
     public static final float SPEED = 27f;

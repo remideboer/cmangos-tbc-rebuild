@@ -2,7 +2,7 @@ package org.tbc.world.content;
 
 import java.util.Map;
 
-/** ObjectMgr.cpp GetNearestTaxiNode. Alliance team 469 uses the alliance mount flag. */
+/** The flight master nearest to a place, for one side (CMaNGOS ObjectMgr::GetNearestTaxiNode). */
 public final class NearestTaxiNode {
 
     static final int TEAM_ALLIANCE = 469;

@@ -2,7 +2,10 @@ package org.tbc.world.entity;
 
 import org.tbc.common.Codes;
 
-/** ObjectMgr.cpp normalizePlayerName / CheckPlayerName for 8606 character names. */
+/**
+ * Which names a character may have, and how they are written: one capital, no strange letters (CMaNGOS
+ * normalizePlayerName, CheckPlayerName).
+ */
 public final class PlayerNames {
     public static final int MAX_PLAYER_NAME = 12;
     public static final int MAX_INTERNAL_PLAYER_NAME = 15;

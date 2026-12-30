@@ -7,7 +7,10 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Eye of the Storm flag score + tower ticks from battleground-ey.md. */
+/**
+ * Eye of the Storm: the four towers and the flag in the middle, and the score they bring.
+ * spec/05-domain/battleground-ey.md
+ */
 public final class EyBattlefield {
     private int towersAlliance;
     private int resourcesAlliance;

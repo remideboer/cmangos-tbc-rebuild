@@ -11,7 +11,7 @@ import org.tbc.world.world.Broadcaster;
 
 import java.util.function.BiConsumer;
 
-/** CMaNGOS SendMessageToSet fan-out for SPELL_GO / combat-log opcodes. */
+/** Sends a spell that went off, and its line in the combat log, to everybody who sees it (CMaNGOS SendMessageToSet). */
 final class SpellCleu {
     private SpellCleu() {}
 

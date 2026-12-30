@@ -7,8 +7,8 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
 /**
- * CMaNGOS WorldObject::UpdateVisibilityAndView — hide/show {@code u} for nearby players
- * after stealth/invis visibility group changes.
+ * Shows or hides a unit for the players near it, when it went into stealth or came out of it (CMaNGOS
+ * WorldObject::UpdateVisibilityAndView).
  */
 public final class VisibilityService {
     private VisibilityService() {}

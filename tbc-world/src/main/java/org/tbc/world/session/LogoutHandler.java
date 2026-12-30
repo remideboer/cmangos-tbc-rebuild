@@ -7,7 +7,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
 /**
- * Logout request / cancel / player-logout (CMaNGOS LogoutHandler / empty PlayerLogout).
+ * A player logs out, or changes their mind: at once in an inn, on a flight or as a game master, not at all in a fight,
+ * and otherwise after a while (CMaNGOS LogoutHandler).
  */
 public final class LogoutHandler {
     private LogoutHandler() {}

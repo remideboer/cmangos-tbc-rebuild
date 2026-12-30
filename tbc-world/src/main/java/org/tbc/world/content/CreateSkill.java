@@ -1,4 +1,4 @@
 package org.tbc.world.content;
 
-/** playercreateinfo_skills race/class mask → skill. */
+/** One skill that a new character of some races and classes has ({@code playercreateinfo_skills}). */
 public record CreateSkill(int raceMask, int classMask, int skill, int step) {}

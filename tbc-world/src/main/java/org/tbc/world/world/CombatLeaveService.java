@@ -12,9 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.Collection;
 
-/**
- * CMaNGOS CombatManager leave path: IN_COMBAT with empty hostiles → CombatStop + flag VALUES.
- */
+/** When a player is out of the fight: nobody hates them any more, and the flag goes off (CMaNGOS CombatManager). */
 public final class CombatLeaveService {
     private CombatLeaveService() {}
 

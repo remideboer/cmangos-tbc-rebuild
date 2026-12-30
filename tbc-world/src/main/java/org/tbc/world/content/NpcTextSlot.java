@@ -1,6 +1,6 @@
 package org.tbc.world.content;
 
-/** One npc_text probability/emote slot. */
+/** One of the texts in {@link NpcText}, with its chance and emotes. */
 public record NpcTextSlot(float probability, String text0, String text1, int language, int[] emotes) {
     public NpcTextSlot {
         text0 = text0 == null ? "" : text0;

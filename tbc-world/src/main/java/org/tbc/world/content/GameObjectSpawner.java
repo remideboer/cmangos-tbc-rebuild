@@ -7,7 +7,7 @@ import org.tbc.world.spell.GameObjectUse;
 
 import java.util.Map;
 
-/** Builds a GameObject from a map spawn row. */
+/** Makes an object on the map, such as a chest or a door, from its kind and its place. */
 final class GameObjectSpawner {
     private final Map<Integer, GameObjectTemplate> templates;
 

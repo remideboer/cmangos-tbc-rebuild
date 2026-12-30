@@ -6,7 +6,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** Mount special animation + dismount (MiscHandler.cpp HandleMountSpecialAnimOpcode / HandleCancelMountAuraOpcode). */
+/** The rider lets the mount rear up, or dismounts (CMaNGOS MiscHandler.cpp). */
 public final class MountHandler {
     private MountHandler() {}
 

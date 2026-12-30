@@ -11,7 +11,10 @@ import org.tbc.world.content.ReputationGains;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
-/** character_reputation rows: faction id, wire standing, flags. */
+/**
+ * What a character stands for with each faction ({@code character_reputation}): the points and the flags, such as
+ * being at war.
+ */
 public final class ReputationPersist {
     private static final SavedRows.Table REPUTATION =
             SavedRows.Table.of("character_reputation", 1, "faction", "standing", "flags");

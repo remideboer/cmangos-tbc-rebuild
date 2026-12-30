@@ -5,8 +5,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
 /**
- * CMSG_TUTORIAL_FLAG / CLEAR / RESET — persist account-scoped character_tutorial (CMaNGOS).
- * Session holds {@link WorldSession#tutorials} like CMaNGOS {@code m_Tutorials}.
+ * The tips for beginners: which ones an account has seen, and switching them off or on again
+ * ({@code character_tutorial}).
  */
 final class TutorialHandler {
     private TutorialHandler() {}

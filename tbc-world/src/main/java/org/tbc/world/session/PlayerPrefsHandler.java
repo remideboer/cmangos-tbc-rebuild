@@ -8,7 +8,8 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
 /**
- * Client preference / UI toggles (MiscHandler + CharacterHandler helm/cloak/faction bits).
+ * What a player switches on or off in the client: helm and cloak, extra action bars, the reputation bar, being at war
+ * with a faction; also asks for the played time (CMaNGOS MiscHandler, CharacterHandler).
  */
 public final class PlayerPrefsHandler {
     private PlayerPrefsHandler() {}

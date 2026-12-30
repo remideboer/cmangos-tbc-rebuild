@@ -5,10 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.tbc.world.entity.Guild;
 
-/**
- * Runtime guild roster registry (separate from static creature/item catalogs).
- * Same access shape as the former {@code Map} field so handlers keep {@code get}/{@code put}/{@code remove}.
- */
+/** All guilds of this server, in memory, by number. */
 public final class GuildRegistry {
     private final Map<Integer, Guild> byId = new HashMap<>();
 

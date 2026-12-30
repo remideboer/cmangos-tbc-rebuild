@@ -7,9 +7,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 /**
- * Runtime auction house listings (separate from static item/creature catalogs).
- * Owns allocation of auction ids and list mutation used by {@code AuctionHandler}. What changes goes to the
- * {@link Store} at once, so that a listing and its item survive a restart.
+ * All that is for sale at the auction houses, in memory, and the numbers of new auctions. What changes goes to the
+ * {@link Store} at once, so that an auction and its item survive a restart.
  */
 public final class AuctionRegistry implements Iterable<Auction> {
     /** Where listings are kept while the server is down. */

@@ -5,7 +5,10 @@ import org.tbc.world.net.wow8606.Opcodes;
 
 import java.util.function.BiConsumer;
 
-/** SMSG_CAST_RESULT encoding — spell.md extras for REQUIRES_SPELL_FOCUS / REAGENTS. */
+/**
+ * Tells the client why a cast does not go ahead, with the extra fields that some reasons need (SMSG_CAST_RESULT;
+ * spell.md).
+ */
 final class SpellCastFail {
 
     private SpellCastFail() {

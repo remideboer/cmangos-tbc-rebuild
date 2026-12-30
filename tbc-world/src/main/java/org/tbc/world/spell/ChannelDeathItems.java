@@ -6,8 +6,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
 /**
- * SPELL_AURA_CHANNEL_DEATH_ITEM — create EffectItemType on AURA_REMOVE_BY_DEATH
- * (CMaNGOS Aura::HandleChannelDeathItem).
+ * A spell that gives an item when its target dies during it, such as Drain Soul with its Soul Shard (CMaNGOS
+ * Aura::HandleChannelDeathItem).
  */
 public final class ChannelDeathItems {
     private static final int SOUL_SHARD = 6265;

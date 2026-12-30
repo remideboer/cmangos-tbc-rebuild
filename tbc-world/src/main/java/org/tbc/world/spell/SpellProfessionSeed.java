@@ -5,8 +5,8 @@ import org.tbc.world.content.CreateSecondaries;
 import java.util.Map;
 
 /**
- * Cooking / First Aid craft-menu casts (TRADE_SKILL), starter CREATE_ITEM recipes,
- * Fishing / Riding openers (DUMMY no-op), and Basic Campfire (TRANS_DOOR GO 29784).
+ * Professions without a database, for the tests: opening the window of Cooking and First Aid, some recipes, Fishing,
+ * Riding, and the campfire.
  */
 final class SpellProfessionSeed {
     static final int GO_BASIC_CAMPFIRE = 29784;

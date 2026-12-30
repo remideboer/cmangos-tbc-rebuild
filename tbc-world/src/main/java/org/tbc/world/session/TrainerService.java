@@ -9,8 +9,9 @@ import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.training.PrimaryProfessions;
 
 /**
- * CMaNGOS Player::GetTrainerSpellState — green/red/gray for trainer list and buy.
- * Classless skips skill / ReqAbility / spell_chain.req; still enforces level and chain.prev.
+ * Whether a player can take a lesson of a trainer: green for now, red for not yet, grey for known (CMaNGOS
+ * Player::GetTrainerSpellState). A Hero needs no skill or earlier ability for it, but does need the level and the rank
+ * before it.
  */
 public final class TrainerService {
     private TrainerService() {}

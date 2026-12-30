@@ -1,6 +1,9 @@
 package org.tbc.world.content;
 
-/** gameobject_template row used by queries and GO spawn. */
+/**
+ * One kind of object, such as a chest, door or mailbox ({@code gameobject_template}). What the numbers in {@code data}
+ * mean depends on its type.
+ */
 public final class GameObjectTemplate {
     public final int entry;
     public final int type;

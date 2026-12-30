@@ -4,7 +4,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** Drink restores POWER1 only when the unit's power type is mana and the pool exists. */
+/** Whether a drink gives somebody mana: only to who uses mana at all. */
 final class EatDrinkMana {
     private EatDrinkMana() {
     }

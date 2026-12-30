@@ -8,8 +8,8 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
 /**
- * Gossip hello/select and questgiver / questlog opcodes (CMaNGOS QuestHandler.cpp family).
- * Push-to-party stays in {@link QuestShareHandler}.
+ * The packets about gossip and quests, passed on to {@code Content} (CMaNGOS QuestHandler.cpp). Sharing a quest with
+ * the party is in {@link QuestShareHandler}.
  */
 public final class QuestHandler {
     private QuestHandler() {}

@@ -1,6 +1,9 @@
 package org.tbc.world.entity;
 
-/** HighGuid player = 0. */
+/**
+ * The number that names every object in the game for client and server, and says of which kind it is: player,
+ * creature, item, object, pet. The high part is the kind; that of a player is 0.
+ */
 public final class Guid {
     public static final int HIGH_PLAYER = 0;
     public static final int HIGH_UNIT = 0xF1300000; // packed in high 32 of 64-bit in TBC variants

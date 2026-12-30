@@ -7,8 +7,8 @@ import java.util.Map;
 import org.tbc.world.entity.Creature;
 
 /**
- * CMaNGOS SendListInventory — npc_vendor for the entry plus npc_vendor_template via VendorTemplateId.
- * Entry rows come first. A template row already present on the entry is not listed twice.
+ * What one vendor sells: its own rows first, then those of its template that it does not have yet (CMaNGOS
+ * SendListInventory).
  */
 public final class VendorStock {
 

@@ -4,8 +4,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Spells that cast through walls: Spell.dbc {@code AttributesEx2} IGNORE_LOS
- * (CMaNGOS {@code IsIgnoreLosSpellCast}). Loaded from {@code spell_template}; empty in-memory.
+ * Spells that go through walls (Spell.dbc {@code AttributesEx2} IGNORE_LOS; CMaNGOS {@code IsIgnoreLosSpellCast}).
+ * Comes from {@code spell_template}; empty without a database.
  */
 public final class SpellLosRules {
     /** SharedDefines SPELL_ATTR_EX2_IGNORE_LINE_OF_SIGHT. */

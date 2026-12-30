@@ -12,6 +12,8 @@ import java.util.function.BiConsumer;
  * Which known spells the client shows. A spell with a {@code forward_spellid} in SkillLineAbility.dbc (paladin auras,
  * Heroic Strike, professions) gives way to its next rank: Player::addSpell keeps the lower rank but inactive, and
  * SendInitialSpells leaves it out. Spells without one (Frostbolt, Holy Light) keep every rank in the book.
+ *
+ * <p>Works with: {@code LoginBurst} (sends the list), {@link SkillLineAbility} (which spell takes the place of which).
  */
 public final class SpellBook {
     private static final int MAX_RANKS = 32;

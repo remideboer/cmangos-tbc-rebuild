@@ -10,9 +10,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.function.BiConsumer;
 
-/**
- * SPELL_AURA_DAMAGE_SHIELD reflect (CMaNGOS Unit::DealMeleeDamage victim shields).
- */
+/** Auras that hurt whoever strikes their holder, such as Thorns (CMaNGOS Unit::DealMeleeDamage). */
 public final class DamageShields {
     private DamageShields() {
     }

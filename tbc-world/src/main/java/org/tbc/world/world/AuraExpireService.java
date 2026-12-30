@@ -11,7 +11,7 @@ import org.tbc.world.spell.SpellEngine;
 import java.util.Collection;
 import java.util.function.LongSupplier;
 
-/** Unit::_UpdateSpells expire timed holders (AURA_REMOVE_BY_EXPIRE). */
+/** Every tick: auras whose time is over come off (CMaNGOS Unit::_UpdateSpells, AURA_REMOVE_BY_EXPIRE). */
 public final class AuraExpireService {
     private AuraExpireService() {}
 

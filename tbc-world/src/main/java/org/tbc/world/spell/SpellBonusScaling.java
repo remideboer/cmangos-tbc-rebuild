@@ -4,7 +4,7 @@ import org.tbc.world.combat.Versus;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 
-/** CMaNGOS SpellBonusWithCoeffs for catalog-authored spell and AP scaling. */
+/** How much spell power and attack power add to a spell (CMaNGOS Unit::SpellBonusWithCoeffs). */
 final class SpellBonusScaling {
     private SpellBonusScaling() {}
 

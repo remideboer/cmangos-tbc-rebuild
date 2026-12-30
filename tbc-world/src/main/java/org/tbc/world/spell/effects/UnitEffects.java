@@ -35,7 +35,13 @@ import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellDispel;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
 
-/** Effects on a unit's life, power, threat and combat state (no school/weapon damage rolls, no auras). */
+/**
+ * Effects on a unit's life, power, threat and combat state (no school/weapon damage rolls, no auras).
+ *
+ * <p>Changes when: another effect that works on a unit gets a class of its own, or one of these works in another way.
+ * <p>Works with: {@link EffectTable} (finds the class for an effect), {@link SpellDispel} (dispels and steals),
+ * {@link Rebirth} (brings back to life).
+ */
 final class UnitEffects {
 
     private UnitEffects() {

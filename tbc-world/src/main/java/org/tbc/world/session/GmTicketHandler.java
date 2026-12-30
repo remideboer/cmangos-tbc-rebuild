@@ -3,7 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.net.wow8606.Opcodes;
 
-/** GM ticket read/update/delete/system status (GMTicketHandler.cpp). */
+/** A player writes to a game master: read, change and withdraw the ticket (CMaNGOS GMTicketHandler.cpp). */
 public final class GmTicketHandler {
     private GmTicketHandler() {}
 

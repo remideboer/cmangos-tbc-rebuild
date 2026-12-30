@@ -7,7 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** CMSG_PUSHQUESTTOPARTY (QuestHandler.cpp HandlePushQuestToParty). */
+/** A player shares a quest with the party (CMSG_PUSHQUESTTOPARTY; CMaNGOS HandlePushQuestToParty). */
 public final class QuestShareHandler {
     private QuestShareHandler() {}
 

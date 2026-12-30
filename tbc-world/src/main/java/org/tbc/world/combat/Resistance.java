@@ -8,6 +8,11 @@ import org.tbc.world.net.wow8606.UpdateFields;
 /**
  * What the magic resistance of a unit does to a spell or to a blow of a school: nothing, a part, or all of it (CMaNGOS
  * Unit.cpp).
+ *
+ * <p>Changes when: resistance stops spells in another way. Which spells can be resisted at all is in
+ * {@code SpellResists}.
+ * <p>Works with: {@code SpellResists} (asks it for spells), {@link MeleeTable} (blows of a school, such as those of a
+ * fire elemental), {@code CreatureElements} (what a creature resists), {@code EnvironmentalDamage} (fire and lava).
  */
 public final class Resistance {
     public static final int HOLY = 0x02;

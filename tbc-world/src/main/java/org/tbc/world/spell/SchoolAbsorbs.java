@@ -7,7 +7,8 @@ import java.util.function.IntConsumer;
 import java.util.function.IntUnaryOperator;
 
 /**
- * SPELL_AURA_SCHOOL_ABSORB absorb (CMaNGOS Unit::CalculateAbsorbAndResist school-absorb loop).
+ * Shields that take damage of some schools, such as Power Word: Shield: how much of a blow they stop, and what is left
+ * of them (CMaNGOS Unit::CalculateAbsorbAndResist).
  */
 public final class SchoolAbsorbs {
     private SchoolAbsorbs() {

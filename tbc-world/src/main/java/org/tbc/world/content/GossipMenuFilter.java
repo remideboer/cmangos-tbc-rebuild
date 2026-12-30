@@ -7,7 +7,10 @@ import org.tbc.world.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 
-/** CMaNGOS gossip menu option gates (npc flag, condition, trainer, vendor, ghost). */
+/**
+ * Which options of a menu a player sees: whether the NPC can do it, the conditions of the row, and whether the player
+ * is alive.
+ */
 final class GossipMenuFilter {
     private GossipMenuFilter() {}
 
