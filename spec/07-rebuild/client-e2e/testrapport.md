@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-30.
 | Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 396 | 270 | 0 | 1 | 2 | 123 |
+| Overig werk zonder eigen testpersonage | 397 | 270 | 0 | 1 | 2 | 124 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 593 | 403 | 0 | 1 | 6 | 183 |
+| **Totaal** | 594 | 403 | 0 | 1 | 6 | 184 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1271,6 +1271,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.492 | Een personage komt na een herstart compleet terug | handmatig | ⬜ niet uitgevoerd |  |  | D-94: hersteld in `198ac38e` |
 | TC-6.493 | Een nieuw personage erft niets van een verwijderd personage | handmatig | ⬜ niet uitgevoerd |  |  | D-95: hersteld in `198ac38e` |
 | TC-6.493b | Een nieuw gemaakt testpersonage krijgt de post van zijn voorganger niet | automatisch | ✅ pass | 964eeab | Bidder had voor de herstart post, en is na de herstart opnieuw gemaakt zonder post; geen regel met "is not loaded" in world.log | Met 6.493b-before ervoor (20261230-193037) |
+| TC-6.500 | De imp van een trainer is vriendelijk en van het level van de trainer | handmatig | ⬜ niet uitgevoerd |  |  | D-97: open |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1415,6 +1416,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 | 5e480f15 | hersteld, nog niet bevestigd |
 | D-94 | TC-6.492 | Mislukte het lezen van items, quests of een ander deel bij het inloggen, dan kwam de speler toch binnen en wiste de volgende save die rijen. Gevonden bij de evaluatie van de databasecode en nagespeeld in een test; niet in het spel gezien | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
+| D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded |  | open |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab |  | open |
 
 ## Uitvoeringen

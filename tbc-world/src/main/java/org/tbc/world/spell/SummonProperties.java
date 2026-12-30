@@ -39,12 +39,16 @@ public final class SummonProperties {
     }
 
     private final Set<Integer> guardians = new HashSet<>();
+    private final Set<Integer> siding = new HashSet<>();
     private final Map<Integer, Kind> kinds = new HashMap<>();
     private final Map<Summon, Integer> properties = new HashMap<>();
     /** Property to element: 1 fire, 2 earth, 3 water, 4 air. These four hold for an engine without the file too. */
     private final Map<Integer, Integer> totems = new HashMap<>(Map.of(63, 1, 81, 2, 82, 3, 83, 4));
 
     public void put(int property, int group, int title) {
+        if (group == GROUP_FRIENDLY || group == GROUP_PETS) {
+            siding.add(property);
+        }
         if (group <= GROUP_FRIENDLY && (title == TITLE_PET || title == TITLE_GUARDIAN)) {
             guardians.add(property);
         }
@@ -84,6 +88,16 @@ public final class SummonProperties {
     /** Spell::DoSummonGuardian instead of DoSummonWild: it fights beside its summoner. */
     boolean guardian(int spell, int creature) {
         return guardians.contains(properties.getOrDefault(new Summon(spell, creature), 0));
+    }
+
+    /** Spell::DoSummonPet: one at a time, of the level of its summoner. */
+    boolean pet(int spell, int creature) {
+        return kind(spell, creature) == Kind.PET;
+    }
+
+    /** SUMMON_PROP_GROUP_FRIENDLY and PETS: it takes the faction of its summoner, whether it fights along or not. */
+    boolean sides(int spell, int creature) {
+        return siding.contains(properties.getOrDefault(new Summon(spell, creature), 0));
     }
 
     /** Without the file every creature an NPC summons minds its own business. */

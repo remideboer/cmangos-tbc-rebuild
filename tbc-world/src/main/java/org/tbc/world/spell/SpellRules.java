@@ -121,6 +121,7 @@ public final class SpellRules {
     public final CastPosture posture = new CastPosture();
     public final CastSight sight = new CastSight();
     public final SummonProperties summons = new SummonProperties();
+    public final SummonLevels summonLevels = new SummonLevels();
     public final PetStats pets = new PetStats();
     public final Totems totems = new Totems();
     public final PetSpells petSpells = new PetSpells();
@@ -516,6 +517,7 @@ public final class SpellRules {
         forms.load(c);
         posture.load(c);
         summons.load(c);
+        summonLevels.load(c);
         totems.load(c);
         pets.load(c);
         petSpells.load(c);

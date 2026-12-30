@@ -1,0 +1,10 @@
+# The demons of trainers: spec/05-domain/pets.md, "Pets of NPCs". Login tester35, same password as tester.
+account: tester35
+characters:
+  - name: Newling
+    tests: "6.500"
+    race: human
+    class: warlock
+    level: 1
+    near: {npc: 6373, distance: 8}                        # Dane Winslow, Northshire Abbey
+    zone: 12

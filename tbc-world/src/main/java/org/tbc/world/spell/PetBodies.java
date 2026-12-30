@@ -29,6 +29,9 @@ public final class PetBodies {
     /** Stay above typical spawn lows so a summon GUID does not replace a continent creature. */
     private static final AtomicInteger PET_IDS = new AtomicInteger(10_000);
     private static final int MAX_SUMMONS = 10;
+    /** Who leaves an NPC alone, leaves its pet alone too, and the other way round. */
+    private static final int SHARED_FLAGS = Unit.UNIT_FLAG_IMMUNE_TO_PLAYER | Unit.UNIT_FLAG_IMMUNE_TO_NPC
+            | Unit.UNIT_FLAG_PVP;
     private static final float SUMMON_DISTANCE = 2f;
     private static final float FOLLOW_DISTANCE = 1.5f;
     private static final AtomicInteger CREATURE_LOWS = new AtomicInteger(0x00F00000);
@@ -155,8 +158,8 @@ public final class PetBodies {
 
     /**
      * Effect 28. A player and a companion get a guardian; an NPC gets creatures of their own template and faction,
-     * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner. Anybody can
-     * have a totem.
+     * as many as the effect says, for the duration of the spell. A pet and a guardian take the side and the level of
+     * their summoner. Anybody can have a totem.
      */
     public static void summon(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         GameMap map = engine.effectMap;
@@ -171,13 +174,35 @@ public final class PetBodies {
             SummonEffects.summon(engine, caster, sp.misc());
             return;
         }
-        boolean guardian = sp.effect() == SpellEngine.EFFECT_SUMMON_PET || engine.rules.summons.guardian(sp.id(), sp.misc());
-        creatures(engine, map, caster, sp, Math.min(MAX_SUMMONS, Math.max(1, sp.minDmg())), guardian);
+        SummonProperties kinds = engine.rules.summons;
+        boolean pet = kinds.pet(sp.id(), sp.misc());
+        if (pet && map.scriptStage.summonsOf((Creature) caster).stream().anyMatch(c -> c.entry == sp.misc() && c.alive())) {
+            return;
+        }
+        boolean ofItsLevel = pet || sp.effect() == SpellEngine.EFFECT_SUMMON_PET;
+        boolean guardian = ofItsLevel || kinds.guardian(sp.id(), sp.misc());
+        creatures(engine, map, caster, sp, pet ? 1 : Math.min(MAX_SUMMONS, Math.max(1, sp.minDmg())), guardian, body -> {
+            if (guardian) {
+                engine.rules.summonLevels.apply(body, caster, sp, ofItsLevel);
+                body.setInt(UpdateFields.UNIT_FIELD_FLAGS, body.getInt(UpdateFields.UNIT_FIELD_FLAGS)
+                        | caster.getInt(UpdateFields.UNIT_FIELD_FLAGS) & SHARED_FLAGS);
+            }
+            if (guardian || kinds.sides(sp.id(), sp.misc())) {
+                body.setFaction(caster.faction);
+                body.templateFaction = caster.faction;
+            }
+        });
     }
 
     /** Creatures of their own template around {@code caster}, for the duration of the spell. */
     static void creatures(SpellEngine engine, GameMap map, Unit caster, SpellInfo sp, int count,
             boolean guardian) {
+        creatures(engine, map, caster, sp, count, guardian, body -> { });
+    }
+
+    /** {@code dress} has the last word on a body before anybody sees it. */
+    private static void creatures(SpellEngine engine, GameMap map, Unit caster, SpellInfo sp, int count,
+            boolean guardian, Consumer<Creature> dress) {
         for (int i = 0; i < count; i++) {
             double angle = caster.o + Math.PI * (i + 0.5) * 2 / count;
             Creature body = engine.wiring().objectMgr().spawnCreature(sp.misc(), map.mapId,
@@ -189,6 +214,7 @@ public final class PetBodies {
                 body.guardian = true;
                 body.setFaction(caster.faction);
             }
+            dress.accept(body);
             map.add(body);
             map.scriptStage.summoned(body, Math.max(0, sp.durationMs()));
             caster.setLastSummon(body);

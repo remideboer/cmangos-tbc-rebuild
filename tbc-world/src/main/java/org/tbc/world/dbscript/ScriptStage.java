@@ -4,6 +4,7 @@ import org.tbc.world.ai.EventAi;
 import org.tbc.world.ai.NpcEvents;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
+import org.tbc.world.entity.Guid;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.CreatureCasts;
@@ -102,7 +103,7 @@ public final class ScriptStage {
         }
         for (Iterator<Summon> it = summons.values().iterator(); it.hasNext();) {
             Summon s = it.next();
-            if (s.over(diff)) {
+            if (s.over(diff) || abandoned(map, s.creature)) {
                 it.remove();
                 remove(map, s.creature);
             }
@@ -115,6 +116,16 @@ public final class ScriptStage {
                 t.then.run();
             }
         }
+    }
+
+    /** Pet::Update: out of a fight a guardian leaves once the body of its summoner is gone. */
+    private static boolean abandoned(GameMap map, Creature c) {
+        long summoner = c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY);
+        if (!c.guardian || c.inCombat || Guid.isPlayer(summoner)) {
+            return false;
+        }
+        Creature by = map.creatures.get(summoner);
+        return by == null || by.corpseRemoved;
     }
 
     /** UnitAI::JustSummoned and SummonedCreatureJustDied. */

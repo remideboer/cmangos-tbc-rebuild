@@ -43,6 +43,22 @@ Dismiss command (`COMMAND_DISMISS`): hunter pets ignore it (client uses spell **
 
 Player death: `RemovePet(PET_SAVE_REAGENTS)` (slice 17). Mount / taxi: temporary unsummon (`GetTemporaryUnsummonedPetNumber`); restable as current when landing.
 
+### Pets of NPCs
+
+`spell/PetBodies.summon`, `SummonProperties`, `SummonLevels`; sources `Spell::EffectSummonType`, `DoSummonPet`, `DoSummonGuardian`, `EffectSummonPet`, `Creature::SelectLevel`, `Pet::Update`.
+
+| Called with | Side | Level |
+|---|---|---|
+| effect 28, SummonProperties group 2 (only property 67: Summon Imp 11939 and the like); effect 56 | faction of the NPC | that of the NPC + `EffectMultipleValue`, at least 1 |
+| effect 28, group 1, title pet or guardian (property 61) | faction of the NPC | that of the NPC within MinLevel and MaxLevel; `EffectMultipleValue` only counts when it is not above 0 |
+| effect 28, group 1, another title | faction of the NPC | template |
+| effect 28, group 0 (wild) | template | template |
+
+- `creature_template` cannot be used as it is: Imp Minion 12922 is level 46 and faction 90 there, hostile to everybody, also when a trainer of level 8 calls it.
+- Pets and guardians take PvP and the immunity to players and NPCs from the NPC. They fight whoever the NPC fights.
+- An NPC has one pet of property 67 at a time. Out of a fight a pet or guardian leaves once the body of its NPC is gone.
+- Not built: they stay where they were called and do not walk along with an NPC that moves.
+
 Hunter pet “broken”: empty `SMSG_PET_BROKEN` when loyalty/happiness collapse forces despawn.
 
 ### Living with a hunter pet

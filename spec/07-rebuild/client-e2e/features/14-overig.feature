@@ -3115,3 +3115,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En ik met de nieuwe "Bidder" inlog
       Dan staat er geen brief bij de minimap
       En staat er in logs/world.log geen regel met "is not loaded"
+
+    @TC-6.500 @handmatig @warlock
+    Scenario: De imp van een trainer is vriendelijk en van het level van de trainer
+      Gegeven "Newling" op tester35, level 1, staat in Northshire Abbey bij Dane Winslow
+      Als ik wacht tot de Imp Minion van Dane Winslow verschijnt
+      Dan heeft de imp een groene naam en level 8
+      En valt hij mij niet aan, ook niet als ik naast hem ga staan
+      En staat er na een halve minuut nog steeds precies één imp
