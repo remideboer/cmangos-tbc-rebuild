@@ -3,7 +3,14 @@ package org.tbc.common;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
-/** Little-endian growable buffer. Packed GUID and C-strings as CMaNGOS ByteBuffer. */
+/**
+ * Reads and writes the payload of a packet, field by field: little-endian numbers, packed GUIDs and C-strings, as
+ * CMaNGOS ByteBuffer. It grows on writing, and reading and writing each keep their own position. It does not guard
+ * against reading too far; check {@link #remaining} first when the client chose the length.
+ *
+ * <p>Changes when: a packet needs a field type that is not here yet.
+ * <p>Works with: every packet handler and packet builder of the auth and the world server.
+ */
 public final class WowBuffer {
     private byte[] data;
     private int wpos;
@@ -17,6 +24,7 @@ public final class WowBuffer {
         this.data = new byte[Math.max(16, cap)];
     }
 
+    /** For reading a received payload; works on a copy. */
     public WowBuffer(byte[] raw) {
         this.data = raw.clone();
         this.wpos = raw.length;
@@ -43,6 +51,7 @@ public final class WowBuffer {
         return data[rpos] & 0xFF;
     }
 
+    /** A copy of everything written, whatever has been read of it. */
     public byte[] array() {
         return Arrays.copyOf(data, wpos);
     }
@@ -109,6 +118,7 @@ public final class WowBuffer {
         putU8(0);
     }
 
+    /** A mask byte that tells which of the eight bytes are not zero, then only those bytes. */
     public void putPackedGuid(long guid) {
         int maskPos = wpos;
         putU8(0);
@@ -145,6 +155,7 @@ public final class WowBuffer {
         return a | (b << 8) | (c << 16) | (d << 24);
     }
 
+    /** As {@link #getU32}, but never negative. */
     public long getU32U() {
         return getU32() & 0xFFFFFFFFL;
     }

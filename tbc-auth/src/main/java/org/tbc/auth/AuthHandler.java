@@ -11,6 +11,13 @@ import org.tbc.common.WowBuffer;
 
 import java.net.InetSocketAddress;
 
+/**
+ * The network side of one login connection: collects the incoming bytes, offers them to the session, and keeps what the
+ * session could not use yet, because TCP may deliver half a command.
+ *
+ * <p>Changes when: the transport changes (Netty). What the bytes mean is up to {@link AuthSession}.
+ * <p>Works with: {@link AuthSession} (interprets the bytes), {@link AuthIo} (the way back for its answers).
+ */
 final class AuthHandler extends ChannelInboundHandlerAdapter implements AuthIo {
     private static final Logger log = LoggerFactory.getLogger(AuthHandler.class);
     private final DbPool db;

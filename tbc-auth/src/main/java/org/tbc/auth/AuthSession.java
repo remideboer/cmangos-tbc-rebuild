@@ -17,6 +17,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * The login of one client, from its name to the list of realms: challenge, proof, realm list, or the short way back after
+ * a lost connection. A command that does not fit the current step ends the session. spec/03-protocol/auth-srp6.md
+ *
+ * <p>What it writes to the account row (session key, os, platform) is all that the world server gets from the login.
+ *
+ * <p>Changes when: the login protocol changes; also when the account, ban or realm tables change, because the SQL is in
+ * here too (docs/split-candidates.md).
+ * <p>Works with: {@link Srp6} (checks the password), {@link AuthIo} (carries the answers), {@link DbPool} (accounts, bans
+ * and realms), {@link Codes} (commands and refusals).
+ */
 final class AuthSession {
     private static final Logger log = LoggerFactory.getLogger(AuthSession.class);
     private static final SecureRandom RNG = new SecureRandom();
@@ -47,6 +58,7 @@ final class AuthSession {
         this.handler = handler;
     }
 
+    /** Handles every complete command in {@code in}, and leaves the position at the start of one that is not complete. */
     void onBytes(WowBuffer in) {
         while (in.remaining() > 0 && status != ST_CLOSED) {
             int start = in.rpos();

@@ -3,10 +3,18 @@ package org.tbc.common;
 import java.math.BigInteger;
 import java.util.Arrays;
 
-/** Little-endian unsigned integers matching CMaNGOS BigNumber AsByteArray / SetBinary. */
+/**
+ * Converts large unsigned numbers between {@link BigInteger}, the little-endian bytes of the wire and the
+ * big-endian hex of the account table. Matches CMaNGOS BigNumber AsByteArray / SetBinary.
+ *
+ * <p>Changes when: the notation of keys and verifiers on the wire or in the database changes.
+ * <p>Works with: {@link Srp6} (does the arithmetic), {@code AuthSession} and {@code AccountService} (the hex in the
+ * database).
+ */
 public final class Bn {
     private Bn() {}
 
+    /** Always {@code size} bytes: padded with zeros, and cut off without a warning if the number is larger. */
     public static byte[] toLe(BigInteger n, int size) {
         byte[] be = n.toByteArray();
         int start = 0;
@@ -71,6 +79,7 @@ public final class Bn {
         return toHex(be);
     }
 
+    /** The reverse of {@link #leToBeHex}; null for a column that is empty. */
     public static byte[] beHexToLe(String hex, int size) {
         if (hex == null || hex.isEmpty()) {
             return null;
@@ -78,6 +87,7 @@ public final class Bn {
         return toLe(fromHex(hex.trim()), size);
     }
 
+    /** Bytes in the order in which they are written; unlike {@link #beHexToLe} it reverses nothing. */
     public static byte[] fromHexBytes(String hex) {
         String h = hex.replace(" ", "");
         byte[] out = new byte[h.length() / 2];

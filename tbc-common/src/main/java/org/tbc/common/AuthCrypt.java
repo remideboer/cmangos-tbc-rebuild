@@ -1,6 +1,15 @@
 package org.tbc.common;
 
-/** TBC AuthCrypt: HMAC-SHA1 mixer, not RC4. spec/03-protocol/world-framing-and-crypt.md */
+/**
+ * Encrypts and decrypts the headers of world packets once the client has logged in; payloads stay readable. The TBC
+ * variant: an HMAC-SHA1 mixer, not RC4. spec/03-protocol/world-framing-and-crypt.md
+ *
+ * <p>Every header depends on the one before it, and there is no lock inside. Headers must therefore leave in the order
+ * in which they were encrypted, or the client reads nonsense from there on.
+ *
+ * <p>Changes when: the header encryption of the client changes.
+ * <p>Works with: {@link Sha1} (derives the key), {@code WorldSocket} (holds one per connection, and the lock).
+ */
 public final class AuthCrypt {
     public static final byte[] RECV_SEED = Bn.fromHexBytes("38A78315F8922530719867B18C04E2AA");
     public static final int CRYPTED_SEND_LEN = 4;
@@ -13,6 +22,7 @@ public final class AuthCrypt {
     private int recvJ;
     private boolean initialized;
 
+    /** Starts the encryption with the session key of the login. Before this every call leaves the data as it is. */
     public void init(byte[] k40) {
         this.key = Sha1.hmacSha1(RECV_SEED, k40);
         this.sendI = this.sendJ = this.recvI = this.recvJ = 0;

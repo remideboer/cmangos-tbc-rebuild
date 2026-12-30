@@ -6,10 +6,17 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** CMaNGOS-style key = value, with env prefix Realmd_ / Mangosd_. */
+/**
+ * The settings of one server, read once from a CMaNGOS-style file of {@code key = value} lines. An environment variable
+ * with the prefix (Realmd_ or Mangosd_) wins over the file; Docker sets the servers up that way.
+ *
+ * <p>Changes when: the way settings are written or overridden changes. What a setting means is up to its reader.
+ * <p>Works with: {@code AuthMain} and {@code WorldMain} (load it at the start), {@link DbPool} (takes a {@link DbInfo}).
+ */
 public final class Conf {
     private final Map<String, String> values = new LinkedHashMap<>();
 
+    /** A file that is missing counts as empty. {@code envPrefix} null leaves the environment out. */
     public static Conf load(Path file, String envPrefix) throws IOException {
         Conf c = new Conf();
         if (file != null && Files.exists(file)) {
@@ -61,6 +68,7 @@ public final class Conf {
         return DbInfo.parse(get(key, "127.0.0.1;3306;mangos;mangos;tbcrealmd"));
     }
 
+    /** One database, from the CMaNGOS notation {@code host;port;user;password;database}. */
     public record DbInfo(String host, int port, String user, String password, String database) {
         public static DbInfo parse(String s) {
             String[] p = s.split(";");

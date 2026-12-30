@@ -6,6 +6,12 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+/**
+ * The open connections to one database. Whoever takes one with {@link #get} closes it to give it back.
+ *
+ * <p>Changes when: the connection pool or its size changes.
+ * <p>Works with: {@link Conf.DbInfo} (where the database is), and every class that runs SQL.
+ */
 public final class DbPool implements AutoCloseable {
     private final HikariDataSource ds;
 

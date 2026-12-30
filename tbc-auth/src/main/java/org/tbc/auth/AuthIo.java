@@ -1,11 +1,15 @@
 package org.tbc.auth;
 
-/** Bytes out of an auth TCP session. AuthHandler is the Netty impl. */
+/**
+ * What {@link AuthSession} needs of its connection. It keeps Netty out of the login logic; {@link AuthHandler} is the
+ * real one.
+ */
 interface AuthIo {
     String remoteIp();
 
     void send(byte[] data);
 
+    /** Closes only after the data has left, so the client still sees why it was refused. */
     void sendAndClose(byte[] data);
 
     void close();

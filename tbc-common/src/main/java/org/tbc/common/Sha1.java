@@ -6,9 +6,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
+/** SHA-1 and HMAC-SHA1 in one call, as the login and the header encryption of the 8606 client need them. */
 public final class Sha1 {
     private Sha1() {}
 
+    /** Hash of the parts, one after the other. */
     public static byte[] hash(byte[]... parts) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-1");
@@ -21,6 +23,7 @@ public final class Sha1 {
         }
     }
 
+    /** Despite the name it encodes as ASCII: any other character is hashed as a question mark. */
     public static byte[] hashUtf8(String s) {
         return hash(s.getBytes(StandardCharsets.US_ASCII));
     }

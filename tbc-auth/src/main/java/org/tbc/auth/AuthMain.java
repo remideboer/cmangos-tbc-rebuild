@@ -13,6 +13,13 @@ import org.tbc.common.DbPool;
 
 import java.nio.file.Path;
 
+/**
+ * Starts the login server: reads the settings, opens the database and listens for clients until the process ends.
+ *
+ * <p>Changes when: the login server needs something else at its start.
+ * <p>Works with: {@link Conf} (conf/realmd.conf), {@link DbPool} (accounts and realms), {@link AuthHandler} (one per
+ * connection).
+ */
 public final class AuthMain {
     private static final Logger log = LoggerFactory.getLogger(AuthMain.class);
 

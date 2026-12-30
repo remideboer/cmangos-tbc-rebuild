@@ -1,5 +1,12 @@
 package org.tbc.common;
 
+/**
+ * Numbers that both servers send to the client: login results, character results and the commands of the login.
+ * The opcodes of the world are in {@code Opcodes}; only SMSG_CAST_RESULT is here as well. spec/03-protocol/enums.md
+ *
+ * <p>Changes when: a server starts to send a result that is not in the list yet.
+ * <p>Works with: {@code AuthSession}, {@code WorldSession} and {@code CharacterHandler} (answer with these numbers).
+ */
 public final class Codes {
     private Codes() {}
 
