@@ -41,7 +41,7 @@ For who walks with the walk key. The default of 2.5 is that of 2.4.3, and then t
 
 Settings tab, "Speed in yards per second (next world start)": two fields with steps of 0.25. A number within the limits is
 written to `conf/local-mangosd.conf` at once; anything else is not, and the field goes back to the last good number. The
-running field is grey while the checkbox "Calm running speed out of combat" is off, because then the character runs at 7. The
+running field is grey while the checkbox "Custom running speed" is off, because then the character runs at 7. The
 server keeps to the same limits for a file that was changed by hand.
 
 ## Keeping step

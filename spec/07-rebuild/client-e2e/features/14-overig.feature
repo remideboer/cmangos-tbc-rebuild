@@ -2975,7 +2975,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.463 @handmatig
     Scenario: Het vinkje voor rustiger rennen uit
-      Gegeven het vinkje "Calm running speed out of combat" staat uit en de worldserver is opnieuw gestart
+      Gegeven het vinkje "Custom running speed" staat uit en de worldserver is opnieuw gestart
       Als ik met "Stroller" op tester31 ten noorden van Goldshire ren
       Dan ren ik op de volle snelheid van 2.4.3
 
@@ -2985,7 +2985,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staan er twee velden: lopen op 2.50 en rennen op 7.00
       Als ik lopen op 4.00 zet en rennen op 6.00, en de launcher opnieuw open
       Dan staan die waarden er nog
-      Als ik het vinkje "Calm running speed out of combat" uitzet
+      Als ik het vinkje "Custom running speed" uitzet
       Dan is het veld voor rennen grijs en dat voor lopen niet
 
     @TC-6.482 @handmatig

@@ -16,7 +16,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-/** How fast a character walks, and runs out of combat, on the Settings tab. docs/features/calm-pace.md */
+/** How fast a character walks and runs, on the Settings tab. docs/features/calm-pace.md */
 final class SpeedPanel extends JPanel {
     static final String WALK = "CalmPace.WalkSpeed";
     static final String RUN = "CalmPace.Speed";
@@ -40,9 +40,9 @@ final class SpeedPanel extends JPanel {
         run = field(RUN, 7, SLOWEST_RUN, FASTEST_RUN);
         add(new JLabel("Walking (1 to 4.5)"));
         add(walk);
-        add(new JLabel("Running out of combat (4.5 to 7)"));
+        add(new JLabel("Running (4.5 to 7)"));
         add(run);
-        add(new JLabel("In combat you run at 7."));
+        add(new JLabel("The same in combat; 7 is the normal run."));
     }
 
     private JSpinner field(String key, double otherwise, double least, double most) {
