@@ -10,7 +10,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.effects.PetEffects;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -38,7 +38,7 @@ class TamedBeastReturnsTest extends NpcScriptFixture {
     /** TP-SL34-1146 */
     @Test
     void anotherOneStandsThereAfterTheRespawnTime() {
-        WowClientDouble friend = enter(new World.Account(2, "SECOND", new byte[40], 0, 1, "Win", "x86"), "Friend", 1);
+        WowClientDouble friend = enter(new Account(2, "SECOND", new byte[40], 0, 1, "Win", "x86"), "Friend", 1);
         Player other = friend.session().player();
         other.relocate(p.x, p.y, p.z, 0);
         map.reindex(other, other.x, other.y);

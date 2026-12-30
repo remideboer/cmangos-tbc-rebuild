@@ -20,6 +20,8 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -33,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL10-029..042 — Shadowfang Keep as the 8606 client is told about it. spec/05-domain/scripts/shadowfang-keep.md */
 class ShadowfangKeepInstanceTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int ENTER = 145;
     private static final float X = -228.19f;
     private static final float Y = 2111.41f;
@@ -510,7 +512,7 @@ class ShadowfangKeepInstanceTest {
     }
 
     private void leaveAndReturn() {
-        world.teleport(p, 0, -233f, 1567f, 76f, 0f);
+        Teleports.teleport(world, p, 0, -233f, 1567f, 76f, 0f);
         client.worldportAck(world);
         assertEquals(0, p.mapId);
         enter();

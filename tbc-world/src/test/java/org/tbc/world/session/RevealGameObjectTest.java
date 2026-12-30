@@ -10,6 +10,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -21,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /** A chest spawn beside the player is created with the template display and type. */
 class RevealGameObjectTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int DISPLAY = 269;
     private static final int ENTRY = 1618;
 

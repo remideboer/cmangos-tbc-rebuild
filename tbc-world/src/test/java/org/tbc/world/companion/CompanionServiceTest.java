@@ -2,6 +2,7 @@ package org.tbc.world.companion;
 
 import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
@@ -9,6 +10,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -22,9 +24,8 @@ import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.Waypoint;
-import org.tbc.world.combat.MeleeReach;
-import org.tbc.world.loot.CorpseLoot;
 import org.tbc.world.spell.SpellInfo;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,8 +48,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-COMP-001..009 — offline-character companion (gated CompanionConfig).
  */
 class CompanionServiceTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @BeforeEach
     void resetConfig() {
@@ -194,7 +195,7 @@ class CompanionServiceTest {
         assertEquals(timestamp, u32le(ownerReply, 4 + "Acantha".length() + 1));
         assertEquals(timestamp, owner.pet.nameTimestamp);
 
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         observer.last.clear();
         petNameQuery(observer, world, petNumber, body.guid);
@@ -1448,7 +1449,7 @@ class CompanionServiceTest {
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.companions.summon(world, owner, "Alt");
         Creature body = owner.companion.worldBody();
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -1502,7 +1503,7 @@ class CompanionServiceTest {
         body.y = owner.y;
         body.z = owner.z;
 
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -1658,7 +1659,7 @@ class CompanionServiceTest {
         body.y = owner.y;
         body.z = owner.z;
 
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -1867,7 +1868,7 @@ class CompanionServiceTest {
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.companions.summon(world, owner, "Alt");
         Creature body = owner.companion.worldBody();
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -1905,7 +1906,7 @@ class CompanionServiceTest {
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.companions.summon(world, owner, "Alt");
         Creature body = owner.companion.worldBody();
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -1939,7 +1940,7 @@ class CompanionServiceTest {
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.companions.summon(world, owner, "Alt");
         Creature body = owner.companion.worldBody();
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -1978,7 +1979,7 @@ class CompanionServiceTest {
         world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.companions.summon(world, owner, "Alt");
         Creature body = owner.companion.worldBody();
-        Sink observer = login(world, new World.Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
+        Sink observer = login(world, new Account(2, "OBSERVER", new byte[40], 0, 1, "Win", "x86"),
                 "Observer");
         Player obs = observer.session.player();
         float ox = obs.x;
@@ -2710,7 +2711,7 @@ class CompanionServiceTest {
         body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         body.setHealth(200);
 
-        Sink mateSink = login(world, new World.Account(2, "MATE", new byte[40], 0, 1, "Win", "x86"), "Mate");
+        Sink mateSink = login(world, new Account(2, "MATE", new byte[40], 0, 1, "Win", "x86"), "Mate");
         Player mate = mateSink.session.player();
         float ox = mate.x;
         float oy = mate.y;
@@ -3410,7 +3411,7 @@ class CompanionServiceTest {
         return login(world, ACC, name);
     }
 
-    private static Sink login(World world, World.Account account, String name) {
+    private static Sink login(World world, Account account, String name) {
         Sink sink = new Sink();
         WorldSession s = new WorldSession(sink, account.id());
         s.injectAccount(account);

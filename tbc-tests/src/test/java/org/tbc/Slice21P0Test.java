@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.GuildBankHandler;
 import org.tbc.world.session.GuildHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL21-* from guild.md / group.md */
 class Slice21P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl21GuildQueryResponse() {
@@ -109,7 +110,7 @@ class Slice21P0Test {
         World world = World.inMemory();
         WowClientDouble a = login(world, "Owner");
         WowClientDouble b = new WowClientDouble();
-        b.connect(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
+        b.connect(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
         Player pb = world.characters.create(2, "Signer", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         b.login(world, pb.guid);
         Player owner = a.session().player();
@@ -929,7 +930,7 @@ class Slice21P0Test {
 
     private static WowClientDouble loginOther(World world, String name) {
         WowClientDouble client = new WowClientDouble();
-        client.connect(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
+        client.connect(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
         Player created = world.characters.create(2, name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         return client;

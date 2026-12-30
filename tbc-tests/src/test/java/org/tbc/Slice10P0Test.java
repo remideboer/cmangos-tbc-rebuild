@@ -3,6 +3,8 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -12,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Slice 10 P0 wire: dungeon difficulty C2S (instance.md). */
 class Slice10P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
-    private static final World.Account ACC_GM =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC_GM =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl10SetDungeonDifficultyWhenHeroicShouldEchoMode() {
@@ -50,7 +52,7 @@ class Slice10P0Test {
             client.areaTrigger(world, 2230);
             client.worldportAck(world);
             assertEquals(389, p.mapId);
-            world.teleport(p, 0, -8949f, -132f, 83f, 0f);
+            Teleports.teleport(world, p, 0, -8949f, -132f, 83f, 0f);
             client.resetInstances(world);
         }
         assertEquals(5, p.enteredInstances.size());

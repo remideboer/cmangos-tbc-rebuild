@@ -168,7 +168,7 @@ public final class GameEventMgr {
     }
 
     private static List<GameMap> placed(World world) {
-        return world.maps().stream().filter(map -> map.spawnsPlaced).toList();
+        return world.maps.all().stream().filter(map -> map.spawnsPlaced).toList();
     }
 
     public boolean isActive(int eventId) {

@@ -6,6 +6,7 @@ import org.tbc.world.CrossFaction;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.ChannelHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -15,10 +16,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL19-* from spec/03-protocol/packets/chat.md */
 class Slice19P0Test {
-    private static final World.Account ACC_A =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_A =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl19YouJoined() {
@@ -196,7 +197,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_SET_OWNER, noName.array());
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_SET_OWNER, setOwnerPayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -254,7 +255,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_UNMODERATOR, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_UNMODERATOR, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -315,7 +316,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_MUTE, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_MUTE, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -367,7 +368,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_UNMUTE, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_UNMUTE, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -410,7 +411,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_INVITE, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_INVITE, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -443,7 +444,7 @@ class Slice19P0Test {
         assertEquals("MyChan", already.getCString());
         assertEquals(b.session().player().guid, already.getU64());
 
-        WowClientDouble horde = login(world, new World.Account(4, "HORDE", new byte[40], 3, 1, "Win", "x86"), "Grunt", 2);
+        WowClientDouble horde = login(world, new Account(4, "HORDE", new byte[40], 3, 1, "Win", "x86"), "Grunt", 2);
         a.clear();
         horde.clear();
         CrossFaction.setEnabled(false);
@@ -474,7 +475,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_KICK, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_KICK, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -541,7 +542,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_BAN, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_BAN, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -603,7 +604,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_UNBAN, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_UNBAN, namePayload("MyChan", "Wavee"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -660,7 +661,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_ANNOUNCEMENTS, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_ANNOUNCEMENTS, channelOnly("MyChan"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -708,7 +709,7 @@ class Slice19P0Test {
         a.handle(world, Opcodes.CMSG_CHANNEL_MODERATE, new byte[0]);
         assertFalse(a.saw(Opcodes.SMSG_CHANNEL_NOTIFY));
 
-        WowClientDouble outsider = login(world, new World.Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
+        WowClientDouble outsider = login(world, new Account(3, "OUT", new byte[40], 3, 1, "Win", "x86"), "Outsider");
         outsider.clear();
         outsider.handle(world, Opcodes.CMSG_CHANNEL_MODERATE, channelOnly("MyChan"));
         WowBuffer notMember = new WowBuffer(lastPayload(outsider, Opcodes.SMSG_CHANNEL_NOTIFY));
@@ -774,11 +775,11 @@ class Slice19P0Test {
         return join;
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name) {
+    private static WowClientDouble login(World world, Account acc, String name) {
         return login(world, acc, name, 1);
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name, int race) {
+    private static WowClientDouble login(World world, Account acc, String name, int race) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, race, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

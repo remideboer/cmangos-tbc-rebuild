@@ -67,7 +67,7 @@ final class ChargeProcs {
 
     private static void act(World world, GameMap m, Unit holder, Unit.Aura aura, int amount) {
         boolean mends = kind(world, aura.spellId()) == AuraEngine.SPELL_AURA_RAID_PROC_FROM_CHARGE_WITH_VALUE;
-        Unit caster = world.unitByGuid(m, aura.casterGuid());
+        Unit caster = world.maps.unitByGuid(m, aura.casterGuid());
         Optional<Unit> next = aura.stacks() <= 1 || caster == null ? Optional.empty()
                 : next(world, m, holder, aura.spellId(), mends);
         holder.chargeProc = null;

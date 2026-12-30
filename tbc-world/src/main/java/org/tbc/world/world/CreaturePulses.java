@@ -58,7 +58,7 @@ final class CreaturePulses {
             case CASTER, FRIEND -> CreatureCasts.send(world, map, holder, holder, second);
             case ENEMY, UNIT, RANDOM_SIDE, CHANNEL_TARGET -> {
                 Unit at = NpcChannel.target(world, map, c);
-                at = at == null && aim != CHANNEL_TARGET ? world.unitByGuid(map, c.victim) : at;
+                at = at == null && aim != CHANNEL_TARGET ? world.maps.unitByGuid(map, c.victim) : at;
                 if (at != null && at.alive()) {
                     CreatureCasts.send(world, map, c, at, second);
                 }

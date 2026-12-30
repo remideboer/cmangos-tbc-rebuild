@@ -22,6 +22,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.PetCare;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Teleports;
 
 import java.util.List;
 
@@ -243,7 +244,7 @@ class CompanionHearthstoneTest extends NpcScriptFixture {
     /** TP-SL34-956: any other journey to another map still sends them home. */
     @Test
     void otherJourneys() {
-        world.teleport(p, KALIMDOR, INN_X, INN_Y, INN_Z, 0f);
+        Teleports.teleport(world, p, KALIMDOR, INN_X, INN_Y, INN_Z, 0f);
         assertEquals(0, CompanionService.companionCount(p));
     }
 
@@ -319,7 +320,7 @@ class CompanionHearthstoneTest extends NpcScriptFixture {
     @Test
     void outOfADungeon() {
         world.companions.dismiss(world, p);
-        world.teleport(p, DEADMINES, -16f, -383f, 62f, 0f);
+        Teleports.teleport(world, p, DEADMINES, -16f, -383f, 62f, 0f);
         client.handle(world, Opcodes.MSG_MOVE_WORLDPORT_ACK, new byte[0]);
         GameMap copy = here();
         assertTrue(p.instanceId != 0);

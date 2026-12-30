@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.AuraRemoval;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 /**
@@ -48,7 +49,7 @@ final class AreaTriggerHandler {
             s.send(Opcodes.SMSG_TRANSFER_ABORTED, abort.array());
             return;
         }
-        world.teleport(player, at.map(), at.x(), at.y(), at.z(), at.o());
+        Teleports.teleport(world, player, at.map(), at.x(), at.y(), at.z(), at.o());
     }
 
     /** BattleGroundWS::HandleAreaTrigger → ProcessPlayerFlagScoreEvent. */

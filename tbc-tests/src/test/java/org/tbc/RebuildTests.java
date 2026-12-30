@@ -16,7 +16,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.gm.GmCommands;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.AddonInfo;
 import org.tbc.world.net.wow8606.MovementInfo;
@@ -31,8 +30,8 @@ import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -174,7 +173,7 @@ class TpInvTest {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "P", new byte[40], 0, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "P", new byte[40], 0, 1, "Win", "x86"));
         s.handle(w, Opcodes.CMSG_WARDEN_DATA, new byte[]{1});
         assertTrue(sink.opcodes.isEmpty());
     }
@@ -201,7 +200,7 @@ class SliceTests {
 
     private WorldSession loggedIn(World w, CaptureSink sink, String name, int gm) {
         WorldSession s = new WorldSession(sink, 0x11111111);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], gm, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], gm, 1, "Win", "x86"));
         Player p = w.characters.create(1, name, 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         assertNotNull(p);
         WowBuffer g = new WowBuffer(8);
@@ -280,7 +279,7 @@ class SliceTests {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         WowBuffer create = new WowBuffer(32);
         create.putCString("Warone");
         create.putU8(1);
@@ -306,7 +305,7 @@ class SliceTests {
         w.objectMgr.createItems.put((int) ObjectMgr.key(1, 1), List.of(new CreateItem(25, 1)));
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         Player p = w.characters.create(1, "Geared", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         assertNotNull(p);
         Item sword = p.itemAt(0, 15);
@@ -676,7 +675,7 @@ class SliceTests {
     void tpSl02OsReject() {
         World w = World.inMemory();
         byte[] k = new byte[40];
-        w.testAccounts.put("LINUSER", new World.Account(2, "LINUSER", k, 0, 1, "Lin", "x86"));
+        w.accounts.testAccounts.put("LINUSER", new Account(2, "LINUSER", k, 0, 1, "Lin", "x86"));
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 5);
         WowBuffer in = authSession("LINUSER", 5, k, true);
@@ -692,7 +691,7 @@ class SliceTests {
         Srp6.Session sess = Srp6.serverChallenge(v.salt(), v.vLe());
         Srp6.Client c = Srp6.clientRespond("PLAYER", "PLAYER", v.salt(), sess.bPubLe);
         Srp6.serverSessionKey(sess, c.aPubLe);
-        w.testAccounts.put("PLAYER", new World.Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
+        w.accounts.testAccounts.put("PLAYER", new Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
         CaptureSink sink = new CaptureSink();
         int seed = 99;
         WorldSession s = new WorldSession(sink, seed);

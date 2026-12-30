@@ -9,7 +9,6 @@ import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Creature;
@@ -18,6 +17,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Slice 35 — classless character mode (ChrClasses id 6).
  */
 class Slice35P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
 
     @AfterEach
     void resetConfig() {
@@ -1135,7 +1135,7 @@ class Slice35P0Test {
         assertEquals(HeroClassUnlock.QUEST_HEROS_FIRST_LESSON, hero.questLogId[0]);
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(2, "WAR", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(2, "WAR", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warquest", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -1373,7 +1373,7 @@ class Slice35P0Test {
         assertTrue(p2.rewardedQuests.contains(HeroClassUnlock.QUEST_RALLY_THE_LINE));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(3, "WAR2", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(3, "WAR2", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warrally", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -1556,7 +1556,7 @@ class Slice35P0Test {
         assertFalse(sawAura, "Devotion Aura gated on 90006");
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(4, "WAR3", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(4, "WAR3", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warvow", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -1725,7 +1725,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_PALADIN));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(5, "WAR4", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(5, "WAR4", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warmark", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -1929,7 +1929,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_HUNTER));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(6, "WAR5", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(6, "WAR5", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warquiet", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -2106,7 +2106,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_ROGUE));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(7, "WAR6", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(7, "WAR6", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warmj", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -2279,7 +2279,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_PRIEST));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(8, "WAR7", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(8, "WAR7", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warspark", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -2452,7 +2452,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_MAGE));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(9, "WAR8", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(9, "WAR8", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warbound", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -2628,7 +2628,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_WARLOCK));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(10, "WAR9", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(10, "WAR9", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Warelem", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);
@@ -2804,7 +2804,7 @@ class Slice35P0Test {
         assertFalse(HeroClassUnlock.trainerClassUnlocked(p, Player.CLASS_SHAMAN));
 
         WowClientDouble warClient = new WowClientDouble();
-        World.Account warAcc = new World.Account(11, "WAR10", new byte[40], 0, 1, "Win", "x86");
+        Account warAcc = new Account(11, "WAR10", new byte[40], 0, 1, "Win", "x86");
         warClient.connect(warAcc);
         Player warCreated = world.characters.create(warAcc.id(), "Wargrove", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         warClient.login(world, warCreated.guid);

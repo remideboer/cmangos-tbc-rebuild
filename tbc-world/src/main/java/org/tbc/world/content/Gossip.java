@@ -5,6 +5,7 @@ import static org.tbc.world.content.Content.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;

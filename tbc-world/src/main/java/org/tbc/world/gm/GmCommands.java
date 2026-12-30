@@ -2,6 +2,7 @@ package org.tbc.world.gm;
 
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import java.util.HashMap;
@@ -148,14 +149,14 @@ public final class GmCommands {
                 if (parts.length < 2) {
                     yield "Usage: .appear Name";
                 }
-                Player t = world.playerByName(parts[1]);
+                Player t = world.maps.playerByName(parts[1]);
                 if (t == null) {
                     yield "Player not found.";
                 }
                 if (lowerSecurity && t.gmLevel >= p.gmLevel) {
                     yield "You cannot appear to a player of equal or higher security.";
                 }
-                world.teleport(p, t.mapId, t.x, t.y, t.z, t.o);
+                Teleports.teleport(world, p, t.mapId, t.x, t.y, t.z, t.o);
                 yield "Appearing.";
             }
             case "additem" -> {
@@ -191,7 +192,7 @@ public final class GmCommands {
                 float y = Float.parseFloat(parts[2]);
                 float z = Float.parseFloat(parts[3]);
                 int mapId = parts.length >= 5 ? Integer.parseInt(parts[4]) : p.mapId;
-                world.teleport(p, mapId, x, y, z, p.o);
+                Teleports.teleport(world, p, mapId, x, y, z, p.o);
                 yield "Teleported.";
             }
             default -> "Unknown command.";

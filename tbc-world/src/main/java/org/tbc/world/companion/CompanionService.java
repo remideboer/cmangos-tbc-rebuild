@@ -226,7 +226,7 @@ public final class CompanionService {
             if (Guid.low(listed.guid) == Guid.low(owner.guid)) {
                 continue;
             }
-            if (world.playerByName(listed.name) != null || listed.online) {
+            if (world.maps.playerByName(listed.name) != null || listed.online) {
                 continue;
             }
             if (listed.ghost || !listed.alive()) {
@@ -275,7 +275,7 @@ public final class CompanionService {
         if (Guid.low(listed.guid) == Guid.low(owner.guid)) {
             return ERR_SELF;
         }
-        if (world.playerByName(listed.name) != null || listed.online) {
+        if (world.maps.playerByName(listed.name) != null || listed.online) {
             return ERR_ONLINE;
         }
         if (slotOfSource(owner, listed.guid) >= 0) {
@@ -859,7 +859,7 @@ public final class CompanionService {
         if (ownerGuid == 0 || world == null) {
             return;
         }
-        Player owner = world.playerByGuid(ownerGuid);
+        Player owner = world.maps.playerByGuid(ownerGuid);
         if (owner == null) {
             return;
         }

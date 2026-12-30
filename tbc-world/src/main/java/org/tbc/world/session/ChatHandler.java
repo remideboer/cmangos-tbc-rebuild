@@ -81,7 +81,7 @@ public final class ChatHandler {
             s.send(Opcodes.SMSG_MESSAGECHAT, pkt);
             Broadcaster.nearby(world.map(player.mapId, player.instanceId), player, range, Opcodes.SMSG_MESSAGECHAT, pkt);
         } else if (type == 0x07) {
-            Player to = world.playerByName(target);
+            Player to = world.maps.playerByName(target);
             if (to != null && to.session != null) {
                 to.session.send(Opcodes.SMSG_MESSAGECHAT,
                         ChatHandler.chatPacket(0x07, lang, player.guid, to.guid, msg, 0));
@@ -144,7 +144,7 @@ public final class ChatHandler {
 
     public static void nameQuery(WorldSession s, World world, WowBuffer in) {
         long guid = in.getU64();
-        Player p = world.playerByGuid(guid);
+        Player p = world.maps.playerByGuid(guid);
         if (p == null && s.player() != null && s.player().guid == guid) {
             p = s.player();
         }

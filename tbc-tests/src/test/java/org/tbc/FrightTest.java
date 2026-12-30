@@ -14,6 +14,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Teleports;
 
 import java.util.List;
 
@@ -128,7 +129,7 @@ class FrightTest extends NpcScriptFixture {
     void deathEndsTheRunAndATeleportMovesIt() {
         scare(p, AuraEngine.SPELL_AURA_MOD_FEAR);
         watch(p, 1_000);
-        world.teleport(p, p.mapId, homeX + 200, homeY, p.z, 0f);
+        Teleports.teleport(world, p, p.mapId, homeX + 200, homeY, p.z, 0f);
         watch(p, 1_000);
         assertTrue(p.x > homeX + 150, "runs on from there");
         client.clear();

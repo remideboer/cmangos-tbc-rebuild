@@ -156,7 +156,7 @@ public final class ChannelHandler {
             return;
         }
         Long ownerGuid = world.channels.owner(name);
-        Player owner = ownerGuid != null ? world.playerByGuid(ownerGuid) : p;
+        Player owner = ownerGuid != null ? world.maps.playerByGuid(ownerGuid) : p;
         String ownerName = owner != null && owner.name != null && !owner.name.isEmpty() ? owner.name : "Nobody";
         WowBuffer n = new WowBuffer(64);
         n.putU8(CHANNEL_OWNER);
@@ -183,7 +183,7 @@ public final class ChannelHandler {
             notify(s, NOT_OWNER, channel);
             return;
         }
-        Player target = world.playerByName(targetName);
+        Player target = world.maps.playerByName(targetName);
         if (target == null || target.session == null || !isMember(world, channel, target)) {
             WowBuffer n = new WowBuffer(64);
             n.putU8(PLAYER_NOT_FOUND);
@@ -194,7 +194,7 @@ public final class ChannelHandler {
         }
         world.channels.setOwner(channel, target.guid);
         int members = 0;
-        for (Player m : world.playersOnline()) {
+        for (Player m : world.maps.playersOnline()) {
             if (m.session != null && isMember(world, channel, m)) {
                 members++;
             }
@@ -222,7 +222,7 @@ public final class ChannelHandler {
 
     /** SMSG_CHANNEL_NOTIFY to every online member of the channel. */
     private static void broadcast(World world, String channel, byte[] pkt) {
-        for (Player m : world.playersOnline()) {
+        for (Player m : world.maps.playersOnline()) {
             if (m.session != null && isMember(world, channel, m)) {
                 m.session.send(Opcodes.SMSG_CHANNEL_NOTIFY, pkt);
             }
@@ -262,7 +262,7 @@ public final class ChannelHandler {
             notify(s, NOT_MEMBER, channel);
             return;
         }
-        Player target = world.playerByName(targetName);
+        Player target = world.maps.playerByName(targetName);
         if (target == null || target.session == null) {
             WowBuffer n = new WowBuffer(64);
             n.putU8(PLAYER_NOT_FOUND);
@@ -332,7 +332,7 @@ public final class ChannelHandler {
             notify(s, NOT_MODERATOR, channel);
             return;
         }
-        Player target = world.playerByName(targetName);
+        Player target = world.maps.playerByName(targetName);
         if (target == null || target.session == null || !isMember(world, channel, target)) {
             WowBuffer n = new WowBuffer(64);
             n.putU8(PLAYER_NOT_FOUND);
@@ -376,7 +376,7 @@ public final class ChannelHandler {
             notify(s, NOT_MODERATOR, channel);
             return;
         }
-        Player target = world.playerByName(targetName);
+        Player target = world.maps.playerByName(targetName);
         if (target == null) {
             WowBuffer n = new WowBuffer(64);
             n.putU8(PLAYER_NOT_FOUND);
@@ -473,7 +473,7 @@ public final class ChannelHandler {
             notify(s, NOT_MODERATOR, channel);
             return;
         }
-        Player target = world.playerByName(targetName);
+        Player target = world.maps.playerByName(targetName);
         if (target == null || target.session == null || !isMember(world, channel, target)) {
             WowBuffer n = new WowBuffer(64);
             n.putU8(PLAYER_NOT_FOUND);

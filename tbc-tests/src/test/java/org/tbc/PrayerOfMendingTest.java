@@ -11,7 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -38,7 +38,7 @@ class PrayerOfMendingTest extends NpcScriptFixture {
         spell(STARE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_RAID_PROC_FROM_CHARGE, 0, 0, 20f);
         spell(STARE_HARM, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 70, 0, 100f);
         p.spells.add(PRAYER);
-        mate = enter(new World.Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1).session().player();
+        mate = enter(new Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1).session().player();
         mate.x = p.x + 5;
         mate.y = p.y;
         mate.z = p.z;

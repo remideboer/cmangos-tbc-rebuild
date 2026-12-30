@@ -11,6 +11,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.file.Files;
@@ -28,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** HunterBeastControlSpells: grant 1515/6991/2641/1462/883 when on; never unlearn when off. */
 class HunterBeastControlTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int[] BEAST = {
             HunterBeastControl.TAME_BEAST,
             HunterBeastControl.FEED_PET,

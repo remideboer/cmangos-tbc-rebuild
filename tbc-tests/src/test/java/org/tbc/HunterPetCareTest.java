@@ -20,8 +20,8 @@ import org.tbc.world.spell.PetCare;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.effects.PetEffects;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.StockPets;
-import org.tbc.world.world.World;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -382,7 +382,7 @@ class HunterPetCareTest extends NpcScriptFixture {
     void aHunterNamesABeastOnceAndEverybodyKnowsTheName() {
         world.spells.rules.petCare.putFamily(BOARS, "Porker");
         Creature body = tamed();
-        WowClientDouble friend = enter(new World.Account(2, "SECOND", new byte[40], 0, 1,
+        WowClientDouble friend = enter(new Account(2, "SECOND", new byte[40], 0, 1,
                 "Win", "x86"), "Friend", 1);
         Player other = friend.session().player();
         map.players.get(other.guid).relocate(p.x, p.y, p.z, 0);

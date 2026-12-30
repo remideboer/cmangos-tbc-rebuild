@@ -60,7 +60,7 @@ final class PlayerCombatTick {
                     player.lastMeleeMs = world.nowMs();
                 }
             } else {
-                Player opp = world.playerByGuid(player.victim);
+                Player opp = world.maps.playerByGuid(player.victim);
                 if (opp != null && opp == player.duelOpponent && opp.alive()) {
                     if (!MeleeReach.canReachWithMeleeAttack(player, opp)) {
                         sendSwingError(s, Combat.SWING_ERROR_NOT_IN_RANGE);

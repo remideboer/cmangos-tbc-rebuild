@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -88,7 +89,7 @@ class AuraEngineModFlightSpeedMountedTest {
     private static Sink login(World world, String name) {
         Sink sink = new Sink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
         Player created = world.characters.create(1, name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         WowBuffer g = new WowBuffer(8);
         g.putU64(created.guid);

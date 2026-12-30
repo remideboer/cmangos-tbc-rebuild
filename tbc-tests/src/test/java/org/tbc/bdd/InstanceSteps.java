@@ -6,16 +6,18 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InstanceSteps {
-    private static final World.Account ACC_A =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_A =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     private World world;
     private WowClientDouble alpha;
@@ -165,7 +167,7 @@ public class InstanceSteps {
             alpha.areaTrigger(world, 2230);
             alpha.worldportAck(world);
             assertEquals(389, p.mapId);
-            world.teleport(p, 0, -8949f, -132f, 83f, 0f);
+            Teleports.teleport(world, p, 0, -8949f, -132f, 83f, 0f);
             alpha.resetInstances(world);
         }
         assertEquals(5, p.enteredInstances.size());

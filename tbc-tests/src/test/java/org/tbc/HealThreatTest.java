@@ -15,6 +15,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellThreats;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.file.Files;
@@ -26,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-109: a heal raises threat on the enemies that hate the healed unit, for half of what it really gained. */
 class HealThreatTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account FRIEND = new World.Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account FRIEND = new Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
     private static final int HEAL = 99_061;
     private static final int RENEW = 99_062;
     private static final int MAX = 2_000;
@@ -228,7 +229,7 @@ class HealThreatTest {
         return healer;
     }
 
-    private Player enter(WowClientDouble c, World.Account account, String name) {
+    private Player enter(WowClientDouble c, Account account, String name) {
         c.connect(account);
         c.login(world, world.characters.create(account.id(), name, 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         Player p = c.session().player();

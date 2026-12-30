@@ -99,7 +99,7 @@ public final class PlayerGuardians {
 
     private static void gone(World world, Player owner, Pet g) {
         owner.guardians.remove(g);
-        for (GameMap map : world.maps()) {
+        for (GameMap map : world.maps.all()) {
             Creature body = map.creatures.get(g.guid);
             if (body != null) {
                 StockPets.vanish(map, body);

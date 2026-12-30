@@ -87,7 +87,7 @@ final class Enslaved {
     static void free(World world, Player owner) {
         Pet pet = owner.pet;
         Creature body = (Creature) pet.asUnit();
-        GameMap map = world.maps().stream().filter(m -> m.creatures.get(body.guid) == body).findFirst().orElse(null);
+        GameMap map = world.maps.all().stream().filter(m -> m.creatures.get(body.guid) == body).findFirst().orElse(null);
         Enslaving.letGo(world.spells, owner, pet);
         owner.pet = owner.waitingPet;
         owner.waitingPet = null;

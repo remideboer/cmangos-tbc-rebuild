@@ -1,5 +1,10 @@
 package org.tbc.world.spell.effects;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_BIND_SIGHT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_CALL_PET;
 import static org.tbc.world.spell.SpellEngine.EFFECT_CREATE_HOUSE;
@@ -14,11 +19,6 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SPELL_DEFENSE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_STEALTH;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TRADE_SKILL;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON;
-
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
 
 /** Effect id → {@link EffectHandler}. Families register themselves in {@link #standard()}. */
 public final class EffectTable {

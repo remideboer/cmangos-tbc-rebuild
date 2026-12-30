@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.AddonInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +46,7 @@ class EarlySliceP0Test {
         Srp6.Session sess = Srp6.serverChallenge(v.salt(), v.vLe());
         Srp6.Client c = Srp6.clientRespond("PLAYER", "PLAYER", v.salt(), sess.bPubLe);
         Srp6.serverSessionKey(sess, c.aPubLe);
-        w.testAccounts.put("PLAYER", new World.Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
+        w.accounts.testAccounts.put("PLAYER", new Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
         CaptureSink sink = new CaptureSink();
         int seed = 99;
         WorldSession s = new WorldSession(sink, seed);
@@ -85,7 +86,7 @@ class EarlySliceP0Test {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         s.handle(w, Opcodes.CMSG_CHAR_CREATE, charCreate("Allyone", 1, 1).array());
         assertEquals(Codes.CHAR_CREATE_SUCCESS, sink.payloads.get(0)[0] & 0xFF);
         s.handle(w, Opcodes.CMSG_CHAR_CREATE, charCreate("Hordone", 2, 1).array());
@@ -111,7 +112,7 @@ class EarlySliceP0Test {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 0, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 0, "Win", "x86"));
         s.handle(w, Opcodes.CMSG_CHAR_CREATE, charCreate("Bloodone", 10, 1).array());
         assertEquals(Codes.CHAR_CREATE_EXPANSION, sink.payloads.get(0)[0] & 0xFF);
     }
@@ -121,7 +122,7 @@ class EarlySliceP0Test {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         s.handle(w, Opcodes.CMSG_CHAR_CREATE, charCreate("Goneone", 1, 1).array());
         Player p = w.characters.enumAccount(1, w.objectMgr).get(0);
         sink.opcodes.clear();
@@ -141,7 +142,7 @@ class EarlySliceP0Test {
         World w = World.inMemory();
         CaptureSink sink = new CaptureSink();
         WorldSession s = new WorldSession(sink, 1);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         s.handle(w, Opcodes.CMSG_CHAR_CREATE, charCreate("Leaderone", 1, 1).array());
         Player p = w.characters.enumAccount(1, w.objectMgr).get(0);
         p.guildLeader = true;
@@ -159,7 +160,7 @@ class EarlySliceP0Test {
 
     private static WorldSession loggedIn(World w, CaptureSink sink, String name, int gm) {
         WorldSession s = new WorldSession(sink, 0x11111111);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], gm, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], gm, 1, "Win", "x86"));
         Player p = w.characters.create(1, name, 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         WowBuffer g = new WowBuffer(8);
         g.putU64(p.guid);

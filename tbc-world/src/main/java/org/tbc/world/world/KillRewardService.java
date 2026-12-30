@@ -2,10 +2,10 @@ package org.tbc.world.world;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.DbScriptStore;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.content.ReputationGains;
 import org.tbc.world.dbscript.DbScripts;
 import org.tbc.world.combat.Combat;
-import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -33,7 +33,7 @@ public final class KillRewardService {
     /** Unit::Kill (creature victim) after health hit 0. */
     public static void onCreatureKilled(World world, Player p, Creature c) {
         GameMap m = world.map(c.mapId, p.instanceId);
-        Player tagged = c.taggedBy != 0 ? world.playerByGuid(c.taggedBy) : null;
+        Player tagged = c.taggedBy != 0 ? world.maps.playerByGuid(c.taggedBy) : null;
         Player tapper = tagged != null ? tagged : p;
         stopAttackers(world, m, c);
         sendPartyKillLog(p, c);
@@ -157,7 +157,7 @@ public final class KillRewardService {
             if (owner == 0) {
                 owner = c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY);
             }
-            return owner == 0 || world == null ? null : world.playerByGuid(owner);
+            return owner == 0 || world == null ? null : world.maps.playerByGuid(owner);
         }
         return null;
     }
@@ -177,7 +177,7 @@ public final class KillRewardService {
     }
 
     private static void rewardKill(World world, Player killer, Creature victim) {
-        Player tapper = victim.taggedBy != 0 ? world.playerByGuid(victim.taggedBy) : null;
+        Player tapper = victim.taggedBy != 0 ? world.maps.playerByGuid(victim.taggedBy) : null;
         if (tapper == null) {
             tapper = killer;
         }

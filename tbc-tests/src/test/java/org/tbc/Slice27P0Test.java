@@ -5,6 +5,8 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -17,10 +19,10 @@ class Slice27P0Test {
     /** Brown Horse. */
     private static final int MOUNT = 458;
 
-    private static final World.Account ACC_A =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_A =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
     private static final long TRANSPORT = 0x1FC0000000000001L;
 
     @Test
@@ -501,7 +503,7 @@ class Slice27P0Test {
         float oldX = p.x;
         float oldY = p.y;
         float oldZ = p.z;
-        world.teleport(p, 1, -592.601f, -2523.49f, 91.788f, 1.22f);
+        Teleports.teleport(world, p, 1, -592.601f, -2523.49f, 91.788f, 1.22f);
         assertTrue(a.saw(Opcodes.SMSG_NEW_WORLD));
         WowBuffer ack = new WowBuffer(48);
         ack.putU64(p.guid);
@@ -529,7 +531,7 @@ class Slice27P0Test {
         return hb.array();
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name) {
+    private static WowClientDouble login(World world, Account acc, String name) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

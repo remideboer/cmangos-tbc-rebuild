@@ -19,6 +19,7 @@ import org.tbc.world.world.PetCombat;
 import org.tbc.world.world.CompanionBlows;
 import org.tbc.world.world.SharedDamage;
 import org.tbc.world.world.SpellHits;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 /**
@@ -121,7 +122,7 @@ public final class SpellScripts implements SpellRules.ScriptStart {
     @Override
     public void teleport(Unit who, SpellDestinations.Place to) {
         if (who instanceof Player p) {
-            world.teleport(p, to.map(), to.x(), to.y(), to.z(), to.o());
+            Teleports.teleport(world, p, to.map(), to.x(), to.y(), to.z(), to.o());
         } else if (who instanceof Creature c && !c.playerControlledPet && c.mapId == to.map()) {
             MoveCommands.teleport(world, mapOf(c), c, to.x(), to.y(), to.z(), to.o());
         }
@@ -181,7 +182,7 @@ public final class SpellScripts implements SpellRules.ScriptStart {
         if (u instanceof Player p) {
             return world.map(p.mapId, p.instanceId);
         }
-        for (GameMap m : world.maps()) {
+        for (GameMap m : world.maps.all()) {
             if (m.creatures.get(u.guid) == u) {
                 return m;
             }

@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.net.wow8606.WorldSocket;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -30,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-SL04-016 leftover C2S (one method per opcode) and TP-SL04-017 emote.
  */
 class Slice04MiscOpcodesTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
 
     /**
      * CMSG_PLAYED_TIME → SMSG_PLAYED_TIME total+level u32 (HandlePlayedTime).
@@ -248,7 +249,7 @@ class Slice04MiscOpcodesTest {
         Srp6.Session sess = Srp6.serverChallenge(v.salt(), v.vLe());
         Srp6.Client c = Srp6.clientRespond("PLAYER", "PLAYER", v.salt(), sess.bPubLe);
         Srp6.serverSessionKey(sess, c.aPubLe);
-        world.testAccounts.put("PLAYER", new World.Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
+        world.accounts.testAccounts.put("PLAYER", new Account(1, "PLAYER", sess.k, 0, 1, "Win", "x86"));
 
         CaptureSink sink = new CaptureSink();
         int seed = 0x55AA55AA;
@@ -385,7 +386,7 @@ class Slice04MiscOpcodesTest {
     void tpSl04EmoteBroadcast() {
         World world = World.inMemory();
         WowClientDouble a = enter(world, ACC, "Waver");
-        World.Account accB = new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
+        Account accB = new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
         WowClientDouble b = enter(world, accB, "Watcher");
         Player waver = a.session().player();
         a.clear();
@@ -458,7 +459,7 @@ class Slice04MiscOpcodesTest {
         return (java.util.Queue<Object>) inboundF.get(session);
     }
 
-    private static WowClientDouble enter(World world, World.Account acc, String name) {
+    private static WowClientDouble enter(World world, Account acc, String name) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

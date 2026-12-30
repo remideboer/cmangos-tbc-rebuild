@@ -7,6 +7,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ public final class WowClientDouble implements PacketSink {
         return s;
     }
 
-    public WorldSession connect(World.Account account) {
+    public WorldSession connect(Account account) {
         WorldSession s = new WorldSession(this, 0x11111111);
         s.injectAccount(account);
         return attach(s);

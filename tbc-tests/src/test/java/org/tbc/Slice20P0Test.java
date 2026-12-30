@@ -10,6 +10,7 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.VendorHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL20-* from spec/03-protocol/packets/inventory.md */
 class Slice20P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl20SellBuybackSlot74() {

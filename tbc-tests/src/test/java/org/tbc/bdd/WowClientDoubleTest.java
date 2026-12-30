@@ -1,6 +1,7 @@
 package org.tbc.bdd;
 
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +46,7 @@ class WowClientDoubleTest {
     void connectPingRoundTrip() {
         World w = World.inMemory();
         WowClientDouble d = new WowClientDouble();
-        d.connect(new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
+        d.connect(new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
         d.ping(w, 7);
         assertTrue(d.saw(Opcodes.SMSG_PONG));
         assertEquals(7, WowClientDouble.u32le(d.payload(Opcodes.SMSG_PONG), 0));

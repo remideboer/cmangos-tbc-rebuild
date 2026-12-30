@@ -12,7 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -118,7 +118,7 @@ class AuraSheetTest extends NpcScriptFixture {
 
     @Test
     void everyoneNearSeesThatAnEnemyIsSilenced() {
-        WowClientDouble friend = enter(new World.Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86"), "Friend", 1);
+        WowClientDouble friend = enter(new Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86"), "Friend", 1);
         Creature foe = npc(MONSTER, 5f);
         friend.clear();
         aura(AuraEngine.SPELL_AURA_MOD_SILENCE, 0);

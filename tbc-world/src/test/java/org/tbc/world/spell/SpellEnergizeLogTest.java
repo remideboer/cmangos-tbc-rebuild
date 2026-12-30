@@ -7,6 +7,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -17,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** CMaNGOS Unit::SendEnergizeSpellLog — packed victim, packed caster, spell, powerType, amount. */
 class SpellEnergizeLogTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     /** Blood Elf Arcane Torrent — SpellBuiltinSeed EFFECT_ENERGIZE. */
     private static final int ARCANE_TORRENT = 28730;
 

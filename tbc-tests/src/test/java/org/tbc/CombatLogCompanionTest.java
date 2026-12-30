@@ -14,9 +14,10 @@ import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.spell.effects.SummonEffects;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
-import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -27,10 +28,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * with the companion GUID (CMaNGOS SendMessageToSet). Client My pet needs SUMMONEDBY/CREATEDBY.
  */
 class CombatLogCompanionTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account WATCH =
-            new World.Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account WATCH =
+            new Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
 
     private static final int WEAPON_ABILITY = 3009;
 
@@ -332,7 +333,7 @@ class CombatLogCompanionTest {
         assertEquals(caster, packedGuid(pkt, off), who + " heal caster is the companion");
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name, int race, int clazz) {
+    private static WowClientDouble login(World world, Account acc, String name, int race, int clazz) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, race, clazz, 0, 1, 1, 1, 1, 0, world.objectMgr);

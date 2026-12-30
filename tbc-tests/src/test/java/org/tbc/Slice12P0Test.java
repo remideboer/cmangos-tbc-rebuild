@@ -6,6 +6,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -17,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Slice 12 combat skill-up wire — CMaNGOS UpdateCombatSkills / UpdateWeaponSkill.
  */
 class Slice12P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "SKILLUP", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "SKILLUP", new byte[40], 3, 1, "Win", "x86");
 
     /**
      * TP-SL12-002 — white mainhand swing raises unarmed skill; VALUES carries PLAYER_SKILL_INFO value word.

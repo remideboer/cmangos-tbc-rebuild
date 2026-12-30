@@ -6,6 +6,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +24,7 @@ class PowerGainTest {
     void warrior() {
         world = World.inMemory();
         client = new WowClientDouble();
-        client.connect(new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
+        client.connect(new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
         client.login(world, world.characters.create(1, "Hero", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
                 world.objectMgr).guid);
         p = client.session().player();

@@ -1,16 +1,18 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.spell.effects.EffectTable;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.effects.EffectTable;
 
 /** TP-SL26-018, TP-SL26-028 and effect 134: what a spell tells the quests of the player it reaches. */
 class QuestSpellEffectsTest {

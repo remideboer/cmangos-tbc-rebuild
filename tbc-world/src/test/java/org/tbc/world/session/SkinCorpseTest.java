@@ -11,6 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -22,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A looted beast with SkinningLootId can be skinned; a creature without that id cannot. */
 class SkinCorpseTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     /** Spell.dbc Skinning. */
     private static final int SKINNING = 8613;
     private static final int LOOT_ID = 299;

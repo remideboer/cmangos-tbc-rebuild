@@ -6,6 +6,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 8606 client answers MSG_MOVE_TELEPORT_ACK (raw guid + counter + time, no MovementInfo).
  */
 class ClientPathRunnerTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void loadWhenTeleportAckPathThenIdAndUiVisibleMatchExport() {

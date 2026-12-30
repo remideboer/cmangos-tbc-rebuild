@@ -1,5 +1,7 @@
 package org.tbc;
 
+import org.tbc.world.spell.AuraRemoval;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
-import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;

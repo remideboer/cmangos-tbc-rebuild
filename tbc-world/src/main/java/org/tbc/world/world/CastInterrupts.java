@@ -10,7 +10,7 @@ final class CastInterrupts {
     }
 
     static void tick(World world) {
-        for (GameMap m : world.maps()) {
+        for (GameMap m : world.maps.all()) {
             for (Player p : m.players()) {
                 if (CastInterrupt.unable(p)) {
                     CastInterrupt.stop(world.spells, p);

@@ -11,6 +11,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.WeaponEnchants;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Template values are the spell_template rows; every assertion reads what the 8606 client is sent.
  */
 class Slice34P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int DUMMY = SpellEngine.EFFECT_DUMMY;
     private static final int SCRIPT = SpellEngine.EFFECT_SCRIPT;
     private static final int EXECUTE = 5308;
@@ -250,7 +251,7 @@ class Slice34P0Test {
         script(31790, SpellEngine.EFFECT_ATTACK_ME, 1, 1, 0);
         learn(31789);
         WowClientDouble friendClient = new WowClientDouble();
-        World.Account other = new World.Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
+        Account other = new Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
         friendClient.connect(other);
         Player made = world.characters.create(other.id(), "Friend", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         friendClient.login(world, made.guid);

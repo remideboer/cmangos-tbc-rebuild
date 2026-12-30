@@ -14,6 +14,7 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellThreats;
 import org.tbc.world.spell.ThreatModifiers;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.MeleeHitService;
 import org.tbc.world.world.ThreatPullService;
 import org.tbc.world.world.World;
@@ -26,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-110: stance, buffs, talents and the spell itself set how much threat damage is worth. */
 class DamageThreatTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account FRIEND = new World.Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account FRIEND = new Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
     private static final int BATTLE_STANCE = 2457;
     private static final int DEFENSIVE_STANCE = 71;
     private static final int RIGHTEOUS_FURY = 25780;
@@ -312,7 +313,7 @@ class DamageThreatTest {
         return login(new WowClientDouble(), FRIEND, "Rival", clazz);
     }
 
-    private Player login(WowClientDouble c, World.Account account, String name, int clazz) {
+    private Player login(WowClientDouble c, Account account, String name, int clazz) {
         c.connect(account);
         c.login(world, world.characters.create(account.id(), name, 1, clazz, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         Player p = c.session().player();

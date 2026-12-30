@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -25,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-COMP-UI-005 / TP-COMP-UI-006 — companion summon roster via CompanionBar.
  */
 class CompanionRosterTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @BeforeEach
     void resetConfig() {
@@ -62,7 +63,7 @@ class CompanionRosterTest {
         WowBuffer loginGuid = new WowBuffer(8);
         loginGuid.putU64(busy.guid);
         busySession.handle(world, Opcodes.CMSG_PLAYER_LOGIN, loginGuid.array());
-        assertNotNull(world.playerByName("BusyAlt"));
+        assertNotNull(world.maps.playerByName("BusyAlt"));
 
         List<CompanionService.SummonableAlt> list = world.companions.listSummonable(world, owner);
         assertEquals(1, list.size());
@@ -184,7 +185,7 @@ class CompanionRosterTest {
         return login(world, ACC, name);
     }
 
-    private static Sink login(World world, World.Account account, String name) {
+    private static Sink login(World world, Account account, String name) {
         Sink sink = new Sink();
         WorldSession s = new WorldSession(sink, account.id());
         s.injectAccount(account);

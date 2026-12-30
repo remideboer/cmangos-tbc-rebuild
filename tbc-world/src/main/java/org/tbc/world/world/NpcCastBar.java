@@ -52,7 +52,7 @@ final class NpcCastBar {
         if (cast == null) {
             return;
         }
-        Unit target = cast.target() == 0L ? null : world.unitByGuid(m, cast.target());
+        Unit target = cast.target() == 0L ? null : world.maps.unitByGuid(m, cast.target());
         if (!able(world, c, cast.spell()) || cast.target() != 0L && (target == null || !target.alive())) {
             stop(world, m, c);
             return;
@@ -85,7 +85,7 @@ final class NpcCastBar {
         failure.putU8(SpellEngine.SPELL_FAILED_INTERRUPTED);
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_FAILURE, failure.array());
         Broadcaster.nearby(m, c, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_FAILED_OTHER, other.array());
-        NpcEvents.castInterrupted(c, world.unitByGuid(m, c.victim), cast.spell(), new CreatureCasts(world, m));
+        NpcEvents.castInterrupted(c, world.maps.unitByGuid(m, c.victim), cast.spell(), new CreatureCasts(world, m));
     }
 
     private static boolean able(World world, Creature c, int spell) {

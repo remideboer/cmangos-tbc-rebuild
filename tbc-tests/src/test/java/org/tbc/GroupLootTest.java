@@ -15,7 +15,7 @@ import org.tbc.world.loot.LootRoll;
 import org.tbc.world.loot.SharedLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -62,7 +62,7 @@ class GroupLootTest extends NpcScriptFixture {
         world.objectMgr.quests.put(QUEST, new QuestTemplate(QUEST, "Letters", 1, 0, 0, "", "", 0, 0, LETTER, 5));
         for (int i = 0; i < 2; i++) {
             String name = i == 0 ? "Matea" : "Mateb";
-            WowClientDouble c = enter(new World.Account(i + 10, name.toUpperCase(), new byte[40], 3, 1, "Win", "x86"), name, 1);
+            WowClientDouble c = enter(new Account(i + 10, name.toUpperCase(), new byte[40], 3, 1, "Win", "x86"), name, 1);
             world.addSession(c.session());
             client.groupInvite(world, name);
             c.groupAccept(world);

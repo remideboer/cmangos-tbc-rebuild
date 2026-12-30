@@ -11,7 +11,7 @@ import org.tbc.world.content.Content;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -183,7 +183,7 @@ class NpcTalksTest extends NpcScriptFixture {
     /** TP-SL34-1112 */
     @Test
     void itWaitsForTheLastOfTwoPlayers() {
-        WowClientDouble other = enter(new World.Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"), "Second", 1);
+        WowClientDouble other = enter(new Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"), "Second", 1);
         other.heartbeat(world, npc.x + 2, npc.y, npc.z, 0);
         moves();
         say(Opcodes.CMSG_GOSSIP_HELLO);

@@ -2,6 +2,8 @@ package org.tbc.world.world;
 
 import org.tbc.common.Conf;
 
+import java.util.concurrent.ThreadLocalRandom;
+
 /**
  * World tunables from mangosd.conf (CMaNGOS World::LoadConfigSettings subset).
  * Say/yell range are the 2.4.3 constants (25 / 300 yd); {@code inboundOpcodeTrace} is the lab opcode log.
@@ -37,5 +39,9 @@ public record WorldConfig(String motd, int realmId, int instantLogout, int maxOv
                 conf.getBool("HunterBeastControlSpells", true),
                 conf.getBool("DebugMcp.Enable", false),
                 conf.getInt("DebugMcp.Port", DEFAULT_DEBUG_MCP_PORT));
+    }
+
+    public int jitteredFirstSaveMs() {
+        return WorldTimers.jitteredFirstSaveMs(saveIntervalMs, ThreadLocalRandom.current().nextInt());
     }
 }

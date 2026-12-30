@@ -122,7 +122,7 @@ public final class ScriptHost {
 
     /** The marks above the heads of NPCs that give or take quests, for who is in the world. */
     private void showGivers(Set<Integer> changed) {
-        for (GameMap map : world.maps()) {
+        for (GameMap map : world.maps.all()) {
             for (Creature c : map.creatures.values()) {
                 if (changed.contains(c.entry)) {
                     c.npcFlags = world.objectMgr.creature(c.entry).npcFlags();
@@ -170,7 +170,7 @@ public final class ScriptHost {
 
     private Map<ScriptSpec, Integer> rebind() {
         Map<ScriptSpec, Integer> placed = new HashMap<>();
-        for (GameMap map : world.maps()) {
+        for (GameMap map : world.maps.all()) {
             for (Creature c : List.copyOf(map.creatures.values())) {
                 ScriptedNpc old = c.npcScript instanceof ScriptedNpc scripted ? scripted : null;
                 if (old != null && old.spec == match(c)) {
@@ -305,6 +305,6 @@ public final class ScriptHost {
     }
 
     Unit unit(GameMap map, long guid) {
-        return world.unitByGuid(map, guid);
+        return world.maps.unitByGuid(map, guid);
     }
 }

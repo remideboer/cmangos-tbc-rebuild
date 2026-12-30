@@ -17,6 +17,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.BgQueueState;
 import org.tbc.world.spell.EatDrink;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -59,11 +60,10 @@ public final class WorldSession {
     private final PacketSink sink;
     private final int serverSeed;
     private int status = STATUS_NEVER;
-    private World.Account account;
+    private Account account;
     private Player player;
     private boolean authedOnce;
-    private int overspeedPings;
-    private long lastPingMs;
+    private final PingWatch pings = new PingWatch();
     private final Queue<Pkt> inbound = new ConcurrentLinkedQueue<>();
     private long logoutAt;
     private volatile boolean socketClosed;
@@ -129,7 +129,7 @@ public final class WorldSession {
         this.companionPartyAddonEnabled = on;
     }
 
-    public World.Account account() {
+    public Account account() {
         return account;
     }
 
@@ -237,14 +237,14 @@ public final class WorldSession {
             sink.close();
             return;
         }
-        World.Account acc = world.lookupAccount(user);
-        if (acc == null || acc.sessionKey() == null || !world.verifyDigest(acc, clientSeed, serverSeed, digest)) {
+        Account acc = world.accounts.lookupAccount(user);
+        if (acc == null || acc.sessionKey() == null || !world.accounts.verifyDigest(acc, clientSeed, serverSeed, digest)) {
             log.warn("auth digest fail {}", user);
             send(Opcodes.SMSG_AUTH_RESPONSE, new byte[]{(byte) Codes.AUTH_UNKNOWN_ACCOUNT});
             sink.close();
             return;
         }
-        if (!world.osAllowed(acc.os(), acc.platform())) {
+        if (!world.accounts.osAllowed(acc.os(), acc.platform())) {
             log.warn("auth os reject {} os={} platform={}", user, acc.os(), acc.platform());
             sink.close();
             return;
@@ -279,20 +279,10 @@ public final class WorldSession {
         if (in.remaining() >= 4) {
             in.getU32();
         }
-        long now = world.nowMs();
-        if (lastPingMs != 0 && now - lastPingMs < 27_000) {
-            overspeedPings++;
-            if (overspeedPings > world.config.maxOverspeedPings() && world.config.maxOverspeedPings() > 0) {
-                int gm = account == null ? 0 : account.gmlevel();
-                if (gm == 0) {
-                    sink.close();
-                    return;
-                }
-            }
-        } else {
-            overspeedPings = 0;
+        if (pings.tooMany(world, account)) {
+            sink.close();
+            return;
         }
-        lastPingMs = now;
         WowBuffer out = new WowBuffer(4);
         out.putU32(ping);
         send(Opcodes.SMSG_PONG, out.array());
@@ -341,7 +331,7 @@ public final class WorldSession {
         revealNearby(world);
         world.characters.setOnline(p, true);
         p.online = true;
-        p.nextSaveMs = world.jitteredFirstSaveMs();
+        p.nextSaveMs = world.config.jitteredFirstSaveMs();
         p.nextTimeSyncMs = world.nowMs() + 5_000;
         WeatherHandler.sendSnapshot(this, world, p.zoneId);
         Discovery.check(world, p);
@@ -468,7 +458,7 @@ public final class WorldSession {
         logoutAt = world.nowMs() + DISCONNECT_DELAY_MS;
     }
 
-    public void injectAccount(World.Account acc) {
+    public void injectAccount(Account acc) {
         this.account = acc;
         this.status = STATUS_AUTHED;
         this.authedOnce = true;

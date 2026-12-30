@@ -214,7 +214,7 @@ public final class CharacterHandler {
             return;
         }
         world.arrivals.whenRead(s, p.mapId, p.x, p.y, () -> {
-            Player there = world.playerByGuid(guid);
+            Player there = world.maps.playerByGuid(guid);
             if (there != null && there.online && there.session != null && there.session != s) {
                 s.send(Opcodes.SMSG_CHARACTER_LOGIN_FAILED, new byte[]{0x02}); // came in while this one waited
                 return;

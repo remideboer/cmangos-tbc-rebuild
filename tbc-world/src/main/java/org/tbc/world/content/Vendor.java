@@ -11,6 +11,7 @@ import static org.tbc.world.content.Content.slotOccupied;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
+
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;

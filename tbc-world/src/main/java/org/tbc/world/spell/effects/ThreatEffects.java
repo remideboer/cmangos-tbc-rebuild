@@ -1,16 +1,16 @@
 package org.tbc.world.spell.effects;
 
-import static org.tbc.world.spell.SpellEngine.EFFECT_ATTACK_ME;
-import static org.tbc.world.spell.SpellEngine.EFFECT_MODIFY_THREAT_PERCENT;
-import static org.tbc.world.spell.SpellEngine.EFFECT_REDIRECT_THREAT;
-import static org.tbc.world.spell.SpellEngine.EFFECT_SANCTUARY;
-import static org.tbc.world.spell.SpellEngine.EFFECT_THREAT;
-
 import org.tbc.world.combat.ThreatManager;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellThreats;
+
+import static org.tbc.world.spell.SpellEngine.EFFECT_ATTACK_ME;
+import static org.tbc.world.spell.SpellEngine.EFFECT_MODIFY_THREAT_PERCENT;
+import static org.tbc.world.spell.SpellEngine.EFFECT_REDIRECT_THREAT;
+import static org.tbc.world.spell.SpellEngine.EFFECT_SANCTUARY;
+import static org.tbc.world.spell.SpellEngine.EFFECT_THREAT;
 
 /**
  * Effects on whom a creature fights: taunting, adding, lowering and passing on threat, and leaving the fight.

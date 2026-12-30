@@ -1,10 +1,14 @@
 package org.tbc.world.loot;
 
+import org.tbc.world.session.ChatHandler;
+import org.tbc.world.world.CreatureSight;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.tbc.world.Deviation;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.content.Content;
@@ -20,7 +24,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.ChatHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
@@ -178,7 +181,7 @@ public final class AreaLoot {
         for (Creature c : corpses) {
             if (c.lootItems.isEmpty() && c.lootGold == 0) {
                 c.lootable = false;
-                world.sendLootableFlags(c, owner.instanceId);
+                CreatureSight.lootable(world, c, owner.instanceId);
                 world.combat.reduceCorpseDecayTimer(c, world.nowMs());
             }
         }

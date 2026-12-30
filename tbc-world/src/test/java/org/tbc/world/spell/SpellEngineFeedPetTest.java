@@ -6,10 +6,10 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.world.World;
-import org.junit.jupiter.api.Test;
 import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.spell.effects.PetEffects;
+import org.tbc.world.world.World;
+import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;

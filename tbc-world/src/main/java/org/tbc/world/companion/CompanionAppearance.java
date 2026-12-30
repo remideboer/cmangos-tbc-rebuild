@@ -1,6 +1,5 @@
 package org.tbc.world.companion;
 
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Creature;
@@ -175,7 +174,7 @@ public final class CompanionAppearance {
         if (clone == null) {
             return null;
         }
-        Player live = world != null ? world.playerByGuid(clone.mirrorImageCasterGuid) : null;
+        Player live = world != null ? world.maps.playerByGuid(clone.mirrorImageCasterGuid) : null;
         if (live != null) {
             return live;
         }

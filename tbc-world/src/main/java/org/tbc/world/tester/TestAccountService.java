@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.persist.TestAccountPersist;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.file.Path;
@@ -50,7 +51,7 @@ public final class TestAccountService {
         if (!enabled(world)) {
             return OFF;
         }
-        List<World.Account> accounts = accounts(world, roster(world));
+        List<Account> accounts = accounts(world, roster(world));
         if (!mayTest(p, accounts)) {
             return NO_ACCESS;
         }
@@ -74,11 +75,11 @@ public final class TestAccountService {
         return mayTest(p, enabled(world) ? accounts(world, roster(world)) : List.of());
     }
 
-    private static boolean mayTest(Player p, List<World.Account> accounts) {
+    private static boolean mayTest(Player p, List<Account> accounts) {
         return p.gmLevel >= GmCommands.SEC_ADMINISTRATOR || owns(p, accounts);
     }
 
-    private static boolean owns(Player p, List<World.Account> accounts) {
+    private static boolean owns(Player p, List<Account> accounts) {
         return accounts.stream().anyMatch(account -> account.id() == p.accountId);
     }
 
@@ -87,7 +88,7 @@ public final class TestAccountService {
         if (!pending) {
             return;
         }
-        List<World.Account> accounts = accounts(world, roster(world));
+        List<Account> accounts = accounts(world, roster(world));
         if (accounts.stream().anyMatch(account -> account.id() == accountId) && !inWorld(world, accounts)) {
             refresh(world);
         }
@@ -100,19 +101,19 @@ public final class TestAccountService {
         for (String login : roster.logins()) {
             TestAccountPersist.ensureAccount(world.login, login, PASSWORD);
         }
-        List<World.Account> accounts = accounts(world, roster);
+        List<Account> accounts = accounts(world, roster);
         if (accounts.isEmpty()) {
             log.warn("test account {} is not available", USERNAME);
             return "The test account is not available, see world.log.";
         }
         List<String> problems = new ArrayList<>();
         // All accounts first: a character that moved to another login must free its name.
-        for (World.Account account : accounts) {
+        for (Account account : accounts) {
             removeOld(world, account.id(), roster, problems);
         }
         int ready = 0;
         for (TestCharacter spec : roster.characters()) {
-            World.Account account = world.lookupAccount(spec.login());
+            Account account = world.accounts.lookupAccount(spec.login());
             if (account == null) {
                 problems.add(spec.name() + ": no account " + spec.login());
                 continue;
@@ -134,8 +135,8 @@ public final class TestAccountService {
     }
 
     /** The accounts that exist; before the first refresh there may be none. */
-    private static List<World.Account> accounts(World world, TestRoster roster) {
-        return roster.logins().stream().map(world::lookupAccount).filter(Objects::nonNull).toList();
+    private static List<Account> accounts(World world, TestRoster roster) {
+        return roster.logins().stream().map(world.accounts::lookupAccount).filter(Objects::nonNull).toList();
     }
 
     private static void removeOld(World world, int accountId, TestRoster roster, List<String> problems) {
@@ -173,8 +174,8 @@ public final class TestAccountService {
         return true;
     }
 
-    private static boolean inWorld(World world, List<World.Account> accounts) {
-        return world.playersOnline().stream()
+    private static boolean inWorld(World world, List<Account> accounts) {
+        return world.maps.playersOnline().stream()
                 .anyMatch(p -> accounts.stream().anyMatch(account -> account.id() == p.accountId));
     }
 

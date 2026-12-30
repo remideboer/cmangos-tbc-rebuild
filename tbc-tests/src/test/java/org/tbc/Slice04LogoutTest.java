@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -19,10 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMSG_PLAYER_LOGOUT remains a documented no-op.
  */
 class Slice04LogoutTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
-    private static final World.Account ACC2 =
-            new World.Account(2, "PLAYER2", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC2 =
+            new Account(2, "PLAYER2", new byte[40], 0, 1, "Win", "x86");
 
     @Test
     void tpSl04PlayerLogoutIsNoOp() {
@@ -79,7 +80,7 @@ class Slice04LogoutTest {
         assertEquals(WorldSession.STATUS_AUTHED, client.session().status());
     }
 
-    private static WowClientDouble enter(World world, World.Account acc, String name) {
+    private static WowClientDouble enter(World world, Account acc, String name) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

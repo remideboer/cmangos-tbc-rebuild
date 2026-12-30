@@ -4,6 +4,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -14,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL09-011 — party decline / kick / promote, one opcode per method. */
 class Slice09GroupTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
 
     /**
      * CMSG_GROUP_DECLINE — HandleGroupDeclineOpcode: UninviteFromGroup then SMSG_GROUP_DECLINE
@@ -77,7 +78,7 @@ class Slice09GroupTest {
         WowClientDouble alpha = new WowClientDouble();
         WowClientDouble bravo = new WowClientDouble();
         WowClientDouble charlie = new WowClientDouble();
-        World.Account accC = new World.Account(3, "THIRD", new byte[40], 0, 1, "Win", "x86");
+        Account accC = new Account(3, "THIRD", new byte[40], 0, 1, "Win", "x86");
         alpha.connect(ACC);
         bravo.connect(ACC_B);
         charlie.connect(accC);
@@ -135,7 +136,7 @@ class Slice09GroupTest {
         WowClientDouble alpha = new WowClientDouble();
         WowClientDouble bravo = new WowClientDouble();
         WowClientDouble charlie = new WowClientDouble();
-        World.Account accC = new World.Account(3, "THIRD", new byte[40], 0, 1, "Win", "x86");
+        Account accC = new Account(3, "THIRD", new byte[40], 0, 1, "Win", "x86");
         alpha.connect(ACC);
         bravo.connect(ACC_B);
         charlie.connect(accC);

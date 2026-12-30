@@ -15,6 +15,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.charset.StandardCharsets;
@@ -30,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** docs/features/tester-talk.md: the command is a right click on the selected NPC, and nothing more. */
 class TesterTalkTest {
-    private static final World.Account TESTER = new World.Account(7, "TESTER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account TESTER = new Account(7, "TESTER", new byte[40], 0, 1, "Win", "x86");
     private static final int HOSTILE_TO_ALL = 14;
     private static final int STABLE_MASTER = 0x400000;
     private static final int SPIRIT_OF_REDEMPTION = 32;
@@ -118,7 +119,7 @@ class TesterTalkTest {
     @Test
     void onlyATestAccountHasIt() throws Exception {
         for (int level : new int[] {0, GmCommands.SEC_ADMINISTRATOR}) {
-            enter(new World.Account(1, "PLAYER", new byte[40], level, 1, "Win", "x86"), true);
+            enter(new Account(1, "PLAYER", new byte[40], level, 1, "Win", "x86"), true);
             assertEquals(List.of(), after(this::talk));
             assertTrue(chat().contains("do not have access"), chat());
         }
@@ -137,7 +138,7 @@ class TesterTalkTest {
         assertTrue(chat().contains(why), why + ": " + chat());
     }
 
-    private void enter(World.Account account, boolean enabled) throws Exception {
+    private void enter(Account account, boolean enabled) throws Exception {
         world = world(enabled);
         client = new WowClientDouble();
         client.connect(account);
@@ -199,7 +200,7 @@ class TesterTalkTest {
         Files.writeString(conf, "TestAccount.Enable = " + (enabled ? 1 : 0) + "\nTestAccount.RosterDir = " + dir
                 + "\nDataDir = " + dir.resolve("none") + "\n");
         World w = new World(Conf.load(conf, null), null, null, null);
-        w.testAccounts.put("TESTER", TESTER);
+        w.accounts.testAccounts.put("TESTER", TESTER);
         return w;
     }
 }

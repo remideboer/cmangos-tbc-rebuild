@@ -68,7 +68,7 @@ public final class CrowdControl {
             c.motion.moveConfused(c);
             Fleeing.dropTarget(world, m, c);
         } else if (!strolls(c) && motion == MotionMaster.CONFUSED && c.alive()) {
-            Fleeing.end(world, m, c, world.unitByGuid(m, c.victim));
+            Fleeing.end(world, m, c, world.maps.unitByGuid(m, c.victim));
         }
         if (!c.alive() || !held(c)) {
             return;

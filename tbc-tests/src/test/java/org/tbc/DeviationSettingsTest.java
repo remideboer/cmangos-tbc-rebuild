@@ -23,7 +23,7 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.training.TravelDonkey;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -151,7 +151,7 @@ class DeviationSettingsTest extends NpcScriptFixture {
     @Test
     void withTheLimitTheThirdProfessionWaitsForAPlace() {
         Deviation.UNLIMITED_PROFESSIONS.set(false);
-        client = enter(new World.Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"), "Second", 1);
+        client = enter(new Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"), "Second", 1);
         p = client.session().player();
         assertEquals(2, p.getInt(UpdateFields.PLAYER_CHARACTER_POINTS2));
         Creature trainer = professions();

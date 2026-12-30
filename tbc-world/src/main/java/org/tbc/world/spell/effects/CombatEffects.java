@@ -1,12 +1,12 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.spell.DirectDamage;
+import org.tbc.world.spell.DirectHeal;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_HEAL;
 import static org.tbc.world.spell.SpellEngine.EFFECT_SCHOOL_DAMAGE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_DAMAGE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL;
-
-import org.tbc.world.spell.DirectDamage;
-import org.tbc.world.spell.DirectHeal;
 
 /** School and weapon damage, and direct heals. */
 final class CombatEffects {

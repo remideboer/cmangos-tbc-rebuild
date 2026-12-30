@@ -13,7 +13,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -162,7 +162,7 @@ class RebirthTest extends NpcScriptFixture {
     }
 
     private WowClientDouble priest() {
-        WowClientDouble other = enter(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Healer", 1);
+        WowClientDouble other = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Healer", 1);
         other.session().player().relocate(p.x + 8, p.y, p.z, 0);
         return other;
     }

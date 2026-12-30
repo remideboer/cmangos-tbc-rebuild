@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.MailHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-SL09-009 — mailbox take-money, delete, mark-as-read, return, copy-body letter, next-mail-time.
  */
 class Slice09MailTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
 
     @Test
     void tpSl09MailTakeMoney() {
@@ -173,7 +174,7 @@ class Slice09MailTest {
         WowClientDouble sender = new WowClientDouble();
         WowClientDouble receiver = new WowClientDouble();
         sender.connect(ACC);
-        receiver.connect(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        receiver.connect(new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
         Player from = world.characters.create(ACC.id(), "Frommail", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         Player to = world.characters.create(2, "Tomail", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         sender.login(world, from.guid);

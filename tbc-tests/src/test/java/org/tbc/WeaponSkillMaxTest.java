@@ -8,6 +8,7 @@ import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.effects.LearningEffects;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.Arrays;
@@ -23,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (SKILL_RANGE_LEVEL max = GetSkillMaxForLevel() = level x 5). Current value never rises on its own.
  */
 class WeaponSkillMaxTest {
-    private static final World.Account ACC =
-            new World.Account(1, "SKILLMAX", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "SKILLMAX", new byte[40], 3, 1, "Win", "x86");
     private static final int RACE_HUMAN = 1;
     private static final int CLASS_WARRIOR = 1;
     /** Spell.dbc Crossbows / Mail (weapon master and class trainer rows). */

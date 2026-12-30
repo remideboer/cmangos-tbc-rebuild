@@ -72,7 +72,7 @@ public final class PlayDead {
     public static void fightOn(World world, GameMap map, Creature c) {
         forget(c);
         Broadcaster.fields(map, c, UpdateFields.UNIT_FIELD_FLAGS);
-        Unit victim = world.unitByGuid(map, c.victim);
+        Unit victim = world.maps.unitByGuid(map, c.victim);
         if (c.inCombat && victim != null && c.motion.type() != MotionMaster.CHASE) {
             c.motion.moveChase(victim);
         }

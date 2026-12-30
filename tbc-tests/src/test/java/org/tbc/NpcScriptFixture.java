@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -22,7 +23,7 @@ import java.util.stream.IntStream;
 
 /** One player on an empty map, and creatures that run EventAI rows next to it. */
 abstract class NpcScriptFixture {
-    static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     static final int MONSTER = 14;
     /** Hostile to players, friends among themselves, and they come when one calls. */
     static final int PACK = 9_014;
@@ -56,7 +57,7 @@ abstract class NpcScriptFixture {
         return World.inMemory();
     }
 
-    WowClientDouble enter(World.Account account, String name, int race) {
+    WowClientDouble enter(Account account, String name, int race) {
         WowClientDouble c = new WowClientDouble();
         c.connect(account);
         c.login(world, world.characters.create(account.id(), name, race, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);

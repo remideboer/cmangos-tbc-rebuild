@@ -98,7 +98,7 @@ public final class CreatureTickService {
                     });
         }
         if (c.inCombat && !CrowdControl.helpless(c)) {
-            Unit leashVictim = world.unitByGuid(m, c.victim);
+            Unit leashVictim = world.maps.unitByGuid(m, c.victim);
             if (leashVictim == null) {
                 // Whoever it fought is gone (a companion that was sent away): on to the next it hates.
                 world.retargetOrEvadeAfterLostUnit(m, c, null, sink);
@@ -114,7 +114,7 @@ public final class CreatureTickService {
             NpcCastCheck.regenerate(m, c, diff);
         }
         TrainingDummies.tick(world, m, c, sink);
-        Unit victimUnit = world.unitByGuid(m, c.victim);
+        Unit victimUnit = world.maps.unitByGuid(m, c.victim);
         boolean fleeing = Fleeing.tick(world, m, c, victimUnit);
         boolean helpless = !fleeing && CrowdControl.helpless(c);
         if (fleeing) {

@@ -11,6 +11,7 @@ import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.vmap.VMapFixture;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.io.IOException;
@@ -24,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Follow walks the vmap floor and stops at a WMO like a creature step does. */
 class CompanionFollowCollisionTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final float X = -100f;
     private static final float Y = 200f;
     private static final float[] LO = {-1e5f, -1e5f, -1e5f};

@@ -115,7 +115,7 @@ public final class EngageService {
             return;
         }
         boolean fresh = !attacker.inCombat;
-        GameMap m = world.mapContaining(attacker);
+        GameMap m = world.maps.mapContaining(attacker);
         float ox = attacker.x;
         float oy = attacker.y;
         byte[] stopMove = world.combat.startAttack(attacker, victim, world.nowMs());
@@ -137,17 +137,17 @@ public final class EngageService {
                 UpdateFields.UNIT_FIELD_TARGET, UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
         if (attacker.meleeEnabled) {
             Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                    Opcodes.SMSG_ATTACKSTART, atk, world::playerByGuid);
+                    Opcodes.SMSG_ATTACKSTART, atk, world.maps::playerByGuid);
         }
         // Same rule as creatureVsPlayer hunterShot: a companion hunter in Auto Shot keeps its ranged pose.
         if (!victim.rangedAutoShot && victim.strikes()) {
             Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                    Opcodes.SMSG_ATTACKSTART, def, world::playerByGuid);
+                    Opcodes.SMSG_ATTACKSTART, def, world.maps::playerByGuid);
         }
         Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                visAtk.opcode(), visAtk.payload(), world::playerByGuid);
+                visAtk.opcode(), visAtk.payload(), world.maps::playerByGuid);
         Broadcaster.messageToSet(m, attacker, victim, GameMap.VISIBILITY,
-                visVic.opcode(), visVic.payload(), world::playerByGuid);
+                visVic.opcode(), visVic.payload(), world.maps::playerByGuid);
     }
 
     /** The scripts of {@code c} hear of the enemy, whether that is a player, a companion or another NPC. */

@@ -7,6 +7,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.AbBattlefield;
 import org.tbc.world.pvp.PvpObjectives;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -15,15 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL24-* deepen — AB/AV world-state and timer emits. */
 class Slice24P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
 
     @Test
     void tpSl24AbStablesContestedThenOccupied() {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AbCap");
         Player p = client.session().player();
-        world.teleport(p, 529, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 529, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(PvpObjectives.AB_STABLES);
@@ -46,7 +48,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AvCap");
         Player p = client.session().player();
-        world.teleport(p, 30, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 30, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(1);
@@ -67,7 +69,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AvMine");
         Player p = client.session().player();
-        world.teleport(p, 30, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 30, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(PvpObjectives.GO_AV_IRONDEEP);
@@ -87,7 +89,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "EyFlag");
         Player p = client.session().player();
-        world.teleport(p, 566, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 566, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(1);
@@ -108,7 +110,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AbSmith");
         Player p = client.session().player();
-        world.teleport(p, 529, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 529, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(PvpObjectives.AB_BLACKSMITH);
@@ -130,7 +132,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AvDie");
         Player p = client.session().player();
-        world.teleport(p, 30, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 30, 0, 0, 0, 0);
         assertEquals(600, world.av.reinforcementsAlliance());
         client.clear();
         org.tbc.world.session.DeathHandler.killPlayer(client.session(), world);
@@ -143,7 +145,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AbFarm");
         Player p = client.session().player();
-        world.teleport(p, 529, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 529, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(PvpObjectives.AB_FARM);
@@ -162,7 +164,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AbLm");
         Player p = client.session().player();
-        world.teleport(p, 529, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 529, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(PvpObjectives.AB_LUMBER_MILL);
@@ -180,7 +182,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AbGold");
         Player p = client.session().player();
-        world.teleport(p, 529, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 529, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(PvpObjectives.AB_GOLD_MINE);
@@ -198,7 +200,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "AvBoss");
         Player p = client.session().player();
-        world.teleport(p, 30, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 30, 0, 0, 0, 0);
         Creature vanndar = world.objectMgr.spawnCreature(11948, 30, p.x, p.y, p.z, p.o, world.scripts);
         vanndar.entry = 11948;
         vanndar.setHealth(1);
@@ -219,7 +221,7 @@ class Slice24P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "EyTick");
         Player p = client.session().player();
-        world.teleport(p, 566, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 566, 0, 0, 0, 0);
         world.ey.setTowersOwned(1);
         client.clear();
         world.advanceMs(PvpObjectives.EY_TICK_MS);

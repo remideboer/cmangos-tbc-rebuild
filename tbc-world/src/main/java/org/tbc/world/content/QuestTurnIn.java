@@ -1,10 +1,5 @@
 package org.tbc.world.content;
 
-import static org.tbc.world.content.Content.*;
-import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.LongSupplier;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.companion.Companion;
@@ -15,6 +10,13 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.ChatHandler;
+
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.LongSupplier;
+
+import static org.tbc.world.content.Content.*;
 
 /**
  * Handing in a quest: the player, and every companion who has the quest, gets the experience, the money and the items

@@ -4,6 +4,8 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -15,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL16-* from packet files, one criterion per method. */
 class Slice16P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final Set<Integer> ARENA_MAPS = Set.of(559, 562, 572);
 
     @Test
@@ -38,7 +40,7 @@ class Slice16P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Pvper");
         Player p = client.session().player();
-        world.teleport(p, 530, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 530, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(1);
@@ -73,7 +75,7 @@ class Slice16P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Flag");
         Player p = client.session().player();
-        world.teleport(p, 489, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 489, 0, 0, 0, 0);
         client.clear();
         WowBuffer go = new WowBuffer(8);
         go.putU64(1);
@@ -87,7 +89,7 @@ class Slice16P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Drop");
         Player p = client.session().player();
-        world.teleport(p, 489, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 489, 0, 0, 0, 0);
         WowBuffer go = new WowBuffer(8);
         go.putU64(1);
         client.handle(world, Opcodes.CMSG_GAMEOBJ_USE, go.array());
@@ -109,7 +111,7 @@ class Slice16P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, "Cap");
         Player p = client.session().player();
-        world.teleport(p, 489, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 489, 0, 0, 0, 0);
         WowBuffer go = new WowBuffer(8);
         go.putU64(1);
         client.handle(world, Opcodes.CMSG_GAMEOBJ_USE, go.array());

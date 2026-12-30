@@ -23,6 +23,7 @@ import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.DeathAuras;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 /**
@@ -132,7 +133,7 @@ public final class DeathHandler {
     /** Player Update: m_deathTimer expired → BuildPlayerRepop + RepopAtGraveyard. */
     public static void tickDeathTimers(World world) {
         long now = world.nowMs();
-        for (Player p : world.playersOnline()) {
+        for (Player p : world.maps.playersOnline()) {
             if (p.session == null || p.deathTimerEndsAtMs == 0 || now < p.deathTimerEndsAtMs) {
                 continue;
             }
@@ -215,7 +216,7 @@ public final class DeathHandler {
         if (gy != null) {
             // CMaNGOS Player::RepopAtGraveyard → TeleportTo(safe_loc xyz); do not re-snap Z via maps
             // (Teldrassil/platform graves can sample a lower cloud layer).
-            world.teleport(p, gy.map(), gy.x(), gy.y(), gy.z(), gy.o());
+            Teleports.teleport(world, p, gy.map(), gy.x(), gy.y(), gy.z(), gy.o());
             if (p.alive() && !p.ghost) {
                 return; // the spirit healer on the minimap is for the dead
             }
@@ -290,7 +291,7 @@ public final class DeathHandler {
             if (corpse == null || !corpse.expired(now)) {
                 continue;
             }
-            Player owner = world.playerByGuid(e.getKey());
+            Player owner = world.maps.playerByGuid(e.getKey());
             if (owner != null && owner.corpse == corpse) {
                 owner.corpse = null;
             }
@@ -439,7 +440,7 @@ public final class DeathHandler {
         Rebirth.Life life = new Rebirth.Life(p.resurrectHealth, p.resurrectMana);
         // Player::ResurrectUsingRequestDataInit: to the player who raises it, before anything near the corpse attacks.
         if (Guid.isPlayer(guid)) {
-            world.teleport(p, p.resurrectMap, p.resurrectX, p.resurrectY, p.resurrectZ, p.o);
+            Teleports.teleport(world, p, p.resurrectMap, p.resurrectX, p.resurrectY, p.resurrectZ, p.o);
         }
         resurrect(s, world, p);
         getsUp(world, p, life);

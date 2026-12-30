@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +19,7 @@ class WorldMainStopTest {
     void processStopShouldSaveThePlayerInTheWorld() throws Exception {
         World world = World.inMemory();
         WorldSession session = new WorldSession(new Silent(), 0x11111111);
-        session.injectAccount(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        session.injectAccount(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         Player created = world.characters.create(1, "Stopper", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         WowBuffer guid = new WowBuffer(8);
         guid.putU64(created.guid);

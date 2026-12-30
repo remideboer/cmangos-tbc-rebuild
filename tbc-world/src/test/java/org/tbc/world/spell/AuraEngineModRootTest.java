@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * session gets SMSG_FORCE_MOVE_ROOT = packed guid + uint32 order counter (movement.md).
  */
 class AuraEngineModRootTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final SpellInfo FROST_NOVA = new SpellInfo(
             122, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ROOT, 16, 0, 0, 0, 0f);
 

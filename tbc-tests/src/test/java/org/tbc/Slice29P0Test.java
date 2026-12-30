@@ -3,6 +3,7 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -29,10 +30,10 @@ class Slice29P0Test {
     void tpSl29AppearLowerSecurity() {
         World w = World.inMemory();
         WowClientDouble d = new WowClientDouble();
-        d.connect(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        d.connect(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         Player low = w.characters.create(1, "Lowsec", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         WowClientDouble gm = new WowClientDouble();
-        gm.connect(new World.Account(2, "GM", new byte[40], 1, 1, "Win", "x86"));
+        gm.connect(new Account(2, "GM", new byte[40], 1, 1, "Win", "x86"));
         Player mod = w.characters.create(2, "Mod", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         d.login(w, low.guid);
         gm.login(w, mod.guid);

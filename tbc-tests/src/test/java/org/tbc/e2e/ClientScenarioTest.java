@@ -28,6 +28,7 @@ import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.tester.TestCharacter;
 import org.tbc.world.tester.TestRoster;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.charset.StandardCharsets;
@@ -128,7 +129,7 @@ class ClientScenarioTest {
         helpers = new PullHelpers(world, db);
         int id = 7;
         for (String login : TestRoster.read(testers).logins()) {
-            world.testAccounts.put(login, new World.Account(id++, login, new byte[40], 0, 1, "Win", "x86"));
+            world.accounts.testAccounts.put(login, new Account(id++, login, new byte[40], 0, 1, "Win", "x86"));
         }
         // No script uses a chest, a herb or a door of the two continents, and a tick looks at every one of them.
         for (int continent = 0; continent < 2; continent++) {
@@ -335,7 +336,7 @@ class ClientScenarioTest {
     }
 
     private Player character(String name) {
-        for (World.Account account : world.testAccounts.values()) {
+        for (Account account : world.accounts.testAccounts.values()) {
             for (Player p : world.characters.enumAccount(account.id(), world.objectMgr)) {
                 if (p.name.equals(name)) {
                     return p;
@@ -444,7 +445,7 @@ class ClientScenarioTest {
                 listed.mapId = (int) row.place()[0];
                 listed.relocate(row.place()[1], row.place()[2], row.place()[3], listed.o);
             }
-            World.Account account = world.testAccounts.values().stream().filter(a -> a.id() == listed.accountId).findFirst().orElseThrow();
+            Account account = world.accounts.testAccounts.values().stream().filter(a -> a.id() == listed.accountId).findFirst().orElseThrow();
             client = new WowClientDouble();
             client.connect(account);
             world.addSession(client.session());

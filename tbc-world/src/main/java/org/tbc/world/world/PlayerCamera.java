@@ -16,7 +16,7 @@ final class PlayerCamera {
         if (at == 0L || p.steers(at) || p.channeling && looksFar(world.spells.catalog.info(p.channelSpell))) {
             return;
         }
-        Unit eyes = world.unitByGuid(world.map(p.mapId, p.instanceId), at);
+        Unit eyes = world.maps.unitByGuid(world.map(p.mapId, p.instanceId), at);
         if (eyes == null || eyes.auras.stream().noneMatch(a -> a.casterGuid() == p.guid && lends(world, a.spellId()))) {
             p.setFarSightGuid(0L);
             p.setCameraViewGuid(0L);

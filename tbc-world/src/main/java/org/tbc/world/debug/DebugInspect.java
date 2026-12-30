@@ -28,7 +28,7 @@ public final class DebugInspect {
     }
 
     public static String worldStatus(World world) {
-        int online = world == null ? 0 : world.playersOnline().size();
+        int online = world == null ? 0 : world.maps.playersOnline().size();
         boolean enable = DebugMcpHost.listening() || (world != null && world.config.debugMcpEnable());
         int port = world == null ? WorldConfigPort.DEFAULT : world.config.debugMcpPort();
         boolean hunter = world != null && world.config.hunterBeastControlSpells();
@@ -46,7 +46,7 @@ public final class DebugInspect {
         b.append("{\"players\":[");
         boolean first = true;
         if (world != null) {
-            for (Player p : world.playersOnline()) {
+            for (Player p : world.maps.playersOnline()) {
                 if (!first) {
                     b.append(',');
                 }
@@ -116,7 +116,7 @@ public final class DebugInspect {
 
     /** The chance, from 0 to 1, that the main hand misses the target of {@code p}; null without a target. */
     private static Double missOnVictim(World world, Player p) {
-        Unit victim = world.unitByGuid(world.mapOf(p), p.victim);
+        Unit victim = world.maps.unitByGuid(world.mapOf(p), p.victim);
         return victim == null ? null : MeleeTable.missChance(p, victim, false);
     }
 
@@ -196,7 +196,7 @@ public final class DebugInspect {
             return null;
         }
         String want = name.toLowerCase(Locale.ROOT);
-        for (Player p : world.playersOnline()) {
+        for (Player p : world.maps.playersOnline()) {
             if (p.name != null && p.name.toLowerCase(Locale.ROOT).equals(want)) {
                 return p;
             }

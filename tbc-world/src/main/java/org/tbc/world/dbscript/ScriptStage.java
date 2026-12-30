@@ -127,7 +127,7 @@ public final class ScriptStage {
         s.mourned = died;
         CreatureCasts casts = new CreatureCasts(world, map);
         if (casts.related(s.creature, null, EventAi.TARGET_SPAWNER) instanceof Creature by && by.alive()) {
-            NpcEvents.summoned(died, by, world.unitByGuid(map, by.victim), s.creature, casts);
+            NpcEvents.summoned(died, by, world.maps.unitByGuid(map, by.victim), s.creature, casts);
         }
     }
 

@@ -1,5 +1,7 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.spell.SpellInfo;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_DUMMY;
 import static org.tbc.world.spell.SpellEngine.EFFECT_SCRIPT;
 
@@ -7,7 +9,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellInfo;
 
 /** Effects 3 and 77 — dummy and script. The spells that do something live in {@link DummySpells}. */
 final class DummyEffects {

@@ -8,11 +8,11 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.ChatHandler;
+import org.tbc.world.session.PetHandler;
+import org.tbc.world.session.TradeHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.session.TradeHandler;
 import org.tbc.world.world.World;
 
 import java.util.List;

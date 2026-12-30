@@ -14,6 +14,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.session.AuctionHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.sql.Connection;
@@ -51,7 +52,7 @@ class AuctionHouseTest {
         final Player p;
 
         Client(int account, String name) {
-            wire.connect(new World.Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
+            wire.connect(new Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
             Player made = world.characters.create(account, name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
             wire.login(world, made != null ? made.guid : world.characters.storedByName(name).guid);
             p = wire.session().player();

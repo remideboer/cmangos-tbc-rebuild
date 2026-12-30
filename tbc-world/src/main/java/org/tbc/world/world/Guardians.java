@@ -18,11 +18,11 @@ final class Guardians {
 
     static void tick(World world, GameMap map, Creature c) {
         if (!c.guardian || !c.alive() || CrowdControl.helpless(c)
-                || !(world.unitByGuid(map, c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY)) instanceof Unit owner)
+                || !(world.maps.unitByGuid(map, c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY)) instanceof Unit owner)
                 || !owner.alive()) {
             return;
         }
-        Unit foe = owner instanceof Creature npc ? npc.inCombat ? world.unitByGuid(map, npc.victim) : null
+        Unit foe = owner instanceof Creature npc ? npc.inCombat ? world.maps.unitByGuid(map, npc.victim) : null
                 : enemyOf(world, map, (Player) owner, c);
         if (foe == null || !foe.alive()) {
             return;

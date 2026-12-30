@@ -9,6 +9,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (no UNIT_FLAG_POSSESSED / no CLIENT_CONTROL enable).
  */
 class AuraEngineModCharmTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final SpellInfo ENSLAVE = new SpellInfo(
             1098, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CHARM, 0, 0, 0, 0, 0f);
 

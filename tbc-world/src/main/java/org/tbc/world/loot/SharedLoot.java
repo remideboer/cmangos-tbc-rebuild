@@ -13,6 +13,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.CreatureSight;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -368,7 +369,7 @@ public final class SharedLoot {
             CorpseSkin.looted(world, corpse, instanceId);
         }
         online(looking).stream().filter(p -> !canLoot(p)).forEach(this::close);
-        world.sendLootableFlags(corpse, instanceId);
+        CreatureSight.lootable(world, corpse, instanceId);
     }
 
     private Line line(int slot) {
@@ -397,7 +398,7 @@ public final class SharedLoot {
 
     /** Somebody who comes back is another {@link Player} with the same guid. */
     private Player online(long guid) {
-        Player p = world.playerByGuid(guid);
+        Player p = world.maps.playerByGuid(guid);
         return p == null || p.session == null ? null : p;
     }
 

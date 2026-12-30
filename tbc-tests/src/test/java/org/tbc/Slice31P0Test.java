@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.script.BossScript;
 import org.tbc.world.script.ScriptRegistry;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -108,7 +109,7 @@ class Slice31P0Test {
         w.map(0, 0).spawnsPlaced = false;
         w.ensureMapSpawns(0, 0);
         WowClientDouble client = new WowClientDouble();
-        World.Account account = new World.Account(1, "RAIDER", new byte[40], 0, 1, "Win", "x86");
+        Account account = new Account(1, "RAIDER", new byte[40], 0, 1, "Win", "x86");
         client.connect(account);
         client.login(w, w.characters.create(1, "Raider", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr).guid);
         Player p = client.session().player();

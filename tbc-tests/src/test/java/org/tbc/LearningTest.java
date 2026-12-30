@@ -1,5 +1,7 @@
 package org.tbc;
 
+import org.tbc.world.spell.effects.LearningEffects;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,7 +21,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.spell.Learning;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.effects.LearningEffects;
 
 /** TP-SL34-817 to 820: recipes, trainers and quests teach, and a rank in a profession raises what one can reach. */
 class LearningTest extends NpcScriptFixture {

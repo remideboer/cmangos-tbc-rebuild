@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
+
 import java.util.List;
 
 /**
@@ -106,7 +107,7 @@ public final class MailHandler {
             mailResult(s, 0, MAIL_SEND, MAIL_ERR_SELF, 0, 0);
             return;
         }
-        Player dest = world.playerByName(receiver);
+        Player dest = world.maps.playerByName(receiver);
         if (dest == null) {
             dest = world.characters.storedByName(receiver);
         }
@@ -143,7 +144,7 @@ public final class MailHandler {
         world.characters.storeMail(m);
         world.characters.save(p);
         mailResult(s, m.id, MAIL_SEND, MAIL_OK, 0, 0);
-        Player live = world.playerByGuid(dest.guid);
+        Player live = world.maps.playerByGuid(dest.guid);
         if (live != null && live.session != null && m.deliverTime <= now) {
             live.session.send(Opcodes.SMSG_RECEIVED_MAIL, u32(0));
         }
@@ -163,7 +164,7 @@ public final class MailHandler {
         world.characters.storeMail(payment);
         ItemHandover.money(p, -parcel.cod);
         parcel.cod = 0;
-        Player sender = world.playerByGuid(Guid.player(parcel.sender));
+        Player sender = world.maps.playerByGuid(Guid.player(parcel.sender));
         if (sender != null && sender.session != null) {
             sender.session.send(Opcodes.SMSG_RECEIVED_MAIL, u32(0));
         }
@@ -405,7 +406,7 @@ public final class MailHandler {
             back.money = m.money;
             back.stationery = m.stationery;
             back.checked = Mail.MAIL_CHECK_MASK_RETURNED;
-            Player dest = world.playerByGuid(Guid.player(m.sender));
+            Player dest = world.maps.playerByGuid(Guid.player(m.sender));
             long delay = 0;
             if (!m.items.isEmpty() && dest != null && dest.accountId != s.player().accountId) {
                 delay = 3600;

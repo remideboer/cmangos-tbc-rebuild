@@ -11,7 +11,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -50,7 +50,7 @@ class RaidTest extends NpcScriptFixture {
 
     private WowClientDouble other(int number) {
         String name = "Mate" + (char) ('a' + number / 26) + (char) ('a' + number % 26);
-        WowClientDouble c = enter(new World.Account(number + 10, "ACCOUNT" + number, new byte[40], 3, 1, "Win", "x86"),
+        WowClientDouble c = enter(new Account(number + 10, "ACCOUNT" + number, new byte[40], 3, 1, "Win", "x86"),
                 name, 1);
         world.addSession(c.session());
         others.add(c);

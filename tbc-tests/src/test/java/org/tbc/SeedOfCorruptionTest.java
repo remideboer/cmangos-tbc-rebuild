@@ -16,8 +16,8 @@ import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.CreatureCasts;
-import org.tbc.world.world.World;
 
 import java.util.List;
 
@@ -231,7 +231,7 @@ class SeedOfCorruptionTest extends NpcScriptFixture {
     }
 
     private Player friend() {
-        Player ally = enter(new World.Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86"), "Friend", 1)
+        Player ally = enter(new Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86"), "Friend", 1)
                 .session().player();
         Group group = new Group();
         group.members.addAll(List.of(p, ally));

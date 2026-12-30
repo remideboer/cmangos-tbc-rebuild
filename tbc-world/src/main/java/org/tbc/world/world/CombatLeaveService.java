@@ -85,7 +85,7 @@ public final class CombatLeaveService {
         EventAi.SpellCast sink = new CreatureCasts(world, m);
         for (Creature c : m.creatures.values()) {
             if (c.alive() && c.inCombat && (c.victim == p.guid || c.threatManager.threatOf(p) > 0f
-                    || world.unitByGuid(m, c.victim) == null)) {
+                    || world.maps.unitByGuid(m, c.victim) == null)) {
                 world.retargetOrEvadeAfterLostUnit(m, c, p, sink);
             }
         }

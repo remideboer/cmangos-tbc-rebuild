@@ -34,7 +34,7 @@ final class Seeds {
         }
         // Gone before the burst, so that it cannot set itself off.
         UnitCommands.removeAura(world, m, holder, seed.spell());
-        Unit caster = world.unitByGuid(m, held.get().casterGuid());
+        Unit caster = world.maps.unitByGuid(m, held.get().casterGuid());
         SpellInfo burst = SeedSpells.burst(world.spells, seed.spell());
         if (caster != null && caster.alive() && burst != null) {
             burst(world, m, caster, holder, burst);

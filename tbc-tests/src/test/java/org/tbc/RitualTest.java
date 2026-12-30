@@ -17,7 +17,8 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.Rituals;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 
 import java.util.List;
 
@@ -29,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-980 to 989: rituals that take several people, with companions as helpers. */
 class RitualTest extends NpcScriptFixture {
-    private static final World.Account FRIEND = new World.Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
+    private static final Account FRIEND = new Account(2, "FRIEND", new byte[40], 3, 1, "Win", "x86");
     private static final int IS_CHANNELED = 0x4;
     private static final int BY_MOVEMENT = 0x8;
     private static final int LASTS_MS = 60_000;
@@ -276,7 +277,7 @@ class RitualTest extends NpcScriptFixture {
         companion("Second");
         WowClientDouble other = friend(true);
         Player far = other.session().player();
-        world.teleport(far, KALIMDOR, 10, 20, 30, 0);
+        Teleports.teleport(world, far, KALIMDOR, 10, 20, 30, 0);
         far.teleportPending = false;
         p.selection = far.guid;
 

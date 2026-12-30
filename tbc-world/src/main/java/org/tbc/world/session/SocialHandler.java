@@ -73,7 +73,7 @@ public final class SocialHandler {
             b.putU32(f.flags);
             b.putCString(f.note == null ? "" : f.note);
             if ((f.flags & SOCIAL_FLAG_FRIEND) != 0) {
-                Player o = world.playerByGuid(f.guid);
+                Player o = world.maps.playerByGuid(f.guid);
                 int status = o != null && o.session != null ? 1 : 0;
                 b.putU8(status);
                 if (status != 0) {
@@ -101,7 +101,7 @@ public final class SocialHandler {
             friendStatus(s, FRIEND_LIST_FULL, 0, "", 0, 0, 0, 0);
             return;
         }
-        Player t = world.playerByName(name);
+        Player t = world.maps.playerByName(name);
         if (t == null) {
             t = world.characters.storedByName(name);
         }
@@ -134,7 +134,7 @@ public final class SocialHandler {
             friendStatus(s, FRIEND_IGNORE_SELF, p.guid, "", 0, 0, 0, 0);
             return;
         }
-        Player t = world.playerByName(name);
+        Player t = world.maps.playerByName(name);
         if (t == null) {
             t = world.characters.storedByName(name);
         }
@@ -260,7 +260,7 @@ public final class SocialHandler {
         }
         Player self = s.player();
         java.util.ArrayList<Player> hits = new java.util.ArrayList<>();
-        for (Player o : world.playersOnline()) {
+        for (Player o : world.maps.playersOnline()) {
             if (o.team != self.team) {
                 continue;
             }

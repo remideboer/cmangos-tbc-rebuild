@@ -9,6 +9,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.UUID;
@@ -55,7 +56,7 @@ class ExploredAreasTest {
 
     private WowClientDouble enter() {
         WowClientDouble c = new WowClientDouble();
-        c.connect(new World.Account(1, "ACCOUNT1", new byte[40], 0, 1, "Win", "x86"));
+        c.connect(new Account(1, "ACCOUNT1", new byte[40], 0, 1, "Win", "x86"));
         c.login(world, guid);
         return c;
     }

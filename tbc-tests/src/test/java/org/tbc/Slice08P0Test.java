@@ -3,7 +3,6 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestExtras;
 import org.tbc.world.content.LootRow;
 import org.tbc.world.entity.Creature;
@@ -15,6 +14,7 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL08-004: MovementType 1 creatures wander OOC so the 8606 client sees them walk. */
 class Slice08P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl08WanderWhenMovementTypeRandomShouldSendMonsterMove() {

@@ -1,11 +1,13 @@
 package org.tbc.world.content;
 
-import static org.tbc.world.content.Content.*;
-import java.util.function.BiConsumer;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+
+import java.util.function.BiConsumer;
+
+import static org.tbc.world.content.Content.*;
 
 /**
  * The quest log as the client sees it: writes what a player remembers of a quest into the fields of the log, and keeps

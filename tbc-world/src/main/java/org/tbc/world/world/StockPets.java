@@ -256,7 +256,7 @@ public final class StockPets {
     public static void order(World world, Player owner, Creature body, int spell, SpellCastTargets targets) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         Pet pet = owner.pet;
-        Unit target = targets.unitGuid == 0 ? body : world.unitByGuid(map, targets.unitGuid);
+        Unit target = targets.unitGuid == 0 ? body : world.maps.unitByGuid(map, targets.unitGuid);
         if (target == null) {
             return;
         }
@@ -312,7 +312,7 @@ public final class StockPets {
         }
         CrowdControl.stand(world, map, body);
         body.motion.moveIdle();
-        NpcCastBar.start(world, map, body, targets.unitGuid == 0 ? null : world.unitByGuid(map, targets.unitGuid), spell,
+        NpcCastBar.start(world, map, body, targets.unitGuid == 0 ? null : world.maps.unitByGuid(map, targets.unitGuid), spell,
                 sp.castTimeMs());
     }
 
@@ -323,7 +323,7 @@ public final class StockPets {
             body.castInterrupted = false;
             return false;
         }
-        Unit target = cast.target() == 0 ? body : world.unitByGuid(map, cast.target());
+        Unit target = cast.target() == 0 ? body : world.maps.unitByGuid(map, cast.target());
         boolean broken = body.castInterrupted || target == null || !target.alive() || pet.retreating
                 || NpcCastCheck.prevented(world, body, cast.spell());
         body.castInterrupted = false;
@@ -451,7 +451,7 @@ public final class StockPets {
             }
             return;
         }
-        for (GameMap there : world.maps()) {
+        for (GameMap there : world.maps.all()) {
             if (there.creatures.get(body.guid) == body) {
                 place(world, there, here, owner, body);
                 return;
@@ -487,7 +487,7 @@ public final class StockPets {
         if (body == null) {
             return;
         }
-        for (GameMap map : world.maps()) {
+        for (GameMap map : world.maps.all()) {
             if (map.creatures.get(body.guid) == body) {
                 vanish(map, body);
                 Pet pet = owner.controlledPet();
@@ -546,7 +546,7 @@ public final class StockPets {
 
     /** Pet::Unsummon of a demon that died or is sent away. */
     private static void gone(World world, Player owner, Creature body) {
-        world.maps().stream().filter(m -> m.creatures.get(body.guid) == body).toList().forEach(m -> vanish(m, body));
+        world.maps.all().stream().filter(m -> m.creatures.get(body.guid) == body).toList().forEach(m -> vanish(m, body));
         owner.setOwnPet(null);
         owner.setGuid(UpdateFields.UNIT_FIELD_SUMMON, 0);
         owner.setControllingPet(false);

@@ -47,7 +47,7 @@ public final class WeatherHandler {
         if (now.equals(before)) {
             return;
         }
-        world.maps().stream().flatMap(m -> m.players.values().stream())
+        world.maps.all().stream().flatMap(m -> m.players.values().stream())
                 .filter(p -> p.zoneId == now.zone() && p.session != null)
                 .forEach(p -> sendSnapshot(p.session, world, now.zone()));
     }

@@ -9,6 +9,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.effects.ItemEffects;
 import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import java.util.Collection;
@@ -44,7 +45,7 @@ final class PlayerCommands {
             }
             case ScriptCommand.TELEPORT_TO -> {
                 if (p != null) {
-                    world.teleport(p, step.datalong2(), step.x(), step.y(), step.z(), step.o());
+                    Teleports.teleport(world, p, step.datalong2(), step.x(), step.y(), step.z(), step.o());
                 }
             }
             case ScriptCommand.QUEST_EXPLORED -> {

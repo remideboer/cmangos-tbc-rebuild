@@ -18,6 +18,7 @@ import org.tbc.world.loot.SharedLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.Broadcaster;
+import org.tbc.world.world.CreatureSight;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -80,7 +81,7 @@ public final class LootHandler {
         }
         long guid = in.getU64();
         int slot = in.getU8();
-        Player to = world.playerByGuid(in.getU64());
+        Player to = world.maps.playerByGuid(in.getU64());
         Player p = s.player();
         Creature c = world.map(p.mapId, p.instanceId).creatures.get(guid);
         if (c == null || c.shared == null) {
@@ -193,7 +194,7 @@ public final class LootHandler {
         }
         p.lootGuid = 0;
         s.send(Opcodes.SMSG_LOOT_RELEASE_RESPONSE, CorpseLoot.encodeLootRelease(c.guid));
-        world.sendLootableFlags(c, p.instanceId);
+        CreatureSight.lootable(world, c, p.instanceId);
         CorpseSkin.looted(world, c, p.instanceId);
     }
 
@@ -236,7 +237,7 @@ public final class LootHandler {
             c.lootable = false;
             CorpseSkin.looted(world, c, p.instanceId);
         }
-        world.sendLootableFlags(c, p.instanceId);
+        CreatureSight.lootable(world, c, p.instanceId);
     }
 
     /** Loot::Release for a bag: what is made of an item goes with it, a container goes when nothing is left. */

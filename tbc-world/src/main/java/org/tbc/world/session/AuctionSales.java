@@ -91,7 +91,7 @@ final class AuctionSales {
     /** The owner takes the item back; the bidder gets the money back and the owner pays the cut. */
     static void cancel(World world, Player owner, Auction a) {
         if (a.currentBid() != 0) {
-            Player bidder = world.playerByGuid(a.bidder());
+            Player bidder = world.maps.playerByGuid(a.bidder());
             if (bidder != null && bidder.session != null) {
                 WowBuffer data = new WowBuffer(12);
                 data.putU32(a.id());
@@ -125,7 +125,7 @@ final class AuctionSales {
             m.items.add(item);
         }
         world.characters.storeMail(m);
-        Player live = world.playerByGuid(receiver);
+        Player live = world.maps.playerByGuid(receiver);
         if (delaySec == 0 && live != null && live.session != null) {
             WowBuffer z = new WowBuffer(4);
             z.putU32(0);
@@ -135,7 +135,7 @@ final class AuctionSales {
 
     /** "You have been outbid" or, without an amount, "You won an auction". */
     private static void notifyBidder(World world, Auction a, boolean won) {
-        Player bidder = world.playerByGuid(a.bidder());
+        Player bidder = world.maps.playerByGuid(a.bidder());
         if (bidder == null || bidder.session == null) {
             return;
         }
@@ -152,7 +152,7 @@ final class AuctionSales {
 
     /** Without a bidder the client says that the auction sold or, without an amount, that it expired. */
     private static void notifyOwner(World world, Auction a, boolean sold) {
-        Player owner = world.playerByGuid(a.owner());
+        Player owner = world.maps.playerByGuid(a.owner());
         if (owner == null || owner.session == null) {
             return;
         }

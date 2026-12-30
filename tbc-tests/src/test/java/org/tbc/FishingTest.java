@@ -18,7 +18,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.Fishing;
 import org.tbc.world.spell.Passives;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -322,7 +322,7 @@ class FishingTest extends NpcScriptFixture {
 
     @Test
     void theBobberOfSomebodyElseDoesNothing() {
-        WowClientDouble other = enter(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Other", 1);
+        WowClientDouble other = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Other", 1);
         GameObject bobber = bite();
         assertTrue(other.saw(Opcodes.SMSG_GAMEOBJECT_CUSTOM_ANIM), "they see the splash");
         other.clear();

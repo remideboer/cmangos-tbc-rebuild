@@ -1,6 +1,7 @@
 package org.tbc.world.spell;
 
 import java.util.Set;
+
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;

@@ -5,6 +5,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -13,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL09-010 — ignore list and trade gold, one opcode per method. */
 class Slice09SocialTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
 
     @Test
     void tpSl09AddIgnore() {

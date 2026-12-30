@@ -13,6 +13,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -28,10 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * for player / pet / companion / mob. Does not assert a full CMaNGOS log.
  */
 class CombatLogCoverageMeasureTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account WATCH =
-            new World.Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account WATCH =
+            new Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
     /** Blood Elf Arcane Torrent — SpellBuiltinSeed EFFECT_ENERGIZE 28730. */
     private static final int ARCANE_TORRENT = 28730;
     private static final int FIGHT_MS = 30_000;
@@ -361,7 +362,7 @@ class CombatLogCoverageMeasureTest {
         return sb.toString();
     }
 
-    private static Sink login(World world, World.Account acc, String name, int race, int clazz) {
+    private static Sink login(World world, Account acc, String name, int race, int clazz) {
         Sink sink = new Sink();
         WorldSession s = new WorldSession(sink, 1);
         s.injectAccount(acc);

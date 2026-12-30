@@ -15,9 +15,10 @@ import org.tbc.world.content.CreateSecondaries;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.tbc.common.WowBuffer;
-import org.tbc.world.spell.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -200,7 +201,7 @@ class CompanionBuffCastTest {
 
     private static Player loginOwner(World world, String name) {
         Capture sink = new Capture();
-        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        Account acc = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
         WorldSession session = new WorldSession(sink, acc.id());
         session.injectAccount(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

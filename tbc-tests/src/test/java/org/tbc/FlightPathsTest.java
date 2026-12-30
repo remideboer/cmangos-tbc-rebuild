@@ -19,6 +19,7 @@ import org.tbc.world.content.TaxiRoutes;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.charset.StandardCharsets;
@@ -94,7 +95,7 @@ class FlightPathsTest {
 
     private void enter() {
         client = new WowClientDouble();
-        client.connect(new World.Account(1, "ACCOUNT1", new byte[40], 0, 1, "Win", "x86"));
+        client.connect(new Account(1, "ACCOUNT1", new byte[40], 0, 1, "Win", "x86"));
         client.login(world, guid);
         p = client.session().player();
     }

@@ -31,7 +31,7 @@ class ArugalLuaTest extends ShadowfangKeepInstanceTest {
 
     @AfterEach
     void everyArugalWasTheOneInLua() {
-        for (GameMap map : world.maps()) {
+        for (GameMap map : world.maps.all()) {
             for (Creature c : map.creatures.values()) {
                 if ("boss_arugal".equals(c.scriptName)) {
                     assertNotNull(c.npcScript, "his script failed, see the log");

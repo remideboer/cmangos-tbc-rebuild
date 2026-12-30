@@ -1,10 +1,11 @@
 package org.tbc.world.spell;
 
-import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Unit;
 
 import java.util.List;
 import java.util.Map;
+
+import org.tbc.common.WowBuffer;
 
 /**
  * Writes what clients see of a cast: start, launch, a miss, healing and damage (SMSG_SPELL_START, SMSG_SPELL_GO and

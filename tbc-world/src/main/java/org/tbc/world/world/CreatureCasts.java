@@ -24,10 +24,10 @@ import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.NpcCast;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.Procs;
-import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.Totems;
@@ -343,7 +343,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     /** After a scene: to its victim again. */
     public void chaseVictim(Creature c) {
-        Unit victim = world.unitByGuid(map, c.victim);
+        Unit victim = world.maps.unitByGuid(map, c.victim);
         if (c.chases() && victim != null) {
             c.motion.moveChase(victim);
         }
@@ -351,7 +351,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     /** It walks no more to its victim and does not hit it, but keeps it: UnitAI::SetCombatMovement and SetMeleeEnabled. */
     public void standAside(Creature c) {
-        Unit victim = world.unitByGuid(map, c.victim);
+        Unit victim = world.maps.unitByGuid(map, c.victim);
         if (victim != null && c.strikes()) {
             melee(c, victim, false);
         }
@@ -363,7 +363,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
     public void takePartAgain(Creature c, boolean moves, boolean strikes) {
         c.combatMovement = moves;
         c.meleeEnabled = strikes;
-        Unit victim = world.unitByGuid(map, c.victim);
+        Unit victim = world.maps.unitByGuid(map, c.victim);
         if (c.inCombat && victim != null && c.strikes()) {
             melee(c, victim, true);
         }
@@ -442,7 +442,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         boolean area = info != null && spells.rules.area.covers(spell);
         Unit meant = target;
         target = area ? target : Totems.magnet(spells, cr, target, info);
-        Unit foe = target != cr ? target : cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
+        Unit foe = target != cr ? target : cr instanceof Creature c ? world.maps.unitByGuid(m, c.victim) : null;
         List<AreaTargets.Hit> hits = !area ? List.of() : spells.rules.area.of(spells, m, cr,
                 target == cr && foe != null && spells.rules.auraTargets.harmful(spell) ? foe : target, info, at);
         Unit hit = !area ? spells.rules.auraTargets.unitFor(spell, 0, cr, target, foe)
@@ -493,7 +493,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
         teleport(world, m, target, info);
         byte[] go = NpcCast.encodeGo(cr.guid, units, reached, spell, world.nowMs(), tgt);
         BiConsumer<Integer, byte[]> toSet = (op, payload) -> Broadcaster.messageToSet(
-                m, cr, target, GameMap.VISIBILITY, op, payload, world::playerByGuid);
+                m, cr, target, GameMap.VISIBILITY, op, payload, world.maps::playerByGuid);
         if (showStart) {
             toSet.accept(Opcodes.SMSG_SPELL_START, start);
         }
@@ -603,7 +603,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
     private static Unit implicitTarget(World world, GameMap m, Unit cr, SpellInfo info) {
         boolean harms = info != null && (DAMAGE_EFFECTS.contains(info.effect())
                 || info.effect() == SpellEngine.EFFECT_APPLY_AURA && ENEMY_AURAS.contains(info.aura()));
-        Unit victim = harms && cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;
+        Unit victim = harms && cr instanceof Creature c ? world.maps.unitByGuid(m, c.victim) : null;
         return victim == null ? cr : victim;
     }
 }

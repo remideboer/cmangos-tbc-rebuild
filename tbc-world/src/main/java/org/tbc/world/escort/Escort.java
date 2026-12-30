@@ -285,7 +285,7 @@ public final class Escort {
 
     /** It is after a player, or after somebody who fights for one. */
     private boolean troublesPlayers(Creature foe) {
-        Unit prey = world.unitByGuid(map, foe.victim);
+        Unit prey = world.maps.unitByGuid(map, foe.victim);
         return prey != null && prey.holder() != null;
     }
 
@@ -488,7 +488,7 @@ public final class Escort {
 
     /** What it fights; null out of a fight. */
     Unit foe() {
-        return npc.inCombat ? world.unitByGuid(map, npc.victim) : null;
+        return npc.inCombat ? world.maps.unitByGuid(map, npc.victim) : null;
     }
 
     int foeEntry() {

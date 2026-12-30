@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Slice 7 spell P0 wire beyond the Gherkin: kill path parity, cast timer, cooldowns, auras. */
 class Slice07P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int FIREBALL = 133;
 
     /** Fireball rank 1: Spell.dbc CastingTimeIndex 16 → SpellCastTimes.dbc 1500 ms. */
@@ -40,7 +41,7 @@ class Slice07P0Test {
         WowClientDouble caster = new WowClientDouble();
         WowClientDouble observer = new WowClientDouble();
         Player p = mageWithFireball(world, caster);
-        World.Account accB = new World.Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
+        Account accB = new Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
         observer.connect(accB);
         Player createdB = world.characters.create(accB.id(), "Watch", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         observer.login(world, createdB.guid);

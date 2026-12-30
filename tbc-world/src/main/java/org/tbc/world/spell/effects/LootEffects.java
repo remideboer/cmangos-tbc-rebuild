@@ -1,13 +1,5 @@
 package org.tbc.world.spell.effects;
 
-import static org.tbc.world.spell.SpellEngine.EFFECT_DISENCHANT;
-import static org.tbc.world.spell.SpellEngine.EFFECT_OPEN_LOCK;
-import static org.tbc.world.spell.SpellEngine.EFFECT_OPEN_LOCK_ITEM;
-import static org.tbc.world.spell.SpellEngine.EFFECT_PICKPOCKET;
-import static org.tbc.world.spell.SpellEngine.EFFECT_PROSPECTING;
-import static org.tbc.world.spell.SpellEngine.EFFECT_SKINNING;
-import static org.tbc.world.spell.SpellEngine.EFFECT_SKIN_PLAYER_CORPSE;
-
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Corpse;
 import org.tbc.world.entity.Creature;
@@ -19,6 +11,14 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Locks;
 import org.tbc.world.spell.Skinning;
 import org.tbc.world.spell.SpellEngine;
+
+import static org.tbc.world.spell.SpellEngine.EFFECT_DISENCHANT;
+import static org.tbc.world.spell.SpellEngine.EFFECT_OPEN_LOCK;
+import static org.tbc.world.spell.SpellEngine.EFFECT_OPEN_LOCK_ITEM;
+import static org.tbc.world.spell.SpellEngine.EFFECT_PICKPOCKET;
+import static org.tbc.world.spell.SpellEngine.EFFECT_PROSPECTING;
+import static org.tbc.world.spell.SpellEngine.EFFECT_SKINNING;
+import static org.tbc.world.spell.SpellEngine.EFFECT_SKIN_PLAYER_CORPSE;
 
 /**
  * Effects that open something and show what is in it: a lock, ore, an item to disenchant, a pocket, a hide or the

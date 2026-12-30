@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -17,10 +18,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** CMaNGOS Spell::SendSpellStart → SendMessageToSet. Nearby must see player SMSG_SPELL_START. */
 class SpellStartBroadcastTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account WATCH =
-            new World.Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account WATCH =
+            new Account(2, "WATCH", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void castHuntersMarkWhenNearbyShouldReceiveSpellStartFromCaster() {
@@ -59,7 +60,7 @@ class SpellStartBroadcastTest {
         assertEquals(SpellEngine.HUNTERS_MARK, start.getU32());
     }
 
-    private static Sink login(World world, World.Account acc, String name, int race, int clazz) {
+    private static Sink login(World world, Account acc, String name, int race, int clazz) {
         Sink sink = new Sink();
         WorldSession s = new WorldSession(sink, 1);
         s.injectAccount(acc);

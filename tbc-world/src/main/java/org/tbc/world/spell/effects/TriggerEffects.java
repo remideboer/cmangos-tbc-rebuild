@@ -1,5 +1,11 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.entity.Player;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.Rituals;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_FORCE_CAST;
 import static org.tbc.world.spell.SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_SUMMON_RAF_FRIEND;
@@ -7,11 +13,6 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_TRIGGER_MISSILE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TRIGGER_SPELL;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TRIGGER_SPELL_2;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE;
-import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellInfo;
-import org.tbc.world.spell.Rituals;
 
 /**
  * Effects that cast another spell; they return the damage of that spell.

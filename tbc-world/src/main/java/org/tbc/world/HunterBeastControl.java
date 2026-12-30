@@ -58,7 +58,7 @@ public final class HunterBeastControl {
         if (!enabled || world == null) {
             return;
         }
-        for (var map : world.maps()) {
+        for (var map : world.maps.all()) {
             for (Player player : map.players()) {
                 WorldSession session = player.session;
                 if (grantAndNotify(player, session) > 0) {

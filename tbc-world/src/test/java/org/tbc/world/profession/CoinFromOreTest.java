@@ -14,6 +14,7 @@ import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.VendorHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.GameObjectUse;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -32,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Assay Ore: inventory ore + fuel at a forge → copper. Independent of mining-node state.
  */
 class CoinFromOreTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void craftWhenEligibleAtForgeShouldConsumeCostsAndPayCopperForEveryTier() {

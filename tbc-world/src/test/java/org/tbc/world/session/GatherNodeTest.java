@@ -14,6 +14,7 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.Locks;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -27,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Herb Gathering on a chest uses the template loot id and then the node respawns. */
 class GatherNodeTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     /** Spell.dbc Herb Gathering. */
     private static final int HERB_GATHERING = 2366;
     private static final int LOOT_ID = 1618;

@@ -36,7 +36,7 @@ final class Reinforcements {
 
     /** Creature::CallForHelp: every friend in sight that is not fighting yet joins against the victim. */
     static boolean callForHelp(World world, GameMap map, Creature c, double radius) {
-        Unit victim = world.unitByGuid(map, c.victim);
+        Unit victim = world.maps.unitByGuid(map, c.victim);
         if (victim == null || !c.inCombat || c.playerControlledPet) {
             return false;
         }
@@ -70,7 +70,7 @@ final class Reinforcements {
                 }
             }
         }
-        return c.inCombat && world.unitByGuid(map, c.victim) != null
+        return c.inCombat && world.maps.unitByGuid(map, c.victim) != null
                 || attack(world, c, CreatureSenses.hated(world, map, c).stream()
                         .min(Comparator.comparingDouble(c::distance2d)).orElse(null));
     }

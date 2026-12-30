@@ -1,8 +1,8 @@
 package org.tbc;
 
-import org.tbc.world.combat.CombatPackets;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.combat.FactionTemplate;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.entity.Creature;

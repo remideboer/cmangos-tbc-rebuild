@@ -1,12 +1,12 @@
 package org.tbc.world.spell;
 
-import static org.tbc.world.spell.SpellEngine.EFFECT_SCHOOL_DAMAGE;
-
 import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.combat.Armor;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.training.FreeEquipment;
+
+import static org.tbc.world.spell.SpellEngine.EFFECT_SCHOOL_DAMAGE;
 
 /**
  * What one hit of a spell does: rolls the amount, adds what the caster and the talents bring, takes off armor,

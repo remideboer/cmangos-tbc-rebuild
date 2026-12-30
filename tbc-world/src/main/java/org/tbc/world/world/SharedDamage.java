@@ -25,7 +25,7 @@ public final class SharedDamage {
 
     /** False when {@code bearer} is not on the map of {@code victim}. */
     public static boolean land(World world, GameMap map, Unit victim, Unit bearer, int spell, int damage, int school) {
-        if (world.unitByGuid(map, bearer.guid) != bearer) {
+        if (world.maps.unitByGuid(map, bearer.guid) != bearer) {
             return false;
         }
         BiConsumer<Integer, byte[]> toSet = Broadcaster.messageToSetSink(map, victim, bearer, GameMap.VISIBILITY);

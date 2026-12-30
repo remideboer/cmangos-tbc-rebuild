@@ -15,6 +15,7 @@ import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.StockPets;
+import org.tbc.world.world.Teleports;
 
 import java.util.List;
 
@@ -446,7 +447,7 @@ class StockPetTest extends NpcScriptFixture {
         client.heartbeat(world, p.x + 300, p.y, p.z, p.o);
         StockPets.attend(world, p);
         assertTrue(pet.distance2d(p) < 3, "too far to walk");
-        world.teleport(p, 1, 10311, 831, 1326, 0);
+        Teleports.teleport(world, p, 1, 10311, 831, 1326, 0);
         client.worldportAck(world);
         client.clear();
         StockPets.attend(world, p);

@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -191,7 +192,7 @@ class InProcessCommandMatrixTest {
     private static WorldSession loggedIn(World w, Sink sink, String name) {
         sink.closed = false;
         WorldSession s = new WorldSession(sink, 0x11111111);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"));
         Player p = w.characters.create(1, name, 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         WowBuffer g = new WowBuffer(8);
         g.putU64(p.guid);

@@ -38,7 +38,7 @@ public final class NpcChannel {
 
     /** Whom it channels at; null when it does not channel. */
     public static Unit target(World world, GameMap map, Creature c) {
-        return c.channelUntilMs == 0 ? null : world.unitByGuid(map, c.getGuid(UpdateFields.UNIT_FIELD_CHANNEL_OBJECT));
+        return c.channelUntilMs == 0 ? null : world.maps.unitByGuid(map, c.getGuid(UpdateFields.UNIT_FIELD_CHANNEL_OBJECT));
     }
 
     /** Unit::InterruptSpell(CURRENT_CHANNELED_SPELL): the channel and what it does to the caster and the target end. */

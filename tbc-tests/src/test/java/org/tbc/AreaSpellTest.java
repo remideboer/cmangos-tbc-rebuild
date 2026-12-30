@@ -14,7 +14,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -103,7 +103,7 @@ class AreaSpellTest extends NpcScriptFixture {
     /** Another player is only a target in a duel, or when both are flagged. */
     @Test
     void aBlastSparesAnotherPlayerOutsidePvp() {
-        Player other = enter(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Other", 1)
+        Player other = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Other", 1)
                 .session().player();
         other.relocate(p.x + 3, p.y, p.z, 0);
         blast(20);
@@ -188,8 +188,8 @@ class AreaSpellTest extends NpcScriptFixture {
     /** Prayer of Healing: the whole party in range, and nobody else. */
     @Test
     void aPartyHealReachesTheParty() {
-        WowClientDouble mate = enter(new World.Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1);
-        WowClientDouble stranger = enter(new World.Account(3, "STRANGER", new byte[40], 3, 1, "Win", "x86"),
+        WowClientDouble mate = enter(new Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1);
+        WowClientDouble stranger = enter(new Account(3, "STRANGER", new byte[40], 3, 1, "Win", "x86"),
                 "Stranger", 1);
         client.groupInvite(world, "Mate");
         mate.groupAccept(world);
@@ -211,7 +211,7 @@ class AreaSpellTest extends NpcScriptFixture {
     /** Chain Heal goes to the friend who needs it most, for half. */
     @Test
     void aChainHealPicksTheWeakest() {
-        WowClientDouble mate = enter(new World.Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1);
+        WowClientDouble mate = enter(new Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1);
         client.groupInvite(world, "Mate");
         mate.groupAccept(world);
         Player friend = mate.session().player();
@@ -259,7 +259,7 @@ class AreaSpellTest extends NpcScriptFixture {
     /** An enemy's Arcane Explosion hits every player around it. */
     @Test
     void anEnemyBlastHitsEveryPlayerAround() {
-        Player other = enter(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Other", 1)
+        Player other = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Other", 1)
                 .session().player();
         blast(20);
         Creature foe = npc(MONSTER, 3f, row(EventAi.EVENT_TIMER_IN_COMBAT, 1, 0, 0, 60_000, 60_000,

@@ -305,7 +305,7 @@ public final class QueryHandler {
         if (name == null || name.isBlank()) {
             return;
         }
-        Player target = world.playerByName(name.trim());
+        Player target = world.maps.playerByName(name.trim());
         if (target == null || target.session == null || target.session.account() == null) {
             return;
         }

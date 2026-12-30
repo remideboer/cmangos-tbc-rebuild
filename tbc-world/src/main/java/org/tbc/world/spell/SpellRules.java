@@ -14,6 +14,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.effects.SummonEffects;
 import org.tbc.world.training.FreeEquipment;
 
 import java.sql.Connection;
@@ -25,7 +26,6 @@ import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tbc.world.spell.effects.SummonEffects;
 
 /**
  * The rules around {@link SpellEngine} in one place: one object for each subject, such as immunity, channels or

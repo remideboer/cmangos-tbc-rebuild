@@ -1,5 +1,7 @@
 package org.tbc;
 
+import org.tbc.world.world.Account;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,7 +32,7 @@ class CurseOfDoomTest extends NpcScriptFixture {
     private static final int HOSTILE = 14;
     private static final int NEUTRAL = 7;
     private static final int WILD = 66;
-    private static final World.Account FOE = new World.Account(2, "FOE", new byte[40], 3, 1, "Win", "x86");
+    private static final Account FOE = new Account(2, "FOE", new byte[40], 3, 1, "Win", "x86");
 
     @TempDir
     Path dir;

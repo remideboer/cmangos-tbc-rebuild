@@ -1,16 +1,18 @@
 package org.tbc.world.content;
 
-import static org.tbc.world.content.Content.*;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiConsumer;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+
+import static org.tbc.world.content.Content.*;
 
 /**
  * The marks above who gives or ends a quest, such as the exclamation mark and the question mark (CMaNGOS QuestHandler.cpp

@@ -28,6 +28,8 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellScriptTargets;
 import org.tbc.world.spell.effects.ItemEffects;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import java.nio.file.Files;
@@ -45,8 +47,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL10-047..065: Scarlet Monastery as the 8606 client is told about it. spec/05-domain/scripts/scarlet-monastery.md */
 class ScarletMonasteryInstanceTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int GRAVEYARD = 45;
     private static final int CATHEDRAL = 610;
     private static final int ARMORY = 612;
@@ -149,7 +151,7 @@ class ScarletMonasteryInstanceTest {
         enter(GRAVEYARD);
         int copy = p.instanceId;
         for (int wing : new int[] {LIBRARY, ARMORY, CATHEDRAL}) {
-            world.teleport(p, 0, 2_800f, -700f, 140f, 0f);
+            Teleports.teleport(world, p, 0, 2_800f, -700f, 140f, 0f);
             client.worldportAck(world);
             enter(wing);
             assertEquals(copy, p.instanceId);
@@ -556,7 +558,7 @@ class ScarletMonasteryInstanceTest {
         npc(60, MONK, SCARLET, "", 1175f, 1440f, Z);
         WowClientDouble one = client;
         WowClientDouble other = new WowClientDouble();
-        other.connect(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        other.connect(new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
         other.login(world, world.characters.create(2, "Second", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         Creature[] mine = moveInWithCompanion(one, "Helpera");
         Creature[] theirs = moveInWithCompanion(other, "Helperb");

@@ -117,7 +117,7 @@ public final class MoveCommands {
     }
 
     private static void goOn(World world, GameMap map, Creature c) {
-        Unit victim = c.inCombat ? world.unitByGuid(map, c.victim) : null;
+        Unit victim = c.inCombat ? world.maps.unitByGuid(map, c.victim) : null;
         if (victim == null) {
             c.startOocMotion();
         } else if (c.chases()) {

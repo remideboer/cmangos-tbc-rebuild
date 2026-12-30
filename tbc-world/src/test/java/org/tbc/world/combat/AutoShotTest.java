@@ -1,5 +1,7 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.world.Account;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -311,7 +313,7 @@ class AutoShotTest {
             }
         };
         org.tbc.world.session.WorldSession session = new org.tbc.world.session.WorldSession(sink, 1);
-        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        Account acc = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
         session.injectAccount(acc);
         Player created = world.characters.create(acc.id(), "Barlan", 3, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0,
                 world.objectMgr);
@@ -662,7 +664,7 @@ class AutoShotTest {
                     public void close() {
                     }
                 }, 1);
-        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        Account acc = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
         session.injectAccount(acc);
         Player created = world.characters.create(acc.id(), "Barlan", 3, Player.CLASS_HUNTER, 0, 1, 1, 1, 1, 0,
                 world.objectMgr);

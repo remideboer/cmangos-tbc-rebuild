@@ -16,6 +16,7 @@ import org.tbc.world.session.DeathHandler;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.effects.ItemEffects;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.ByteBuffer;
@@ -31,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-321..329: falls, breath, fatigue and lava, over the wire and with water from a maps/*.map file. */
 class HazardsTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account OTHER = new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account OTHER = new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
     private static final int HEALTH = 10_000;
     private static final int EXHAUSTED = 0;
     private static final int DROWNING = 1;
@@ -429,7 +430,7 @@ class HazardsTest {
         }
     }
 
-    private WowClientDouble enter(World.Account account, String name) {
+    private WowClientDouble enter(Account account, String name) {
         WowClientDouble c = new WowClientDouble();
         c.connect(account);
         c.login(world, world.characters.create(account.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);

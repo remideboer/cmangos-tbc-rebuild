@@ -21,6 +21,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.tester.TestRoster;
 import org.tbc.world.spell.Proficiencies;
 import org.tbc.world.training.FreeEquipment;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.ByteBuffer;
@@ -42,9 +43,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** docs/test-account.md: what the tester sees on the character screen and in the world. */
 class TestAccountTest {
-    private static final World.Account TESTER = new World.Account(7, "TESTER", new byte[40], 0, 1, "Win", "x86");
-    private static final World.Account TESTER2 = new World.Account(8, "TESTER2", new byte[40], 0, 1, "Win", "x86");
-    private static final World.Account OTHER = new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account TESTER = new Account(7, "TESTER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account TESTER2 = new Account(8, "TESTER2", new byte[40], 0, 1, "Win", "x86");
+    private static final Account OTHER = new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int HEROIC_STRIKE = 78;
     private static final int SKILL_SWORDS = 43;
     private static final String ROSTER = """
@@ -102,7 +103,7 @@ class TestAccountTest {
         off.testers.refreshAtStart(off);
         world = off;
         assertEquals(Map.of(), characterScreen(client(TESTER)));
-        WowClientDouble admin = login(new World.Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1,
+        WowClientDouble admin = login(new Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1,
                 "Win", "x86"), "Boss");
         assertTrue(say(admin, ".tester refresh").contains("off"));
     }
@@ -269,7 +270,7 @@ class TestAccountTest {
     }
 
     private WowClientDouble admin() throws Exception {
-        return login(new World.Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1, "Win", "x86"),
+        return login(new Account(1, "PLAYER", new byte[40], GmCommands.SEC_ADMINISTRATOR, 1, "Win", "x86"),
                 "Boss");
     }
 
@@ -346,7 +347,7 @@ class TestAccountTest {
     /** The client shows ten characters per account, so a file can put its characters on another login. */
     @Test
     void worldStartWhenFileNamesSecondAccountShouldListItsCharactersThere() throws Exception {
-        world.testAccounts.put("TESTER2", TESTER2);
+        world.accounts.testAccounts.put("TESTER2", TESTER2);
         Files.writeString(dir.resolve("second.yaml"), """
                 account: tester2
                 characters:
@@ -525,30 +526,30 @@ class TestAccountTest {
         Path conf = dir.resolve("world.conf");
         Files.writeString(conf, "TestAccount.Enable = " + (enabled ? 1 : 0) + "\nTestAccount.RosterDir = " + dir + "\nDataDir = " + data + "\n");
         World w = new World(Conf.load(conf, null), null, null, null);
-        w.testAccounts.put("TESTER", TESTER);
+        w.accounts.testAccounts.put("TESTER", TESTER);
         return w;
     }
 
-    private WowClientDouble client(World.Account account) {
+    private WowClientDouble client(Account account) {
         WowClientDouble client = new WowClientDouble();
         client.connect(account);
         return client;
     }
 
-    private WowClientDouble login(World.Account account, String name) {
+    private WowClientDouble login(Account account, String name) {
         WowClientDouble client = client(account);
         client.login(world, create(account, name, 0).guid);
         return client;
     }
 
-    private Player create(World.Account account, String name, int money) {
+    private Player create(Account account, String name, int money) {
         Player p = world.characters.create(account.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         p.setMoney(money);
         world.characters.save(p);
         return p;
     }
 
-    private Player stored(World.Account account, String name) {
+    private Player stored(Account account, String name) {
         Player p = world.characters.enumAccount(account.id(), world.objectMgr).stream()
                 .filter(c -> c.name.equals(name)).findFirst().orElse(null);
         assertNotNull(p, name);

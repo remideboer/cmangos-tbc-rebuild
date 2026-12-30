@@ -11,6 +11,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Slice 6 combat P0 wire: AttackStart, aggro, idle throttle, corpse respawn, evade. */
 class Slice06P0Test {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl06CreatureAttackStartWhenPlayerSwings() {
@@ -713,7 +714,7 @@ class Slice06P0Test {
         World world = World.inMemory();
         WowClientDouble alpha = new WowClientDouble();
         WowClientDouble bravo = new WowClientDouble();
-        World.Account accB = new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+        Account accB = new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
         alpha.connect(ACC);
         bravo.connect(accB);
         Player createdA = world.characters.create(ACC.id(), "Alpha", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
@@ -819,7 +820,7 @@ class Slice06P0Test {
         a.login(world, createdA.guid);
         Player victim = a.session().player();
         WowClientDouble b = new WowClientDouble();
-        b.connect(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
+        b.connect(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
         Player createdB = world.characters.create(2, "Healer", 1, 5, 0, 1, 1, 1, 1, 0, world.objectMgr);
         b.login(world, createdB.guid);
         Creature c = world.objectMgr.spawnCreature(6, 0, victim.x, victim.y, victim.z, victim.o, world.scripts);
@@ -847,7 +848,7 @@ class Slice06P0Test {
         a.login(world, createdA.guid);
         Player killer = a.session().player();
         WowClientDouble b = new WowClientDouble();
-        b.connect(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
+        b.connect(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
         Player createdB = world.characters.create(2, "Watcher", 1, 5, 0, 1, 1, 1, 1, 0, world.objectMgr);
         b.login(world, createdB.guid);
         b.clear();

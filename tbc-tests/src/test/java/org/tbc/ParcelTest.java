@@ -11,6 +11,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.AuctionHandler;
 import org.tbc.world.session.MailHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.sql.Connection;
@@ -34,7 +35,7 @@ class ParcelTest {
 
     private WowClientDouble enter(int account, String name) {
         WowClientDouble c = new WowClientDouble();
-        c.connect(new World.Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
+        c.connect(new Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
         c.login(world, world.characters.create(account, name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         c.session().player().setMoney(PURSE);
         return c;

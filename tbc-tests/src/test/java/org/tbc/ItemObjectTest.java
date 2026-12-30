@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.effects.ItemEffects;
+import org.tbc.world.world.Account;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -88,7 +89,7 @@ class ItemObjectTest extends NpcScriptFixture {
     @Test
     void aSoulboundItemCannotBeTradedToAnotherPlayer() {
         WowClientDouble other = new WowClientDouble();
-        other.connect(new org.tbc.world.world.World.Account(77, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        other.connect(new Account(77, "OTHER", new byte[40], 0, 1, "Win", "x86"));
         other.login(world, world.characters.create(77, "Receiver", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         Player receiver = other.session().player();
         receiver.relocate(p.x, p.y, p.z, 0);

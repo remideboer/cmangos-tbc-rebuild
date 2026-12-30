@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.LoginBurst;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.zip.Inflater;
@@ -24,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  * slot GUID and the item's contained GUID on the wire, and login must recreate those slots.
  */
 class BagContentsWireTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int QUEST_REPORT_TO_GOLDSHIRE = 54;
     private static final int ITEM_MCBRIDE_DOCUMENTS = 745;
 

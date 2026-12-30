@@ -1,5 +1,7 @@
 package org.tbc.world.combat;
 
+import org.tbc.world.spell.SpellInfo;
+
 import java.util.function.BiConsumer;
 
 import org.tbc.common.WowBuffer;
@@ -18,7 +20,6 @@ import org.tbc.world.spell.CastSight;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.WandShot;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.MeleeHitService;
@@ -205,7 +206,7 @@ public final class AutoShot {
         if (creature != null && creature.alive()) {
             return creature;
         }
-        Player player = world.playerByGuid(guid);
+        Player player = world.maps.playerByGuid(guid);
         if (player != null && player.alive()) {
             return player;
         }

@@ -13,7 +13,7 @@ import org.tbc.world.spell.AuraPairs;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -171,7 +171,7 @@ class AuraStackingTest extends NpcScriptFixture {
             spell(aura, PARTY, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 55);
             world.spells.rules.area.putPartyAura(aura, 30f);
         }
-        Player ally = enter(new World.Account(2, "FRIEND", new byte[40], 0, 1, "Win", "x86"), "Ally", 1).session().player();
+        Player ally = enter(new Account(2, "FRIEND", new byte[40], 0, 1, "Win", "x86"), "Ally", 1).session().player();
         Group party = new Group();
         party.members.addAll(List.of(p, ally));
         p.group = party;

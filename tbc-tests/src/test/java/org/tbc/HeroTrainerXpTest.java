@@ -13,6 +13,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.HashMap;
@@ -26,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** docs/features/hero-trainer-xp-and-tiers.md: what a Hero sees and pays at a class trainer. */
 class HeroTrainerXpTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int RED = 1;
     private static final int GREEN = 0;
     /** Battle Shout rank 2: required level 12, so tier 2 and 24 XP. */
@@ -162,7 +163,7 @@ class HeroTrainerXpTest {
     @Test
     void ordinaryWarriorShouldPayCopperWithoutTiers() {
         client = new WowClientDouble();
-        client.connect(new World.Account(2, "WAR", new byte[40], 0, 1, "Win", "x86"));
+        client.connect(new Account(2, "WAR", new byte[40], 0, 1, "Win", "x86"));
         enter(WARRIOR, "Ordinary");
         p.level = 12;
         xp(390);

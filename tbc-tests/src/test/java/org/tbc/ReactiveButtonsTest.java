@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * happen. Assertions read UNIT_FIELD_AURASTATE, SMSG_UPDATE_COMBO_POINTS and cast results as the client gets them.
  */
 class ReactiveButtonsTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int REVENGE = 6572;
     private static final int OVERPOWER = 7384;
     private static final int KILL_COMMAND = 34026;

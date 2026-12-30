@@ -20,6 +20,7 @@ import org.tbc.world.session.TaxiHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.vmap.VMapFixture;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.io.IOException;
@@ -34,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-250 (D-31): a companion walks around the hill or wall that hides the enemy. */
 class CompanionApproachTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int HEAL = 75_161;
     private static final int WOUNDED = 3_500;
     private static final float X = -100f;

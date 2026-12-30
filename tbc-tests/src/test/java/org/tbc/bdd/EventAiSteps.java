@@ -7,14 +7,15 @@ import io.cucumber.java.en.When;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EventAiSteps {
-    private static final World.Account ACCOUNT =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACCOUNT =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     private World world;
     private WowClientDouble client;

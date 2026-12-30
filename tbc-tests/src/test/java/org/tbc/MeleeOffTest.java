@@ -13,6 +13,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-091..093: a creature whose melee is off stays in the fight without hitting. */
 class MeleeOffTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int COMBAT_DUMMY = 4952;
     private static final int KOBOLD = 476;
     private static final int NEUTRAL = 7;

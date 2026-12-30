@@ -68,7 +68,7 @@ public final class CompanionSwapLab {
         if (world.login != null) {
             throw new IllegalStateException("Swap disabled after 8606 cleanup crashes; offline replay only");
         }
-        Player owner = world.playerByGuid(warrior);
+        Player owner = world.maps.playerByGuid(warrior);
         var companion = CompanionService.companionAt(owner, 0);
         if (companion == null || companion.sourceGuid() != mage || CompanionService.companionCount(owner) != 1) {
             throw new IllegalStateException("Log in as Alder and summon only Beryl");
@@ -85,7 +85,7 @@ public final class CompanionSwapLab {
      * then {@code MSG_MOVE_WORLDPORT_ACK} enters Beryl and summons Alder. No character select.
      */
     public void transferPlayIntoMage() {
-        Player owner = world.playerByGuid(warrior);
+        Player owner = world.maps.playerByGuid(warrior);
         if (owner == null || owner.session == null) {
             throw new IllegalStateException("Log in as Alder first");
         }
@@ -103,7 +103,7 @@ public final class CompanionSwapLab {
         if (!wireReplay) {
             throw new IllegalStateException("Return disabled: Alder may still be cached by the client");
         }
-        present(world.playerByGuid(mage), world.characters.load(account, warrior, world.objectMgr));
+        present(world.maps.playerByGuid(mage), world.characters.load(account, warrior, world.objectMgr));
     }
 
     private void present(Player from, Player to) {

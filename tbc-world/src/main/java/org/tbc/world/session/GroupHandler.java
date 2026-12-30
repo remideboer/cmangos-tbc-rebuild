@@ -43,7 +43,7 @@ public final class GroupHandler {
     public static void updateOfflineLeaders(World world) {
         long now = world.nowMs();
         Set<Group> groups = new HashSet<>();
-        for (Player p : world.playersOnline()) {
+        for (Player p : world.maps.playersOnline()) {
             if (p.group != null) {
                 groups.add(p.group);
             }

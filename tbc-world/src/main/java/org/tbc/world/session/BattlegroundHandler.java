@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.PvpObjectives;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 /**
@@ -87,7 +88,7 @@ public final class BattlegroundHandler {
         float o = p.bgEntryO;
         p.hasBgEntry = false;
         s.bgQueue().leave();
-        world.teleport(p, map, x, y, z, o);
+        Teleports.teleport(world, p, map, x, y, z, o);
     }
 
     /** HandleBattlefieldPortOpcode — action 1 enters the queued BG; WSG also gets its init world states. */
@@ -114,7 +115,7 @@ public final class BattlegroundHandler {
             p.bgEntryZ = p.z;
             p.bgEntryO = p.o;
             p.hasBgEntry = true;
-            world.teleport(p, map, 0, 0, 0, 0);
+            Teleports.teleport(world, p, map, 0, 0, 0, 0);
             if (map == 489) {
                 WowBuffer ws = new WowBuffer(24);
                 ws.putU32(489);
@@ -134,7 +135,7 @@ public final class BattlegroundHandler {
     public static void reportPvpAfk(WorldSession s, World world, WowBuffer in) {
         Player p = s.player();
         long target = in.remaining() >= 8 ? in.getU64() : 0;
-        Player victim = target != 0 ? world.playerByGuid(target) : p;
+        Player victim = target != 0 ? world.maps.playerByGuid(target) : p;
         if (victim == null) {
             victim = p;
         }

@@ -23,6 +23,7 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.TaxiFlight;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-047..060: the script steps that reach AI events, mail, flights, map variables and spawn groups. */
 class DbScriptWorldCommandsTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int STORMWIND_GUARD = 12;
     private static final int NPC = 6;
     private static final int OTHER_NPC = 103;

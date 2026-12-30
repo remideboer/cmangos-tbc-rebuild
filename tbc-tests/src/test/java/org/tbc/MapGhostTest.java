@@ -8,7 +8,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** TP-SL34-190: who logged out is gone, also after a charge, and a fault with one player leaves the others alone. */
 class MapGhostTest extends NpcScriptFixture {
     private static final int CHARGE = 990_901;
-    private static final World.Account OTHER = new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account OTHER = new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     /** The map counts in squares of 100 yards. The charge ends in the next one. */
     @Test
@@ -43,7 +43,7 @@ class MapGhostTest extends NpcScriptFixture {
     @Test
     void aWalkAndAWordReachTheOthersPastSomeoneWithoutAConnection() {
         WowClientDouble mute = enter(OTHER, "Mute", 1);
-        WowClientDouble friend = enter(new World.Account(3, "THIRD", new byte[40], 3, 1, "Win", "x86"), "Friend", 1);
+        WowClientDouble friend = enter(new Account(3, "THIRD", new byte[40], 3, 1, "Win", "x86"), "Friend", 1);
         mute.session().player().session = null;
         friend.clear();
 

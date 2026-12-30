@@ -17,6 +17,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInterrupts;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-094..097: an enemy casts behind a cast bar, and an interrupt ends the cast and locks its school. */
 class NpcCastBarTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int CASTER = 474;
     private static final int BOLT = 99_031;
     private static final int KICK = 99_032;

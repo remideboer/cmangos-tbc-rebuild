@@ -13,7 +13,7 @@ import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.Channels;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -121,7 +121,7 @@ class MindControlTest extends NpcScriptFixture {
     /** TP-SL34-778 */
     @Test
     void shouldWalkAsTheCreatureWhileThePriestStays() {
-        WowClientDouble other = enter(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Watcher", 1);
+        WowClientDouble other = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Watcher", 1);
         control();
         float x = p.x;
         client.clear();

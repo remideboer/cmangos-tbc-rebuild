@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** CMaNGOS Unit::Kill — SMSG_PARTYKILLLOG two raw GUIDs to the responsible player. */
 class PartyKillLogTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void meleeKillWhenCreatureDiesShouldSendPartyKillLogRawGuids() {

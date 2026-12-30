@@ -18,8 +18,8 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellTraits;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.CreatureCasts;
-import org.tbc.world.world.World;
 
 import java.util.List;
 
@@ -210,7 +210,7 @@ class DummyProcsTest extends NpcScriptFixture {
     /** TP-SL34-426 */
     @Test
     void theShadowDamageOfThePriestHealsAndRestoresTheParty() {
-        Player ally = enter(new World.Account(2, "ALLY", new byte[40], 3, 1, "Win", "x86"), "Ally", 1)
+        Player ally = enter(new Account(2, "ALLY", new byte[40], 3, 1, "Win", "x86"), "Ally", 1)
                 .session().player();
         ally.x = p.x + 5;
         ally.setHealth(500);

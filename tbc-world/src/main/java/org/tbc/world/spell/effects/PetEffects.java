@@ -1,5 +1,10 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.entity.Pet;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.HunterTame;
+import org.tbc.world.spell.SpellEngine;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_CREATE_PET;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DISMISS_PET;
 import static org.tbc.world.spell.SpellEngine.EFFECT_FEED_PET;
@@ -9,12 +14,8 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_SUMMON_PET;
 import static org.tbc.world.spell.SpellEngine.EFFECT_TAME_CREATURE;
 
 import org.tbc.world.entity.Item;
-import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.HunterTame;
 import org.tbc.world.spell.PetBodies;
-import org.tbc.world.spell.SpellEngine;
 
 /**
  * Effects on the pet of a hunter or warlock: taming, calling, dismissing, reviving, feeding and teaching.

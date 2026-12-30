@@ -1,10 +1,13 @@
 package org.tbc;
 
+import org.tbc.world.world.Account;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
@@ -25,7 +28,6 @@ import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellScriptTargets;
-import org.tbc.world.world.World;
 
 /** TP-SL34-726 to 733: quests that ask for a spell or an item on somebody or something. */
 class QuestSpellCreditTest extends NpcScriptFixture {
@@ -169,7 +171,7 @@ class QuestSpellCreditTest extends NpcScriptFixture {
         Creature patient = npc(FRIENDLY, 3);
         spell(SALVE, SpellEngine.EFFECT_DUMMY, 0, 0);
         take(patient.entry, 5, asks(SALVE, QuestExtras.SHARABLE));
-        WowClientDouble other = enter(new World.Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1);
+        WowClientDouble other = enter(new Account(2, "MATE", new byte[40], 3, 1, "Win", "x86"), "Mate", 1);
         var mate = other.session().player();
         mate.relocate(p.x + 5, p.y, p.z, 0f);
         mate.questLogId[0] = QUEST;

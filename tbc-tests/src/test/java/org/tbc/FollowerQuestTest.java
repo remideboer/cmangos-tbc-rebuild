@@ -12,7 +12,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -111,7 +111,7 @@ class FollowerQuestTest extends NpcScriptFixture {
     @Test
     void followerWhenThePlayerDiesShouldFollowSomebodyOfTheGroup() {
         Creature mist = follower(MIST, MIST_QUEST);
-        WowClientDouble second = enter(new World.Account(2, "SECOND", new byte[40], 0, 1, "Win", "x86"), "Friend", 1);
+        WowClientDouble second = enter(new Account(2, "SECOND", new byte[40], 0, 1, "Win", "x86"), "Friend", 1);
         Player friend = second.session().player();
         client.groupInvite(world, "Friend");
         second.groupAccept(world);

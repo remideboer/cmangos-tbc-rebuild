@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -23,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CompanionPartyBarP0Test {
     private static final String WIRE_PREFIX = "CompanionBar";
-    private static final World.Account ACCOUNT =
-            new World.Account(1, "COMPANION_UI", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACCOUNT =
+            new Account(1, "COMPANION_UI", new byte[40], 0, 1, "Win", "x86");
 
     @Test
     void tpCompUi001EnableShouldPushInactiveThenSummonedCharacterState() {

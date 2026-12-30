@@ -19,6 +19,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellImmunity;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.EvadeService;
 import org.tbc.world.world.World;
 
@@ -31,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-080..090, 098: stuns, roots and Polymorph hold a creature, unless its template is immune. */
 class CrowdControlTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int STUN = 99_021;
     private static final int ROOT = 99_022;
     private static final int SHEEP = 99_023;

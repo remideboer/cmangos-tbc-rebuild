@@ -17,6 +17,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.sql.Connection;
@@ -87,7 +88,7 @@ class SavedTogetherTest {
 
     private WowClientDouble enter(int account, long guid) {
         WowClientDouble c = new WowClientDouble();
-        c.connect(new World.Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
+        c.connect(new Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
         c.login(world, guid);
         return c;
     }

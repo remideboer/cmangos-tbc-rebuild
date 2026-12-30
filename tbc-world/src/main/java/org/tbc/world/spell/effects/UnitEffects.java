@@ -1,5 +1,12 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.entity.Unit;
+import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraEngine;
+import org.tbc.world.spell.ComboPoints;
+import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_ADD_COMBO_POINTS;
 import static org.tbc.world.spell.SpellEngine.EFFECT_ADD_EXTRA_ATTACKS;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DISPEL;
@@ -25,15 +32,9 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF;
 import static org.tbc.world.spell.SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE;
 
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.AuraEngine;
-import org.tbc.world.spell.ComboPoints;
 import org.tbc.world.spell.ItemUses;
 import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellDispel;
-import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellInfo;
 
 /**
  * Effects on the life and power of a unit, on its weapon blows, and on the auras and casts that it loses.

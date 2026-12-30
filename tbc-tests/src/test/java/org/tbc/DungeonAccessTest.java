@@ -10,6 +10,7 @@ import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL10-043..046 — no dungeon asks for a level or a raid group. FR-INS-003, spec/05-domain/instances-and-pvp.md */
 class DungeonAccessTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int TRIGGER = 90_001;
     private static final int DEADMINES = 36;
     private static final int RAMPARTS = 543;
@@ -67,7 +68,7 @@ class DungeonAccessTest {
     @Test
     void heroicWhenSetByTheLeaderShouldReachMembersOfEveryLevel() {
         WowClientDouble other = new WowClientDouble();
-        other.connect(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        other.connect(new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
         login(other, "Follower");
         client.groupInvite(world, "Follower");
         other.groupAccept(world);
@@ -103,7 +104,7 @@ class DungeonAccessTest {
         spawns(RAMPARTS);
         client.setDungeonDifficulty(world, 1);
         WowClientDouble other = new WowClientDouble();
-        other.connect(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
+        other.connect(new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"));
         login(other, "Follower");
         other.clear();
         client.groupInvite(world, "Follower");

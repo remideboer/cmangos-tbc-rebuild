@@ -15,6 +15,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -36,8 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Spell.cpp CheckCast TAMECREATURE → {@code SMSG_PET_TAME_FAILURE}.
  */
 class HunterTameBeastTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     /** Creature.dbc family Wolf; CreatureTypeFlags::TAMEABLE. */
     private static final int WOLF = 90001;
     private static final int TAMEABLE = 0x00000001;

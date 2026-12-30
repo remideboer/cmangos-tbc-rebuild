@@ -85,7 +85,7 @@ public final class NpcApi {
                 npc.casts().stopCasting(c);
                 yield null;
             }
-            case "victim" -> npc.ref(world.unitByGuid(npc.casts().map(), c.victim));
+            case "victim" -> npc.ref(world.maps.unitByGuid(npc.casts().map(), c.victim));
             case "random_enemy" -> npc.ref(enemy(npc, given));
             case "after" -> {
                 int ms = given.whole(0, ScriptTimers.MIN_MS, ScriptTimers.MAX_MS);
@@ -123,7 +123,7 @@ public final class NpcApi {
                 List<Integer> spells = given.wholes(1);
                 spells.forEach(spell -> spell(method, spell));
                 boolean close = Boolean.TRUE.equals(given.options(2, RANGE_OPTIONS).get("melee_when_close"));
-                npc.fightFrom(world.unitByGuid(npc.casts().map(), c.victim), yards, spells, close);
+                npc.fightFrom(world.maps.unitByGuid(npc.casts().map(), c.victim), yards, spells, close);
                 yield null;
             }
             default -> onScene(npc, method, given);
@@ -205,7 +205,7 @@ public final class NpcApi {
 
     private void callHelp(ScriptedNpc npc, int yards, List<Integer> entries) {
         CreatureCasts act = npc.casts();
-        Unit victim = world.unitByGuid(act.map(), npc.creature.victim);
+        Unit victim = world.maps.unitByGuid(act.map(), npc.creature.victim);
         for (Creature friend : List.copyOf(act.map().nearbyCreatures(npc.creature, yards))) {
             if (friend == npc.creature || !entries.contains(friend.entry) || !friend.alive() || friend.evading) {
                 continue;
@@ -288,7 +288,7 @@ public final class NpcApi {
         Unit target = given.unit(npc, 0);
         int spell = spell("cast", given.whole(1, 1, Integer.MAX_VALUE));
         return target != null && npc.creature.alive() && target.alive()
-                && npc.cast(world.unitByGuid(npc.casts().map(), npc.creature.victim), target, spell);
+                && npc.cast(world.maps.unitByGuid(npc.casts().map(), npc.creature.victim), target, spell);
     }
 
     private int spell(String method, int id) {
@@ -305,7 +305,7 @@ public final class NpcApi {
         int kind = below ? players ? EventAi.TARGET_HOSTILE_RANDOM_NOT_TOP_PLAYER : EventAi.TARGET_HOSTILE_RANDOM_NOT_TOP
                 : players ? EventAi.TARGET_HOSTILE_RANDOM_PLAYER : EventAi.TARGET_HOSTILE_RANDOM;
         Creature c = npc.creature;
-        return npc.casts().pick(c, world.unitByGuid(npc.casts().map(), c.victim), kind);
+        return npc.casts().pick(c, world.maps.unitByGuid(npc.casts().map(), c.victim), kind);
     }
 
     private static Object timer(ScriptedNpc npc, int min, int max, boolean repeats, Object function) {

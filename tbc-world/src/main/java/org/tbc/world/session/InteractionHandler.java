@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.DuelService;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.pvp.AbBattlefield;
@@ -68,7 +69,7 @@ public final class InteractionHandler {
         }
         Player caster = org.tbc.world.companion.CompanionAppearance.resolveAppearanceSource(player, clone, world);
         if (caster == null) {
-            caster = world.playerByGuid(clone.mirrorImageCasterGuid);
+            caster = world.maps.playerByGuid(clone.mirrorImageCasterGuid);
         }
         WowBuffer out = new WowBuffer(68);
         out.putU64(guid);
@@ -139,7 +140,7 @@ public final class InteractionHandler {
         if (!player.summonIfPossible(agree, summoner, world.nowMs())) {
             return;
         }
-        world.teleport(player, player.summonMapId, player.summonX, player.summonY, player.summonZ, player.o);
+        Teleports.teleport(world, player, player.summonMapId, player.summonX, player.summonY, player.summonZ, player.o);
     }
 
     public static void gameObjectUse(WorldSession s, World world, WowBuffer in) {
@@ -157,7 +158,7 @@ public final class InteractionHandler {
             WowBuffer d = new WowBuffer(16);
             d.putU64(guid);
             d.putU64(player.guid);
-            Player other = world.playerByGuid(player.selection);
+            Player other = world.maps.playerByGuid(player.selection);
             if (other != null && other.session != null) {
                 other.session.send(Opcodes.SMSG_DUEL_REQUESTED, d.array());
                 player.duelOpponent = other;

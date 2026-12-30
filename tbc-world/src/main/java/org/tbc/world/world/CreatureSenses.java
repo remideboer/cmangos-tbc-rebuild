@@ -67,7 +67,7 @@ final class CreatureSenses {
 
     /** The living units it is angry at, the most hated one first. */
     static List<Unit> hated(World world, GameMap map, Creature c) {
-        return c.threatManager.guids().stream().map(guid -> world.unitByGuid(map, guid))
+        return c.threatManager.guids().stream().map(guid -> world.maps.unitByGuid(map, guid))
                 .filter(u -> u != null && u.alive())
                 .sorted(Comparator.comparingDouble((Unit u) -> -c.threatManager.threatOf(u)))
                 .toList();
@@ -87,6 +87,6 @@ final class CreatureSenses {
 
     static Unit summoner(World world, GameMap map, Creature c) {
         long guid = c.spawner != 0L ? c.spawner : c.masterGuid();
-        return world.unitByGuid(map, guid != 0L ? guid : c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
+        return world.maps.unitByGuid(map, guid != 0L ? guid : c.getGuid(UpdateFields.UNIT_FIELD_CREATEDBY));
     }
 }

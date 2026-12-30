@@ -77,7 +77,7 @@ public final class ArenaTeamHandler {
     /** HandleInspectArenaTeamsOpcode + ArenaTeam::InspectStats. */
     public static void inspect(WorldSession s, World world, WowBuffer in) {
         long guid = in.remaining() >= 8 ? in.getU64() : 0;
-        Player target = world.playerByGuid(guid);
+        Player target = world.maps.playerByGuid(guid);
         if (target == null) {
             return;
         }
@@ -98,7 +98,7 @@ public final class ArenaTeamHandler {
     public static void invite(WorldSession s, World world, WowBuffer in) {
         int teamId = in.remaining() >= 4 ? in.getU32() : 0;
         String invitedName = in.remaining() > 0 ? in.getCString() : "";
-        Player invitee = invitedName.isEmpty() ? null : world.playerByName(invitedName);
+        Player invitee = invitedName.isEmpty() ? null : world.maps.playerByName(invitedName);
         if (invitee == null) {
             sendCommandResult(s, ERR_ARENA_TEAM_CREATE_S, "", invitedName, ERR_ARENA_TEAM_PLAYER_NOT_FOUND_S);
             return;
@@ -190,7 +190,7 @@ public final class ArenaTeamHandler {
             sendCommandResult(s, ERR_ARENA_TEAM_CREATE_S, "", "", ERR_ARENA_TEAM_PERMISSIONS);
             return;
         }
-        Player target = name.isEmpty() ? null : world.playerByName(name);
+        Player target = name.isEmpty() ? null : world.maps.playerByName(name);
         if (target == null || !at.members.containsKey(target.guid)) {
             sendCommandResult(s, ERR_ARENA_TEAM_CREATE_S, "", name, ERR_ARENA_TEAM_PLAYER_NOT_FOUND_S);
             return;
@@ -229,7 +229,7 @@ public final class ArenaTeamHandler {
             sendCommandResult(s, ERR_ARENA_TEAM_CREATE_S, "", "", ERR_ARENA_TEAM_PERMISSIONS);
             return;
         }
-        Player target = name.isEmpty() ? null : world.playerByName(name);
+        Player target = name.isEmpty() ? null : world.maps.playerByName(name);
         if (target == null || !at.members.containsKey(target.guid)) {
             sendCommandResult(s, ERR_ARENA_TEAM_CREATE_S, "", name, ERR_ARENA_TEAM_PLAYER_NOT_FOUND_S);
             return;
@@ -243,7 +243,7 @@ public final class ArenaTeamHandler {
 
     static void delMember(World world, ArenaTeam at, long guid) {
         at.members.remove(guid);
-        Player player = world.playerByGuid(guid);
+        Player player = world.maps.playerByGuid(guid);
         if (player != null) {
             if (player.session != null) {
                 sendCommandResult(player.session, ERR_ARENA_TEAM_QUIT_S, at.name, "", 0);
@@ -311,7 +311,7 @@ public final class ArenaTeamHandler {
         }
         byte[] payload = data.array();
         for (Long memberGuid : at.members.keySet()) {
-            Player m = world.playerByGuid(memberGuid);
+            Player m = world.maps.playerByGuid(memberGuid);
             if (m != null && m.session != null) {
                 m.session.send(Opcodes.SMSG_ARENA_TEAM_EVENT, payload);
             }

@@ -17,6 +17,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
 
@@ -133,7 +134,7 @@ class WornGearTest extends NpcScriptFixture {
     void fightingWearsTheGearOfBothSides(@TempDir Path dir) throws Exception {
         world = new World(Conf.load(Files.writeString(dir.resolve("world.conf"),
                 "DurabilityLossChance.Damage = 100\n"), null), null, null, null);
-        client = enter(new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"), "Worn", 1);
+        client = enter(new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86"), "Worn", 1);
         p = client.session().player();
         map = world.map(p.mapId, p.instanceId);
         Creature foe = target();

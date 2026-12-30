@@ -13,6 +13,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-102..107: every effect of an enemy spell lands, shows as a debuff and ends. */
 class EnemyDebuffTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int FROSTBOLT = 99_041;
     private static final int STUN = 99_042;
     private static final int WEAKNESS = 99_043;

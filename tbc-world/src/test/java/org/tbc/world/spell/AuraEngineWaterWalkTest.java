@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -23,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * or SMSG_SPLINE_MOVE_WATER_WALK / LAND_WALK (creature).
  */
 class AuraEngineWaterWalkTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final SpellInfo WATER_WALK = new SpellInfo(
             SpellEngine.WATER_WALKING, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_WATER_WALK,
             0, 0, 0, 0, 0f);

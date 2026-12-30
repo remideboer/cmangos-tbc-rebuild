@@ -12,7 +12,7 @@ final class GroupPresence {
     /** Player::_LoadGroup: the place that was kept while the others stayed online. */
     static void arrived(World world, Player p) {
         if (p.group == null) {
-            world.playersOnline().stream().map(o -> o.group)
+            world.maps.playersOnline().stream().map(o -> o.group)
                     .filter(g -> g != null && g.members.stream().anyMatch(m -> m.guid == p.guid)).findFirst()
                     .ifPresent(g -> g.replace(
                             g.members.stream().filter(m -> m.guid == p.guid).findFirst().orElseThrow(), p));

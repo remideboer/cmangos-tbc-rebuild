@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The alive tick binds the map's vmap sight to EventAI so creature casts stop at walls. */
 class CreatureTickServiceTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final float X = -100f;
     private static final float Y = 200f;
     private static final int SPELL = 7164;

@@ -169,7 +169,7 @@ public final class GuildBankHandler {
         list.putU8(0);
         byte[] payload = list.array();
         for (long guid : g.members) {
-            Player m = world.playerByGuid(guid);
+            Player m = world.maps.playerByGuid(guid);
             if (m != null && m.session != null) {
                 m.session.send(Opcodes.SMSG_GUILD_BANK_LIST, payload);
             }
@@ -352,7 +352,7 @@ public final class GuildBankHandler {
             return;
         }
         for (long guid : g.members) {
-            Player m = world.playerByGuid(guid);
+            Player m = world.maps.playerByGuid(guid);
             if (m != null && m.session != null) {
                 m.session.send(Opcodes.MSG_QUERY_GUILD_BANK_TEXT, payload);
             }

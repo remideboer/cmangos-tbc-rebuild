@@ -15,6 +15,8 @@ import org.tbc.world.script.BossScript;
 import org.tbc.world.script.ClassScripts;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.session.GuildBankHandler;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -31,10 +33,10 @@ class LaterP0Test {
     /** Brown Horse. */
     private static final int MOUNT = 458;
 
-    private static final World.Account ACC_A =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_A =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl14Weather() {
@@ -299,7 +301,7 @@ class LaterP0Test {
         c.client.clear();
         c.client.handle(c.world, Opcodes.CMSG_TURN_IN_PETITION, new byte[8]);
         assertEquals(1, c.client.session().player().arenaTeam);
-        c.world.teleport(c.client.session().player(), 489, 0, 0, 0, 0);
+        Teleports.teleport(c.world, c.client.session().player(), 489, 0, 0, 0, 0);
         c.client.clear();
         c.client.handle(c.world, Opcodes.MSG_PVP_LOG_DATA, new byte[0]);
         assertEquals(0, c.client.payload(Opcodes.MSG_PVP_LOG_DATA)[0] & 0xFF);
@@ -374,7 +376,7 @@ class LaterP0Test {
     void tpSl29GmCommands() {
         World w = World.inMemory();
         WowClientDouble d = new WowClientDouble();
-        d.connect(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        d.connect(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         Player p = w.characters.create(1, "Lowsec", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         p.gmLevel = 0;
         p.mounted = true;
@@ -384,7 +386,7 @@ class LaterP0Test {
         assertEquals("Dismounted.", w.gm.handle(w, p, ".dismount"));
         assertFalse(p.mounted);
         WowClientDouble gm = new WowClientDouble();
-        gm.connect(new World.Account(2, "GM", new byte[40], 1, 1, "Win", "x86"));
+        gm.connect(new Account(2, "GM", new byte[40], 1, 1, "Win", "x86"));
         Player g = w.characters.create(2, "Mod", 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         d.login(w, p.guid);
         gm.login(w, g.guid);

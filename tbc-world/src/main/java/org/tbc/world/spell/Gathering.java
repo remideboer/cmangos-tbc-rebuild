@@ -13,7 +13,6 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.world.World;
 
 import java.util.function.BiConsumer;
-
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 

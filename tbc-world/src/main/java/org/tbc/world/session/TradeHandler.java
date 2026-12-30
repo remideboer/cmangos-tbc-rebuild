@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
+
 import java.util.List;
 
 /**
@@ -98,7 +99,7 @@ public final class TradeHandler {
             tradeStatus(s, TRADE_BUSY, 0, 0);
             return false;
         }
-        Player t = world.playerByGuid(guid);
+        Player t = world.maps.playerByGuid(guid);
         Entity distanceTo = t;
         boolean companionTrade = false;
         if (t == null && p.companions != null) {

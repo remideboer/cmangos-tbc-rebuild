@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -17,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL34-061..063: the client knows when its character fights, and a character that leaves is forgotten. */
 class CombatStateWireTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC2 = new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC2 = new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     private World world;
     private WowClientDouble client;
@@ -99,7 +100,7 @@ class CombatStateWireTest {
         assertTrue(p.inCombat);
     }
 
-    private WowClientDouble enter(World.Account account, String name) {
+    private WowClientDouble enter(Account account, String name) {
         WowClientDouble c = new WowClientDouble();
         c.connect(account);
         c.login(world, world.characters.create(account.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);

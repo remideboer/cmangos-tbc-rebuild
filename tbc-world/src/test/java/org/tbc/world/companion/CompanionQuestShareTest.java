@@ -1,5 +1,7 @@
 package org.tbc.world.companion;
 
+import org.tbc.world.world.Account;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -9,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.content.Content;
@@ -27,8 +30,8 @@ import org.junit.jupiter.api.Test;
 
 /** TP-COMP-019 — share a quest with a summoned companion; the companion auto-accepts. */
 class CompanionQuestShareTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int QUEST = 88019;
     private static final int PREV = 88018;
     private static final int SHARABLE = 0x8;

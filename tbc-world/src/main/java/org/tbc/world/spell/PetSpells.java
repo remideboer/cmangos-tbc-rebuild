@@ -1,5 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.spell.effects.LearningEffects;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.companion.PetHandlerBar;
@@ -24,7 +27,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.effects.LearningEffects;
 
 /**
  * What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell.

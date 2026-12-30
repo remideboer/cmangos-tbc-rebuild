@@ -297,7 +297,7 @@ public final class MeleeHitService {
 
     /** Guard / faction NPC melee vs another creature. */
     public static void applyCreatureVsCreature(World world, Creature c, Creature foe) {
-        GameMap hitMap = world.mapContaining(c);
+        GameMap hitMap = world.maps.mapContaining(c);
         boolean wasAlive = foe.alive();
         attacks(world, hitMap, c);
         MeleeTable.Result r = world.combat.swing(c, foe, world.nowMs(),
@@ -341,13 +341,13 @@ public final class MeleeHitService {
     static void sendAttackerStateUpdate(World world, Player self, Unit attacker, Unit victim, byte[] log,
                                         GameMap hitMap) {
         Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world::playerByGuid);
+                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world.maps::playerByGuid);
     }
 
     static void sendCombatHpUpdate(World world, Player self, Unit attacker, Unit victim, int opcode, byte[] payload,
                                    GameMap hitMap) {
         Broadcaster.messageToSet(hitMap, attacker != null ? attacker : self, victim, GameMap.VISIBILITY,
-                opcode, payload, world::playerByGuid);
+                opcode, payload, world.maps::playerByGuid);
     }
 
     public static void creatureMeleeIfReady(World world, Creature c, Unit victim, int diff) {

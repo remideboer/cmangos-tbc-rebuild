@@ -155,7 +155,7 @@ public final class GuildHandler {
 
     public static void invite(WorldSession s, World world, WowBuffer in) {
         String name = in.remaining() > 0 ? in.getCString() : "";
-        Player t = world.playerByName(name);
+        Player t = world.maps.playerByName(name);
         if (t == null || t.session == null) {
             commandResult(s, GUILD_INVITE_S, name, ERR_GUILD_PLAYER_NOT_FOUND_S);
             return;
@@ -197,7 +197,7 @@ public final class GuildHandler {
             return;
         }
         if (p.guildIdInvited != 0 && p.guildInviterGuid != 0) {
-            Player inviter = world.playerByGuid(p.guildInviterGuid);
+            Player inviter = world.maps.playerByGuid(p.guildInviterGuid);
             if (inviter != null && inviter.session != null) {
                 WowBuffer d = new WowBuffer(32);
                 d.putCString(p.name);
@@ -236,7 +236,7 @@ public final class GuildHandler {
         if (g == null) {
             return;
         }
-        Player leader = world.playerByGuid(g.leaderGuid);
+        Player leader = world.maps.playerByGuid(g.leaderGuid);
         if (leader != null && leader.team != p.team) {
             return;
         }
@@ -254,7 +254,7 @@ public final class GuildHandler {
         ev.putU64(p.guid);
         byte[] payload = ev.array();
         for (long guid : g.members) {
-            Player m = world.playerByGuid(guid);
+            Player m = world.maps.playerByGuid(guid);
             if (m != null && m.session != null) {
                 m.session.send(Opcodes.SMSG_GUILD_EVENT, payload);
             }
@@ -451,7 +451,7 @@ public final class GuildHandler {
     static void disband(World world, Guild g) {
         broadcastEvent(world, g, GE_DISBANDED, 0);
         for (long guid : List.copyOf(g.members)) {
-            Player m = world.playerByGuid(guid);
+            Player m = world.maps.playerByGuid(guid);
             if (m != null) {
                 clearGuild(m);
             }
@@ -623,7 +623,7 @@ public final class GuildHandler {
 
     static Player memberByName(World world, Guild g, String name) {
         for (long guid : g.members) {
-            Player m = world.playerByGuid(guid);
+            Player m = world.maps.playerByGuid(guid);
             if (m != null && m.name.equalsIgnoreCase(name)) {
                 return m;
             }
@@ -643,7 +643,7 @@ public final class GuildHandler {
         }
         byte[] payload = ev.array();
         for (long memberGuid : g.members) {
-            Player m = world.playerByGuid(memberGuid);
+            Player m = world.maps.playerByGuid(memberGuid);
             if (m != null && m.session != null) {
                 m.session.send(Opcodes.SMSG_GUILD_EVENT, payload);
             }
@@ -678,7 +678,7 @@ public final class GuildHandler {
             }
         }
         for (long guid : g.members) {
-            Player m = world.playerByGuid(guid);
+            Player m = world.maps.playerByGuid(guid);
             if (m != null) {
                 r.putU64(m.guid);
                 r.putU8(1);

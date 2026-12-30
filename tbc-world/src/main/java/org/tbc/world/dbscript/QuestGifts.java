@@ -1,5 +1,7 @@
 package org.tbc.world.dbscript;
 
+import org.tbc.world.spell.SpellInfo;
+
 import java.util.Set;
 
 import org.tbc.world.content.QuestPage;
@@ -10,7 +12,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.pvp.Honor;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 /** What a quest gives besides items, money, experience and reputation. CMaNGOS Player::RewardQuest. */

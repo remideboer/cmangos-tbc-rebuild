@@ -2,7 +2,6 @@ package org.tbc.matrix;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.NpcText;
 import org.tbc.world.content.NpcTextSlot;
 import org.tbc.world.entity.Pet;
@@ -10,6 +9,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -328,7 +329,7 @@ class QueryHandlerTest {
         WorldSession alpha = loggedIn(w, alphaSink, "Alpha", 0);
         Capture bravoSink = new Capture();
         WorldSession bravo = loggedIn(w, bravoSink, "Bravo", 0);
-        w.teleport(bravo.player(), 1, 0, 0, 0, 0);
+        Teleports.teleport(w, bravo.player(), 1, 0, 0, 0, 0);
         alphaSink.opcodes.clear();
         WowBuffer q = new WowBuffer(8);
         q.putU64(bravo.player().guid);
@@ -380,7 +381,7 @@ class QueryHandlerTest {
 
     private static WorldSession loggedIn(World w, Capture sink, String name, int gmlevel) {
         WorldSession s = new WorldSession(sink, 0x11111111);
-        s.injectAccount(new World.Account(1, "PLAYER", new byte[40], gmlevel, 1, "Win", "x86"));
+        s.injectAccount(new Account(1, "PLAYER", new byte[40], gmlevel, 1, "Win", "x86"));
         Player p = w.characters.create(1, name, 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);
         WowBuffer g = new WowBuffer(8);
         g.putU64(p.guid);

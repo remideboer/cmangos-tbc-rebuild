@@ -1,5 +1,7 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.MeleeReach;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
@@ -16,7 +18,6 @@ import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;

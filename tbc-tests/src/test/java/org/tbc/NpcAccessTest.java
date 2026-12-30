@@ -14,6 +14,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.VendorHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.LinkedHashMap;
@@ -128,7 +129,7 @@ class NpcAccessTest {
     private void meet(int flags) {
         world = World.inMemory();
         client = new WowClientDouble();
-        client.connect(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        client.connect(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         Player made = world.characters.create(1, "Asker", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.characters.save(made);
         client.login(world, made.guid);

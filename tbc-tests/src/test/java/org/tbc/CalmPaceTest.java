@@ -15,8 +15,8 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.CalmPace;
-import org.tbc.world.world.World;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -152,7 +152,7 @@ class CalmPaceTest extends NpcScriptFixture {
     }
 
     private void assertWatcherSees(int confirmed, int shown, float speed) {
-        WowClientDouble other = enter(new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"), "Watcher", 1);
+        WowClientDouble other = enter(new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86"), "Watcher", 1);
         other.session().player().relocate(p.x + 2, p.y, p.z, 0);
         run(100);
         other.clear();

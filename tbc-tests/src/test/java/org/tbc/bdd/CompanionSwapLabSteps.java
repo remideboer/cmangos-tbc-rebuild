@@ -14,6 +14,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.CompanionSwapLab;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.nio.file.Path;
@@ -81,7 +82,7 @@ public class CompanionSwapLabSteps {
     }
 
     private void loginAndSummon() {
-        world.addSession(client.connect(new World.Account(1, "LAB", new byte[40], 0, 1, "Win", "x86")));
+        world.addSession(client.connect(new Account(1, "LAB", new byte[40], 0, 1, "Win", "x86")));
         warrior = guid("Alder");
         mage = guid("Beryl");
         client.login(world, warrior);

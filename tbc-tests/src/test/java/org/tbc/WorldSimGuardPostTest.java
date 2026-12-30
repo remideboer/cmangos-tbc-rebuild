@@ -14,6 +14,7 @@ import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.routine.GuardPostCatalog;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.KillRewardService;
 import org.tbc.world.world.World;
 
@@ -210,7 +211,7 @@ class WorldSimGuardPostTest {
         }
         world.guardPosts.start(world);
         client = new WowClientDouble();
-        client.connect(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        client.connect(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         client.login(world, world.characters.create(1, "Watcher", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);
         p = client.session().player();
         moveTo(X + 20);

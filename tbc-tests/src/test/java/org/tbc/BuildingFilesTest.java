@@ -18,6 +18,8 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.SurroundingTiles;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import java.io.ByteArrayOutputStream;
@@ -43,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** TP-SL34-1160 to 1163 (D-93): the world does not stand still while the files of buildings are read. */
 @Timeout(60)
 class BuildingFilesTest extends NpcScriptFixture {
-    private static final World.Account GUEST = new World.Account(2, "GUEST", new byte[40], 0, 1, "Win", "x86");
+    private static final Account GUEST = new Account(2, "GUEST", new byte[40], 0, 1, "Win", "x86");
     private static final float GRID = 533.33333f;
     private static final float MIDDLE = 0.5f * 64 * GRID;
     private static final int EASTERN = 0;
@@ -138,14 +140,14 @@ class BuildingFilesTest extends NpcScriptFixture {
         until(() -> tilesRead.contains(KALIMDOR + ":" + tile(X) + "," + tile(Y)));
         ticks(5);
         assertFalse(guest.saw(Opcodes.SMSG_LOGIN_VERIFY_WORLD));
-        assertEquals(null, world.playerByName("Guest"));
+        assertEquals(null, world.maps.playerByName("Guest"));
     }
 
     /** TP-SL34-1161: a teleport to another continent, and an enemy behind the wall there. */
     @Test
     void whoGoesToAnotherContinentArrivesInAWorldWithWalls() {
         disk.drainPermits();
-        world.teleport(p, KALIMDOR, X, Y, Z, 0f);
+        Teleports.teleport(world, p, KALIMDOR, X, Y, Z, 0f);
         map = world.map(KALIMDOR, p.instanceId);
         Creature hidden = enemy(WALL_AT * 2);
         Creature open = enemy(-WALL_AT * 2);
@@ -190,7 +192,7 @@ class BuildingFilesTest extends NpcScriptFixture {
     /** TP-SL34-1162: the next tiles are there long before a walking player is, so that nobody waits on the way. */
     @Test
     void whoWalksFindsTheNextTilesReady() {
-        world.teleport(p, EASTERN, X, Y, Z, 0f);
+        Teleports.teleport(world, p, EASTERN, X, Y, Z, 0f);
         until(() -> tilesRead.contains(EASTERN + ":" + (tile(X) + 1) + "," + (tile(Y) + 1)));
         lines.list.clear();
         for (int i = 1; i <= 60; i++) {
@@ -209,7 +211,7 @@ class BuildingFilesTest extends NpcScriptFixture {
     @Test
     void whoWaitsGoesFirst() {
         disk.drainPermits();
-        world.teleport(p, EASTERN, X, Y, Z, 0f);
+        Teleports.teleport(world, p, EASTERN, X, Y, Z, 0f);
         ticks(1);
         disk.release(1);
         until(() -> tilesRead.contains(EASTERN + ":" + tile(X) + "," + tile(Y)));
@@ -224,7 +226,7 @@ class BuildingFilesTest extends NpcScriptFixture {
     @Test
     void theLogTellsWhatWasReadAndByWhom() {
         lines.list.clear();
-        world.teleport(p, KALIMDOR, X, Y, Z, 0f);
+        Teleports.teleport(world, p, KALIMDOR, X, Y, Z, 0f);
         until(() -> !logged("waited").isEmpty());
         assertTrue(logged("where someone waits").getFirst()
                 .matches("Building files: map 1, 1 tiles up to 21,21 where someone waits, read in \\d+ ms by building-files"),
@@ -238,7 +240,7 @@ class BuildingFilesTest extends NpcScriptFixture {
     void aBrokenFileKeepsNobodyWaiting() throws IOException {
         Path tile = dir.resolve("vmaps").resolve(tileFile(KALIMDOR, X, Y));
         Files.write(tile, new byte[] {1, 2, 3});
-        world.teleport(p, KALIMDOR, X, Y, Z, 0f);
+        Teleports.teleport(world, p, KALIMDOR, X, Y, Z, 0f);
         world.queuePacket(client.session(), Opcodes.MSG_MOVE_WORLDPORT_ACK, new byte[0]);
         until(() -> !p.teleportPending);
     }

@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -20,10 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** EventAI catalog deepen: TIMER_IN_COMBAT / TIMER_OOC over World.tick. Keep TP-SL11-001 Gherkin. */
 class Slice11EventAiTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_FAR =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_FAR =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void timerInCombatWhenWindowElapsedShouldSendSpellGo() {
@@ -245,7 +246,7 @@ class Slice11EventAiTest {
         return login(world, ACC, name);
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name) {
+    private static WowClientDouble login(World world, Account acc, String name) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

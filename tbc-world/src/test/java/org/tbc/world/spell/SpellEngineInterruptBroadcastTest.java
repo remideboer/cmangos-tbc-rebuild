@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.HashMap;
@@ -47,7 +48,7 @@ class SpellEngineInterruptBroadcastTest {
     }
 
     private static Sink login(World world, String name, int accountId) {
-        World.Account acc = new World.Account(accountId, name.toUpperCase(), new byte[40], 3, 1, "Win", "x86");
+        Account acc = new Account(accountId, name.toUpperCase(), new byte[40], 3, 1, "Win", "x86");
         Sink sink = new Sink();
         WorldSession s = new WorldSession(sink, accountId);
         s.injectAccount(acc);

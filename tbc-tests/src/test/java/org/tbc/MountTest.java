@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellTraits;
+import org.tbc.world.world.Teleports;
 
 import java.util.List;
 
@@ -123,15 +124,15 @@ class MountTest extends NpcScriptFixture {
     void theMountStaysBehindAtTheEntrance() {
         world.spells.rules.mounts.putOnFootOnly(DUNGEON);
         ride(PALOMINO);
-        world.teleport(p, DUNGEON, -16.4f, -383.1f, 61.8f, 1.9f);
+        Teleports.teleport(world, p, DUNGEON, -16.4f, -383.1f, 61.8f, 1.9f);
         client.worldportAck(world);
         assertFalse(p.mounted);
         assertFalse(p.hasAura(PALOMINO));
 
-        world.teleport(p, OUTLAND, -248f, 956f, 84f, 1.5f);
+        Teleports.teleport(world, p, OUTLAND, -248f, 956f, 84f, 1.5f);
         client.worldportAck(world);
         ride(GRYPHON);
-        world.teleport(p, 0, -11_900f, -3_207f, -14f, 0f);
+        Teleports.teleport(world, p, 0, -11_900f, -3_207f, -14f, 0f);
         client.worldportAck(world);
         assertFalse(p.mounted);
     }

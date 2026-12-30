@@ -86,14 +86,14 @@ public final class Allies {
         long now = world.nowMs();
         if (call.sinceMs == 0) {
             call.sinceMs = now;
-            Unit enemy = world.unitByGuid(map, c.victim);
+            Unit enemy = world.maps.unitByGuid(map, c.victim);
             call.heard = call.quiet || enemy == null ? List.of() : listeners(world, map, c, enemy);
             return;
         }
         if (now - call.sinceMs < DELAY_MS) {
             return;
         }
-        Unit enemy = world.unitByGuid(map, c.victim);
+        Unit enemy = world.maps.unitByGuid(map, c.victim);
         if (enemy == null || !enemy.alive()) {
             return;
         }

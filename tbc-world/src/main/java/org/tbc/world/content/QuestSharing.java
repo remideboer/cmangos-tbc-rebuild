@@ -1,14 +1,16 @@
 package org.tbc.world.content;
 
-import static org.tbc.world.content.Content.*;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.LongSupplier;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.ChatHandler;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.LongSupplier;
+
+import static org.tbc.world.content.Content.*;
 
 /**
  * Companions take part in the quests of their owner: they take what the owner takes, drop what the owner drops, and one

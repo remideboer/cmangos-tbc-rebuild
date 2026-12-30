@@ -3,7 +3,6 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Petition;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Guild;
@@ -145,7 +144,7 @@ public final class PetitionHandler {
         if (pet.ownerGuid == p.guid) {
             return;
         }
-        Player owner = world.playerByGuid(pet.ownerGuid);
+        Player owner = world.maps.playerByGuid(pet.ownerGuid);
         if (owner != null && owner.team != p.team) {
             GuildHandler.commandResult(s, GuildHandler.GUILD_CREATE_S, "", GuildHandler.ERR_GUILD_NOT_ALLIED);
             return;
@@ -226,7 +225,7 @@ public final class PetitionHandler {
             GuildHandler.commandResult(s, GuildHandler.GUILD_CREATE_S, pet.name, 0);
             for (long guid : pet.signers) {
                 g.members.add(guid);
-                Player signee = world.playerByGuid(guid);
+                Player signee = world.maps.playerByGuid(guid);
                 if (signee != null) {
                     signee.guildId = g.id;
                     signee.guildName = pet.name;
@@ -322,7 +321,7 @@ public final class PetitionHandler {
         if (pet == null) {
             return;
         }
-        Player owner = world.playerByGuid(pet.ownerGuid);
+        Player owner = world.maps.playerByGuid(pet.ownerGuid);
         if (owner != null && owner.session != null) {
             WowBuffer data = new WowBuffer(8);
             data.putU64(s.player().guid);
@@ -406,7 +405,7 @@ public final class PetitionHandler {
         data.putU32(result);
         byte[] payload = data.array();
         s.send(Opcodes.SMSG_PETITION_SIGN_RESULTS, payload);
-        Player owner = world.playerByGuid(pet.ownerGuid);
+        Player owner = world.maps.playerByGuid(pet.ownerGuid);
         if (owner != null && owner.session != null && owner.session != s) {
             owner.session.send(Opcodes.SMSG_PETITION_SIGN_RESULTS, payload);
         }

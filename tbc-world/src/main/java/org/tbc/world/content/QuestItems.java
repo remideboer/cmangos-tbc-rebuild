@@ -1,10 +1,5 @@
 package org.tbc.world.content;
 
-import static org.tbc.world.content.Content.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.BiConsumer;
-import java.util.function.LongSupplier;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -13,6 +8,13 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellReagents;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.LongSupplier;
+
+import static org.tbc.world.content.Content.*;
 
 /**
  * Items that go in and out of the bags for a quest: what a player and the companions carry, what the giver hands over,

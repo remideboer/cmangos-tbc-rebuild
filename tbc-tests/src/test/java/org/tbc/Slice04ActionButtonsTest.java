@@ -5,6 +5,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.Map;
@@ -17,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Oracle: login-burst.md 10g, create-self.md; tbc-db human warrior (1,1).
  */
 class Slice04ActionButtonsTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int ACTION_BUTTON_ITEM = 0x80;
     private static final int MAX_ACTION_BUTTONS = 132;
 

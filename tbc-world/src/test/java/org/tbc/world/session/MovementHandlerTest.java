@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ class MovementHandlerTest {
     @Test
     void moveWhenTwoObserversShouldShareOneEchoBuffer() {
         World world = World.inMemory();
-        World.Account acc = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+        Account acc = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
         RefSink left = new RefSink();
         RefSink right = new RefSink();
         WorldSession moverS = session(acc, new RefSink());
@@ -84,7 +85,7 @@ class MovementHandlerTest {
         assertSame(left.heartbeats.get(0), right.heartbeats.get(0));
     }
 
-    private static WorldSession session(World.Account acc, PacketSink sink) {
+    private static WorldSession session(Account acc, PacketSink sink) {
         WorldSession s = new WorldSession(sink, acc.id());
         s.injectAccount(acc);
         return s;

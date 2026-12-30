@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -21,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the cast gate (Companion.castCooldownMs) spaces casts; cooldowns survive dismiss + summon.
  */
 class CompanionCooldownTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int RECOVERY_MS = 10_000;
     /** Flash of Light rank 1, used as a second heal sharing a category. */
     private static final int SECOND_HEAL = 19750;

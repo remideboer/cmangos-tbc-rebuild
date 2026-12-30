@@ -202,7 +202,7 @@ public final class TaxiFlight {
             end(world, p);
             TaxiNode to = world.objectMgr.taxiNodes.get(destination);
             if (to != null) {
-                world.teleport(p, to.mapId(), to.x(), to.y(), to.z(), p.o);
+                Teleports.teleport(world, p, to.mapId(), to.x(), to.y(), to.z(), p.o);
             }
             CompanionTravel.land(world, p);
             return;

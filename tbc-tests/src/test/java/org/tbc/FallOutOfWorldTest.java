@@ -10,6 +10,7 @@ import org.tbc.world.gm.GmMode;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.Collections;
@@ -22,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL04-040..042: MovementHandler.cpp HandleMoverRelocation, a player below the world. */
 class FallOutOfWorldTest {
-    private static final World.Account ACC = new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account OTHER = new World.Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account OTHER = new Account(2, "OTHER", new byte[40], 0, 1, "Win", "x86");
     private static final float X = -8950f;
     private static final float Y = -190f;
     /** Northshire, WorldSafeLocs 105: the nearest one. */
@@ -185,7 +186,7 @@ class FallOutOfWorldTest {
         assertEquals(GRAVE_X, WowClientDouble.floatle(loc, 4), 0.01f);
     }
 
-    private WowClientDouble enter(World.Account account, String name) {
+    private WowClientDouble enter(Account account, String name) {
         WowClientDouble c = new WowClientDouble();
         c.connect(account);
         c.login(world, world.characters.create(account.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid);

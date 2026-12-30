@@ -9,6 +9,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.WorldSession;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class PersistSteps {
     private static final int BUTTON = 131;
     private static final int PACKED = 6603;
-    private static final World.Account ACCOUNT =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACCOUNT =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     private World world;
     private WowClientDouble client;
@@ -210,7 +211,7 @@ public class PersistSteps {
     @When("load is asked for this guid on a different account id")
     public void loadOtherAccount() {
         WowClientDouble other = new WowClientDouble();
-        other.connect(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
+        other.connect(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"));
         other.clear();
         other.login(world, guid);
         client = other;

@@ -14,6 +14,7 @@ import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.Exhaustion;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -152,7 +153,7 @@ class ImmunityTest extends NpcScriptFixture {
     /** TP-SL34-316: HostileRefManager::HandleSuppressed. */
     @Test
     void anEnemyLeavesTheShieldedForTheNextItHates() {
-        WowClientDouble other = enter(new org.tbc.world.world.World.Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"),
+        WowClientDouble other = enter(new Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"),
                 "Second", 1);
         Creature c = npc(MONSTER, 2);
         world.engage(c, p);
@@ -226,7 +227,7 @@ class ImmunityTest extends NpcScriptFixture {
         put(shield, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 2, 50, ALL, 0, FRIEND);
         world.spells.rules.immunity.putSpell(shield, false, 19);
         world.spells.rules.exhaustion.put(shield, 0, Exhaustion.WEAKENED_SOUL);
-        Player other = enter(new org.tbc.world.world.World.Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"),
+        Player other = enter(new Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"),
                 "Second", 1).session().player();
         client.castSpell(world, shield, 1, other.guid);
         assertTrue(other.hasAura(shield));

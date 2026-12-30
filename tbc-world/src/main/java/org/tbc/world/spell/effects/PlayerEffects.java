@@ -1,5 +1,11 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.entity.GameObject;
+import org.tbc.world.entity.Guid;
+import org.tbc.world.entity.Unit;
+import org.tbc.world.pvp.Honor;
+import org.tbc.world.spell.SpellEngine;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_ADD_FARSIGHT;
 import static org.tbc.world.spell.SpellEngine.EFFECT_ADD_HONOR;
 import static org.tbc.world.spell.SpellEngine.EFFECT_DUEL;
@@ -11,12 +17,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_QUEST_COMPLETE;
 import static org.tbc.world.spell.SpellEngine.EFFECT_QUEST_FAIL;
 import static org.tbc.world.spell.SpellEngine.EFFECT_REPUTATION;
 
-import org.tbc.world.entity.GameObject;
-import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
-import org.tbc.world.pvp.Honor;
-import org.tbc.world.spell.SpellEngine;
 
 /**
  * Effects on the course of a character: quests, honor, reputation, a duel, drink, far sight, and the sounds a player

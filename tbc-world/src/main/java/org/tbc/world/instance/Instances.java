@@ -94,7 +94,7 @@ public final class Instances {
         }
         Copy c = bound(p, mapId);
         if (c == null) {
-            c = new Copy(world.allocInstance(), slot(p, mapId));
+            c = new Copy(world.maps.allocInstance(), slot(p, mapId));
             copies.put(c.id, c);
         }
         if (p.group != null) {
@@ -226,6 +226,6 @@ public final class Instances {
         for (Map<Slot, Copy> of : binds.values()) {
             of.values().remove(c);
         }
-        world.dropMap(c.slot.mapId, c.id);
+        world.maps.dropMap(c.slot.mapId, c.id);
     }
 }

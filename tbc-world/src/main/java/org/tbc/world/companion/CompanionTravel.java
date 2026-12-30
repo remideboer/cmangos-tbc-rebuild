@@ -8,6 +8,7 @@ import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.SurfaceResult;
 import org.tbc.world.session.TradeHandler;
 import org.tbc.world.world.CombatLeaveService;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -31,7 +32,7 @@ public final class CompanionTravel {
     public static void hearth(World world, Player owner) {
         board(world, owner);
         try {
-            world.teleport(owner, owner.bindMap, owner.bindX, owner.bindY, owner.bindZ, owner.o);
+            Teleports.teleport(world, owner, owner.bindMap, owner.bindX, owner.bindY, owner.bindZ, owner.o);
         } finally {
             world.arrivals.whenRead(owner.session, owner.mapId, owner.x, owner.y, () -> land(world, owner));
         }

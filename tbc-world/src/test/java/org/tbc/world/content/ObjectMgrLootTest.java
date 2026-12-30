@@ -2,8 +2,8 @@ package org.tbc.world.content;
 
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.loot.CorpseLoot;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.loot.CorpseLoot;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;

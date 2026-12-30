@@ -2,12 +2,8 @@ package org.tbc.world.world;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.tbc.common.Bn;
 import org.tbc.common.Conf;
 import org.tbc.common.DbPool;
-import org.tbc.common.Sha1;
-import org.tbc.common.Srp6;
-import org.tbc.common.WowBuffer;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Factions;
@@ -24,9 +20,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.Terrain;
-import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateBuilder;
-import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.persist.CharacterStore;
 import org.tbc.world.pvp.AbBattlefield;
 import org.tbc.world.pvp.AvBattlefield;
@@ -41,34 +34,25 @@ import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellWiring;
 import org.tbc.world.events.GameEventMgr;
-import org.tbc.world.loot.CorpseLoot;
 
-import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.Collection;
-import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * The running game world: every map, every connected player and every service that the game rules share. One thread
  * runs it and carries out {@link #tick} step by step, in the order of CMaNGOS World::Update. The game state belongs to
  * that thread; the network only puts packets in a queue.
  *
- * <p>Changes when: the world gets a new service or a new step in its tick; also when the way to look up accounts,
- * players or maps changes (docs/split-candidates.md). A game rule belongs in the service that owns it, not here.
+ * <p>Changes when: the world gets a new service or a new step in its tick. A game rule belongs in the service that owns
+ * it, not here; the short methods below only lead to that service.
  * <p>Works with: {@link WorldTicker} (the steps and their order), {@link WorldBootstrap} (loads the content at the
- * start), {@link GameMap} (who is where), {@link WorldSession} (one per connection), {@link CharacterStore} (saves).
+ * start), {@link Maps} (who is where), {@link WorldSession} (one per connection), {@link CharacterStore} (saves).
  */
 public final class World implements Runnable {
     private static final Logger log = LoggerFactory.getLogger(World.class);
     public static final int TICK_MS = 50;
-    static final int REALM_FLAG_OFFLINE = 0x02;
     public final Conf conf;
     public final DbPool login;
     public final DbPool worldDb;
@@ -108,14 +92,13 @@ public final class World implements Runnable {
     public final WorldConfig config;
     /** World.cpp MinPetitionSigns default 9. */
     public int minPetitionSigns = 9;
+    public final Maps maps = new Maps();
+    public final Accounts accounts;
 
-    private final Map<Integer, GameMap> maps = new ConcurrentHashMap<>();
     private final Map<Long, WorldSession> sessions = new ConcurrentHashMap<>();
     private final Queue<WorldSession> addQueue = new ConcurrentLinkedQueue<>();
     public final WorldClock clock = new WorldClock();
     private volatile boolean running = true;
-    private long nextInstanceId = 1;
-    public final Map<String, Account> testAccounts = new ConcurrentHashMap<>();
 
     public World(Conf conf, DbPool login, DbPool worldDb, DbPool charsDb) {
         this.conf = conf;
@@ -127,6 +110,7 @@ public final class World implements Runnable {
                 .withSkillLineAbilities(objectMgr.skillLineAbilities).withObjectMgr(objectMgr).withNextItemGuid(this::nextItemGuid);
         this.spells = conf == null ? SpellEngine.alwaysHit(wiring) : new SpellEngine(wiring.withRandomAmounts());
         this.login = login;
+        this.accounts = new Accounts(login);
         this.worldDb = worldDb;
         this.charsDb = charsDb;
         this.characters = new CharacterStore(charsDb);
@@ -141,7 +125,7 @@ public final class World implements Runnable {
         this.areas = boot.areas();
         this.graveyards = boot.graveyards();
         this.factions = boot.factions();
-        spells.rules.factions = factions.knowing(this::playerByGuid);
+        spells.rules.factions = factions.knowing(maps::playerByGuid);
         content.npcs.judgeBy(factions::reaction, spells.rules.forms::talks);
         spells.rules.scripts = new org.tbc.world.dbscript.SpellScripts(this);
         ThreatPullService.wire(this);
@@ -150,7 +134,7 @@ public final class World implements Runnable {
         this.config = boot.config();
         WorldBootstrap.loadCommandOverlay(worldDb, gm);
         WorldBootstrap.seedStarterMobs(this);
-        setRealmOffline(false);
+        RealmStatus.set(login, config.realmId(), false);
     }
 
     public static World inMemory() {
@@ -164,10 +148,6 @@ public final class World implements Runnable {
 
     public long nowMs() {
         return clock.now();
-    }
-
-    public int jitteredFirstSaveMs() {
-        return WorldTimers.jitteredFirstSaveMs(config.saveIntervalMs(), ThreadLocalRandom.current().nextInt());
     }
 
     /** Test / domain clock advance (logout delay, BG capture timers). */
@@ -187,25 +167,12 @@ public final class World implements Runnable {
     }
 
     public GameMap map(int mapId, int instanceId) {
-        return maps.computeIfAbsent(mapKey(mapId, instanceId), k -> new GameMap(mapId, instanceId));
-    }
-
-    private static int mapKey(int mapId, int instanceId) {
-        return mapId * 1_000_000 + instanceId;
-    }
-
-    /** A dungeon copy that nobody comes back to. */
-    public void dropMap(int mapId, int instanceId) {
-        maps.remove(mapKey(mapId, instanceId));
+        return maps.map(mapId, instanceId);
     }
 
     /** The map a unit stands on: a player's own copy, or the one that holds the creature. */
     public GameMap mapOf(Unit u) {
-        return u instanceof Creature c ? mapContaining(c) : map(u.mapId, u instanceof Player p ? p.instanceId : 0);
-    }
-
-    public Collection<GameMap> maps() {
-        return maps.values();
+        return maps.mapOf(u);
     }
 
     public void addSession(WorldSession s) {
@@ -216,145 +183,8 @@ public final class World implements Runnable {
         s.queue(opcode, payload);
     }
 
-    public Account lookupAccount(String username) {
-        Account test = testAccounts.get(username.toUpperCase());
-        if (test != null) {
-            return test;
-        }
-        if (login == null) {
-            return null;
-        }
-        try (Connection c = login.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "SELECT id, sessionkey, gmlevel, expansion, os, platform, locked, lockedIp FROM account WHERE username = ?");
-            ps.setString(1, username.toUpperCase());
-            ResultSet rs = ps.executeQuery();
-            if (!rs.next()) {
-                return null;
-            }
-            byte[] k = Bn.beHexToLe(rs.getString("sessionkey"), 40);
-            return new Account(rs.getInt("id"), username.toUpperCase(), k, rs.getInt("gmlevel"),
-                    rs.getInt("expansion"), rs.getString("os"), rs.getString("platform"));
-        } catch (Exception e) {
-            log.warn("account {}", e.getMessage());
-            return null;
-        }
-    }
-
-    public boolean verifyDigest(Account acc, int clientSeed, int serverSeed, byte[] digest) {
-        if (acc == null || acc.sessionKey == null) {
-            return false;
-        }
-        WowBuffer b = new WowBuffer(acc.username.length() + 4 + 4 + 4 + 40);
-        b.putBytes(acc.username.getBytes(StandardCharsets.US_ASCII));
-        b.putU32(0);
-        b.putU32(clientSeed);
-        b.putU32(serverSeed);
-        b.putBytes(acc.sessionKey);
-        return Bn.equal(Sha1.hash(b.array()), digest);
-    }
-
-    public boolean osAllowed(String os, String platform) {
-        if (os == null) {
-            return false;
-        }
-        if (!os.equals("Win") && !os.equals("OSX")) {
-            return false;
-        }
-        if (platform == null) {
-            return true;
-        }
-        if (platform.equals("x86")) {
-            return true;
-        }
-        return platform.equals("PPC") && os.equals("OSX");
-    }
-
-    public Player playerByName(String name) {
-        for (GameMap m : maps.values()) {
-            for (Player p : m.players()) {
-                if (p.name.equalsIgnoreCase(name)) {
-                    return p;
-                }
-            }
-        }
-        return null;
-    }
-
-    public Player playerByGuid(long guid) {
-        for (GameMap m : maps.values()) {
-            Player p = m.players.get(guid);
-            if (p != null) {
-                return p;
-            }
-        }
-        return null;
-    }
-
-    public java.util.List<Player> playersOnline() {
-        java.util.ArrayList<Player> all = new java.util.ArrayList<>();
-        for (GameMap m : maps.values()) {
-            all.addAll(m.players.values());
-        }
-        return all;
-    }
-
-    public void teleport(Player p, int mapId, float x, float y, float z, float o) {
-        // CMaNGOS Player::TeleportTo: reset movement flags so the client does not keep
-        // falling/jumping after MSG_MOVE_TELEPORT_ACK / SMSG_NEW_WORLD.
-        p.movement.moveFlags = 0;
-        p.movement.moveFlags2 = 0;
-        p.movement.fallTime = 0;
-        if (p.mapId != mapId) {
-            companions.desummonQuiet(this, p);
-        }
-        if (p.mapId == mapId) {
-            float ox = p.x;
-            float oy = p.y;
-            p.relocate(x, y, z, o);
-            map(p.mapId, p.instanceId).reindex(p, ox, oy);
-            if (p.session != null) {
-                WowBuffer ack = new WowBuffer(64);
-                ack.putPackedGuid(p.guid);
-                ack.putU32(p.session.nextMoveOrder());
-                p.movement.write(ack, false, p.guid, (int) nowMs());
-                p.session.send(Opcodes.MSG_MOVE_TELEPORT_ACK, ack.array());
-                WowBuffer obs = new WowBuffer(64);
-                p.movement.write(obs, true, p.guid, (int) nowMs());
-                for (Player other : map(p.mapId, p.instanceId).nearbyPlayers(p, GameMap.VISIBILITY)) {
-                    Broadcaster.toPlayer(other, Opcodes.MSG_MOVE_TELEPORT, obs.array());
-                }
-            }
-            return;
-        }
-        if (p.session != null) {
-            WowBuffer pending = new WowBuffer(4);
-            pending.putU32(mapId);
-            p.session.send(Opcodes.SMSG_TRANSFER_PENDING, pending.array());
-            WowBuffer nw = new WowBuffer(20);
-            nw.putU32(mapId);
-            nw.putFloat(x);
-            nw.putFloat(y);
-            nw.putFloat(z);
-            nw.putFloat(o);
-            p.session.send(Opcodes.SMSG_NEW_WORLD, nw.array());
-            p.session.forgetSeen();
-            p.teleportPending = true;
-        }
-        GameMap old = map(p.mapId, p.instanceId);
-        old.remove(p);
-        p.mapId = mapId;
-        p.instanceId = instances.enter(p, mapId);
-        p.relocate(x, y, z, o);
-        map(mapId, p.instanceId).add(p);
-    }
-
     public long nextItemGuid() {
         return characters.nextItemGuid();
-    }
-
-    public int allocInstance() {
-        return (int) nextInstanceId++;
     }
 
     public void meleeHit(Player p, Creature c) {
@@ -380,20 +210,6 @@ public final class World implements Runnable {
     /** Unit::Kill (creature victim) after the health hit 0: rewards, corpse loot, creature_death scripts, AV. */
     public void onCreatureKilled(Player p, Creature c) {
         KillRewardService.onCreatureKilled(this, p, c);
-    }
-
-    /** Loot::ForceLootAnimationClientUpdate — UNIT_DYNAMIC_FLAGS only, per viewer. */
-    public void sendLootableFlags(Creature c, int instanceId) {
-        GameMap m = map(c.mapId, instanceId);
-        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-            if (pl.session == null) {
-                continue;
-            }
-            var upd = UpdateBuilder.maybeCompress(UpdateBuilder.values(c,
-                    i -> i == UpdateFields.UNIT_DYNAMIC_FLAGS ? CorpseLoot.dynamicFlagsFor(c, pl) : c.values[i],
-                    UpdateFields.UNIT_DYNAMIC_FLAGS));
-            pl.session.send(upd.opcode(), upd.payload());
-        }
     }
 
     /** A spell (or other non-melee damage) killed the creature: Combat death bookkeeping, then the kill rewards. */
@@ -425,19 +241,6 @@ public final class World implements Runnable {
     /** Guard / faction NPC DetectOrAttack a hostile creature (CMaNGOS AttackStart). */
     public void engage(Creature attacker, Creature victim) {
         EngageService.creatureVsCreature(this, attacker, victim);
-    }
-
-    /** The copy of the map with this very creature: the same spawn has one guid in every copy of a dungeon. */
-    GameMap mapContaining(Creature c) {
-        if (c == null) {
-            return map(0, 0);
-        }
-        for (GameMap m : maps.values()) {
-            if (m.creatures.get(c.guid) == c) {
-                return m;
-            }
-        }
-        return map(c.mapId, 0);
     }
 
     /**
@@ -479,17 +282,6 @@ public final class World implements Runnable {
         EvadeService.retargetOrEvadeAfterLostUnit(this, m, c, lost, sink);
     }
 
-    public Unit unitByGuid(GameMap m, long guid) {
-        if (guid == 0 || m == null) {
-            return null;
-        }
-        Player p = m.players.get(guid);
-        if (p != null) {
-            return p;
-        }
-        return m.creatures.get(guid);
-    }
-
     /** Companion PetAI movement uses the same mmap/vmap path and surface policy as creature chase. */
     public byte[] advanceCompanionMotion(Player owner, Creature body, int diff) {
         if (owner == null || body == null) {
@@ -515,7 +307,7 @@ public final class World implements Runnable {
                 .step("channels", d -> spells.rules.update(spells, nowMs()))
                 .step("partyAreaAuras", this::updatePartyAreaAuras)
                 .every(timers::weatherPassed, timers::resetWeather, "weather", () -> WeatherHandler.onTimer(this))
-                .step("taxi", d -> maps.values().forEach(m -> { TaxiFlight.tick(this, m, d); Fright.tick(this, m, d); }))
+                .step("taxi", d -> maps.all().forEach(m -> { TaxiFlight.tick(this, m, d); Fright.tick(this, m, d); }))
                 .step("creatures", this::tickCreatures)
                 .step("habitats", d -> habitats.tick(this, d))
                 .step("guardPosts", d -> guardPosts.tick(this, d))
@@ -530,7 +322,7 @@ public final class World implements Runnable {
 
     public void tick(int diff) {
         clock.tick();
-        maps.values().forEach(GameMap::invalidateCreaturesNearPlayers);
+        maps.all().forEach(GameMap::invalidateCreaturesNearPlayers);
         timers.advance(diff);
         ticker.tick(diff);
         org.tbc.world.HunterBeastControl.tickLive(this);
@@ -545,12 +337,13 @@ public final class World implements Runnable {
     }
 
     private void tickCreatures(int diff) {
-        for (GameMap m : maps.values()) {
+        for (GameMap m : maps.all()) {
             // CMaNGOS Map::Update → VisitNearbyCellsOf(player), not every continent spawn.
             for (Creature c : m.creaturesNearPlayers(GameMap.VISIBILITY, nowMs())) {
                 DeathAuras.tick(this, m, c);
                 if (CreatureLifecycle.tickDead(m, c, nowMs(), combat, objectMgr, scripts,
-                        this::destroyCreatureObject, this::createCreatureObject, this::broadcastCreatureHealth)) {
+                        (map, gone) -> CreatureSight.gone(this, map, gone), (map, back) -> CreatureSight.back(this, map, back),
+                        CreatureSight::health)) {
                     continue;
                 }
                 CreatureTickService.tickAlive(this, m, c, diff);
@@ -572,7 +365,7 @@ public final class World implements Runnable {
     private final QuestTickService questTicks = new QuestTickService();
 
     private void tickQuests() {
-        questTicks.tick(nowMs(), maps.values(), content);
+        questTicks.tick(nowMs(), maps.all(), content);
     }
 
     /**
@@ -580,12 +373,12 @@ public final class World implements Runnable {
      * Walks map players (not World.sessions) so in-process doubles without AUTH_SESSION still drop.
      */
     private void dropPlayerCombatWithoutHostiles() {
-        CombatLeaveService.dropWithoutHostiles(this, maps.values(), combat);
+        CombatLeaveService.dropWithoutHostiles(this, maps.all(), combat);
     }
 
     /** Unit::_UpdateSpells — periodic ticks before expiry so the last Amplitude is not lost. */
     private void tickPeriodicAuras() {
-        AuraPulseService.tickMaps(maps.values(), spells, this::nowMs, this::map, this);
+        AuraPulseService.tickMaps(maps.all(), spells, this::nowMs, this::map, this);
     }
 
     /** Pulse auras on companion bodies and their victims so far-owner combat still ticks DoTs. */
@@ -595,12 +388,12 @@ public final class World implements Runnable {
 
     /** Unit::_UpdateSpells — expire timed holders on in-map units (AURA_REMOVE_BY_EXPIRE). */
     private void expirePlayerAuras() {
-        AuraExpireService.expireMaps(maps.values(), spells, this::nowMs);
+        AuraExpireService.expireMaps(maps.all(), spells, this::nowMs);
     }
 
     /** AreaAura::Update — party copies of Devotion Aura 465 (CMaNGOS AREA_AURA_PARTY). */
     private void updatePartyAreaAuras() {
-        PartyAreaAuraService.update(maps.values(), spells);
+        PartyAreaAuraService.update(maps.all(), spells);
     }
 
     /**
@@ -639,34 +432,6 @@ public final class World implements Runnable {
         }
     }
 
-    private void broadcastCreatureHealth(GameMap m, Creature c) {
-        var hp = UpdateBuilder.maybeCompress(
-                UpdateBuilder.values(c, UpdateFields.UNIT_FIELD_HEALTH));
-        Broadcaster.nearby(m, c, GameMap.VISIBILITY, hp.opcode(), hp.payload());
-    }
-
-    /** Creature::RemoveCorpse client path — SMSG_DESTROY_OBJECT and drop from seen. */
-    private void destroyCreatureObject(GameMap m, Creature c) {
-        WowBuffer d = new WowBuffer(8);
-        d.putU64(c.guid);
-        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                pl.session.destroyObject(c.guid, d.array());
-            }
-        }
-        Allies.left(this, m, c);
-    }
-
-    /** After respawn from DEAD — CREATE_OBJECT for nearby (was destroyed on corpse expire). */
-    private void createCreatureObject(GameMap m, Creature c) {
-        int t = (int) nowMs();
-        for (Player pl : m.nearbyPlayers(c, GameMap.VISIBILITY)) {
-            if (pl.session != null) {
-                pl.session.revealCreature(c, t);
-            }
-        }
-    }
-
     /** NPC casts on a unit (trainer Rally shout, EventAI). */
     public void creatureCast(Creature caster, Unit target, int spellId) {
         if (caster == null || spellId == 0) {
@@ -698,30 +463,6 @@ public final class World implements Runnable {
         }
         characters.flushSaves();
         habitats.stop(this);
-        setRealmOffline(true);
+        RealmStatus.set(login, config.realmId(), true);
     }
-
-    private void setRealmOffline(boolean offline) {
-        if (login == null) {
-            return;
-        }
-        String sql = offline
-                ? "UPDATE realmlist SET realmflags = realmflags | ? WHERE id = ?"
-                : "UPDATE realmlist SET realmflags = realmflags & ~?, population = 0, realmbuilds = ? WHERE id = ?";
-        try (Connection c = login.get(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, REALM_FLAG_OFFLINE);
-            if (offline) {
-                ps.setInt(2, config.realmId());
-            } else {
-                ps.setString(2, Integer.toString(Srp6.BUILD_8606));
-                ps.setInt(3, config.realmId());
-            }
-            ps.executeUpdate();
-            log.info("realm {} {}", config.realmId(), offline ? "offline" : "online");
-        } catch (Exception e) {
-            log.warn("realmflags {}", e.getMessage());
-        }
-    }
-
-    public record Account(int id, String username, byte[] sessionKey, int gmlevel, int expansion, String os, String platform) {}
 }

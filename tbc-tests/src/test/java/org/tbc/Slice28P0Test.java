@@ -4,6 +4,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -13,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL28-* from quest.md / loot.md / misc-player.md / lfg.md */
 class Slice28P0Test {
-    private static final World.Account ACC_A =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_A =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl28PushQuestResult() {
@@ -225,7 +226,7 @@ class Slice28P0Test {
         assertEquals(1, u[0] & 0xFF);
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name) {
+    private static WowClientDouble login(World world, Account acc, String name) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

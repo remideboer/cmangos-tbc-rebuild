@@ -12,6 +12,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.EvadeService;
 import org.tbc.world.world.KillRewardService;
 import org.tbc.world.world.World;
@@ -248,7 +249,7 @@ class WorldSimHabitatTest {
 
     private WowClientDouble login() {
         WowClientDouble c = new WowClientDouble();
-        c.connect(new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
+        c.connect(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
         Player created = world.characters.create(1, "Hunter" + (char) ('a' + (int) (System.nanoTime() % 26)), 1, 1, 0,
                 1, 1, 1, 1, 0, world.objectMgr);
         c.login(world, created.guid);

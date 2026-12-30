@@ -29,6 +29,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.KillRewardService;
 import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
@@ -44,8 +45,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL10-010..027 — the Deadmines as the 8606 client is told about it. spec/05-domain/scripts/deadmines.md */
 class DeadminesInstanceTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int ENTER = 78;
     private static final int EXIT = 119;
     private static final float X = -14.57f;

@@ -6,8 +6,8 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellInfo;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.SpellInfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;

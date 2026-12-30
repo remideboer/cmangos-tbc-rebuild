@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.Map;
@@ -18,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * CMaNGOS Unit::GetHealthBonusFromStamina (first 20 stamina 1 hp each, then 10 per point).
  */
 class Slice04StatsTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
 
     private static final int RACE_HUMAN = 1;
     private static final int CLASS_WARRIOR = 1;

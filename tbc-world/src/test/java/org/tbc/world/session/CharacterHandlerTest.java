@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.Codes;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -14,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Character screen (CharacterHandler.cpp) extracted from WorldSession (refactoring plan cycle 2.3). */
 class CharacterHandlerTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     private static final class RecordingSink implements PacketSink {
         final List<Integer> ops = new ArrayList<>();

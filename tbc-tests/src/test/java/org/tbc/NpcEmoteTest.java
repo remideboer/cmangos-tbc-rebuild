@@ -11,7 +11,7 @@ import org.tbc.world.dbscript.Condition;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -77,7 +77,7 @@ class NpcEmoteTest extends NpcScriptFixture {
         world.objectMgr.dbScriptData.gesture(TEXT_EMOTE_SALUTE, EMOTE_SALUTE);
         world.objectMgr.dbScriptData.gesture(TEXT_EMOTE_SIT, STATE_SIT);
         Creature general = npc(FRIENDLY, 3);
-        WowClientDouble near = enter(new World.Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"), "Near", 1);
+        WowClientDouble near = enter(new Account(2, "SECOND", new byte[40], 3, 1, "Win", "x86"), "Near", 1);
         near.heartbeat(world, p.x + 20, p.y, p.z, 0f);
         near.clear();
         emote(client, TEXT_EMOTE_SALUTE, general.guid);

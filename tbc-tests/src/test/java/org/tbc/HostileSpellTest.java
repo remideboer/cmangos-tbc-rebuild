@@ -8,6 +8,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -61,7 +62,7 @@ class HostileSpellTest extends NpcScriptFixture {
     @Test
     void anEnemyInAFightLearnsAboutTheCaster() {
         Creature bear = bear(5);
-        WowClientDouble friend = enter(new org.tbc.world.world.World.Account(2, "FRIEND", new byte[40], 0, 1, "Win", "x86"),
+        WowClientDouble friend = enter(new Account(2, "FRIEND", new byte[40], 0, 1, "Win", "x86"),
                 "Friend", 1);
         world.engage(bear, friend.session().player());
         client.castSpell(world, ROOTS, 1, bear.guid);

@@ -1,5 +1,7 @@
 package org.tbc.world.loot;
 
+import org.tbc.world.world.Account;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
@@ -24,8 +27,8 @@ import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
 class AreaLootTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void chooseWhenThreeSlotsShouldKeepGreenWhiteAndRichestGrey() {

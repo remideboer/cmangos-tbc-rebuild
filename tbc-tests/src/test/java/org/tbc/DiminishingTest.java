@@ -13,8 +13,8 @@ import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.CreatureCasts;
-import org.tbc.world.world.World;
 
 import java.util.List;
 
@@ -132,7 +132,7 @@ class DiminishingTest extends NpcScriptFixture {
     }
 
     private Player rival() {
-        WowClientDouble c = enter(new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Rival", 1);
+        WowClientDouble c = enter(new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86"), "Rival", 1);
         Player other = c.session().player();
         other.relocate(p.x + 3, p.y, p.z, 0);
         p.duelOpponent = other;

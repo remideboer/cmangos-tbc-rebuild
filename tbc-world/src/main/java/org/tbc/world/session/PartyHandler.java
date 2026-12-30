@@ -6,9 +6,10 @@ import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.PlayerNames;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.world.World;
+
 import java.util.List;
 
 /**
@@ -51,7 +52,7 @@ public final class PartyHandler {
 
     public static void groupInvite(WorldSession s, World world, WowBuffer in) {
         String name = in.getCString();
-        Player t = world.playerByName(name);
+        Player t = world.maps.playerByName(name);
         if (t == null || t.session == null) {
             partyResult(s, PARTY_OP_INVITE, name, ERR_BAD_PLAYER_NAME);
             return;
@@ -269,7 +270,7 @@ public final class PartyHandler {
             return;
         }
         long guid = in.getU64();
-        Player target = world.playerByGuid(guid);
+        Player target = world.maps.playerByGuid(guid);
         if (target == null || target.session == null) {
             WowBuffer offline = new WowBuffer(16);
             offline.putPackedGuid(guid);

@@ -1,13 +1,5 @@
 package org.tbc.world.spell.effects;
 
-import static org.tbc.world.spell.SpellEngine.EFFECT_BLOCK;
-import static org.tbc.world.spell.SpellEngine.EFFECT_DUAL_WIELD;
-import static org.tbc.world.spell.SpellEngine.EFFECT_LEARN_SPELL;
-import static org.tbc.world.spell.SpellEngine.EFFECT_PARRY;
-import static org.tbc.world.spell.SpellEngine.EFFECT_PROFICIENCY;
-import static org.tbc.world.spell.SpellEngine.EFFECT_SKILL_STEP;
-import static org.tbc.world.spell.SpellEngine.EFFECT_UNLEARN_SPECIALIZATION;
-
 import org.tbc.world.content.SkillRanks;
 import org.tbc.world.content.SpellTrainedSkills;
 import org.tbc.world.entity.Player;
@@ -15,6 +7,14 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
+
+import static org.tbc.world.spell.SpellEngine.EFFECT_BLOCK;
+import static org.tbc.world.spell.SpellEngine.EFFECT_DUAL_WIELD;
+import static org.tbc.world.spell.SpellEngine.EFFECT_LEARN_SPELL;
+import static org.tbc.world.spell.SpellEngine.EFFECT_PARRY;
+import static org.tbc.world.spell.SpellEngine.EFFECT_PROFICIENCY;
+import static org.tbc.world.spell.SpellEngine.EFFECT_SKILL_STEP;
+import static org.tbc.world.spell.SpellEngine.EFFECT_UNLEARN_SPECIALIZATION;
 
 /**
  * Effects that teach a character something or take it away: spells, skill tiers, weapon and armor proficiency, dual

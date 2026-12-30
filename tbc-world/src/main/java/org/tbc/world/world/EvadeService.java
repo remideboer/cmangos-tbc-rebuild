@@ -83,7 +83,7 @@ public final class EvadeService {
 
     /** HostileRefManager::HandleSuppressed: it leaves a victim it cannot hurt while it hates somebody it can. */
     static void spareImmune(World world, GameMap m, Creature c) {
-        Unit victim = world.unitByGuid(m, c.victim);
+        Unit victim = world.maps.unitByGuid(m, c.victim);
         if (victim == null || !victim.isImmuneToDamage(1)) {
             return;
         }
@@ -123,7 +123,7 @@ public final class EvadeService {
     /** The most hated one that still lives here; the dead and the departed leave the list on the way. */
     private static Unit nextLiving(World world, GameMap m, Creature c) {
         for (long guid = c.threatManager.highestGuid(); guid != 0; guid = c.threatManager.highestGuid()) {
-            Unit next = world.unitByGuid(m, guid);
+            Unit next = world.maps.unitByGuid(m, guid);
             if (next != null && next.alive() && next != c) {
                 return next;
             }

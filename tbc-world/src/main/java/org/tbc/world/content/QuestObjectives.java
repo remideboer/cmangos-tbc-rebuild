@@ -1,7 +1,5 @@
 package org.tbc.world.content;
 
-import static org.tbc.world.content.Content.*;
-import java.util.function.BiConsumer;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.HeroClassUnlock;
 import org.tbc.world.entity.Creature;
@@ -10,6 +8,10 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+
+import java.util.function.BiConsumer;
+
+import static org.tbc.world.content.Content.*;
 
 /**
  * How far a player is with a quest: counts kills, items, places, emotes and standing, and knows when everything is done

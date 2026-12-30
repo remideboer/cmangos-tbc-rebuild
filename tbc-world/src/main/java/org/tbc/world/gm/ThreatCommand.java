@@ -61,7 +61,7 @@ final class ThreatCommand {
         }
         Unit unit = map.creatures.get(guid);
         if (unit == null) {
-            unit = world.playerByGuid(guid);
+            unit = world.maps.playerByGuid(guid);
         }
         return unit == null || unit.name == null || unit.name.isEmpty() ? "Unknown" : unit.name;
     }

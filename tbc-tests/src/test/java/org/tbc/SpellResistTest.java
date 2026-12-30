@@ -17,7 +17,6 @@ import org.tbc.world.spell.PeriodicAuraTicks;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellResists;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

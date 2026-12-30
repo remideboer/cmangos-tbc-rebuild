@@ -13,6 +13,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.ChannelHandler;
 import org.tbc.world.session.PartyHandler;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -181,12 +183,12 @@ class CrossFactionTalkTest {
 
     private WowClientDouble login(int account, String name, int race) {
         WowClientDouble client = new WowClientDouble();
-        client.connect(new World.Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
+        client.connect(new Account(account, "ACCOUNT" + account, new byte[40], 0, 1, "Win", "x86"));
         Player created = world.characters.create(account, name, race, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
         client.login(world, created.guid);
         Player in = player(client);
         Player first = human == null ? in : player(human);
-        world.teleport(in, first.mapId, first.x, first.y, first.z, first.o);
+        Teleports.teleport(world, in, first.mapId, first.x, first.y, first.z, first.o);
         client.worldportAck(world);
         return client;
     }

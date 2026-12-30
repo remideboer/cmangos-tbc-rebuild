@@ -6,6 +6,8 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.PvpObjectives;
+import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -14,12 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL23-* from battleground.md */
 class Slice23P0Test {
-    private static final World.Account ACC_A =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_B =
-            new World.Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
-    private static final World.Account ACC_C =
-            new World.Account(3, "THIRD", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_A =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_B =
+            new Account(2, "OTHER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC_C =
+            new Account(3, "THIRD", new byte[40], 3, 1, "Win", "x86");
 
     @Test
     void tpSl23PetitionRosterRating() {
@@ -51,7 +53,7 @@ class Slice23P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, ACC_A, "Arena");
         Player p = client.session().player();
-        world.teleport(p, 489, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 489, 0, 0, 0, 0);
         client.clear();
         client.handle(world, Opcodes.MSG_PVP_LOG_DATA, new byte[0]);
         byte[] log = lastPayload(client, Opcodes.MSG_PVP_LOG_DATA);
@@ -281,7 +283,7 @@ class Slice23P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, ACC_A, "Wsg");
         Player p = client.session().player();
-        world.teleport(p, 489, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 489, 0, 0, 0, 0);
         client.clear();
         client.handle(world, Opcodes.MSG_BATTLEGROUND_PLAYER_POSITIONS, new byte[0]);
         byte[] pos = lastPayload(client, Opcodes.MSG_BATTLEGROUND_PLAYER_POSITIONS);
@@ -333,7 +335,7 @@ class Slice23P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, ACC_A, "Ghost");
         Player p = client.session().player();
-        world.teleport(p, 489, 0, 0, 0, 0);
+        Teleports.teleport(world, p, 489, 0, 0, 0, 0);
         Creature healer = world.objectMgr.spawnCreature(6, 489, p.x, p.y, p.z, p.o, world.scripts);
         healer.npcFlags = 0x00008000;
         healer.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_NPC_FLAGS, healer.npcFlags);
@@ -368,7 +370,7 @@ class Slice23P0Test {
         assertEquals(80_000, out.getU32());
     }
 
-    private static WowClientDouble login(World world, World.Account acc, String name) {
+    private static WowClientDouble login(World world, Account acc, String name) {
         WowClientDouble client = new WowClientDouble();
         client.connect(acc);
         Player created = world.characters.create(acc.id(), name, 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);

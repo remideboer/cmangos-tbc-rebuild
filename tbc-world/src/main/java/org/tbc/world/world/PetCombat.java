@@ -77,11 +77,11 @@ public final class PetCombat {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         Unit source = body != null ? body : owner;
         Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, Opcodes.SMSG_ATTACKERSTATEUPDATE,
-                CombatPackets.encodeAttack(attacker, prey, hit), world::playerByGuid);
+                CombatPackets.encodeAttack(attacker, prey, hit), world.maps::playerByGuid);
         if (prey.alive()) {
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
             Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, hp.opcode(), hp.payload(),
-                    world::playerByGuid);
+                    world.maps::playerByGuid);
         }
         if (body == null) {
             return;
@@ -145,7 +145,7 @@ public final class PetCombat {
         Unit source = body != null ? body : owner;
         SpellCastTargets used = targets == null ? new SpellCastTargets() : targets;
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_START,
-                SpellCastPackets.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), used), world::playerByGuid);
+                SpellCastPackets.encodeStart(pet.guid, spellId, 0, sp.castTimeMs(), used), world.maps::playerByGuid);
         land(world, owner, pet, spellId, used);
     }
 
@@ -169,10 +169,10 @@ public final class PetCombat {
         MeleeAbility.Hit stopped = MeleeAbility.stopped(world.spells, caster, hit, sp);
         if (stopped != null) {
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO, MeleeAbility.encodeGo(
-                    pet.guid, hitGuid, spellId, world.nowMs(), used, stopped), world::playerByGuid);
+                    pet.guid, hitGuid, spellId, world.nowMs(), used, stopped), world.maps::playerByGuid);
             Unit resisting = hit;
             MeleeAbility.publish(pet.guid, hit, sp, stopped, (op, payload) -> Broadcaster.messageToSet(
-                    map, source, resisting, GameMap.VISIBILITY, op, payload, world::playerByGuid));
+                    map, source, resisting, GameMap.VISIBILITY, op, payload, world.maps::playerByGuid));
             return;
         }
         world.spells.rules.resists.last(0);
@@ -190,12 +190,12 @@ public final class PetCombat {
         world.combat.threat.hit(caster, hit, sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE ? applied : 0, sp, true);
         world.combat.threat.landed(caster, hit, sp);
         Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
-                SpellCastPackets.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world::playerByGuid);
+                SpellCastPackets.encodeGo(pet.guid, hitGuid, spellId, world.nowMs(), used), world.maps::playerByGuid);
         if (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE && applied > 0) {
             boolean crit = world.spells.rules.traits.takeCrit();
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLNONMELEEDAMAGELOG,
                     MeleeAbility.encodeDamageLog(hitGuid, pet.guid, sp, applied,
-                            world.spells.rules.resists.last(), crit), world::playerByGuid);
+                            world.spells.rules.resists.last(), crit), world.maps::playerByGuid);
             if (crit && body != null) {
                 critical(world, owner, body);
             }
@@ -204,13 +204,13 @@ public final class PetCombat {
             if (healed > 0) {
                 Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, Opcodes.SMSG_SPELLHEALLOG,
                         SpellCastPackets.encodeHealLog(hitGuid, pet.guid, spellId, healed, hit.heals.critSince(healsBefore)),
-                        world::playerByGuid);
+                        world.maps::playerByGuid);
             }
         }
         if (hit.alive()) {
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(hit, UpdateFields.UNIT_FIELD_HEALTH));
             Broadcaster.messageToSet(map, source, hit, GameMap.VISIBILITY, hp.opcode(), hp.payload(),
-                    world::playerByGuid);
+                    world.maps::playerByGuid);
         }
         if (wasAlive && !hit.alive() && body != null && hit instanceof Creature prey) {
             world.onCreatureKilledBySpell(owner, prey);
@@ -220,7 +220,7 @@ public final class PetCombat {
             Unit finalHit = hit;
             AuraSlots.sendApply(finalHit, caster, spellId, dur, dur, (op, payload) ->
                     Broadcaster.messageToSet(map, source, finalHit, GameMap.VISIBILITY, op, payload,
-                            world::playerByGuid));
+                            world.maps::playerByGuid));
         }
     }
 
@@ -247,7 +247,7 @@ public final class PetCombat {
             SpellCastTargets targets) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         BiConsumer<Integer, byte[]> toSet = (op, payload) ->
-                Broadcaster.messageToSet(map, body, prey, GameMap.VISIBILITY, op, payload, world::playerByGuid);
+                Broadcaster.messageToSet(map, body, prey, GameMap.VISIBILITY, op, payload, world.maps::playerByGuid);
         boolean wasAlive = prey.alive();
         MeleeAbility.Hit hit = MeleeAbility.strike(world.spells, body, prey, sp, world.nowMs());
         toSet.accept(Opcodes.SMSG_SPELL_GO,
@@ -268,7 +268,7 @@ public final class PetCombat {
         if (world == null || body == null) {
             return;
         }
-        Player owner = world.playerByGuid(body.masterGuid());
+        Player owner = world.maps.playerByGuid(body.masterGuid());
         if (owner == null) {
             return;
         }
@@ -295,7 +295,7 @@ public final class PetCombat {
         if (guid == owner.guid) {
             return owner;
         }
-        Player pl = world.playerByGuid(guid);
+        Player pl = world.maps.playerByGuid(guid);
         if (pl != null) {
             return pl;
         }

@@ -28,12 +28,12 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.AuraStatPackets;
 import org.tbc.world.spell.NpcSpellRules;
 import org.tbc.world.spell.PetSpells;
+import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.ShadowWordDeath;
-import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.TriggeredSpells;
@@ -1145,7 +1145,7 @@ public final class CompanionBehavior {
         }
         GameMap map = world.map(owner.mapId, owner.instanceId);
         Unit source = body != null ? body : owner;
-        Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, opcode, payload, world::playerByGuid);
+        Broadcaster.messageToSet(map, source, prey, GameMap.VISIBILITY, opcode, payload, world.maps::playerByGuid);
     }
 
     private static AutoCastChoice autoCastChoice(World world, Player owner, Creature prey) {
@@ -1540,7 +1540,7 @@ public final class CompanionBehavior {
         if (owner != null && owner.guid == guid) {
             return owner;
         }
-        Player pl = world.playerByGuid(guid);
+        Player pl = world.maps.playerByGuid(guid);
         if (pl != null) {
             return pl;
         }
@@ -1869,19 +1869,19 @@ public final class CompanionBehavior {
                 List<Runnable> others = new ArrayList<>();
                 List<Unit> struck = CompanionBlows.cleave(world, hitMap, owner, body, prey, sp, (op, payload) ->
                         others.add(() -> Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY, op, payload,
-                                world::playerByGuid)));
+                                world.maps::playerByGuid)));
                 Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY, Opcodes.SMSG_SPELL_GO,
-                        SpellCastPackets.encodeGo(body.guid, struck, spellId, world.nowMs(), targets), world::playerByGuid);
+                        SpellCastPackets.encodeGo(body.guid, struck, spellId, world.nowMs(), targets), world.maps::playerByGuid);
                 others.forEach(Runnable::run);
                 if (r.damage() > 0) {
                     byte[] dmgLog = SpellCastPackets.encodeDamageLog(prey.guid, body.guid, sp, r.damage());
                     Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
-                            Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, dmgLog, world::playerByGuid);
+                            Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, dmgLog, world.maps::playerByGuid);
                     if (prey.alive()) {
                         var hp = UpdateBuilder.maybeCompress(
                                 UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
                         Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
-                                hp.opcode(), hp.payload(), world::playerByGuid);
+                                hp.opcode(), hp.payload(), world.maps::playerByGuid);
                     }
                 }
                 return;
@@ -1889,11 +1889,11 @@ public final class CompanionBehavior {
         }
         byte[] log = CombatPackets.encodeAttack(body, prey, r, false, offhand);
         Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
-                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world::playerByGuid);
+                Opcodes.SMSG_ATTACKERSTATEUPDATE, log, world.maps::playerByGuid);
         if (prey.alive()) {
             var hp = UpdateBuilder.maybeCompress(UpdateBuilder.values(prey, UpdateFields.UNIT_FIELD_HEALTH));
             Broadcaster.messageToSet(hitMap, body, prey, GameMap.VISIBILITY,
-                    hp.opcode(), hp.payload(), world::playerByGuid);
+                    hp.opcode(), hp.payload(), world.maps::playerByGuid);
         }
     }
 

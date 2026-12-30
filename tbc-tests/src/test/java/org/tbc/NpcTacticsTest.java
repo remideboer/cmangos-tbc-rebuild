@@ -14,6 +14,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Teleports;
 
 import java.util.List;
 
@@ -92,7 +93,7 @@ class NpcTacticsTest extends NpcScriptFixture {
     /** TP-SL34-118: what a boss summons in a dungeon goes for the players by itself. */
     @Test
     void summonedEnemiesInADungeonAttackAtOnce() {
-        world.teleport(p, 36, -14f, -385f, 62f, 0f);
+        Teleports.teleport(world, p, 36, -14f, -385f, 62f, 0f);
         client.handle(world, Opcodes.MSG_MOVE_WORLDPORT_ACK, new byte[0]);
         map = world.map(36, p.instanceId);
         Creature add = quiet(PACK, 40, row(EventAi.EVENT_SPAWNED, 0, 0, 0, 0, 0,

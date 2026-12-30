@@ -12,12 +12,12 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.SpellMeleeProcs;
 import org.tbc.world.spell.Unlocking;
 import org.tbc.world.spell.Gathering;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellMeleeProcs;
 import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
@@ -51,7 +51,7 @@ public final class CombatHandler {
             return;
         }
         long guid = in.getU64();
-        Player target = world.playerByGuid(guid);
+        Player target = world.maps.playerByGuid(guid);
         if (target != null) {
             handlePlayerAttack(s, world, target);
             return;

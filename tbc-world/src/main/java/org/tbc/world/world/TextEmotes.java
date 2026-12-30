@@ -32,7 +32,7 @@ public final class TextEmotes {
         if (!POSES.contains(gesture)) {
             EventAiCommands.emote(world, map, p, gesture);
         }
-        Unit target = targetGuid == 0L ? null : world.unitByGuid(map, targetGuid);
+        Unit target = targetGuid == 0L ? null : world.maps.unitByGuid(map, targetGuid);
         byte[] line = packet(p.guid, textEmote, num, target == null ? "" : target.name);
         Broadcaster.toPlayer(p, Opcodes.SMSG_TEXT_EMOTE, line);
         for (Player other : map.nearbyPlayers(p, RANGE)) {
@@ -41,7 +41,7 @@ public final class TextEmotes {
             }
         }
         if (target instanceof Creature c && c.alive()) {
-            NpcEvents.emote(c, world.unitByGuid(map, c.victim), p, textEmote, new CreatureCasts(world, map));
+            NpcEvents.emote(c, world.maps.unitByGuid(map, c.victim), p, textEmote, new CreatureCasts(world, map));
         }
         return true;
     }

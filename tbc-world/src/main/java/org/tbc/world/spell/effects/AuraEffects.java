@@ -1,13 +1,13 @@
 package org.tbc.world.spell.effects;
 
+import org.tbc.world.spell.AuraLanding;
+
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AREA_AURA_ENEMY;
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AREA_AURA_FRIEND;
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AREA_AURA_OWNER;
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY;
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AREA_AURA_PET;
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AURA;
-
-import org.tbc.world.spell.AuraLanding;
 
 /**
  * Effects that put an aura on a unit, one by one or for an area.

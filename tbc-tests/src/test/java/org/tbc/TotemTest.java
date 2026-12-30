@@ -16,7 +16,7 @@ import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.world.World;
+import org.tbc.world.world.Account;
 
 import java.util.List;
 
@@ -138,7 +138,7 @@ class TotemTest extends NpcScriptFixture {
     }
 
     private Player friend() {
-        Player ally = enter(new World.Account(2, "FRIEND", new byte[40], 0, 1, "Win", "x86"), "Ally", 1).session().player();
+        Player ally = enter(new Account(2, "FRIEND", new byte[40], 0, 1, "Win", "x86"), "Ally", 1).session().player();
         Group party = new Group();
         party.members.addAll(List.of(p, ally));
         p.group = party;

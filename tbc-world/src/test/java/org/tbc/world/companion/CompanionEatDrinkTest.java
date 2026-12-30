@@ -16,6 +16,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.AuraPulseService;
 import org.tbc.world.world.World;
 
@@ -33,8 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-COMP-022 — out of combat, a companion eats or drinks from its own bags.
  */
 class CompanionEatDrinkTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int STACK = 5;
 
     @BeforeEach

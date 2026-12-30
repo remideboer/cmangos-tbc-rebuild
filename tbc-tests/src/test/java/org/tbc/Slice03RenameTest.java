@@ -5,6 +5,7 @@ import org.tbc.common.Codes;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -16,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Forced rename needs AT_LOGIN_RENAME; success is SMSG_CHAR_RENAME RESPONSE_SUCCESS + guid + name.
  */
 class Slice03RenameTest {
-    private static final World.Account ACC =
-            new World.Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
+    private static final Account ACC =
+            new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
     private static final int CHARACTER_FLAG_RENAME = 0x4000;
 
     @Test
