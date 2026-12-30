@@ -33,7 +33,16 @@ import org.tbc.world.world.World;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-/** Bag 0 swap. Layout: spec/03-protocol/packets/inventory.md */
+/**
+ * What a player does with items: wear, move, split, destroy, buy, sell, and the bank. Works out where an item may go
+ * and tells the client what became of each slot. Layout: spec/03-protocol/packets/inventory.md
+ *
+ * <p>Changes when: the rules for moving items change; also when those of vendors or of the bank do
+ * (docs/split-candidates.md). Who may wear what is in {@link EquipRules}.
+ * <p>Works with: {@link EquipRules} (may this be worn, and where), {@link ItemStore} (puts new items in the bags),
+ * {@link Item} and {@link ItemTemplate} (what is moved), {@link SpellEngine} (casts the spell of an item),
+ * {@link UpdateBuilder} (shows the slots that changed).
+ */
 public final class InventoryHandler {
     private InventoryHandler() {}
 

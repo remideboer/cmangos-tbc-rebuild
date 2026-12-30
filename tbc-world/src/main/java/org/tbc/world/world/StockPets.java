@@ -31,6 +31,10 @@ import java.util.Set;
 /**
  * PetAI::UpdateAI for the demon of a warlock and the beast of a hunter: it follows, picks its enemy by its stance,
  * walks up to it, and casts what stands on automatic. Companions have an AI of their own.
+ *
+ * <p>Changes when: a pet follows, chooses its enemy or casts by itself in another way.
+ * <p>Works with: {@link Pet} (its stance, orders and spells), {@link PetCombat} (carries out blows and spells),
+ * {@link MotionMaster} (moves it), {@link Relations} (whom it may attack), {@link PetCare} (the mood of a beast).
  */
 public final class StockPets {
     private static final float FOLLOW_DISTANCE = 1.5f;

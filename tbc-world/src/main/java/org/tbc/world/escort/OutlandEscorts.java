@@ -9,7 +9,13 @@ import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_ALL;
 import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_NPC;
 import static org.tbc.world.escort.EscortPlan.escort;
 
-/** Escorts of Outland (CMaNGOS scripts/outland). */
+/**
+ * The escorts of Outland, each written as an {@link EscortPlan} (CMaNGOS scripts/outland).
+ *
+ * <p>Changes when: an escort in this part of the world is added or corrected.
+ * <p>Works with: {@link EscortBook} (collects them all), {@link EscortFactions} (who may attack the NPC),
+ * {@link Escort} (what a step can do).
+ */
 final class OutlandEscorts {
     private static final int EMOTE_WAVE = 3;
     private static final int CHAIN_LIGHTNING = 16006;

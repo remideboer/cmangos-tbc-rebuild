@@ -22,7 +22,16 @@ import org.tbc.world.world.World;
 
 import java.util.List;
 
-/** Slice 9: group, trade, who, friends, mail. Layouts from spec packet files. */
+/**
+ * What players do with each other: friends and ignored players, who is online, inviting to a party and leaving it,
+ * trade, and mail.
+ *
+ * <p>Changes when: the rules or packets for the friends list, for joining a party, for trade or for mail change
+ * (docs/split-candidates.md).
+ * <p>Works with: {@link Group} (the party), {@link Mail} (a letter and what is in it), {@link Companion} and
+ * {@link CompanionPartyAddon} (companions as members of the party), {@link Item} (what is traded or sent),
+ * {@link WorldSession} (the player who asks, and the way back).
+ */
 public final class SocialHandler {
     public static final float TRADE_DISTANCE = 11.11f;
     public static final int TRADE_SLOTS = 7;

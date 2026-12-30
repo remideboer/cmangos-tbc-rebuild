@@ -9,7 +9,15 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** CMaNGOS AttackStart / DetectOrAttack — SMSG_ATTACKSTART + TARGET/FLAGS VALUES. */
+/**
+ * The first moment of a fight: sets the target and the flags on both sides and tells the clients (CMaNGOS
+ * Unit::Attack, SMSG_ATTACKSTART).
+ *
+ * <p>Changes when: a fight starts in another way for the client. Who may attack whom is in {@code Combat}, who else
+ * joins in {@link Allies}.
+ * <p>Works with: {@link Broadcaster} and {@link UpdateBuilder} (tell the clients), {@link NpcEvents} (what a creature
+ * says at the start), {@link CreatureCasts} (what its AI does at the start).
+ */
 public final class EngageService {
     private EngageService() {}
 

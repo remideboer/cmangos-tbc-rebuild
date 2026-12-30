@@ -10,7 +10,13 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Gems;
 import org.tbc.world.world.World;
 
-/** CMSG_SOCKET_GEMS: puts gems in the sockets of an item. CMaNGOS WorldSession::HandleSocketOpcode. */
+/**
+ * CMSG_SOCKET_GEMS: puts gems in the sockets of an item. CMaNGOS WorldSession::HandleSocketOpcode.
+ *
+ * <p>Changes when: the rules for putting in gems change. What a gem does is in {@link Gems}.
+ * <p>Works with: {@link Gems} (which gem fits where, and the bonus), {@link InventoryHandler} (says why it cannot be
+ * done), {@link UpdateBuilder} (shows the item).
+ */
 public final class SocketHandler {
     static final int EQUIP_ERR_UNIQUE_EQUIPPABLE = 67;
     static final int EQUIP_ERR_UNIQUE_EQUIPPABLE_SOCKETED = 76;

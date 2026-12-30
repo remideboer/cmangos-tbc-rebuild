@@ -12,6 +12,10 @@ import java.util.Map;
  * {@link WorldTicker} step plus nested sections (companion AI, character saves, packet log); a warning with the
  * breakdown for a tick over {@code TickMetrics.WarnMs} (default 100 ms); every {@code TickMetrics.ReportSec}
  * (default 60 s) p50 / p95 / p99 / max of the tick and the section totals. World thread only; off = one branch.
+ *
+ * <p>Changes when: something else about the speed of the server has to be measured or reported.
+ * <p>Works with: {@link WorldTicker} (marks the steps of a tick), {@code CharacterSaveWriter} and
+ * {@code OutboundPacketTrace} (sections within them), {@link WorldBootstrap} (switches it on).
  */
 public final class TickMetrics {
     private static final Logger log = LoggerFactory.getLogger(TickMetrics.class);

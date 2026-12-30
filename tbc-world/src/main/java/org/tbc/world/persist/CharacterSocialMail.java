@@ -16,7 +16,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** In-memory + SQL friend list, declined names, and mailbox for {@link CharacterStore}. */
+/**
+ * Friends, declined names and the mailbox of a character, in memory and in the database, on behalf of
+ * {@link CharacterStore}.
+ *
+ * <p>Changes when: a friend, a note or a letter remembers something else, or is looked up in another way.
+ * <p>Works with: {@link CharacterStore} (its only caller), {@link MailPersist} and {@link SocialPersist} (the tables),
+ * {@link CharacterSaveWriter} (writes off the world thread).
+ */
 final class CharacterSocialMail {
     private static final Logger log = LoggerFactory.getLogger(CharacterSocialMail.class);
 

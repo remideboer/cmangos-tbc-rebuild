@@ -23,6 +23,11 @@ import java.util.Map;
  * <p>A character that is saved again before its turn is written once: the older save is dropped and the newer one
  * joins the end of the queue, so that it never overtakes a mail or an auction that was handed over earlier.
  * Of a character only the rows that changed since its last save are written, see {@link SavedRows}.
+ *
+ * <p>Changes when: the guarantee changes about what reaches the disk together, or in which order.
+ * <p>Works with: {@link CharacterStore} (hands over a character), {@link CharacterSavePersist} (writes it),
+ * {@link SavedRows} (what is on the disk already), {@link DbPool} (the connection), {@code TickMetrics} (how long it
+ * took).
  */
 final class CharacterSaveWriter {
     private static final Logger log = LoggerFactory.getLogger(CharacterSaveWriter.class);

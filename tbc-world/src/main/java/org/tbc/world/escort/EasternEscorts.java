@@ -9,7 +9,14 @@ import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_ALL;
 import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_NPC;
 import static org.tbc.world.escort.EscortPlan.escort;
 
-/** Escorts of the Eastern Kingdoms and the Ghostlands (CMaNGOS scripts/eastern_kingdoms). */
+/**
+ * The escorts of the Eastern Kingdoms and the Ghostlands, each written as an {@link EscortPlan} (CMaNGOS
+ * scripts/eastern_kingdoms).
+ *
+ * <p>Changes when: an escort in this part of the world is added or corrected.
+ * <p>Works with: {@link EscortBook} (collects them all), {@link EscortFactions} (who may attack the NPC),
+ * {@link Escort} (what a step can do).
+ */
 final class EasternEscorts {
     private EasternEscorts() {}
 

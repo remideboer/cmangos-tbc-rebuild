@@ -15,6 +15,10 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * boss_arugal: throws Void Bolts from afar, jumps between three places of his room and turns one of his enemies into
  * a worgen on his side. spec/05-domain/scripts/shadowfang-keep.md
+ *
+ * <p>Changes when: the fight with Arugal has to go in another way.
+ * <p>Works with: {@link InstanceBosses} (gives it to the creature by script name), {@link EventAi} (its spell timers),
+ * {@link CreatureCasts} (casts), {@link RangedMode} (keeps its distance).
  */
 final class ArugalAI implements UnitAI {
     static final int SPELL_VOID_BOLT = 7588;

@@ -14,7 +14,16 @@ import org.tbc.world.world.World;
 import java.time.LocalDate;
 import java.util.List;
 
-/** Guild create, invite, promote, MOTD, roster. Layout: spec/03-protocol/packets/guild.md */
+/**
+ * Everything a player does with a guild: members, ranks and rights, the message of the day, notes, emblem, the event
+ * log and the guild bank. Layout: spec/03-protocol/packets/guild.md
+ *
+ * <p>Changes when: the rules of guild membership change; also when those of the guild bank do
+ * (docs/split-candidates.md). Founding one by a charter is in {@link PetitionHandler}.
+ * <p>Works with: {@link Guild} (members, ranks and bank), {@link WorldSession} (the player who asks, and the way
+ * back), {@link UpdateBuilder} (guild and rank above a player's head), {@link QueryHandler} (tells clients what a
+ * guild is called and looks like), {@link ItemHandover} (pays for an emblem or a bank tab).
+ */
 public final class GuildHandler {
     public static final int GR_RIGHT_EMPTY = 0x40;
     /** Guild.h GR_RIGHT_GCHATLISTEN / GCHATSPEAK (default Veteran–Initiate). */

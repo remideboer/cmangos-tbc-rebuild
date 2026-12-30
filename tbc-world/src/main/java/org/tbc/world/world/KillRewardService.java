@@ -15,8 +15,14 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 /**
- * Unit::Kill aftermath for a creature victim: XP/group share, quest credit, corpse VALUES,
- * death scripts, AV. Owned by the {@code world} package (ADR-0002); not a combat math type.
+ * What follows when a creature dies: experience and reputation, shared by the group, quest progress, the corpse with
+ * loot, and what scripts do at a death (CMaNGOS Unit::Kill). In this package and not in {@code combat}, because it
+ * touches everybody around (ADR-0002).
+ *
+ * <p>Changes when: a kill has to give something else, or to somebody else.
+ * <p>Works with: {@link XpFormulas} (how much), {@link ReputationGains} (standing), {@link PetExperience} (the beast
+ * of a hunter), {@link DbScripts} and {@link CreatureCasts} (scripts at a death), {@link EvadeService} (others who
+ * lose their enemy).
  */
 public final class KillRewardService {
     private KillRewardService() {}

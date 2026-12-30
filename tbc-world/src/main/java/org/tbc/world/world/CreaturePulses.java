@@ -16,6 +16,10 @@ import java.util.List;
 /**
  * Aura::TriggerSpell for the auras of creatures: every tick is a cast of its own that players see. A Whirlwind strikes
  * around the ogre, Arcane Missiles fly at whom the mage channels, and Rapid Shot goes where the archer looks.
+ *
+ * <p>Changes when: an aura makes a creature cast at other targets.
+ * <p>Works with: {@link AuraPulseService} (calls it at a pulse), {@link SpellEngine} (does the cast),
+ * {@link AreaTargets} (who is around), {@link KillRewardService} (when it kills).
  */
 final class CreaturePulses {
     /** SpellTargetDefines.h, Aura::PickTargetsForSpellTrigger. */

@@ -34,8 +34,13 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Catalog load and starter spawn placement for {@link World} construction.
- * Keeps {@link World} as the composition root while isolating boot-time policy.
+ * Fills the world at the start: reads the tables and the client files, and places the first creatures. Keeps that out
+ * of {@link World}, which only ties the parts together.
+ *
+ * <p>Changes when: something else has to be loaded before the first player comes in, or in another order.
+ * <p>Works with: {@link World} (its only caller), {@link DbPool} (the tables), {@link Factions}, {@link AreaTable} and
+ * {@link GraveyardManager} (read from client files or tables), {@link PathFinder} and {@link SurfaceQuery} (native
+ * navigation).
  */
 public final class WorldBootstrap {
     private static final Logger log = LoggerFactory.getLogger(WorldBootstrap.class);

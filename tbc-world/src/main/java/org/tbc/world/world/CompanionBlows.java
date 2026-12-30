@@ -23,6 +23,11 @@ import java.util.function.BiConsumer;
 /**
  * Buffs, talents, items and weapon enchants of a companion answer its blows as those of a player do. What they do
  * counts for the threat of the companion, and a kill belongs to its owner.
+ *
+ * <p>Changes when: a companion has to answer a blow in another way than a player does.
+ * <p>Works with: {@link Procs} (which auras answer), {@link CompanionBehavior} (the blows of a companion),
+ * {@link MeleeAbility} and {@link MeleeTable} (abilities that ride on a swing), {@link CompanionService} (who its
+ * owner is).
  */
 public final class CompanionBlows {
     private CompanionBlows() {

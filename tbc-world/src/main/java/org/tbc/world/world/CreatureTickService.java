@@ -14,8 +14,13 @@ import org.tbc.world.map.LineOfSight;
 import org.tbc.world.net.wow8606.Opcodes;
 
 /**
- * Alive-creature branch of CMaNGOS {@code Map::Update}: idle throttle, AI, evade, motion, melee, OOC LoS.
- * Dead lifecycle is {@link CreatureLifecycle}; map traversal stays in {@link World}.
+ * One step of every living creature: senses, AI, evade, motion and blows, and nothing for a creature that no player is
+ * near (CMaNGOS Map::Update). Dead ones are in {@link CreatureLifecycle}; {@link World} goes through the maps.
+ *
+ * <p>Changes when: the order of the parts of a step changes, or a new part is added.
+ * <p>Works with: {@link EventAi} and {@link ScriptedCreatureAI} (decide), {@link MotionMaster} (moves),
+ * {@link CrowdControl} (who cannot act), {@link Allies} (who comes to help), {@link LineOfSight} (whether it sees a
+ * player).
  */
 public final class CreatureTickService {
     private CreatureTickService() {}

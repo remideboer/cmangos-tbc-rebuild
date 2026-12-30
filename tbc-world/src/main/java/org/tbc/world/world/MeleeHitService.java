@@ -22,8 +22,13 @@ import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Player/creature white/next-melee swing apply + combat broadcast helpers
- * (CMaNGOS AttackerStateUpdate / SendMessageToSet).
+ * Carries out one swing between players, creatures and pets: rolls it, takes the health, tells the clients, and lets
+ * both sides answer (CMaNGOS Unit::AttackerStateUpdate).
+ *
+ * <p>Changes when: a swing has another effect, or the client has to hear something else about it. The odds are in
+ * {@link MeleeTable}.
+ * <p>Works with: {@link MeleeTable} (rolls the swing), {@link SchoolAbsorbs} (shields that take damage), {@link Procs}
+ * (auras that answer), {@link CreatureCasts} (AI that answers), {@link Broadcaster} (shows it).
  */
 public final class MeleeHitService {
     private MeleeHitService() {}

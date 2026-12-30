@@ -9,7 +9,13 @@ import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_ALL;
 import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_NPC;
 import static org.tbc.world.escort.EscortPlan.escort;
 
-/** Escorts of Kalimdor and the Azuremyst isles (CMaNGOS scripts/kalimdor). */
+/**
+ * The escorts of Kalimdor and the Azuremyst isles, each written as an {@link EscortPlan} (CMaNGOS scripts/kalimdor).
+ *
+ * <p>Changes when: an escort in this part of the world is added or corrected.
+ * <p>Works with: {@link EscortBook} (collects them all), {@link EscortFactions} (who may attack the NPC),
+ * {@link Escort} (what a step can do).
+ */
 final class KalimdorEscorts {
     private static final int EMOTE_BOW = 2;
     private static final int EMOTE_CHEER = 4;

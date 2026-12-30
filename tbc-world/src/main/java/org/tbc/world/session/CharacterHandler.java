@@ -11,7 +11,16 @@ import org.tbc.world.world.World;
 
 import java.util.List;
 
-/** Character screen (CMaNGOS CharacterHandler.cpp): enum, create, delete, rename, declined names, login. */
+/**
+ * The character screen, before the player is in the world: the list, create, delete, rename, and the choice of who
+ * enters (CMaNGOS CharacterHandler.cpp).
+ *
+ * <p>Changes when: the character screen offers something else, or the rules for a new name or character change. What
+ * the client gets on entering is in {@link LoginBurst}.
+ * <p>Works with: {@link WorldSession} (the account, and the way back), {@link ChrStatic} (what each race and class
+ * starts with), {@link PlayerNames} (which names are allowed and free), {@link SessionGate} (lets these packets
+ * through before login).
+ */
 public final class CharacterHandler {
     private CharacterHandler() {}
 

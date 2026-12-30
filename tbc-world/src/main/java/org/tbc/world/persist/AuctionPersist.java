@@ -21,6 +21,10 @@ import java.util.List;
 /**
  * The {@code auction} table and the {@code item_instance} rows of what is for sale. Such an item belongs to nobody
  * (owner 0), so that saving the seller leaves its row alone.
+ *
+ * <p>Changes when: the tables of the auction house change, or what an item for sale remembers.
+ * <p>Works with: {@link AuctionRegistry} (fills it at the start, and hears of every change), {@link InventoryPersist}
+ * (reads and writes the item itself), {@link CharacterSaveWriter} (writes off the world thread).
  */
 public final class AuctionPersist implements AuctionRegistry.Store {
     private static final Logger log = LoggerFactory.getLogger(AuctionPersist.class);

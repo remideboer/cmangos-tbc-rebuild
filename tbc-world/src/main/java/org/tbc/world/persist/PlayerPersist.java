@@ -7,7 +7,14 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-/** Clone persistable player fields. Buyback is not copied (not persisted). */
+/**
+ * Makes a copy of everything of a player that is saved, so that the writer thread can work on it while the game goes
+ * on. Buyback is not copied, because it is not saved.
+ *
+ * <p>Changes when: a character remembers something new that has to be saved. Forget it here, and it is lost at logout.
+ * <p>Works with: {@link CharacterStore} (asks for the copy at a save), {@link Item} and {@link Pet} (copied along),
+ * {@link PetPersist} (which pets are worth it).
+ */
 public final class PlayerPersist {
     private PlayerPersist() {}
 

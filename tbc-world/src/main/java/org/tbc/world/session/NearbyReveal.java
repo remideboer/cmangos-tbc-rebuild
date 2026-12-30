@@ -18,7 +18,14 @@ import org.tbc.world.world.World;
 import java.util.List;
 import java.util.Set;
 
-/** Creates nearby creatures, players, and game objects the client has not seen yet. */
+/**
+ * Creates nearby creatures, players, and game objects the client has not seen yet.
+ *
+ * <p>Changes when: it changes who or what a client should see around the player, or in how many steps it gets that.
+ * <p>Works with: {@link WorldSession} (what this client has seen already), {@link UpdateBuilder} (writes the new
+ * objects), {@code NpcBearing} (mounts and auras of a creature from its spawn), {@link GameObjectUse} and
+ * {@link Gathering} (whether an object can be used by this player).
+ */
 public final class NearbyReveal {
     private static final int LOOK_EVERY_MS = 1_000;
     /** GAMEOBJECT_TYPE_TRANSPORT and GAMEOBJECT_TYPE_MO_TRANSPORT. */

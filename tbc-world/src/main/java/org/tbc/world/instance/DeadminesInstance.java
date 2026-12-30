@@ -11,7 +11,14 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.world.World;
 
-/** instance_deadmines. spec/05-domain/scripts/deadmines.md */
+/**
+ * The Deadmines (CMaNGOS instance_deadmines): the doors that open behind each boss, the cannon, and Smite who shouts
+ * at the noise. spec/05-domain/scripts/deadmines.md
+ *
+ * <p>Changes when: something else has to happen in this dungeon. The fight with Mr. Smite is in {@link MrSmiteAI}.
+ * <p>Works with: {@link InstanceScript} (what every dungeon can do), {@link Instances} (makes one per copy),
+ * {@link NpcChat} and {@link BroadcastText} (what is said).
+ */
 final class DeadminesInstance extends InstanceScript {
     static final int MAP = 36;
     static final int NPC_RHAHKZOR = 644;

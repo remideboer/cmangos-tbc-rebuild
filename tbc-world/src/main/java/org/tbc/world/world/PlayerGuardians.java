@@ -17,6 +17,10 @@ import java.util.Map;
 /**
  * Pet::Update for what stays with a player for a while, and the scripts of npcs_special.cpp for the elementals and the
  * snakes. Walking and hitting is in {@link StockPets}.
+ *
+ * <p>Changes when: a summoned helper of a player behaves in another way, or a new kind comes.
+ * <p>Works with: {@link PlayerSummons} (who is out, and for how long), {@link StockPets} (walks and hits),
+ * {@link EngageService} (starts its fight), {@link NpcCastBar} and {@link NpcCastCheck} (its spells).
  */
 public final class PlayerGuardians {
     private static final int SHADOWFORM = 34429;

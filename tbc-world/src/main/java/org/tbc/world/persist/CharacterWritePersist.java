@@ -9,7 +9,14 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
-/** SQL writes for the characters row, action bars, and classless hero stats. */
+/**
+ * Writes the {@code characters} row and the action bars of one character.
+ *
+ * <p>Changes when: the row gets another column, or the action bars are stored in another way.
+ * <p>Works with: {@link CharacterSavePersist} (calls it as a part of one save), {@link SavedRows} (skips what did not
+ * change), {@link TalentResetPersist}, {@link HonorPersist}, {@link ExploredPersist} and {@link TaxiPersist} (columns
+ * with a format of their own).
+ */
 final class CharacterWritePersist {
     private static final SavedRows.Table ACTIONS =
             SavedRows.Table.of("character_action", 1, "button", "action", "type");

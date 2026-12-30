@@ -6,7 +6,15 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** ArenaTeamHandler.cpp — inspect / invite. */
+/**
+ * What a player asks about arena teams: invite, accept, leave, remove, disband, a new captain, and the roster and
+ * ratings that the client shows (CMaNGOS ArenaTeamHandler.cpp).
+ *
+ * <p>Changes when: the rules for membership of a team or its packets change. Founding one by a charter is in
+ * {@link PetitionHandler}.
+ * <p>Works with: {@link ArenaTeam} (the team itself), {@link WorldSession} (the player who asks, and the way back),
+ * {@link OpcodeTable} (hands it the packets).
+ */
 public final class ArenaTeamHandler {
     private ArenaTeamHandler() {}
 

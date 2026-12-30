@@ -20,7 +20,16 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** instance_scarlet_monastery: all four wings. spec/05-domain/scripts/scarlet-monastery.md */
+/**
+ * The four wings of the Scarlet Monastery (CMaNGOS instance_scarlet_monastery): the scenes, doors and creatures that
+ * react to each other. spec/05-domain/scripts/scarlet-monastery.md
+ *
+ * <p>Changes when: something else has to happen in this dungeon. The fights with its bosses are Lua scripts
+ * (docs/features/lua-scripts.md).
+ * <p>Works with: {@link InstanceScript} (what every dungeon can do), {@link Instances} (makes one per copy),
+ * {@link SpawnCommands} (creatures that come later), {@link DbScripts} (scenes from the database),
+ * {@link CreatureCasts} (what they cast).
+ */
 final class ScarletMonasteryInstance extends InstanceScript {
     static final int MAP = 189;
     static final int NPC_MOGRAINE = 3976;

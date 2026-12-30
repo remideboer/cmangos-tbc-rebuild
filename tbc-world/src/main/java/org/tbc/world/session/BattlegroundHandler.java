@@ -8,7 +8,14 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.world.World;
 
-/** Battleground port / leave / AFK report / honor inspect (BattleGroundHandler.cpp, battleground.md). */
+/**
+ * What a player asks about battlegrounds: the list of a battlemaster, joining and leaving the queue, going in, the
+ * scores, and reporting who does nothing (CMaNGOS BattleGroundHandler.cpp). Layout: battleground.md
+ *
+ * <p>Changes when: the packets about a battleground change. The rules of the game itself are in the `pvp` package.
+ * <p>Works with: {@link PvpObjectives} (world states of a battleground, and who is idle), {@link WorldSession} (the
+ * place in the queue, and the way back), {@link OpcodeTable} (hands it the packets).
+ */
 public final class BattlegroundHandler {
     private BattlegroundHandler() {}
 

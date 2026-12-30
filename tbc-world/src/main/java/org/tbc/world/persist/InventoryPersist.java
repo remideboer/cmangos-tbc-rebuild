@@ -17,7 +17,15 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 
-/** character_inventory and item_instance rows (CMaNGOS Player::_SaveInventory / _LoadInventory), with the legacy data-blob fallback. Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
+/**
+ * The items of a character with their place, charges, enchants and gems ({@code character_inventory},
+ * {@code item_instance}, CMaNGOS Player::_SaveInventory and _LoadInventory). Also reads the old format, in which an
+ * item was one long row of numbers.
+ *
+ * <p>Changes when: an item has to remember something else.
+ * <p>Works with: {@link Item} (what is stored), {@link SavedRows} (skips what did not change), {@link MailPersist} and
+ * {@link AuctionPersist} (use it for items that are not in a bag).
+ */
 final class InventoryPersist {
 
     private static final int ENCHANT_SLOTS = Item.ENCHANT_SLOTS;

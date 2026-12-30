@@ -14,7 +14,14 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** A Hero at a class trainer when {@link HeroTrainerXp} is on: price, tiers and what the trainer says. */
+/**
+ * A Hero at a class trainer when {@link HeroTrainerXp} is on: price, tiers and what the trainer says.
+ *
+ * <p>Changes when: the price, the tiers or the talk of a class trainer for a Hero changes. An ordinary class is served
+ * by {@link TrainerHandler} alone.
+ * <p>Works with: {@link HeroTrainerXp} (whether this is on, and what it costs), {@link TrainerHandler} (asks it for
+ * each lesson and tier), {@link GossipMenuItem} (the option to open a tier), {@link TrainerSpell} (one lesson).
+ */
 final class HeroTrainer {
     /** Not a CMaNGOS option id (GossipDef.h stops at 18, bots use 99). */
     static final int GOSSIP_OPTION_OPEN_TIER = 200;

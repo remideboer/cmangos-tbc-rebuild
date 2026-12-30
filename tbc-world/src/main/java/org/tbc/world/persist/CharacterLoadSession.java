@@ -12,7 +12,15 @@ import org.tbc.world.training.TrainerLessons;
 import java.sql.Connection;
 import java.util.List;
 
-/** SQL character load after the in-memory live/snapshot short-circuit in {@link CharacterStore}. */
+/**
+ * Builds a character from the database, table by table, when {@link CharacterStore} does not have it in memory any
+ * more.
+ *
+ * <p>Changes when: a character remembers something new that has to come back at login.
+ * <p>Works with: {@link CharacterStore} (decides when this is needed), {@link SpellPersist}, {@link InventoryPersist}
+ * and {@link ReputationPersist} (each reads its own tables), {@link ObjectMgr} (what every character of this race and
+ * class has).
+ */
 final class CharacterLoadSession {
     private static final Logger log = LoggerFactory.getLogger(CharacterLoadSession.class);
 

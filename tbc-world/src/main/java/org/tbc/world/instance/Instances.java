@@ -24,6 +24,11 @@ import java.util.function.BiFunction;
 /**
  * Which copy of a dungeon a player gets (MapManager::CreateInstance): the bound one of the group or the player,
  * else a new one. Binds live in memory and end with a reset, half an hour without anyone inside, or a restart.
+ *
+ * <p>Changes when: it changes which copy a player gets, or when it ends.
+ * <p>Works with: {@link World} (makes the map of a copy), {@link Group} (the bond that members share),
+ * {@link InstanceScript} (the script of a copy), {@link DeathHandler} (a ghost that comes back in stands up at the
+ * entrance).
  */
 public final class Instances {
     private static final Logger log = LoggerFactory.getLogger(Instances.class);

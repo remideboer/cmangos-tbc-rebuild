@@ -12,7 +12,16 @@ import org.tbc.world.world.Fright;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
-/** CMaNGOS MovementHandler.cpp: living moves, movement ACKs, spline done, time skipped (movement.md). */
+/**
+ * Every step of a player: takes the place from the client, passes it on to whoever is near, and deals with what
+ * follows, such as a fall. Also the answers of the client to a new speed, a knock back or a teleport (CMaNGOS
+ * MovementHandler.cpp). Layout: movement.md
+ *
+ * <p>Changes when: the packets of moving change, or what a step can set off.
+ * <p>Works with: {@link MovementInfo} (reads and writes the block of a step), {@link Broadcaster} (shows it to the
+ * others), {@link Falling} and {@link FallOutOfWorld} (a hard landing, or none), {@link Fright} (who runs in fear does
+ * not steer), {@link PossessedMover} (a step of a unit under control).
+ */
 public final class MovementHandler {
     private MovementHandler() {}
 

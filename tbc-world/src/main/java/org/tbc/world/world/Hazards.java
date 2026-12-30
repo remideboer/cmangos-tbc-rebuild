@@ -16,6 +16,10 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Player::UpdateMirrorTimers: breath under water, fatigue far out at sea, lava. Water inside buildings is unknown, and
  * a building may stand dry under the level of a lake. So breath runs out only while the client says it swims.
+ *
+ * <p>Changes when: the rules for breath, fatigue or lava change.
+ * <p>Works with: {@link Liquid} (what the player is in), {@link MirrorTimer} (the bars on the screen),
+ * {@link EnvironmentalDamage} (the harm), {@link WorldSession} (calls it every tick).
  */
 public final class Hazards {
     /** MirrorTimer::Type. */

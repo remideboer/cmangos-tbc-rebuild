@@ -14,7 +14,15 @@ import org.tbc.world.spell.PetSpells;
 import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
 
-/** The stable of a hunter, and a beast that has to forget or to go. NPCHandler.cpp and PetHandler.cpp */
+/**
+ * The stable of a hunter, and a beast that has to forget its skills or is sent away (CMaNGOS NPCHandler.cpp,
+ * PetHandler.cpp).
+ *
+ * <p>Changes when: the rules of the stable or its packets change.
+ * <p>Works with: {@link Stables} (which beasts stand where), {@link Pet} (the beast), {@link PetCare} and
+ * {@link PetSpells} (what it has learned, and what forgetting costs), {@link StockPets} (takes a beast out of the
+ * world, or brings it back).
+ */
 final class StableHandler {
     static final int NO_MONEY = 0x01;
     static final int FAILED = 0x06;

@@ -25,7 +25,16 @@ import org.tbc.world.training.FreeEquipment;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** CMSG_TRAINER_LIST / CMSG_TRAINER_BUY_SPELL. Layout: spec/03-protocol/packets/trainer.md */
+/**
+ * The window of a trainer: which lessons there are, which of them this player can take, and buying one. Layout:
+ * spec/03-protocol/packets/trainer.md
+ *
+ * <p>Changes when: lessons are shown, paid or taught in another way. Whether a player is ready for one is in
+ * {@link TrainerService}.
+ * <p>Works with: {@link TrainerSpell} (one lesson), {@link PrimaryProfessions} (how many professions somebody may
+ * have), {@code ClasslessTrainerPolicy} and {@link HeroTrainer} (a Hero at a class trainer), {@link ObjectMgr} (which
+ * lessons an NPC has).
+ */
 public final class TrainerHandler {
     /** Player.h TRAINER_SPELL_GREEN. */
     public static final int TRAINER_SPELL_GREEN = 0;

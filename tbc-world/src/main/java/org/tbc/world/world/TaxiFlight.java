@@ -20,7 +20,15 @@ import org.tbc.world.spell.CastInterrupt;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Player::ActivateTaxiPathTo and TaxiMovementGenerator: flights of flight masters, scripts and spells. */
+/**
+ * Player::ActivateTaxiPathTo and TaxiMovementGenerator: flights of flight masters, scripts and spells.
+ *
+ * <p>Changes when: a flight takes off, goes on after a stop, or ends in another way. The window of the flight master
+ * is in {@link TaxiHandler}.
+ * <p>Works with: {@link TaxiRoutes} (the way through the air), {@link TaxiRide} (where the player is on it),
+ * {@link CompanionTravel} (companions fly along), {@link ReputationPrices} (the fare), {@link Broadcaster} (shows the
+ * flight).
+ */
 public final class TaxiFlight {
     /** SharedDefines.h ActivateTaxiReply. */
     public static final int NO_SUCH_PATH = 2;

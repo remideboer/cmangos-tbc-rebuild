@@ -7,7 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-/** Single-character SELECT row loader used by {@link CharacterStore#load}. */
+/** Reads the row of one character for {@link CharacterStore#load}. */
 final class CharacterLoadPersist {
     private CharacterLoadPersist() {}
 

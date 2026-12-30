@@ -8,7 +8,13 @@ import java.util.List;
 import static org.tbc.world.escort.EscortPlan.escort;
 import static org.tbc.world.escort.EscortPlan.stand;
 
-/** Quests that are a fight with, or beside, the NPC that the player talked to. */
+/**
+ * Quests that are a fight with, or beside, the NPC that the player talked to.
+ *
+ * <p>Changes when: such a quest is added or corrected.
+ * <p>Works with: {@link EscortBook} (collects them), {@link EscortPlan} (each is written as one), {@link SafePassage}
+ * and {@link Counterattack} (the two that need a class of their own).
+ */
 final class Rivals {
     private static final int HOSTILE = 168;
     private static final int EMOTE_BEG = 20;

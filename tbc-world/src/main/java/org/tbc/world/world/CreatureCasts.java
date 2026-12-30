@@ -40,7 +40,15 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
-/** What a creature's AI does to the world around it: casts, speech and the choice of a target. */
+/**
+ * What the AI of a creature does to the world around it: it casts, speaks, picks a target, calls for others, or
+ * leaves. The AI decides, this class carries it out.
+ *
+ * <p>Changes when: a creature learns a new action, or a cast of a creature has other conditions.
+ * <p>Works with: {@link EventAi} and {@code ScriptedStance} (decide what to do), {@link NpcCastCheck} (whether the
+ * cast is possible), {@link SpellEngine} (does the spell), {@link AreaTargets} (whom an area spell hits),
+ * {@link CreatureSenses} (who is near and in need).
+ */
 public final class CreatureCasts implements EventAi.SpellCast {
     /** SharedDefines.h: school damage and the weapon damage effects. */
     private static final Set<Integer> DAMAGE_EFFECTS = Set.of(2, 17, 31, 58, 121);

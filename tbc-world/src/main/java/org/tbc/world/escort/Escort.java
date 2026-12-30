@@ -31,8 +31,14 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * One NPC on its way with a player (CMaNGOS npc_escortAI). The quest fails when the NPC dies, or when nobody of the
- * group is near it any more.
+ * One NPC on its way with a player (CMaNGOS npc_escortAI): walks from point to point, stops, speaks, fights ambushes,
+ * and knows how far it is. The quest fails when the NPC dies, or when nobody of the group is near it any more.
+ *
+ * <p>Changes when: every escort needs a new action, or one ends in another way. What a certain NPC does is in its
+ * {@link EscortPlan}.
+ * <p>Works with: {@link EscortPlan} (the way and the steps), {@link Escorts} (holds those of a map),
+ * {@link MotionMaster} (walks), {@link SpawnCommands} (ambushes and helpers), {@link GameObjectUse} (cages and doors
+ * on the way).
  */
 public final class Escort {
     /** MAX_PLAYER_DISTANCE. */

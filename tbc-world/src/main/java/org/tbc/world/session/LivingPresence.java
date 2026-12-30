@@ -6,7 +6,7 @@ import org.tbc.world.living.Situation;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** Applies the situation for the zone a player is in. One hail per visit, shared by the zone. */
+/** Tells a player about the special situation in the zone, if there is one. One hail per visit, shared by the zone. */
 public final class LivingPresence {
     private LivingPresence() {}
 

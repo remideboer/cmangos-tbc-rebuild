@@ -14,6 +14,10 @@ import java.util.stream.Stream;
 /**
  * The search form of the auction window (CMaNGOS HandleAuctionListItems, BuildListAuctionItems, AuctionSorter).
  * Fields: spec/03-protocol/packets/auction.md
+ *
+ * <p>Changes when: the client gets another search field or another order. The packets around it are in
+ * {@link AuctionHandler}.
+ * <p>Works with: {@link Auction} (what is searched), {@link ItemTemplate} (name, level, quality and kind to match).
  */
 record AuctionSearch(int from, String name, int minLevel, int maxLevel, int slot, int itemClass, int subClass,
                      int quality, boolean usable, boolean everything, Comparator<Auction> order) {

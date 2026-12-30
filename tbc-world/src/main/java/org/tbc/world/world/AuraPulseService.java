@@ -19,7 +19,13 @@ import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 
 /**
- * Unit::_UpdateSpells periodic path (eat/drink + DoT/HoT) for map units and companion combat.
+ * Every tick: what auras do by the second to creatures and companions on the map, such as poison, a heal over time, or
+ * a drink (CMaNGOS Unit::_UpdateSpells).
+ *
+ * <p>Changes when: an aura that works by the second has to do so for others or in another order. What one pulse does
+ * is in {@link SpellEngine}.
+ * <p>Works with: {@link SpellEngine} (does the pulse), {@link CreaturePulses} (auras that cast at every pulse),
+ * {@link ChargeProcs} (auras that jump on), {@link Broadcaster} (shows the health).
  */
 public final class AuraPulseService {
     private AuraPulseService() {}

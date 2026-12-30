@@ -11,7 +11,15 @@ import java.util.zip.DataFormatException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
-/** WorldSession.h AccountDataType (0–7). session-misc.md */
+/**
+ * The settings that the client keeps on the server, such as key bindings, macros and chat windows: eight blocks, some
+ * for the whole account and some for one character. Holds them zipped with their time and digest, so that the client
+ * can see which are out of date (CMaNGOS AccountDataType). Packets: session-misc.md
+ *
+ * <p>Changes when: the client asks for other blocks, or the way they are packed changes. Storing them is in
+ * {@code AccountDataPersist}.
+ * <p>Works with: {@link WorldSession} (owns one per connection).
+ */
 public final class AccountData {
     public static final int NUM_TYPES = 8;
     public static final int MAX_SIZE = 0xFFFF;

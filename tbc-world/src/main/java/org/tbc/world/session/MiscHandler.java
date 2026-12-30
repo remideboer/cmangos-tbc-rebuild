@@ -8,8 +8,13 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
 /**
- * Lightweight client clock / zone / selection / action-button / cinematic / title opcodes
- * (CMaNGOS MiscHandler scraps still on the session switch).
+ * Small messages of the client that need no more than an answer or a field: time, zone, selection, action buttons,
+ * cinematics and titles (CMaNGOS MiscHandler).
+ *
+ * <p>Changes when: one of these messages changes. A subject that grows deserves a handler of its own.
+ * <p>Works with: {@link WorldSession} (the player, and the way back), {@link WeatherHandler} and
+ * {@link LivingPresence} (what a player hears about a new zone), {@link PossessedMover} (which unit the client
+ * steers).
  */
 public final class MiscHandler {
     private MiscHandler() {}

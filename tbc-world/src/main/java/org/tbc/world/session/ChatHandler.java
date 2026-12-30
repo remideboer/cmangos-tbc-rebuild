@@ -13,7 +13,13 @@ import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
 /**
- * Say/yell/whisper/party chat, emote, and name query (CMaNGOS ChatHandler / QueryHandler name).
+ * What a player says: say, yell, whisper, party, raid and guild chat, emotes, and the names that the client asks for
+ * with them. Also passes on the messages that our add-ons hide in chat (CMaNGOS ChatHandler, QueryHandler).
+ *
+ * <p>Changes when: a kind of chat or the rule for who hears it changes, or an add-on starts to talk to the server.
+ * <p>Works with: {@link Broadcaster} (reaches whoever is near), {@link CrossFaction} (who understands whom),
+ * {@link Group} (party and raid chat), {@code CompanionPartyAddon}, {@code ClasslessPowerAddon} and
+ * {@link FarewellAddon} (messages of add-ons).
  */
 public final class ChatHandler {
     private static final int LANG_UNIVERSAL = 0;

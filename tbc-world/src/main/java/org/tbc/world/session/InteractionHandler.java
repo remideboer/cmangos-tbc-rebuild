@@ -18,8 +18,13 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.Gathering;
 
 /**
- * World object / duel / PvP-flag / summon / far-sight / mirror-image / unlearn-skill
- * (CMaNGOS MiscHandler + DuelHandler scraps still on the session switch).
+ * What a player does with things and with other players that has no handler of its own: use an object, inspect, duel,
+ * switch PvP on, answer a summons, forget a skill (CMaNGOS MiscHandler, DuelHandler).
+ *
+ * <p>Changes when: one of these packets changes. It is a collection by nature: a subject that grows deserves a handler
+ * of its own.
+ * <p>Works with: {@link GameObjectUse} and {@link GoScripts} (what using an object does), {@link Gathering} (herbs,
+ * ore and locks), {@link PvpObjectives} (flags and banners of a battleground), {@link DuelService} (ends a duel).
  */
 public final class InteractionHandler {
     private InteractionHandler() {}

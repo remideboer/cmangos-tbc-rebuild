@@ -19,7 +19,14 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** What one copy of a dungeon remembers and does (CMaNGOS ScriptedInstance). One object per {@link GameMap}. */
+/**
+ * What one copy of a dungeon remembers and does (CMaNGOS ScriptedInstance). One object per {@link GameMap}.
+ *
+ * <p>Changes when: every dungeon needs a new event or a new means. What one dungeon does with it is in its own
+ * subclass.
+ * <p>Works with: {@link GameMap} (reports what happens on it), {@link Instances} (chooses the subclass), {@link Doors}
+ * (opens and closes), {@link Spawn} (creatures and objects that the script brings up).
+ */
 public abstract class InstanceScript {
     protected final World world;
     protected final GameMap map;

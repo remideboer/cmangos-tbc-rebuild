@@ -19,7 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** CMSG_TAXINODE_STATUS_QUERY / CMSG_TAXIQUERYAVAILABLENODES / CMSG_ACTIVATETAXI. Layout: spec/03-protocol/packets/taxi.md */
+/**
+ * The window of a flight master: which places the player knows, the price, and the start of a flight. Layout:
+ * spec/03-protocol/packets/taxi.md
+ *
+ * <p>Changes when: the way a flight is found, chosen or paid changes. The flight itself is in {@link TaxiFlight}.
+ * <p>Works with: {@link FlightPaths} (nodes, routes and prices), {@link TaxiFlight} (takes off), {@link ReputationMgr}
+ * (which side a player is on), {@link CrossFaction} and {@link Deviation} (which places are open by a setting).
+ */
 public final class TaxiHandler {
     public static final int MONSTER_MOVE_NORMAL = 0;
     public static final int MONSTER_MOVE_STOP = 1;

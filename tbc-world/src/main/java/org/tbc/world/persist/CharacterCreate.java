@@ -7,7 +7,7 @@ import org.tbc.world.entity.Player;
 
 import java.util.List;
 
-/** CMaNGOS Player::Create — race/class create into CharacterStore. */
+/** Makes a new character of a race and class, with its start place, spells, bars and gear (CMaNGOS Player::Create). */
 final class CharacterCreate {
     private CharacterCreate() {}
 

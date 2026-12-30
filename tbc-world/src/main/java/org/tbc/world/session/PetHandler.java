@@ -19,7 +19,16 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
-/** Pet bar, stable, totem. Layout: spec/03-protocol/packets/pet.md */
+/**
+ * The player gives orders to a pet, a demon or a companion through the pet bar: attack, follow, stay, cast, automatic
+ * casts, rename and dismiss. Also takes away a totem. Layout: spec/03-protocol/packets/pet.md
+ *
+ * <p>Changes when: the pet bar or its orders change. How a pet fights is in {@code StockPets}, how a companion does in
+ * the `companion` package.
+ * <p>Works with: {@link Pet} (the bar, and what it knows), {@code StockPets} (carries out the orders of a real pet),
+ * {@link CompanionService} and {@link CompanionBehavior} (the same for a companion), {@code PetCombat} (casts at the
+ * order of the owner).
+ */
 public final class PetHandler {
     public static final int ACT_COMMAND = 0x07;
     public static final int ACT_REACTION = 0x06;

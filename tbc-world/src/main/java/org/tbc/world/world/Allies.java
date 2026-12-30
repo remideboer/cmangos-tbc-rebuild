@@ -19,8 +19,13 @@ import java.util.List;
 
 /**
  * Creatures that stand together fight together (Unit::TriggerAggroLinkingEvent, CreatureGroup, CreatureLinkingHolder,
- * UnitAI::CheckForHelp). Two seconds into a fight its spawn group, the creatures linked to it and the friends beside it
- * join; after that whoever comes near the fight does. The same ties bring them home, back to life or off the map.
+ * UnitAI::CheckForHelp). Two seconds into a fight its spawn group, the creatures linked to it and the friends beside
+ * it join; after that whoever comes near the fight does. The same ties bring them home, back to life or off the map.
+ *
+ * <p>Changes when: it changes who comes to help whom, or who shares the fate of a group.
+ * <p>Works with: {@link SpawnGroups} and {@link CreatureLinks} (which creatures belong together), {@link HelpCall}
+ * (who hears a call), {@link Reinforcements} (brings them into the fight), {@link EvadeService} (sends them home
+ * together), {@link SpawnCommands} (takes who leaves off the map).
  */
 public final class Allies {
     /** CreatureCheckForHelpAggroDelay. */

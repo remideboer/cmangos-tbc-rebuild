@@ -21,7 +21,14 @@ import org.tbc.world.world.World;
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
 
-/** CMSG_BINDER_ACTIVATE. Layout: spec/03-protocol/packets/misc-player.md */
+/**
+ * An innkeeper makes this inn the home of the player's Hearthstone, and gives a stone to whoever has none
+ * (CMSG_BINDER_ACTIVATE). Layout: spec/03-protocol/packets/misc-player.md
+ *
+ * <p>Changes when: the way a player gets a home changes. The flight home itself is a spell.
+ * <p>Works with: {@link NpcAccess} (is this an innkeeper, and close enough), {@link AreaTable} and {@link Terrain}
+ * (the area to name in the message), {@link UpdateBuilder} (shows the new stone in the bags).
+ */
 public final class BinderHandler {
     /** NPCHandler.cpp SendBindPoint spell 3286 Bind (EffectBind + EffectCreateItem 6948). */
     public static final int SPELL_BIND = 3286;

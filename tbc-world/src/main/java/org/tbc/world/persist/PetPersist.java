@@ -10,7 +10,13 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
-/** character_pet: the pet of a hunter or a warlock. CMaNGOS Pet::SavePetToDB / LoadPetFromDB. */
+/**
+ * character_pet: the pet of a hunter or a warlock. CMaNGOS Pet::SavePetToDB / LoadPetFromDB.
+ *
+ * <p>Changes when: a pet has to remember something else, or another kind of pet has to stay.
+ * <p>Works with: {@link Pet} (what is stored), {@link PlayerPersist} (copies it for the writer), {@link SavedRows}
+ * (skips what did not change).
+ */
 final class PetPersist {
     /** PET_SAVE_AS_CURRENT and PET_SAVE_NOT_IN_SLOT. */
     private static final int CURRENT = 0;

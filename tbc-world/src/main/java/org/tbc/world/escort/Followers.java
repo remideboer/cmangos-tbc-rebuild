@@ -8,7 +8,13 @@ import java.util.List;
 import static org.tbc.world.escort.EscortPlan.IMMUNE_TO_NPC;
 import static org.tbc.world.escort.EscortPlan.follow;
 
-/** NPCs that follow the player who took their quest to somebody who waits for them (CMaNGOS FollowerAI). */
+/**
+ * NPCs that follow the player who took their quest to somebody who waits for them (CMaNGOS FollowerAI).
+ *
+ * <p>Changes when: such a quest is added or corrected.
+ * <p>Works with: {@link EscortBook} (collects them), {@link EscortPlan} (each is written as one), {@link Escort} (what
+ * a step can do).
+ */
 final class Followers {
     /** Lies on the ground until somebody helps. */
     static final int RINGO = 9999;

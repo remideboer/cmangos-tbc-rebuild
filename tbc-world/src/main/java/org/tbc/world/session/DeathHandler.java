@@ -23,7 +23,15 @@ import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.DeathAuras;
 import org.tbc.world.world.World;
 
-/** Repop, reclaim, spirit healer. Layout: spec/03-protocol/packets/death.md */
+/**
+ * From death to life for a player: leaving the body, the way to the graveyard, the ghost, the walk back, the spirit
+ * healer, and an offer of a priest or a stone. Layout: spec/03-protocol/packets/death.md
+ *
+ * <p>Changes when: the rules for dying, for the ghost or for coming back change.
+ * <p>Works with: {@link Corpse} (the body that stays behind), {@link GraveyardManager} (the nearest graveyard),
+ * {@link Rebirth} (Soulstone, Ankh and other ways to get up at once), {@link AuraSlots} (which auras a death takes),
+ * {@link PvpObjectives} (the auras of a ghost and of resurrection sickness).
+ */
 public final class DeathHandler {
     /** CMaNGOS defaultGraveyardA — WorldSafeLocs id 4 when no area/zone/map link. */
     public static final int GY_ELWYNN_MAP = 0;

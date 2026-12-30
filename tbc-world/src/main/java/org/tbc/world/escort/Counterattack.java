@@ -9,8 +9,12 @@ import static org.tbc.world.escort.EscortPlan.stand;
 
 /**
  * Counterattack!, in the Barrens: the Horde holds a line against the Kolkar until twenty of them are dead, and then
- * Warlord Krom'zar comes, whose banner the quest asks for (CMaNGOS npc_regthar_deathgate). The battle goes on whether or
- * not the player is there, and Regthar goes on serving everybody.
+ * Warlord Krom'zar comes, whose banner the quest asks for (CMaNGOS npc_regthar_deathgate). The battle goes on whether
+ * or not the player is there, and Regthar goes on serving everybody.
+ *
+ * <p>Changes when: this battle has to go in another way.
+ * <p>Works with: {@link Rivals} (starts it with the quest), {@link Escort} (calls the waves around Regthar),
+ * {@link EscortPlan} (what the NPC does).
  */
 final class Counterattack {
     private static final int KROMZAR = 9456;

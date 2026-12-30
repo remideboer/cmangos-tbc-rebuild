@@ -18,7 +18,15 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
-/** Auction hello / sell / search list. Layout: spec/03-protocol/packets/auction.md */
+/**
+ * The auction window of an auctioneer: put up for sale, search, bid, buy out and cancel, and the three lists of the
+ * client. Layout: spec/03-protocol/packets/auction.md
+ *
+ * <p>Changes when: what a player can do in the auction window changes, or its packets. What happens when an auction
+ * ends is in {@link AuctionSales}.
+ * <p>Works with: {@link AuctionHouses} (which house an auctioneer belongs to, and its cut), {@link AuctionSearch}
+ * (reads and applies the search form), {@link AuctionSales} (bids and endings), {@link Auction} (one thing for sale).
+ */
 public final class AuctionHandler {
     public static final int AUCTION_STARTED = 0;
     public static final int AUCTION_REMOVED = 1;

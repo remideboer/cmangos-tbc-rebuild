@@ -7,6 +7,10 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Chat channel state (CMaNGOS Channel.cpp / ChannelMgr): membership, owner, member flags,
  * password, bans, announcement and moderation toggles. "General" is public — no owner.
+ *
+ * <p>Changes when: a channel remembers something else, or another rule decides who may do what. The packets are in
+ * {@code ChannelHandler}.
+ * <p>Works with: {@code ChannelHandler} (asks and changes it), {@link World} (keeps the one of this server).
  */
 public final class ChannelRegistry {
     public static final int MEMBER_FLAG_NONE = 0x00;

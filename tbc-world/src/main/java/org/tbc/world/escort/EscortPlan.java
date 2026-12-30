@@ -10,8 +10,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What an NPC does after its quest was accepted: the way it goes, and the steps at the points of that way. Points count
- * from 1, as in script_waypoint and waypoint_path.
+ * What an NPC does after its quest was accepted: the way it goes, and the steps at the points of that way. Points
+ * count from 1, as in script_waypoint and waypoint_path.
+ *
+ * <p>Changes when: a plan needs a new kind of step or property. How it is carried out is in {@link Escort}.
+ * <p>Works with: {@link Escort} (carries it out), {@link WaypointStore} and {@link WaypointNode} (the way from the
+ * database), {@link EscortBook} (finds it by quest).
  */
 public final class EscortPlan {
     /** One moment of the story. */

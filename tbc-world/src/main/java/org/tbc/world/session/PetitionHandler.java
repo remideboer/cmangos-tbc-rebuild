@@ -12,7 +12,15 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 
-/** Charter buy / sign / turn-in. PetitionsHandler.cpp. Layout: spec/03-protocol/packets/guild.md */
+/**
+ * The charter for a guild or an arena team: buy, show, sign, rename and hand in (CMaNGOS PetitionsHandler.cpp).
+ * Layout: spec/03-protocol/packets/guild.md
+ *
+ * <p>Changes when: the price, the number of signatures or the packets of a charter change. What happens in the guild
+ * or team afterwards is in {@link GuildHandler} and {@link ArenaTeamHandler}.
+ * <p>Works with: {@link Petition} (the charter and its signatures), {@link GuildHandler} (gives a new guild its ranks
+ * and members), {@link Item} (the charter in the bags), {@link WorldSession} (the player who asks, and the way back).
+ */
 public final class PetitionHandler {
     /** PetitionsHandler.cpp type 9 guild charter. */
     public static final int TYPE_GUILD = 9;

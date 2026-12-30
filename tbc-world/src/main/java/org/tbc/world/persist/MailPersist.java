@@ -10,7 +10,13 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 
-/** mail / mail_items rows for {@link CharacterStore#storeMail}, and their way back after a restart. */
+/**
+ * mail / mail_items rows for {@link CharacterStore#storeMail}, and their way back after a restart.
+ *
+ * <p>Changes when: a letter or what is in it has to remember something else.
+ * <p>Works with: {@link CharacterSocialMail} (its only caller), {@link Mail} (what is stored),
+ * {@link InventoryPersist} (the items in a letter).
+ */
 final class MailPersist {
     /** An item in the post belongs to nobody, so that saving the receiver leaves its row alone. */
     private static final int IN_THE_POST = 0;

@@ -12,8 +12,13 @@ import org.tbc.world.combat.Relations;
 import org.tbc.world.spell.SpellEngine;
 
 /**
- * Companion assist swing and loot-tag / AttackStart retarget after hostile damage
- * (CMaNGOS pet threat + Unit::AttackedBy path).
+ * What damage does besides hurting: the creature hates the attacker, belongs to whoever hit it first, may turn, and
+ * the companions of the attacker join in (CMaNGOS Unit::AttackedBy).
+ *
+ * <p>Changes when: it changes how a hit draws a creature, or when companions help.
+ * <p>Works with: {@link Combat} (whether a blow can reach), {@link EngageService} (starts the fight),
+ * {@code CompanionBehavior} and {@link CompanionBlows} (the swing of a companion), {@link Relations} (friend or
+ * enemy).
  */
 public final class ThreatPullService {
     private ThreatPullService() {}

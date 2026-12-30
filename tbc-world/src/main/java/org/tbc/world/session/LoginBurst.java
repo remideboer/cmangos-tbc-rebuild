@@ -22,7 +22,15 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/** spec/03-protocol/packets/login-burst.md — order is normative. */
+/**
+ * What the client gets when a character enters the world, from the time and the action bars to the player itself with
+ * bags, quests and reputation. The order is normative: spec/03-protocol/packets/login-burst.md
+ *
+ * <p>Changes when: the client needs something else, or in another order, before it shows the world.
+ * <p>Works with: {@link WorldSession} (the player, and the way out), {@link UpdateBuilder} (the player and the items
+ * as objects), {@link SpellBook} (known spells), {@link ReputationMgr} (standing with the factions),
+ * {@link QueryHandler} (names of worn items, sent ahead).
+ */
 public final class LoginBurst {
     public static final int[] ORDER = {
             Opcodes.MSG_SET_DUNGEON_DIFFICULTY,

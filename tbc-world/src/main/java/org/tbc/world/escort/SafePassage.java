@@ -12,6 +12,10 @@ import static org.tbc.world.escort.EscortPlan.stand;
 /**
  * The Balance of Light and Shadow, for the priest's staff: five waves of peasants flee past Scourge archers to Eris
  * Havenfire. Fifty of them have to reach her, and fifteen dead is the end of it (CMaNGOS npc_eris_havenfire).
+ *
+ * <p>Changes when: this event has to go in another way.
+ * <p>Works with: {@link Rivals} (starts it with the quest), {@link Escort} (who counts, and who comes),
+ * {@link MotionMaster} (the way of the peasants).
  */
 final class SafePassage {
     private static final int INJURED = 14484;

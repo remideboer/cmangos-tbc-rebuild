@@ -26,9 +26,14 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * Traps that belong to the world or to a creature (GameObject::Update and Use for GAMEOBJECT_TYPE_TRAP): the flames of a
- * campfire, eggs that hatch, a rune that takes you somewhere, the snake in a flower. Those of a hunter are in
+ * Traps that belong to the world or to a creature (GameObject::Update and Use for GAMEOBJECT_TYPE_TRAP): the flames of
+ * a campfire, eggs that hatch, a rune that takes you somewhere, the snake in a flower. Those of a hunter are in
  * {@link org.tbc.world.spell.Traps}.
+ *
+ * <p>Changes when: a trap of the world springs in another way, or by somebody else.
+ * <p>Works with: {@link CreatureTickService} (calls it every tick), {@link ArmedTrap} (a trap that waits),
+ * {@link AreaTargets} (who steps on it), {@link GameObjectUse} (traps that go off by use), {@link SpellEngine} (casts
+ * what is in it).
  */
 public final class WorldTraps {
     private static final int DIAMETER = 2;

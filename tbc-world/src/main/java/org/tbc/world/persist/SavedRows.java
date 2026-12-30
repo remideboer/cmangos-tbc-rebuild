@@ -19,6 +19,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * A failed transaction therefore forgets everything, and a failed part of a save forgets that part.
  *
  * <p>Only the writer thread uses this, except for {@link #distrust}.
+ *
+ * <p>Changes when: the writer has to skip or forget rows in another way.
+ * <p>Works with: {@link CharacterSaveWriter} (owns it), {@link InventoryPersist} and {@link SpellPersist} (ask it what
+ * is new, as the other tables do).
  */
 final class SavedRows {
     /**

@@ -16,6 +16,10 @@ import java.util.Set;
 /**
  * An NPC on its way stands still for whoever talks to it, looks at them, and goes on afterwards.
  * How long at most is CMaNGOS PauseWaypoints(GetInteractionPauseTimer()). docs/features/npc-stands-still-to-talk.md
+ *
+ * <p>Changes when: an NPC has to wait for a talk in another way, or for longer.
+ * <p>Works with: {@code Interactions} and {@code FarewellAddon} (a talk starts, or ends), {@link CreatureTickService}
+ * (asks whether it may walk), {@link MoveCommands} (stops it).
  */
 public final class NpcTalks {
     /** CMaNGOS InteractionPauseTimer in mangosd.conf. */

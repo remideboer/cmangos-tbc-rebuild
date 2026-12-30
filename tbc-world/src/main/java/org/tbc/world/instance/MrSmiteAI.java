@@ -14,6 +14,10 @@ import org.tbc.world.world.CreatureCasts;
 /**
  * boss_mr_smite: below two thirds and below one third of his health he stuns everyone around him, runs to his chest
  * and comes back with other weapons. spec/05-domain/scripts/deadmines.md
+ *
+ * <p>Changes when: the fight with Mr. Smite has to go in another way.
+ * <p>Works with: {@link InstanceBosses} (gives it to the creature by script name), {@link MotionMaster} (the walk to
+ * his chest), {@link CreatureCasts} (casts, and shows the other weapons).
  */
 final class MrSmiteAI implements UnitAI {
     static final int GO_SMITE_CHEST = 144111;

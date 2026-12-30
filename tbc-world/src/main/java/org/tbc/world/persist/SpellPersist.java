@@ -8,7 +8,10 @@ import java.util.List;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
-/** character_spell, character_skills and character_spell_cooldown rows (CMaNGOS Player::_SaveSpells / _SaveSkills / _SaveSpellCooldowns and their loaders). Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
+/**
+ * The spells, skills and cooldowns of a character ({@code character_spell}, {@code character_skills},
+ * {@code character_spell_cooldown}; CMaNGOS Player::_SaveSpells, _SaveSkills, _SaveSpellCooldowns and their loaders).
+ */
 final class SpellPersist {
 
     private static final SavedRows.Table SPELLS =

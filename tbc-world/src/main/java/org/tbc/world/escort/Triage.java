@@ -11,8 +11,12 @@ import java.util.List;
 import static org.tbc.world.escort.EscortPlan.stand;
 
 /**
- * Triage, for doctors in the making: wounded soldiers are carried in and lose their life by the second. Fifteen of them
- * saved is enough, six lost is too many (CMaNGOS npc_doctor and npc_injured_patient).
+ * Triage, for doctors in the making: wounded soldiers are carried in and lose their life by the second. Fifteen of
+ * them saved is enough, six lost is too many (CMaNGOS npc_doctor and npc_injured_patient).
+ *
+ * <p>Changes when: this event has to go in another way.
+ * <p>Works with: {@link EscortBook} (finds it by quest), {@link Escort} (the timers around the doctor),
+ * {@link SpawnCommands} (takes the soldiers away).
  */
 final class Triage {
     private static final int TRIAGE_BANDAGE = 20804;

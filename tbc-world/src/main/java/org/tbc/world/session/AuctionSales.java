@@ -18,6 +18,10 @@ import java.util.List;
 /**
  * How an auction ends and who hears about it (CMaNGOS AuctionEntry::UpdateBid, AuctionBidWinning,
  * AuctionHouseObject::Update and the mails of AuctionHouseMgr). Packets: spec/03-protocol/packets/auction.md
+ *
+ * <p>Changes when: money, items or mail go another way when somebody bids, wins, sells or cancels.
+ * <p>Works with: {@link AuctionRegistry} (all that is for sale), {@link Mail} (how money and items get to their
+ * owner), {@link ItemHandover} (tells a client in the game).
  */
 final class AuctionSales {
     private static final long HOUR_SEC = 3600;

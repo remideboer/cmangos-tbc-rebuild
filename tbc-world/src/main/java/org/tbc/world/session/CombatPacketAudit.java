@@ -23,6 +23,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   HIGHGUID_PET unit (pet / companion body) with spell id, GUIDs and hex.</li>
  * </ul>
  * Layouts: client-re/notes/p5-combat-log.md, combat-death.md; spec combat-log.md / spell.md.
+ *
+ * <p>Changes when: the client gets another packet that names a spell or a pet.
+ * <p>Works with: {@link OutboundPacketTrace} (shows it every packet that leaves), {@code WorldBootstrap} (loads
+ * Spell.dbc into it), {@link DbcFile} (reads that file).
  */
 public final class CombatPacketAudit {
     private static final Logger log = LoggerFactory.getLogger(CombatPacketAudit.class);

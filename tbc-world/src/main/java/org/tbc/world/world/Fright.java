@@ -12,6 +12,11 @@ import org.tbc.world.net.wow8606.UpdateFields;
 /**
  * A feared player, pet or companion runs about, a confused one staggers around, and the server does the steering:
  * CMaNGOS Unit::SetFleeing, Unit::SetConfused and AbstractRandomMovementGenerator.
+ *
+ * <p>Changes when: the server has to steer a unit in fear or confusion in another way. Creatures that flee are in
+ * {@link Fleeing}.
+ * <p>Works with: {@link CrowdControl} (who is in fear), {@link MotionMaster} (picks the way), {@code MovementHandler}
+ * (ignores the steps of the client meanwhile), {@link Broadcaster} (shows the way).
  */
 public final class Fright {
     /** A client passes over a spline whose number it has seen; this is far from those of charges and flights. */

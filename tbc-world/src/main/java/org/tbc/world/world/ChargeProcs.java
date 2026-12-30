@@ -21,6 +21,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * Auras that act when their holder is hurt, and then jump to another member of the group with one charge less:
  * Prayer of Mending (aura 225) heals, Cold Stare (223) hurts. Unit::HandleRaidProcFromCharge(WithValue)AuraProc.
  * Companions count as members of the group.
+ *
+ * <p>Changes when: an aura of this kind chooses the next member of the group in another way.
+ * <p>Works with: {@link AuraPulseService} (calls it every tick), {@link PartyMembers} (who can be next),
+ * {@link ChargeProc} (what such an aura does), {@link TriggeredSpells} (what the spell is worth).
  */
 final class ChargeProcs {
     private static final int MENDING_HEAL = 33110;

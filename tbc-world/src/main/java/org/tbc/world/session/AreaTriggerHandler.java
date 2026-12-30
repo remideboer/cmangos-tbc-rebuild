@@ -7,8 +7,8 @@ import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.world.World;
 
 /**
- * CMSG_AREATRIGGER — tavern rest, WSG flag rooms, teleport triggers.
- * Carved from WorldSession to keep the hotspot under the line ratchet.
+ * The client says that the player walked into a marked place (CMSG_AREATRIGGER): the rest in an inn, the flag rooms of
+ * Warsong Gulch, the entrance of a dungeon.
  */
 final class AreaTriggerHandler {
     private AreaTriggerHandler() {}

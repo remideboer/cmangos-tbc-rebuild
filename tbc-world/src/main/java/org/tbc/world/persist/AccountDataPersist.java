@@ -14,7 +14,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * CMaNGOS account_data / character_account_data. Split out of CharacterStore (line ratchet).
+ * Stores the settings that a client keeps on the server, per account and per character (CMaNGOS account_data,
+ * character_account_data).
  */
 final class AccountDataPersist {
     private static final Logger log = LoggerFactory.getLogger(AccountDataPersist.class);

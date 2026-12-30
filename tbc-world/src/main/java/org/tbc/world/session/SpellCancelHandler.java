@@ -11,7 +11,10 @@ import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.world.World;
 
-/** Player-initiated cancels: cast, auto-repeat, channel, aura (SpellHandler.cpp). */
+/**
+ * The player stops something: a cast, Auto Shot, a channelled spell, or a buff by a right click (CMaNGOS
+ * SpellHandler.cpp).
+ */
 public final class SpellCancelHandler {
     private SpellCancelHandler() {}
 

@@ -27,7 +27,16 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
-/** CMSG query replies from spec packet layouts. Missing templates use the high-bit fail uint32. */
+/**
+ * The client asks what something is called or looks like, by number: a creature, object, item, quest, page or guild.
+ * It keeps the answer in its cache. Layouts: spec/03-protocol. A number that does not exist comes back with the
+ * highest bit set.
+ *
+ * <p>Changes when: the client reads such a description in another way. A wrong field here shows until the client's
+ * cache is emptied.
+ * <p>Works with: {@link Content} (all templates), {@link ItemTemplate}, {@link CreatureTemplate} and
+ * {@link GameObjectTemplate} (what is described), {@link QuestQuery} (writes a quest).
+ */
 public final class QueryHandler {
     private QueryHandler() {}
 

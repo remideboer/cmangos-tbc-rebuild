@@ -14,7 +14,13 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.AppliedAuras;
 import org.tbc.world.spell.SpellEngine;
 
-/** character_aura rows (CMaNGOS Player::_SaveAuras / _LoadAuras); see docs/aura-persist-on-login.md. Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
+/**
+ * The buffs and debuffs that a character still has at logout, and what is left of them at login
+ * ({@code character_aura}, CMaNGOS Player::_SaveAuras and _LoadAuras). docs/aura-persist-on-login.md
+ *
+ * <p>Changes when: another part of an aura has to survive a logout, or an aura may not.
+ * <p>Works with: {@link AppliedAuras} (what the character wears), {@link SavedRows} (skips what did not change).
+ */
 final class AuraPersist {
     private static final Logger log = LoggerFactory.getLogger(AuraPersist.class);
 

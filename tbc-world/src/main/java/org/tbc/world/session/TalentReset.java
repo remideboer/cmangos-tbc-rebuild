@@ -14,7 +14,14 @@ import org.tbc.world.world.World;
 
 import java.util.Set;
 
-/** Talents that come and go: the spells with them, and a class trainer who takes all back (Player::resetTalents). */
+/**
+ * Talents that come and go: the spells with them, and a class trainer who takes all back (Player::resetTalents).
+ *
+ * <p>Changes when: another thing comes with a talent, or giving talents back costs something else.
+ * <p>Works with: {@link Talents} (points and ranks), {@link SpellBook} (learns and forgets), {@link UpdateBuilder}
+ * (shows the free points), {@link PetitionHandler} (says that there is not enough money), {@link SpellCancelHandler}
+ * (takes off the buffs that go with it).
+ */
 final class TalentReset {
     /** "Untalent Visual Effect", cast by the trainer. */
     static final int SPELL_VISUAL = 14867;

@@ -21,7 +21,16 @@ import org.tbc.world.world.World;
 
 import java.util.List;
 
-/** Corpse loot take, group loot method and rolls. Layout: spec/03-protocol/packets/loot.md */
+/**
+ * Taking loot: from a corpse, a chest, a vein or an item, for one player or shared by a group with rolls and a loot
+ * master. Layout: spec/03-protocol/packets/loot.md
+ *
+ * <p>Changes when: the rules for who may take what, or the packets of the loot window change. What there is to find is
+ * decided in the `loot` package.
+ * <p>Works with: {@link LootBag} (what is left in the window), {@link LootReceipt} (gives the item and tells the
+ * group), {@link Gathering}, {@link CorpseSkin} and {@link Harvest} (loot that is not a kill), {@link WorldSession}
+ * (who has the window open).
+ */
 public final class LootHandler {
     private LootHandler() {}
 

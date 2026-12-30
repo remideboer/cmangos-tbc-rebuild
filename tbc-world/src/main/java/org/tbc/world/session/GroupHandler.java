@@ -10,7 +10,15 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Raid convert, ready check, offline leader. Layout: spec/03-protocol/packets/group.md */
+/**
+ * The parts of a party or raid beyond joining it: the lead, raid groups and assistants, ready check, target icons,
+ * random rolls and pings on the map. Layout: spec/03-protocol/packets/group.md
+ *
+ * <p>Changes when: a raid or party command or its packet changes. Invite, accept and leave are in
+ * {@link SocialHandler}.
+ * <p>Works with: {@link Group} (who is in it, and in which role), {@link SocialHandler} (joining and leaving, which
+ * ends with a new list from here), {@link WorldSession} (the player who asks, and the way back).
+ */
 public final class GroupHandler {
     /** World.cpp Group.OfflineLeaderDelay default 300 s. */
     public static final int OFFLINE_LEADER_DELAY_MS = 300_000;

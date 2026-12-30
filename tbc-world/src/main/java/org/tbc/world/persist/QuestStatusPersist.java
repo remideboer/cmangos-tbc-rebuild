@@ -9,7 +9,14 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
-/** character_queststatus rows: quest log slots and rewarded quests (CMaNGOS Player::_SaveQuestStatus / _LoadQuestStatus). Split out of CharacterStore; CharacterStore.save/load stay the public surface. */
+/**
+ * The quest log, and the quests that a character has finished ({@code character_queststatus}, CMaNGOS
+ * Player::_SaveQuestStatus and _LoadQuestStatus).
+ *
+ * <p>Changes when: a quest in the log has to remember something else.
+ * <p>Works with: {@link Content} (the states of a quest, and the fields of the log), {@link SavedRows} (skips what did
+ * not change).
+ */
 final class QuestStatusPersist {
 
     /** Of creatures and objects, and of items, per quest. */

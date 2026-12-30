@@ -26,7 +26,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** instance_shadowfang_keep and the NPC scenes around it. spec/05-domain/scripts/shadowfang-keep.md */
+/**
+ * Shadowfang Keep (CMaNGOS instance_shadowfang_keep): the prisoners who open the courtyard, the worgen that come with
+ * Nandos, the walk of the voidwalkers and the ghost of Vincent. spec/05-domain/scripts/shadowfang-keep.md
+ *
+ * <p>Changes when: something else has to happen in this dungeon. The fight with Arugal is in {@link ArugalAI}.
+ * <p>Works with: {@link InstanceScript} (what every dungeon can do), {@link Instances} (makes one per copy),
+ * {@link MotionMaster} and {@link MoveCommands} (walks of the NPCs), {@link SpawnCommands} (who comes and goes).
+ */
 final class ShadowfangKeepInstance extends InstanceScript {
     static final int MAP = 33;
     static final int NPC_ADAMANT = 3849;

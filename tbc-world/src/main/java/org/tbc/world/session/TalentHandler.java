@@ -8,7 +8,14 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.world.World;
 
-/** CMSG_LEARN_TALENT. Player.cpp LearnTalent. Layout: spec/03-protocol/packets/talents.md */
+/**
+ * The player puts a point in a talent (CMaNGOS Player::LearnTalent). Layout: spec/03-protocol/packets/talents.md
+ *
+ * <p>Changes when: the conditions for a talent point change. What comes with a talent, and giving it back, is in
+ * {@link TalentReset}.
+ * <p>Works with: {@link Talent} and {@link TalentTab} (row, tree and what it depends on), {@link TalentReset} (teaches
+ * the spells of the rank).
+ */
 public final class TalentHandler {
     /** DBCStructure.h MAX_TALENT_RANK. */
     public static final int MAX_TALENT_RANK = 5;

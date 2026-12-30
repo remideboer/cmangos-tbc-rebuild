@@ -12,7 +12,13 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 
-/** Classless hero-stat SQL load/save (`character_hero_stats`). */
+/**
+ * The points that a Hero put into stats ({@code character_hero_stats}, custom).
+ *
+ * <p>Changes when: a Hero can put points into something else.
+ * <p>Works with: {@link HeroStatAllocation} (the points), {@code ClasslessCharacterPolicy} (what a Hero starts with),
+ * {@link SavedRows} (skips what did not change).
+ */
 final class HeroStatsPersist {
     private static final SavedRows.Table STATS =
             SavedRows.Table.of("character_hero_stats", 0, "unspent", "str", "agi", "sta", "inte", "spi", "reset_count");

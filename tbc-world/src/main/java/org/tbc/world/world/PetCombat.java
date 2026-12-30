@@ -21,8 +21,13 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 
 /**
- * Stock pet melee / spell combat log. CMaNGOS {@code SendMessageToSet}: owner + nearby,
- * attacker GUID is the pet (not the owner).
+ * The blows and spells of a pet or demon, and what the clients see of them: the attacker is the pet, not its owner
+ * (CMaNGOS WorldObject::SendMessageToSet).
+ *
+ * <p>Changes when: a pet hits, casts or is shown in the combat log in another way. When it does so is decided in
+ * {@link StockPets}.
+ * <p>Works with: {@link StockPets} and {@code PetHandler} (give the order), {@link MeleeTable} (rolls the blow),
+ * {@link MeleeAbility} (abilities such as Claw), {@link SpellEngine} (casts), {@link Broadcaster} (shows it).
  */
 public final class PetCombat {
     private static final int INTIMIDATION = 19577;

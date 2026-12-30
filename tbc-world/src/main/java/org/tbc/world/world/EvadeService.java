@@ -11,7 +11,14 @@ import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.List;
 
-/** CMaNGOS UnitAI::EnterEvadeMode and retarget-after-lost-unit. */
+/**
+ * A creature gives up and goes home, or turns to the next enemy on its list when the first is gone (CMaNGOS
+ * UnitAI::EnterEvadeMode).
+ *
+ * <p>Changes when: it changes when a creature gives up, or what is left of the fight afterwards.
+ * <p>Works with: {@link EventAi} (what its script does then), {@link Allies} (go home with it), {@link DeathAuras}
+ * (what comes off), {@link CrowdControl} (takes off what held it).
+ */
 public final class EvadeService {
     private EvadeService() {}
 

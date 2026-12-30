@@ -23,8 +23,14 @@ import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
 
 /**
- * Attack swing / stop, sheath, stand state, and cast entry (CMaNGOS CombatHandler /
- * SpellHandler attack+cast path). Session tick still owns UpdateMeleeAttackingState timers.
+ * The player starts or stops to attack, draws a weapon, sits down, or casts a spell: checks what the client asks and
+ * hands it to the fight or to the spell engine (CMaNGOS CombatHandler, SpellHandler).
+ *
+ * <p>Changes when: the client starts an attack or a cast in another way. The swings that follow are in
+ * {@link PlayerCombatTick}, the spells in {@link SpellEngine}.
+ * <p>Works with: {@link Combat} (may this one be attacked), {@link EngageService} (starts the fight for both sides),
+ * {@link SpellCastTargets} (reads the target of a cast), {@link SpellEngine} (casts), {@link ChargeMove} (moves who
+ * charges).
  */
 public final class CombatHandler {
     private CombatHandler() {}

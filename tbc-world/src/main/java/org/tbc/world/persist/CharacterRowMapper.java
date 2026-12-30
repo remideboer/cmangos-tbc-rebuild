@@ -7,7 +7,13 @@ import org.tbc.world.entity.Player;
 import java.sql.ResultSet;
 import java.util.List;
 
-/** Maps a {@code characters} ResultSet row into a Player (shared by enum + load). */
+/**
+ * Maps a {@code characters} ResultSet row into a Player (shared by enum + load).
+ *
+ * <p>Changes when: the {@code characters} table gets another column that a Player needs.
+ * <p>Works with: {@link CharacterStore} and {@link CharacterLoadPersist} (read the rows),
+ * {@code ClasslessCharacterPolicy} (stats and powers of a Hero).
+ */
 final class CharacterRowMapper {
     private CharacterRowMapper() {}
 

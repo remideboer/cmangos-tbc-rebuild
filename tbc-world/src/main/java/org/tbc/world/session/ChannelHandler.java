@@ -9,7 +9,15 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.ChannelRegistry;
 import org.tbc.world.world.World;
 
-/** Channels and text emote. Layout: spec/03-protocol/packets/chat.md */
+/**
+ * Chat channels as the player uses them: join, leave, password, owner, moderators, mute, kick and ban, and also the
+ * text emotes such as /wave. Layout: spec/03-protocol/packets/chat.md
+ *
+ * <p>Changes when: a channel command or its answer changes. Who is in a channel and what they may do is kept by
+ * {@link ChannelRegistry}.
+ * <p>Works with: {@link ChannelRegistry} (members, flags and bans), {@link PlayerNames} (finds a player by name),
+ * {@link CrossFaction} (whether both sides share a channel), {@code TextEmotes} (does the emote).
+ */
 public final class ChannelHandler {
     public static final int YOU_JOINED = 0x02;
     public static final int YOU_LEFT = 0x03;

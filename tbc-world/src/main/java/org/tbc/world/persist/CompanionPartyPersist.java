@@ -11,7 +11,13 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One saved companion party per account (`account_companion_party`). Slot -1 is the center. */
+/**
+ * The companion party that an account saved, one row per seat ({@code account_companion_party}, custom). Slot -1 is
+ * the center.
+ *
+ * <p>Changes when: a seat remembers something else about its companion.
+ * <p>Works with: {@code CompanionService} (saves and restores the party), {@link DbPool} (the connection).
+ */
 public final class CompanionPartyPersist {
     private static final Logger log = LoggerFactory.getLogger(CompanionPartyPersist.class);
 

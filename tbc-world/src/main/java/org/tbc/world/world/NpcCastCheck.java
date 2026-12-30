@@ -14,7 +14,14 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellImmunity;
 import org.tbc.world.spell.SpellLosRules;
 
-/** Spell::CheckCast for a creature that casts a spell of its own accord: silence, range and mana. */
+/**
+ * Spell::CheckCast for a creature that casts a spell of its own accord: silence, range and mana.
+ *
+ * <p>Changes when: a creature may cast in another situation, or a cast costs it something else.
+ * <p>Works with: {@link NpcSpellRules} (what differs from a player), {@link SpellLosRules} and {@link LineOfSight}
+ * (walls in between), {@link SpellImmunity} (targets that feel nothing), {@link CreatureCasts} (asks before every
+ * cast).
+ */
 public final class NpcCastCheck {
     private static final int POWER_MANA = 0;
     /** MAX_SPELL_RANGE_TOLERANCE. */

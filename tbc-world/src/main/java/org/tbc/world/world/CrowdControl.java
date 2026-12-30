@@ -18,6 +18,11 @@ import java.util.Set;
  * What a stun, a confusion or a root does to a creature. CMaNGOS Unit::SetStunned drops the target,
  * SetImmobilizedState stops the run and CanReactInCombat holds back blows and casts. A rooted creature still fights
  * whoever stands next to it; a confused one, a sheep for example, wanders about where it was.
+ *
+ * <p>Changes when: a stun, fear, root or confusion has to stop a creature, pet or companion in another way.
+ * <p>Works with: {@link AuraEngine} (which of these a unit is under), {@link MotionMaster} (stops its run),
+ * {@link Fleeing} and {@link Fright} (who runs away), {@link CreatureCasts} and {@link NpcChannel} (casts that end by
+ * it).
  */
 public final class CrowdControl {
     private static final int HELPLESS = Unit.UNIT_FLAG_STUNNED | Unit.UNIT_FLAG_CONFUSED;

@@ -14,6 +14,11 @@ import org.tbc.world.spell.Enslaving;
  * Unit::TakeCharmOf, Unit::TakePossessOf and Unit::Uncharm for a creature of the world under a player, such as a demon
  * under Enslave Demon. It has the bar of a pet and the PetAI of {@link StockPets} until the spell ends; then it is an
  * enemy again. Under Mind Control the player also moves it, and it does nothing by itself.
+ *
+ * <p>Changes when: a creature under control does something else than a pet, or is let go in another way.
+ * <p>Works with: {@link StockPets} (its AI meanwhile), {@link Enslaving} (whether the spell may take it),
+ * {@link PetHandler} (the bar), {@link CrowdControl} (takes off what held it), {@link EvadeService} (sends it home
+ * afterwards).
  */
 final class Enslaved {
     private static final int[] SIDE = {UpdateFields.UNIT_FIELD_CHARMEDBY, UpdateFields.UNIT_FIELD_CHARMEDBY + 1,

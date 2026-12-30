@@ -12,8 +12,12 @@ import java.util.function.BiConsumer;
 import java.util.function.LongFunction;
 
 /**
- * Session-aware packet fan-out (CMaNGOS Player::SendDirectMessage / WorldObject::SendMessageToSet).
- * Offline players (no session) are skipped; {@link GameMap#nearbyPlayers} never contains the unit itself.
+ * Sends a packet to one player or to everybody who can see a unit (CMaNGOS Player::SendDirectMessage,
+ * WorldObject::SendMessageToSet). Players without a connection are skipped, and {@link GameMap#nearbyPlayers} never
+ * holds the unit itself. Nearly every service in this package uses it.
+ *
+ * <p>Changes when: it changes who gets to see what happens to a unit.
+ * <p>Works with: {@link GameMap} (who is near), {@link UpdateBuilder} (writes the fields that changed).
  */
 public final class Broadcaster {
     private Broadcaster() {}

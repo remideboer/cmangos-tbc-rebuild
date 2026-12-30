@@ -12,3 +12,6 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `world` `World` | the services and the tick; accounts; finding players and maps; teleporting | the accounts, and the register of maps |
 | `session` `WorldSession` | the course of a connection; the tick of a player; account data | the tick of a player |
 | `combat` `Combat` | the course of a fight; what is taken from a corpse | the loot packets, to the `loot` package |
+| `session` `SocialHandler` | the friends list; joining a party; trade; mail | one handler for each |
+| `session` `InventoryHandler` | moving items; vendors; the bank | the vendors, then the bank |
+| `session` `GuildHandler` | membership and ranks; the guild bank | the guild bank |

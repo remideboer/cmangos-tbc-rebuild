@@ -17,7 +17,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** TotemAI, and what a totem does every few seconds. Whom it kills, its shaman killed. */
+/**
+ * The AI of a totem (CMaNGOS TotemAI), and what a totem does every few seconds. Whom it kills, its shaman killed.
+ *
+ * <p>Changes when: a totem chooses its target or its moment in another way. Putting one down is in {@link Totems}.
+ * <p>Works with: {@link Totems} (what is special about some totems), {@link AreaTargets} (who is in range),
+ * {@link CreatureCasts} and {@link NpcCastBar} (cast), {@link Relations} (whom it may hurt).
+ */
 final class TotemCombat {
     private static final int MANA_TIDE = 39610;
     private static final int PAUSE_MS = 2_000;
