@@ -36,6 +36,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,6 +57,8 @@ class BuildingFilesTest extends NpcScriptFixture {
     private static final float Z = 50f;
     private static final float WALL_AT = 4f;
     private static final long TICK_MAX_MS = 500;
+    /** Far more than the reader ever needs, less than the timeout of a test: a failure says what was missing. */
+    private static final long UNTIL_MAX_NS = 20_000_000_000L;
 
     @TempDir
     Path dir;
@@ -198,7 +201,8 @@ class BuildingFilesTest extends NpcScriptFixture {
         for (int i = 1; i <= 60; i++) {
             client.heartbeat(world, X - i * GRID / 20, Y, Z, 0f);
             ticks(1);
-            until(() -> readAround(p)); // walking takes time, so the reader has it too
+            // Walking takes time, so the reader has it too.
+            until(() -> readAround(p), () -> "the tiles around the player are not read ahead at x " + p.x + ": " + tilesRead);
         }
         assertTrue(tilesRead.contains(EASTERN + ":" + (tile(X) + 4) + "," + tile(Y)), "one ahead of three tiles further");
         until(() -> logged("ahead").size() >= 3);
@@ -291,7 +295,13 @@ class BuildingFilesTest extends NpcScriptFixture {
     }
 
     private void until(BooleanSupplier done) {
+        until(done, () -> "it did not happen; the log says " + logged(""));
+    }
+
+    private void until(BooleanSupplier done, Supplier<String> otherwise) {
+        long start = System.nanoTime();
         while (!done.getAsBoolean()) {
+            assertTrue(System.nanoTime() - start < UNTIL_MAX_NS, otherwise);
             ticks(1);
             try {
                 Thread.sleep(2);
