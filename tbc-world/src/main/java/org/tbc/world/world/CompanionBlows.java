@@ -2,7 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeTable;
-import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.companion.CompanionRetreat;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
@@ -27,7 +27,7 @@ import java.util.function.BiConsumer;
  * counts for the threat of the companion, and a kill belongs to its owner.
  *
  * <p>Changes when: a companion has to answer a blow in another way than a player does.
- * <p>Works with: {@link Procs} (which auras answer), {@link CompanionBehavior} (the blows of a companion),
+ * <p>Works with: {@link Procs} (which auras answer), {@code CompanionCasting} (the blows of a companion),
  * {@link MeleeAbility} and {@link MeleeTable} (abilities that ride on a swing), {@link CompanionService} (who its
  * owner is).
  */
@@ -191,7 +191,7 @@ public final class CompanionBlows {
             ThreatPullService.pullOrRetarget(world, body, foe, owner);
             return;
         }
-        CompanionBehavior.leaveCombat(world, owner, body, foe.guid);
+        CompanionRetreat.leaveCombat(world, owner, body, foe.guid);
         world.onCreatureKilled(owner, foe);
     }
 }

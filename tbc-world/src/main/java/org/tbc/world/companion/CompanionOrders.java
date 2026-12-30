@@ -73,13 +73,13 @@ public final class CompanionOrders {
         AuraTargets targets = world.spells.rules.auraTargets;
         if (harms(world, sp)) {
             long foe = target != 0 ? target : owner.pet.victim != 0 ? owner.pet.victim : owner.foeGuid();
-            return CompanionBehavior.resolveCastUnit(world, owner, body, foe);
+            return CompanionTargets.resolveCastUnit(world, owner, body, foe);
         }
         boolean aroundItself = sp.maxRange() <= 0f && world.spells.rules.area.covers(sp.id());
         if (targets.onlyCaster(sp.id()) || CompanionTools.needsNobody(world, sp) || aroundItself) {
             return body;
         }
-        Unit chosen = CompanionBehavior.resolveCastUnit(world, owner, body, target);
+        Unit chosen = CompanionTargets.resolveCastUnit(world, owner, body, target);
         if (chosen != null && (friend(owner, chosen) || !helps(world, sp))) {
             return chosen;
         }

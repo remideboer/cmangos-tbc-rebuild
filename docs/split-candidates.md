@@ -9,5 +9,4 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `entity` `Unit` | what auras can change; speed; visibility; standing and sitting; shields; immunity | one class per family of modifiers, as `Invisibility` and `ManaAuras` already are |
 | `entity` `Player` | what a character remembers; regeneration and stats; skills; experience and rest; duels; control over other units | the pure calculations first; the quest log stays deferred, see [architecture.md](architecture.md) |
 | `entity` `Creature` | what a creature remembers; how a companion and a totem borrow the stats of their owner | the borrowed stats |
-| `companion` `CompanionBehavior` | following and walking; blows and shots; casting | casting, as `CompanionOrders` and `HealerPlace` already are |
 | `tbc-editor` `QuestDomain` | the layout of the screen; what each button does; the form of an NPC | the form of an NPC |

@@ -192,8 +192,8 @@ class CompanionBuffCastTest {
         world.map(0, 0).add(owner);
         world.map(0, 0).add(prey);
         SpellInfo sp = world.spells.catalog.info(immolate);
-        assertTrue(CompanionBehavior.tryAutoCast(world, owner, body, prey,
-                new CompanionBehavior.AutoCastChoice(immolate, sp, true)));
+        assertTrue(CompanionCasting.tryAutoCast(world, owner, body, prey,
+                new CompanionSpellChoice.AutoCastChoice(immolate, sp, true)));
         assertTrue(prey.hasAura(immolate));
         assertEquals(immolate, prey.getInt(UpdateFields.UNIT_FIELD_AURA + AuraSlots.slotOf(prey, immolate)));
         assertTrue(updateFor(sink, prey.guid, immolate), "owner session missing immolate debuff");

@@ -105,7 +105,7 @@ class CompanionRangedVisualsTest {
         assertEquals(AutoShot.EMOTE_STATE_READYBOW, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE));
         assertEquals(AutoShot.SHEATH_RANGED, r.body.getInt(UpdateFields.UNIT_FIELD_BYTES_2) & 0xFF);
 
-        CompanionBehavior.leaveCombat(r.world, r.owner, r.body, r.prey.guid);
+        CompanionRetreat.leaveCombat(r.world, r.owner, r.body, r.prey.guid);
         assertEquals(0, r.body.getInt(UpdateFields.UNIT_NPC_EMOTESTATE), "combat end: stance cleared");
         assertFalse(r.body.rangedAutoShot);
     }

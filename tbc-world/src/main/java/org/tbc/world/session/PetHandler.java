@@ -3,7 +3,7 @@ package org.tbc.world.session;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.companion.Companion;
-import org.tbc.world.companion.CompanionBehavior;
+import org.tbc.world.companion.CompanionRetreat;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
@@ -26,7 +26,7 @@ import org.tbc.world.world.World;
  * <p>Changes when: the pet bar or its orders change. How a pet fights is in {@code StockPets}, how a companion does in
  * the `companion` package.
  * <p>Works with: {@link Pet} (the bar, and what it knows), {@code StockPets} (carries out the orders of a real pet),
- * {@link CompanionService} and {@link CompanionBehavior} (the same for a companion), {@code PetCombat} (casts at the
+ * {@link CompanionService} and {@link CompanionRetreat} (the same for a companion), {@code PetCombat} (casts at the
  * order of the owner).
  */
 public final class PetHandler {
@@ -182,7 +182,7 @@ public final class PetHandler {
     }
 
     /**
-     * Drop victim and clear combat / mid-cast via {@link CompanionBehavior#leaveCombat}
+     * Drop victim and clear combat / mid-cast via {@link CompanionRetreat#leaveCombat}
      * so Follow/Stay/Passive immediately SendInterrupted (8606 casting pose).
      */
     private static void stopCompanionAttack(World world, Player p) {
@@ -204,7 +204,7 @@ public final class PetHandler {
         boolean fighting = body.inCombat || body.victim != 0 || casting
                 || (body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_IN_COMBAT) != 0;
         if (fighting && world != null) {
-            CompanionBehavior.leaveCombat(world, p, body, preyGuid);
+            CompanionRetreat.leaveCombat(world, p, body, preyGuid);
             return;
         }
         body.victim = 0;
@@ -364,7 +364,7 @@ public final class PetHandler {
         if (body != null) {
             Companion fighter = matched != null ? matched : p.companion;
             CompanionService.acting(p, fighter,
-                    () -> org.tbc.world.companion.CompanionBehavior.leaveCombat(world, p, body, victim));
+                    () -> org.tbc.world.companion.CompanionRetreat.leaveCombat(world, p, body, victim));
             return;
         }
         pet.victim = 0;

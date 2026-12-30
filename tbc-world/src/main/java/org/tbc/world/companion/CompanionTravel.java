@@ -95,7 +95,7 @@ public final class CompanionTravel {
         Creature body = c.worldBody();
         Pet pet = c.pet();
         long prey = body.victim != 0 ? body.victim : pet.victim;
-        CompanionService.acting(owner, c, () -> CompanionBehavior.leaveCombat(world, owner, body, prey));
+        CompanionService.acting(owner, c, () -> CompanionRetreat.leaveCombat(world, owner, body, prey));
         c.clearRequestedSpell();
         pet.victim = 0;
         pet.assistVictim = 0;

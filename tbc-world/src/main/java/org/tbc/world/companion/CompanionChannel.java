@@ -109,7 +109,7 @@ public final class CompanionChannel {
             return;
         }
         CompanionBehavior.as(owner, companion,
-                () -> CompanionBehavior.finishCast(world, owner, body, prey, second.id(), second,
+                () -> CompanionCasting.finishCast(world, owner, body, prey, second.id(), second,
                         world.spells.rules.ground.aimedAt(body, channel)));
     }
 }

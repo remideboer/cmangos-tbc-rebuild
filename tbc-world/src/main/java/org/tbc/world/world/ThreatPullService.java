@@ -4,6 +4,8 @@ import org.tbc.world.combat.Combat;
 import org.tbc.world.combat.Helpless;
 import org.tbc.world.combat.MeleeReach;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.companion.CompanionRetreat;
+import org.tbc.world.companion.CompanionSwing;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -19,7 +21,7 @@ import org.tbc.world.spell.SpellInfo;
  *
  * <p>Changes when: it changes how a hit draws a creature, or when companions help.
  * <p>Works with: {@link org.tbc.world.combat.MeleeReach} (whether a blow can reach), {@link EngageService} (starts the fight),
- * {@code CompanionBehavior} and {@link CompanionBlows} (the swing of a companion), {@link Relations} (friend or
+ * {@code CompanionSwing} and {@link CompanionBlows} (the swing of a companion), {@link Relations} (friend or
  * enemy).
  */
 public final class ThreatPullService {
@@ -109,15 +111,15 @@ public final class ThreatPullService {
             pullOrRetarget(world, body, prey, owner);
         }
         if (r.damage() > 0) {
-            org.tbc.world.companion.CompanionBehavior.awardAssistMeleeRage(world, owner, body, r.damage(),
+            org.tbc.world.companion.CompanionSwing.awardAssistMeleeRage(world, owner, body, r.damage(),
                     r.outcome() == MeleeTable.Outcome.CRIT, offhand);
         }
         Player character = body.representedCharacter;
         int spell = character == null || offhand ? 0 : character.peekNextMeleeSpellId();
-        org.tbc.world.companion.CompanionBehavior.emitAssistSwingCleU(world, owner, body, prey, r, hitMap,
+        org.tbc.world.companion.CompanionSwing.emitAssistSwingCleU(world, owner, body, prey, r, hitMap,
                     offhand);
         if (wasAlive && !prey.alive()) {
-            org.tbc.world.companion.CompanionBehavior.leaveCombat(world, owner, body, prey.guid);
+            org.tbc.world.companion.CompanionRetreat.leaveCombat(world, owner, body, prey.guid);
             world.onCreatureKilled(owner, prey);
         } else if (wasAlive) {
             CompanionBlows.swung(world, hitMap, owner, body, prey, r, spell, offhand);

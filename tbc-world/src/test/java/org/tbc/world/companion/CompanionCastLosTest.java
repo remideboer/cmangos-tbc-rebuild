@@ -169,7 +169,7 @@ class CompanionCastLosTest {
         owner.inCombat = true;
         sink.last.clear();
 
-        for (int ms = 0; ms <= CompanionBehavior.FOLLOW_STUCK_MS + 500; ms += 100) {
+        for (int ms = 0; ms <= CompanionFollow.FOLLOW_STUCK_MS + 500; ms += 100) {
             CompanionBehavior.tick(world, owner, 100);
             world.advanceMs(100);
         }

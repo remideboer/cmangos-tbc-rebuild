@@ -40,16 +40,16 @@ class CompanionFollowStuckTest {
         body.relocate(owner.x + 20f, owner.y, owner.z - 6f, 0f);
         moves.clear();
 
-        CompanionBehavior.stopFollowAtGeometry(world, owner, body, c);
+        CompanionFollow.stopFollowAtGeometry(world, owner, body, c);
         assertTrue(c.followBlocked);
         assertEquals(1, moves.size(), "one stop to the client");
         world.advanceMs(1000);
-        CompanionBehavior.stopFollowAtGeometry(world, owner, body, c);
+        CompanionFollow.stopFollowAtGeometry(world, owner, body, c);
         assertEquals(1, moves.size(), "no spam while blocked");
         assertEquals(owner.x + 20f, body.x, 1e-3);
 
-        world.advanceMs(CompanionBehavior.FOLLOW_STUCK_MS);
-        CompanionBehavior.stopFollowAtGeometry(world, owner, body, c);
+        world.advanceMs(CompanionFollow.FOLLOW_STUCK_MS);
+        CompanionFollow.stopFollowAtGeometry(world, owner, body, c);
         assertEquals(owner.x, body.x, 1e-3);
         assertEquals(owner.z, body.z, 1e-3);
         assertFalse(c.followBlocked);
@@ -67,12 +67,12 @@ class CompanionFollowStuckTest {
         Creature body = c.worldBody();
 
         body.relocate(owner.x + 2f, owner.y, owner.z, 0f);
-        assertFalse(CompanionBehavior.unstickToOwner(world, owner, body, c), "close enough");
+        assertFalse(CompanionFollow.unstickToOwner(world, owner, body, c), "close enough");
         body.relocate(owner.x + 20f, owner.y, owner.z, 0f);
         body.inCombat = true;
-        assertFalse(CompanionBehavior.unstickToOwner(world, owner, body, c), "not during a fight");
+        assertFalse(CompanionFollow.unstickToOwner(world, owner, body, c), "not during a fight");
         body.inCombat = false;
-        assertTrue(CompanionBehavior.unstickToOwner(world, owner, body, c));
+        assertTrue(CompanionFollow.unstickToOwner(world, owner, body, c));
     }
 
     private static Player login(World world, List<byte[]> moves) {

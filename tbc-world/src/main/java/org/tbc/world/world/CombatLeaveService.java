@@ -3,6 +3,7 @@ package org.tbc.world.world;
 import org.tbc.world.combat.Combat;
 import org.tbc.world.ai.EventAi;
 import org.tbc.world.combat.CombatPackets;
+import org.tbc.world.companion.CompanionRetreat;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -35,7 +36,7 @@ public final class CombatLeaveService {
                     continue;
                 }
                 if (over) {
-                    org.tbc.world.companion.CompanionBehavior.leaveIfStillFighting(world, p);
+                    org.tbc.world.companion.CompanionRetreat.leaveIfStillFighting(world, p);
                 }
                 long victim = p.victim;
                 combat.stopAttack(p);

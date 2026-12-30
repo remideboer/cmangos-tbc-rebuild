@@ -35,7 +35,7 @@ import java.util.stream.IntStream;
  *
  * <p>Changes when: a choice needs to know something else about the situation. The choice itself is in
  * {@link RoleStrategies}.
- * <p>Works with: {@code CompanionBehavior} (asks it), {@link CompanionCombatContext} (the situation it hands over),
+ * <p>Works with: {@code CompanionSpellChoice} (asks it), {@link CompanionCombatContext} (the situation it hands over),
  * {@link RoleStrategies} (choose), {@link CompanionBuffPolicy} (a buff when there is nothing better),
  * {@link DummySpells} (spells whose effect is hidden in a script).
  */

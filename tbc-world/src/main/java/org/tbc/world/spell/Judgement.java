@@ -18,7 +18,7 @@ import java.util.function.BiConsumer;
  * <p>Changes when: a seal gets another judgement, or judging costs or leaves something else.
  * <p>Works with: {@code DummyEffects} (calls it), {@link JudgementAuras} (judgements that stay on the enemy),
  * {@link AuraRemoval} (the seal, when it does not last), {@link ItemProcs} (items that answer a judgement),
- * {@code CompanionBehavior} (a companion that judges).
+ * {@code CompanionCasting} (a companion that judges).
  */
 public final class Judgement {
     public static final int SPELL = 20271;

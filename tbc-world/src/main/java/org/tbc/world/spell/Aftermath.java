@@ -14,7 +14,7 @@ import java.util.function.BiConsumer;
  * OnAfterHit and OnEffectExecute of the class scripts of CMaNGOS.
  *
  * <p>Changes when: a class script of this kind is added or corrected.
- * <p>Works with: {@link SpellCastFinish} (calls it after a landing), {@code CompanionBehavior} (the same for a
+ * <p>Works with: {@link SpellCastFinish} (calls it after a landing), {@code CompanionCasting} (the same for a
  * companion), {@link ScriptedAmounts} (spells it recognizes), {@link ComboPoints} (points that come afterwards),
  * {@link OneTarget} (what ends elsewhere).
  */

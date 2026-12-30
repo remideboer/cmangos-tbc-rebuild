@@ -20,18 +20,18 @@ class CompanionCalmPaceTest {
     void aCompanionKeepsStep() {
         Player owner = new Player();
         owner.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
-        assertEquals(7f, CompanionBehavior.followSpeed(owner, usual(7f)), 0.001f);
-        assertEquals(8.4f, CompanionBehavior.followSpeed(owner, BEHIND), 0.001f);
+        assertEquals(7f, CompanionFollow.followSpeed(owner, usual(7f)), 0.001f);
+        assertEquals(8.4f, CompanionFollow.followSpeed(owner, BEHIND), 0.001f);
         owner.footPace(4.75f / 7f);
-        assertEquals(4.75f, CompanionBehavior.followSpeed(owner, usual(4.75f)), 0.001f);
-        assertEquals(7f, CompanionBehavior.followSpeed(owner, BEHIND), 0.001f);
+        assertEquals(4.75f, CompanionFollow.followSpeed(owner, usual(4.75f)), 0.001f);
+        assertEquals(7f, CompanionFollow.followSpeed(owner, BEHIND), 0.001f);
         owner.movement.moveFlags = MovementInfo.MOVEFLAG_BACKWARD;
-        assertEquals(4.5f, CompanionBehavior.followSpeed(owner, usual(4.5f)), 0.001f);
+        assertEquals(4.5f, CompanionFollow.followSpeed(owner, usual(4.5f)), 0.001f);
         owner.movement.moveFlags |= MovementInfo.MOVEFLAG_SWIMMING;
-        assertEquals(2.5f, CompanionBehavior.followSpeed(owner, usual(2.5f)), 0.001f);
+        assertEquals(2.5f, CompanionFollow.followSpeed(owner, usual(2.5f)), 0.001f);
         owner.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD | MovementInfo.MOVEFLAG_WALK_MODE;
-        assertEquals(2.5f, CompanionBehavior.followSpeed(owner, BEHIND), 0.001f);
+        assertEquals(2.5f, CompanionFollow.followSpeed(owner, BEHIND), 0.001f);
         owner.movement.moveFlags = 0;
-        assertEquals(2.5f, CompanionBehavior.followSpeed(owner, 1f), 0.001f);
+        assertEquals(2.5f, CompanionFollow.followSpeed(owner, 1f), 0.001f);
     }
 }

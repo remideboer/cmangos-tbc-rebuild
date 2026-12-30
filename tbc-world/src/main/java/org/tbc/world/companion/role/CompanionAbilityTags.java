@@ -14,7 +14,7 @@ import java.util.Set;
  *
  * <p>Changes when: a kind of effect gets another meaning for companions, or a new tag is needed.
  * <p>Works with: {@link AbilityTag} (the tags), {@link CompanionActionSelector}, {@code CompanionBuffPolicy} and
- * {@code CompanionBehavior} (ask it), {@link AuraEngine} (numbers of the aura effects).
+ * {@code CompanionSpellAuras} (ask it), {@link AuraEngine} (numbers of the aura effects).
  */
 public final class CompanionAbilityTags {
     /** Recovery at or above this is a burst / emergency spell, never a buff (racials, Innervate, Ice Block). */

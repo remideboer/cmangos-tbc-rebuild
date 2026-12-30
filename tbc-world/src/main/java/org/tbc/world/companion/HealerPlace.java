@@ -83,14 +83,14 @@ final class HealerPlace {
             return;
         }
         if (!companion.standsBack && body.inCombat && body.victim != 0) {
-            CompanionBehavior.sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTOP,
+            CompanionViewers.sendToViewers(world, owner, body, Opcodes.SMSG_ATTACKSTOP,
                     CombatPackets.encodeAttackStop(body.guid, body.victim, false));
         }
         companion.standsBack = true;
         CompanionBehavior.holdCombatFlags(body, prey);
         var seen = UpdateBuilder.maybeCompress(UpdateBuilder.values(body, UpdateFields.UNIT_FIELD_TARGET,
                 UpdateFields.UNIT_FIELD_TARGET + 1, UpdateFields.UNIT_FIELD_FLAGS));
-        CompanionBehavior.sendToViewers(world, owner, body, seen.opcode(), seen.payload());
+        CompanionViewers.sendToViewers(world, owner, body, seen.opcode(), seen.payload());
     }
 
     static void walkTo(World world, Player owner, Companion companion, Creature body, Unit friend, int diff) {
@@ -143,12 +143,12 @@ final class HealerPlace {
         world.mapOf(body).nearbyCreatures(prey, USUAL_REACH).stream().filter(Creature::alive)
                 .forEach(c -> count(blows, owner, body, c, 2));
         return blows.entrySet().stream().max(Map.Entry.comparingByValue())
-                .map(most -> CompanionBehavior.resolveCastUnit(world, owner, body, most.getKey()))
+                .map(most -> CompanionTargets.resolveCastUnit(world, owner, body, most.getKey()))
                 .filter(Unit::alive).orElse(owner);
     }
 
     private static void count(Map<Long, Integer> blows, Player owner, Creature body, Creature foe, int weight) {
-        if (foe.victim != 0 && foe.victim != body.guid && CompanionBehavior.defends(owner, foe.victim)) {
+        if (foe.victim != 0 && foe.victim != body.guid && CompanionTargets.defends(owner, foe.victim)) {
             blows.merge(foe.victim, weight, Integer::sum);
         }
     }
@@ -166,7 +166,7 @@ final class HealerPlace {
     }
 
     private static boolean engaged(Player owner, Creature c, Creature prey) {
-        return c.alive() && (c == prey || c.victim != 0 && CompanionBehavior.defends(owner, c.victim));
+        return c.alive() && (c == prey || c.victim != 0 && CompanionTargets.defends(owner, c.victim));
     }
 
     private static boolean stepsBack(World world, GameMap map, Player owner, Creature body, Creature prey, Unit friend,
@@ -206,7 +206,7 @@ final class HealerPlace {
             float y = body.y;
             byte[] stop = body.motion.stop(body, world.surfaces());
             world.mapOf(body).reindex(body, x, y);
-            CompanionBehavior.broadcastMove(world, owner, body, stop);
+            CompanionViewers.broadcastMove(world, owner, body, stop);
         }
     }
 }

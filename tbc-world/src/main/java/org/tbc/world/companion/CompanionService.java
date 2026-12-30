@@ -378,7 +378,7 @@ public final class CompanionService {
             pet.victim = 0;
             pet.assistVictim = 0;
             if (body != null) {
-                acting(owner, c, () -> CompanionBehavior.leaveCombat(world, owner, body, prey));
+                acting(owner, c, () -> CompanionRetreat.leaveCombat(world, owner, body, prey));
             }
         }
     }
@@ -846,7 +846,7 @@ public final class CompanionService {
             if (!fighting) {
                 continue;
             }
-            CompanionBehavior.leaveCombat(world, owner, body, preyGuid);
+            CompanionRetreat.leaveCombat(world, owner, body, preyGuid);
         }
     }
 

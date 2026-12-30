@@ -18,7 +18,7 @@ class CompanionFloorChaseTest {
                 (map, x, y, z, dist) -> 90f);
         Creature body = at(10, 100f);
         Creature prey = at(11, 80f);
-        assertFalse(CompanionBehavior.mayChase(los, body, prey));
+        assertFalse(CompanionTargets.mayChase(los, body, prey));
     }
 
     @Test
@@ -26,7 +26,7 @@ class CompanionFloorChaseTest {
         LineOfSight los = LineOfSight.probe(
                 (map, x1, y1, z1, x2, y2, z2, ignoreM2) -> true,
                 (map, x, y, z, dist) -> Terrain.INVALID);
-        assertTrue(CompanionBehavior.mayChase(los, at(10, 10f), at(11, 10f)));
+        assertTrue(CompanionTargets.mayChase(los, at(10, 10f), at(11, 10f)));
     }
 
     @Test
@@ -37,7 +37,7 @@ class CompanionFloorChaseTest {
         Creature body = at(10, 10f);
         Creature prey = at(11, 10f);
         prey.relocate(6f, 0f, 10f, 0f);
-        assertFalse(CompanionBehavior.mayChase(los, body, prey));
+        assertFalse(CompanionTargets.mayChase(los, body, prey));
     }
 
     /** A missing vmaps tile has no tree. That is open ground, not a wall. */
@@ -47,7 +47,7 @@ class CompanionFloorChaseTest {
         Creature body = at(10, 10f);
         Creature prey = at(11, 10f);
         prey.relocate(6f, 0f, 10f, 0f);
-        assertTrue(CompanionBehavior.mayChase(los, body, prey));
+        assertTrue(CompanionTargets.mayChase(los, body, prey));
     }
 
     private static Creature at(long guid, float z) {

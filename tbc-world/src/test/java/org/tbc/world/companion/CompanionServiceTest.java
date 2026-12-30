@@ -1594,7 +1594,7 @@ class CompanionServiceTest {
         assertNotEquals(mageBody.guid, owner.pet.guid, "owner.pet is left companion");
 
         ownerSink.last.clear();
-        CompanionBehavior.leaveCombat(world, owner, mageBody, mob.guid);
+        CompanionRetreat.leaveCombat(world, owner, mageBody, mob.guid);
 
         assertFalse(mageComp.isCasting());
         assertSpellInterrupted(ownerSink, mageBody.guid, SpellEngine.FIREBALL);
