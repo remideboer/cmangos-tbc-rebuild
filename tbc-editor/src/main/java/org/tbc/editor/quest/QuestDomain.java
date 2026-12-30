@@ -1,6 +1,5 @@
 package org.tbc.editor.quest;
 
-import org.tbc.world.content.CreatureTemplate;
 import org.tbc.editor.EditorDomain;
 import org.tbc.editor.EditorException;
 import org.tbc.world.map.RegionMinimap;
@@ -25,8 +24,6 @@ import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.event.DocumentEvent;
-import javax.swing.event.DocumentListener;
 import java.awt.BorderLayout;
 import java.awt.event.ItemEvent;
 import java.awt.Dimension;
@@ -45,9 +42,10 @@ import java.util.function.Function;
  * The part of the editor for quests: the map of a zone, the graph of quests, the form for one, and the buttons to save
  * and publish.
  *
- * <p>Changes when: the screen for quests looks or works in another way (docs/split-candidates.md).
+ * <p>Changes when: the parts of the screen get another place, or a button for quests has to do something else. Editing an
+ * NPC is in {@link NpcForm}, looking for one in {@link CreatureSearch}, the fields of a quest in {@link QuestForm}.
  * <p>Works with: {@link QuestService} (does the work), {@link QuestMapCanvas} and {@link QuestGraphCanvas} (map and
- * graph), {@link QuestDocument} (what is edited), {@link NpcEditSession} (changes to NPCs).
+ * graph), {@link QuestDocument} (what is edited).
  */
 public final class QuestDomain implements EditorDomain {
     private final QuestService service;
@@ -62,25 +60,11 @@ public final class QuestDomain implements EditorDomain {
     private final JComboBox<WorldMapArea> mapCombo;
     private final JLabel zoneLabel = new JLabel("Zone");
     private final JTextField idField = new JTextField("95001", 8);
-    private final JTextField title = new JTextField(20);
-    private final JTextArea details = new JTextArea(4, 20);
-    private final JTextField giver = new JTextField(8);
-    private final JTextField turnIn = new JTextField(8);
-    private final JTextField prevQuest = new JTextField(8);
-    private final JLabel idCaption = new JLabel(" ");
     private final JButton copyDraft = new JButton("Copy as draft");
     private final DefaultListModel<QuestService.ZoneQuest> zoneQuestModel = new DefaultListModel<>();
     private final JList<QuestService.ZoneQuest> zoneQuestList = new JList<>(zoneQuestModel);
     private final DefaultListModel<QuestService.ZoneNpc> zoneNpcModel = new DefaultListModel<>();
     private final JList<QuestService.ZoneNpc> zoneNpcList = new JList<>(zoneNpcModel);
-    private final DefaultListModel<QuestService.CreatureHit> searchModel = new DefaultListModel<>();
-    private final JList<QuestService.CreatureHit> searchList = new JList<>(searchModel);
-    private final JTextField creatureQuery = new JTextField(12);
-    private final JTextField minLevel = new JTextField(4);
-    private final JTextField maxLevel = new JTextField(4);
-    private final JTextField factionFilter = new JTextField(6);
-    private final JComboBox<TypeChoice> creatureType = new JComboBox<>(TypeChoice.values());
-    private final JCheckBox zoneOnly = new JCheckBox("This zone only", true);
     private boolean catalogView;
     private boolean refreshingLists;
     private int catalogQuestId;
@@ -88,23 +72,10 @@ public final class QuestDomain implements EditorDomain {
     private final JTextArea preview = new JTextArea(8, 28);
     private final JCheckBox ackDup = new JCheckBox("Acknowledge near-duplicate spawns");
     private final JComboBox<QuestMapModel.Tool> tools = new JComboBox<>(QuestMapModel.Tool.values());
-    private final NpcEditSession npcEdits = new NpcEditSession();
-    private final JTextField npcName = new JTextField(16);
-    private final JComboBox<NpcRaces.Race> npcRace = new JComboBox<>();
-    private final JComboBox<TypeChoice> npcType = new JComboBox<>();
-    private final JComboBox<Object> npcGear = new JComboBox<>();
-    private final JComboBox<Object> npcFaction = new JComboBox<>();
-    private final NpcFactions factionCatalog = NpcFactions.load(null);
-    private final JPopupMenu npcPopup = new JPopupMenu();
-    private final JButton saveNpc = new JButton("Save map changes");
-    private final JButton clearNpc = new JButton("Clear map changes");
-    private final DefaultListModel<NpcEditSession.Change> npcChangeModel = new DefaultListModel<>();
-    private final JList<NpcEditSession.Change> npcChangeList = new JList<>(npcChangeModel);
-    private final List<NpcRaces.Race> races = NpcRaces.load(null);
-    private List<NpcGear.Gear> gearChoices = List.of();
-    private boolean fillingNpc;
-    private boolean fillingChanges;
     private QuestDocument doc;
+    private final QuestForm form = new QuestForm();
+    private final NpcForm npcForm;
+    private final CreatureSearch search;
 
     public QuestDomain(QuestService service, Consumer<String> status) {
         this(service, status, WorldMapAreas.seeded(),
@@ -120,6 +91,7 @@ public final class QuestDomain implements EditorDomain {
                 ? area -> RegionMinimap.render(area, Terrain.NONE, 256, 256)
                 : raster;
         this.doc = service.create(95001);
+        this.search = new CreatureSearch(service, status, this::selectedArea);
         this.mapCombo = new JComboBox<>(this.maps.list().toArray(WorldMapArea[]::new));
         this.mapCombo.setEditable(true);
         this.mapCombo.setPrototypeDisplayValue(WorldMapAreas.ELWYNN);
@@ -175,65 +147,10 @@ public final class QuestDomain implements EditorDomain {
         });
         mapCombo.getEditor().addActionListener(e -> applySelectedMap());
         canvas.setHoverListener(status);
-        canvas.setSelectionListener(this::showNpc);
-        canvas.setSpawnMoved(this::noteSpawnMove);
+        this.npcForm = new NpcForm(service, status, canvas, this::selectedArea);
         canvas.setGround((map, x, y) -> service.surfaces().candidateFloors(map, x, y));
-        service.setFactionNames(factionCatalog);
-        gearChoices = NpcGear.choices(service.creatures());
-        for (NpcGear.Gear gear : gearChoices) {
-            npcGear.addItem(gear);
-        }
-        for (NpcFactions.Choice choice : factionCatalog.choices()) {
-            npcFaction.addItem(choice);
-        }
-        for (TypeChoice choice : TypeChoice.values()) {
-            if (choice != TypeChoice.ANY) {
-                npcType.addItem(choice);
-            }
-        }
-        npcRace.setLightWeightPopupEnabled(false);
-        npcType.setLightWeightPopupEnabled(false);
-        npcGear.setLightWeightPopupEnabled(false);
-        npcFaction.setLightWeightPopupEnabled(false);
-        npcPopup.setLightWeightPopupEnabled(false);
-        npcPopup.add(selectedNpcPanel());
-        canvas.setNpcEditMenu(npcPopup);
-        canvas.setHideNpcMenu(() -> npcPopup.setVisible(false));
-        npcChangeList.setName("npcChanges");
-        npcChangeList.setVisibleRowCount(5);
-        npcChangeList.addListSelectionListener(e -> {
-            if (e.getValueIsAdjusting() || fillingChanges) {
-                return;
-            }
-            NpcEditSession.Change change = npcChangeList.getSelectedValue();
-            if (change == null) {
-                return;
-            }
-            if (change.kind() == NpcEditSession.Change.Kind.MOVED) {
-                canvas.selectGuid(change.guid());
-            } else {
-                canvas.selectEntry(change.entry());
-            }
-        });
-        saveNpc.setEnabled(false);
-        clearNpc.setEnabled(false);
-        saveNpc.addActionListener(e -> saveNpcEdits());
-        clearNpc.addActionListener(e -> clearNpcEdits());
-
         zoneQuestList.setVisibleRowCount(6);
         zoneNpcList.setVisibleRowCount(6);
-        searchList.setVisibleRowCount(6);
-        searchList.setCellRenderer(new DefaultListCellRenderer() {
-            @Override
-            public java.awt.Component getListCellRendererComponent(JList<?> list, Object value, int index,
-                                                                   boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof QuestService.CreatureHit hit) {
-                    setText(hit.label());
-                }
-                return this;
-            }
-        });
         zoneQuestList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && !refreshingLists) {
                 openZoneQuest(zoneQuestList.getSelectedValue());
@@ -241,24 +158,6 @@ public final class QuestDomain implements EditorDomain {
         });
         copyDraft.setEnabled(false);
         copyDraft.addActionListener(e -> copySelectedCatalog());
-
-        JPanel thisQuest = new JPanel(new GridLayout(0, 2, 4, 4));
-        thisQuest.add(new JLabel("Title"));
-        thisQuest.add(title);
-        thisQuest.add(new JLabel("Id"));
-        thisQuest.add(idCaption);
-        thisQuest.add(new JLabel("Previous quest"));
-        thisQuest.add(prevQuest);
-        thisQuest.add(new JLabel("Details"));
-        thisQuest.add(new JScrollPane(details));
-        thisQuest.add(new JLabel(" "));
-        thisQuest.add(copyDraft);
-
-        JPanel who = new JPanel(new GridLayout(0, 2, 4, 4));
-        who.add(new JLabel("Giver"));
-        who.add(giver);
-        who.add(new JLabel("Turn-in"));
-        who.add(turnIn);
 
         JPanel zoneLists = new JPanel(new GridLayout(2, 1, 4, 4));
         zoneLists.add(labeledScroll("Quests", zoneQuestList));
@@ -274,22 +173,6 @@ public final class QuestDomain implements EditorDomain {
         npcBox.add(npcButtons, BorderLayout.SOUTH);
         zoneLists.add(npcBox);
 
-        JPanel find = new JPanel(new BorderLayout());
-        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        filters.add(creatureQuery);
-        filters.add(creatureType);
-        filters.add(new JLabel("Lv"));
-        filters.add(minLevel);
-        filters.add(new JLabel("–"));
-        filters.add(maxLevel);
-        filters.add(new JLabel("Faction"));
-        filters.add(factionFilter);
-        filters.add(zoneOnly);
-        JButton searchBtn = new JButton("Search");
-        searchBtn.addActionListener(e -> runCreatureSearch());
-        filters.add(searchBtn);
-        find.add(filters, BorderLayout.NORTH);
-        find.add(new JScrollPane(searchList), BorderLayout.CENTER);
         JPanel findButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
         JButton searchGiver = new JButton("Use as giver");
         JButton searchTurn = new JButton("Use as turn-in");
@@ -300,12 +183,13 @@ public final class QuestDomain implements EditorDomain {
         findButtons.add(searchGiver);
         findButtons.add(searchTurn);
         findButtons.add(searchKill);
+        JPanel find = search.panel();
         find.add(findButtons, BorderLayout.SOUTH);
 
         JPanel stack = new JPanel();
         stack.setLayout(new BoxLayout(stack, BoxLayout.Y_AXIS));
-        stack.add(section("This quest", thisQuest));
-        stack.add(section("Who", who));
+        stack.add(section("This quest", form.questPanel(copyDraft)));
+        stack.add(section("Who", form.whoPanel()));
         stack.add(section("In this zone", zoneLists));
         stack.add(section("Find a creature", find));
 
@@ -340,15 +224,7 @@ public final class QuestDomain implements EditorDomain {
         graphPage.add(graphCanvas, BorderLayout.CENTER);
         JPanel mapPage = new JPanel(new BorderLayout());
         mapPage.add(canvas, BorderLayout.CENTER);
-        JPanel changes = new JPanel(new BorderLayout(0, 4));
-        changes.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        changes.add(new JLabel("Unsaved NPC changes"), BorderLayout.NORTH);
-        changes.add(new JScrollPane(npcChangeList), BorderLayout.CENTER);
-        JPanel changeButtons = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        changeButtons.add(saveNpc);
-        changeButtons.add(clearNpc);
-        changes.add(changeButtons, BorderLayout.SOUTH);
-        mapPage.add(changes, BorderLayout.SOUTH);
+        mapPage.add(npcForm.changesPanel(), BorderLayout.SOUTH);
         tabs.addTab("Map", mapPage);
         tabs.addTab("Graph", graphPage);
 
@@ -419,7 +295,7 @@ public final class QuestDomain implements EditorDomain {
         doc.setZoneOrSort(area.areaId());
         RegionMinimap.Raster image = raster.apply(area);
         canvas.loadRegion(area, image);
-        canvas.setSpawns(npcEdits.overlay(MapSpawnLayer.inArea(service.creatures(), area)));
+        canvas.setSpawns(npcForm.withChanges(MapSpawnLayer.inArea(service.creatures(), area)));
         refreshZoneLists();
         boolean missing = image == null || image.empty()
                 || allDark(image);
@@ -504,7 +380,7 @@ public final class QuestDomain implements EditorDomain {
         Set<Integer> flagged = new HashSet<>();
         for (QuestValidator.Issue i : r.issues()) {
             if (i.markerId() != null && i.markerId().startsWith("quest:")) {
-                flagged.add(parseInt(i.markerId().substring("quest:".length())));
+                flagged.add(QuestForm.parseInt(i.markerId().substring("quest:".length())));
             }
         }
         graphModel.markIssues(flagged);
@@ -528,12 +404,7 @@ public final class QuestDomain implements EditorDomain {
 
     private void pullFromDoc() {
         idField.setText(Integer.toString(doc.id()));
-        idCaption.setText(Integer.toString(doc.id()));
-        title.setText(doc.title());
-        details.setText(doc.details());
-        giver.setText(Integer.toString(doc.giverNpc()));
-        turnIn.setText(Integer.toString(doc.turnInNpc()));
-        prevQuest.setText(Integer.toString(doc.prevQuestId()));
+        form.show(doc, Integer.toString(doc.id()));
         WorldMapArea hit = maps.byAreaId(doc.zoneOrSort());
         if (hit == null) {
             hit = maps.byMapAndArea(doc.mapId(), doc.zoneOrSort());
@@ -544,24 +415,19 @@ public final class QuestDomain implements EditorDomain {
     }
 
     private void pushToDoc() {
-        doc.setTitle(title.getText());
-        doc.setDetails(details.getText());
-        doc.setObjectives(details.getText());
+        form.writeTo(doc);
         WorldMapArea area = selectedArea();
         if (area != null) {
             doc.setMapId(area.mapId());
             doc.setZoneOrSort(area.areaId());
         }
-        doc.setGiverNpc(parseInt(giver.getText()));
-        doc.setTurnInNpc(parseInt(turnIn.getText()));
-        doc.setPrevQuestId(parseInt(prevQuest.getText()));
         doc.setMinLevel(Math.max(1, doc.minLevel()));
         doc.setQuestLevel(Math.max(1, doc.questLevel()));
     }
 
     private void showQuest(int questId) {
         if (questId == doc.id()) {
-            title.requestFocusInWindow();
+            form.focus();
             return;
         }
         pushToDoc();
@@ -570,7 +436,7 @@ public final class QuestDomain implements EditorDomain {
                 doc = other;
                 pullFromDoc();
                 rebuildGraph();
-                title.requestFocusInWindow();
+                form.focus();
                 return;
             }
         }
@@ -624,8 +490,12 @@ public final class QuestDomain implements EditorDomain {
         graphCanvas.repaint();
     }
 
+    NpcForm npcForm() {
+        return npcForm;
+    }
+
     public JPopupMenu npcMenu() {
-        return npcPopup;
+        return npcForm.menu();
     }
 
     private List<QuestDocument> loadChain() {
@@ -682,12 +552,7 @@ public final class QuestDomain implements EditorDomain {
         catalogQuestId = row.id();
         copyDraft.setEnabled(true);
         QuestDocument preview = service.copyCatalogQuest(row.id(), QuestDocument.MIN_OWNED_ID);
-        title.setText(preview.title());
-        details.setText(preview.details());
-        giver.setText(Integer.toString(preview.giverNpc()));
-        turnIn.setText(Integer.toString(preview.turnInNpc()));
-        prevQuest.setText(Integer.toString(preview.prevQuestId()));
-        idCaption.setText(row.id() + " catalog");
+        form.show(preview, row.id() + " catalog");
         presentQuest(preview);
         status.accept(row.title() + " is a catalog quest. Copy as draft to edit it.");
     }
@@ -725,16 +590,16 @@ public final class QuestDomain implements EditorDomain {
         pushToDoc();
         if (giverRole) {
             doc.setGiverNpc(npc.entry());
-            giver.setText(Integer.toString(npc.entry()));
+            form.giver(npc.entry());
         } else {
             doc.setTurnInNpc(npc.entry());
-            turnIn.setText(Integer.toString(npc.entry()));
+            form.turnIn(npc.entry());
         }
         rebuildGraph();
     }
 
     private void useSearch(boolean giverRole) {
-        QuestService.CreatureHit hit = searchList.getSelectedValue();
+        QuestService.CreatureHit hit = search.selected();
         if (hit == null) {
             return;
         }
@@ -742,7 +607,7 @@ public final class QuestDomain implements EditorDomain {
     }
 
     private void addKillFromSearch() {
-        QuestService.CreatureHit hit = searchList.getSelectedValue();
+        QuestService.CreatureHit hit = search.selected();
         if (hit == null || catalogView) {
             return;
         }
@@ -756,22 +621,6 @@ public final class QuestDomain implements EditorDomain {
             }
         }
         status.accept("All four kill objectives are already set.");
-    }
-
-    private void runCreatureSearch() {
-        WorldMapArea zone = zoneOnly.isSelected() ? selectedArea() : null;
-        Integer min = blankToNull(minLevel.getText());
-        Integer max = blankToNull(maxLevel.getText());
-        Integer faction = blankToNull(factionFilter.getText());
-        TypeChoice type = (TypeChoice) creatureType.getSelectedItem();
-        int typeId = type == null ? -1 : type.type;
-        List<QuestService.CreatureHit> hits = service.searchCreatures(new QuestService.CreatureQuery(
-                creatureQuery.getText(), typeId, min, max, faction, zone));
-        searchModel.clear();
-        for (QuestService.CreatureHit hit : hits) {
-            searchModel.addElement(hit);
-        }
-        status.accept(hits.size() + " creatures");
     }
 
     private Map<Integer, String> creatureNames() {
@@ -791,17 +640,6 @@ public final class QuestDomain implements EditorDomain {
         }
     }
 
-    private static Integer blankToNull(String text) {
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(text.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
     private static JPanel section(String title, java.awt.Component body) {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createTitledBorder(title));
@@ -815,395 +653,7 @@ public final class QuestDomain implements EditorDomain {
         return pane;
     }
 
-    private enum TypeChoice {
-        ANY(-1, "Any type"),
-        NONE(0, "None"),
-        BEAST(1, "Beast"),
-        DRAGONKIN(2, "Dragonkin"),
-        DEMON(3, "Demon"),
-        ELEMENTAL(4, "Elemental"),
-        GIANT(5, "Giant"),
-        UNDEAD(6, "Undead"),
-        HUMANOID(7, "Humanoid"),
-        CRITTER(8, "Critter"),
-        MECHANICAL(9, "Mechanical"),
-        TOTEM(11, "Totem"),
-        PET(12, "Non-combat Pet"),
-        GAS(13, "Gas Cloud");
-
-        final int type;
-        final String label;
-
-        TypeChoice(int type, String label) {
-            this.type = type;
-            this.label = label;
-        }
-
-        @Override
-        public String toString() {
-            return label;
-        }
-    }
-
-    private JPanel selectedNpcPanel() {
-        JPanel form = new JPanel(new GridLayout(0, 2, 4, 4));
-        form.add(new JLabel("Name"));
-        form.add(npcName);
-        form.add(new JLabel("Race"));
-        form.add(npcRace);
-        form.add(new JLabel("Creature type"));
-        form.add(npcType);
-        form.add(new JLabel("Gear"));
-        form.add(npcGear);
-        form.add(new JLabel("Faction"));
-        form.add(npcFaction);
-        npcGear.setEditable(true);
-        npcFaction.setEditable(true);
-        npcName.setEnabled(false);
-        npcRace.setEnabled(false);
-        npcType.setEnabled(false);
-        npcGear.setEnabled(false);
-        npcFaction.setEnabled(false);
-        npcName.getDocument().addDocumentListener(new DocumentListener() {
-            @Override
-            public void insertUpdate(DocumentEvent e) {
-                npcNameChanged();
-            }
-
-            @Override
-            public void removeUpdate(DocumentEvent e) {
-                npcNameChanged();
-            }
-
-            @Override
-            public void changedUpdate(DocumentEvent e) {
-                npcNameChanged();
-            }
-        });
-        npcRace.addItemListener(e -> {
-            if (fillingNpc || e.getStateChange() != ItemEvent.SELECTED) {
-                return;
-            }
-            MapSpawnLayer.Pin pin = canvas.selectedSpawn();
-            NpcRaces.Race race = (NpcRaces.Race) npcRace.getSelectedItem();
-            if (pin == null || race == null) {
-                return;
-            }
-            npcEdits.setDisplay(pin.entry(), race.displayId());
-            refreshNpcButtons();
-        });
-        npcType.addItemListener(e -> {
-            if (fillingNpc || e.getStateChange() != ItemEvent.SELECTED) {
-                return;
-            }
-            MapSpawnLayer.Pin pin = canvas.selectedSpawn();
-            TypeChoice type = (TypeChoice) npcType.getSelectedItem();
-            if (pin == null || type == null || type.type < 0) {
-                return;
-            }
-            npcEdits.setCreatureType(pin.entry(), type.type);
-            refreshNpcButtons();
-        });
-        npcFaction.addItemListener(e -> {
-            if (fillingNpc || e.getStateChange() != ItemEvent.SELECTED) {
-                return;
-            }
-            applyFactionFromCombo();
-        });
-        npcFaction.getEditor().addActionListener(e -> {
-            if (!fillingNpc) {
-                applyFactionFromCombo();
-            }
-        });
-        npcGear.addItemListener(e -> {
-            if (fillingNpc || e.getStateChange() != ItemEvent.SELECTED) {
-                return;
-            }
-            applyGearFromCombo();
-        });
-        npcGear.getEditor().addActionListener(e -> {
-            if (!fillingNpc) {
-                applyGearFromCombo();
-            }
-        });
-        JPanel wrap = new JPanel(new BorderLayout(0, 4));
-        wrap.add(new JLabel("<html>Name, race, type, gear, and faction change every NPC of this entry. "
-                + "The dragged position changes this spawn only. Save writes the database.</html>"),
-                BorderLayout.NORTH);
-        wrap.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
-                .put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ESCAPE, 0), "deselectNpc");
-        wrap.getActionMap().put("deselectNpc", new javax.swing.AbstractAction() {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent e) {
-                npcPopup.setVisible(false);
-                canvas.clearSelection();
-            }
-        });
-        wrap.add(form, BorderLayout.CENTER);
-        return wrap;
-    }
-
-    private void npcNameChanged() {
-        if (fillingNpc) {
-            return;
-        }
-        MapSpawnLayer.Pin pin = canvas.selectedSpawn();
-        if (pin == null || pin.kind() != MapSpawnLayer.Kind.CREATURE) {
-            return;
-        }
-        npcEdits.rename(pin.entry(), npcName.getText());
-        canvas.renameEntry(pin.entry(), npcName.getText());
-        refreshNpcButtons();
-    }
-
-    private void showNpc(MapSpawnLayer.Pin pin) {
-        if (pin == null || pin.kind() != MapSpawnLayer.Kind.CREATURE) {
-            npcName.setEnabled(false);
-            npcRace.setEnabled(false);
-            npcType.setEnabled(false);
-            npcGear.setEnabled(false);
-            npcFaction.setEnabled(false);
-            refreshNpcButtons();
-            return;
-        }
-        org.tbc.world.content.ObjectMgr mgr = service.creatures();
-        org.tbc.world.content.CreatureTemplate template = mgr.creatures.get(pin.entry());
-        int display = template == null ? 0 : template.display();
-        int equipment = mgr.equipmentByEntry.getOrDefault(pin.entry(), 0);
-        int type = template == null ? 0 : template.type();
-        int faction = template == null ? 0 : template.faction();
-        npcEdits.remember(pin, display, equipment, type, faction);
-        NpcEditSession.Look look = npcEdits.look(pin.entry());
-        fillingNpc = true;
-        try {
-            npcName.setText(look == null ? pin.name() : look.name());
-            fillRace(look == null ? display : look.displayId());
-            selectType(look == null ? type : look.creatureType());
-            selectGear(look == null ? equipment : look.equipmentId());
-            selectFaction(look == null ? faction : look.faction());
-            npcName.setEnabled(true);
-            npcRace.setEnabled(true);
-            npcType.setEnabled(true);
-            npcGear.setEnabled(true);
-            npcFaction.setEnabled(true);
-        } finally {
-            fillingNpc = false;
-        }
-        refreshNpcButtons();
-    }
-
-    void noteSpawnMove(QuestMapCanvas.SpawnMove move) {
-        if (move == null || move.pin() == null) {
-            return;
-        }
-        MapSpawnLayer.Pin pin = move.pin();
-        MapSpawnLayer.Pin baseline = pin;
-        for (MapSpawnLayer.Pin spawn : canvas.spawns()) {
-            if (spawn.kind() == MapSpawnLayer.Kind.CREATURE && spawn.guid() == pin.guid()) {
-                baseline = spawn;
-                break;
-            }
-        }
-        org.tbc.world.content.ObjectMgr mgr = service.creatures();
-        org.tbc.world.content.CreatureTemplate template = mgr.creatures.get(pin.entry());
-        npcEdits.remember(baseline, template == null ? 0 : template.display(),
-                mgr.equipmentByEntry.getOrDefault(pin.entry(), 0),
-                template == null ? 0 : template.type(),
-                template == null ? 0 : template.faction());
-        npcEdits.move(pin.guid(), pin.x(), pin.y(), pin.z());
-        npcEdits.face(pin.guid(), pin.o());
-        if (!move.heightFound()) {
-            status.accept("No terrain height; kept the previous height.");
-        }
-        refreshNpcButtons();
-    }
-
-    private void fillRace(int displayId) {
-        npcRace.removeAllItems();
-        boolean found = false;
-        for (NpcRaces.Race race : races) {
-            npcRace.addItem(race);
-            if (race.displayId() == displayId) {
-                found = true;
-            }
-        }
-        if (!found) {
-            npcRace.insertItemAt(new NpcRaces.Race("Current model (" + displayId + ")", displayId), 0);
-        }
-        for (int i = 0; i < npcRace.getItemCount(); i++) {
-            if (npcRace.getItemAt(i).displayId() == displayId) {
-                npcRace.setSelectedIndex(i);
-                return;
-            }
-        }
-    }
-
-    private void selectType(int type) {
-        for (int i = 0; i < npcType.getItemCount(); i++) {
-            TypeChoice choice = npcType.getItemAt(i);
-            if (choice != null && choice.type == type) {
-                npcType.setSelectedIndex(i);
-                return;
-            }
-        }
-    }
-
-    private void selectFaction(int id) {
-        for (int i = 0; i < npcFaction.getItemCount(); i++) {
-            if (npcFaction.getItemAt(i) instanceof NpcFactions.Choice choice && choice.templateId() == id) {
-                npcFaction.setSelectedIndex(i);
-                return;
-            }
-        }
-        String name = factionCatalog.name(id);
-        npcFaction.setSelectedItem(new NpcFactions.Choice(id, name.isBlank() ? "" : name));
-    }
-
-    private void applyFactionFromCombo() {
-        MapSpawnLayer.Pin pin = canvas.selectedSpawn();
-        if (pin == null || pin.kind() != MapSpawnLayer.Kind.CREATURE) {
-            return;
-        }
-        int id = factionId(npcFaction.getEditor().getItem());
-        if (id < 0) {
-            id = factionId(npcFaction.getSelectedItem());
-        }
-        if (id < 0) {
-            return;
-        }
-        npcEdits.setFaction(pin.entry(), id);
-        refreshNpcButtons();
-    }
-
-    private static int factionId(Object selected) {
-        if (selected instanceof NpcFactions.Choice choice) {
-            return choice.templateId();
-        }
-        if (selected == null) {
-            return -1;
-        }
-        String text = selected.toString().trim();
-        int end = 0;
-        while (end < text.length() && Character.isDigit(text.charAt(end))) {
-            end++;
-        }
-        if (end == 0) {
-            return -1;
-        }
-        try {
-            return Integer.parseInt(text.substring(0, end));
-        } catch (NumberFormatException e) {
-            return -1;
-        }
-    }
-
-    private void selectGear(int id) {
-        for (int i = 0; i < npcGear.getItemCount(); i++) {
-            if (npcGear.getItemAt(i) instanceof NpcGear.Gear gear && gear.id() == id) {
-                npcGear.setSelectedIndex(i);
-                return;
-            }
-        }
-        npcGear.setSelectedItem(new NpcGear.Gear(id, id == 0 ? "None" : Integer.toString(id)));
-    }
-
-    private void applyGearFromCombo() {
-        MapSpawnLayer.Pin pin = canvas.selectedSpawn();
-        if (pin == null || pin.kind() != MapSpawnLayer.Kind.CREATURE) {
-            return;
-        }
-        int id = gearId(npcGear.getEditor().getItem());
-        if (id < 0) {
-            id = gearId(npcGear.getSelectedItem());
-        }
-        if (id < 0) {
-            return;
-        }
-        npcEdits.setEquipment(pin.entry(), id);
-        refreshNpcButtons();
-    }
-
-    private static int gearId(Object selected) {
-        if (selected instanceof NpcGear.Gear gear) {
-            return gear.id();
-        }
-        if (selected == null) {
-            return -1;
-        }
-        String text = selected.toString().trim();
-        if (text.isEmpty() || text.equalsIgnoreCase("none")) {
-            return 0;
-        }
-        int colon = text.indexOf(':');
-        String head = colon > 0 ? text.substring(0, colon).trim() : text;
-        try {
-            return Integer.parseInt(head);
-        } catch (NumberFormatException e) {
-            return -1;
-        }
-    }
-
-    private void refreshNpcButtons() {
-        boolean dirty = npcEdits.dirty();
-        saveNpc.setEnabled(dirty);
-        clearNpc.setEnabled(dirty);
-        fillingChanges = true;
-        try {
-            npcChangeModel.clear();
-            for (NpcEditSession.Change change : npcEdits.changes(guid -> service.creatures().dbCreature(guid))) {
-                npcChangeModel.addElement(change);
-            }
-        } finally {
-            fillingChanges = false;
-        }
-    }
-
-    void saveMapChanges() {
-        MapSpawnLayer.Pin pin = canvas.selectedSpawn();
-        if (pin != null) {
-            npcEdits.rename(pin.entry(), npcName.getText());
-            applyGearFromCombo();
-            applyFactionFromCombo();
-        }
-        if (!npcEdits.dirty()) {
-            status.accept("Nothing to save.");
-            return;
-        }
-        try {
-            NpcEditStore.Result written = service.saveNpcEdits(npcEdits);
-            WorldMapArea area = selectedArea();
-            if (area != null) {
-                canvas.setSpawns(MapSpawnLayer.inArea(service.creatures(), area));
-            }
-            showNpc(canvas.selectedSpawn());
-            status.accept("Wrote " + written.spawns() + " spawn(s) (" + written.updated() + " updated, "
-                    + written.inserted() + " inserted) and " + written.templates()
-                    + " template(s) to the world database. Restart the world server.");
-        } catch (RuntimeException ex) {
-            status.accept(message(ex));
-        }
-    }
-
-    private void saveNpcEdits() {
-        saveMapChanges();
-    }
-
-    private void clearNpcEdits() {
-        npcEdits.revert();
-        canvas.setSpawns(npcEdits.overlay(canvas.spawns()));
-        showNpc(canvas.selectedSpawn());
-        status.accept("Cleared unsaved NPC edits.");
-    }
-
-    private static int parseInt(String s) {
-        try {
-            return Integer.parseInt(s.trim());
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    private static String message(Exception ex) {
+    static String message(Exception ex) {
         if (ex instanceof EditorException) {
             return ex.getMessage();
         }

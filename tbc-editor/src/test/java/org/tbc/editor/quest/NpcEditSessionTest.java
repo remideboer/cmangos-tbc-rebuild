@@ -202,7 +202,7 @@ class NpcEditSessionTest {
         mgr.creatures.put(15271, new CreatureTemplate(
                 15271, "Mana Wyrm", 49, 14, 40, 1, 0, "", "", 0));
         QuestDomain domain = new QuestDomain(new QuestService(mgr, Path.of("target", "npc-edit-test")), lines::add);
-        domain.noteSpawnMove(new QuestMapCanvas.SpawnMove(wyrm().moved(1f, 2f, 33f), false));
+        domain.npcForm().noteSpawnMove(new QuestMapCanvas.SpawnMove(wyrm().moved(1f, 2f, 33f), false));
         assertTrue(lines.stream().anyMatch(s -> s.contains("No terrain height")));
     }
 

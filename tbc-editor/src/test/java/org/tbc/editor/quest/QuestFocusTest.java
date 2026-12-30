@@ -76,7 +76,7 @@ class QuestFocusTest {
         MapSpawnLayer.Pin pin = new MapSpawnLayer.Pin(MapSpawnLayer.Kind.CREATURE, 1, 15271, "Mana Wyrm", "Beast",
                 10349.6f, -6357.29f, 33f);
         domain.canvas().setSpawns(List.of(pin));
-        domain.noteSpawnMove(new QuestMapCanvas.SpawnMove(pin.moved(10380f, -6340f, 12.5f), true));
+        domain.npcForm().noteSpawnMove(new QuestMapCanvas.SpawnMove(pin.moved(10380f, -6340f, 12.5f), true));
         domain.canvas().clearSelection();
         JButton save = button(domain.view(), "Save map changes");
         assertTrue(save.isEnabled());
@@ -92,7 +92,7 @@ class QuestFocusTest {
         ArrayList<String> lines = new ArrayList<>();
         QuestDomain domain = new QuestDomain(new QuestService(new ObjectMgr(), Path.of("target", "npc-edit-test")),
                 lines::add);
-        domain.saveMapChanges();
+        domain.npcForm().saveMapChanges();
         assertEquals("Nothing to save.", lines.get(lines.size() - 1));
     }
 
