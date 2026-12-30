@@ -1297,7 +1297,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.510 | Een companion met volle tassen weigert | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | handmatig | ⬜ niet uitgevoerd |  |  | D-99: open. D-100: open |
+| TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | handmatig | ⬜ niet uitgevoerd |  |  | D-99: hersteld in `32fd8bab`. D-100: hersteld in `32fd8bab` |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1444,8 +1444,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 3f64785a | hersteld, nog niet bevestigd |
 | D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded | b428dbe8 | hersteld, nog niet bevestigd |
-| D-99 | TC-6.511 | Heeft een companion geen ruimte voor wat ik in het ruilvenster aanbied, dan gebeurt er niets en zegt niemand waarom. Gemeld door Rémi | 55b8bded |  | open |
-| D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded |  | open |
+| D-99 | TC-6.511 | Heeft een companion geen ruimte voor wat ik in het ruilvenster aanbied, dan gebeurt er niets en zegt niemand waarom. Gemeld door Rémi | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
+| D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
