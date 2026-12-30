@@ -21,7 +21,7 @@ class SpellEngineProficiencyTest {
                 196, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 1, Player.ITEM_CLASS_WEAPON);
         eng.apply(caster, dummy, axes);
         assertEquals(1, caster.weaponProficiency());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeSetProficiency(
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodeSetProficiency(
                 Player.ITEM_CLASS_WEAPON, caster.weaponProficiency()));
         assertEquals(Player.ITEM_CLASS_WEAPON, b.getU8());
         assertEquals(1, b.getU32());

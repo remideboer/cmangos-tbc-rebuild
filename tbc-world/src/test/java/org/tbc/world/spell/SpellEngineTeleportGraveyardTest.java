@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GraveyardManager;
 import org.tbc.world.session.DeathHandler;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -54,9 +55,9 @@ class SpellEngineTeleportGraveyardTest {
         Player bg = new Player();
         bg.mapId = 489;
         bg.relocate(11f, 12f, 13f, 0f);
-        eng.teleportGraveyard(null, GraveyardManager.seeded());
-        eng.teleportGraveyard(bg, null);
-        eng.teleportGraveyard(bg, new GraveyardManager());
+        MovementEffects.teleportGraveyard(null, GraveyardManager.seeded());
+        MovementEffects.teleportGraveyard(bg, null);
+        MovementEffects.teleportGraveyard(bg, new GraveyardManager());
         assertEquals(11f, bg.x, 0.01f);
     }
 }

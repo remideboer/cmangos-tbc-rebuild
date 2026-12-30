@@ -16,7 +16,7 @@ import org.tbc.world.world.Broadcaster;
  * A spell that puts an object in front of the caster, such as a campfire or a portal (effect 50, CMaNGOS
  * Spell::EffectTransmitted).
  */
-final class SpellTransmitted {
+public final class SpellTransmitted {
 
     /** CMaNGOS GetClosePoint offset when EffectRadius / range places the GO ahead of the caster. */
     static final float PLACE_AHEAD_YARDS = 2.0f;
@@ -26,7 +26,7 @@ final class SpellTransmitted {
     private SpellTransmitted() {
     }
 
-    static void place(SpellEngine engine, Unit caster, int goEntry) {
+    public static void place(SpellEngine engine, Unit caster, int goEntry) {
         if (caster == null || goEntry <= 0) {
             return;
         }

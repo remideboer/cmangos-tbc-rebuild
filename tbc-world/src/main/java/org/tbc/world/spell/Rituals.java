@@ -14,6 +14,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.TriggerEffects;
 import org.tbc.world.world.Broadcaster;
 
 import java.util.HashMap;
@@ -114,7 +115,7 @@ public final class Rituals {
         SpellInfo portal = e.info(by.misc());
         return portal != null && caster instanceof Player && dataOf(e, portal.misc()) != null
                 ? e.rules.triggered.cast(e, caster, caster, portal, nowMs)
-                : e.triggerRitualOfSummoning(caster, target, by.misc());
+                : TriggerEffects.triggerRitualOfSummoning(e, caster, target, by.misc());
     }
 
     /** Spell::CheckCast of Ritual of Summoning: somebody of the group is selected. */
@@ -310,7 +311,7 @@ public final class Rituals {
         p.offerSummon(caster.guid, caster.mapId, caster.x, caster.y, caster.z,
                 nowMs + SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS);
         Broadcaster.toPlayer(p, Opcodes.SMSG_SUMMON_REQUEST,
-                SpellEngine.encodeSummonRequest(caster, SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS));
+                SpellMiscPackets.encodeSummonRequest(caster, SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS));
     }
 
     /** The object that a spell of {@code caster} places instead of {@code entry}. RitualOfSoulsDummy. */

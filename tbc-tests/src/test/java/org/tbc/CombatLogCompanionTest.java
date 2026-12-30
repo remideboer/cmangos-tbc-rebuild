@@ -15,6 +15,7 @@ import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -242,7 +243,7 @@ class CombatLogCompanionTest {
         WowClientDouble mageClient = login(world, ACC, "Mage", 1, Player.CLASS_MAGE);
         Player mage = mageClient.session().player();
         world.spells.bindEffectMap(world.map(mage.mapId, mage.instanceId));
-        world.spells.summon(mage, 4277);
+        SummonEffects.summon(world.spells, mage, 4277);
         Creature guardian = mage.lastSummon();
         assertNotNull(guardian);
         assertTrue(world.map(mage.mapId, mage.instanceId).creatures.containsKey(guardian.guid),

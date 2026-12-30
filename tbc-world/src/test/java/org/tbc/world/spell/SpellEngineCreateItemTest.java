@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.ItemEffects;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -42,7 +43,7 @@ class SpellEngineCreateItemTest {
         p.guid = 1;
         List<Integer> ops = new ArrayList<>();
         Map<Integer, byte[]> last = new HashMap<>();
-        Item it = eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, 2, 7, (op, pay) -> {
+        Item it = ItemEffects.createItem(eng, p, Content.ITEM_WORN_SHORTSWORD, 2, 7, (op, pay) -> {
             ops.add(op);
             last.put(op, pay);
         });
@@ -66,15 +67,15 @@ class SpellEngineCreateItemTest {
     @Test
     void createItemWhenInvalidOrBagFullShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        assertNull(eng.createItem(null, Content.ITEM_WORN_SHORTSWORD, 1, 1));
+        assertNull(ItemEffects.createItem(eng, null, Content.ITEM_WORN_SHORTSWORD, 1, 1));
         Creature c = new Creature();
-        assertNull(eng.createItem(c, Content.ITEM_WORN_SHORTSWORD, 1, 1));
+        assertNull(ItemEffects.createItem(eng, c, Content.ITEM_WORN_SHORTSWORD, 1, 1));
         Player p = new Player();
         p.guid = 1;
-        assertNull(eng.createItem(p, 0, 1, 1));
-        assertNull(eng.createItem(p, -1, 1, 1));
-        assertNull(eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, 0, 1));
-        assertNull(eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, -1, 1));
+        assertNull(ItemEffects.createItem(eng, p, 0, 1, 1));
+        assertNull(ItemEffects.createItem(eng, p, -1, 1, 1));
+        assertNull(ItemEffects.createItem(eng, p, Content.ITEM_WORN_SHORTSWORD, 0, 1));
+        assertNull(ItemEffects.createItem(eng, p, Content.ITEM_WORN_SHORTSWORD, -1, 1));
         // guid 0 uses nextItemGuid from wiring (unique lows); only fail when supplier absent.
         assertEquals(0, p.items.size());
         assertEquals(0, eng.apply(p, c, new SpellEngine.SpellInfo(
@@ -86,6 +87,6 @@ class SpellEngineCreateItemTest {
             it.slot = s;
             p.items.put((int) it.guid, it);
         }
-        assertNull(eng.createItem(p, Content.ITEM_WORN_SHORTSWORD, 1, 999));
+        assertNull(ItemEffects.createItem(eng, p, Content.ITEM_WORN_SHORTSWORD, 1, 999));
     }
 }

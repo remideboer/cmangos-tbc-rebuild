@@ -6,6 +6,7 @@ import org.tbc.world.content.SkillRanks;
 import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.effects.LearningEffects;
 
 /** Spells that a quest, a recipe or a trainer's spell teaches. CMaNGOS Spell::EffectLearnSpell, Player::learnSpell. */
 public final class Learning {
@@ -23,7 +24,7 @@ public final class Learning {
             return;
         }
         SkillLineAbility catalog = e.wiring().skillLineAbilities();
-        e.learnSpell(p, spell);
+        LearningEffects.learnSpell(e, p, spell);
         if (p.session != null) {
             SpellBook.sendLearned(p, catalog, spell, p.session::send);
         }

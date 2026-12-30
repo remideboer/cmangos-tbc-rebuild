@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.ThreatEffects;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -94,7 +95,7 @@ public final class Aftermath {
         } else if (id == PAIN_SUPPRESSION && map != null) {
             for (Creature c : map.creatures.values()) {
                 if (c.threatManager.contains(target.guid)) {
-                    e.modifyThreatPercent(target, c, PAIN_SUPPRESSION_THREAT);
+                    ThreatEffects.modifyThreatPercent(target, c, PAIN_SUPPRESSION_THREAT);
                 }
             }
         }

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.TriggerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -39,7 +40,7 @@ class SpellEngineTriggerSpell2Test {
         assertEquals(0, eng.apply(caster, target, new SpellEngine.SpellInfo(
                 698, SpellEngine.EFFECT_TRIGGER_SPELL_2, 0, 0, 0, 0, 0, 0f, 0)));
         assertEquals(hp, target.health());
-        assertEquals(0, eng.triggerRitualOfSummoning(null, target, SpellEngine.FIREBALL));
-        assertEquals(0, eng.triggerRitualOfSummoning(caster, null, SpellEngine.FIREBALL));
+        assertEquals(0, TriggerEffects.triggerRitualOfSummoning(eng, null, target, SpellEngine.FIREBALL));
+        assertEquals(0, TriggerEffects.triggerRitualOfSummoning(eng, caster, null, SpellEngine.FIREBALL));
     }
 }

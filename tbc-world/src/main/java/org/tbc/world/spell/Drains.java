@@ -88,7 +88,7 @@ public final class Drains {
             return 0;
         }
         int before = target.health();
-        int dealt = e.applySchoolOrWeaponDamage(caster, target, asDamage(sp));
+        int dealt = DirectDamage.deal(e, caster, target, asDamage(sp));
         int gain = caster.alive() ? (int) (Math.min(before, dealt) * factor(e, caster, sp, 1.0)) : 0;
         if (gain > 0) {
             caster.setHealth(caster.health() + gain);

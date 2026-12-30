@@ -29,7 +29,7 @@ class SpellEngineSummonPlayerTest {
         assertEquals(-9465f, target.summonX, 0.01f);
         assertEquals(16f, target.summonY, 0.01f);
         assertEquals(57f, target.summonZ, 0.01f);
-        WowBuffer b = new WowBuffer(SpellEngine.encodeSummonRequest(caster, SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodeSummonRequest(caster, SpellEngine.MAX_PLAYER_SUMMON_DELAY_MS));
         assertEquals(10, b.getU64());
         assertEquals(12, b.getU32());
         assertEquals(120_000, b.getU32());

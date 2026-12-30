@@ -27,7 +27,7 @@ import java.util.function.LongSupplier;
  * <p>Works with: {@link SpellEngine} (calls it for the effect), {@link ItemStore} (room in the bags),
  * {@link StoredItemAnnounce} (the message), {@link SpellReagents} (checks first whether the result fits).
  */
-final class SpellCreateItem {
+public final class SpellCreateItem {
     private SpellCreateItem() {}
 
     static int amount(SpellEngine.SpellInfo sp) {
@@ -52,7 +52,7 @@ final class SpellCreateItem {
         }
     }
 
-    static Item create(Unit target, int itemId, int count, long itemGuid, BiConsumer<Integer, byte[]> send,
+    public static Item create(Unit target, int itemId, int count, long itemGuid, BiConsumer<Integer, byte[]> send,
                        ObjectMgr mgr, LongSupplier nextGuid) {
         if (!(target instanceof Player p) || itemId <= 0 || count <= 0) {
             return null;

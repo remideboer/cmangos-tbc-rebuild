@@ -39,7 +39,7 @@ public final class ChargeMove {
     }
 
     /** The server stands at the end point at once; clients see the run. */
-    static void run(SpellEngine engine, Unit caster, Unit target) {
+    public static void run(SpellEngine engine, Unit caster, Unit target) {
         if (caster == null || target == null) {
             return;
         }

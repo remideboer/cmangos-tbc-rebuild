@@ -73,7 +73,7 @@ public final class SpellDispel {
                 && e.rules.auraTargets.positive(a.spellId()), new ArrayList<>())) {
             Unit.Aura taken = before.stream().filter(a -> a.spellId() == spell).findFirst().orElseThrow();
             take(e, target, spell);
-            send.accept(Opcodes.SMSG_SPELLSTEALLOG, SpellEngine.encodeSpellStealLog(target, thief, sp.id(), spell));
+            send.accept(Opcodes.SMSG_SPELLSTEALLOG, SpellMiscPackets.encodeSpellStealLog(target, thief, sp.id(), spell));
             give(e, thief, taken, nowMs);
         }
     }

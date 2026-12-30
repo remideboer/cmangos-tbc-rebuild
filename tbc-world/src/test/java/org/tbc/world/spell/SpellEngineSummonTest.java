@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -41,8 +42,8 @@ class SpellEngineSummonTest {
                 126, SpellEngine.EFFECT_SUMMON, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.lastSummon());
-        eng.summon(null, 4277);
-        eng.summon(p, 0);
+        SummonEffects.summon(eng, null, 4277);
+        SummonEffects.summon(eng, p, 0);
         assertNull(p.lastSummon());
     }
 }

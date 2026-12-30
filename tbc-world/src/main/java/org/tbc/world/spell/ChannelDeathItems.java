@@ -4,6 +4,7 @@ import org.tbc.world.combat.XpFormulas;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.spell.effects.ItemEffects;
 
 /**
  * A spell that gives an item when its target dies during it, such as Drain Soul with its Soul Shard (CMaNGOS
@@ -42,7 +43,7 @@ public final class ChannelDeathItems {
                     continue;
                 }
             }
-            if (eng.createItem(p, cdi.itemId(), cdi.count(), 0L, p.session == null ? null : p.session::send) != null) {
+            if (ItemEffects.createItem(eng, p, cdi.itemId(), cdi.count(), 0L, p.session == null ? null : p.session::send) != null) {
                 granted++;
             }
         }

@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -44,8 +45,8 @@ class SpellEngineTransDoorTest {
                 724, SpellEngine.EFFECT_TRANS_DOOR, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.lastTransmittedObject());
-        eng.transmitted(null, 181102);
-        eng.transmitted(p, 0);
+        SummonEffects.transmitted(eng, null, 181102);
+        SummonEffects.transmitted(eng, p, 0);
         assertNull(p.lastTransmittedObject());
     }
 }

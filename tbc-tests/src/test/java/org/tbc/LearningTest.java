@@ -19,6 +19,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.spell.Learning;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.effects.LearningEffects;
 
 /** TP-SL34-817 to 820: recipes, trainers and quests teach, and a rank in a profession raises what one can reach. */
 class LearningTest extends NpcScriptFixture {
@@ -151,7 +152,7 @@ class LearningTest extends NpcScriptFixture {
         assertEquals(FIRST_AID_ARTISAN_RANK, firstWord(Opcodes.SMSG_LEARNED_SPELL));
         assertEquals(225, p.skillValue(Content.SKILL_FIRST_AID));
         assertEquals(300, p.skillMax(Content.SKILL_FIRST_AID));
-        world.spells.skillStep(p, Content.SKILL_FIRST_AID, 5);
+        LearningEffects.skillStep(p, Content.SKILL_FIRST_AID, 5);
         assertEquals(225, p.skillValue(Content.SKILL_FIRST_AID));
         assertEquals(375, p.skillMax(Content.SKILL_FIRST_AID));
     }

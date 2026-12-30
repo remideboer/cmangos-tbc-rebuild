@@ -19,6 +19,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.PetCare;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.effects.PetEffects;
 import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
 
@@ -348,7 +349,7 @@ class HunterPetCareTest extends NpcScriptFixture {
         wild.level = LEVEL;
         client.clear();
         world.spells.bindEffectMap(map);
-        world.spells.tameCreature(p, wild);
+        PetEffects.tameCreature(world.spells, p, wild);
         boar = map.creatures.get(p.pet.guid);
         assertEquals(9, boar.getInt(UpdateFields.UNIT_TRAINING_POINTS), "it knows more than it has points for");
         assertTrue(p.spells.contains(TEACH_ARMOR), "a passive spell is seen at once");
@@ -411,7 +412,7 @@ class HunterPetCareTest extends NpcScriptFixture {
         Creature wild = place(BOAR, 3);
         wild.level = LEVEL;
         world.spells.bindEffectMap(map);
-        world.spells.tameCreature(p, wild);
+        PetEffects.tameCreature(world.spells, p, wild);
         return map.creatures.get(p.pet.guid);
     }
 

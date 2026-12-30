@@ -32,7 +32,7 @@ class CompanionSpellCritTest {
 
     private static int healed(SpellEngine spells, Creature body, SpellEngine.SpellInfo mend) {
         body.setHealth(1);
-        spells.applyHeal(body, body, mend);
+        DirectHeal.heal(spells, body, body, mend);
         return body.health() - 1;
     }
 }

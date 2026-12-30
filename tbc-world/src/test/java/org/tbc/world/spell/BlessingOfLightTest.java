@@ -51,7 +51,7 @@ class BlessingOfLightTest {
 
     private int heal(int id) {
         target.setHealth(1_000);
-        spells.applyHeal(healer, target, new SpellInfo(id, SpellEngine.EFFECT_HEAL, 0, 2, 0, 1_000, 1_000, 40f, 0, 0,
+        DirectHeal.heal(spells, healer, target, new SpellInfo(id, SpellEngine.EFFECT_HEAL, 0, 2, 0, 1_000, 1_000, 40f, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0.5f, 0f, 0, 0));
         return target.health() - 1_000;
     }

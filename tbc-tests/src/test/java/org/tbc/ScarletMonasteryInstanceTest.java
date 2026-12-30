@@ -27,6 +27,7 @@ import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellScriptTargets;
+import org.tbc.world.spell.effects.ItemEffects;
 import org.tbc.world.world.World;
 
 import java.nio.file.Files;
@@ -610,7 +611,7 @@ class ScarletMonasteryInstanceTest {
         sword.subClass = 8;
         sword.inventoryType = 17;
         world.objectMgr.items.put(ASHBRINGER, sword);
-        world.spells.createItem(p, ASHBRINGER, 1, 0L, client.session()::send);
+        ItemEffects.createItem(world.spells, p, ASHBRINGER, 1, 0L, client.session()::send);
     }
 
     private void draw(int entry) {

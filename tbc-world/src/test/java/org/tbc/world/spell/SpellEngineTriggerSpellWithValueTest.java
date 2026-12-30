@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.TriggerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,7 +43,7 @@ class SpellEngineTriggerSpellWithValueTest {
                 33076, SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL));
         assertEquals(10, catalog);
         assertEquals(40, target.health());
-        assertEquals(0, eng.triggerSpellWithValue(null, target, SpellEngine.FIREBALL, 1));
-        assertEquals(0, eng.triggerSpellWithValue(caster, target, 0, 1));
+        assertEquals(0, TriggerEffects.triggerSpellWithValue(eng, null, target, SpellEngine.FIREBALL, 1));
+        assertEquals(0, TriggerEffects.triggerSpellWithValue(eng, caster, target, 0, 1));
     }
 }

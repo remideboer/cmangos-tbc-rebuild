@@ -15,7 +15,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
 
 /**
@@ -27,7 +26,7 @@ import java.util.function.BiConsumer;
  * the map), {@link PetCare} (a new pet has to get used to its owner), {@code HunterBeastControl} (the numbers of its
  * spells).
  */
-final class HunterTame {
+public final class HunterTame {
     static final int TAME_BEAST = 1515;
     static final int TAME_BEAST_TRIGGER = 13481;
     static final int TAME_DURATION_MS = 20_000;
@@ -203,7 +202,7 @@ final class HunterTame {
      * Effect 55. When ObjectMgr is present, run TAMECREATURE CheckCast and send
      * {@code SMSG_PET_TAME_FAILURE}. Domain unit tests with no catalog keep the previous apply.
      */
-    static void complete(SpellEngine engine, Unit caster, Unit target) {
+    public static void complete(SpellEngine engine, Unit caster, Unit target) {
         if (!(caster instanceof Player hunter)) {
             return;
         }
@@ -267,7 +266,7 @@ final class HunterTame {
     }
 
     /** Hunter keeps the saved pet; warlock / summon pets despawn. */
-    static void dismiss(SpellEngine engine, Player owner) {
+    public static void dismiss(SpellEngine engine, Player owner) {
         Pet pet = owner.controlledPet();
         if (pet.enslaved) {
             Enslaving.letGo(engine, owner, pet);
@@ -282,7 +281,7 @@ final class HunterTame {
     }
 
     /** The next demon takes the place of the first. A companion stands apart from that. */
-    static void makeRoom(SpellEngine engine, Player owner) {
+    public static void makeRoom(SpellEngine engine, Player owner) {
         unsummonKeep(engine, owner);
     }
 
@@ -316,7 +315,7 @@ final class HunterTame {
     }
 
     /** CMaNGOS hunter EffectSummonPet → LoadPetFromDB of the current saved pet. */
-    static void resummon(SpellEngine engine, Player hunter) {
+    public static void resummon(SpellEngine engine, Player hunter) {
         Pet pet = hunter == null ? null : hunter.ownPet();
         if (pet == null || pet.summoned) {
             return;
@@ -326,7 +325,7 @@ final class HunterTame {
     }
 
     /** CMaNGOS EffectSummonDeadPet: the beast stands up beside its hunter with a part of its health. */
-    static void revive(SpellEngine engine, Unit caster, int healthPct) {
+    public static void revive(SpellEngine engine, Unit caster, int healthPct) {
         Pet pet = caster instanceof Player p ? p.ownPet() : null;
         if (!(caster instanceof Player hunter) || pet == null || pet.summoned && pet.alive) {
             return;

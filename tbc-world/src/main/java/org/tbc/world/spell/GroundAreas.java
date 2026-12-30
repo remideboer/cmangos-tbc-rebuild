@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AreaTargets.Point;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -133,13 +134,13 @@ public final class GroundAreas {
         int index = extras == null ? 0 : Math.max(0, extras.indexOf(effect) + 1);
         float radius = row == null ? 0f : SpellMods.radius(caster, effect.id(), row.radius()[index]);
         if (spell == null || row == null || e.effectMap == null || nowMs <= 0) {
-            e.persistentAreaAura(caster, effect.id(), at.x(), at.y(), at.z(), radius);
+            SummonEffects.persistentAreaAura(caster, effect.id(), at.x(), at.y(), at.z(), radius);
             return;
         }
         // Hurricane and Frost Trap have two effects on the same patch.
         Area area = areas.stream().filter(a -> a.by(caster, spell.id()) && a.placedMs == nowMs).findFirst().orElse(null);
         if (area == null) {
-            e.persistentAreaAura(caster, spell.id(), at.x(), at.y(), at.z(), radius);
+            SummonEffects.persistentAreaAura(caster, spell.id(), at.x(), at.y(), at.z(), radius);
             DynamicObject patch = caster.lastDynObject();
             patch.guid = Guid.HIGH_DYNAMICOBJECT | nextGuid.incrementAndGet();
             patch.setInt(UpdateFields.DYNAMICOBJECT_CASTTIME, (int) nowMs);

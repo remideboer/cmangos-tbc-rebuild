@@ -5,6 +5,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PetEffects;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -21,7 +23,7 @@ class SpellEnginePetBodyTest {
         p.guid = 11;
         p.faction = 1;
         p.relocate(1f, 2f, 3f, 0f);
-        eng.summon(p, 4277);
+        SummonEffects.summon(eng, p, 4277);
         Creature g = p.lastSummon();
         assertNotNull(g);
         assertTrue(map.creatures.containsKey(g.guid));
@@ -38,7 +40,7 @@ class SpellEnginePetBodyTest {
         lock.guid = 22;
         lock.faction = 1;
         lock.relocate(0f, 0f, 0f, 0f);
-        eng.summonPet(lock, 416);
+        PetEffects.summonPet(eng, lock, 416);
         assertNotNull(lock.pet);
         assertTrue(lock.pet.guid != 0);
         Creature body = map.creatures.get(lock.pet.guid);

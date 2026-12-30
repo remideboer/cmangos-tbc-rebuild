@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,7 +24,7 @@ class SpellEnginePullTowardsDestTest {
         SpellEngine.SpellInfo hole = new SpellEngine.SpellInfo(
                 46230, SpellEngine.EFFECT_PULL_TOWARDS_DEST, 0, 0, 0, 0, 0, 0f, 150);
         eng.apply(caster, target, hole);
-        byte[] payload = SpellEngine.encodeMoveKnockBack(target, 1);
+        byte[] payload = SpellMiscPackets.encodeMoveKnockBack(target, 1);
         WowBuffer b = new WowBuffer(payload);
         assertEquals(5, b.getPackedGuid());
         assertEquals(1, b.getU32());
@@ -31,7 +32,7 @@ class SpellEnginePullTowardsDestTest {
         assertEquals(0f, b.getFloat(), 0.01f);
         assertEquals(15f, b.getFloat(), 0.01f);
         float time = 10f / 15f;
-        float speedZ = (8f + 0.5f * time * time * SpellEngine.MOVEMENT_GRAVITY) / time;
+        float speedZ = (8f + 0.5f * time * time * MovementEffects.MOVEMENT_GRAVITY) / time;
         assertEquals(-speedZ, b.getFloat(), 0.01f);
         assertEquals(Opcodes.SMSG_MOVE_KNOCK_BACK, 0x0EF);
     }
@@ -47,9 +48,9 @@ class SpellEnginePullTowardsDestTest {
         SpellEngine.SpellInfo hole = new SpellEngine.SpellInfo(
                 46230, SpellEngine.EFFECT_PULL_TOWARDS_DEST, 0, 0, 0, 0, 0, 0f, 150);
         eng.apply(caster, target, hole);
-        assertEquals(0, SpellEngine.encodeMoveKnockBack(target, 1).length);
+        assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(target, 1).length);
         target.relocate(10f, 0f, 0f, 0f);
         eng.apply(null, target, hole);
-        assertEquals(0, SpellEngine.encodeMoveKnockBack(target, 1).length);
+        assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(target, 1).length);
     }
 }

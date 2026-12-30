@@ -11,6 +11,8 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.ClassScripts;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.ItemEffects;
+import org.tbc.world.spell.effects.ThreatEffects;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -264,7 +266,7 @@ public final class DummySpells {
                 hit(e, caster, target, e.info(pair[0]), nowMs, wire);
             }
         } else if (HEALTHSTONE.containsKey(id)) {
-            e.createItem(p, healthstoneItem(p, id), 1, 0L, wire::own);
+            ItemEffects.createItem(e, p, healthstoneItem(p, id), 1, 0L, wire::own);
         } else if (ShamanWeapons.rockbiter(id)) {
             ShamanWeapons.rockbiter(e, p, id, nowMs, wire);
         } else if (ItemUses.handles(id)) {
@@ -396,7 +398,7 @@ public final class DummySpells {
         }
         for (Creature c : e.effectMap.creatures.values()) {
             if (c.alive() && body.distance2d(c) <= SOULSHATTER_RANGE && c.threatManager.contains(body.guid)) {
-                e.modifyThreatPercent(body, c, -50);
+                ThreatEffects.modifyThreatPercent(body, c, -50);
             }
         }
     }
@@ -511,7 +513,7 @@ public final class DummySpells {
         int outerAbsorb = e.lastAbsorb;
         e.lastAbsorb = 0;
         boolean outerCrit = e.rules.traits.takeCrit();
-        int dealt = e.rules.resists.whole(e, body, target, nested) ? 0 : e.applySchoolOrWeaponDamage(body, target, nested);
+        int dealt = e.rules.resists.whole(e, body, target, nested) ? 0 : DirectDamage.deal(e, body, target, nested);
         int absorbed = e.lastAbsorb;
         e.lastAbsorb = outerAbsorb;
         boolean crit = e.rules.traits.takeCrit();
@@ -531,7 +533,7 @@ public final class DummySpells {
             return;
         }
         var before = target.heals.mark();
-        e.applyHeal(body, target, nested);
+        DirectHeal.heal(e, body, target, nested);
         wire.toSet(Opcodes.SMSG_SPELLHEALLOG,
                 e.encodeHealLog(target.guid, body.guid, nested.id(), target.heals.since(before),
                         target.heals.critSince(before)));

@@ -7,6 +7,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.spell.effects.TriggerEffects;
 import org.tbc.world.training.FreeEquipment;
 
 import java.util.function.BiConsumer;
@@ -280,7 +281,7 @@ final class PeriodicAuraTicks {
             return;
         }
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
-        eng.triggerSpellWithValue(caster, target, triggerId, amount);
+        TriggerEffects.triggerSpellWithValue(eng, caster, target, triggerId, amount);
     }
 
     /**

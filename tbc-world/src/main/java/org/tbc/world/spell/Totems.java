@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.UnitEffects;
 import org.tbc.world.world.Broadcaster;
 
 import java.sql.Connection;
@@ -290,7 +291,7 @@ public final class Totems {
 
     private static void energize(SpellEngine e, Unit from, Unit to, int spell, int mana) {
         int before = to.getInt(UpdateFields.UNIT_FIELD_POWER1);
-        e.energize(to, mana, Player.POWER_MANA);
+        UnitEffects.energize(to, mana, Player.POWER_MANA);
         int gained = to.getInt(UpdateFields.UNIT_FIELD_POWER1) - before;
         if (gained > 0 && e.effectMap != null) {
             var send = Broadcaster.messageToSetSink(e.effectMap, from, to, GameMap.VISIBILITY);

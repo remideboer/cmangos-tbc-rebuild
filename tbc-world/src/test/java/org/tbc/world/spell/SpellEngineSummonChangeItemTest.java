@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.ItemEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -45,8 +46,8 @@ class SpellEngineSummonChangeItemTest {
                 21180, SpellEngine.EFFECT_SUMMON_CHANGE_ITEM, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(caster, caster, none);
         assertEquals(Content.ITEM_WORN_SHORTSWORD, old.entry);
-        eng.summonChangeItem(null, old, 17223);
-        eng.summonChangeItem(caster, null, 17223);
+        ItemEffects.summonChangeItem(null, old, 17223);
+        ItemEffects.summonChangeItem(caster, null, 17223);
         assertEquals(Content.ITEM_WORN_SHORTSWORD, old.entry);
     }
 }

@@ -6,6 +6,7 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PlayerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -37,7 +38,7 @@ class SpellEngineDuelTest {
         assertEquals(0f, flag.y, 0.01f);
         assertEquals(target, caster.duelOpponent);
         assertEquals(caster, target.duelOpponent);
-        WowBuffer b = new WowBuffer(SpellEngine.encodeDuelRequested(flag.guid, caster.guid));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodeDuelRequested(flag.guid, caster.guid));
         assertEquals(flag.guid, b.getU64());
         assertEquals(caster.guid, b.getU64());
         assertEquals(Opcodes.SMSG_DUEL_REQUESTED, 0x167);
@@ -68,7 +69,7 @@ class SpellEngineDuelTest {
         busy.duelOpponent = new Player();
         eng.apply(caster, busy, duel);
         assertNull(caster.duelOpponent);
-        eng.duel(null, target, 21680);
-        eng.duel(caster, null, 21680);
+        PlayerEffects.duel(null, target, 21680);
+        PlayerEffects.duel(caster, null, 21680);
     }
 }

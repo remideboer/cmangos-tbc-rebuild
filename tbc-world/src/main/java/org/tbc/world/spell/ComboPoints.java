@@ -20,7 +20,7 @@ import java.util.Map;
  * <p>Works with: {@link SpellEngine} (asks it at a cast), {@link Aftermath} (points after a landing),
  * {@link SpellMods} (talents), {@link PowerBars} (energy that comes back).
  */
-final class ComboPoints {
+public final class ComboPoints {
     /** SpellDefines.h SPELL_ATTR_EX_FINISHING_MOVE_DAMAGE. */
     static final int FINISHING_MOVE_DAMAGE = 0x00100000;
     /** SpellDefines.h SPELL_ATTR_EX_FINISHING_MOVE_DURATION. */
@@ -243,7 +243,7 @@ final class ComboPoints {
     }
 
     /** The points of a companion belong to the character it stands for. */
-    static void add(Unit caster, Unit target, int count) {
+    public static void add(Unit caster, Unit target, int count) {
         Player p = caster == null ? null : Procs.character(caster);
         if (p != null && target != null && count > 0) {
             p.addComboPoints(target, count);

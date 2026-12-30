@@ -25,6 +25,7 @@ import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.spell.effects.SummonEffects;
 
 /**
  * The rules around {@link SpellEngine} in one place: one object for each subject, such as immunity, channels or
@@ -261,7 +262,7 @@ public final class SpellRules {
         if (caster instanceof Player p && fishing.cast(engine, p, sp, nowMs) || rituals.begin(engine, caster, sp, nowMs)) {
             return;
         }
-        engine.transmitted(caster, Rituals.objectFor(caster, sp.misc()));
+        SummonEffects.transmitted(engine, caster, Rituals.objectFor(caster, sp.misc()));
         if (caster != null && engine.effectMap != null && sp.durationMs() > 0
                 && caster.lastTransmittedObject() != null) {
             objects.keep(caster.lastTransmittedObject(), engine.effectMap, nowMs + sp.durationMs());

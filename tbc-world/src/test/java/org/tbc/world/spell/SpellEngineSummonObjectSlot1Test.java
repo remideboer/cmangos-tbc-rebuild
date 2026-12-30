@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -39,7 +40,7 @@ class SpellEngineSummonObjectSlot1Test {
         assertEquals(30f, go.z, 0.01f);
         assertEquals(go.guid, hunter.lastTotemCreatedGuid());
         assertEquals(0, hunter.lastTotemCreatedSlot());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeTotemCreated(hunter.lastTotemCreatedSlot(), go.guid));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodeTotemCreated(hunter.lastTotemCreatedSlot(), go.guid));
         assertEquals(0, b.getU8());
         assertEquals(go.guid, b.getU64());
         assertEquals(0, b.getU32());
@@ -67,10 +68,10 @@ class SpellEngineSummonObjectSlot1Test {
         eng.apply(npc, npc, trap);
         assertNotNull(npc.objectSlot(0));
         assertEquals(2561, npc.objectSlot(0).entry);
-        eng.summonObjectSlot(null, 0, 2561);
-        eng.summonObjectSlot(hunter, -1, 2561);
-        eng.summonObjectSlot(hunter, 4, 2561);
-        eng.summonObjectSlot(hunter, 0, 0);
+        SummonEffects.summonObjectSlot(null, 0, 2561);
+        SummonEffects.summonObjectSlot(hunter, -1, 2561);
+        SummonEffects.summonObjectSlot(hunter, 4, 2561);
+        SummonEffects.summonObjectSlot(hunter, 0, 0);
         assertNull(hunter.objectSlot(0));
     }
 

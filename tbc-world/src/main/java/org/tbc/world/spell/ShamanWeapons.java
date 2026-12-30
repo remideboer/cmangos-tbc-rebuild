@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.ItemEffects;
 
 import java.util.List;
 import java.util.Map;
@@ -73,7 +74,7 @@ final class ShamanWeapons {
         for (int slot : new int[] {Player.EQUIPMENT_SLOT_MAINHAND, Player.EQUIPMENT_SLOT_OFFHAND}) {
             Item weapon = p.usable(slot);
             if (enchant != null && weapon != null && weapon.itemClass == Player.ITEM_CLASS_WEAPON) {
-                e.enchantItemTemporary(p, weapon, enchant.misc());
+                ItemEffects.enchantItemTemporary(p, weapon, enchant.misc());
                 WeaponEnchants.started(p, weapon, enchant, nowMs, wire == null ? null : wire::own);
             }
         }

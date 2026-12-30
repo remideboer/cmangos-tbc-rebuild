@@ -22,7 +22,7 @@ class SpellEngineLeapBackTest {
         SpellEngine.SpellInfo jump = new SpellEngine.SpellInfo(
                 40622, SpellEngine.EFFECT_LEAP_BACK, 0, 0, 0, -350, -350, 0f, 100);
         eng.apply(caster, caster, jump);
-        byte[] payload = SpellEngine.encodeMoveKnockBack(caster, 1);
+        byte[] payload = SpellMiscPackets.encodeMoveKnockBack(caster, 1);
         WowBuffer b = new WowBuffer(payload);
         assertEquals(5, b.getPackedGuid());
         assertEquals(1, b.getU32());
@@ -42,6 +42,6 @@ class SpellEngineLeapBackTest {
         SpellEngine.SpellInfo jump = new SpellEngine.SpellInfo(
                 40622, SpellEngine.EFFECT_LEAP_BACK, 0, 0, 0, -350, -350, 0f, 100);
         eng.apply(caster, caster, jump);
-        assertEquals(0, SpellEngine.encodeMoveKnockBack(caster, 1).length);
+        assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(caster, 1).length);
     }
 }

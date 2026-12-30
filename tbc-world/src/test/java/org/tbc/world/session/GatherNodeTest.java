@@ -11,6 +11,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.GameObjectUse;
+import org.tbc.world.spell.Locks;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
@@ -44,7 +45,7 @@ class GatherNodeTest {
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
-                0, 0, SpellEngine.LOCKTYPE_HERBALISM, 0, 0);
+                0, 0, Locks.LOCKTYPE_HERBALISM, 0, 0);
         float ox = p.x;
         float oy = p.y;
         p.relocate(20000f, 20000f, 50f, 0f);
@@ -108,7 +109,7 @@ class GatherNodeTest {
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
-                0, 0, SpellEngine.LOCKTYPE_HERBALISM, 0, 0);
+                0, 0, Locks.LOCKTYPE_HERBALISM, 0, 0);
         int[] data = new int[24];
         data[1] = LOOT_ID;
         data[3] = 1;

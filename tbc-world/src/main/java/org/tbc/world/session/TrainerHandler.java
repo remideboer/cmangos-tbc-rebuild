@@ -18,6 +18,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Learning;
+import org.tbc.world.spell.effects.LearningEffects;
 import org.tbc.world.training.PrimaryProfessions;
 import org.tbc.world.world.World;
 import org.tbc.world.training.FreeEquipment;
@@ -347,7 +348,7 @@ public final class TrainerHandler {
             p.spells.add(spell);
         }
         if (world != null && world.spells != null) {
-            world.spells.learnSpell(p, spell);
+            LearningEffects.learnSpell(world.spells, p, spell);
         }
         if (row.primaryProfessionFirstRank()) {
             int skill = skillForProfessionSpell(spell);

@@ -26,7 +26,7 @@ class SpellEngineOpenLockItemTest {
         eng.apply(caster, new Creature(), opening);
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, crate.flags & Content.ITEM_DYNFLAG_UNLOCKED);
         assertEquals(10, caster.lastOpenLockLootGuid());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeOpenLockLoot(crate.guid));
+        WowBuffer b = new WowBuffer(SpellLootPackets.encodeOpenLockLoot(crate.guid));
         assertEquals(10, b.getU64());
         assertEquals(2, b.getU8());
         assertEquals(0, b.getU32());

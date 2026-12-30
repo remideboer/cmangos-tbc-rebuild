@@ -43,7 +43,7 @@ public final class Gathering {
         if (targets.gameObjectGuid == 0 || !Locks.opens(sp)) {
             return false;
         }
-        int skill = SpellEngine.skillForLockType(sp.misc());
+        int skill = Locks.skillForLockType(sp.misc());
         boolean gather = skill == Content.SKILL_HERBALISM || skill == Content.SKILL_MINING;
         GameObject go = map.gameObjects.get(targets.gameObjectGuid);
         if (go == null || !go.spawned) {
@@ -65,7 +65,7 @@ public final class Gathering {
     /** Spell::EffectOpenLock on an object: skill once per spawn, then the loot window of a chest. */
     static void opened(World world, Player p, GameObject go, SpellEngine.SpellInfo sp, boolean byKey,
                        BiConsumer<Integer, byte[]> send) {
-        int skill = byKey ? 0 : SpellEngine.skillForLockType(sp.misc());
+        int skill = byKey ? 0 : Locks.skillForLockType(sp.misc());
         if (skill != 0 && p.skillValue(skill) > 0 && go.gatherSkilled.add(p.guid)) {
             int lock = Locks.lockId(world.objectMgr, go);
             p.updateGatherSkill(skill, p.skillValue(skill), world.spells.rules.locks.required(lock, sp.misc()), 1,

@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PetEffects;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -81,7 +82,7 @@ class SpellEngineTameCreatureTest {
         eng.apply(hunter, none, tame);
         assertNull(hunter.pet);
         assertEquals(40, none.health());
-        eng.tameCreature(null, beast);
-        eng.tameCreature(hunter, null);
+        PetEffects.tameCreature(eng, null, beast);
+        PetEffects.tameCreature(eng, hunter, null);
     }
 }

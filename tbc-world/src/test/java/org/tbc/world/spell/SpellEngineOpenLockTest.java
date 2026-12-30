@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,7 +27,7 @@ class SpellEngineOpenLockTest {
         eng.apply(caster, new Creature(), opening);
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, crate.flags & Content.ITEM_DYNFLAG_UNLOCKED);
         assertEquals(9, caster.lastOpenLockLootGuid());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeOpenLockLoot(crate.guid));
+        WowBuffer b = new WowBuffer(SpellLootPackets.encodeOpenLockLoot(crate.guid));
         assertEquals(9, b.getU64());
         assertEquals(2, b.getU8());
         assertEquals(0, b.getU32());
@@ -43,7 +44,7 @@ class SpellEngineOpenLockTest {
         caster.items.put(9, herb);
         caster.setSpellItemTarget(herb);
         SpellEngine.SpellInfo opening = new SpellEngine.SpellInfo(
-                2366, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f, SpellEngine.LOCKTYPE_HERBALISM);
+                2366, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f, Locks.LOCKTYPE_HERBALISM);
         eng.apply(caster, new Creature(), opening);
         assertEquals(2, caster.skillValue(Content.SKILL_HERBALISM));
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, herb.flags & Content.ITEM_DYNFLAG_UNLOCKED);
@@ -51,11 +52,11 @@ class SpellEngineOpenLockTest {
 
     @Test
     void skillForLockTypeShouldMapPickMineFishAndUnknown() {
-        assertEquals(Content.SKILL_LOCKPICKING, SpellEngine.skillForLockType(SpellEngine.LOCKTYPE_PICKLOCK));
-        assertEquals(Content.SKILL_MINING, SpellEngine.skillForLockType(SpellEngine.LOCKTYPE_MINING));
-        assertEquals(Content.SKILL_FISHING, SpellEngine.skillForLockType(SpellEngine.LOCKTYPE_FISHING));
-        assertEquals(0, SpellEngine.skillForLockType(0));
-        assertEquals(0, SpellEngine.skillForLockType(99));
+        assertEquals(Content.SKILL_LOCKPICKING, Locks.skillForLockType(Locks.LOCKTYPE_PICKLOCK));
+        assertEquals(Content.SKILL_MINING, Locks.skillForLockType(Locks.LOCKTYPE_MINING));
+        assertEquals(Content.SKILL_FISHING, Locks.skillForLockType(Locks.LOCKTYPE_FISHING));
+        assertEquals(0, Locks.skillForLockType(0));
+        assertEquals(0, Locks.skillForLockType(99));
     }
 
     @Test
@@ -68,8 +69,8 @@ class SpellEngineOpenLockTest {
         assertEquals(0, caster.lastOpenLockLootGuid());
         Item crate = new Item(9, Content.ITEM_DENTED_CRATE);
         eng.apply(new Creature(), new Creature(), opening);
-        eng.openLock(null, crate, 0);
-        eng.openLock(caster, null, 0);
+        LootEffects.openLock(eng, null, crate, 0);
+        LootEffects.openLock(eng, caster, null, 0);
         assertEquals(0, crate.flags);
         assertEquals(0, caster.lastOpenLockLootGuid());
     }

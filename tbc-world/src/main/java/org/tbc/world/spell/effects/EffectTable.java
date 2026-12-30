@@ -9,15 +9,18 @@ import java.util.Set;
 public final class EffectTable {
     private final Map<Integer, EffectHandler> handlers = new HashMap<>();
 
-    /** Every family SpellEngine.apply dispatches through; effects not listed stay in SpellEngine. */
+    /** Every family that SpellEngine.apply dispatches through. */
     public static EffectTable standard() {
         EffectTable t = new EffectTable();
         MovementEffects.register(t);
         ItemEffects.register(t);
+        LootEffects.register(t);
         PetEffects.register(t);
         SummonEffects.register(t);
         PlayerEffects.register(t);
+        LearningEffects.register(t);
         UnitEffects.register(t);
+        ThreatEffects.register(t);
         TriggerEffects.register(t);
         CombatEffects.register(t);
         AuraEffects.register(t);
@@ -31,7 +34,7 @@ public final class EffectTable {
         }
     }
 
-    /** Handler for {@code effect}, or {@code null} when SpellEngine handles it inline. */
+    /** Handler for {@code effect}, or {@code null} when the server does nothing for it. */
     public EffectHandler get(int effect) {
         return handlers.get(effect);
     }

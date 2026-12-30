@@ -21,6 +21,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.persist.ReputationPersist;
 import org.tbc.world.session.TrainerHandler;
 import org.tbc.world.session.TrainerService;
+import org.tbc.world.spell.effects.LearningEffects;
 import org.tbc.world.training.FreeEquipment;
 import org.tbc.world.world.World;
 
@@ -74,7 +75,7 @@ final class TestCharacterBuilder {
         learnSpells();
         if (!spec.untrained()) {
             world.spells.rules.proficiencies.weapons(p, mgr.skillLineAbilities)
-                    .forEach(spell -> world.spells.learnSpell(p, spell));
+                    .forEach(spell -> LearningEffects.learnSpell(world.spells, p, spell));
         }
         world.spells.rules.proficiencies.login(p);
         maximizeSkills();
@@ -106,7 +107,7 @@ final class TestCharacterBuilder {
     private void learnSpells() {
         for (int spell : spec.untaught() ? List.<Integer>of() : questSpells) {
             if (mgr.spellBaseLevel.getOrDefault(spell, 0) <= p.level) {
-                world.spells.learnSpell(p, spell);
+                LearningEffects.learnSpell(world.spells, p, spell);
             }
         }
         for (int spell : spec.spells()) {
@@ -114,7 +115,7 @@ final class TestCharacterBuilder {
             if (world.spells.info(spell) == null && spell != FreeEquipment.WAR_CASTER) {
                 problem("unknown spell " + spell);
             } else {
-                world.spells.learnSpell(p, spell);
+                LearningEffects.learnSpell(world.spells, p, spell);
             }
         }
         Set<TrainerSpell> rows = classTrainerSpells();
@@ -124,7 +125,7 @@ final class TestCharacterBuilder {
             for (TrainerSpell row : rows) {
                 if (row.lessons().stream().allMatch(s -> mgr.skillLineAbilities.fitsClassAndRace(p, s))
                         && TrainerService.state(p, row, mgr) == TrainerHandler.TRAINER_SPELL_GREEN) {
-                    row.lessons().forEach(s -> world.spells.learnSpell(p, s));
+                    row.lessons().forEach(s -> LearningEffects.learnSpell(world.spells, p, s));
                     learned = true;
                 }
             }

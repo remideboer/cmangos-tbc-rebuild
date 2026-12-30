@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.ItemEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -48,7 +49,7 @@ class SpellEngineEnchantHeldItemTest {
         sword.tempEnchant = 124;
         eng.apply(new Creature(), target, flame);
         assertEquals(124, sword.tempEnchant);
-        eng.enchantHeldItem(null, 124);
-        eng.enchantHeldItem(target, 0);
+        ItemEffects.enchantHeldItem(null, 124);
+        ItemEffects.enchantHeldItem(target, 0);
     }
 }

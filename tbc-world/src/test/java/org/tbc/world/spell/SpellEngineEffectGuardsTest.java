@@ -5,6 +5,11 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LearningEffects;
+import org.tbc.world.spell.effects.MovementEffects;
+import org.tbc.world.spell.effects.PlayerEffects;
+import org.tbc.world.spell.effects.ThreatEffects;
+import org.tbc.world.spell.effects.UnitEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,10 +20,10 @@ class SpellEngineEffectGuardsTest {
     @Test
     void instakillAndTeleportWhenNullTargetShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.instakill(null);
+        UnitEffects.instakill(null);
         Player p = livingPlayer();
         p.relocate(1f, 2f, 3f, 0f);
-        eng.teleportUnits(null, 0, 9f, 9f, 9f, 0f);
+        MovementEffects.teleportUnits(null, 0, 9f, 9f, 9f, 0f);
         assertEquals(1f, p.x, 0.01f);
     }
 
@@ -70,17 +75,17 @@ class SpellEngineEffectGuardsTest {
     void addComboPointsWhenNullTargetShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player rogue = new Player();
-        eng.addComboPoints(rogue, null, 2);
+        UnitEffects.addComboPoints(rogue, null, 2);
         assertEquals(0, rogue.comboPoints());
     }
 
     @Test
     void sanctuaryDispelAndDualWieldWhenNullShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.sanctuary(null);
-        eng.dualWield(null);
-        eng.addExtraAttacks(null, 2);
-        eng.pullTowardsDest(null, 1f, 0f, 0f, 150);
+        ThreatEffects.sanctuary(null);
+        LearningEffects.dualWield(null);
+        UnitEffects.addExtraAttacks(null, 2);
+        MovementEffects.pullTowardsDest(null, 1f, 0f, 0f, 150);
     }
 
     @Test
@@ -91,7 +96,7 @@ class SpellEngineEffectGuardsTest {
                 7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
         eng.apply(null, target, ritual);
         assertEquals(0, target.summonerGuid);
-        assertEquals(0, SpellEngine.encodeSummonRequest(null, 1).length);
+        assertEquals(0, SpellMiscPackets.encodeSummonRequest(null, 1).length);
     }
 
     @Test
@@ -178,9 +183,9 @@ class SpellEngineEffectGuardsTest {
     @Test
     void healPctEnergizePctAndMechanicalWhenNullShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.healPct(null, null, null, 50);
-        eng.energizePct(null, 50, 0);
-        eng.healMechanical(null, null, null, 10);
+        UnitEffects.healPct(eng, null, null, null, 50);
+        UnitEffects.energizePct(null, 50, 0);
+        UnitEffects.healMechanical(eng, null, null, null, 10);
         Creature mob = livingCreature();
         mob.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         mob.setPower(10);
@@ -199,21 +204,21 @@ class SpellEngineEffectGuardsTest {
         SpellEngine eng = SpellEngine.alwaysHit();
         Creature target = livingCreature();
         Player caster = livingPlayer();
-        assertEquals(0, eng.weaponPercentDamage(null, target, 150));
-        assertEquals(0, eng.weaponPercentDamage(caster, null, 150));
-        assertEquals(0, eng.weaponPercentDamage(caster, target, 0));
-        eng.distract(null, 0f, 0f);
-        eng.charge(caster, null);
-        eng.pullTowards(caster, null, 300);
+        assertEquals(0, UnitEffects.weaponPercentDamage(null, target, 150));
+        assertEquals(0, UnitEffects.weaponPercentDamage(caster, null, 150));
+        assertEquals(0, UnitEffects.weaponPercentDamage(caster, target, 0));
+        UnitEffects.distract(null, 0f, 0f);
+        MovementEffects.charge(eng, caster, null);
+        MovementEffects.pullTowards(caster, null, 300);
         SpellEngine.SpellInfo jump = new SpellEngine.SpellInfo(
                 40622, SpellEngine.EFFECT_LEAP_BACK, 0, 0, 0, -350, -350, 0f, 100);
         eng.apply(null, caster, jump);
-        eng.leapBack(caster, null, 10f, -35f);
+        MovementEffects.leapBack(caster, null, 10f, -35f);
         SpellEngine.SpellInfo kb = new SpellEngine.SpellInfo(
                 10689, SpellEngine.EFFECT_KNOCK_BACK, 0, 0, 0, 100, 100, 0f, 100);
         eng.apply(null, target, kb);
-        eng.knockBack(caster, null, 10f, 10f);
-        assertEquals(0, SpellEngine.encodeMoveKnockBack(null, 1).length);
+        MovementEffects.knockBack(caster, null, 10f, 10f);
+        assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(null, 1).length);
     }
 
     @Test
@@ -273,7 +278,7 @@ class SpellEngineEffectGuardsTest {
                 6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, focus, eagle);
         assertEquals(0L, p.farSightGuid());
-        eng.addFarsight(null, 8L);
+        PlayerEffects.addFarsight(null, 8L);
         assertEquals(0L, p.farSightGuid());
     }
 

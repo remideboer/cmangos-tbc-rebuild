@@ -4,6 +4,7 @@ import org.tbc.world.entity.DynamicObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -53,8 +54,8 @@ class SpellEnginePersistentAreaAuraTest {
                 10, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, 0, 0, 0, 25, 25, 0f);
         eng.apply(null, p, blizzard);
         assertNull(p.lastDynObject());
-        eng.persistentAreaAura(null, 10, 0f, 0f, 0f, 0f);
-        eng.persistentAreaAura(p, 0, 0f, 0f, 0f, 0f);
+        SummonEffects.persistentAreaAura(null, 10, 0f, 0f, 0f, 0f);
+        SummonEffects.persistentAreaAura(p, 0, 0f, 0f, 0f, 0f);
         assertNull(p.lastDynObject());
     }
 }

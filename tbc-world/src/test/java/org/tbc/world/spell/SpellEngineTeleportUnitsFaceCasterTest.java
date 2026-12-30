@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,7 +50,7 @@ class SpellEngineTeleportUnitsFaceCasterTest {
         eng.apply(caster, npc, summon);
         assertEquals(10f, npc.x, 0.01f);
         assertEquals(-1.5f, npc.o, 0.01f);
-        eng.teleportUnitsFaceCaster(caster, null);
-        eng.teleportUnitsFaceCaster(null, npc);
+        MovementEffects.teleportUnitsFaceCaster(caster, null);
+        MovementEffects.teleportUnitsFaceCaster(null, npc);
     }
 }

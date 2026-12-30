@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.effects.ItemEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -117,7 +118,7 @@ class ItemObjectTest extends NpcScriptFixture {
     }
 
     private Item receive(int entry) {
-        return world.spells.createItem(p, entry, 1, 0L, client.session()::send);
+        return ItemEffects.createItem(world.spells, p, entry, 1, 0L, client.session()::send);
     }
 
     private void equip(Item it) {

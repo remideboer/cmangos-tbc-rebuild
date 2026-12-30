@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.UnitEffects;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -335,7 +336,7 @@ public final class Forms {
             return;
         }
         int power = cat ? Player.POWER_ENERGY : Player.POWER_RAGE;
-        e.energize(p, TriggeredSpells.worth(gift), power);
+        UnitEffects.energize(p, TriggeredSpells.worth(gift), power);
         if (p.session != null) {
             p.session.send(Opcodes.SMSG_SPELLENERGIZELOG, SpellCastPackets.encodeEnergizeLog(p.guid, p.guid, gift.id(),
                     power, TriggeredSpells.worth(gift)));

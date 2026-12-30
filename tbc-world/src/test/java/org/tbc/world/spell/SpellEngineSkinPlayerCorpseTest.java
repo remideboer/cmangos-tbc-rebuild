@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -34,10 +35,10 @@ class SpellEngineSkinPlayerCorpseTest {
         assertEquals(Corpse.CORPSE_BONES, corpse.corpseType);
         assertEquals(1, corpse.getInt(UpdateFields.CORPSE_FIELD_DYNAMIC_FLAGS));
         assertEquals(9001, looter.lastInsigniaLootGuid());
-        WowBuffer skinned = new WowBuffer(SpellEngine.encodePlayerSkinned(victim.lastSkinnedRepop()));
+        WowBuffer skinned = new WowBuffer(SpellLootPackets.encodePlayerSkinned(victim.lastSkinnedRepop()));
         assertEquals(0, skinned.getU8());
         assertEquals(Opcodes.SMSG_PLAYER_SKINNED, 0x2BC);
-        WowBuffer loot = new WowBuffer(SpellEngine.encodeInsigniaLoot(corpse.guid));
+        WowBuffer loot = new WowBuffer(SpellLootPackets.encodeInsigniaLoot(corpse.guid));
         assertEquals(9001, loot.getU64());
         assertEquals(1, loot.getU8());
         assertEquals(0, loot.getU32());
@@ -71,8 +72,8 @@ class SpellEngineSkinPlayerCorpseTest {
         eng.apply(looter, timed, skin);
         assertEquals(1, timed.lastSkinnedRepop());
         assertEquals(0, timed.deathTimerEndsAtMs);
-        eng.skinPlayerCorpse(null, timed);
-        eng.skinPlayerCorpse(looter, null);
-        eng.skinPlayerCorpse(looter, new Creature());
+        LootEffects.skinPlayerCorpse(null, timed);
+        LootEffects.skinPlayerCorpse(looter, null);
+        LootEffects.skinPlayerCorpse(looter, new Creature());
     }
 }

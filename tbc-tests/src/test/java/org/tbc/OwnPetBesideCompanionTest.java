@@ -17,6 +17,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.PetCare;
 import org.tbc.world.spell.PetStats;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.effects.PetEffects;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -194,7 +195,7 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
         wild.level = LEVEL - 1;
 
         world.spells.bindEffectMap(map);
-        world.spells.tameCreature(p, wild);
+        PetEffects.tameCreature(world.spells, p, wild);
         run(200);
 
         assertFalse(wild.alive());

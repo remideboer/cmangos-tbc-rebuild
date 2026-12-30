@@ -44,7 +44,7 @@ public final class HealThreat {
     }
 
     /** Gives {@code target} the heal, notes its full worth for the combat log and raises threat for what fitted. */
-    void land(Unit healer, Unit target, int amount, boolean critical, SpellEngine.SpellInfo sp) {
+    public void land(Unit healer, Unit target, int amount, boolean critical, SpellEngine.SpellInfo sp) {
         int before = target.health();
         target.setHealth(before + amount);
         target.heals.add(amount, target.health() - before, critical);

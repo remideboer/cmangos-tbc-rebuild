@@ -46,7 +46,7 @@ public final class Locks {
     public record Way(int type, int index, int skill) {
         /** Anyone can open it by hand. */
         boolean byHand() {
-            return type == KEY_SKILL && skill == 0 && SpellEngine.skillForLockType(index) == 0;
+            return type == KEY_SKILL && skill == 0 && skillForLockType(index) == 0;
         }
     }
 
@@ -109,7 +109,7 @@ public final class Locks {
         };
     }
 
-    static int lockId(ObjectMgr mgr, Item item) {
+    public static int lockId(ObjectMgr mgr, Item item) {
         ItemTemplate t = mgr == null ? null : mgr.item(item.entry);
         return t == null ? 0 : t.lockId;
     }
@@ -187,7 +187,7 @@ public final class Locks {
             if (way.type() != KEY_SKILL || way.index() != sp.misc() || way.byHand() && !byHand) {
                 continue;
             }
-            int skill = SpellEngine.skillForLockType(way.index());
+            int skill = skillForLockType(way.index());
             if (skill == 0) {
                 return 0;
             }
@@ -201,5 +201,21 @@ public final class Locks {
                     ? SPELL_FAILED_TRY_AGAIN : 0;
         }
         return ways.isEmpty() && byHand ? 0 : SpellEngine.SPELL_FAILED_BAD_TARGETS;
+    }
+
+    /** SharedDefines.h SkillByLockType. */
+    public static final int LOCKTYPE_PICKLOCK = 1;
+    public static final int LOCKTYPE_HERBALISM = 2;
+    public static final int LOCKTYPE_MINING = 3;
+    public static final int LOCKTYPE_FISHING = 19;
+
+    public static int skillForLockType(int lockType) {
+        return switch (lockType) {
+            case LOCKTYPE_PICKLOCK -> Content.SKILL_LOCKPICKING;
+            case LOCKTYPE_HERBALISM -> Content.SKILL_HERBALISM;
+            case LOCKTYPE_MINING -> Content.SKILL_MINING;
+            case LOCKTYPE_FISHING -> Content.SKILL_FISHING;
+            default -> 0;
+        };
     }
 }

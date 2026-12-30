@@ -16,6 +16,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.companion.PetHandlerBar;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.spell.AuraSlots;
+import org.tbc.world.spell.SpellMiscPackets;
 import org.tbc.world.training.FreeEquipment;
 
 import java.util.ArrayList;
@@ -3531,7 +3532,7 @@ public final class Player extends Unit {
     public void knockBackWithAngle(float angle, float horiz, float vert) {
         super.knockBackWithAngle(angle, horiz, vert);
         if (session != null) {
-            session.send(Opcodes.SMSG_MOVE_KNOCK_BACK, org.tbc.world.spell.SpellEngine.encodeMoveKnockBack(this, moveOrderCounter++));
+            session.send(Opcodes.SMSG_MOVE_KNOCK_BACK, SpellMiscPackets.encodeMoveKnockBack(this, moveOrderCounter++));
         }
     }
 

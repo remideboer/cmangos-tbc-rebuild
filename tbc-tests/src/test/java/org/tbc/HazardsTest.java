@@ -15,6 +15,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.effects.ItemEffects;
 import org.tbc.world.world.World;
 
 import java.nio.ByteBuffer;
@@ -121,7 +122,7 @@ class HazardsTest {
     /** TP-SL34-322 */
     @Test
     void aFallFromTheSkyKillsAndCostsDurability() {
-        world.spells.createItem(p, SWORD, 1, 0L, client.session()::send);
+        ItemEffects.createItem(world.spells, p, SWORD, 1, 0L, client.session()::send);
         Item sword = p.items.values().stream().filter(i -> i.entry == SWORD).findFirst().orElseThrow();
         client.handle(world, Opcodes.CMSG_AUTOEQUIP_ITEM, new byte[] {(byte) 255, (byte) sword.slot});
         sword.maxDurability = 100;

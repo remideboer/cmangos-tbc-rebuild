@@ -8,6 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PetEffects;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,11 +75,11 @@ class SpellEngineFeedPetTest {
         beast(caster);
         eng.apply(new Creature(), new Creature(), feed);
         assertEquals(1, food.count);
-        eng.feedPet(null, food, 1539, 0L);
-        eng.feedPet(caster, null, 1539, 0L);
+        PetEffects.feedPet(eng, null, food, 1539, 0L);
+        PetEffects.feedPet(eng, caster, null, 1539, 0L);
         Item empty = new Item(3, 117);
         empty.count = 0;
-        eng.feedPet(caster, empty, 1539, 0L);
+        PetEffects.feedPet(eng, caster, empty, 1539, 0L);
         assertEquals(1, food.count);
         assertTrue(caster.items.containsKey(2));
     }

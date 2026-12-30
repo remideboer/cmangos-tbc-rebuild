@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PlayerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,7 +24,7 @@ class SpellEnginePlaySoundTest {
                 49963, SpellEngine.EFFECT_PLAY_SOUND, 0, 0, 0, 0, 0, 0f, 7294);
         eng.apply(new Player(), target, jungle);
         assertEquals(7294, target.lastPlaySound());
-        WowBuffer b = new WowBuffer(SpellEngine.encodePlaySound(target.lastPlaySound()));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodePlaySound(target.lastPlaySound()));
         assertEquals(7294, b.getU32());
         assertEquals(Opcodes.SMSG_PLAY_SOUND, 0x2D2);
     }
@@ -40,8 +41,8 @@ class SpellEnginePlaySoundTest {
                 49963, SpellEngine.EFFECT_PLAY_SOUND, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(new Player(), p, zero);
         assertEquals(0, p.lastPlaySound());
-        eng.playSound(null, 7294);
-        eng.playSound(p, 0);
+        PlayerEffects.playSound(null, 7294);
+        PlayerEffects.playSound(p, 0);
         assertEquals(0, p.lastPlaySound());
     }
 }

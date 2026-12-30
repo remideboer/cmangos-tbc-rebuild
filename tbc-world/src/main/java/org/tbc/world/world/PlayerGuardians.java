@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.PlayerSummons;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.effects.UnitEffects;
 
 import java.util.List;
 import java.util.Map;
@@ -187,7 +188,7 @@ public final class PlayerGuardians {
             return;
         }
         int before = owner.getInt(UpdateFields.UNIT_FIELD_POWER1);
-        world.spells.energize(owner, (int) (damage * MANA_PER_DAMAGE), Player.POWER_MANA);
+        UnitEffects.energize(owner, (int) (damage * MANA_PER_DAMAGE), Player.POWER_MANA);
         int gained = owner.getInt(UpdateFields.UNIT_FIELD_POWER1) - before;
         if (gained > 0) {
             var send = Broadcaster.messageToSetSink(map, body, owner, GameMap.VISIBILITY);

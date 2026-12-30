@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.ThreatEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -31,9 +32,9 @@ class SpellEngineRedirectThreatTest {
         SpellEngine eng = new SpellEngine();
         Player hunter = new Player();
         hunter.guid = 4;
-        eng.redirectThreat(hunter, null);
+        ThreatEffects.redirectThreat(hunter, null);
         assertEquals(0, hunter.threatRedirectionGuid());
-        eng.redirectThreat(null, hunter);
+        ThreatEffects.redirectThreat(null, hunter);
         assertEquals(0, hunter.threatRedirectionGuid());
     }
 }

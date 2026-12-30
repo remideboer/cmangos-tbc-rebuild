@@ -5,6 +5,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,7 +20,7 @@ class SpellEngineTeleportUnitsTest {
         p.mapId = 530;
         p.relocate(100f, 200f, 10f, 1.5f);
         p.setHomebindToLocation(0, 12, -9115.27f, 423.261f, 92.5f);
-        eng.teleportUnits(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
+        MovementEffects.teleportUnits(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
         assertEquals(0, p.mapId);
         assertEquals(-9115.27f, p.x, 0.01f);
         assertEquals(423.261f, p.y, 0.01f);
@@ -48,12 +49,12 @@ class SpellEngineTeleportUnitsTest {
         p.relocate(100f, 200f, 10f, 0f);
         p.setHomebindToLocation(0, 12, -9115.27f, 423.261f, 92.5f);
         p.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_TAXI_FLIGHT);
-        eng.teleportUnits(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
+        MovementEffects.teleportUnits(p, p.bindMap, p.bindX, p.bindY, p.bindZ, p.o);
         assertEquals(100f, p.x, 0.01f);
         assertEquals(200f, p.y, 0.01f);
         Creature npc = new Creature();
         npc.relocate(1f, 2f, 3f, 0f);
-        eng.teleportUnits(npc, 0, 9f, 8f, 7f, 0f);
+        MovementEffects.teleportUnits(npc, 0, 9f, 8f, 7f, 0f);
         assertEquals(9f, npc.x, 0.01f);
         SpellEngine.SpellInfo other = new SpellEngine.SpellInfo(
                 3561, SpellEngine.EFFECT_TELEPORT_UNITS, 0, 0, 0, 0, 0, 0f);

@@ -7,6 +7,7 @@ import org.tbc.world.content.SpellTrainedSkills;
 import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.effects.LearningEffects;
 import org.tbc.world.world.World;
 
 import java.util.Arrays;
@@ -119,7 +120,7 @@ class WeaponSkillMaxTest {
                 SpellTrainedSkills.LEARN_ON_GET_RACE_OR_CLASS);
         client.clear();
 
-        world.spells.learnSpell(p, SPELL_CROSSBOWS);
+        LearningEffects.learnSpell(world.spells, p, SPELL_CROSSBOWS);
 
         int word = client.valuesField(p.guid, skillValueField(p, WeaponSkills.SKILL_CROSSBOWS));
         assertEquals(1, word & 0xFFFF);
@@ -134,7 +135,7 @@ class WeaponSkillMaxTest {
         world.objectMgr.skillLineAbilities.put(SPELL_MAIL, SkillRange.SKILL_MAIL, 0, 0, 0, 0,
                 SpellTrainedSkills.LEARN_ON_GET_RACE_OR_CLASS);
 
-        world.spells.learnSpell(p, SPELL_MAIL);
+        LearningEffects.learnSpell(world.spells, p, SPELL_MAIL);
 
         assertEquals(1, p.skillValue(SkillRange.SKILL_MAIL));
         assertEquals(1, p.skillMax(SkillRange.SKILL_MAIL));
@@ -147,7 +148,7 @@ class WeaponSkillMaxTest {
         Player p = loginFresh(world, client, "Plainspell");
         world.objectMgr.skillLineAbilities.put(SPELL_CROSSBOWS, WeaponSkills.SKILL_CROSSBOWS, 0, 0, 0, 0, 0);
 
-        world.spells.learnSpell(p, SPELL_CROSSBOWS);
+        LearningEffects.learnSpell(world.spells, p, SPELL_CROSSBOWS);
 
         assertFalse(p.hasSkill(WeaponSkills.SKILL_CROSSBOWS));
     }

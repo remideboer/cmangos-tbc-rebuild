@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.TriggerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,7 +51,7 @@ class SpellEngineSummonRafFriendTest {
                 45927, SpellEngine.EFFECT_SUMMON_RAF_FRIEND, 0, 0, 0, 0, 0, 0f, 48955)));
         assertEquals(50, friend.health());
         assertEquals(0, eng.apply(new Creature(), new Creature(), summon));
-        assertEquals(0, eng.summonRafFriend(null, SpellEngine.FIREBALL));
-        assertEquals(0, eng.summonRafFriend(caster, 0));
+        assertEquals(0, TriggerEffects.summonRafFriend(eng, null, SpellEngine.FIREBALL));
+        assertEquals(0, TriggerEffects.summonRafFriend(eng, caster, 0));
     }
 }

@@ -211,7 +211,7 @@ public final class Judgement {
             if (worth == null) {
                 return 0;
             }
-            int dealt = engine.applySchoolOrWeaponDamage(caster, target, worth);
+            int dealt = DirectDamage.deal(engine, caster, target, worth);
             landed(engine, caster, judged, dealt, nowMs);
             return dealt;
         }

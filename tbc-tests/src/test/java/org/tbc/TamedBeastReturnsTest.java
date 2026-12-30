@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.effects.PetEffects;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -45,7 +46,7 @@ class TamedBeastReturnsTest extends NpcScriptFixture {
         friend.session().revealCreature(wild, 0);
         float x = wild.spawnX;
 
-        world.spells.tameCreature(p, wild);
+        PetEffects.tameCreature(world.spells, p, wild);
         long mine = p.ownPet().guid;
         assertFalse(client.session().hasSeen(wild.guid), "gone for the hunter");
         assertFalse(friend.session().hasSeen(wild.guid), "and for everybody else");
@@ -71,7 +72,7 @@ class TamedBeastReturnsTest extends NpcScriptFixture {
         for (int time = 0; time < 3; time++) {
             p.setOwnPet(null);
             map.creatures.values().stream().filter(c -> c.pet).toList().forEach(map::remove);
-            world.spells.tameCreature(p, wild);
+            PetEffects.tameCreature(world.spells, p, wild);
             run(3 * RESPAWN_MS);
             assertEquals(1, livingBoars().stream().filter(g -> g != p.ownPet().guid).count());
             assertEquals(2, livingBoars().size());
@@ -87,7 +88,7 @@ class TamedBeastReturnsTest extends NpcScriptFixture {
         assertTrue(wild.inCombat);
         assertTrue(wild.threatManager.contains(p.guid));
 
-        world.spells.tameCreature(p, wild);
+        PetEffects.tameCreature(world.spells, p, wild);
         assertFalse(wild.threatManager.contains(p.guid));
         p.relocate(p.x + 60, p.y, p.z, 0);
         map.reindex(p, p.x, p.y);
@@ -104,7 +105,7 @@ class TamedBeastReturnsTest extends NpcScriptFixture {
         Creature called = org.tbc.world.dbscript.SpawnCommands.summon(world, map, BOAR, p.x + 3, p.y, p.z, 0, 0);
         called.level = LEVEL;
         called.respawnDelayMs = RESPAWN_MS;
-        world.spells.tameCreature(p, called);
+        PetEffects.tameCreature(world.spells, p, called);
         run(3 * RESPAWN_MS);
         assertEquals(List.of(p.ownPet().guid), livingBoars());
     }

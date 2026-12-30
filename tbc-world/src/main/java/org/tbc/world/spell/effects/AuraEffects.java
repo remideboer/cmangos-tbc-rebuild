@@ -8,7 +8,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AREA_AURA_PET;
 import static org.tbc.world.spell.SpellEngine.EFFECT_APPLY_AURA;
 
 /**
- * EFFECT_APPLY_AURA and APPLY_AREA_AURA_* — holder refresh + AuraEngine.apply stay on SpellEngine.
+ * Effects that put an aura on a unit, one by one or for an area.
  */
 final class AuraEffects {
     private AuraEffects() {}

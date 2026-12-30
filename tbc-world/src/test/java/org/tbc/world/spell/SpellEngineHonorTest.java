@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.pvp.Honor;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PlayerEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEngineHonorTest {
     void addHonorWhenPlayerAndPositiveShouldIncreasePoints() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.addHonor(p, 19);
+        PlayerEffects.addHonor(p, 19);
         assertEquals(19, p.honorPoints);
         assertTrue(eng.knownEffect(SpellEngine.EFFECT_ADD_HONOR));
     }
@@ -21,13 +22,13 @@ class SpellEngineHonorTest {
     @Test
     void addHonorWhenNullCreatureOrNonPositiveShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.addHonor(null, 10);
+        PlayerEffects.addHonor(null, 10);
         Creature c = new Creature();
-        eng.addHonor(c, 10);
+        PlayerEffects.addHonor(c, 10);
         Player p = new Player();
         p.honorPoints = 7;
-        eng.addHonor(p, 0);
-        eng.addHonor(p, -1);
+        PlayerEffects.addHonor(p, 0);
+        PlayerEffects.addHonor(p, -1);
         assertEquals(7, p.honorPoints);
     }
 

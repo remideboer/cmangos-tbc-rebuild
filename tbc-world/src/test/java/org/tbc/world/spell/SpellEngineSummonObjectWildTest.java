@@ -6,6 +6,7 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -47,8 +48,8 @@ class SpellEngineSummonObjectWildTest {
                 6464, SpellEngine.EFFECT_SUMMON_OBJECT_WILD, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.lastWildObject());
-        eng.summonObjectWild(null, 19021);
-        eng.summonObjectWild(p, 0);
+        SummonEffects.summonObjectWild(null, 19021);
+        SummonEffects.summonObjectWild(p, 0);
         assertNull(p.lastWildObject());
     }
 

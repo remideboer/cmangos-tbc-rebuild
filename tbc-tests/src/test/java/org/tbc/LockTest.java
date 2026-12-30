@@ -59,15 +59,15 @@ class LockTest extends NpcScriptFixture {
     @BeforeEach
     void locks() {
         Locks locks = world.spells.rules.locks;
-        locks.put(VEIN_LOCK, new Locks.Way(Locks.KEY_SKILL, SpellEngine.LOCKTYPE_MINING, VEIN_SKILL));
+        locks.put(VEIN_LOCK, new Locks.Way(Locks.KEY_SKILL, Locks.LOCKTYPE_MINING, VEIN_SKILL));
         locks.put(DOOR_LOCK, new Locks.Way(Locks.KEY_ITEM, KEY, 0),
-                new Locks.Way(Locks.KEY_SKILL, SpellEngine.LOCKTYPE_PICKLOCK, DOOR_SKILL),
+                new Locks.Way(Locks.KEY_SKILL, Locks.LOCKTYPE_PICKLOCK, DOOR_SKILL),
                 new Locks.Way(Locks.KEY_SKILL, LOCKTYPE_OPEN, 0));
-        locks.put(BOX_LOCK, new Locks.Way(Locks.KEY_SKILL, SpellEngine.LOCKTYPE_PICKLOCK, BOX_SKILL),
+        locks.put(BOX_LOCK, new Locks.Way(Locks.KEY_SKILL, Locks.LOCKTYPE_PICKLOCK, BOX_SKILL),
                 new Locks.Way(Locks.KEY_SKILL, LOCKTYPE_OPEN, 0));
         locks.roll((low, high) -> high);
-        opener(MINING, SpellEngine.EFFECT_OPEN_LOCK, SpellEngine.LOCKTYPE_MINING, MINING_CAST_MS);
-        opener(PICK_LOCK, SpellEngine.EFFECT_OPEN_LOCK, SpellEngine.LOCKTYPE_PICKLOCK, 0);
+        opener(MINING, SpellEngine.EFFECT_OPEN_LOCK, Locks.LOCKTYPE_MINING, MINING_CAST_MS);
+        opener(PICK_LOCK, SpellEngine.EFFECT_OPEN_LOCK, Locks.LOCKTYPE_PICKLOCK, 0);
         opener(OPENING, SpellEngine.EFFECT_OPEN_LOCK, LOCKTYPE_OPEN, 0);
         opener(USE_KEY, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 0);
         p.spells.addAll(List.of(MINING, PICK_LOCK, OPENING));

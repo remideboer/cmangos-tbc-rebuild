@@ -7,6 +7,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.profession.CoinFromOre;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -23,7 +24,7 @@ class SpellEngineCampfireMapTest {
         Player p = new Player();
         p.guid = 3L;
         p.relocate(1f, 2f, 3f, 0f);
-        eng.transmitted(p, SpellProfessionSeed.GO_BASIC_CAMPFIRE);
+        SummonEffects.transmitted(eng, p, SpellProfessionSeed.GO_BASIC_CAMPFIRE);
         GameObject go = p.lastTransmittedObject();
         assertNotNull(go);
         assertEquals(GameObjectUse.TYPE_SPELL_FOCUS, go.type);
@@ -45,7 +46,7 @@ class SpellEngineCampfireMapTest {
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withObjectMgr(mgr));
         Player p = new Player();
         p.guid = 4L;
-        eng.transmitted(p, SpellProfessionSeed.GO_BASIC_CAMPFIRE);
+        SummonEffects.transmitted(eng, p, SpellProfessionSeed.GO_BASIC_CAMPFIRE);
         GameObject go = p.lastTransmittedObject();
         assertEquals(GameObjectUse.TYPE_SPELL_FOCUS, go.type);
         assertEquals(192, go.displayId);
@@ -62,7 +63,7 @@ class SpellEngineCampfireMapTest {
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withObjectMgr(mgr));
         Player p = new Player();
         p.guid = 5L;
-        eng.transmitted(p, 181102);
+        SummonEffects.transmitted(eng, p, 181102);
         GameObject go = p.lastTransmittedObject();
         assertEquals(6, go.type);
         assertEquals(0, go.spellFocusId);
@@ -74,7 +75,7 @@ class SpellEngineCampfireMapTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.guid = 6L;
-        eng.transmitted(p, 999001);
+        SummonEffects.transmitted(eng, p, 999001);
         GameObject go = p.lastTransmittedObject();
         assertNotNull(go);
         assertEquals(999001, go.entry);
@@ -90,7 +91,7 @@ class SpellEngineCampfireMapTest {
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withObjectMgr(mgr));
         Player p = new Player();
         p.guid = 7L;
-        eng.transmitted(p, 1001);
+        SummonEffects.transmitted(eng, p, 1001);
         assertEquals(0, p.lastTransmittedObject().spellFocusId);
     }
 }

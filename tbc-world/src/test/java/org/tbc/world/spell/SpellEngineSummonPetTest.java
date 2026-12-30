@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PetEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -55,6 +56,6 @@ class SpellEngineSummonPetTest {
         assertNull(lock.pet);
         Creature npc = new Creature();
         eng.apply(npc, npc, call);
-        eng.summonPet(null, 416);
+        PetEffects.summonPet(eng, null, 416);
     }
 }

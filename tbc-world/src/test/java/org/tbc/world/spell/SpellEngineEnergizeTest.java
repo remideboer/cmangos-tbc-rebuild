@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.UnitEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -13,7 +14,7 @@ class SpellEngineEnergizeTest {
         SpellEngine eng = new SpellEngine();
         Player p = drinker();
         p.setPower(10);
-        eng.energize(p, 25, Player.POWER_MANA);
+        UnitEffects.energize(p, 25, Player.POWER_MANA);
         assertEquals(35, p.power());
         assertTrue(eng.knownEffect(SpellEngine.EFFECT_ENERGIZE));
     }
@@ -21,17 +22,17 @@ class SpellEngineEnergizeTest {
     @Test
     void energizeWhenNullOrNonPositiveShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.energize(null, 10, Player.POWER_MANA);
+        UnitEffects.energize(null, 10, Player.POWER_MANA);
         Player p = drinker();
         p.setPower(7);
-        eng.energize(p, 0, Player.POWER_MANA);
-        eng.energize(p, -1, Player.POWER_MANA);
+        UnitEffects.energize(p, 0, Player.POWER_MANA);
+        UnitEffects.energize(p, -1, Player.POWER_MANA);
         for (int noPower : new int[] {-2, AuraEngine.MAX_POWERS}) {
-            eng.energize(p, 10, noPower);
-            eng.energizePct(p, 10, noPower);
+            UnitEffects.energize(p, 10, noPower);
+            UnitEffects.energizePct(p, 10, noPower);
         }
         p.setHealth(0);
-        eng.energize(p, 10, Player.POWER_MANA);
+        UnitEffects.energize(p, 10, Player.POWER_MANA);
         assertEquals(7, p.power());
     }
 

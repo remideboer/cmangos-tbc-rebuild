@@ -20,7 +20,7 @@ class SpellEnginePlayMusicTest {
                 46852, SpellEngine.EFFECT_PLAY_MUSIC, 0, 0, 0, 0, 0, 0f, 12319);
         eng.apply(new Player(), target, music);
         assertEquals(12319, target.lastPlayMusic());
-        WowBuffer b = new WowBuffer(SpellEngine.encodePlayMusic(target.lastPlayMusic()));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodePlayMusic(target.lastPlayMusic()));
         assertEquals(12319, b.getU32());
         assertEquals(Opcodes.SMSG_PLAY_MUSIC, 0x277);
     }

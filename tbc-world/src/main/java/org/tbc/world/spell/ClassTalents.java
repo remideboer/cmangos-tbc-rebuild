@@ -7,6 +7,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.UnitEffects;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -70,7 +71,7 @@ final class ClassTalents {
     }
 
     private static void energize(SpellEngine e, Unit from, Unit to, int with, int mana, BiConsumer<Integer, byte[]> send) {
-        e.energize(to, mana, Player.POWER_MANA);
+        UnitEffects.energize(to, mana, Player.POWER_MANA);
         send.accept(Opcodes.SMSG_SPELLENERGIZELOG,
                 SpellCastPackets.encodeEnergizeLog(to.guid, from.guid, with, Player.POWER_MANA, mana));
         var power = UpdateBuilder.maybeCompress(UpdateBuilder.values(to, UpdateFields.UNIT_FIELD_POWER1));

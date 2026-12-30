@@ -24,6 +24,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.effects.LearningEffects;
 
 /**
  * What a demon learns from a grimoire, and where its spells stand on the bar. CMaNGOS Pet::addSpell.
@@ -197,7 +198,7 @@ public final class PetSpells {
         if (teachers.isEmpty() || teachers.stream().anyMatch(owner.spells::contains)) {
             return;
         }
-        e.learnSpell(owner, teachers.getFirst());
+        LearningEffects.learnSpell(e, owner, teachers.getFirst());
         if (owner.session != null) {
             SpellBook.sendLearned(owner, e.wiring().skillLineAbilities(), teachers.getFirst(), owner.session::send);
         }

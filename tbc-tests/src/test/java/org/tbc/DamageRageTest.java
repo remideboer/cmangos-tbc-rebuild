@@ -8,6 +8,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.DirectDamage;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.MeleeHitService;
 
@@ -63,7 +64,7 @@ class DamageRageTest extends NpcScriptFixture {
         assertEquals(before, p.health());
         assertEquals(0, p.rage());
         p.removeSchoolAbsorb(SHIELD, ALL_SCHOOLS);
-        world.spells.applySchoolOrWeaponDamage(p, p, world.spells.info(BOLT));
+        DirectDamage.deal(world.spells, p, p, world.spells.info(BOLT));
         assertTrue(p.health() < before);
         assertEquals(0, p.rage(), "nor does what the warrior does to itself");
         p.usePower(Player.POWER_MANA);

@@ -13,6 +13,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.effects.ItemEffects;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -313,7 +314,7 @@ public final class WeaponEnchants {
         if (ShamanWeapons.rockbiter(sp.id())) {
             ShamanWeapons.rockbiter(e, character, sp.id(), nowMs, null);
         } else if (weapon != null) {
-            e.enchantItemTemporary(character, weapon, sp.misc());
+            ItemEffects.enchantItemTemporary(character, weapon, sp.misc());
             started(character, weapon, sp, nowMs, null);
         }
         return true;

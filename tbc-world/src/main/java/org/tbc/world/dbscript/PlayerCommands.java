@@ -7,6 +7,7 @@ import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.spell.effects.ItemEffects;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -143,7 +144,7 @@ final class PlayerCommands {
             world.content.destroyItemCount(p, step.datalong(), step.datalong2(), send);
             return;
         }
-        if (world.spells.createItem(p, step.datalong(), step.datalong2(), world.nextItemGuid(), send) != null) {
+        if (ItemEffects.createItem(world.spells, p, step.datalong(), step.datalong2(), world.nextItemGuid(), send) != null) {
             world.content.itemAddedQuestCheck(p, map, step.datalong(), step.datalong2(), send);
         }
     }

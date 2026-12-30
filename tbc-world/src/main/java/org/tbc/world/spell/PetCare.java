@@ -11,6 +11,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
+import org.tbc.world.map.BattlegroundMaps;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -192,7 +193,7 @@ public final class PetCare {
     }
 
     /** Effect 101: one of the food is gone, and the pet eats for a while as long as nothing disturbs it. */
-    void feed(SpellEngine e, Unit caster, Item food, int meal, long nowMs) {
+    public void feed(SpellEngine e, Unit caster, Item food, int meal, long nowMs) {
         if (!(caster instanceof Player owner) || food == null || food.count <= 0) {
             return;
         }
@@ -257,7 +258,7 @@ public final class PetCare {
 
     /** Pet::SetDeathState outside of a battleground. */
     public static void died(Creature body) {
-        if (!SpellEngine.isBattlegroundOrArena(body.mapId)) {
+        if (!BattlegroundMaps.isBattlegroundOrArena(body.mapId)) {
             happier(body, -MOOD);
         }
     }

@@ -19,7 +19,7 @@ import java.util.function.IntSupplier;
  * Skinning a corpse: what may be skinned, the skill it asks for, and the hide that comes of it
  * (SPELL_EFFECT_SKINNING).
  */
-final class Skinning {
+public final class Skinning {
     /** CreatureTypeFlags. */
     private static final int SKIN_WITH_HERBALISM = 0x4000;
     private static final int SKIN_WITH_MINING = 0x8000;
@@ -39,7 +39,7 @@ final class Skinning {
         return Math.max(0, skill < 100 ? (c.level - 10) * 10 : c.level * 5);
     }
 
-    static void open(SpellEngine engine, Unit caster, Unit target, ObjectMgr objects,
+    public static void open(SpellEngine engine, Unit caster, Unit target, ObjectMgr objects,
                      IntSupplier gatherRoll, BiConsumer<Integer, byte[]> send) {
         if (!(caster instanceof Player p) || !(target instanceof Creature c)) {
             return;

@@ -10,6 +10,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.effects.LearningEffects;
+import org.tbc.world.spell.effects.PetEffects;
 import org.tbc.world.world.World;
 
 import java.util.Set;
@@ -61,7 +63,7 @@ final class TalentReset {
             p.talentResetSec = System.currentTimeMillis() / 1000;
         }
         world.spells.bindEffectMap(world.map(p.mapId, p.instanceId));
-        world.spells.dismissPet(p);
+        PetEffects.dismissPet(world.spells, p);
         sendPoints(s, world);
         world.creatureCast(trainer, p, SPELL_VISUAL);
     }
@@ -90,7 +92,7 @@ final class TalentReset {
     private static void teach(WorldSession s, World world, int spell) {
         Player p = s.player();
         if (!p.spells.contains(spell)) {
-            world.spells.learnSpell(p, spell);
+            LearningEffects.learnSpell(world.spells, p, spell);
             SpellBook.sendLearned(p, world.objectMgr.skillLineAbilities, spell, s::send);
         }
     }

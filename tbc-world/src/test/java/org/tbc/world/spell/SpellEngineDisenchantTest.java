@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,7 +26,7 @@ class SpellEngineDisenchantTest {
                 13262, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), de);
         assertEquals(7, caster.lastDisenchantLootGuid());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeDisenchantLoot(sword.guid));
+        WowBuffer b = new WowBuffer(SpellLootPackets.encodeDisenchantLoot(sword.guid));
         assertEquals(7, b.getU64());
         assertEquals(2, b.getU8());
         assertEquals(0, b.getU32());
@@ -43,8 +44,8 @@ class SpellEngineDisenchantTest {
         assertEquals(0, caster.lastDisenchantLootGuid());
         Item sword = new Item(7, Content.ITEM_WORN_SHORTSWORD);
         eng.apply(new Creature(), new Creature(), de);
-        eng.disenchant(null, sword);
-        eng.disenchant(caster, null);
+        LootEffects.disenchant(null, sword);
+        LootEffects.disenchant(caster, null);
         assertEquals(0, caster.lastDisenchantLootGuid());
     }
 }

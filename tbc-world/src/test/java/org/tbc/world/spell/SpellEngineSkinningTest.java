@@ -8,6 +8,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,7 +33,7 @@ class SpellEngineSkinningTest {
         assertEquals(0, corpse.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE);
         assertEquals(44, caster.lastSkinningLootGuid());
         assertEquals(2, caster.skillValue(Content.SKILL_SKINNING));
-        WowBuffer b = new WowBuffer(SpellEngine.encodeSkinningLoot(corpse.guid));
+        WowBuffer b = new WowBuffer(SpellLootPackets.encodeSkinningLoot(corpse.guid));
         assertEquals(44, b.getU64());
         assertEquals(2, b.getU8());
         assertEquals(0, b.getU32());
@@ -50,7 +51,7 @@ class SpellEngineSkinningTest {
         mid.level = 15;
         mid.setHealth(0);
         mid.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
-        eng.skinning(caster, mid);
+        LootEffects.skinning(eng, caster, mid);
         assertEquals(2, caster.skillValue(Content.SKILL_SKINNING));
         Creature high = new Creature();
         high.guid = 51;
@@ -58,7 +59,7 @@ class SpellEngineSkinningTest {
         high.rank = 1;
         high.setHealth(0);
         high.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
-        eng.skinning(caster, high);
+        LootEffects.skinning(eng, caster, high);
         assertEquals(3, caster.skillValue(Content.SKILL_SKINNING));
     }
 
@@ -71,7 +72,7 @@ class SpellEngineSkinningTest {
         corpse.level = 1;
         corpse.setHealth(0);
         corpse.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
-        eng.skinning(caster, corpse);
+        LootEffects.skinning(eng, caster, corpse);
         assertEquals(0, caster.skillValue(Content.SKILL_SKINNING));
         assertEquals(60, caster.lastSkinningLootGuid());
     }
@@ -92,8 +93,8 @@ class SpellEngineSkinningTest {
         corpse.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
         eng.apply(new Creature(), corpse, skin);
         assertEquals(Unit.UNIT_FLAG_SKINNABLE, corpse.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE);
-        eng.skinning(null, corpse);
-        eng.skinning(caster, null);
+        LootEffects.skinning(eng, null, corpse);
+        LootEffects.skinning(eng, caster, null);
         assertEquals(0, caster.lastSkinningLootGuid());
         assertEquals(Unit.UNIT_FLAG_SKINNABLE, corpse.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE);
     }

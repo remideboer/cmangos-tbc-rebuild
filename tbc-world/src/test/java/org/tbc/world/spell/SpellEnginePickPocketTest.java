@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,7 +23,7 @@ class SpellEnginePickPocketTest {
                 921, SpellEngine.EFFECT_PICKPOCKET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, victim, pick);
         assertEquals(55, caster.lastPickpocketLootGuid());
-        WowBuffer b = new WowBuffer(SpellEngine.encodePickpocketLoot(victim.guid));
+        WowBuffer b = new WowBuffer(SpellLootPackets.encodePickpocketLoot(victim.guid));
         assertEquals(55, b.getU64());
         assertEquals(2, b.getU8());
         assertEquals(0, b.getU32());
@@ -43,8 +44,8 @@ class SpellEnginePickPocketTest {
         Creature victim = new Creature();
         victim.guid = 8;
         eng.apply(new Creature(), victim, pick);
-        eng.pickPocket(null, victim);
-        eng.pickPocket(caster, null);
+        LootEffects.pickPocket(null, victim);
+        LootEffects.pickPocket(caster, null);
         assertEquals(0, caster.lastPickpocketLootGuid());
     }
 }

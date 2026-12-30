@@ -10,6 +10,8 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.spell.effects.PetEffects;
+import org.tbc.world.spell.effects.SummonEffects;
 import org.tbc.world.world.World;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -60,7 +62,7 @@ public final class PetBodies {
                 owner.y + FOLLOW_DISTANCE * (float) Math.cos(owner.o), owner.z, owner.o);
     }
 
-    static void placeWarlockPet(SpellEngine engine, Player owner, Pet pet) {
+    public static void placeWarlockPet(SpellEngine engine, Player owner, Pet pet) {
         GameMap map = engine.effectMap;
         if (map == null || owner == null || pet == null) {
             return;
@@ -166,7 +168,7 @@ public final class PetBodies {
             return;
         }
         if (!npc || map == null || sp.misc() <= 0) {
-            engine.summon(caster, sp.misc());
+            SummonEffects.summon(engine, caster, sp.misc());
             return;
         }
         boolean guardian = sp.effect() == SpellEngine.EFFECT_SUMMON_PET || engine.rules.summons.guardian(sp.id(), sp.misc());
@@ -199,11 +201,11 @@ public final class PetBodies {
         if (caster instanceof Creature c && !c.playerControlledPet && !c.pet) {
             summon(engine, caster, null, sp, 0L);
         } else {
-            engine.summonPet(caster, sp.misc());
+            PetEffects.summonPet(engine, caster, sp.misc());
         }
     }
 
-    static void placeGuardian(SpellEngine engine, Unit caster, Creature summoned) {
+    public static void placeGuardian(SpellEngine engine, Unit caster, Creature summoned) {
         GameMap map = engine.effectMap;
         if (map == null || caster == null || summoned == null) {
             return;

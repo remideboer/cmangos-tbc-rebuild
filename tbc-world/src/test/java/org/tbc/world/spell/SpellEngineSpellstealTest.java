@@ -26,7 +26,7 @@ class SpellEngineSpellstealTest {
         assertEquals(0, target.auras.size());
         assertEquals(1, caster.auras.size());
         assertEquals(1459, caster.auras.get(0).spellId());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeSpellStealLog(target, caster, 30449, 1459));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodeSpellStealLog(target, caster, 30449, 1459));
         assertEquals(5, b.getPackedGuid());
         assertEquals(2, b.getPackedGuid());
         assertEquals(30449, b.getU32());

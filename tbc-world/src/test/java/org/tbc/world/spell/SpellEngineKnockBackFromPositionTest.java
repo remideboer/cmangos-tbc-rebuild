@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.MovementEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,7 +27,7 @@ class SpellEngineKnockBackFromPositionTest {
         SpellEngine.SpellInfo blast = new SpellEngine.SpellInfo(
                 44866, SpellEngine.EFFECT_KNOCKBACK_FROM_POSITION, 0, 0, 0, 75, 75, 0f, 125);
         eng.apply(caster, target, blast);
-        byte[] payload = SpellEngine.encodeMoveKnockBack(target, 1);
+        byte[] payload = SpellMiscPackets.encodeMoveKnockBack(target, 1);
         WowBuffer b = new WowBuffer(payload);
         assertEquals(5, b.getPackedGuid());
         assertEquals(1, b.getU32());
@@ -46,7 +47,7 @@ class SpellEngineKnockBackFromPositionTest {
         SpellEngine.SpellInfo blast = new SpellEngine.SpellInfo(
                 44866, SpellEngine.EFFECT_KNOCKBACK_FROM_POSITION, 0, 0, 0, 75, 75, 0f, 125);
         eng.apply(null, target, blast);
-        assertEquals(0, SpellEngine.encodeMoveKnockBack(target, 1).length);
-        eng.knockBackFromPosition(null, 0f, 0f, 12.5f, 7.5f);
+        assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(target, 1).length);
+        MovementEffects.knockBackFromPosition(null, 0f, 0f, 12.5f, 7.5f);
     }
 }

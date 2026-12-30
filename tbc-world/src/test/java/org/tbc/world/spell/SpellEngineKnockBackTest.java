@@ -23,7 +23,7 @@ class SpellEngineKnockBackTest {
         SpellEngine.SpellInfo kb = new SpellEngine.SpellInfo(
                 10689, SpellEngine.EFFECT_KNOCK_BACK, 0, 0, 0, 100, 100, 0f, 100);
         eng.apply(caster, target, kb);
-        byte[] payload = SpellEngine.encodeMoveKnockBack(target, 1);
+        byte[] payload = SpellMiscPackets.encodeMoveKnockBack(target, 1);
         WowBuffer b = new WowBuffer(payload);
         assertEquals(5, b.getPackedGuid());
         assertEquals(1, b.getU32());
@@ -47,6 +47,6 @@ class SpellEngineKnockBackTest {
         SpellEngine.SpellInfo kb = new SpellEngine.SpellInfo(
                 10689, SpellEngine.EFFECT_KNOCK_BACK, 0, 0, 0, 100, 100, 0f, 100);
         eng.apply(caster, target, kb);
-        assertEquals(0, SpellEngine.encodeMoveKnockBack(target, 1).length);
+        assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(target, 1).length);
     }
 }

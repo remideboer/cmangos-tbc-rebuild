@@ -32,7 +32,7 @@ class SpellEngineSummonObjectSlot2Test {
         assertNull(p.objectSlot(0));
         assertEquals(1, p.lastTotemCreatedSlot());
         assertEquals(go.guid, p.lastTotemCreatedGuid());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeTotemCreated(1, go.guid));
+        WowBuffer b = new WowBuffer(SpellMiscPackets.encodeTotemCreated(1, go.guid));
         assertEquals(1, b.getU8());
         assertEquals(go.guid, b.getU64());
         assertEquals(Opcodes.SMSG_TOTEM_CREATED, 0x412);

@@ -2,6 +2,7 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.SummonEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -30,8 +31,8 @@ class SpellEngineSendEventTest {
                 4141, SpellEngine.EFFECT_SEND_EVENT, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertEquals(0, p.lastSendEvent());
-        eng.sendEvent(null, 420);
-        eng.sendEvent(p, 0);
+        SummonEffects.sendEvent(null, 420);
+        SummonEffects.sendEvent(p, 0);
         assertEquals(0, p.lastSendEvent());
     }
 }

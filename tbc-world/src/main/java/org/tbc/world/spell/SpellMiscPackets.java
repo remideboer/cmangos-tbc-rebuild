@@ -4,7 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Unit;
 
 /** Small S2C codecs for totem, duel, play-sound, summon, and proficiency spell effects. */
-final class SpellMiscPackets {
+public final class SpellMiscPackets {
     private SpellMiscPackets() {}
 
     /** SMSG_SUMMON_REQUEST 0x2AB: summoner guid, area, auto-decline ms. */
@@ -83,7 +83,7 @@ final class SpellMiscPackets {
     /**
      * movement.md SMSG_MOVE_KNOCK_BACK (0x0EF): packed GUID, counter, vcos, vsin, horiz, -vert.
      */
-    static byte[] encodeMoveKnockBack(Unit who, int counter) {
+    public static byte[] encodeMoveKnockBack(Unit who, int counter) {
         if (who == null || !who.hasKnockBack()) {
             return new byte[0];
         }

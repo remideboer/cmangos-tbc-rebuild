@@ -3,6 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.PetEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -41,7 +42,7 @@ class SpellEngineCreatePetTest {
                 46686, SpellEngine.EFFECT_CREATE_PET, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(new Creature(), hunter, none);
         assertNull(hunter.pet);
-        eng.createTamedPet(null, 26037);
-        eng.createTamedPet(hunter, 0);
+        PetEffects.createTamedPet(null, 26037);
+        PetEffects.createTamedPet(hunter, 0);
     }
 }

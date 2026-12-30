@@ -7,6 +7,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.junit.jupiter.api.Test;
+import org.tbc.world.spell.effects.LootEffects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,7 +26,7 @@ class SpellEngineProspectingTest {
                 31252, SpellEngine.EFFECT_PROSPECTING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), prospect);
         assertEquals(8, caster.lastProspectingLootGuid());
-        WowBuffer b = new WowBuffer(SpellEngine.encodeProspectingLoot(ore.guid));
+        WowBuffer b = new WowBuffer(SpellLootPackets.encodeProspectingLoot(ore.guid));
         assertEquals(8, b.getU64());
         assertEquals(2, b.getU8());
         assertEquals(0, b.getU32());
@@ -43,8 +44,8 @@ class SpellEngineProspectingTest {
         assertEquals(0, caster.lastProspectingLootGuid());
         Item ore = new Item(8, Content.ITEM_WORN_SHORTSWORD);
         eng.apply(new Creature(), new Creature(), prospect);
-        eng.prospecting(null, ore);
-        eng.prospecting(caster, null);
+        LootEffects.prospecting(null, ore);
+        LootEffects.prospecting(caster, null);
         assertEquals(0, caster.lastProspectingLootGuid());
     }
 }
