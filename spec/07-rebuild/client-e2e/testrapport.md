@@ -1309,7 +1309,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.507 | Ik word zelf Well Fed | handmatig | ⬜ niet uitgevoerd |  |  | D-98: hersteld in `87bb6840`. D-102: open |
+| TC-6.507 | Ik word zelf Well Fed | handmatig | ⬜ niet uitgevoerd |  |  | D-98: hersteld in `87bb6840`. D-102: hersteld in `d84833ea` |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1460,7 +1460,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-99 | TC-6.511 | Heeft een companion geen ruimte voor wat ik in het ruilvenster aanbied, dan gebeurt er niets en zegt niemand waarom. Gemeld door Rémi | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
 | D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
-| D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 |  | open |
+| D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
