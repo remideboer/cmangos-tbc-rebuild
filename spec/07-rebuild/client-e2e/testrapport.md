@@ -1266,8 +1266,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.465 | Een eigen quest uit een bestand, met een script | automatisch | ✅ pass | c225acd | Fout antwoord houdt de quest open, het goede levert 5 silver op | Klik op de NPC zelf niet getest |
 | TC-6.465b | De tekens boven Shav Cutiss, en een quest die verdwijnt | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.475 | Een NPC die te ver weg of dood is, opent geen venster | automatisch | ✅ pass | c8fed60 | Te ver weg en dood geven geen venster, van dichtbij opent de winkel | Klik op de NPC zelf niet getest |
-| TC-6.492 | Een personage komt na een herstart compleet terug | handmatig | ⬜ niet uitgevoerd |  |  | D-94: open |
-| TC-6.493 | Een nieuw personage erft niets van een verwijderd personage | handmatig | ⬜ niet uitgevoerd |  |  | D-95: open |
+| TC-6.492 | Een personage komt na een herstart compleet terug | handmatig | ⬜ niet uitgevoerd |  |  | D-94: hersteld in `198ac38e` |
+| TC-6.493 | Een nieuw personage erft niets van een verwijderd personage | handmatig | ⬜ niet uitgevoerd |  |  | D-95: hersteld in `198ac38e` |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1410,8 +1410,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd | b0e5821d | bevestigd in de client |
 | D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. Waarom de healers in ronde 28 twaalf seconden niet heelden, is nog open | c225acdf | bcfa877c | hersteld, nog niet bevestigd |
 | D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 | 5e480f15 | hersteld, nog niet bevestigd |
-| D-94 | TC-6.492 | Mislukte het lezen van items, quests of een ander deel bij het inloggen, dan kwam de speler toch binnen en wiste de volgende save die rijen. Gevonden bij de evaluatie van de databasecode en nagespeeld in een test; niet in het spel gezien | 06338d27 |  | open |
-| D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 |  | open |
+| D-94 | TC-6.492 | Mislukte het lezen van items, quests of een ander deel bij het inloggen, dan kwam de speler toch binnen en wiste de volgende save die rijen. Gevonden bij de evaluatie van de databasecode en nagespeeld in een test; niet in het spel gezien | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
+| D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
