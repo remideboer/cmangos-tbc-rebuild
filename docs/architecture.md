@@ -11,7 +11,7 @@ Architecture decisions: [`docs/adr/`](adr/). Engineering (process/test) decision
 | Module | Role | May depend on |
 |---|---|---|
 | `tbc-common` | `WowBuffer`, `DbPool`, `Conf`, crypto | — |
-| `tbc-auth` | realmd (3724): SRP6, realm list, writes `account.sessionkey` | `tbc-common` |
+| `tbc-auth` | realmd (3724): `AuthSession` (SRP6, realm list), `AccountStore` (all SQL, writes `account.sessionkey`) | `tbc-common` |
 | `tbc-world` | worldd (8085): everything below | `tbc-common` |
 | `tbc-content` | YAML quest/spell deltas → SQL / DBC patches | `tbc-common` |
 | `tbc-admin`, `tbc-editor`, `tbc-launcher` | operator tools over the same catalogs and stores | `tbc-world`, `tbc-common` |

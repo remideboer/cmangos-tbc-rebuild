@@ -10,10 +10,6 @@ import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -23,10 +19,9 @@ import java.util.Locale;
  *
  * <p>What it writes to the account row (session key, os, platform) is all that the world server gets from the login.
  *
- * <p>Changes when: the login protocol changes; also when the account, ban or realm tables change, because the SQL is in
- * here too (docs/split-candidates.md).
- * <p>Works with: {@link Srp6} (checks the password), {@link AuthIo} (carries the answers), {@link DbPool} (accounts, bans
- * and realms), {@link Codes} (commands and refusals).
+ * <p>Changes when: the login protocol changes.
+ * <p>Works with: {@link Srp6} (checks the password), {@link AuthIo} (carries the answers), {@link AccountStore}
+ * (accounts, bans and realms), {@link Codes} (commands and refusals).
  */
 final class AuthSession {
     private static final Logger log = LoggerFactory.getLogger(AuthSession.class);
@@ -38,7 +33,7 @@ final class AuthSession {
     private static final int ST_AUTHED = 3;
     private static final int ST_CLOSED = 4;
 
-    private final DbPool db;
+    private final AccountStore accounts;
     private final AuthIo handler;
     private int status = ST_CHALLENGE;
     private String login = "";
@@ -50,11 +45,10 @@ final class AuthSession {
     private byte[] sessionKey;
     private int accountId;
     private int gmlevel;
-    private int expansion;
     private int securityFlags;
 
     AuthSession(DbPool db, AuthIo handler) {
-        this.db = db;
+        this.accounts = new AccountStore(db);
         this.handler = handler;
     }
 
@@ -143,40 +137,33 @@ final class AuthSession {
             failChallenge(Codes.AUTH_LOGON_FAILED_VERSION_INVALID);
             return;
         }
-        try (Connection c = db.get()) {
-            if (ipBanned(c)) {
+        try {
+            if (accounts.ipBanned(handler.remoteIp())) {
                 failChallenge(Codes.AUTH_LOGON_FAILED_BANNED);
                 return;
             }
-            PreparedStatement ps = c.prepareStatement(
-                    "SELECT id, sessionkey, v, s, locked, lockedIp, gmlevel, expansion, token FROM account WHERE username = ?");
-            ps.setString(1, login);
-            ResultSet rs = ps.executeQuery();
-            if (!rs.next()) {
+            AccountStore.Login account = accounts.login(login);
+            if (account == null) {
                 failChallenge(Codes.AUTH_LOGON_FAILED_UNKNOWN_ACCOUNT);
                 return;
             }
-            accountId = rs.getInt("id");
-            gmlevel = rs.getInt("gmlevel");
-            expansion = rs.getInt("expansion");
-            String token = rs.getString("token");
-            int locked = rs.getInt("locked");
-            String lockedIp = rs.getString("lockedIp");
-            if (locked == 1 && lockedIp != null && !lockedIp.equals(handler.remoteIp())) {
+            accountId = account.id();
+            gmlevel = account.gmlevel();
+            if (account.locked() && account.lockedIp() != null && !account.lockedIp().equals(handler.remoteIp())) {
                 failChallenge(Codes.AUTH_LOGON_FAILED_FAIL_NOACCESS);
                 return;
             }
-            if (accountBanned(c, accountId)) {
+            if (accounts.accountBanned(accountId)) {
                 failChallenge(Codes.AUTH_LOGON_FAILED_BANNED);
                 return;
             }
-            byte[] v = Bn.beHexToLe(rs.getString("v"), 32);
-            byte[] s = Bn.beHexToLe(rs.getString("s"), 32);
+            byte[] v = account.verifier();
+            byte[] s = account.salt();
             if (v == null || s == null) {
                 failChallenge(Codes.AUTH_LOGON_FAILED_UNKNOWN_ACCOUNT);
                 return;
             }
-            securityFlags = (token != null && !token.isEmpty()) ? 0x04 : 0;
+            securityFlags = account.token() != null && !account.token().isEmpty() ? 0x04 : 0;
             srp = Srp6.serverChallenge(pad32(s), pad32(v));
             status = ST_PROOF;
             WowBuffer out = new WowBuffer(128);
@@ -218,7 +205,11 @@ final class AuthSession {
             return;
         }
         sessionKey = srp.k;
-        persistSuccess();
+        try {
+            accounts.loggedIn(accountId, sessionKey, os, platform, handler.remoteIp());
+        } catch (Exception e) {
+            log.error("persist sessionkey", e);
+        }
         status = ST_AUTHED;
         log.info("proof ok {} id {}", login, accountId);
         WowBuffer out = new WowBuffer(32);
@@ -242,16 +233,14 @@ final class AuthSession {
         in.skip(4 + 4 + 4 + 4 + 4);
         int nameLen = in.getU8();
         login = new String(in.getBytes(nameLen), StandardCharsets.US_ASCII).toUpperCase(Locale.ROOT);
-        try (Connection c = db.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT sessionkey FROM account WHERE username = ?");
-            ps.setString(1, login);
-            ResultSet rs = ps.executeQuery();
-            if (!rs.next()) {
+        try {
+            AccountStore.LastSession last = accounts.lastSession(login);
+            if (last == null) {
                 status = ST_CLOSED;
                 handler.close();
                 return;
             }
-            sessionKey = Bn.beHexToLe(rs.getString(1), 40);
+            sessionKey = last.key();
             if (sessionKey == null) {
                 handler.close();
                 return;
@@ -292,47 +281,21 @@ final class AuthSession {
     }
 
     private void sendRealmList() {
-        try (Connection c = db.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "SELECT id, name, address, port, icon, realmflags, timezone, allowedSecurityLevel, population FROM realmlist");
-            ResultSet rs = ps.executeQuery();
-            List<byte[]> realms = new ArrayList<>();
-            int count = 0;
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                int allowed = rs.getInt("allowedSecurityLevel");
-                int flags = rs.getInt("realmflags");
-                if (gmlevel < allowed) {
-                    continue;
-                }
-                int chars = 0;
-                try (PreparedStatement pc = c.prepareStatement(
-                        "SELECT numchars FROM realmcharacters WHERE realmid = ? AND acctid = ?")) {
-                    pc.setInt(1, id);
-                    pc.setInt(2, accountId);
-                    ResultSet rc = pc.executeQuery();
-                    if (rc.next()) {
-                        chars = rc.getInt(1);
-                    }
-                }
-                WowBuffer r = new WowBuffer(128);
-                r.putU8(rs.getInt("icon"));
-                r.putU8(gmlevel < allowed ? 1 : 0);
-                r.putU8(flags);
-                r.putCString(rs.getString("name"));
-                r.putCString(rs.getString("address") + ":" + rs.getInt("port"));
-                r.putFloat(rs.getFloat("population"));
-                r.putU8(chars);
-                r.putU8(rs.getInt("timezone"));
-                r.putU8(0x2C);
-                realms.add(r.array());
-                count++;
-            }
+        try {
+            List<AccountStore.Realm> realms = accounts.realms(accountId, gmlevel);
             WowBuffer body = new WowBuffer(256);
             body.putU32(0);
-            body.putU16(count);
-            for (byte[] r : realms) {
-                body.putBytes(r);
+            body.putU16(realms.size());
+            for (AccountStore.Realm realm : realms) {
+                body.putU8(realm.icon());
+                body.putU8(0);
+                body.putU8(realm.flags());
+                body.putCString(realm.name());
+                body.putCString(realm.address() + ":" + realm.port());
+                body.putFloat(realm.population());
+                body.putU8(realm.characters());
+                body.putU8(realm.timezone());
+                body.putU8(0x2C);
             }
             body.putU16(0x0010);
             WowBuffer pkt = new WowBuffer(body.size() + 4);
@@ -343,40 +306,6 @@ final class AuthSession {
         } catch (Exception e) {
             log.error("realm list", e);
         }
-    }
-
-    private void persistSuccess() {
-        try (Connection c = db.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "UPDATE account SET sessionkey = ?, os = ?, platform = ? WHERE id = ?");
-            ps.setString(1, Bn.leToBeHex(sessionKey));
-            ps.setString(2, os);
-            ps.setString(3, platform);
-            ps.setInt(4, accountId);
-            ps.executeUpdate();
-            try (PreparedStatement logon = c.prepareStatement(
-                    "INSERT INTO account_logons (accountId, ip, loginTime, loginSource) VALUES (?, ?, NOW(), 0)")) {
-                logon.setInt(1, accountId);
-                logon.setString(2, handler.remoteIp());
-                logon.executeUpdate();
-            }
-        } catch (Exception e) {
-            log.error("persist sessionkey", e);
-        }
-    }
-
-    private boolean ipBanned(Connection c) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT 1 FROM ip_banned WHERE ip = ? AND (expires_at = banned_at OR expires_at > UNIX_TIMESTAMP())");
-        ps.setString(1, handler.remoteIp());
-        return ps.executeQuery().next();
-    }
-
-    private boolean accountBanned(Connection c, int id) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT 1 FROM account_banned WHERE account_id = ? AND active = 1 AND (expires_at = banned_at OR expires_at > UNIX_TIMESTAMP())");
-        ps.setInt(1, id);
-        return ps.executeQuery().next();
     }
 
     private void failChallenge(int err) {
