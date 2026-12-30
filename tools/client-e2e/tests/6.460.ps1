@@ -1,7 +1,7 @@
 # 6.460 A character runs at 7 yards a second, out of combat, in a fight and after it. It never jumps back. Needs CalmPace.Speed at its default of 7.
 $enemy = 'Defias Cutpurse'
 @{
-    Account = 'tester31'; Character = 'Stroller'; NeedsCommit = 'fa93dadf'
+    Account = 'tester31'; Character = 'Stroller'; NeedsCommit = '796386f9'
     Seconds = 200
     Patience = 30
     Casts = $false

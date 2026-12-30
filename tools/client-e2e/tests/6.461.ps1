@@ -1,6 +1,6 @@
 # 6.461 What is meant for travelling has its own speed: Aspect of the Cheetah and the donkey, 9.1 yards a second.
 @{
-    Account = 'tester31'; Character = 'Strider'; NeedsCommit = 'fa93dadf'
+    Account = 'tester31'; Character = 'Strider'; NeedsCommit = '796386f9'
     Seconds = 110
     Patience = 30
     Helpers = @{ F5 = '/dismount' }
