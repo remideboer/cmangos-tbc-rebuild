@@ -12,7 +12,7 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.PacketSink;
-import org.tbc.world.session.SocialHandler;
+import org.tbc.world.session.TradeHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
@@ -133,7 +133,7 @@ class CompanionTradeTest {
         sendAddon(sink, world, "TradeAccept");
         assertEquals("TradeDone;1", lastAddonBody(sink, "TradeDone;"));
         assertNull(owner.trade);
-        assertFalse(sink.tradeStatuses.stream().anyMatch(b -> u32le(b, 0) == SocialHandler.TRADE_COMPLETE));
+        assertFalse(sink.tradeStatuses.stream().anyMatch(b -> u32le(b, 0) == TradeHandler.TRADE_COMPLETE));
     }
 
     @Test
@@ -192,7 +192,7 @@ class CompanionTradeTest {
         sendAddon(sink, world, "GiveItem;0;" + Player.INVENTORY_SLOT_ITEM_START + ";9");
         assertEquals("TradeSlot;9;" + ITEM_ENTRY + ";1", lastAddonBody(sink, "TradeSlot;"));
         assertNotNull(owner.trade.slots[9]);
-        assertEquals(SocialHandler.COMPANION_DEPOSIT_SLOTS, owner.trade.slots.length);
+        assertEquals(TradeHandler.COMPANION_DEPOSIT_SLOTS, owner.trade.slots.length);
 
         sendAddon(sink, world, "GiveClear;9");
         assertEquals("TradeSlot;9;0;0", lastAddonBody(sink, "TradeSlot;"));
@@ -218,7 +218,7 @@ class CompanionTradeTest {
         Item first = bagItem(world, owner, Player.INVENTORY_SLOT_ITEM_START);
         Item second = bagItem(world, owner, Player.INVENTORY_SLOT_ITEM_START + 1);
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Alt"));
-        assertEquals(1, SocialHandler.freeBagSlots(owner.companion.snapshot()));
+        assertEquals(1, TradeHandler.freeBagSlots(owner.companion.snapshot()));
 
         sendAddon(sink, world, "enable");
         sendAddon(sink, world, "Trade");
@@ -235,7 +235,7 @@ class CompanionTradeTest {
         assertEquals(Guid.low(second.guid), Guid.low(owner.itemAt(0, Player.INVENTORY_SLOT_ITEM_START + 1).guid));
         assertEquals(300, owner.money);
         assertEquals(200, snap.money);
-        assertEquals(0, SocialHandler.freeBagSlots(snap));
+        assertEquals(0, TradeHandler.freeBagSlots(snap));
 
         Player stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         assertNotNull(stored.items.get(Guid.low(first.guid)));
@@ -305,7 +305,7 @@ class CompanionTradeTest {
         sink.last.clear();
         sink.session.handle(world, Opcodes.CMSG_INITIATE_TRADE, init.array());
 
-        assertEquals(SocialHandler.TRADE_TOO_FAR, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
+        assertEquals(TradeHandler.TRADE_TOO_FAR, u32le(sink.last.get(Opcodes.SMSG_TRADE_STATUS), 0));
         assertNull(owner.trade);
     }
 
@@ -380,7 +380,7 @@ class CompanionTradeTest {
         String[] parts = ui.split(";", -1);
         assertEquals(3, parts.length);
         assertEquals(String.valueOf(owner.companion.snapshot().money), parts[1]);
-        assertEquals(String.valueOf(SocialHandler.freeBagSlots(owner.companion.snapshot())), parts[2]);
+        assertEquals(String.valueOf(TradeHandler.freeBagSlots(owner.companion.snapshot())), parts[2]);
     }
 
     private static Item bagItem(World world, Player p, int slot) {

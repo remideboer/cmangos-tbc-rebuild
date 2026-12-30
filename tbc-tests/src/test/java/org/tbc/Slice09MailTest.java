@@ -7,7 +7,7 @@ import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.SocialHandler;
+import org.tbc.world.session.MailHandler;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -45,8 +45,8 @@ class Slice09MailTest {
         assertTrue(client.saw(Opcodes.SMSG_SEND_MAIL_RESULT));
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(m.id, WowClientDouble.u32le(r, 0));
-        assertEquals(SocialHandler.MAIL_MONEY_TAKEN, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_MONEY_TAKEN, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
         assertEquals(12, r.length);
         assertEquals(100, client.valuesField(p.guid, UpdateFields.PLAYER_FIELD_COINAGE));
         assertEquals(0, world.characters.mail(m.id).money);
@@ -66,8 +66,8 @@ class Slice09MailTest {
         client.handle(world, Opcodes.CMSG_MAIL_TAKE_MONEY, in.array());
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(99, WowClientDouble.u32le(r, 0));
-        assertEquals(SocialHandler.MAIL_MONEY_TAKEN, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_MONEY_TAKEN, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
     }
 
     @Test
@@ -94,8 +94,8 @@ class Slice09MailTest {
         assertTrue(client.saw(Opcodes.SMSG_SEND_MAIL_RESULT));
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(m.id, WowClientDouble.u32le(r, 0));
-        assertEquals(SocialHandler.MAIL_DELETED, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_DELETED, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
 
         client.clear();
         client.getMailList(world, 1);
@@ -124,8 +124,8 @@ class Slice09MailTest {
         in.putU32(0);
         client.handle(world, Opcodes.CMSG_MAIL_DELETE, in.array());
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
-        assertEquals(SocialHandler.MAIL_DELETED, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_DELETED, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
 
         client.clear();
         client.getMailList(world, 1);
@@ -196,8 +196,8 @@ class Slice09MailTest {
         receiver.handle(world, Opcodes.CMSG_MAIL_RETURN_TO_SENDER, in.array());
         byte[] r = receiver.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(m.id, WowClientDouble.u32le(r, 0));
-        assertEquals(SocialHandler.MAIL_RETURNED_TO_SENDER, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_RETURNED_TO_SENDER, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
         assertTrue(sender.saw(Opcodes.SMSG_RECEIVED_MAIL));
 
         receiver.clear();
@@ -228,8 +228,8 @@ class Slice09MailTest {
         client.handle(world, Opcodes.CMSG_MAIL_RETURN_TO_SENDER, in.array());
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(99, WowClientDouble.u32le(r, 0));
-        assertEquals(SocialHandler.MAIL_RETURNED_TO_SENDER, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_RETURNED_TO_SENDER, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
     }
 
     @Test
@@ -256,7 +256,7 @@ class Slice09MailTest {
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(m.id, WowClientDouble.u32le(r, 0));
         assertEquals(5, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_OK, WowClientDouble.u32le(r, 8));
         assertTrue(client.saw(Opcodes.SMSG_ITEM_PUSH_RESULT));
         WowBuffer push = new WowBuffer(client.payload(Opcodes.SMSG_ITEM_PUSH_RESULT));
         assertEquals(p.guid, push.getU64());
@@ -293,7 +293,7 @@ class Slice09MailTest {
         client.handle(world, Opcodes.CMSG_MAIL_CREATE_TEXT_ITEM, in.array());
         byte[] r = client.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
         assertEquals(5, WowClientDouble.u32le(r, 4));
-        assertEquals(SocialHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
+        assertEquals(MailHandler.MAIL_ERR_INTERNAL, WowClientDouble.u32le(r, 8));
     }
 
     @Test

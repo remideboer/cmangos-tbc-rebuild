@@ -12,7 +12,7 @@ import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.ChannelHandler;
-import org.tbc.world.session.SocialHandler;
+import org.tbc.world.session.PartyHandler;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -114,7 +114,7 @@ class CrossFactionTalkTest {
     void groupInviteWhenNotNeutralShouldBeRefused() {
         CrossFaction.setEnabled(false);
         human.groupInvite(world, "Orcspeaker");
-        assertEquals(SocialHandler.ERR_WRONG_FACTION, inviteResult());
+        assertEquals(PartyHandler.ERR_WRONG_FACTION, inviteResult());
         assertFalse(orc.saw(Opcodes.SMSG_GROUP_INVITE));
         assertNull(player(orc).group);
     }

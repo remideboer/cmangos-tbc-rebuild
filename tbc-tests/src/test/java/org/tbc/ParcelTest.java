@@ -10,7 +10,7 @@ import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.session.AuctionHandler;
-import org.tbc.world.session.SocialHandler;
+import org.tbc.world.session.MailHandler;
 import org.tbc.world.world.World;
 
 import java.sql.Connection;
@@ -70,12 +70,12 @@ class ParcelTest {
         Player buyer = receiver.session().player();
         buyer.setMoney(699);
         receiver.takeMailItem(world, 1, parcel.id, Guid.low(sword.guid));
-        assertEquals(SocialHandler.MAIL_ERR_MONEY, result(receiver));
+        assertEquals(MailHandler.MAIL_ERR_MONEY, result(receiver));
         assertFalse(buyer.items.containsKey(Guid.low(sword.guid)));
 
         buyer.setMoney(1000);
         receiver.takeMailItem(world, 1, parcel.id, Guid.low(sword.guid));
-        assertEquals(SocialHandler.MAIL_OK, result(receiver));
+        assertEquals(MailHandler.MAIL_OK, result(receiver));
         assertTrue(buyer.items.containsKey(Guid.low(sword.guid)));
         assertEquals(300, buyer.money);
         Mail payment = inbox(sender).get(0);
@@ -97,10 +97,10 @@ class ParcelTest {
         assertEquals(PURSE - 30 - 130, p.money);
         Item kept = give(sender);
         sender.sendMail(world, 1, "Receiver", "hi", "text", kept.guid, 100, 100);
-        assertEquals(SocialHandler.MAIL_ERR_INTERNAL, result(sender));
+        assertEquals(MailHandler.MAIL_ERR_INTERNAL, result(sender));
         world.objectMgr.item(SWORD).flags |= AuctionHandler.ITEM_FLAG_CONJURED;
         sender.sendMail(world, 1, "Receiver", "hi", "text", kept.guid);
-        assertEquals(SocialHandler.MAIL_ERR_EQUIP, result(sender), "conjured items stay with their maker");
+        assertEquals(MailHandler.MAIL_ERR_EQUIP, result(sender), "conjured items stay with their maker");
         assertEquals(PURSE - 30 - 130, p.money);
         assertTrue(p.items.containsKey(Guid.low(kept.guid)));
     }
@@ -137,10 +137,10 @@ class ParcelTest {
             world = new World(null, null, null, chars);
             sender = enter(1, "Sender");
             sender.sendMail(world, 1, "Sleeper", "wake up", "text", 0);
-            assertEquals(SocialHandler.MAIL_OK, result(sender));
+            assertEquals(MailHandler.MAIL_OK, result(sender));
             assertEquals("wake up", world.characters.inbox(40, world.nowMs() / 1000).get(0).subject);
             sender.sendMail(world, 1, "Gone", "hello", "text", 0);
-            assertEquals(SocialHandler.MAIL_ERR_NOT_FOUND, result(sender));
+            assertEquals(MailHandler.MAIL_ERR_NOT_FOUND, result(sender));
         }
     }
 }

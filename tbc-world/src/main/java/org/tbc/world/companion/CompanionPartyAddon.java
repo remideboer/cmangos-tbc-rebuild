@@ -9,9 +9,9 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
-import org.tbc.world.session.SocialHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.session.TradeHandler;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -23,7 +23,7 @@ import java.util.List;
  *
  * <p>Changes when: the add-on gets a new command or shows something new. Both sides have to change together.
  * <p>Works with: {@code ChatHandler} (passes on the messages), {@link CompanionService} (carries out most commands),
- * {@link SocialHandler} (trade with a companion), {@link CompanionIdentityTransfer} (play as another companion),
+ * {@link TradeHandler} (trade with a companion), {@link CompanionIdentityTransfer} (play as another companion),
  * {@link ThreatManager} (the threat it shows).
  */
 public final class CompanionPartyAddon {
@@ -81,7 +81,7 @@ public final class CompanionPartyAddon {
             tradeAccept(session, world);
         } else if ("TradeCancel".equals(body)) {
             // Allowed without enable so .companion trade sessions can cancel from the UI.
-            SocialHandler.cancelTrade(session);
+            TradeHandler.cancelTrade(session);
         } else if (body.startsWith("TradeOffer;")) {
             tradeOffer(session, body);
         } else if (body.startsWith("TradeGold;")) {
@@ -284,13 +284,13 @@ public final class CompanionPartyAddon {
         if (fields.length >= 2 && !fields[1].isBlank()) {
             try {
                 int slot = Integer.parseInt(fields[1]) - 1;
-                SocialHandler.openCompanionTrade(session, world, slot);
+                TradeHandler.openCompanionTrade(session, world, slot);
                 return;
             } catch (NumberFormatException ignored) {
                 return;
             }
         }
-        SocialHandler.openCompanionTrade(session, world);
+        TradeHandler.openCompanionTrade(session, world);
     }
 
     /** Outbound: {@code TradeUI;<companionMoney>;<freeBagSlots>}. */
@@ -298,7 +298,7 @@ public final class CompanionPartyAddon {
         if (session == null || snap == null) {
             return;
         }
-        send(session, "TradeUI;" + snap.money + ";" + SocialHandler.freeBagSlots(snap));
+        send(session, "TradeUI;" + snap.money + ";" + TradeHandler.freeBagSlots(snap));
     }
 
     /** Outbound: {@code TradeDone;1} success or {@code TradeDone;0} cancel/fail. */
@@ -326,7 +326,7 @@ public final class CompanionPartyAddon {
             int bag = Integer.parseInt(fields[1]);
             int slot = Integer.parseInt(fields[2]);
             int tradeSlot = Integer.parseInt(fields[3]);
-            SocialHandler.setOwnerTradeItem(session, bag, slot, tradeSlot);
+            TradeHandler.setOwnerTradeItem(session, bag, slot, tradeSlot);
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }
@@ -338,7 +338,7 @@ public final class CompanionPartyAddon {
             return;
         }
         try {
-            SocialHandler.clearOwnerTradeItem(session, Integer.parseInt(fields[1]));
+            TradeHandler.clearOwnerTradeItem(session, Integer.parseInt(fields[1]));
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }
@@ -350,14 +350,14 @@ public final class CompanionPartyAddon {
             return;
         }
         try {
-            SocialHandler.setOwnerTradeGold(session, Integer.parseInt(fields[1]));
+            TradeHandler.setOwnerTradeGold(session, Integer.parseInt(fields[1]));
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }
     }
 
     private static void tradeAccept(WorldSession session, World world) {
-        SocialHandler.acceptTrade(session, world, new WowBuffer(0));
+        TradeHandler.acceptTrade(session, world, new WowBuffer(0));
     }
 
     private static void tradeOffer(WorldSession session, String body) {
@@ -372,7 +372,7 @@ public final class CompanionPartyAddon {
             int bag = Integer.parseInt(fields[1]);
             int slot = Integer.parseInt(fields[2]);
             int tradeSlot = Integer.parseInt(fields[3]);
-            SocialHandler.setCompanionTradeItem(session, bag, slot, tradeSlot);
+            TradeHandler.setCompanionTradeItem(session, bag, slot, tradeSlot);
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }
@@ -387,7 +387,7 @@ public final class CompanionPartyAddon {
             return;
         }
         try {
-            SocialHandler.setCompanionTradeGold(session, Integer.parseInt(fields[1]));
+            TradeHandler.setCompanionTradeGold(session, Integer.parseInt(fields[1]));
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }
@@ -402,7 +402,7 @@ public final class CompanionPartyAddon {
             return;
         }
         try {
-            SocialHandler.clearCompanionTradeItem(session, Integer.parseInt(fields[1]));
+            TradeHandler.clearCompanionTradeItem(session, Integer.parseInt(fields[1]));
         } catch (NumberFormatException ignored) {
             // malformed addon payload
         }

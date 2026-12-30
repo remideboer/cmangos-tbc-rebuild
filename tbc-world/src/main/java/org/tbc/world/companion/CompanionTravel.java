@@ -6,7 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.SurfaceQuery;
 import org.tbc.world.map.SurfaceResult;
-import org.tbc.world.session.SocialHandler;
+import org.tbc.world.session.TradeHandler;
 import org.tbc.world.world.CombatLeaveService;
 import org.tbc.world.world.World;
 
@@ -48,7 +48,7 @@ public final class CompanionTravel {
         }
         along.forEach(c -> CombatLeaveService.forget(world, from, c.worldBody()));
         if (!along.isEmpty() && owner.trade != null && owner.trade.companionTrade) {
-            SocialHandler.cancelCompanionTrade(owner);
+            TradeHandler.cancelCompanionTrade(owner);
         }
     }
 

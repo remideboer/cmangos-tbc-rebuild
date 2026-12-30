@@ -1,6 +1,5 @@
 package org.tbc.bdd;
 
-import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -9,6 +8,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.session.MailHandler;
 import org.tbc.world.session.SocialHandler;
 import org.tbc.world.world.World;
 
@@ -158,7 +158,7 @@ public class SocialSteps {
         world.advanceMs(3_600_000); // Bravo is on another account: the parcel is an hour on its way.
         bravo.takeMailItem(world, 1, mailId, mailedLow);
         byte[] r = bravo.payload(Opcodes.SMSG_SEND_MAIL_RESULT);
-        assertEquals(SocialHandler.MAIL_ITEM_TAKEN, WowClientDouble.u32le(r, 4));
+        assertEquals(MailHandler.MAIL_ITEM_TAKEN, WowClientDouble.u32le(r, 4));
         assertEquals(0, WowClientDouble.u32le(r, 8));
         assertEquals(mailedLow, WowClientDouble.u32le(r, 12));
     }

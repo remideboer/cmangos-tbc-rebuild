@@ -9,7 +9,7 @@ import java.util.function.UnaryOperator;
  * those of the client and of the mail table.
  *
  * <p>Changes when: a letter can carry something new.
- * <p>Works with: {@code SocialHandler} (sends and opens it), {@code MailPersist} (saves it), {@code AuctionSales}
+ * <p>Works with: {@code MailHandler} (sends and opens it), {@code MailPersist} (saves it), {@code AuctionSales}
  * (letters of the auction house).
  */
 public final class Mail {

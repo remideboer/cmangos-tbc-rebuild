@@ -20,7 +20,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.persist.CompanionPartyPersist;
 import org.tbc.world.persist.CompanionPartyPersist.PartySeat;
 import org.tbc.world.session.PetHandler;
-import org.tbc.world.session.SocialHandler;
+import org.tbc.world.session.TradeHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
@@ -203,7 +203,7 @@ public final class CompanionService {
         if (owner.session == null) {
             return ERR_TRADE;
         }
-        String msg = SocialHandler.openCompanionTrade(owner.session, world, slot);
+        String msg = TradeHandler.openCompanionTrade(owner.session, world, slot);
         if (msg != null && msg.startsWith("Trading")) {
             return OK_TRADE;
         }
@@ -918,7 +918,7 @@ public final class CompanionService {
         }
         if (owner.trade != null && owner.trade.companionTrade
                 && owner.trade.partner == c.snapshot()) {
-            SocialHandler.cancelCompanionTrade(owner);
+            TradeHandler.cancelCompanionTrade(owner);
         }
         bars.remember(c);
         CompanionChannel.stop(world, c.worldBody());

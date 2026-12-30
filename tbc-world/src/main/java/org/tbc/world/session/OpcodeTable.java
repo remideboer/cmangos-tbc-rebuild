@@ -43,6 +43,9 @@ public final class OpcodeTable {
         OpcodeTable t = new OpcodeTable();
         QueryHandler.register(t);
         SocialHandler.register(t);
+        MailHandler.register(t);
+        TradeHandler.register(t);
+        PartyHandler.register(t);
         InventoryHandler.register(t);
         ItemUseHandler.register(t);
         BankHandler.register(t);

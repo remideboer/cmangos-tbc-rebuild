@@ -15,8 +15,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * random rolls and pings on the map. Layout: spec/03-protocol/packets/group.md
  *
  * <p>Changes when: a raid or party command or its packet changes. Invite, accept and leave are in
- * {@link SocialHandler}.
- * <p>Works with: {@link Group} (who is in it, and in which role), {@link SocialHandler} (joining and leaving, which
+ * {@link PartyHandler}.
+ * <p>Works with: {@link Group} (who is in it, and in which role), {@link PartyHandler} (joining and leaving, which
  * ends with a new list from here), {@link WorldSession} (the player who asks, and the way back).
  */
 public final class GroupHandler {
@@ -96,7 +96,7 @@ public final class GroupHandler {
         if (p.group == null || !p.group.leads(p) || p.group.members.size() < 2) {
             return;
         }
-        SocialHandler.partyResult(s, SocialHandler.PARTY_OP_INVITE, "", SocialHandler.ERR_PARTY_OK);
+        PartyHandler.partyResult(s, PartyHandler.PARTY_OP_INVITE, "", PartyHandler.ERR_PARTY_OK);
         p.group.raid = true;
         sendList(p.group);
     }

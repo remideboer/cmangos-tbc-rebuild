@@ -29,7 +29,7 @@ final class GroupPresence {
             return;
         }
         if (!g.raid && !disconnected) {
-            SocialHandler.takeOut(g, p);
+            PartyHandler.takeOut(g, p);
         } else {
             GroupHandler.sendList(g);
         }
