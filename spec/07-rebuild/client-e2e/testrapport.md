@@ -469,7 +469,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-3.8 | De fasen van Mr. Smite | automatisch | ✅ pass | 98cf7b6 | Stomp op 65% en 32% health, beide keren 10 s gestund zonder eigen klappen | Met beide Defias Blackguards erbij |
-| TC-6.512 | Een vijand op een vloer boven je slaat niet door die vloer heen | handmatig | ⬜ niet uitgevoerd |  |  | D-101: open |
+| TC-6.512 | Een vijand op een vloer boven je slaat niet door die vloer heen | handmatig | ⬜ niet uitgevoerd |  |  | D-101: hersteld in `4aedf951` |
 | TC-3.9 | Mr. Smite met een companion | automatisch | ✅ pass | dfefc3c | Hij loopt na 3,3 en 2,7 s weg en spreekt bij 61% en 32% |  |
 
 **VanCleef krijgt hulp**
@@ -1427,7 +1427,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 3f64785a | hersteld, nog niet bevestigd |
 | D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded | b428dbe8 | hersteld, nog niet bevestigd |
-| D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab |  | open |
+| D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
