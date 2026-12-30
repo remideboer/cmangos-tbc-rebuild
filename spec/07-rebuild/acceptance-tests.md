@@ -2327,7 +2327,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1167` — D-95: a new character does not get the number of an old one whose rows remain, nor its mail. (**p0_junit** `CharacterDataLossTest`; not client-tested)
 - [x] `TP-SL34-1168` — D-95: when a table refuses, the client is told so (0x3C) and nothing is deleted. (**p0_junit** `CharacterDataLossTest`; not client-tested)
 - [x] `TP-SL34-1169` — D-95: a character of another account is not deleted. (**p0_junit** `CharacterDataLossTest`; not client-tested)
-- [x] `TP-SL34-1176` — A healer that is attacked: its Fade goes first and turns the enemy to the player; when Fade ends, the threat is back. (**p0_junit** `CompanionHealerAggroTest`; not client-tested)
+- [x] `TP-SL34-1176` — A healer that is attacked: its Fade goes first and turns the enemy to the player; when Fade ends, the threat is back, also for a player (D-96). (**p0_junit** `CompanionHealerAggroTest`; not client-tested)
 - [x] `TP-SL34-1177` — A healer that is attacked: it runs to a safe place near the tank, out of reach of the other enemies, and waits there. (**p0_junit** `CompanionHealerAggroTest`; not client-tested)
 - [x] `TP-SL34-1178` — A healer that is attacked: that place is outside a harmful patch on the ground, also one that appears later. (**p0_junit** `CompanionHealerAggroTest`; not client-tested)
 - [x] `TP-SL34-1179` — A healer that is attacked: without a living tank it stays and heals, and runs at 20 percent health. (**p0_junit** `CompanionHealerAggroTest`; not client-tested)

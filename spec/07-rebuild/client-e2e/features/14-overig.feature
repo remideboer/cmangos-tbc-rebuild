@@ -2704,6 +2704,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En gebruikt Beadle Taunt niet op een vijand die hem al slaat
       En gaat hij daarna verder met de vijand die ik aanval
 
+    @TC-6.496 @handmatig
+    Scenario: Na Fade komt mijn dreiging terug
+      Gegeven "Fadeaway" op tester35 staat bij een Theramore Combat Dummy
+      Als ik Shadow Word: Pain op de dummy gebruik, tot hij uitgewerkt is wacht en ".threat" typ
+      Dan zie ik mijn dreiging op de dummy
+      Als ik Fade gebruik en meteen ".threat" typ
+      Dan is dat getal 1500 lager, of nul als het lager was dan 1500
+      Als Fade na tien seconden afloopt en ik ".threat" typ
+      Dan is mijn dreiging weer even hoog als voor Fade
+
   Regel: Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar
 
     @TC-6.376 @handmatig

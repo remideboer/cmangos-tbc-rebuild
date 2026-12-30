@@ -66,6 +66,23 @@ class CompanionHealerAggroTest extends NpcScriptFixture {
     }
 
     @Test
+    @DisplayName("TP-SL34-1176: a player who fades gets the threat back when it ends")
+    void aPlayerFadesForAWhile() {
+        boss = foe(3f);
+        hit(boss);
+        boss.threatManager.add(p, HATE);
+        float before = boss.threatManager.threatOf(p);
+        p.spells.add(FADE);
+        p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, POWER);
+        p.setInt(UpdateFields.UNIT_FIELD_POWER1, POWER);
+        client.castSpell(world, FADE, 1, 0);
+        run(200);
+        assertEquals(0f, boss.threatManager.threatOf(p), 1f);
+        run(12_000);
+        assertTrue(boss.threatManager.threatOf(p) >= before, "Fade is over");
+    }
+
+    @Test
     @DisplayName("TP-SL34-1177: it runs to the tank with the enemy behind it, out of reach of the others, and waits there")
     void itRunsToTheTank() {
         Companion healer = attackedHealer(QUICK_HEAL);

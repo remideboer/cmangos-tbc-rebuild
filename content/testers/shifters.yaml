@@ -41,3 +41,12 @@ characters:
     zone: 15
     spells: [25312]                                       # Divine Spirit, rank 5
     bar: [25312, 25235]                                   # Divine Spirit, Flash Heal
+
+  - name: Fadeaway
+    tests: "6.496"
+    race: human
+    class: priest
+    level: 70
+    near: {npc: 4952, distance: 6}                        # Theramore Combat Dummy
+    zone: 15
+    bar: [25368, 25429]                                   # Shadow Word: Pain, Fade
