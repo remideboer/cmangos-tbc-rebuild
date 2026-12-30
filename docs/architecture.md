@@ -54,9 +54,28 @@ Arrows point from the depender to the dependency. The domain row must not depend
 - Ratchets (lower only): `WorldSession` lines / `case Opcodes.` labels, `World` lines / `.session`
   refs, `ObjectMgr`, `SpellEngine`, `Content`, `CharacterStore` lines, domain → session lines,
   raw catalog map reads. Current values are the constants at the top of `ArchitectureRulesTest`.
+- Sizes count code lines only, without blank and comment lines, so documentation never trips a ratchet.
+- No production class of more than 100 code lines without a header (`LARGE_CLASSES_WITHOUT_HEADER_MAX`).
 - JaCoCo `BRANCH` 1.00 on `PlayerPersist`, `Combat`, `MeleeTable`, `SpellEngine`,
   `SpellCastTargets`, `spell/effects/*`, `Content`, `QuestGiver`, `Gossip`, `Vendor`, `Banker`.
   A new branch in a gated class needs a same-module JUnit for every outcome.
+
+## Class headers
+
+A production class starts with Javadoc that says what an IDE cannot show: its role, when it changes, and the few classes it
+works with. Not needed where the name says it all, nor in tests.
+
+```java
+/**
+ * One copy of a map: the continent, or one instance of a dungeon. Knows who and what is on it, and who is near whom.
+ *
+ * <p>Changes when: the way presence or proximity on a map is tracked changes.
+ * <p>Works with: {@link CellIndex} (finds neighbours by cell), {@code World} (creates one per map and instance).
+ */
+```
+
+A class with more than one reason to change says so, and goes on [split-candidates.md](split-candidates.md). The context of a
+package is in its `package-info.java`. Full rule: `.cursor/rules/class-docs.mdc` in the workspace.
 
 ## Where new code goes
 

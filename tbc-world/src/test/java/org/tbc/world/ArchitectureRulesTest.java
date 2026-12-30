@@ -4,8 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -18,23 +20,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Hard rules fail on any violation. Ratchets pin the current size of a hotspot; a refactor
  * cycle that shrinks a hotspot must lower the constant to the new value. Never raise a ratchet.
+ * Sizes count code only ({@link JavaSource#codeLines}): documentation is not growth.
  */
 class ArchitectureRulesTest {
     /**
      * Ratchets — lower only. Baseline measured 2026-10-07; frozen at the measured values after
      * plan phase 6 (see {@code tbc-server/docs/architecture.md}).
      */
-    static final int WORLD_SESSION_MAX_LINES = 701;
+    static final int WORLD_SESSION_MAX_LINES = 578;
     static final int WORLD_SESSION_MAX_CASE_LABELS = 0;
     static final int LATER_OPCODES_MAX_LINES = 0;
-    static final int WORLD_MAX_LINES = 744;
+    static final int WORLD_MAX_LINES = 605;
     static final int WORLD_MAX_SESSION_REFS = 99;
-    static final int OBJECT_MGR_MAX_LINES = 514;
-    static final int SPELL_ENGINE_MAX_LINES = 2371;
+    static final int OBJECT_MGR_MAX_LINES = 368;
+    static final int SPELL_ENGINE_MAX_LINES = 1624;
     /** Content is a facade over QuestGiver/Gossip/Vendor/Banker; new NPC behavior goes into those, not here. */
-    static final int CONTENT_MAX_LINES = 505;
+    static final int CONTENT_MAX_LINES = 374;
     /** Table SQL lives in persist/{Inventory,QuestStatus,Aura,Spell}Persist; CharacterStore orchestrates save/load. */
-    static final int CHARACTER_STORE_MAX_LINES = 587;
+    static final int CHARACTER_STORE_MAX_LINES = 493;
     /** Lines in entity/spell/combat/content/map that name {@code org.tbc.world.session.}. */
     static final int DOMAIN_SESSION_DEPENDENCIES_MAX = 19;
     /**
@@ -42,6 +45,9 @@ class ArchitectureRulesTest {
      * ObjectMgr and its seeds/loaders; consumers go through the content/catalog interfaces.
      */
     static final int RAW_CATALOG_MAP_READS_MAX = 0;
+    private static final int LARGE_CLASS_LINES = 100;
+    /** Core classes that still wait for their header; zero once they have one. */
+    static final int LARGE_CLASSES_WITHOUT_HEADER_MAX = 10;
 
     private static final Path MAIN = mainRoot();
 
@@ -96,7 +102,7 @@ class ArchitectureRulesTest {
 
     @Test
     void worldSessionShouldNotGrow() {
-        List<String> lines = read(MAIN.resolve("session/WorldSession.java"));
+        List<String> lines = code("session/WorldSession.java");
         ratchet("WorldSession lines", lines.size(), WORLD_SESSION_MAX_LINES);
         long cases = lines.stream().filter(l -> l.contains("case Opcodes.")).count();
         ratchet("WorldSession case labels", (int) cases, WORLD_SESSION_MAX_CASE_LABELS);
@@ -111,7 +117,7 @@ class ArchitectureRulesTest {
 
     @Test
     void worldShouldNotGrow() {
-        List<String> lines = read(MAIN.resolve("world/World.java"));
+        List<String> lines = code("world/World.java");
         ratchet("World lines", lines.size(), WORLD_MAX_LINES);
         int refs = 0;
         for (String l : lines) {
@@ -122,7 +128,7 @@ class ArchitectureRulesTest {
 
     @Test
     void objectMgrShouldNotGrow() {
-        ratchet("ObjectMgr lines", read(MAIN.resolve("content/ObjectMgr.java")).size(), OBJECT_MGR_MAX_LINES);
+        ratchet("ObjectMgr lines", code("content/ObjectMgr.java").size(), OBJECT_MGR_MAX_LINES);
     }
 
     @Test
@@ -138,23 +144,55 @@ class ArchitectureRulesTest {
 
     @Test
     void contentFacadeShouldNotGrow() {
-        ratchet("Content lines", read(MAIN.resolve("content/Content.java")).size(), CONTENT_MAX_LINES);
+        ratchet("Content lines", code("content/Content.java").size(), CONTENT_MAX_LINES);
     }
 
     @Test
     void characterStoreShouldNotGrow() {
-        ratchet("CharacterStore lines", read(MAIN.resolve("persist/CharacterStore.java")).size(),
+        ratchet("CharacterStore lines", code("persist/CharacterStore.java").size(),
                 CHARACTER_STORE_MAX_LINES);
     }
 
     @Test
     void spellEngineShouldNotGrow() {
-        ratchet("SpellEngine lines", read(MAIN.resolve("spell/SpellEngine.java")).size(), SPELL_ENGINE_MAX_LINES);
+        ratchet("SpellEngine lines", code("spell/SpellEngine.java").size(), SPELL_ENGINE_MAX_LINES);
+    }
+
+    /** .cursor/rules/class-docs.mdc. This sees whether there is a header, not whether it says anything. */
+    @Test
+    void largeClassWithoutHeaderShouldNotAppear() {
+        List<String> hits = new ArrayList<>();
+        Path reactor = MAIN.toAbsolutePath();
+        while (!reactor.endsWith("tbc-world")) {
+            reactor = reactor.getParent();
+        }
+        try (DirectoryStream<Path> modules = Files.newDirectoryStream(reactor.getParent(), "tbc-*")) {
+            for (Path module : modules) {
+                hits.addAll(largeClassesWithoutHeader(module.resolve(Path.of("src", "main", "java"))));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        ratchet("classes of more than " + LARGE_CLASS_LINES + " code lines without a header " + hits, hits.size(),
+                LARGE_CLASSES_WITHOUT_HEADER_MAX);
+    }
+
+    private static List<String> largeClassesWithoutHeader(Path root) throws IOException {
+        if (!Files.isDirectory(root)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.walk(root)) {
+            return files.filter(f -> f.toString().endsWith(".java"))
+                    .filter(f -> JavaSource.codeLines(read(f)).size() > LARGE_CLASS_LINES)
+                    .filter(f -> !JavaSource.typeHasJavadoc(read(f)))
+                    .map(f -> f.getFileName().toString())
+                    .toList();
+        }
     }
 
     private static void ratchet(String what, int measured, int max) {
         assertTrue(measured <= max, what + " = " + measured + " exceeds ratchet " + max
-                + " (shrink the hotspot; never raise the constant)");
+                + " (move code into a collaborator, also for a small fix; never raise the constant)");
     }
 
     private static int occurrences(String line, String needle) {
@@ -163,6 +201,10 @@ class ArchitectureRulesTest {
             n++;
         }
         return n;
+    }
+
+    private static List<String> code(String file) {
+        return JavaSource.codeLines(read(MAIN.resolve(file)));
     }
 
     private static List<String> read(Path p) {
