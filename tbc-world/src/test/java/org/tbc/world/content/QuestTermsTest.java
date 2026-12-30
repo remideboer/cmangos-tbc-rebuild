@@ -98,17 +98,17 @@ class QuestTermsTest {
         quest(A, 0, QuestPage.Terms.NONE, 0);
         QuestTemplate q = mgr.quest(A);
         mgr.quests.put(A, new QuestTemplate(A, q.title(), 10, 0));
-        assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+        assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).marks.dialogStatus(p, giver));
         Deviation.QUESTS_WITHOUT_LEVEL.set(false);
         try {
             p.level = 2;
-            assertEquals(Content.DIALOG_STATUS_NONE, new QuestGiver(mgr).dialogStatus(p, giver));
+            assertEquals(Content.DIALOG_STATUS_NONE, new QuestGiver(mgr).marks.dialogStatus(p, giver));
             p.level = 3;
-            assertEquals(QuestTerms.DIALOG_STATUS_UNAVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+            assertEquals(QuestTerms.DIALOG_STATUS_UNAVAILABLE, new QuestGiver(mgr).marks.dialogStatus(p, giver));
             accept(A);
             assertEquals(-1, Content.slotOf(p, A));
             p.level = 10;
-            assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+            assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).marks.dialogStatus(p, giver));
         } finally {
             Deviation.reset();
         }
@@ -120,11 +120,11 @@ class QuestTermsTest {
     @Test
     void aQuestOfAnotherClassIsNotThere() {
         quest(A, 0, forWhom(1 << MAGE - 1, 0, 0, 0, List.of()), 0);
-        assertEquals(Content.DIALOG_STATUS_NONE, new QuestGiver(mgr).dialogStatus(p, giver));
+        assertEquals(Content.DIALOG_STATUS_NONE, new QuestGiver(mgr).marks.dialogStatus(p, giver));
         accept(A);
         assertFalse(taken(A));
         p.clazz = MAGE;
-        assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).dialogStatus(p, giver));
+        assertEquals(Content.DIALOG_STATUS_AVAILABLE, new QuestGiver(mgr).marks.dialogStatus(p, giver));
         accept(A);
         assertTrue(taken(A));
     }

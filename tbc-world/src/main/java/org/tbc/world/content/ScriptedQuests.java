@@ -26,7 +26,7 @@ public final class ScriptedQuests {
 
     /** One more of {@code entry} for every quest that asks for it, as after a kill. */
     public void credit(Player p, GameMap map, int entry, long guid, BiConsumer<Integer, byte[]> send) {
-        quests.credit(p, map, entry, guid, send);
+        quests.objectives.credit(p, map, entry, guid, send);
     }
 
     /** The rows of the quests of {@code c} in SMSG_GOSSIP_MESSAGE. */

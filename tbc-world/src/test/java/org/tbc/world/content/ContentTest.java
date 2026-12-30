@@ -362,7 +362,7 @@ class ContentTest {
 
     @Test
     void adjustQuestReqItemCountsWhenShortFailedOrUnknownShouldLeaveThoseSlots() {
-        new QuestGiver(mgr).adjustQuestReqItemCounts(null);
+        new QuestGiver(mgr).objectives.adjustQuestReqItemCounts(null);
         Item shortStack = new Item(nextItem++, Content.ITEM_RED_BURLAP_BANDANA);
         shortStack.count = 3;
         p.items.put((int) shortStack.guid, shortStack);

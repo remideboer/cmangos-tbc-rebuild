@@ -22,7 +22,7 @@ import org.tbc.world.spell.SpellReagents;
  *
  * <p>Changes when: the course of handing in a quest changes. The windows are in {@link QuestWindows}, the reward
  * itself in {@link QuestRewards}.
- * <p>Works with: {@link QuestGiver} (its only caller), {@link QuestRewards} (can the player pay, and does the reward
+ * <p>Works with: {@link QuestGiver} and {@link QuestTurnIn} (its callers), {@link QuestRewards} (can the player pay, and does the reward
  * fit), {@link QuestTerms} (the next quest), {@link QuestWindows} (what the client shows), {@link SpellReagents}
  * (takes the items).
  */
@@ -45,7 +45,7 @@ final class QuestDesk {
     boolean done(Player p, QuestTemplate q) {
         int slot = slotOf(p, q.id());
         return slot < 0 ? terms.atOnce(p, q)
-                : p.questLogState[slot] != QUEST_STATE_FAIL && quests.readyToTurnIn(p, slot, q);
+                : p.questLogState[slot] != QUEST_STATE_FAIL && quests.objectives.readyToTurnIn(p, slot, q);
     }
 
     /**
@@ -91,9 +91,9 @@ final class QuestDesk {
         Creature c = map.creatures.get(giver);
         GameObject go = map.gameObjects.get(giver);
         if (c != null) {
-            quests.sendQuestGiverStatus(p, c, send);
+            quests.marks.sendQuestGiverStatus(p, c, send);
         } else if (go != null) {
-            quests.sendQuestGiverStatus(p, go.guid, quests.goDialogStatus(p, go.entry), send);
+            quests.marks.sendQuestGiverStatus(p, go.guid, quests.marks.goDialogStatus(p, go.entry), send);
         }
     }
 

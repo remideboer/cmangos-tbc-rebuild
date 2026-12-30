@@ -25,7 +25,7 @@ final class QuestEvents {
         int slot = Content.slotOf(p, questId);
         QuestTemplate q = mgr.quest(questId);
         if (slot >= 0 && q != null) {
-            quests.eventHappened(p, map, slot, q, send);
+            quests.objectives.eventHappened(p, map, slot, q, send);
         }
     }
 
@@ -35,7 +35,7 @@ final class QuestEvents {
             return;
         }
         p.questLogState[slot] = Content.QUEST_STATE_FAIL;
-        quests.sendLogSlot(p, slot, send);
+        QuestLogFields.sendLogSlot(p, slot, send);
         WowBuffer b = new WowBuffer(4);
         b.putU32(questId);
         send.accept(Opcodes.SMSG_QUESTUPDATE_FAILED, b.array());

@@ -59,7 +59,7 @@ final class QuestCredits {
             add.putU32(q.reqCreatureOrGOCount(i));
             add.putU64(guid);
             send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_KILL, add.array());
-            quests.progressed(p, map, slot, q, send);
+            quests.objectives.progressed(p, map, slot, q, send);
             credited = true;
         }
         return credited;

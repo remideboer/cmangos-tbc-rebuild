@@ -106,6 +106,12 @@
                 <include>org/tbc/world/content/Vendor*</include>
                 <include>org/tbc/world/content/Banker*</include>
                 <include>org/tbc/world/content/QuestGiver*</include>
+                <include>org/tbc/world/content/QuestLogFields*</include>
+                <include>org/tbc/world/content/QuestMarks*</include>
+                <include>org/tbc/world/content/QuestObjectives*</include>
+                <include>org/tbc/world/content/QuestItems*</include>
+                <include>org/tbc/world/content/QuestTurnIn*</include>
+                <include>org/tbc/world/content/QuestSharing*</include>
                 <include>org/tbc/world/content/Gossip*</include>
               </includes>
               <rules>
@@ -128,6 +134,12 @@
                     <include>org.tbc.world.content.Vendor</include>
                     <include>org.tbc.world.content.Banker</include>
                     <include>org.tbc.world.content.QuestGiver</include>
+                    <include>org.tbc.world.content.QuestLogFields</include>
+                    <include>org.tbc.world.content.QuestMarks</include>
+                    <include>org.tbc.world.content.QuestObjectives</include>
+                    <include>org.tbc.world.content.QuestItems</include>
+                    <include>org.tbc.world.content.QuestTurnIn</include>
+                    <include>org.tbc.world.content.QuestSharing</include>
                     <include>org.tbc.world.content.Gossip</include>
                   </includes>
                   <limits>

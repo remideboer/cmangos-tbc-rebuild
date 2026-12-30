@@ -58,7 +58,8 @@ Arrows point from the depender to the dependency. The domain row must not depend
 - No production class of more than 100 code lines without a header (`LARGE_CLASSES_WITHOUT_HEADER_MAX`).
 - JaCoCo `BRANCH` 1.00 on `PlayerPersist`, `Combat`, `MeleeTable`, `SpellEngine`,
   `SpellCastTargets`, `spell/effects/*`, `DirectDamage`, `DirectHeal`, `SpellCatalog`, `SpellInfo`,
-  `AuraLanding`, `EatDrink`, `Content`, `QuestGiver`, `Gossip`, `Vendor`, `Banker`.
+  `AuraLanding`, `EatDrink`, `Content`, `QuestGiver` and the classes it holds, `Gossip`,
+  `Vendor`, `Banker`.
   A new branch in a gated class needs a same-module JUnit for every outcome.
 
 ## Class headers
@@ -85,7 +86,7 @@ package is in its `package-info.java`. Full rule: `.cursor/rules/class-docs.mdc`
 | a C2S opcode | the matching `session/<Family>Handler` | `OpcodeTable.loggedIn()`; Gherkin + `WowClientDouble` |
 | a known 8606 client S2C→C2S handshake | `tbc-tests` `client-paths/*.path` + `ClientPathRunner` | see `docs/client-path-tests.md` (Ghidra exports; not `p0_client`) |
 | a spell effect | `spell/effects/<Family>Effects` | `EffectTable.standard()`; JaCoCo gated |
-| NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver`, `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
+| NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver` (`QuestObjectives`, `QuestTurnIn`, ...), `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
 | a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterStore.save`/`load`; H2 round-trip test |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |
 | something that happens to an NPC | a method on `ai/NpcEvents`, called from the world | never call `c.eventAi.on...` from outside `ai` |

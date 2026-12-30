@@ -7,8 +7,6 @@ import org.tbc.world.entity.GameObject;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.util.function.BiConsumer;
 import java.util.function.LongSupplier;
@@ -276,7 +274,7 @@ public final class Content {
         this.mgr = mgr;
         this.npcs = new NpcAccess(mgr);
         this.quests = new QuestGiver(mgr, npcs);
-        this.vendor = new Vendor(mgr, npcs, quests::itemAddedQuestCheck);
+        this.vendor = new Vendor(mgr, npcs, quests.objectives::itemAddedQuestCheck);
         this.gossip = new Gossip(mgr, npcs, quests, vendor);
         this.scriptedQuests = new ScriptedQuests(mgr, quests, gossip);
     }
@@ -304,24 +302,24 @@ public final class Content {
         quests.askItems(p, map, in, send);
     }
     public void questGiverStatusQuery(Player p, GameMap map, WowBuffer in, BiConsumer<Integer, byte[]> send) {
-        quests.questGiverStatusQuery(p, map, in, send);
+        quests.marks.questGiverStatusQuery(p, map, in, send);
     }
     public void sendQuestGiverStatus(Player p, Creature c, BiConsumer<Integer, byte[]> send) {
-        quests.sendQuestGiverStatus(p, c, send);
+        quests.marks.sendQuestGiverStatus(p, c, send);
     }
     /** The mark above the head of a quest giver, as in SMSG_QUESTGIVER_STATUS. */
     public int questMark(Player p, Creature c) {
-        return quests.dialogStatus(p, c);
+        return quests.marks.dialogStatus(p, c);
     }
 
     public void questGiverStatusMultiple(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
-        quests.questGiverStatusMultiple(p, map, send);
+        quests.marks.questGiverStatusMultiple(p, map, send);
     }
     boolean canTake(Player p, QuestTemplate q) {
         return quests.canTake(p, q);
     }
     boolean objectivesMet(Player p, int slot, QuestTemplate q) {
-        return quests.objectivesMet(p, slot, q);
+        return quests.objectives.objectivesMet(p, slot, q);
     }
     public void acceptQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send) {
         quests.acceptQuest(p, map, in, nextItemGuid, send);
@@ -332,10 +330,10 @@ public final class Content {
     }
     public void copyOwnerQuests(Player owner, LongSupplier nextItemGuid, BiConsumer<Integer, byte[]> send,
                                 java.util.function.Consumer<Player> persist) {
-        quests.copyOwnerQuests(owner, nextItemGuid, send, persist);
+        quests.sharing.copyOwnerQuests(owner, nextItemGuid, send, persist);
     }
     public int shareWithCompanion(Player owner, Player dest, Creature body, int questId, LongSupplier nextItemGuid) {
-        return quests.shareWithCompanion(owner, dest, body, questId, nextItemGuid);
+        return quests.sharing.shareWithCompanion(owner, dest, body, questId, nextItemGuid);
     }
     public void removeQuest(Player p, WowBuffer in, BiConsumer<Integer, byte[]> send) {
         quests.removeQuest(p, in, send);
@@ -348,16 +346,16 @@ public final class Content {
 
     public boolean completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
                                  BiConsumer<Integer, byte[]> send) {
-        return quests.completeQuest(p, map, in, nextItemGuid, send);
+        return quests.turnIn.completeQuest(p, map, in, nextItemGuid, send);
     }
 
     public boolean completeQuest(Player p, GameMap map, WowBuffer in, LongSupplier nextItemGuid,
                                  BiConsumer<Integer, byte[]> send, java.util.function.Consumer<Player> persist) {
-        return quests.completeQuest(p, map, in, nextItemGuid, send, persist);
+        return quests.turnIn.completeQuest(p, map, in, nextItemGuid, send, persist);
     }
 
     public void destroyItemCount(Player p, int itemId, int count, BiConsumer<Integer, byte[]> send) {
-        quests.destroyItemCount(p, itemId, count, send);
+        quests.items.destroyItemCount(p, itemId, count, send);
     }
 
     public static Creature creature(GameMap map, long guid) {
@@ -377,15 +375,15 @@ public final class Content {
     }
 
     public void exploreAreaTrigger(Player p, GameMap map, int triggerId, BiConsumer<Integer, byte[]> send) {
-        quests.exploreAreaTrigger(p, map, triggerId, send);
+        quests.objectives.exploreAreaTrigger(p, map, triggerId, send);
     }
 
     public void spellCastCredit(Player p, GameMap m, Entity on, int spell, boolean own, BiConsumer<Integer, byte[]> send) {
-        quests.spellCastCredit(p, m, on, spell, own, send);
+        quests.objectives.spellCastCredit(p, m, on, spell, own, send);
     }
 
     public void failExpired(Player p, long nowMs, BiConsumer<Integer, byte[]> send) {
-        quests.failExpired(p, nowMs, send);
+        quests.objectives.failExpired(p, nowMs, send);
     }
 
     public void resetDailies(Player p) {
@@ -432,33 +430,33 @@ public final class Content {
     }
 
     public void killedMonsterCredit(Player p, GameMap map, Creature victim, BiConsumer<Integer, byte[]> send) {
-        quests.killedMonsterCredit(p, map, victim, send);
+        quests.objectives.killedMonsterCredit(p, map, victim, send);
     }
 
     public void creatureHitCredit(Player p, GameMap map, Creature victim, BiConsumer<Integer, byte[]> send) {
-        quests.creatureHitCredit(p, map, victim, send);
+        quests.objectives.creatureHitCredit(p, map, victim, send);
     }
 
     public EmoteNearNpcObjective creditTextEmoteNearNpc(Player p, GameMap map, int textEmote,
                                            BiConsumer<Integer, byte[]> send) {
-        return quests.creditTextEmoteNearNpc(p, map, textEmote, send);
+        return quests.objectives.creditTextEmoteNearNpc(p, map, textEmote, send);
     }
 
     public void itemAddedQuestCheck(Player p, GameMap map, int entry, int count, BiConsumer<Integer, byte[]> send) {
-        quests.itemAddedQuestCheck(p, map, entry, count, send);
+        quests.objectives.itemAddedQuestCheck(p, map, entry, count, send);
     }
 
     public static void syncQuestLogFields(Player p) {
-        QuestGiver.syncQuestLogFields(p);
+        QuestLogFields.syncQuestLogFields(p);
     }
 
     /** Player::AdjustQuestReqItemCount after inventory is loaded, or on accept. */
     public static void adjustQuestReqItemCounts(Player p, ObjectMgr mgr) {
-        new QuestGiver(mgr).adjustQuestReqItemCounts(p);
+        new QuestGiver(mgr).objectives.adjustQuestReqItemCounts(p);
     }
 
     static void writeLogField(Player p, int slot) {
-        QuestGiver.writeLogField(p, slot);
+        QuestLogFields.writeLogField(p, slot);
     }
 
     static byte[] encodePush(Player p, Item it, int count) {
