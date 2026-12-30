@@ -14,7 +14,6 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `combat` `Combat` | the course of a fight; what is taken from a corpse | the loot packets, to the `loot` package |
 | `session` `SocialHandler` | the friends list; joining a party; trade; mail | one handler for each |
 | `session` `InventoryHandler` | moving items; vendors; the bank | the vendors, then the bank |
-| `session` `GuildHandler` | membership and ranks; the guild bank | the guild bank |
 | `companion` `CompanionBehavior` | following and walking; blows and shots; casting | casting, as `CompanionOrders` and `HealerPlace` already are |
 | `content` `QuestGiver` | taking and keeping a quest; counting objectives; the reward | the reward, to `QuestDesk` |
 | `tbc-editor` `QuestDomain` | the layout of the screen; what each button does; the form of an NPC | the form of an NPC |

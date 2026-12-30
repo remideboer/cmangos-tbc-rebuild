@@ -50,6 +50,7 @@ public final class OpcodeTable {
         LootHandler.register(t);
         GroupHandler.register(t);
         GuildHandler.register(t);
+        GuildBankHandler.register(t);
         PetitionHandler.register(t);
         ArenaTeamHandler.register(t);
         AuctionHandler.register(t);

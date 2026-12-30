@@ -4,6 +4,7 @@ import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.session.GuildBankHandler;
 import org.tbc.world.session.GuildHandler;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
@@ -39,13 +40,13 @@ class Slice21P0Test {
         WowClientDouble client = login(world, "Guilded");
         Player p = client.session().player();
         client.guildCreate(world, "Plates");
-        p.setMoney(GuildHandler.TAB_PRICE + 7);
+        p.setMoney(GuildBankHandler.TAB_PRICE + 7);
         client.clear();
         client.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
-        assertEquals(GuildHandler.TAB_PRICE + 7 - GuildHandler.TAB_PRICE, p.money);
+        assertEquals(GuildBankHandler.TAB_PRICE + 7 - GuildBankHandler.TAB_PRICE, p.money);
         byte[] perm = lastPayload(client, Opcodes.MSG_GUILD_PERMISSIONS);
         assertEquals(1, perm[12] & 0xFF);
-        assertTrue(perm.length >= 13 + GuildHandler.GUILD_BANK_MAX_TABS * 8);
+        assertTrue(perm.length >= 13 + GuildBankHandler.GUILD_BANK_MAX_TABS * 8);
     }
 
     @Test
@@ -553,7 +554,7 @@ class Slice21P0Test {
         World world = World.inMemory();
         WowClientDouble lead = login(world, "Lead");
         lead.guildCreate(world, "Plates");
-        lead.session().player().setMoney(GuildHandler.TAB_PRICE);
+        lead.session().player().setMoney(GuildBankHandler.TAB_PRICE);
         lead.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         lead.clear();
         WowBuffer q = new WowBuffer(10);
@@ -580,7 +581,7 @@ class Slice21P0Test {
         World world = World.inMemory();
         WowClientDouble lead = login(world, "Lead");
         lead.guildCreate(world, "Plates");
-        lead.session().player().setMoney(GuildHandler.TAB_PRICE);
+        lead.session().player().setMoney(GuildBankHandler.TAB_PRICE);
         lead.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         lead.clear();
         WowBuffer in = new WowBuffer(32);
@@ -618,7 +619,7 @@ class Slice21P0Test {
         World world = World.inMemory();
         WowClientDouble lead = login(world, "Lead");
         lead.guildCreate(world, "Plates");
-        lead.session().player().setMoney(GuildHandler.TAB_PRICE);
+        lead.session().player().setMoney(GuildBankHandler.TAB_PRICE);
         lead.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         Player p = lead.session().player();
         p.setMoney(500);
@@ -641,7 +642,7 @@ class Slice21P0Test {
         World world = World.inMemory();
         WowClientDouble lead = login(world, "Lead");
         lead.guildCreate(world, "Plates");
-        lead.session().player().setMoney(GuildHandler.TAB_PRICE);
+        lead.session().player().setMoney(GuildBankHandler.TAB_PRICE);
         lead.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         Player p = lead.session().player();
         p.setMoney(500);
@@ -727,8 +728,8 @@ class Slice21P0Test {
         WowClientDouble lead = login(world, "Lead");
         Player p = lead.session().player();
         lead.guildCreate(world, "Plates");
-        p.setMoney(GuildHandler.TAB_PRICE);
-        lead.session().player().setMoney(GuildHandler.TAB_PRICE);
+        p.setMoney(GuildBankHandler.TAB_PRICE);
+        lead.session().player().setMoney(GuildBankHandler.TAB_PRICE);
         lead.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         lead.clear();
         WowBuffer set = new WowBuffer(16);
@@ -842,7 +843,7 @@ class Slice21P0Test {
         in.putU32(GuildHandler.GR_RIGHT_GCHATLISTEN | GuildHandler.GR_RIGHT_GCHATSPEAK);
         in.putCString("Recruit");
         in.putU32(0);
-        for (int t = 0; t < GuildHandler.GUILD_BANK_MAX_TABS; t++) {
+        for (int t = 0; t < GuildBankHandler.GUILD_BANK_MAX_TABS; t++) {
             in.putU32(0);
             in.putU32(0);
         }

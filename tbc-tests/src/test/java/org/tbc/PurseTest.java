@@ -8,7 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.loot.AreaLoot;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.GuildHandler;
+import org.tbc.world.session.GuildBankHandler;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
 
@@ -85,14 +85,14 @@ class PurseTest extends NpcScriptFixture {
         assertEquals(7, purse());
 
         client.guildCreate(world, "Plates");
-        p.setMoney(EMBLEM + GuildHandler.TAB_PRICE + 7);
+        p.setMoney(EMBLEM + GuildBankHandler.TAB_PRICE + 7);
         WowBuffer emblem = new WowBuffer(32);
         emblem.putU64(registrar.guid);
         for (int i = 0; i < 5; i++) {
             emblem.putU32(1);
         }
         client.handle(world, Opcodes.MSG_SAVE_GUILD_EMBLEM, emblem.array());
-        assertEquals(GuildHandler.TAB_PRICE + 7, purse());
+        assertEquals(GuildBankHandler.TAB_PRICE + 7, purse());
         client.handle(world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         assertEquals(7, purse());
     }
@@ -101,10 +101,10 @@ class PurseTest extends NpcScriptFixture {
     @Test
     void tabOfTheGuildBankShouldCostItsPriceOrNothing() {
         client.guildCreate(world, "Plates");
-        p.setMoney(GuildHandler.TAB_PRICE - 1);
+        p.setMoney(GuildBankHandler.TAB_PRICE - 1);
         client.clear();
         buyTab(0);
-        assertEquals(GuildHandler.TAB_PRICE - 1, p.money);
+        assertEquals(GuildBankHandler.TAB_PRICE - 1, p.money);
         assertFalse(client.saw(Opcodes.SMSG_GUILD_BANK_LIST));
 
         p.setMoney(1_000_000 + 2_500_000 + 7);

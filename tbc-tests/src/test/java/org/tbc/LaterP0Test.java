@@ -14,6 +14,7 @@ import org.tbc.world.pvp.PvpObjectives;
 import org.tbc.world.script.BossScript;
 import org.tbc.world.script.ClassScripts;
 import org.tbc.world.script.ScriptRegistry;
+import org.tbc.world.session.GuildBankHandler;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
 
@@ -241,7 +242,7 @@ class LaterP0Test {
         byte[] g = c.client.payload(Opcodes.SMSG_GUILD_QUERY_RESPONSE);
         assertEquals('P', g[4]);
         c.client.clear();
-        c.client.session().player().setMoney(org.tbc.world.session.GuildHandler.TAB_PRICE);
+        c.client.session().player().setMoney(org.tbc.world.session.GuildBankHandler.TAB_PRICE);
         c.client.handle(c.world, Opcodes.CMSG_GUILD_BANK_BUY_TAB, new byte[9]);
         assertTrue(c.client.saw(Opcodes.MSG_GUILD_PERMISSIONS));
         byte[] perm = c.client.payload(Opcodes.MSG_GUILD_PERMISSIONS);
