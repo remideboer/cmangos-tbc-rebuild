@@ -503,7 +503,7 @@ public final class DeathHandler {
         sendGhostValues(s, p);
         var self = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(p, true, (int) world.nowMs()));
         s.send(self.opcode(), self.payload());
-        s.hideSpiritService(world);
+        NearbyReveal.hideSpiritService(s, world);
     }
 
     private static void sendGhostValues(WorldSession s, Player p) {

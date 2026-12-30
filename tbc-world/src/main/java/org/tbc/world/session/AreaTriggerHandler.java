@@ -69,8 +69,8 @@ final class AreaTriggerHandler {
             return false;
         }
         AuraRemoval.cancel(player, flagSpell);
-        s.sendWs(flagField, 0);
-        s.sendWs(capturesField, 1);
+        BattlegroundHandler.worldState(s, flagField, 0);
+        BattlegroundHandler.worldState(s, capturesField, 1);
         return true;
     }
 }

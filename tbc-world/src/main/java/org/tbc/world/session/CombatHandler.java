@@ -33,6 +33,8 @@ import org.tbc.world.world.World;
  * charges).
  */
 public final class CombatHandler {
+    private static final int MAX_SHEATH_STATE = 3;
+
     private CombatHandler() {}
 
     public static void register(OpcodeTable t) {
@@ -171,7 +173,7 @@ public final class CombatHandler {
             return;
         }
         int sheath = in.getU32();
-        if (sheath >= WorldSession.MAX_SHEATH_STATE) {
+        if (sheath >= MAX_SHEATH_STATE) {
             return;
         }
         int bytes2 = player.getInt(UpdateFields.UNIT_FIELD_BYTES_2);

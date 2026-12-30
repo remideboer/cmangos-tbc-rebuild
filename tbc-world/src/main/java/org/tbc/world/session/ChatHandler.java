@@ -62,7 +62,7 @@ public final class ChatHandler {
             String r = world.gm.handle(world, player, msg);
             // CMaNGOS ChatHandler::SendSysMessage: one packet per line.
             for (String reply : r.split("\n", -1)) {
-                s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0, reply, 0));
+                s.send(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(0, 0, 0, 0, reply, 0));
             }
             return;
         }
@@ -77,19 +77,19 @@ public final class ChatHandler {
         int tag = 0;
         if (type == 0x01 || type == 0x06) {
             double range = type == 0x06 ? world.config.yellRange() : world.config.sayRange();
-            byte[] pkt = WorldSession.chatPacket(type, lang, player.guid, player.guid, msg, tag);
+            byte[] pkt = ChatHandler.chatPacket(type, lang, player.guid, player.guid, msg, tag);
             s.send(Opcodes.SMSG_MESSAGECHAT, pkt);
             Broadcaster.nearby(world.map(player.mapId, player.instanceId), player, range, Opcodes.SMSG_MESSAGECHAT, pkt);
         } else if (type == 0x07) {
             Player to = world.playerByName(target);
             if (to != null && to.session != null) {
                 to.session.send(Opcodes.SMSG_MESSAGECHAT,
-                        WorldSession.chatPacket(0x07, lang, player.guid, to.guid, msg, 0));
+                        ChatHandler.chatPacket(0x07, lang, player.guid, to.guid, msg, 0));
                 s.send(Opcodes.SMSG_MESSAGECHAT,
-                        WorldSession.chatPacket(0x09, lang, player.guid, to.guid, msg, 0));
+                        ChatHandler.chatPacket(0x09, lang, player.guid, to.guid, msg, 0));
             }
         } else if (player.group != null) {
-            groupChat(player, type, WorldSession.chatPacket(type, lang, player.guid, player.guid, msg, 0));
+            groupChat(player, type, ChatHandler.chatPacket(type, lang, player.guid, player.guid, msg, 0));
         }
     }
 
@@ -230,5 +230,19 @@ public final class ChatHandler {
             }
         }
         return out.array();
+    }
+
+    public static byte[] chatPacket(int type, int lang, long sender, long target, String msg, int tag) {
+        WowBuffer b = new WowBuffer(64 + msg.length());
+        b.putU8(type);
+        b.putU32(lang);
+        b.putU64(sender);
+        b.putU32(0);
+        b.putU64(target);
+        byte[] utf = msg.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        b.putU32(utf.length + 1);
+        b.putCString(msg);
+        b.putU8(tag);
+        return b.array();
     }
 }

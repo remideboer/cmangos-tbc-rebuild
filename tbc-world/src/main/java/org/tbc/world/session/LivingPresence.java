@@ -52,7 +52,7 @@ public final class LivingPresence {
         for (Directive directive : advanced.directives()) {
             if (directive instanceof Directive.Say say && say.text() != null && player.session != null) {
                 player.session.send(Opcodes.SMSG_MESSAGECHAT,
-                        WorldSession.chatPacket(0, 0, 0, 0, say.text(), 0));
+                        ChatHandler.chatPacket(0, 0, 0, 0, say.text(), 0));
             } else if (directive instanceof Directive.StartEvent start) {
                 world.events.start(world, start.eventId());
             } else if (directive instanceof Directive.StopEvent stop) {

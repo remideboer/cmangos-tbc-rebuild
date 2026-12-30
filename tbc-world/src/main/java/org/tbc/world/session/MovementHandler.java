@@ -149,7 +149,7 @@ public final class MovementHandler {
         if (player.duelOpponent != null && player.distance2d(player.duelOpponent) > 50) {
             s.send(Opcodes.SMSG_DUEL_OUTOFBOUNDS, new byte[0]);
         }
-        s.maybeExplore(world);
+        Discovery.check(world, s.player());
         s.revealNearby(world);
     }
 

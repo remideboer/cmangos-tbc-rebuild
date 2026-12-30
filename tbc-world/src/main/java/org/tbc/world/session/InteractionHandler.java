@@ -167,14 +167,14 @@ public final class InteractionHandler {
             }
         }
         if (player.mapId == 489) {
-            s.sendWs(1545, 1);
+            BattlegroundHandler.worldState(s, 1545, 1);
             player.auras.add(new org.tbc.world.entity.Unit.Aura(23333, 0, 1));
         }
         if (player.mapId == 530) {
             s.bgQueue().markEotsWorldStatesSent();
-            s.sendWs(2480, 1);
-            s.sendWs(2476, 1);
-            s.sendWs(2478, 1);
+            BattlegroundHandler.worldState(s, 2480, 1);
+            BattlegroundHandler.worldState(s, 2476, 1);
+            BattlegroundHandler.worldState(s, 2478, 1);
         }
         if (player.mapId == 529) {
             if (guid == PvpObjectives.AB_BLACKSMITH) {
@@ -188,7 +188,7 @@ public final class InteractionHandler {
             } else {
                 world.ab.assaultStables(AbBattlefield.TEAM_ALLIANCE, world.nowMs());
             }
-            s.flushWorldStates(world.ab.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.ab.drainWorldStates());
         }
         if (player.mapId == 30) {
             if (guid == PvpObjectives.GO_AV_IRONDEEP || guid == PvpObjectives.GO_AV_COLDTOOTH) {
@@ -204,52 +204,52 @@ public final class InteractionHandler {
                 if (world.ey.towersAlliance() <= 0) {
                     world.ey.setTowersOwned(1);
                 }
-                s.flushWorldStates(world.ey.drainWorldStates());
+                BattlegroundHandler.worldStates(s, world.ey.drainWorldStates());
             } else {
                 world.ey.scoreFlagAtOwnedTower(player);
-                s.flushWorldStates(world.ey.drainWorldStates());
+                BattlegroundHandler.worldStates(s, world.ey.drainWorldStates());
             }
         }
         if (player.zoneId == 1377) {
             world.outdoorPvp.deliverSilithyst(player, 200, true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_EP_NORTHPASS) {
             world.outdoorPvp.captureNorthpass(true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_EP_CROWNGUARD) {
             world.outdoorPvp.captureCrownguard(true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_EP_EASTWALL) {
             world.outdoorPvp.captureEastwall(true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_EP_PLAGUEWOOD) {
             world.outdoorPvp.capturePlaguewood(true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_ZM_EAST) {
             world.outdoorPvp.captureZmEast(true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_ZM_WEST) {
             world.outdoorPvp.captureZmWest(true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (guid == PvpObjectives.GO_ZM_CENTER_N) {
             if (world.outdoorPvp.claimZmGraveyard(player, true)) {
-                s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+                BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
             }
         }
         if (guid == PvpObjectives.GO_HALAA_BANNER) {
             world.outdoorPvp.captureHalaa(player, true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         if (PvpObjectives.isTfTower(guid)) {
             world.outdoorPvp.captureTfTower(player, guid, true);
-            s.flushWorldStates(world.outdoorPvp.drainWorldStates());
+            BattlegroundHandler.worldStates(s, world.outdoorPvp.drainWorldStates());
         }
         GameMap map = world.map(player.mapId, player.instanceId);
         org.tbc.world.entity.GameObject go = map.gameObjects.get(guid);

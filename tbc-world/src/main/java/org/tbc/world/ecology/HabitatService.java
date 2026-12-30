@@ -10,7 +10,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.persist.HabitatPersist;
-import org.tbc.world.session.WorldSession;
+import org.tbc.world.session.ChatHandler;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -221,7 +221,7 @@ public final class HabitatService {
     }
 
     private static void tell(World world, Creature where, String text) {
-        byte[] line = WorldSession.chatPacket(0, 0, 0, 0, text, 0);
+        byte[] line = ChatHandler.chatPacket(0, 0, 0, 0, text, 0);
         for (Player p : world.map(where.mapId, 0).nearbyPlayers(where, GameMap.VISIBILITY)) {
             Broadcaster.toPlayer(p, Opcodes.SMSG_MESSAGECHAT, line);
         }

@@ -20,6 +20,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.ChatHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
@@ -338,7 +339,7 @@ public final class AreaLoot {
         if (owner.session == null || msg == null || msg.isEmpty()) {
             return;
         }
-        owner.session.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0, msg, 0));
+        owner.session.send(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(0, 0, 0, 0, msg, 0));
     }
 
     private static float dist(Player owner, Creature c) {

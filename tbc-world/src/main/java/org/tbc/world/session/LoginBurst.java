@@ -88,7 +88,7 @@ public final class LoginBurst {
         vw.putFloat(p.o);
         s.send(Opcodes.SMSG_LOGIN_VERIFY_WORLD, vw.array());
         sent.add(Opcodes.SMSG_LOGIN_VERIFY_WORLD);
-        s.send(Opcodes.SMSG_ACCOUNT_DATA_TIMES, s.accountDataTimes());
+        s.send(Opcodes.SMSG_ACCOUNT_DATA_TIMES, s.accountData.timesDigest());
         sent.add(Opcodes.SMSG_ACCOUNT_DATA_TIMES);
         s.send(Opcodes.SMSG_FEATURE_SYSTEM_STATUS, new byte[]{2, 0});
         sent.add(Opcodes.SMSG_FEATURE_SYSTEM_STATUS);
@@ -102,7 +102,7 @@ public final class LoginBurst {
         }
         s.send(Opcodes.SMSG_MOTD, motd.array());
         sent.add(Opcodes.SMSG_MOTD);
-        s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0,
+        s.send(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(0, 0, 0, 0,
                 org.tbc.world.BuildInfo.current().line(), 0));
         sent.add(Opcodes.SMSG_MESSAGECHAT);
         s.send(Opcodes.SMSG_SET_REST_START, u32(0));

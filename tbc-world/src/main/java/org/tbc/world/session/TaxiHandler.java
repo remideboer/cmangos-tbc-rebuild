@@ -115,7 +115,7 @@ public final class TaxiHandler {
         boolean alliance = p.team == ReputationMgr.TEAM_ALLIANCE;
         int other = alliance ? ReputationMgr.TEAM_HORDE : ReputationMgr.TEAM_ALLIANCE;
         if (CrossFaction.enabled() && FlightPaths.stop(mgr, npc, other) != 0) {
-            send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0,
+            send.accept(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(0, 0, 0, 0,
                     npc.name + " only flies for the " + (alliance ? "Horde." : "Alliance."), 0));
         }
     }

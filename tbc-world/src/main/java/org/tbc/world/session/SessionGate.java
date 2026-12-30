@@ -32,7 +32,7 @@ final class SessionGate {
                 .register(Opcodes.CMSG_REALM_SPLIT, MiscHandler::realmSplit)
                 .register(Opcodes.CMSG_OPT_OUT_OF_LOOT, (s, w, in) -> GroupHandler.optOutOfLoot(in));
         // Client flushes UI prefs on logout.
-        recentlyLoggedOut.register(Opcodes.CMSG_UPDATE_ACCOUNT_DATA, (s, w, in) -> s.handleUpdateAccountData(w, in));
+        recentlyLoggedOut.register(Opcodes.CMSG_UPDATE_ACCOUNT_DATA, AccountDataHandler::update);
         movement.register(Opcodes.MSG_MOVE_WORLDPORT_ACK, (s, w, in) -> s.handleWorldportAck(w));
         MovementHandler.register(movement);
     }

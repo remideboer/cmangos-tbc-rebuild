@@ -9,6 +9,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
+import org.tbc.world.session.ChatHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.session.TradeHandler;
@@ -706,7 +707,7 @@ public final class CompanionPartyAddon {
             return;
         }
         session.send(Opcodes.SMSG_MESSAGECHAT,
-                WorldSession.chatPacket(CHAT_MSG_SYSTEM, 0, 0, 0, msg, 0));
+                ChatHandler.chatPacket(CHAT_MSG_SYSTEM, 0, 0, 0, msg, 0));
     }
 
     private static void send(WorldSession session, String body) {
@@ -716,7 +717,7 @@ public final class CompanionPartyAddon {
         }
         String message = PREFIX + "\t" + body;
         session.send(Opcodes.SMSG_MESSAGECHAT,
-                WorldSession.chatPacket(CHAT_MSG_WHISPER, LANG_ADDON,
+                ChatHandler.chatPacket(CHAT_MSG_WHISPER, LANG_ADDON,
                         player.guid, player.guid, message, 0));
     }
 }

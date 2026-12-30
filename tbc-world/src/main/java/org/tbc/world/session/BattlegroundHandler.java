@@ -235,4 +235,18 @@ public final class BattlegroundHandler {
         }
         s.send(Opcodes.SMSG_BATTLEFIELD_LIST, data.array());
     }
+
+    /** SMSG_UPDATE_WORLD_STATE for every pair of field and value that changed. */
+    static void worldStates(WorldSession s, java.util.List<int[]> updates) {
+        for (int[] u : updates) {
+            worldState(s, u[0], u[1]);
+        }
+    }
+
+    static void worldState(WorldSession s, int field, int value) {
+        WowBuffer ws = new WowBuffer(8);
+        ws.putU32(field);
+        ws.putU32(value);
+        s.send(Opcodes.SMSG_UPDATE_WORLD_STATE, ws.array());
+    }
 }

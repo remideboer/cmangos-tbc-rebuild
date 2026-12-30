@@ -26,7 +26,10 @@ public final class PlayerPrefsHandler {
     }
 
     public static void playedTime(WorldSession s) {
-        s.handlePlayedTime();
+        WowBuffer out = new WowBuffer(8);
+        out.putU32(s.player().totalPlayedTime);
+        out.putU32(s.player().levelPlayedTime);
+        s.send(Opcodes.SMSG_PLAYED_TIME, out.array());
     }
 
     public static void actionBarToggles(WorldSession s, World world, WowBuffer in) {

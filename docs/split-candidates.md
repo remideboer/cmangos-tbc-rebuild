@@ -10,6 +10,5 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `entity` `Player` | what a character remembers; regeneration and stats; skills; experience and rest; duels; control over other units | the pure calculations first; the quest log stays deferred, see [architecture.md](architecture.md) |
 | `entity` `Creature` | what a creature remembers; how a companion and a totem borrow the stats of their owner | the borrowed stats |
 | `world` `World` | the services and the tick; accounts; finding players and maps; teleporting | the accounts, and the register of maps |
-| `session` `WorldSession` | the course of a connection; the tick of a player; account data | the tick of a player |
 | `companion` `CompanionBehavior` | following and walking; blows and shots; casting | casting, as `CompanionOrders` and `HealerPlace` already are |
 | `tbc-editor` `QuestDomain` | the layout of the screen; what each button does; the form of an NPC | the form of an NPC |

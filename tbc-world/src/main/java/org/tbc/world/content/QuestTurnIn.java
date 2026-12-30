@@ -14,7 +14,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.WorldSession;
+import org.tbc.world.session.ChatHandler;
 
 /**
  * Handing in a quest: the player, and every companion who has the quest, gets the experience, the money and the items
@@ -97,7 +97,7 @@ class QuestTurnIn {
                 continue;
             }
             rewardTurnIn(snap, slot, q, quests.rewards.bestChoice(snap, q), nextItemGuid, quiet, false);
-            ownerSend.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+            ownerSend.accept(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(
                     0, 0, 0, 0, snap.name + " completes " + q.title() + ".", 0));
             persist.accept(snap);
         }

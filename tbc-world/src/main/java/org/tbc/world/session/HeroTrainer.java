@@ -11,7 +11,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 
-import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -108,7 +107,7 @@ final class HeroTrainer {
         int next = nextTier(p, c, mgr);
         boolean xp = HeroTrainerXp.paysXp(p);
         if (xp ? p.xp < HeroTrainerXp.tierPrice(next) : p.money < HeroTrainerXp.tierPriceCopper(next)) {
-            send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(0, 0, 0, 0,
+            send.accept(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(0, 0, 0, 0,
                     "Levels " + levels(next) + " cost " + price(p, next) + (xp ? "; you have " + p.xp + "." : "."), 0));
             send.accept(Opcodes.SMSG_GOSSIP_COMPLETE, new byte[0]);
             return;

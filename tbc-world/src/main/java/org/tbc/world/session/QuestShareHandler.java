@@ -52,7 +52,7 @@ public final class QuestShareHandler {
             if (code == 2) {
                 QuestTemplate taken = world.objectMgr.quest(questId);
                 String title = taken == null || taken.title() == null ? "" : taken.title();
-                s.send(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                s.send(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(
                         0, 0, 0, 0, c.snapshot().name + " accepts " + title + ".", 0));
                 world.characters.save(c.snapshot());
             }

@@ -6,21 +6,17 @@ import org.tbc.common.Codes;
 import org.tbc.common.Srp6;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.ChrStatic;
-import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.AddonInfo;
-import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.pvp.BgQueueState;
 import org.tbc.world.spell.EatDrink;
-import org.tbc.world.world.Broadcaster;
-import org.tbc.world.world.Hazards;
 import org.tbc.world.world.World;
 
 import java.util.ArrayList;
@@ -34,11 +30,10 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * One client that is connected to the world server, from its login to its logout. It takes the packets of the client
- * from a queue, has each one handled, and does what a player needs every tick: save, regenerate, swing, look around.
+ * from a queue, has each one handled, and knows which objects that client has seen.
  *
- * <p>Changes when: the course of a connection changes (login, entering the world, logout, a lost line); also when
- * something is added to the tick of a player or to account data (docs/split-candidates.md). The meaning of an opcode
- * belongs in a handler.
+ * <p>Changes when: the course of a connection changes (login, entering the world, logout, a lost line). The meaning of
+ * an opcode belongs in a handler, what a player needs every tick in {@link PlayerTick}.
  * <p>Works with: {@link OpcodeTable} (finds the handler of an opcode), {@link SessionGate} (which opcodes are allowed
  * before the player is in the world), {@link PacketSink} (the way to the client), {@link Player} (the character
  * played).
@@ -53,7 +48,6 @@ public final class WorldSession {
     public static final int STATUS_AUTHED = 1;
     public static final int STATUS_LOGGEDIN = 2;
     public static final float MELEE_RANGE = 5f;
-    public static final int MAX_SHEATH_STATE = 3;
     /** Netherstorm mirror-image aura spell used as SPELL_AURA_MIRROR_IMAGE marker (TP-SL26-006). */
     public static final int SPELL_MIRROR_IMAGE = 36847;
     /** CMSG_LOGOUT_REQUEST sit timer (`ShouldLogOut` = request + 20 s). */
@@ -78,9 +72,9 @@ public final class WorldSession {
     private final Set<Long> seen = new HashSet<>();
     private final AtomicInteger timeSync = new AtomicInteger();
     private final AtomicInteger moveOrder = new AtomicInteger();
-    private final AccountData accountData = new AccountData();
+    final AccountData accountData = new AccountData();
     /** Kept after logout for CMSG_UPDATE_ACCOUNT_DATA (STATUS_LOGGEDIN_OR_RECENTLY_LOGGEDOUT). */
-    private int lastCharGuidLow;
+    int lastCharGuidLow;
     private final SocialState social = new SocialState();
     private final BgQueueState bgQueue = new BgQueueState();
     /** HeroPowerBars AddOn subscribed (LANG_ADDON enable). */
@@ -199,53 +193,7 @@ public final class WorldSession {
         if (player == null) {
             return;
         }
-        if (player.online && player.nextSaveMs > 0) {
-            if (diff >= player.nextSaveMs) {
-                org.tbc.world.companion.CompanionSaves.party(world, player);
-                player.nextSaveMs = world.config.saveIntervalMs();
-            } else {
-                player.nextSaveMs -= diff;
-            }
-        }
-        if (player.nextTimeSyncMs > 0 && world.nowMs() >= player.nextTimeSyncMs) {
-            player.timeSyncCounter++;
-            WowBuffer b = new WowBuffer(4);
-            b.putU32(player.timeSyncCounter);
-            send(Opcodes.SMSG_TIME_SYNC_REQ, b.array());
-            player.nextTimeSyncMs = world.nowMs() + 10_000;
-        }
-        if (player.alive()) {
-            int[] regen = player.regenerateAll(diff);
-            if (regen.length > 0) {
-                Broadcaster.ownValues(player, regen);
-                org.tbc.world.classless.ClasslessPowerAddon.pushIfPowerFields(this, regen);
-            }
-            Broadcaster.ownValues(player, player.updateRestBonus(world.nowMs() / 1000));
-        }
-        if (player.duelCountdownStartMs != 0 && world.nowMs() >= player.duelCountdownStartMs + 3000) {
-            player.promoteDuel(world.nowMs());
-        }
-        PlayerCombatTick.swings(this, world);
-        NearbyReveal.lookAround(this, world);
-        Hazards.step(world, this, diff);
-        if (player.mapId == 529) {
-            world.ab.advance(world.nowMs());
-            flushWorldStates(world.ab.drainWorldStates());
-        }
-        if (player.mapId == 30) {
-            world.av.advance(world.nowMs());
-            flushWorldStates(world.av.drainWorldStates());
-        }
-        if (player.mapId == 566) {
-            world.ey.advance(world.nowMs());
-            flushWorldStates(world.ey.drainWorldStates());
-        }
-    }
-
-    void flushWorldStates(java.util.List<int[]> updates) {
-        for (int[] u : updates) {
-            sendWs(u[0], u[1]);
-        }
+        PlayerTick.step(this, world, diff);
     }
 
     public void handle(World world, int opcode, byte[] payload) {
@@ -313,7 +261,7 @@ public final class WorldSession {
         send(Opcodes.SMSG_ADDON_INFO, AddonInfo.buildSmsg(addons));
         this.account = acc;
         this.status = STATUS_AUTHED;
-        loadGlobalAccountData(world);
+        AccountDataHandler.loadGlobal(this, world);
         WowBuffer ok = new WowBuffer(16);
         ok.putU8(Codes.AUTH_OK);
         ok.putU32(0);
@@ -358,8 +306,8 @@ public final class WorldSession {
         p.leaveSeatedAuras = u -> EatDrink.stop(world.spells, u, this::send);
         p.gmLevel = account.gmlevel();
         lastCharGuidLow = Guid.low(p.guid);
-        loadGlobalAccountData(world);
-        loadCharacterAccountData(world);
+        AccountDataHandler.loadGlobal(this, world);
+        AccountDataHandler.loadCharacter(this, world);
         TutorialHandler.applyLoaded(this, world);
         p.rememberPools();
         p.applyCreateFields();
@@ -396,13 +344,9 @@ public final class WorldSession {
         p.nextSaveMs = world.jitteredFirstSaveMs();
         p.nextTimeSyncMs = world.nowMs() + 5_000;
         WeatherHandler.sendSnapshot(this, world, p.zoneId);
-        maybeExplore(world);
+        Discovery.check(world, p);
         world.instances.arrived(p);
         GroupPresence.arrived(world, p);
-    }
-
-    void maybeExplore(World world) {
-        Discovery.check(world, player);
     }
 
     void handleWorldportAck(World world) {
@@ -473,28 +417,6 @@ public final class WorldSession {
         }
     }
 
-    /** Unit::isSpiritService — healer or guide. */
-    static boolean isSpiritService(Creature c) {
-        return (c.npcFlags & (Content.UNIT_NPC_FLAG_SPIRITHEALER | Content.UNIT_NPC_FLAG_SPIRITGUIDE)) != 0;
-    }
-
-    /** After resurrect, spirit service is invisible for alive — DestroyForPlayer. */
-    public void hideSpiritService(World world) {
-        GameMap map = world.map(player.mapId, player.instanceId);
-        var it = seen.iterator();
-        while (it.hasNext()) {
-            long guid = it.next();
-            Creature c = Content.creature(map, guid);
-            if (c == null || !isSpiritService(c)) {
-                continue;
-            }
-            WowBuffer d = new WowBuffer(8);
-            d.putU64(guid);
-            send(Opcodes.SMSG_DESTROY_OBJECT, d.array());
-            it.remove();
-        }
-    }
-
     public void revealNearby(World world) {
         NearbyReveal.send(this, world);
     }
@@ -544,92 +466,6 @@ public final class WorldSession {
     private void setOffline(World world) {
         offline = true;
         logoutAt = world.nowMs() + DISCONNECT_DELAY_MS;
-    }
-
-    /** MiscHandler::HandlePlayedTime — SMSG_PLAYED_TIME total then level, seconds. */
-    void handlePlayedTime() {
-        WowBuffer out = new WowBuffer(8);
-        out.putU32(player.totalPlayedTime);
-        out.putU32(player.levelPlayedTime);
-        send(Opcodes.SMSG_PLAYED_TIME, out.array());
-    }
-
-    /** MiscHandler::HandleUpdateAccountData + WorldSession::SetAccountData. */
-    void handleUpdateAccountData(World world, WowBuffer in) {
-        int type = accountData.update(in);
-        if (type < 0) {
-            return;
-        }
-        boolean global = AccountData.isGlobal(type);
-        int owner = global ? account.id() : (player != null ? Guid.low(player.guid) : lastCharGuidLow);
-        world.characters.saveAccountData(global, owner, type, 0L, accountData.slot(type));
-    }
-
-    void handleRequestAccountData(WowBuffer in) {
-        byte[] payload = accountData.request(in);
-        if (payload != null) {
-            send(Opcodes.SMSG_UPDATE_ACCOUNT_DATA, payload);
-        }
-    }
-
-    private void loadGlobalAccountData(World world) {
-        if (account == null) {
-            return;
-        }
-        accountData.clearMask(AccountData.GLOBAL_CACHE_MASK);
-        for (var row : world.characters.loadAccountData(true, account.id())) {
-            if (AccountData.isGlobal(row.type())) {
-                accountData.setSlot(row.type(), row.time(), row.data());
-            }
-        }
-    }
-
-    private void loadCharacterAccountData(World world) {
-        if (player == null) {
-            return;
-        }
-        accountData.clearMask(AccountData.PER_CHARACTER_CACHE_MASK);
-        for (var row : world.characters.loadAccountData(false, Guid.low(player.guid))) {
-            if (!AccountData.isGlobal(row.type())) {
-                accountData.setSlot(row.type(), row.time(), row.data());
-            }
-        }
-    }
-
-    /** LoginBurst SMSG_ACCOUNT_DATA_TIMES payload. */
-    byte[] accountDataTimes() {
-        return accountData.timesDigest();
-    }
-
-    /** movement.md — all CMSG_FORCE_*_SPEED_CHANGE_ACK share packed guid + counter + MovementInfo + float. */
-
-    void sendWs(int field, int value) {
-        WowBuffer ws = new WowBuffer(8);
-        ws.putU32(field);
-        ws.putU32(value);
-        send(Opcodes.SMSG_UPDATE_WORLD_STATE, ws.array());
-    }
-
-    public static byte[] chatPacket(int type, int lang, long sender, long target, String msg, int tag) {
-        WowBuffer b = new WowBuffer(64 + msg.length());
-        b.putU8(type);
-        b.putU32(lang);
-        b.putU64(sender);
-        b.putU32(0);
-        b.putU64(target);
-        byte[] utf = msg.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        b.putU32(utf.length + 1);
-        b.putCString(msg);
-        b.putU8(tag);
-        return b.array();
-    }
-
-    private static byte[] u32(int... v) {
-        WowBuffer b = new WowBuffer(v.length * 4);
-        for (int x : v) {
-            b.putU32(x);
-        }
-        return b.array();
     }
 
     public void injectAccount(World.Account acc) {

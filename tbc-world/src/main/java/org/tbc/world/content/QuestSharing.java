@@ -8,7 +8,7 @@ import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.session.WorldSession;
+import org.tbc.world.session.ChatHandler;
 
 /**
  * Companions take part in the quests of their owner: they take what the owner takes, drop what the owner drops, and one
@@ -141,7 +141,7 @@ class QuestSharing {
                 quests.objectives.markQuestObjectivesComplete(snap, null, slot, taken.id(), quiet);
             }
             if (announce) {
-                send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                send.accept(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(
                         0, 0, 0, 0, snap.name + " accepts " + taken.title() + ".", 0));
             }
             persist.accept(snap);
@@ -166,7 +166,7 @@ class QuestSharing {
                 quests.items.destroyItemCount(snap, abandoned.srcItemId(), abandoned.sourceItemCount(), quiet);
             }
             if (abandoned != null) {
-                send.accept(Opcodes.SMSG_MESSAGECHAT, WorldSession.chatPacket(
+                send.accept(Opcodes.SMSG_MESSAGECHAT, ChatHandler.chatPacket(
                         0, 0, 0, 0, snap.name + " abandons " + abandoned.title() + ".", 0));
             }
             persist.accept(snap);

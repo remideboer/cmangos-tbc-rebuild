@@ -4,6 +4,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.session.ChatHandler;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
@@ -277,6 +278,6 @@ public final class ClasslessPowerAddon {
         }
         String msg = PREFIX + "\t" + body;
         session.send(Opcodes.SMSG_MESSAGECHAT,
-                WorldSession.chatPacket(CHAT_MSG_WHISPER, LANG_ADDON, p.guid, p.guid, msg, 0));
+                ChatHandler.chatPacket(CHAT_MSG_WHISPER, LANG_ADDON, p.guid, p.guid, msg, 0));
     }
 }

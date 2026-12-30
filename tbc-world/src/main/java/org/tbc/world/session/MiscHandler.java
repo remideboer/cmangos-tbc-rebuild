@@ -59,7 +59,7 @@ public final class MiscHandler {
         WeatherHandler.sendSnapshot(s, world, player.zoneId);
         LivingPresence.arrive(world, player, player.zoneId);
         world.spells.rules.mounts.arrived(world.spells, player);
-        s.maybeExplore(world);
+        Discovery.check(world, s.player());
     }
 
     public static void setActionButton(WorldSession s, World world, WowBuffer in) {

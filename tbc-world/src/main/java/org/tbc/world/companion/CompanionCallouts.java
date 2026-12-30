@@ -4,13 +4,13 @@ import org.tbc.world.combat.AutoShot;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.session.ChatHandler;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.function.BiConsumer;
 
 /**
  * Companion warns its owner about low mana, low health in combat and low ammo: party chat from the companion's
@@ -180,7 +180,7 @@ public final class CompanionCallouts {
         if (snap == null) {
             return;
         }
-        byte[] chat = WorldSession.chatPacket(CHAT_MSG_PARTY, 0, snap.guid, snap.guid, t.text, 0);
+        byte[] chat = ChatHandler.chatPacket(CHAT_MSG_PARTY, 0, snap.guid, snap.guid, t.text, 0);
         byte[] emote = t.textEmote == 0 || body == null ? null
                 : org.tbc.world.world.TextEmotes.packet(body.guid, t.textEmote, 0, "");
         for (WorldSession s : recipients(owner).values()) {

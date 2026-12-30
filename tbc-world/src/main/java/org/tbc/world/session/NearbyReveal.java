@@ -1,5 +1,6 @@
 package org.tbc.world.session;
 
+import org.tbc.common.WowBuffer;
 import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
@@ -99,7 +100,7 @@ public final class NearbyReveal {
             if (!org.tbc.world.content.CreatureTemplateFields.visibleTo(c, player)) {
                 continue;
             }
-            if (WorldSession.isSpiritService(c) && player.alive() && !player.ghost) {
+            if (isSpiritService(c) && player.alive() && !player.ghost) {
                 continue;
             }
             if (!s.markSeen(c.guid)) {
@@ -126,6 +127,26 @@ public final class NearbyReveal {
             boolean sparkle = !GameObjectUse.isChest(go) || Gathering.canOpen(world, player, go);
             var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createGameObject(go, sparkle));
             s.send(pkt.opcode(), pkt.payload());
+        }
+    }
+
+    /** Unit::isSpiritService — healer or guide. */
+    private static boolean isSpiritService(Creature c) {
+        return (c.npcFlags & (Content.UNIT_NPC_FLAG_SPIRITHEALER | Content.UNIT_NPC_FLAG_SPIRITGUIDE)) != 0;
+    }
+
+    /** After resurrect, spirit service is invisible for alive — DestroyForPlayer. */
+    static void hideSpiritService(WorldSession s, World world) {
+        Player player = s.player();
+        GameMap map = world.map(player.mapId, player.instanceId);
+        for (long guid : s.seenGuids()) {
+            Creature c = Content.creature(map, guid);
+            if (c == null || !isSpiritService(c)) {
+                continue;
+            }
+            WowBuffer d = new WowBuffer(8);
+            d.putU64(guid);
+            s.destroyObject(guid, d.array());
         }
     }
 }
