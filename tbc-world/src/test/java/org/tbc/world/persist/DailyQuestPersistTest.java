@@ -1,7 +1,6 @@
 package org.tbc.world.persist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -11,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.tbc.common.DbPool;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 
@@ -19,8 +19,11 @@ class DailyQuestPersistTest {
     private static final int DAILY = 11_000;
 
     private static Connection database() throws SQLException {
-        return DriverManager.getConnection("jdbc:h2:mem:daily_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL", "sa", "");
+        return DriverManager.getConnection(url(), "sa", "");
+    }
+
+    private static String url() {
+        return "jdbc:h2:mem:daily_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
     }
 
     private final SavedRows saved = new SavedRows();
@@ -33,10 +36,11 @@ class DailyQuestPersistTest {
 
     @Test
     void doneTodayStaysDoneAndYesterdayDoesNotCount() throws Exception {
-        try (Connection c = database(); Statement st = c.createStatement()) {
+        try (DbPool chars = new DbPool(url(), "sa", "", "daily-test"); Connection c = chars.get();
+             Statement st = c.createStatement()) {
+            OwnTables.CHARACTERS.update(chars);
             Player p = player();
             DailyQuestPersist.write(c, p, saved);
-            assertThrows(SQLException.class, () -> st.executeQuery("SELECT 1 FROM character_daily_quest"), "no table yet");
             Player fresh = player();
             DailyQuestPersist.load(c, fresh);
             assertEquals(Set.of(), fresh.dailyQuestDone);

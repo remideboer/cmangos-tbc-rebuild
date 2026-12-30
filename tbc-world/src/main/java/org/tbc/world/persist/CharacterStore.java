@@ -54,6 +54,7 @@ public final class CharacterStore {
         this.saveWriter = CharacterSaveWriter.forPool(chars);
         this.socialMail = new CharacterSocialMail(chars);
         if (chars != null) {
+            OwnTables.CHARACTERS.update(chars);
             saveWriter.flush();
             try (Connection c = chars.get()) {
                 nextGuid.set(CharacterRows.firstFree(c));
@@ -70,7 +71,6 @@ public final class CharacterStore {
             } catch (Exception e) {
                 log.warn("item guid max: {}", e.getMessage());
             }
-            tutorials.ensureSchema(chars);
         }
     }
 

@@ -7,7 +7,6 @@ import org.tbc.common.DbPool;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -19,28 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 final class TutorialPersist {
     private static final Logger log = LoggerFactory.getLogger(TutorialPersist.class);
     private final Map<Integer, int[]> memory = new ConcurrentHashMap<>();
-
-    void ensureSchema(DbPool chars) {
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get(); Statement s = c.createStatement()) {
-            s.execute("""
-                    CREATE TABLE IF NOT EXISTS character_tutorial (
-                      account INT UNSIGNED NOT NULL PRIMARY KEY,
-                      tut0 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut1 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut2 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut3 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut4 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut5 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut6 INT UNSIGNED NOT NULL DEFAULT 0,
-                      tut7 INT UNSIGNED NOT NULL DEFAULT 0)
-                    """);
-        } catch (Exception e) {
-            log.warn("character_tutorial schema {}", e.getMessage());
-        }
-    }
 
     int[] load(DbPool chars, int accountId) {
         if (chars != null) {

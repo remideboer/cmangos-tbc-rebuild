@@ -1771,6 +1771,7 @@ class CompanionServiceTest {
         String url = "jdbc:h2:mem:party_svc_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "party-svc")) {
+            org.tbc.world.persist.OwnTables.CHARACTERS.update(chars);
             CompanionPartyPersist.write(chars, ACC.id(), List.of(
                     new PartySeat(-1, "Alder"),
                     new PartySeat(0, "Left"),

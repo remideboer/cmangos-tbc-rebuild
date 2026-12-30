@@ -7,7 +7,6 @@ import org.tbc.common.DbPool;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,7 +49,6 @@ public final class CompanionPartyPersist {
             return;
         }
         try (Connection c = chars.get()) {
-            ensureTable(c);
             try (PreparedStatement del = c.prepareStatement(
                     "DELETE FROM account_companion_party WHERE account=?")) {
                 del.setInt(1, accountId);
@@ -81,7 +79,6 @@ public final class CompanionPartyPersist {
         }
         List<PartySeat> seats = new ArrayList<>();
         try (Connection c = chars.get()) {
-            ensureTable(c);
             try (PreparedStatement ps = c.prepareStatement(
                     "SELECT slot, name, role FROM account_companion_party WHERE account=? ORDER BY slot")) {
                 ps.setInt(1, accountId);
@@ -99,23 +96,5 @@ public final class CompanionPartyPersist {
             return null;
         }
         return seats;
-    }
-
-    private static void ensureTable(Connection c) throws Exception {
-        try (Statement st = c.createStatement()) {
-            st.execute("""
-                    CREATE TABLE IF NOT EXISTS account_companion_party (
-                      account INT NOT NULL,
-                      slot INT NOT NULL,
-                      name VARCHAR(12) NOT NULL,
-                      role VARCHAR(8) NOT NULL DEFAULT 'DPS',
-                      PRIMARY KEY (account, slot))
-                    """);
-            try {
-                st.execute("ALTER TABLE account_companion_party ADD COLUMN role VARCHAR(8) NOT NULL DEFAULT 'DPS'");
-            } catch (Exception ignored) {
-                // Column already present on tables created before roles were saved.
-            }
-        }
     }
 }

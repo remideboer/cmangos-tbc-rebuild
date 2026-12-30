@@ -20,6 +20,7 @@ class CompanionPartyPersistTest {
         String url = "jdbc:h2:mem:party_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "party-test")) {
+            OwnTables.CHARACTERS.update(chars);
             CompanionPartyPersist.write(chars, 7, List.of(
                     new PartySeat(-1, "Alder", "TANK"),
                     new PartySeat(0, "Left", "HEALER"),
@@ -68,6 +69,7 @@ class CompanionPartyPersistTest {
                         """);
                 st.execute("INSERT INTO account_companion_party (account, slot, name) VALUES (7, 0, 'Left')");
             }
+            OwnTables.CHARACTERS.update(chars);
 
             List<PartySeat> loaded = CompanionPartyPersist.load(chars, 7);
 

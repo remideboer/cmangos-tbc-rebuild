@@ -100,6 +100,13 @@ class ArchitectureRulesTest {
         assertEquals(List.of("gamedata/SpellTemplateReader.java"), filesMatching(l -> l.matches("(?i).*\"[^\"]*\\b(from|join) spell_template\\b.*")));
     }
 
+    /** docs/adr/0005-own-tables-in-numbered-sql-files.md */
+    @Test
+    void tablesShouldOnlyBeMadeByTheNumberedFiles() {
+        assertEquals(List.of("persist/OwnTables.java"),
+                filesMatching(l -> l.matches("(?i).*\\b(create|alter|drop) (table|trigger|index)\\b.*") && !l.trim().matches("[*/].*")));
+    }
+
     /** docs/features/lua-scripts.md: another script language must be able to take its place. */
     @Test
     void scriptEngineShouldBeKnownInOnePackageOnly() {

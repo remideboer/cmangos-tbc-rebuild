@@ -37,15 +37,13 @@ public final class HabitatPersist {
         this.chars = chars;
     }
 
-    /** All stored habitats; creates the table when it is missing. */
+    /** All stored habitats. */
     public Map<String, Row> load() {
         Map<String, Row> out = new HashMap<>();
         if (chars == null) {
             return out;
         }
         try (Connection c = chars.get(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE IF NOT EXISTS worldsim_habitat (id VARCHAR(64) NOT NULL PRIMARY KEY, "
-                    + "missing TEXT NOT NULL, next_in_ms BIGINT NOT NULL, saved_at_ms BIGINT NOT NULL)");
             try (ResultSet rs = st.executeQuery("SELECT id, missing, next_in_ms, saved_at_ms FROM worldsim_habitat")) {
                 while (rs.next()) {
                     List<Integer> missing = Arrays.stream(rs.getString(2).split(","))
