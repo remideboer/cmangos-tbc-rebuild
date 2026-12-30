@@ -15,11 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModDamageDoneTest {
     /** Synthetic flat +35 all-magic (mask 126), EquippedItemClass −1 — Greater Arcane Elixir shape. */
-    private static final SpellEngine.SpellInfo FLAT_MAGIC = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_MAGIC = new SpellInfo(
             999013, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 0, 0, 35, 35, 0f, 126, -1);
 
-    private static final SpellEngine.SpellInfo FLAT_PHYSICAL = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_PHYSICAL = new SpellInfo(
             999014, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 0, 0, 10, 10, 0f, 1, -1);
 
@@ -61,7 +61,7 @@ class AuraEngineModDamageDoneTest {
     void applyWhenNegativeAmountShouldRaiseDoneNeg() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999015, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE,
                 0, 0, -20, -20, 0f, 1, -1));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS));
@@ -72,7 +72,7 @@ class AuraEngineModDamageDoneTest {
     void applyWhenEquippedItemClassNotMinusOneShouldSkipMagicDonePos() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999016, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE,
                 0, 0, 35, 35, 0f, 126, 2));
         for (int i = 1; i < AuraEngine.MAX_SPELL_SCHOOL; i++) {
@@ -84,7 +84,7 @@ class AuraEngineModDamageDoneTest {
     void applyWhenAmountZeroShouldLeaveDonePos() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999017, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE,
                 0, 0, 0, 0, 0f, 126, -1));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_POS + 2));
@@ -111,9 +111,9 @@ class AuraEngineModDamageDoneTest {
         Player player = new Player();
         player.setBaseMainhandWeapon(20f, 30f, 2_000);
         float min = player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
-        SpellEngine.SpellInfo flat = new SpellEngine.SpellInfo(9035, SpellEngine.EFFECT_APPLY_AURA,
+        SpellInfo flat = new SpellInfo(9035, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 0, 0, -4, -4, 0f, 1, -1);
-        SpellEngine.SpellInfo half = new SpellEngine.SpellInfo(9036, SpellEngine.EFFECT_APPLY_AURA,
+        SpellInfo half = new SpellInfo(9036, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 0, 0, -50, -50, 0f, 1, -1);
         eng.apply(player, player, flat);
         assertEquals(min - 4, player.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE), 0.01f);
@@ -143,7 +143,7 @@ class AuraEngineModDamageDoneTest {
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         player.setHealth(100);
-        SpellEngine.SpellInfo curse = new SpellEngine.SpellInfo(9037, SpellEngine.EFFECT_APPLY_AURA,
+        SpellInfo curse = new SpellInfo(9037, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 0, 0, 10, 10, 0f, 1, -1);
         int taken = player.damageTakenBonus(1);
         eng.apply(player, player, curse);

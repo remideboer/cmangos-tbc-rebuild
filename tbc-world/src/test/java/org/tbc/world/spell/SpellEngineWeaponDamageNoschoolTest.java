@@ -18,7 +18,7 @@ class SpellEngineWeaponDamageNoschoolTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(80);
-        SpellEngine.SpellInfo ambush = new SpellEngine.SpellInfo(
+        SpellInfo ambush = new SpellInfo(
                 8676, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, 0, 0, 0, 10, 10, 5f);
         int dmg = eng.apply(new Player(), target, ambush);
         assertEquals(10, dmg);
@@ -31,7 +31,7 @@ class SpellEngineWeaponDamageNoschoolTest {
         Creature dead = new Creature();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo ambush = new SpellEngine.SpellInfo(
+        SpellInfo ambush = new SpellInfo(
                 8676, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, 0, 0, 0, 10, 10, 5f);
         eng.apply(new Player(), dead, ambush);
         assertEquals(0, dead.health());

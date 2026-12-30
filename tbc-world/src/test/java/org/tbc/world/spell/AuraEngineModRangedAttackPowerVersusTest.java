@@ -14,7 +14,7 @@ class AuraEngineModRangedAttackPowerVersusTest {
     private static final int BEAST_MASK = 1;
     private static final int UNDEAD_MASK = 32;
 
-    private static final SpellEngine.SpellInfo VS_BEAST = new SpellEngine.SpellInfo(
+    private static final SpellInfo VS_BEAST = new SpellInfo(
             999268, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS, 0, 0, 55, 55, 0f, BEAST_MASK);
 
@@ -50,11 +50,11 @@ class AuraEngineModRangedAttackPowerVersusTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999269, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS,
                 0, 0, 0, 0, 0f, BEAST_MASK));
         assertEquals(0, player.rangedAttackPowerVersusBonus(BEAST_MASK));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999270, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_VERSUS,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.rangedAttackPowerVersusBonus(BEAST_MASK));

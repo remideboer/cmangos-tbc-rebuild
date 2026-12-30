@@ -21,7 +21,7 @@ class SpellEngineDodgeTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);
         p.setFloat(UpdateFields.PLAYER_DODGE_PERCENTAGE, 5f);
-        SpellEngine.SpellInfo dodge = new SpellEngine.SpellInfo(
+        SpellInfo dodge = new SpellInfo(
                 81, SpellEngine.EFFECT_DODGE, 0, 0, 0, 0, 0, 0f, 90);
         assertEquals(0, eng.apply(p, p, dodge));
         assertEquals(100, p.health());

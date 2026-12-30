@@ -18,7 +18,7 @@ class SpellEngineEnvironmentalDamageTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(80);
-        SpellEngine.SpellInfo fire = new SpellEngine.SpellInfo(
+        SpellInfo fire = new SpellInfo(
                 1, SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE, 0, 4, 0, 20, 20, 0f);
         int dmg = eng.apply(p, p, fire);
         assertEquals(20, dmg);
@@ -31,7 +31,7 @@ class SpellEngineEnvironmentalDamageTest {
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo fire = new SpellEngine.SpellInfo(
+        SpellInfo fire = new SpellInfo(
                 1, SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE, 0, 4, 0, 20, 20, 0f);
         assertEquals(0, eng.apply(dead, dead, fire));
         Creature c = new Creature();
@@ -42,7 +42,7 @@ class SpellEngineEnvironmentalDamageTest {
         Player live = new Player();
         live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         live.setHealth(50);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 1, SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE, 0, 4, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(live, live, zero));
         assertEquals(50, live.health());

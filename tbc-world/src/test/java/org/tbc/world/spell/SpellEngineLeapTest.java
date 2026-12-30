@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL26-055: SPELL_EFFECT_LEAP (29) without a target or without a known distance. The jump itself: BlinkTest. */
 class SpellEngineLeapTest {
-    private static final SpellEngine.SpellInfo BLINK = new SpellEngine.SpellInfo(
+    private static final SpellInfo BLINK = new SpellInfo(
             1953, SpellEngine.EFFECT_LEAP, 0, 0, 0, 0, 0, 0f);
 
     @Test

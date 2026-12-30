@@ -24,7 +24,7 @@ class SpellEngineSummonObjectSlot2Test {
         Player p = new Player();
         p.guid = 11;
         p.relocate(4f, 5f, 6f, 0f);
-        SpellEngine.SpellInfo banner = new SpellEngine.SpellInfo(
+        SpellInfo banner = new SpellInfo(
                 22996, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT2, 0, 0, 0, 0, 0, 0f, 179604);
         eng.apply(p, p, banner);
         GameObject go = p.objectSlot(1);
@@ -43,7 +43,7 @@ class SpellEngineSummonObjectSlot2Test {
     void applySummonObjectSlot2WhenMissingEntryShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 22996, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT2, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.objectSlot(1));

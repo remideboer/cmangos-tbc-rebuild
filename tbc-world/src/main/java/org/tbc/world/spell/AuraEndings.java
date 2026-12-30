@@ -6,7 +6,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -68,7 +67,7 @@ public final class AuraEndings {
 
     /** {@code spell} is an aura that these SpellAuraInterruptFlags end. */
     public void putFlags(SpellEngine e, int spell, int flags) {
-        e.auraInterruptFlags.put(spell, flags);
+        e.catalog.auraInterruptFlags.put(spell, flags);
     }
 
     private static void note(Set<Integer> set, int spell, boolean in) {
@@ -89,7 +88,7 @@ public final class AuraEndings {
 
     /** A creature casts: its stealth ends, unless the spell may be used while stealthed. */
     public void castBy(SpellEngine e, Creature caster, int spell, BiConsumer<Integer, byte[]> send) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp != null && !notAnAction.contains(spell)) {
             onCast(e, caster, sp, ACTION | ACTION_LATE, send);
         }
@@ -102,7 +101,7 @@ public final class AuraEndings {
             boolean kept = held == sp.id() && a.casterGuid() == caster.guid
                     || keepsStealth.contains(sp.id()) && stealthy.contains(held)
                     || keepsInvisibility.contains(sp.id()) && invisible.contains(held);
-            if (!kept && (e.auraInterruptFlags(held) & flags) != 0) {
+            if (!kept && (e.catalog.auraInterruptFlags(held) & flags) != 0) {
                 AuraRemoval.drop(e, caster, held, send);
             }
         }

@@ -23,7 +23,7 @@ class SpellEngineTransDoorTest {
         Player p = new Player();
         p.guid = 9;
         p.relocate(1f, 2f, 3f, 0.5f);
-        SpellEngine.SpellInfo well = new SpellEngine.SpellInfo(
+        SpellInfo well = new SpellInfo(
                 724, SpellEngine.EFFECT_TRANS_DOOR, 0, 0, 0, 0, 0, 0f, 181102);
         eng.apply(p, p, well);
         GameObject go = p.lastTransmittedObject();
@@ -42,7 +42,7 @@ class SpellEngineTransDoorTest {
     void applyTransDoorWhenMissingEntryShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 724, SpellEngine.EFFECT_TRANS_DOOR, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.lastTransmittedObject());

@@ -19,7 +19,7 @@ class SpellEngineSummonDeadPetTest {
         Player caster = new Player();
         caster.pet = new Pet();
         caster.pet.summoned = false;
-        SpellEngine.SpellInfo revive = new SpellEngine.SpellInfo(982, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 0, 0, 0, 0, 0f);
+        SpellInfo revive = new SpellInfo(982, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), revive);
         assertNotNull(caster.pet);
         assertTrue(caster.pet.summoned);
@@ -29,7 +29,7 @@ class SpellEngineSummonDeadPetTest {
     void applySummonDeadPetWhenLivingMissingOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo revive = new SpellEngine.SpellInfo(982, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 0, 0, 0, 0, 0f);
+        SpellInfo revive = new SpellInfo(982, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), revive);
         assertNull(caster.pet);
         Pet live = new Pet();

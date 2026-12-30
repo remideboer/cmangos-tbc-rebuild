@@ -69,7 +69,7 @@ class AftermathTest extends NpcScriptFixture {
     /** TP-SL34-711 */
     @Test
     void aMangledEnemyShouldTakeMoreFromShredAndFromBleeds() {
-        world.spells.putTemplate(MANGLE, WEAPON_DAMAGE, 0, 1, 0, 100, 100, 5f, 0, 0, 0, 12_000,
+        world.spells.catalog.putTemplate(MANGLE, WEAPON_DAMAGE, 0, 1, 0, 100, 100, 5f, 0, 0, 0, 12_000,
                 SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 30, 30, 0, 0, 0, 0, 0, 0);
         melee(MANGLE, DRUID, 0x40000000000L);
         strike(SHRED, DRUID, 0x8000L, 200);
@@ -101,14 +101,14 @@ class AftermathTest extends NpcScriptFixture {
         lasting(DAZED, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -50, 8_000);
         world.spells.rules.shots.putDaze(DAZED);
         int plain = ability(HEROIC_STRIKE);
-        world.spells.apply(p, foe, world.spells.info(DAZED), world.nowMs());
+        world.spells.apply(p, foe, world.spells.catalog.info(DAZED), world.nowMs());
         assertEquals(plain + 175, ability(HEROIC_STRIKE));
     }
 
     /** TP-SL34-714 */
     @Test
     void devastateShouldSunderAndCountEverySunder() {
-        world.spells.putTemplate(DEVASTATE, 0, 0, 1, 0, 0, 0, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(DEVASTATE, 0, 0, 1, 0, 0, 0, 5f, 0, 0, 0, 0,
                 SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE, 0, 50, 50,
                 SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, 0, 35, 35, 0, 0);
         melee(DEVASTATE, WARRIOR, 0x4000L);
@@ -134,7 +134,7 @@ class AftermathTest extends NpcScriptFixture {
         lasting(DEADLY_POISON, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 12_000);
         world.spells.rules.immunity.putDispel(DEADLY_POISON, POISON);
         int plain = ability(MUTILATE);
-        world.spells.apply(p, foe, world.spells.info(DEADLY_POISON), world.nowMs());
+        world.spells.apply(p, foe, world.spells.catalog.info(DEADLY_POISON), world.nowMs());
         assertEquals(plain * 3 / 2, ability(MUTILATE));
     }
 
@@ -143,7 +143,7 @@ class AftermathTest extends NpcScriptFixture {
     void arcaneBlastShouldCostMoreEachTimeAndStopAtThree() {
         spell(30451, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 100);
         family(30451, MAGE, 0x20000000L);
-        world.spells.putTemplate(36032, SpellEngine.EFFECT_APPLY_AURA, 108, 64, 0, 75, 75, 0f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(36032, SpellEngine.EFFECT_APPLY_AURA, 108, 64, 0, 75, 75, 0f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0);
         world.spells.rules.enchants.putStackLimit(36032, 3);
         for (int percent : new int[] {175, 250, 325, 325, 325}) {
@@ -162,9 +162,9 @@ class AftermathTest extends NpcScriptFixture {
         assertEquals(30, hasteAt(40));
         assertEquals(30, hasteAt(5));
 
-        world.spells.putTemplate(5229, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 20, 20, 0f,
+        world.spells.catalog.putTemplate(5229, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 20, 20, 0f,
                 0, 0, 0, 10_000, SpellEngine.EFFECT_DUMMY, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(25503, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 10_000, SpellEngine.EFFECT_APPLY_AURA, 101,
+        world.spells.catalog.putTemplate(25503, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 10_000, SpellEngine.EFFECT_APPLY_AURA, 101,
                 -26, -26, 0, 0, 0, 0, 0, 0, 0, 1, 0);
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 1_000);
         cast(5229, p);
@@ -177,7 +177,7 @@ class AftermathTest extends NpcScriptFixture {
     void exposeWeaknessShouldFollowAgilityAndCrusaderShouldFadeAfterSixty() {
         lasting(34501, AuraEngine.SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, 25, 7_000);
         p.setInt(UpdateFields.UNIT_FIELD_STAT1, 600);
-        world.spells.apply(p, foe, world.spells.info(34501), world.nowMs());
+        world.spells.apply(p, foe, world.spells.catalog.info(34501), world.nowMs());
         assertEquals(150, worth(foe, 34501));
 
         lasting(20007, AuraEngine.SPELL_AURA_MOD_STAT, 100, 15_000);
@@ -193,14 +193,14 @@ class AftermathTest extends NpcScriptFixture {
         family(1243, PRIEST, 0x8L);
         cast(32676, p);
         assertEquals(NOTHING_TO_DISPEL, refused());
-        world.spells.apply(p, p, world.spells.info(1243), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(1243), world.nowMs());
         cast(32676, p);
         assertFalse(client.saw(Opcodes.SMSG_CAST_RESULT));
         assertFalse(p.hasAura(1243), "Consume Magic takes a buff of the priest");
 
         lasting(10060, SpellEngine.SPELL_AURA_DUMMY, 20, 15_000);
         lasting(12042, SpellEngine.SPELL_AURA_DUMMY, 30, 15_000);
-        world.spells.apply(p, p, world.spells.info(12042), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(12042), world.nowMs());
         cast(10060, p);
         assertEquals(AURA_BOUNCED, refused());
 
@@ -211,7 +211,7 @@ class AftermathTest extends NpcScriptFixture {
         cast(34477, p);
         assertEquals(NOT_ON_MOUNTED, refused());
         p.mounted = false;
-        world.spells.apply(p, p, world.spells.info(35079), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(35079), world.nowMs());
         cast(34477, p);
         assertEquals(AURA_BOUNCED, refused());
     }
@@ -235,7 +235,7 @@ class AftermathTest extends NpcScriptFixture {
 
     private int crusaderAt(int level) {
         p.level = level;
-        world.spells.apply(p, p, world.spells.info(20007), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(20007), world.nowMs());
         return worth(p, 20007);
     }
 
@@ -258,7 +258,7 @@ class AftermathTest extends NpcScriptFixture {
     }
 
     private void lasting(int id, int aura, int amount, int lastsMs) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 40f, 0, 0, 0, lastsMs,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 40f, 0, 0, 0, lastsMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, aura == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE ? 3_000 : 0, 0, 0);
     }
 
@@ -274,7 +274,7 @@ class AftermathTest extends NpcScriptFixture {
 
     /** One hit of an ability that the client does not cast by itself. */
     private int ability(int spell) {
-        return MeleeAbility.strike(world.spells, p, foe, world.spells.info(spell), world.nowMs()).damage();
+        return MeleeAbility.strike(world.spells, p, foe, world.spells.catalog.info(spell), world.nowMs()).damage();
     }
 
     private int nextTick() {

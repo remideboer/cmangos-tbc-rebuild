@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * EffectBasePoints 74 + 1 = +75% block. CMaNGOS HandleAuraModBlockPercent → UpdateBlockPercentage.
  */
 class AuraEngineModBlockPercentTest {
-    private static final SpellEngine.SpellInfo SHIELD_BLOCK = new SpellEngine.SpellInfo(
+    private static final SpellInfo SHIELD_BLOCK = new SpellInfo(
             SpellEngine.SHIELD_BLOCK, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_BLOCK_PERCENT, 0, 0, 75, 75, 0f);
 
@@ -45,7 +45,7 @@ class AuraEngineModBlockPercentTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE, 5f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999051, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BLOCK_PERCENT,
                 0, 0, 0, 0, 0f));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_BLOCK_PERCENTAGE));

@@ -18,7 +18,7 @@ class SpellEngineDetectTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_DETECT));
         Player p = new Player();
-        SpellEngine.SpellInfo detect = new SpellEngine.SpellInfo(
+        SpellInfo detect = new SpellInfo(
                 3050, SpellEngine.EFFECT_DETECT, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, detect));
         assertEquals(0, p.getInt(UpdateFields.PLAYER_TRACK_CREATURES));

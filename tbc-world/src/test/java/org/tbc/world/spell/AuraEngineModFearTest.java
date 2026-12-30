@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModFear → SetFleeing → UNIT_FLAG_FLEEING on UNIT_FIELD_FLAGS.
  */
 class AuraEngineModFearTest {
-    private static final SpellEngine.SpellInfo FEAR = new SpellEngine.SpellInfo(
+    private static final SpellInfo FEAR = new SpellInfo(
             SpellEngine.SPELL_FEAR, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FEAR,
             5, 0, 0, 0, 0f);
 

@@ -249,9 +249,9 @@ class ChannelSpellTest extends NpcScriptFixture {
         Creature foe = npc(MONSTER, 10f);
         foe.meleeEnabled = false;
         spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 5_000);
-        world.spells.putTemplate(CHANNEL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0,
+        world.spells.catalog.putTemplate(CHANNEL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0,
                 30, 30, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
-        world.spells.apply(foe, p, world.spells.info(CHANNEL), world.nowMs());
+        world.spells.apply(foe, p, world.spells.catalog.info(CHANNEL), world.nowMs());
         p.spells.add(MISSILE);
         int before = p.health();
         client.castSpell(world, MISSILE, 1, foe.guid);
@@ -310,7 +310,7 @@ class ChannelSpellTest extends NpcScriptFixture {
     /** A direct spell hit of {@code foe}, without the swings of a fight. */
     private void blow(Creature foe) {
         foe.meleeEnabled = false;
-        world.spells.apply(foe, p, world.spells.info(BOLT), world.nowMs());
+        world.spells.apply(foe, p, world.spells.catalog.info(BOLT), world.nowMs());
     }
 
     private int hits() {
@@ -331,7 +331,7 @@ class ChannelSpellTest extends NpcScriptFixture {
 
     /** A dummy half as effect 1; the caster holds the aura that fires each second as effect 2. */
     private void channel(int effect, int target) {
-        world.spells.putTemplate(CHANNEL, effect, SpellEngine.SPELL_AURA_DUMMY, 64, 0, 0, 0, 100f, 0, 0, 0, LONG_MS,
+        world.spells.catalog.putTemplate(CHANNEL, effect, SpellEngine.SPELL_AURA_DUMMY, 64, 0, 0, 0, 100f, 0, 0, 0, LONG_MS,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0, 0,
                 MISSILE, 0, 0, 0, 0, 1_000, 0);
         world.spells.rules.auraTargets.put(CHANNEL, new AuraTargets.Row(0, 0, 0,
@@ -342,7 +342,7 @@ class ChannelSpellTest extends NpcScriptFixture {
     }
 
     private void patch(int id, int aura, int amount, int amplitude) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, aura, 2, 0, amount, amount, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, aura, 2, 0, amount, amount, 100f, 0, 0, 0,
                 LONG_MS, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, amplitude, 0, 0);
     }
 

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineFlyTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo FLY = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLY = new SpellInfo(
             999201, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FLY,
             0, 0, 0, 0, 0f);
 

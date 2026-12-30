@@ -57,7 +57,7 @@ class FishingTest extends NpcScriptFixture {
 
     @BeforeEach
     void lake() {
-        world.spells.putTemplate(FISHING, SpellEngine.EFFECT_TRANS_DOOR, 0, 1, 0, 0, 0, 0f, 0, 0, 0, LASTS_MS,
+        world.spells.catalog.putTemplate(FISHING, SpellEngine.EFFECT_TRANS_DOOR, 0, 1, 0, 0, 0, 0f, 0, 0, 0, LASTS_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BOBBER, 0, 0);
         world.spells.rules.noteChannel(FISHING, CHANNELED);
         world.spells.rules.channels.put(FISHING, MOVES_END_IT, 39);
@@ -271,7 +271,7 @@ class FishingTest extends NpcScriptFixture {
     @Test
     void aBetterPoleCountsForTheCatch() {
         world.objectMgr.loot.fishingSkill.put(ZONE, 70);
-        world.spells.putTemplate(SKILL_UP, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SKILL, 1, 0, 20, 20,
+        world.spells.catalog.putTemplate(SKILL_UP, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SKILL, 1, 0, 20, 20,
                 0f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, Content.SKILL_FISHING, 0, 0);
         world.spells.rules.passives.put(SKILL_UP, new Passives.Row("Fishing:0", 0, -1, 0, 0));
         ItemTemplate pole = world.objectMgr.item(POLE);

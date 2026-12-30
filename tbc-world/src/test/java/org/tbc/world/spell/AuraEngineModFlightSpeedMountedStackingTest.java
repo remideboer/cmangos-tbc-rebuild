@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS UpdateSpeed(MOVE_FLIGHT) mounted GetTotalAuraMultiplier.
  */
 class AuraEngineModFlightSpeedMountedStackingTest {
-    private static final SpellEngine.SpellInfo STACKING = new SpellEngine.SpellInfo(
+    private static final SpellInfo STACKING = new SpellInfo(
             999209, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING, 0, 0, 50, 50, 0f);
 
@@ -70,7 +70,7 @@ class AuraEngineModFlightSpeedMountedStackingTest {
         new AuraEngine().apply(null, STACKING);
         new AuraEngine().unapply(null, STACKING);
         Player p = new Player();
-        new AuraEngine().apply(p, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(p, new SpellInfo(
                 999316, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED_STACKING,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, p.flightSpeedMountedStackingMultiplier(), 0.001f);

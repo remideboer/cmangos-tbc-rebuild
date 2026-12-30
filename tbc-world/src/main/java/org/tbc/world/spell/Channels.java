@@ -12,7 +12,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AreaTargets.Point;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;

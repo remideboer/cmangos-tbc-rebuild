@@ -8,8 +8,7 @@ import org.tbc.world.content.TrainerSpell;
 import org.tbc.world.content.WeaponSkills;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.entity.WornKinds;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.List;

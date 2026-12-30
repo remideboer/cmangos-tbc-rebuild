@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModIncreaseMaxHealthTest {
     /** +100 max health (Commanding Shout–shaped). */
-    private static final SpellEngine.SpellInfo MAX_HP = new SpellEngine.SpellInfo(
+    private static final SpellInfo MAX_HP = new SpellInfo(
             999230, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INCREASE_MAX_HEALTH, 0, 0, 100, 100, 0f);
 
@@ -50,7 +50,7 @@ class AuraEngineModIncreaseMaxHealthTest {
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         player.setHealth(100);
-        new AuraEngine().apply(player, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(player, new SpellInfo(
                 999231, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_MAX_HEALTH,
                 0, 0, 0, 0, 0f));
         assertEquals(100, player.maxHealth());

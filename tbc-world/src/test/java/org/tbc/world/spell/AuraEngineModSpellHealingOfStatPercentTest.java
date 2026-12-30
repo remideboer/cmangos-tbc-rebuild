@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModSpellHealingOfStatPercentTest {
     private static final int STAT_SPIRIT = 4;
 
-    private static final SpellEngine.SpellInfo HEAL_OF_STAT = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEAL_OF_STAT = new SpellInfo(
             999175, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT, 0, 0, 25, 25, 0f, STAT_SPIRIT);
 
@@ -53,10 +53,10 @@ class AuraEngineModSpellHealingOfStatPercentTest {
         Player player = new Player();
         player.setHealth(100);
         player.setInt(UpdateFields.UNIT_FIELD_STAT4, 80);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999178, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT,
                 0, 0, 0, 0, 0f, STAT_SPIRIT));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999179, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_STAT_PERCENT,
                 0, 0, 25, 25, 0f, 5));
         assertEquals(0, player.spellBaseHealingBonusDone());

@@ -20,7 +20,7 @@ public final class ShadowWordDeath {
     }
 
     /** A companion keeps enough health to survive the answer, unless its owner tells it to cast. */
-    public static boolean safe(Unit priest, SpellEngine.SpellInfo sp) {
+    public static boolean safe(Unit priest, SpellInfo sp) {
         return !RANKS.contains(sp.id())
                 || priest.health() * 2 >= priest.maxHealth() && priest.health() > sp.maxDmg() * WORST;
     }
@@ -34,7 +34,7 @@ public final class ShadowWordDeath {
     }
 
     static void landed(SpellEngine engine, Unit priest, Unit target, int spell, int damage, long nowMs) {
-        SpellEngine.SpellInfo backlash = RANKS.contains(spell) ? engine.info(BACKLASH) : null;
+        SpellInfo backlash = RANKS.contains(spell) ? engine.catalog.info(BACKLASH) : null;
         if (backlash == null || damage <= 0 || !target.alive()) {
             return;
         }

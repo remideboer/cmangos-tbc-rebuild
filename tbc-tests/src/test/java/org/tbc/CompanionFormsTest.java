@@ -64,11 +64,11 @@ class CompanionFormsTest extends NpcScriptFixture {
         form(DEFENSIVE, Unit.FORM_DEFENSIVESTANCE);
         passive(BEAR_PASSIVE, AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, 100, STAMINA);
         passive(DEFENSIVE_PASSIVE, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, -10, 127);
-        world.spells.putTemplate(GROWL, SpellEngine.EFFECT_ATTACK_ME, AuraEngine.SPELL_AURA_MOD_TAUNT, 1, 0, 1, 1, 100f, 0, 0,
+        world.spells.catalog.putTemplate(GROWL, SpellEngine.EFFECT_ATTACK_ME, AuraEngine.SPELL_AURA_MOD_TAUNT, 1, 0, 1, 1, 100f, 0, 0,
                 0, 3_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 8, 50, 500, 500, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 8, 50, 500, 500, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0);
-        world.spells.putTemplate(WRATH, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 8, 50, 20, 20, 30f, 1_500, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(WRATH, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 8, 50, 20, 20, 30f, 1_500, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0);
         aura(FURY, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER, 40, 0);
         world.spells.rules.posture.put(GROWL, new CastPosture.Row(0, 0, BEAR_ONLY, 0, false, false));
@@ -220,7 +220,7 @@ class CompanionFormsTest extends NpcScriptFixture {
     @DisplayName("TP-SL34-1136: a buff that belongs to the form ends with it")
     void aBuffOfTheFormEndsWithIt() {
         order(CAT_FORM);
-        world.spells.apply(body, body, world.spells.info(FURY), world.nowMs());
+        world.spells.apply(body, body, world.spells.catalog.info(FURY), world.nowMs());
         assertTrue(body.hasAura(FURY));
         order(CAT_FORM);
         assertFalse(body.hasAura(FURY));
@@ -243,9 +243,9 @@ class CompanionFormsTest extends NpcScriptFixture {
     @Test
     @DisplayName("TP-SL34-1130: Frenzied Regeneration turns ten rage a second into health, for a bear of either kind")
     void aBearHealsItselfWithItsRage() {
-        world.spells.putTemplate(FRENZIED, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1, 0, 10, 10,
+        world.spells.catalog.putTemplate(FRENZIED, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1, 0, 10, 10,
                 0f, 0, 0, 0, 10_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
-        world.spells.putTemplate(FRENZIED_HEAL, SpellEngine.EFFECT_HEAL, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(FRENZIED_HEAL, SpellEngine.EFFECT_HEAL, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0);
         order(BEAR_FORM);
         for (Unit bear : new Unit[] {body, p}) {
@@ -255,7 +255,7 @@ class CompanionFormsTest extends NpcScriptFixture {
             bear.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
             bear.setInt(UpdateFields.UNIT_FIELD_POWER2, 150);
             client.clear();
-            world.spells.apply(bear, bear, world.spells.info(FRENZIED), world.nowMs());
+            world.spells.apply(bear, bear, world.spells.catalog.info(FRENZIED), world.nowMs());
             fight(1_200);
             assertTrue(client.saw(Opcodes.SMSG_SPELLHEALLOG));
             assertEquals(600, bear.health(), 10);
@@ -327,7 +327,7 @@ class CompanionFormsTest extends NpcScriptFixture {
     }
 
     private void form(int id, int form) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SHAPESHIFT, 1, 0, 1, 1,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SHAPESHIFT, 1, 0, 1, 1,
                 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, form, 0, 0);
     }
 
@@ -337,7 +337,7 @@ class CompanionFormsTest extends NpcScriptFixture {
     }
 
     private void aura(int id, int aura, int amount, int misc) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 }

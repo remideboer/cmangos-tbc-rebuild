@@ -26,14 +26,14 @@ class SpellEngineFeedPetTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_FEED_PET));
         Player caster = new Player();
         Creature boar = beast(caster);
-        eng.putTemplate(1539, SpellEngine.EFFECT_APPLY_AURA, 24, 1, 0, 10_000, 10_000, 0f, 0, 0, 0, 20_000,
+        eng.catalog.putTemplate(1539, SpellEngine.EFFECT_APPLY_AURA, 24, 1, 0, 10_000, 10_000, 0f, 0, 0, 0, 20_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0);
         eng.rules.petCare.putFood(117, 1, 5);
         Item food = new Item(1, 117);
         food.count = 2;
         caster.items.put(1, food);
         caster.setSpellItemTarget(food);
-        SpellEngine.SpellInfo feed = new SpellEngine.SpellInfo(
+        SpellInfo feed = new SpellInfo(
                 6991, SpellEngine.EFFECT_FEED_PET, 0, 0, 0, 0, 0, 0f, 1539);
         eng.apply(caster, new Creature(), feed);
         assertEquals(1, food.count);
@@ -64,7 +64,7 @@ class SpellEngineFeedPetTest {
         food.count = 1;
         caster.items.put(2, food);
         caster.setSpellItemTarget(food);
-        SpellEngine.SpellInfo feed = new SpellEngine.SpellInfo(
+        SpellInfo feed = new SpellInfo(
                 6991, SpellEngine.EFFECT_FEED_PET, 0, 0, 0, 0, 0, 0f, 1539);
         eng.apply(caster, new Creature(), feed);
         assertEquals(1, food.count);
@@ -93,7 +93,7 @@ class SpellEngineFeedPetTest {
         p.setHealth(100);
         beast(p);
         p.spells.add(6991);
-        world.spells.putTemplate(6991, SpellEngine.EFFECT_FEED_PET, 0, 0, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(6991, SpellEngine.EFFECT_FEED_PET, 0, 0, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1539);
         List<Integer> opcodes = new ArrayList<>();
         List<byte[]> payloads = new ArrayList<>();

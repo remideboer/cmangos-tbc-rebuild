@@ -19,7 +19,7 @@ class SpellEngineCreatePetTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_CREATE_PET));
         Player hunter = new Player();
         hunter.clazz = Player.CLASS_HUNTER;
-        SpellEngine.SpellInfo create = new SpellEngine.SpellInfo(
+        SpellInfo create = new SpellInfo(
                 46686, SpellEngine.EFFECT_CREATE_PET, 0, 0, 0, 0, 0, 0f, 26037);
         eng.apply(new Creature(), hunter, create);
         assertNotNull(hunter.pet);
@@ -30,7 +30,7 @@ class SpellEngineCreatePetTest {
     @Test
     void applyCreatePetWhenNonHunterMissingEntryOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo create = new SpellEngine.SpellInfo(
+        SpellInfo create = new SpellInfo(
                 46686, SpellEngine.EFFECT_CREATE_PET, 0, 0, 0, 0, 0, 0f, 26037);
         Player warrior = new Player();
         warrior.clazz = 1;
@@ -39,7 +39,7 @@ class SpellEngineCreatePetTest {
         eng.apply(new Creature(), new Creature(), create);
         Player hunter = new Player();
         hunter.clazz = Player.CLASS_HUNTER;
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 46686, SpellEngine.EFFECT_CREATE_PET, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(new Creature(), hunter, none);
         assertNull(hunter.pet);

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Catalog 112: TP-SL26-352 / AuraEngineOverrideClassScriptsTest.
  */
 class AuraEngineModRangedDamageTakenTest {
-    private static final SpellEngine.SpellInfo RANGED_FLAT = new SpellEngine.SpellInfo(
+    private static final SpellInfo RANGED_FLAT = new SpellInfo(
             999250, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN, 0, 0, 25, 25, 0f);
 
@@ -47,7 +47,7 @@ class AuraEngineModRangedDamageTakenTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999251, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.rangedDamageTakenBonus());

@@ -37,7 +37,7 @@ class DebuffAbilityMissTest extends NpcScriptFixture {
     @BeforeEach
     void enemy() {
         for (int spell : new int[] {SUNDER, STING}) {
-            world.spells.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 1, 1, 30f,
+            world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 1, 1, 30f,
                     0, 0, 0, LASTS_MS, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             world.spells.rules.auraTargets.put(spell, new AuraTargets.Row(0, 0, 0,
                     new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {6, 0, 0}, new int[3]));

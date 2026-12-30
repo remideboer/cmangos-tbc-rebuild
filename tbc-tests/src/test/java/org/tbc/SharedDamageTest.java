@@ -44,7 +44,7 @@ class SharedDamageTest extends NpcScriptFixture {
     @Test
     void theClientSeesTheHealthOfTheDemonGoDown() {
         Creature demon = npc(FRIEND, 3);
-        world.spells.apply(demon, p, world.spells.info(LINK), world.nowMs());
+        world.spells.apply(demon, p, world.spells.catalog.info(LINK), world.nowMs());
         int mine = p.health();
 
         bolt(p);
@@ -55,7 +55,7 @@ class SharedDamageTest extends NpcScriptFixture {
         assertEquals(List.of(16, 4), log(p, foe, BOLT), "the rest shows as absorbed");
         assertFalse(demon.inCombat, "a friend did it");
 
-        world.spells.apply(p, p, world.spells.info(BOLT), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(BOLT), world.nowMs());
         assertEquals(HEALTH - 4, demon.health(), "nobody shares what the player does to itself");
     }
 
@@ -63,7 +63,7 @@ class SharedDamageTest extends NpcScriptFixture {
     @Test
     void theDemonCanDieOfIt() {
         Creature demon = npc(FRIEND, 3);
-        world.spells.apply(demon, p, world.spells.info(LINK), world.nowMs());
+        world.spells.apply(demon, p, world.spells.catalog.info(LINK), world.nowMs());
         demon.setHealth(3);
 
         bolt(p);
@@ -80,7 +80,7 @@ class SharedDamageTest extends NpcScriptFixture {
     @Test
     void whoSacrificesLosesSomeChannelsButNoCastTime() {
         Creature friend = npc(FRIEND, 3);
-        world.spells.apply(p, friend, world.spells.info(SACRIFICE), world.nowMs());
+        world.spells.apply(p, friend, world.spells.catalog.info(SACRIFICE), world.nowMs());
         spell(SLOW, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 5_000);
         p.spells.add(SLOW);
         client.castSpell(world, SLOW, 1, foe.guid);
@@ -93,7 +93,7 @@ class SharedDamageTest extends NpcScriptFixture {
         assertEquals(List.of(15, 0), log(p, friend, SACRIFICE));
         assertFalse(client.saw(Opcodes.SMSG_SPELL_DELAYED));
 
-        world.spells.putTemplate(CHANNEL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 0, 0, 100f,
+        world.spells.catalog.putTemplate(CHANNEL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 0, 0, 100f,
                 0, 0, 0, 10_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.noteChannel(CHANNEL, 0x4);
         world.spells.rules.channels.put(CHANNEL, Channels.SHORTENED_BY_DAMAGE, 1);
@@ -113,7 +113,7 @@ class SharedDamageTest extends NpcScriptFixture {
     @Test
     void whoSacrificesDiesOfItUnlessImmune() {
         Creature friend = npc(FRIEND, 3);
-        world.spells.apply(p, friend, world.spells.info(SACRIFICE), world.nowMs());
+        world.spells.apply(p, friend, world.spells.catalog.info(SACRIFICE), world.nowMs());
         p.setHealth(10);
         p.applyDamageImmunity(ALL_SCHOOLS, true);
         bolt(friend);
@@ -129,7 +129,7 @@ class SharedDamageTest extends NpcScriptFixture {
     }
 
     private void shared(int id, int aura, int amount) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ALL_SCHOOLS, 0, 0);
     }
 

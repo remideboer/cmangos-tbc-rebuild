@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; Player::RegenerateAll skips OOC rage decay.
  */
 class AuraEngineInterruptRegenTest {
-    private static final SpellEngine.SpellInfo INTERRUPT = new SpellEngine.SpellInfo(
+    private static final SpellInfo INTERRUPT = new SpellInfo(
             999197, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_INTERRUPT_REGEN, 0, 0, 0, 0, 0f);
 

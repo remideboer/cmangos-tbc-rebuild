@@ -1,6 +1,5 @@
 package org.tbc.world.spell;
 
-import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 
@@ -34,9 +33,9 @@ final class VampiricBonds {
         for (Unit.Aura aura : List.copyOf(blow.to().auras)) {
             Integer gift = BONDS.get(aura.spellId());
             if (gift != null && aura.casterGuid() == priest.guid && !Procs.over(aura, nowMs)
-                    && e.info(gift) != null && e.info(aura.spellId()) != null) {
+                    && e.catalog.info(gift) != null && e.catalog.info(aura.spellId()) != null) {
                 int percent = SpellMods.value(priest, aura.spellId(), 0,
-                        TriggeredSpells.worth(e.info(aura.spellId())));
+                        TriggeredSpells.worth(e.catalog.info(aura.spellId())));
                 give(e, map, priest, gift, blow.amount() * percent / 100, nowMs);
             }
         }
@@ -51,7 +50,7 @@ final class VampiricBonds {
             boolean here = member == priest || (map.players.get(member.guid) == member
                     || map.creatures.get(member.guid) == member) && member.distance2d(priest) <= PARTY_YARDS;
             if (here && member.alive()) {
-                e.rules.enchants.land(e, priest, map, member, TriggeredSpells.exactly(e.info(gift), amount), nowMs, send);
+                e.rules.enchants.land(e, priest, map, member, TriggeredSpells.exactly(e.catalog.info(gift), amount), nowMs, send);
             }
         }
     }

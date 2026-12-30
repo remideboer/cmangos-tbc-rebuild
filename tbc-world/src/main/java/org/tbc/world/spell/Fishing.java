@@ -12,7 +12,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.World;
 
 import java.util.HashMap;

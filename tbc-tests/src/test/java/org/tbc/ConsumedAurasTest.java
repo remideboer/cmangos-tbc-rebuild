@@ -60,7 +60,7 @@ class ConsumedAurasTest extends NpcScriptFixture {
         assertFalse(foe.hasAura(IMMOLATE));
         assertFalse(lit(foe, ConsumedAuras.AURA_STATE_CONFLAGRATE));
 
-        world.spells.apply(npc(MONSTER, 20), foe, world.spells.info(IMMOLATE), world.nowMs());
+        world.spells.apply(npc(MONSTER, 20), foe, world.spells.catalog.info(IMMOLATE), world.nowMs());
         assertEquals(0, harm(CONFLAGRATE), "somebody else set it on fire");
         assertTrue(foe.hasAura(IMMOLATE));
     }
@@ -87,7 +87,7 @@ class ConsumedAurasTest extends NpcScriptFixture {
     }
 
     private void lasting(int id, int aura, int amount, int lastsMs) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 2, 0, amount, amount, 40f, 0, 0, 0, lastsMs,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 2, 0, amount, amount, 40f, 0, 0, 0, lastsMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
     }
 

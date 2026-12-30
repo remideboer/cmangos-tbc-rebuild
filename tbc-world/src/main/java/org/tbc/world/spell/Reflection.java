@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -63,8 +62,8 @@ public final class Reflection {
     }
 
     static boolean sendsBack(SpellEngine e, int spell) {
-        SpellInfo first = e.info(spell);
-        List<SpellInfo> more = e.extraEffectsOf(spell);
+        SpellInfo first = e.catalog.info(spell);
+        List<SpellInfo> more = e.catalog.extraEffectsOf(spell);
         return first != null && AURAS.contains(first.aura())
                 || more != null && more.stream().anyMatch(x -> AURAS.contains(x.aura()));
     }

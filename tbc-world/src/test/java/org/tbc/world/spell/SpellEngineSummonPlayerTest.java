@@ -23,7 +23,7 @@ class SpellEngineSummonPlayerTest {
         caster.areaId = 12;
         caster.relocate(-9465f, 16f, 57f, 0f);
         Player target = new Player();
-        SpellEngine.SpellInfo ritual = new SpellEngine.SpellInfo(7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
+        SpellInfo ritual = new SpellInfo(7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, target, ritual);
         assertEquals(10, target.summonerGuid);
         assertEquals(0, target.summonMapId);
@@ -45,7 +45,7 @@ class SpellEngineSummonPlayerTest {
         caster.relocate(1f, 2f, 3f, 0f);
         Player twin = new Player();
         twin.auras.add(new Unit.Aura(23445, 0, 1));
-        SpellEngine.SpellInfo ritual = new SpellEngine.SpellInfo(7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
+        SpellInfo ritual = new SpellInfo(7720, SpellEngine.EFFECT_SUMMON_PLAYER, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, twin, ritual);
         assertEquals(0, twin.summonerGuid);
         Creature npc = new Creature();

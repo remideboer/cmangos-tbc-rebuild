@@ -20,11 +20,11 @@ class AuraEnginePeriodicDummyTest {
 
     private static SpellEngine engine(DoubleSupplier roll) {
         SpellEngine eng = new SpellEngine(roll);
-        eng.putTemplate(HAUNTING_SPIRITS, SpellEngine.EFFECT_APPLY_AURA,
+        eng.catalog.putTemplate(HAUNTING_SPIRITS, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_DUMMY,
                 0, 0, TRIGGER_HEAL, TRIGGER_HEAL, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        eng.putTemplate(TRIGGER_HEAL, SpellEngine.EFFECT_HEAL, 0,
+        eng.catalog.putTemplate(TRIGGER_HEAL, SpellEngine.EFFECT_HEAL, 0,
                 0, 0, 20, 20, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         return eng;
@@ -35,7 +35,7 @@ class AuraEnginePeriodicDummyTest {
         SpellEngine eng = engine(() -> 0.0);
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_PERIODIC_DUMMY));
         Player player = new Player();
-        eng.apply(player, player, eng.info(HAUNTING_SPIRITS));
+        eng.apply(player, player, eng.catalog.info(HAUNTING_SPIRITS));
         assertTrue(player.hasAura(HAUNTING_SPIRITS));
     }
 
@@ -47,7 +47,7 @@ class AuraEnginePeriodicDummyTest {
         target.guid = 1L;
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         target.setHealth(40);
-        PeriodicAuraTicks.tick(eng, target, target, eng.info(HAUNTING_SPIRITS), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, target, target, eng.catalog.info(HAUNTING_SPIRITS), (op, payload) -> { });
         assertEquals(60, target.health());
     }
 
@@ -59,21 +59,21 @@ class AuraEnginePeriodicDummyTest {
         target.guid = 1L;
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         target.setHealth(40);
-        PeriodicAuraTicks.tick(eng, target, target, eng.info(HAUNTING_SPIRITS), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, target, target, eng.catalog.info(HAUNTING_SPIRITS), (op, payload) -> { });
         assertEquals(40, target.health());
     }
 
     @Test
     void tickPeriodicWhenUnknownPeriodicDummyShouldNoOp() {
         SpellEngine eng = new SpellEngine(() -> 0.0);
-        eng.putTemplate(900_347, SpellEngine.EFFECT_APPLY_AURA,
+        eng.catalog.putTemplate(900_347, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_DUMMY,
                 0, 0, 10, 10, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(40);
-        PeriodicAuraTicks.tick(eng, target, target, eng.info(900_347), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, target, target, eng.catalog.info(900_347), (op, payload) -> { });
         assertEquals(40, target.health());
     }
 }

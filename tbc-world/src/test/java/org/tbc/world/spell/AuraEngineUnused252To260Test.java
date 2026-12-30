@@ -23,7 +23,7 @@ class AuraEngineUnused252To260Test {
         for (int aura : UNUSED) {
             assertTrue(eng.auras().knownAura(aura), "knownAura(" + aura + ")");
             int spellId = 990_000 + aura;
-            SpellEngine.SpellInfo info = new SpellEngine.SpellInfo(
+            SpellInfo info = new SpellInfo(
                     spellId, SpellEngine.EFFECT_APPLY_AURA, aura, 0, 0, 0, 0, 0f);
             Player player = new Player();
             player.setHealth(100);

@@ -87,7 +87,7 @@ class HealLogTest {
     /** CMaNGOS PeriodicTick: nothing at full health, else the whole tick. */
     @Test
     void aHealOverTimeShowsTheWholeTick() {
-        world.spells.putTemplate(RENEW, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0,
+        world.spells.catalog.putTemplate(RENEW, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0,
                 100, 100, 0f, 0, 0, 0, 9_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 3_000, 0, 0);
@@ -141,7 +141,7 @@ class HealLogTest {
     }
 
     private void spell(int id, int effect, int amount) {
-        world.spells.putTemplate(id, effect, 0, 2, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 2, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 }

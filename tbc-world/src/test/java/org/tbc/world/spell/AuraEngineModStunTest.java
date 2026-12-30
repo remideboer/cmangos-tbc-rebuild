@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModStun → Unit::SetStunned → UNIT_FLAG_STUNNED on UNIT_FIELD_FLAGS.
  */
 class AuraEngineModStunTest {
-    private static final SpellEngine.SpellInfo HAMMER_OF_JUSTICE = new SpellEngine.SpellInfo(
+    private static final SpellInfo HAMMER_OF_JUSTICE = new SpellInfo(
             853, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 2, 0, 0, 0, 0f);
 
     @Test
@@ -42,7 +42,7 @@ class AuraEngineModStunTest {
     void applyAuraWhenNotStunShouldLeaveStunnedFlagClear() {
         SpellEngine eng = new SpellEngine();
         Creature mob = new Creature();
-        SpellEngine.SpellInfo periodic = new SpellEngine.SpellInfo(
+        SpellInfo periodic = new SpellInfo(
                 172, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0, 0, 0, 0f);
         eng.apply(new Player(), mob, periodic);
         assertEquals(0, mob.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED);
@@ -128,7 +128,7 @@ class AuraEngineModStunTest {
     void unapplyWhenOtherModStunRemainsShouldKeepStunned() {
         SpellEngine eng = new SpellEngine();
         Player target = new Player();
-        SpellEngine.SpellInfo cheapShot = eng.info(SpellEngine.CHEAP_SHOT);
+        SpellInfo cheapShot = eng.catalog.info(SpellEngine.CHEAP_SHOT);
 
         eng.apply(new Player(), target, HAMMER_OF_JUSTICE);
         eng.apply(new Player(), target, cheapShot);
@@ -154,7 +154,7 @@ class AuraEngineModStunTest {
     void unapplyWhenLastStunButModRootRemainsShouldKeepRooted() {
         SpellEngine eng = new SpellEngine();
         Player target = new Player();
-        eng.apply(new Player(), target, eng.info(SpellEngine.FROST_NOVA));
+        eng.apply(new Player(), target, eng.catalog.info(SpellEngine.FROST_NOVA));
         eng.apply(new Player(), target, HAMMER_OF_JUSTICE);
         assertTrue(target.rooted());
         assertEquals(1, target.rootAuraCount());

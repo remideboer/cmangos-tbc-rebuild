@@ -1,7 +1,6 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -101,7 +100,7 @@ final class AuraImmunity {
     }
 
     private static Stream<SpellInfo> effects(SpellEngine e, int spell) {
-        List<SpellInfo> more = e.extraEffectsOf(spell);
-        return Stream.concat(Stream.ofNullable(e.info(spell)), more == null ? Stream.empty() : more.stream());
+        List<SpellInfo> more = e.catalog.extraEffectsOf(spell);
+        return Stream.concat(Stream.ofNullable(e.catalog.info(spell)), more == null ? Stream.empty() : more.stream());
     }
 }

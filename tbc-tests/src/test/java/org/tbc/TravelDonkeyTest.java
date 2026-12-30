@@ -4,7 +4,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -64,7 +63,7 @@ class TravelDonkeyTest extends NpcScriptFixture {
     /** TP-SL34-941: a trained horse stays the better mount, and takes the place of the donkey. */
     @Test
     void aHorseIsFaster() {
-        world.spells.putTemplate(HORSE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 2404, 2404, 0f, 0,
+        world.spells.catalog.putTemplate(HORSE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 2404, 2404, 0f, 0,
                 0, 0, 0, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 60, 60, 0, 0, 0, 0,
                 0, 0, 0, 0, 0);
         p.spells.add(HORSE);

@@ -23,7 +23,7 @@ final class SpellCleu {
     static void landProc(SpellEngine eng, Unit attacker, GameMap map, Unit victim, int spellId,
                          int school, int dmg, BiConsumer<Integer, byte[]> send) {
         int[] absorb = {0};
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 spellId, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, dmg, dmg, 0f);
         int dealt = DamageRage.taken(attacker, victim, SchoolAbsorbs.deal(attacker, victim, school, Armor.reduce(attacker, victim, dmg, school),
                 eng.rules.resists.part(eng, attacker, victim, sp, false), a -> absorb[0] = a));
@@ -40,13 +40,13 @@ final class SpellCleu {
      * (CMaNGOS HandleProcTriggerSpellAuraProc).
      */
     static void landMeleeProcTrigger(SpellEngine eng, Unit attacker, GameMap map, Unit victim,
-                                     SpellEngine.SpellInfo parent, int triggerId,
+                                     SpellInfo parent, int triggerId,
                                      BiConsumer<Integer, byte[]> send) {
         if (parent == null || (parent.aura() != SpellEngine.SPELL_AURA_PROC_TRIGGER_SPELL
                 && parent.aura() != AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE)) {
             return;
         }
-        SpellEngine.SpellInfo hit = eng.info(triggerId);
+        SpellInfo hit = eng.catalog.info(triggerId);
         if (hit == null) {
             return;
         }

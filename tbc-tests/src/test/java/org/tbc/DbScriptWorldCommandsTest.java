@@ -352,7 +352,7 @@ class DbScriptWorldCommandsTest {
     @Test
     void channelOfAnNpcShouldShowUntilTheScriptStopsIt() {
         Creature c = npc(NPC, 5);
-        world.spells.putTemplate(99_001, 3, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(99_001, 3, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.noteChannel(99_001, 0x4);
         world.sendEventAiCast(map, c, p, 99_001);
         assertEquals(99_001, client.valuesField(c.guid, UpdateFields.UNIT_CHANNEL_SPELL));

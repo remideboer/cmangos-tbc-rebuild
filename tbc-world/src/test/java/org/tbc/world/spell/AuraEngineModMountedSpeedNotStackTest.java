@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseMountedSpeed; UpdateSpeed non_stack_bonus when mounted.
  */
 class AuraEngineModMountedSpeedNotStackTest {
-    private static final SpellEngine.SpellInfo MOUNTED_NOT_STACK = new SpellEngine.SpellInfo(
+    private static final SpellInfo MOUNTED_NOT_STACK = new SpellInfo(
             999280, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK, 0, 0, 50, 50, 0f);
 
@@ -60,7 +60,7 @@ class AuraEngineModMountedSpeedNotStackTest {
         Player player = new Player();
         player.setHealth(100);
         player.mounted = true;
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999281, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MOUNTED_SPEED_NOT_STACK,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.mountedSpeedNotStackPct());

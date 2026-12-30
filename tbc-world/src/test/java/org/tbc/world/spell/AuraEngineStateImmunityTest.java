@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineStateImmunityTest {
     /** Immune to SPELL_AURA_MOD_STUN (12) via EffectMiscValue. */
-    private static final SpellEngine.SpellInfo IMMUNE_STUN = new SpellEngine.SpellInfo(
+    private static final SpellInfo IMMUNE_STUN = new SpellInfo(
             999138, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_STATE_IMMUNITY, 0, 0, 1, 1, 0f, AuraEngine.SPELL_AURA_MOD_STUN);
 
@@ -50,7 +50,7 @@ class AuraEngineStateImmunityTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999139, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_STATE_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.isImmuneToAura(0));

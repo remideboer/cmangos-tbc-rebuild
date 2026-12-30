@@ -157,7 +157,7 @@ class ShotTest extends NpcScriptFixture {
     @Test
     void steadyShotAddsTheWeaponAndMoreAgainstADazedTarget() {
         shot(STEADY, SpellEngine.EFFECT_SCHOOL_DAMAGE, 150);
-        world.spells.putTemplate(STEADY, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 150, 150, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(STEADY, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 150, 150, 40f, 0, 0, 0, 0,
                 SpellEngine.EFFECT_DUMMY, 0, 175, 175, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.put(STEADY, new SpellRules.Row(9, 0x100000000L, 0, 1f, 0f, 0, 0));
         Creature foe = npc(MONSTER, 10);
@@ -341,7 +341,7 @@ class ShotTest extends NpcScriptFixture {
     }
 
     private void autoShot() {
-        world.spells.putTemplate(AutoShot.SPELL_ID, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 1, 1, 35f, 0, 0,
+        world.spells.catalog.putTemplate(AutoShot.SPELL_ID, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 1, 1, 35f, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(AutoShot.SPELL_ID);
     }
@@ -391,7 +391,7 @@ class ShotTest extends NpcScriptFixture {
         wand.dmgType[0] = FROST;
         wand.delay = 1_500;
         put(WAND, Player.EQUIPMENT_SLOT_RANGED, 1);
-        world.spells.putTemplate(WandShot.SPELL_ID, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, 0, 1, 0, 1, 1, 30f, 0, 0,
+        world.spells.catalog.putTemplate(WandShot.SPELL_ID, SpellEngine.EFFECT_WEAPON_DAMAGE_NOSCHOOL, 0, 1, 0, 1, 1, 30f, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(WandShot.SPELL_ID);
     }

@@ -70,7 +70,7 @@ class SpellEngineCookingFocusTest {
         p.spells.add(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT);
         p.relocate(10f, 20f, 30f, 0f);
         assertEquals(CoinFromOre.SPELL_FOCUS_COOKING,
-                eng.requiresSpellFocus(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT));
+                eng.catalog.requiresSpellFocus(CreateSecondaries.SPELL_CHARRED_WOLF_MEAT));
         return p;
     }
 

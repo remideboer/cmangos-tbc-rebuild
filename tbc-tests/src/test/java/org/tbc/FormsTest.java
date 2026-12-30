@@ -69,7 +69,7 @@ class FormsTest extends NpcScriptFixture {
     }
 
     private void form(int id, int form) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SHAPESHIFT, 1, 0, 1, 1,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SHAPESHIFT, 1, 0, 1, 1,
                 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, form, 0, 0);
     }
 
@@ -79,13 +79,13 @@ class FormsTest extends NpcScriptFixture {
     }
 
     private void aura(int id, int aura, int amount, int misc) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 
     private void cast(int spell) {
         p.spells.add(spell);
-        world.spells.apply(p, p, world.spells.info(spell), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(spell), world.nowMs());
         run(100);
     }
 
@@ -154,9 +154,9 @@ class FormsTest extends NpcScriptFixture {
         spell(17099, 30, 0, 40);
         spell(17057, 30, 0, 100);
         p.spells.add(furor);
-        world.spells.apply(p, p, world.spells.info(BEAR_FORM), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(BEAR_FORM), world.nowMs());
         assertEquals(100, p.rage(), "10 rage");
-        world.spells.apply(p, p, world.spells.info(CAT_FORM), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(CAT_FORM), world.nowMs());
         assertEquals(40, p.power());
         assertEquals(0, p.rage());
         assertEquals(2, packets(Opcodes.SMSG_SPELLENERGIZELOG).size());
@@ -282,12 +282,12 @@ class FormsTest extends NpcScriptFixture {
         cast(BATTLE);
         p.inCombat = true;
         p.setRage(800);
-        world.spells.apply(p, p, world.spells.info(DEFENSIVE), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(DEFENSIVE), world.nowMs());
         assertEquals(0, p.rage());
         spell(12677, SpellEngine.EFFECT_APPLY_AURA, 4, 15);
         p.spells.add(12677);
         p.setRage(800);
-        world.spells.apply(p, p, world.spells.info(BATTLE), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(BATTLE), world.nowMs());
         assertEquals(150, p.rage());
         assertEquals(Player.POWER_RAGE, powerType());
     }
@@ -315,7 +315,7 @@ class FormsTest extends NpcScriptFixture {
     /** TP-SL34-356 (D-40) */
     @Test
     void leaderOfThePackShouldKeepItsIconFromBearToCat() {
-        world.spells.putTemplate(LEADER_AURA, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT,
+        world.spells.catalog.putTemplate(LEADER_AURA, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT,
                 1, 0, 5, 5, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.forms.bind(LEADER_AURA);
         p.spells.add(17007);

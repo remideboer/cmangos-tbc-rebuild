@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Seed;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.Map;
@@ -25,7 +24,7 @@ public final class SeedSpells {
 
     /** {@code sp} came on, or came on again: the count starts anew. */
     static void planted(SpellEngine e, Unit holder, SpellInfo sp) {
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         if (sp.durationMs() > 0 && extras != null && !extras.isEmpty() && BURSTS.containsKey(sp.id())) {
             holder.seed = new Seed(sp.id(), TriggeredSpells.worth(extras.get(0)));
         }
@@ -33,7 +32,7 @@ public final class SeedSpells {
 
     /** What {@code seed} bursts into, or null when the database does not have it. */
     public static SpellInfo burst(SpellEngine e, int seed) {
-        SpellInfo burst = e.info(BURSTS.get(seed));
+        SpellInfo burst = e.catalog.info(BURSTS.get(seed));
         return burst == null || seed == WARLOCK ? burst : TriggeredSpells.exactly(burst, NPC_BURST_DAMAGE);
     }
 }

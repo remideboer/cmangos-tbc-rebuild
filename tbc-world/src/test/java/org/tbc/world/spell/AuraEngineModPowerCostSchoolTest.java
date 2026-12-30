@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModPowerCostSchoolTest {
     /** Frost school bit 4 → mask 16. Amount −1 (EffectBasePoints −2 + 1). */
-    private static final SpellEngine.SpellInfo FROST_FOCUS = new SpellEngine.SpellInfo(
+    private static final SpellInfo FROST_FOCUS = new SpellInfo(
             SpellEngine.FROST_FOCUS, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL, 0, 0, -1, -1, 0f, 16);
 
@@ -45,7 +45,7 @@ class AuraEngineModPowerCostSchoolTest {
     void applyWhenAmountZeroShouldLeaveModifiers() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999073, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL,
                 0, 0, 0, 0, 0f, 16));
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_POWER_COST_MODIFIER + 4));
@@ -55,7 +55,7 @@ class AuraEngineModPowerCostSchoolTest {
     void applyWhenMaskZeroShouldLeaveModifiers() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999074, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL,
                 0, 0, -1, -1, 0f, 0));
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_POWER_COST_MODIFIER + 4));

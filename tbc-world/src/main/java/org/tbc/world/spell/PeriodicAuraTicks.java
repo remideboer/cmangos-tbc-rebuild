@@ -28,7 +28,7 @@ public final class PeriodicAuraTicks {
     /**
      * Dispatch amplitude ticks owned by this type. Returns true when {@code sp.aura} was handled.
      */
-    static boolean tickKnown(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static boolean tickKnown(SpellEngine eng, Unit caster, Unit target, SpellInfo sp,
                              BiConsumer<Integer, byte[]> send) {
         if (eng.rules.immunity.auras.toTick(target, sp)) {
             send.accept(Opcodes.SMSG_SPELLORDAMAGE_IMMUNE, encodeImmune(caster.guid, target.guid, sp.id()));
@@ -110,7 +110,7 @@ public final class PeriodicAuraTicks {
     }
 
     /** HandleModRegen PeriodicTick → ModifyHealth(amount). */
-    private static void tickModRegen(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    private static void tickModRegen(Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (!target.alive()) {
             return;
         }
@@ -124,7 +124,7 @@ public final class PeriodicAuraTicks {
     }
 
     /** HandleModPowerRegen PeriodicTick → ModifyPower for matching power type (mana drinks). */
-    private static void tickModPowerRegen(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    private static void tickModPowerRegen(Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || !(target instanceof Player p) || p.powerType != 0) {
             return;
         }
@@ -138,7 +138,7 @@ public final class PeriodicAuraTicks {
     }
 
     /** SPELL_AURA_PERIODIC_DAMAGE — DoT tick; SMSG_PERIODICAURALOG. */
-    static void tickPeriodicDamage(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicDamage(SpellEngine eng, Unit caster, Unit target, SpellInfo sp,
                                    BiConsumer<Integer, byte[]> send) {
         int dmg = AuraFarewells.agony(eng, target, sp, target.applied.tick(sp));
         if (caster instanceof Player cp) {
@@ -164,7 +164,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_DAMAGE_PERCENT — skip dead; pdamage = maxHealth * amount / 100;
      * SMSG_PERIODICAURALOG like PERIODIC_DAMAGE with auraId 89.
      */
-    static void tickPeriodicDamagePercent(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicDamagePercent(Unit caster, Unit target, SpellInfo sp,
                                           BiConsumer<Integer, byte[]> send) {
         if (!target.alive()) {
             return;
@@ -191,7 +191,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_HEALTH_FUNNEL — both alive; damage caster, heal aura target by dealt
      * (roles reversed vs PERIODIC_LEECH).
      */
-    static void tickPeriodicHealthFunnel(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicHealthFunnel(Unit caster, Unit target, SpellInfo sp,
                                          BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || !caster.alive()) {
             return;
@@ -220,7 +220,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_LEECH — both alive; damage target by amount; heal caster by dealt
      * times EffectMultipleValue; SMSG_PERIODICAURALOG like PERIODIC_DAMAGE.
      */
-    static void tickPeriodicLeech(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicLeech(SpellEngine eng, Unit caster, Unit target, SpellInfo sp,
                                   BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || !caster.alive()) {
             return;
@@ -253,12 +253,12 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_TRIGGER_SPELL — cast EffectTriggerSpell (triggerSpells map) as nested apply.
      */
     static void tickPeriodicTriggerSpell(SpellEngine eng, Unit caster, Unit target,
-                                         SpellEngine.SpellInfo sp) {
-        int triggerId = eng.triggerSpellId(sp.id());
+                                         SpellInfo sp) {
+        int triggerId = eng.catalog.triggerSpellId(sp.id());
         if (triggerId == 0) {
             return;
         }
-        SpellEngine.SpellInfo nested = eng.info(triggerId);
+        SpellInfo nested = eng.catalog.info(triggerId);
         if (nested == null) {
             return;
         }
@@ -275,8 +275,8 @@ public final class PeriodicAuraTicks {
      * nested CastCustomSpell basePoints = aura amount.
      */
     static void tickPeriodicTriggerSpellWithValue(SpellEngine eng, Unit caster, Unit target,
-                                                  SpellEngine.SpellInfo sp) {
-        int triggerId = eng.triggerSpellId(sp.id());
+                                                  SpellInfo sp) {
+        int triggerId = eng.catalog.triggerSpellId(sp.id());
         if (triggerId == 0) {
             return;
         }
@@ -289,7 +289,7 @@ public final class PeriodicAuraTicks {
      * Haunting Spirits 7057: roll_chance_i(33) CastSpell(target, amount).
      */
     static void tickPeriodicDummy(SpellEngine eng, Unit caster, Unit target,
-                                  SpellEngine.SpellInfo sp) {
+                                  SpellInfo sp) {
         if (sp.id() == 7057) {
             if (eng.missRoll.getAsDouble() * 100 >= 33) {
                 return;
@@ -298,7 +298,7 @@ public final class PeriodicAuraTicks {
             if (triggerId <= 0) {
                 return;
             }
-            SpellEngine.SpellInfo nested = eng.info(triggerId);
+            SpellInfo nested = eng.catalog.info(triggerId);
             if (nested == null) {
                 return;
             }
@@ -309,7 +309,7 @@ public final class PeriodicAuraTicks {
     /**
      * SPELL_AURA_PERIODIC_HEAL — skip dead/full; ModifyHealth; SMSG_PERIODICAURALOG (amount only).
      */
-    static void tickPeriodicHeal(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicHeal(SpellEngine eng, Unit caster, Unit target, SpellInfo sp,
                                  BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
@@ -333,7 +333,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_OBS_MOD_HEALTH — skip dead/full; heal = maxHealth * amount / 100;
      * SMSG_PERIODICAURALOG auraId 20 + amount.
      */
-    static void tickObsModHealth(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickObsModHealth(SpellEngine eng, Unit caster, Unit target, SpellInfo sp,
                                  BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || target.health() >= target.maxHealth()) {
             return;
@@ -369,7 +369,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_ENERGIZE — skip dead / non-positive / bad Power / max 0;
      * ModifyPower; SMSG_PERIODICAURALOG (powerType, amount).
      */
-    static void tickPeriodicEnergize(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicEnergize(Unit caster, Unit target, SpellInfo sp,
                                      BiConsumer<Integer, byte[]> send) {
         if (!target.alive()) {
             return;
@@ -403,7 +403,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_OBS_MOD_MANA — skip dead / zero percent / max mana 0;
      * mana += maxMana * percent / 100; SMSG_PERIODICAURALOG auraId 21 + powerType + amount.
      */
-    static void tickObsModMana(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickObsModMana(Unit caster, Unit target, SpellInfo sp,
                                BiConsumer<Integer, byte[]> send) {
         if (!target.alive()) {
             return;
@@ -441,16 +441,16 @@ public final class PeriodicAuraTicks {
         return b.array();
     }
 
-    static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage) {
+    static byte[] encodePeriodicDamageLog(long target, long caster, SpellInfo sp, int damage) {
         return encodePeriodicDamageLog(target, caster, sp, damage, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE);
     }
 
-    static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
+    static byte[] encodePeriodicDamageLog(long target, long caster, SpellInfo sp, int damage,
                                           int auraId) {
         return encodePeriodicDamageLog(target, caster, sp, damage, auraId, 0, 0);
     }
 
-    private static byte[] encodePeriodicDamageLog(long target, long caster, SpellEngine.SpellInfo sp, int damage,
+    private static byte[] encodePeriodicDamageLog(long target, long caster, SpellInfo sp, int damage,
                                                   int auraId, int absorbed, int resisted) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);
@@ -466,7 +466,7 @@ public final class PeriodicAuraTicks {
     }
 
     /** SMSG_PERIODICAURALOG for PERIODIC_HEALTH_FUNNEL — damage on caster (heal is separate). */
-    static byte[] encodePeriodicHealthFunnelLog(long victim, long caster, SpellEngine.SpellInfo sp, int damage) {
+    static byte[] encodePeriodicHealthFunnelLog(long victim, long caster, SpellInfo sp, int damage) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(victim);
         b.putPackedGuid(caster);
@@ -484,7 +484,7 @@ public final class PeriodicAuraTicks {
      * SPELL_AURA_PERIODIC_MANA_LEECH — both alive; misc = power type; drain target, gain caster
      * × EffectMultipleValue when caster has max power; SMSG_PERIODICAURALOG powerType + amount + float multiplier.
      */
-    static void tickPeriodicManaLeech(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    static void tickPeriodicManaLeech(SpellEngine eng, Unit caster, Unit target, SpellInfo sp,
                                       BiConsumer<Integer, byte[]> send) {
         if (!target.alive() || !caster.alive()) {
             return;
@@ -544,7 +544,7 @@ public final class PeriodicAuraTicks {
      * Amplitude tick: PERIODIC_DAMAGE / HoTs / food-drink. Eat/drink on the world pulse uses
      * {@link EatDrink} so a full call here is one completed period.
      */
-    public static void tick(SpellEngine eng, Unit caster, Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    public static void tick(SpellEngine eng, Unit caster, Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (caster == null || target == null || sp == null || send == null) {
             return;
         }

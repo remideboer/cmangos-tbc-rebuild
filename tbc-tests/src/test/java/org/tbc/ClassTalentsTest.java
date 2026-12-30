@@ -77,12 +77,12 @@ class ClassTalentsTest extends NpcScriptFixture {
         world.objectMgr.items.put(SHARD, item(SHARD, 0));
         ticks(DRAIN_SOUL, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM);
         world.spells.rules.put(DRAIN_SOUL, new SpellRules.Row(WARLOCK, 0x4000L, 0, 1f, 0f, 0, 0));
-        world.spells.putTemplate(DRAINED, SpellEngine.EFFECT_ENERGIZE, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(DRAINED, SpellEngine.EFFECT_ENERGIZE, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         assertEquals(1, drained(LEVEL));
         assertEquals(0, packets(Opcodes.SMSG_SPELLENERGIZELOG).size());
 
-        world.spells.putTemplate(IMPROVED_DRAIN_SOUL, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(IMPROVED_DRAIN_SOUL, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
                 AURA, SpellModifiers.SPELLMOD_PCT, -10, -10, DUMMY, 0, 15, 15, 0, 0);
         p.spells.add(IMPROVED_DRAIN_SOUL);
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
@@ -98,10 +98,10 @@ class ClassTalentsTest extends NpcScriptFixture {
     void theDemonGetsAPartOfTheManaOfLifeTap() {
         p.clazz = 9;
         world.objectMgr.creatures.put(DEMON, new CreatureTemplate(DEMON, "Demon", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, DEMON, 0, 0);
         world.spells.rules.pets.put(DEMON, LEVEL, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
-        world.spells.putTemplate(LIFE_TAP, DUMMY, 0, 32, 0, 100, 100, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(LIFE_TAP, DUMMY, 0, 32, 0, 100, 100, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         cast(SUMMON, p);
         Creature demon = map.creatures.get(p.pet.guid);
         demon.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
@@ -110,7 +110,7 @@ class ClassTalentsTest extends NpcScriptFixture {
         assertEquals(0, energized(demon, FED_BY_TAP));
 
         int tapped = 0x40000;
-        world.spells.putTemplate(MANA_FEED, AURA, SpellModifiers.SPELLMOD_FLAT, 1, 0, 50, 50, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(MANA_FEED, AURA, SpellModifiers.SPELLMOD_FLAT, 1, 0, 50, 50, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0);
         world.spells.rules.put(LIFE_TAP, new SpellRules.Row(WARLOCK, tapped, 0, 1f, 0f, 0, 0));
         world.spells.rules.put(MANA_FEED, new SpellRules.Row(WARLOCK, 0L, 0, 1f, 0f, 0, 0));
@@ -135,8 +135,8 @@ class ClassTalentsTest extends NpcScriptFixture {
         cast(FIRE_WARD, p);
         cast(FROST_WARD, p);
         assertEquals(0, p.reflectChance(4));
-        world.spells.putTemplate(13043, DUMMY, 0, 1, 0, 20, 20, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(28332, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0, DUMMY, 0, 10, 10, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(13043, DUMMY, 0, 1, 0, 20, 20, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(28332, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0, DUMMY, 0, 10, 10, 0, 0, 0, 0, 0, 0);
         p.spells.add(13043);
         cast(FIRE_WARD, p);
         cast(FROST_WARD, p);
@@ -154,9 +154,9 @@ class ClassTalentsTest extends NpcScriptFixture {
         int enchant = 124;
         int flame = 8253;
         int burns = 16368;
-        world.spells.putTemplate(burns, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 1, 1, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(burns, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 1, 1, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(flame, DUMMY, 0, 4, 0, 5_000, 5_000, 5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(flame, DUMMY, 0, 4, 0, 5_000, 5_000, 5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.put(flame, new SpellRules.Row(11, 0x400000000L, 0, 1f, 0f, 0, 0));
         world.spells.rules.enchants.put(enchant, new WeaponEnchants.Proc(flame, 200));
         Item hammer = new Item(world.nextItemGuid(), 90_001);
@@ -171,7 +171,7 @@ class ClassTalentsTest extends NpcScriptFixture {
         assertEquals(enchant, hammer.tempEnchant);
         assertEquals(100, burnt(burns));
 
-        world.spells.putTemplate(29193, AURA, 4, 1, 0, 30, 30, 0f, 0, 0, 0, 0, AURA, 4, 12, 12, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(29193, AURA, 4, 1, 0, 30, 30, 0f, 0, 0, 0, 0, AURA, 4, 12, 12, 0, 0, 0, 0, 0, 0);
         p.spells.add(29193);
         run(5_000);
         assertEquals(112, burnt(burns), "twelve percent more");
@@ -217,13 +217,13 @@ class ClassTalentsTest extends NpcScriptFixture {
         int passive = 74_300;
         int hand = 74_301;
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Totem", 1, 35, 200, 1, 0, "", "", 0));
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 5, 5, 0f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 5, 5, 0f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0);
         world.spells.rules.summons.bind(spell, entry, 63);
         world.spells.rules.totems.put(entry, passive);
-        world.spells.putTemplate(passive, AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 4, 0, 1, 1, 20f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(passive, AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 4, 0, 1, 1, 20f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, hand, 0, 0, 0, 1_000, 0, 0, 0);
-        world.spells.putTemplate(hand, SpellEngine.EFFECT_ENCHANT_HELD_ITEM, 0, 4, 0, 0, 0, 20f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(hand, SpellEngine.EFFECT_ENCHANT_HELD_ITEM, 0, 4, 0, 0, 0, 20f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, enchant, 0, 0);
         target(passive, AURA, 1);
         target(hand, SpellEngine.EFFECT_ENCHANT_HELD_ITEM, 20);
@@ -250,7 +250,7 @@ class ClassTalentsTest extends NpcScriptFixture {
 
     /** Twenty damage each second; {@code also} is an aura that watches the death. */
     private void ticks(int id, int also) {
-        world.spells.putTemplate(id, AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0, 20, 20, 100f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0, 20, 20, 100f, 0, 0, 0, 10_000,
                 also == 0 ? 0 : AURA, also, 1, 1, 0, 0, 0, 0, 0, 0, 0, SHARD, 0, 1_000, 0, 0, 0);
         target(id, AURA, 6);
     }
@@ -269,14 +269,14 @@ class ClassTalentsTest extends NpcScriptFixture {
     }
 
     private void ward(int id, int school) {
-        world.spells.putTemplate(id, AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, school, 0, 165, 165, 0f, 0, 0, 0, 30_000,
+        world.spells.catalog.putTemplate(id, AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, school, 0, 165, 165, 0f, 0, 0, 0, 30_000,
                 AURA, AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL, 0, 0, 0, 0, 0, 0, 0, 0, school, school, 0);
         target(id, AURA, 1);
         world.spells.rules.put(id, new SpellRules.Row(MAGE, 8L, 0, 1f, 0f, 0, 0));
     }
 
     private void put(int id, int aura, int amount, int misc) {
-        world.spells.putTemplate(id, AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 30_000,
+        world.spells.catalog.putTemplate(id, AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         target(id, AURA, 1);
     }

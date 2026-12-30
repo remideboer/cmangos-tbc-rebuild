@@ -16,7 +16,7 @@ class SpellEngineDualWieldTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_DUAL_WIELD));
         Player p = new Player();
         assertFalse(p.canDualWield());
-        SpellEngine.SpellInfo dw = new SpellEngine.SpellInfo(
+        SpellInfo dw = new SpellInfo(
                 674, SpellEngine.EFFECT_DUAL_WIELD, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, dw);
         assertTrue(p.canDualWield());
@@ -26,7 +26,7 @@ class SpellEngineDualWieldTest {
     void applyDualWieldWhenNullTargetShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo dw = new SpellEngine.SpellInfo(
+        SpellInfo dw = new SpellInfo(
                 674, SpellEngine.EFFECT_DUAL_WIELD, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, null, dw));
         assertFalse(p.canDualWield());

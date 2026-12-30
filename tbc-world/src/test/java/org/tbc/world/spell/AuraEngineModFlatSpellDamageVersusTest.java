@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModFlatSpellDamageVersusTest {
     private static final int BEAST_MASK = 1;
 
-    private static final SpellEngine.SpellInfo FLAT_VERSUS = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_VERSUS = new SpellInfo(
             999180, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS, 0, 0, 25, 25, 0f, BEAST_MASK);
 
@@ -49,10 +49,10 @@ class AuraEngineModFlatSpellDamageVersusTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999189, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS,
                 0, 0, 0, 0, 0f, BEAST_MASK));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999190, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS,
                 0, 0, 25, 25, 0f, 0));
         assertEquals(0, player.flatSpellDamageVersusBonus(BEAST_MASK));

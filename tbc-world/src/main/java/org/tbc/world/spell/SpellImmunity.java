@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.training.TravelDonkey;
 
 import java.sql.Connection;
@@ -122,14 +121,14 @@ public final class SpellImmunity {
         if (toSpell(caster, target, sp) || auras.toSpell(e, target, sp)) {
             return true;
         }
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         return stops(e, caster, target, sp)
                 && (extras == null || extras.stream().allMatch(x -> stops(e, caster, target, x)));
     }
 
     /** An interrupt, silence or stun of {@code sp} gets through to {@code target}. */
     public boolean endsCast(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         return !whole(e, caster, target, sp)
                 && Stream.concat(Stream.of(sp), extras == null ? Stream.empty() : extras.stream())
                         .anyMatch(x -> (x.effect() == SpellEngine.EFFECT_INTERRUPT_CAST

@@ -4,7 +4,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.Map;
 import java.util.Set;
@@ -245,7 +244,7 @@ final class ItemTricks {
                     roll < 2 ? NET_ON_SELF : roll < 4 ? NET_AND_CHARGE : NET, nowMs);
             default -> {
                 if (roll >= 10 && roll < 20 && target instanceof Player victim) {
-                    e.rules.triggered.cast(e, victim, p, e.info(MIND_CONTROL), nowMs);
+                    e.rules.triggered.cast(e, victim, p, e.catalog.info(MIND_CONTROL), nowMs);
                 } else if (roll >= 10) {
                     cast(e, p, target, MIND_CONTROL, nowMs);
                 }
@@ -274,7 +273,7 @@ final class ItemTricks {
 
     /** The client gets it after the spell of the item. */
     private static void cast(SpellEngine e, Player p, Unit target, int spell, long nowMs) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp != null && target != null) {
             e.rules.triggered.cast(e, p, target, sp, nowMs);
         }

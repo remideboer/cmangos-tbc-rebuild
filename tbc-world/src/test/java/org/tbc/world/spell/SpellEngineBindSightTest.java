@@ -21,7 +21,7 @@ class SpellEngineBindSightTest {
         Player p = new Player();
         Creature car = new Creature();
         car.guid = 0xF130000000000042L;
-        SpellEngine.SpellInfo camera = new SpellEngine.SpellInfo(
+        SpellInfo camera = new SpellInfo(
                 6955, SpellEngine.EFFECT_BIND_SIGHT, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, car, camera));
         assertEquals(0L, p.getGuid(UpdateFields.PLAYER_FARSIGHT));

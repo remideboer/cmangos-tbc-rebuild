@@ -21,7 +21,7 @@ class SpellEnginePlaySoundTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_PLAY_SOUND));
         Player target = new Player();
-        SpellEngine.SpellInfo jungle = new SpellEngine.SpellInfo(
+        SpellInfo jungle = new SpellInfo(
                 49963, SpellEngine.EFFECT_PLAY_SOUND, 0, 0, 0, 0, 0, 0f, 7294);
         eng.apply(new Player(), target, jungle);
         assertEquals(7294, target.lastPlaySound());
@@ -34,11 +34,11 @@ class SpellEnginePlaySoundTest {
     void applyPlaySoundWhenNonPlayerOrZeroSoundShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature npc = new Creature();
-        SpellEngine.SpellInfo jungle = new SpellEngine.SpellInfo(
+        SpellInfo jungle = new SpellInfo(
                 49963, SpellEngine.EFFECT_PLAY_SOUND, 0, 0, 0, 0, 0, 0f, 7294);
         eng.apply(new Player(), npc, jungle);
         Player p = new Player();
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 49963, SpellEngine.EFFECT_PLAY_SOUND, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(new Player(), p, zero);
         assertEquals(0, p.lastPlaySound());

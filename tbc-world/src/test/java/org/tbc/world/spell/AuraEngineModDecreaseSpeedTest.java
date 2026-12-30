@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModDecreaseSpeedTest {
     /** Spell.dbc 116 effect0: APPLY_AURA aura 33, amount −40. */
-    private static final SpellEngine.SpellInfo FROSTBOLT_SLOW = new SpellEngine.SpellInfo(
+    private static final SpellInfo FROSTBOLT_SLOW = new SpellInfo(
             SpellEngine.FROSTBOLT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED,
             4, 0, -40, -40, 0f);
 
@@ -74,7 +74,7 @@ class AuraEngineModDecreaseSpeedTest {
     void applyWhenTargetMissingOrZeroAmountShouldNoOp() {
         new AuraEngine().apply(null, FROSTBOLT_SLOW);
         Player p = new Player();
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 999010, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED,
                 0, 0, 0, 0, 0f);
         new AuraEngine().apply(p, zero);

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (comment mentions creature model misc; apply body is empty).
  */
 class AuraEngineNull233Test {
-    private static final SpellEngine.SpellInfo NULL_233 = new SpellEngine.SpellInfo(
+    private static final SpellInfo NULL_233 = new SpellInfo(
             999233, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_NULL_233, 0, 0, 0, 0, 0f, 42);
 

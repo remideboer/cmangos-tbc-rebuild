@@ -66,7 +66,7 @@ class SpellGrowthTest extends NpcScriptFixture {
     /** TP-SL34-471 */
     @Test
     void everyTickGrows() {
-        world.spells.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 4, 0, 10, 10,
+        world.spells.catalog.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 4, 0, 10, 10,
                 100f, 0, 0, 0, 9_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
         world.spells.rules.growth.put(BURN, new SpellGrowth.Row(10, 10, 0, false, 1.5f));
         cast(BURN, foe);
@@ -115,7 +115,7 @@ class SpellGrowthTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int amount, int school) {
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

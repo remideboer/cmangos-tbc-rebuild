@@ -71,7 +71,7 @@ abstract class NpcScriptFixture {
     }
 
     void spell(int id, int effect, int aura, int amount, int castMs) {
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, castMs, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, castMs, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

@@ -39,7 +39,7 @@ public final class Gathering {
      */
     public static boolean refuses(World world, Player p, GameMap map, int spellId, int castCount,
                                   SpellCastTargets targets, BiConsumer<Integer, byte[]> send) {
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         if (targets.gameObjectGuid == 0 || !Locks.opens(sp)) {
             return false;
         }
@@ -63,7 +63,7 @@ public final class Gathering {
     }
 
     /** Spell::EffectOpenLock on an object: skill once per spawn, then the loot window of a chest. */
-    static void opened(World world, Player p, GameObject go, SpellEngine.SpellInfo sp, boolean byKey,
+    static void opened(World world, Player p, GameObject go, SpellInfo sp, boolean byKey,
                        BiConsumer<Integer, byte[]> send) {
         int skill = byKey ? 0 : Locks.skillForLockType(sp.misc());
         if (skill != 0 && p.skillValue(skill) > 0 && go.gatherSkilled.add(p.guid)) {

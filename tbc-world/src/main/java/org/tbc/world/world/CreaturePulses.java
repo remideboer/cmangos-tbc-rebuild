@@ -10,6 +10,7 @@ import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.List;
 
@@ -35,22 +36,22 @@ final class CreaturePulses {
     }
 
     /** False when the tick is not of this kind, so that the aura does its own work. */
-    static boolean trigger(World world, GameMap map, Unit caster, Unit holder, SpellEngine.SpellInfo aura) {
+    static boolean trigger(World world, GameMap map, Unit caster, Unit holder, SpellInfo aura) {
         if (world == null || aura == null || aura.aura() != AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL
                 || !(caster instanceof Creature c)) {
             return false;
         }
         SpellEngine spells = world.spells;
-        int second = spells.triggerSpellId(aura.id());
+        int second = spells.catalog.triggerSpellId(aura.id());
         if (c.playerControlledPet) {
             boolean channels = c.representedCharacter != null && c.castingSpell() == aura.id();
-            if (channels && spells.info(second) != null) {
-                CompanionChannel.strike(world, KillRewardService.responsiblePlayer(world, c), c, aura.id(), spells.info(second));
+            if (channels && spells.catalog.info(second) != null) {
+                CompanionChannel.strike(world, KillRewardService.responsiblePlayer(world, c), c, aura.id(), spells.catalog.info(second));
             }
             return channels;
         }
         int aim = spells.rules.auraTargets.first(second);
-        if (spells.info(second) == null || aim == 0) {
+        if (spells.catalog.info(second) == null || aim == 0) {
             return false;
         }
         switch (aim) {
@@ -91,8 +92,8 @@ final class CreaturePulses {
         if (!patch && !spells.rules.area.covers(spell) || map.nearbyPlayers(c, GameMap.VISIBILITY).isEmpty()) {
             return;
         }
-        List<Unit> reached = patch ? spells.rules.ground.foes(spells, map, c, c, spells.info(spell))
-                : spells.rules.area.of(spells, map, c, c, spells.info(spell), new SpellCastTargets()).stream()
+        List<Unit> reached = patch ? spells.rules.ground.foes(spells, map, c, c, spells.catalog.info(spell))
+                : spells.rules.area.of(spells, map, c, c, spells.catalog.info(spell), new SpellCastTargets()).stream()
                         .filter(hit -> !hit.silent()).map(AreaTargets.Hit::unit).toList();
         List<Unit> near = reached.stream()
                 .filter(u -> u.playerControlled() && !(u instanceof Player p && p.gmMode)).toList();

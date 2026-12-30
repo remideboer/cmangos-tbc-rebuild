@@ -17,7 +17,7 @@ class SpellEngineCancelAuraTest {
         Creature c = new Creature();
         c.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         Player p = new Player();
-        eng.apply(p, c, eng.info(ClassScripts.SPELL_UNSTABLE_AFFLICTION));
+        eng.apply(p, c, eng.catalog.info(ClassScripts.SPELL_UNSTABLE_AFFLICTION));
         assertEquals(1, c.auras.size());
         AuraRemoval.cancel(c, ClassScripts.SPELL_UNSTABLE_AFFLICTION);
         assertTrue(c.auras.isEmpty());

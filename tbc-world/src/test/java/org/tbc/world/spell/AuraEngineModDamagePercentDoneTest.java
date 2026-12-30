@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModDamagePercentDone → PLAYER_FIELD_MOD_DAMAGE_DONE_PCT += amount/100.
  */
 class AuraEngineModDamagePercentDoneTest {
-    private static final SpellEngine.SpellInfo DEATH_WISH = new SpellEngine.SpellInfo(
+    private static final SpellInfo DEATH_WISH = new SpellInfo(
             SpellEngine.DEATH_WISH, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 0, 0, 20, 20, 0f, 1);
 
@@ -46,7 +46,7 @@ class AuraEngineModDamagePercentDoneTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT, 1f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999079, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
                 0, 0, 0, 0, 0f, 1));
         assertEquals(1f, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT), 1e-5f);
@@ -58,7 +58,7 @@ class AuraEngineModDamagePercentDoneTest {
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT, 1f);
         player.setFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT + 1, 1f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999080, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE,
                 0, 0, 20, 20, 0f, 126));
         assertEquals(1f, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_DAMAGE_DONE_PCT), 1e-5f);

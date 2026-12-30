@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS SelectMagnetTarget: magic school damage redirects to magnet caster.
  */
 class AuraEngineSpellMagnetTest {
-    private static final SpellEngine.SpellInfo MAGNET = new SpellEngine.SpellInfo(
+    private static final SpellInfo MAGNET = new SpellInfo(
             999198, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SPELL_MAGNET, 0, 0, 0, 0, 0f);
-    private static final SpellEngine.SpellInfo FIREBALL = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIREBALL = new SpellInfo(
             SpellEngine.FIREBALL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 30, 10, 10, 30f);
 
     @Test
@@ -70,7 +70,7 @@ class AuraEngineSpellMagnetTest {
         ally.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         ally.setHealth(200);
         eng.apply(totem, ally, MAGNET);
-        SpellEngine.SpellInfo physical = new SpellEngine.SpellInfo(
+        SpellInfo physical = new SpellInfo(
                 2098, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0, 35, 10, 10, 5f);
         eng.apply(new Player(), ally, physical);
         assertEquals(190, ally.health());

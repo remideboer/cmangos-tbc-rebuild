@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleShieldBlockValue PCT_MOD → PLAYER_SHIELD_BLOCK × (100+amount)/100.
  */
 class AuraEngineModShieldBlockValuePctTest {
-    private static final SpellEngine.SpellInfo BLOCK_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo BLOCK_PCT = new SpellInfo(
             999150, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT, 0, 0, 30, 30, 0f);
 
@@ -45,7 +45,7 @@ class AuraEngineModShieldBlockValuePctTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.PLAYER_SHIELD_BLOCK, 100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999151, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(100, player.getInt(UpdateFields.PLAYER_SHIELD_BLOCK));

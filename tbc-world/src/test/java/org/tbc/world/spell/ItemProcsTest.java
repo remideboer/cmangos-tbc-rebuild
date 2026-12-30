@@ -159,7 +159,7 @@ class ItemProcsTest {
         spell(JUDGED, AURA, SpellEngine.SPELL_AURA_DUMMY, 2, 10, FOE);
         spell(JUDGEMENT_MANA, SpellEngine.EFFECT_ENERGIZE, 0, 2, 50, SELF);
         spell(ENDURING_JUDGEMENT, AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 2, 120, FOE);
-        spells.apply(p, p, spells.info(SEAL), now);
+        spells.apply(p, p, spells.catalog.info(SEAL), now);
         Judgement.apply(spells, p, foe, now);
         assertEquals(0, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
         p.gear.spells.addAll(List.of(IMPROVED_JUDGEMENT, ZEAL));
@@ -187,7 +187,7 @@ class ItemProcsTest {
         wear(WARDING);
         struck(FIRE);
         assertFalse(p.hasAura(WARDING_FIRE), "only with Mage Armor");
-        spells.apply(p, p, spells.info(MAGE_ARMOR), now);
+        spells.apply(p, p, spells.catalog.info(MAGE_ARMOR), now);
         struck(FIRE);
         assertTrue(p.hasAura(WARDING_FIRE));
     }
@@ -215,13 +215,13 @@ class ItemProcsTest {
     /** TP-SL34-687 */
     @Test
     void theZandalarianCharmBeginsAtItsMostAndWearsDown() {
-        spells.putTemplate(UNSTABLE_POWER, AURA, AuraEngine.SPELL_AURA_MOD_HEALING_DONE, 1, 0, 17, 17, 0f, 0, 0, 0, 20_000,
+        spells.catalog.putTemplate(UNSTABLE_POWER, AURA, AuraEngine.SPELL_AURA_MOD_HEALING_DONE, 1, 0, 17, 17, 0f, 0, 0, 0, 20_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ANY_MAGIC, 0, 0);
         spells.rules.enchants.putStackLimit(UNSTABLE_POWER, 12);
         buff(CHARM);
         spells.rules.procRules.put(rule(CHARM, ProcRules.DEAL_HARMFUL_SPELL));
         int healing = healingPower();
-        spells.apply(p, p, spells.info(CHARM), now);
+        spells.apply(p, p, spells.catalog.info(CHARM), now);
         assertEquals(12, stacks());
         assertEquals(healing + 204, healingPower());
         blow(BOLT, foe);
@@ -270,13 +270,13 @@ class ItemProcsTest {
         p.gear.spells.add(ALCHEMISTS_STONE);
         assertEquals(1_400, drink(17534));
         assertEquals(10, drink(HEAL), "not a potion");
-        spells.apply(p, p, spells.info(17531), now);
+        spells.apply(p, p, spells.catalog.info(17531), now);
         assertEquals(1_400, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
     }
 
     private int drink(int spell) {
         int before = p.health();
-        spells.apply(p, p, spells.info(spell), now);
+        spells.apply(p, p, spells.catalog.info(spell), now);
         return p.health() - before;
     }
 
@@ -306,28 +306,28 @@ class ItemProcsTest {
     }
 
     private void spell(int id, int effect, int aura, int school, int amount, int target) {
-        spells.putTemplate(id, effect, aura, school, 0, amount, amount, 40f, 0, 0, 0, effect == AURA ? 20_000 : 0,
+        spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 40f, 0, 0, 0, effect == AURA ? 20_000 : 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));
     }
 
     private void family(int id, int family, long flags) {
-        if (spells.info(id) == null) {
+        if (spells.catalog.info(id) == null) {
             spell(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 8, 10, FOE);
         }
         spells.rules.put(id, new SpellRules.Row(family, flags, 0, 1f, 0f, 0, 0));
     }
 
     private void blow(int spell, Unit target) {
-        SpellEngine.SpellInfo sp = spells.info(spell);
+        SpellInfo sp = spells.catalog.info(spell);
         spells.rules.procs.fire(spells, map, target == p ? Procs.help(spells, p, p, sp, 10, 10, false, false)
                 : Procs.harm(spells, p, target, sp, 10, 0, false, false), now);
     }
 
     private void struck(int school) {
         spell(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 10, FOE);
-        spells.rules.procs.fire(spells, map, Procs.harm(spells, foe, p, spells.info(BOLT), 10, 0, false, false), now);
+        spells.rules.procs.fire(spells, map, Procs.harm(spells, foe, p, spells.catalog.info(BOLT), 10, 0, false, false), now);
     }
 
     private void use(int spell, Unit target) {

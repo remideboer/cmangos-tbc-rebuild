@@ -23,6 +23,7 @@ import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.ai.NavQuery;
 import org.tbc.world.ai.PathFinder;
 import org.tbc.world.ai.Waypoint;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -1015,8 +1016,8 @@ class CompanionServiceTest {
         CompanionBehavior.tick(world, owner, 50);
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START));
         assertTrue(owner.companion.snapshot().getInt(UpdateFields.UNIT_FIELD_POWER1) < 200
-                || world.spells.info(133) == null
-                || world.spells.info(133).mana() == 0);
+                || world.spells.catalog.info(133) == null
+                || world.spells.catalog.info(133).mana() == 0);
     }
 
     /** TP-COMP-009 — companion corpse is never lootable (CMaNGOS pet Kill early-return). */
@@ -2240,7 +2241,7 @@ class CompanionServiceTest {
         assertTrue(owner.companion.isCasting(), "companion pending cast active");
 
         sink.last.clear();
-        CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.FIREBALL).castTimeMs());
+        CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.FIREBALL).castTimeMs());
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_GO), "cast finishes with SPELL_GO");
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG),
                 "spell damage must appear in the combat log");
@@ -2339,7 +2340,7 @@ class CompanionServiceTest {
         mob.x = body.x + 5f;
         owner.victim = mob.guid;
         CompanionBehavior.tick(world, owner, 50);
-        SpellEngine.SpellInfo ua = world.spells.info(30108).withDuration(SpellEngine.UA_AMPLITUDE_MS * 4);
+        SpellInfo ua = world.spells.catalog.info(30108).withDuration(SpellEngine.UA_AMPLITUDE_MS * 4);
         world.spells.apply(body, mob, ua, world.nowMs());
         assertFalse(mob.auras.isEmpty(), "UA must be on prey");
         owner.relocate(owner.x + 500f, owner.y + 500f, owner.z, owner.o);
@@ -2618,7 +2619,7 @@ class CompanionServiceTest {
             CompanionBehavior.tick(world, owner, 200);
         }
 
-        float spellRange = world.spells.info(SpellEngine.FIREBALL).maxRange();
+        float spellRange = world.spells.catalog.info(SpellEngine.FIREBALL).maxRange();
         double distance = body.distance2d(mob);
         assertTrue(distance <= spellRange + 0.5f, "must enter cast range, distance=" + distance);
         assertTrue(distance >= spellRange * 0.7f, "ranged caster must not chase to melee, distance=" + distance);
@@ -2656,7 +2657,7 @@ class CompanionServiceTest {
 
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELL_START));
         assertTrue(owner.companion.worldBody().distance2d(mob)
-                <= world.spells.info(SpellEngine.FIREBALL).maxRange() + 0.5f);
+                <= world.spells.catalog.info(SpellEngine.FIREBALL).maxRange() + 0.5f);
     }
 
     @Test
@@ -2732,7 +2733,7 @@ class CompanionServiceTest {
         assertTrue(owner.companion.isCasting() || ownerSink.last.containsKey(Opcodes.SMSG_SPELL_GO),
                 "heal cast must start or finish");
         if (owner.companion.isCasting()) {
-            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+            CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.HOLY_LIGHT).castTimeMs());
         }
 
         assertTrue(mate.health() > mateBefore, "injured party member must be healed when owner is full");
@@ -2797,7 +2798,7 @@ class CompanionServiceTest {
         sink.last.clear();
         CompanionBehavior.tick(world, owner, 50);
         if (owner.companion.isCasting()) {
-            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+            CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.HOLY_LIGHT).castTimeMs());
         }
         assertTrue(body.health() > bodyBefore, "self precedes owner");
         assertEquals(ownerBefore, owner.health(), "owner waits while companion heals self");
@@ -2831,7 +2832,7 @@ class CompanionServiceTest {
         sink.last.clear();
         CompanionBehavior.tick(world, owner, 50);
         if (owner.companion.isCasting()) {
-            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+            CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.HOLY_LIGHT).castTimeMs());
         }
         assertTrue(owner.health() > before, "solo companion must heal injured owner");
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELLHEALLOG));
@@ -2926,7 +2927,7 @@ class CompanionServiceTest {
         sink.last.clear();
         CompanionBehavior.tick(world, owner, 50);
         if (owner.companion.isCasting()) {
-            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+            CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.HOLY_LIGHT).castTimeMs());
         }
         assertTrue(owner.health() > before, "healer role must heal ~50% missing owner");
         assertTrue(sink.last.containsKey(Opcodes.SMSG_SPELLHEALLOG));

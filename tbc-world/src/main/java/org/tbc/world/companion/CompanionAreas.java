@@ -8,6 +8,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.AreaTargets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 import java.util.LinkedHashSet;
@@ -22,12 +23,12 @@ final class CompanionAreas {
     private CompanionAreas() {
     }
 
-    static boolean wise(World world, Player owner, Creature prey, SpellEngine.SpellInfo sp) {
+    static boolean wise(World world, Player owner, Creature prey, SpellInfo sp) {
         var rules = world.spells.rules;
         Creature body = owner.companion.worldBody();
         // Hellfire and Arcane Missiles: the blast is another spell than the channel.
-        SpellEngine.SpellInfo second = rules.channeled(sp.id())
-                ? world.spells.info(world.spells.triggerSpellId(sp.id())) : null;
+        SpellInfo second = rules.channeled(sp.id())
+                ? world.spells.catalog.info(world.spells.catalog.triggerSpellId(sp.id())) : null;
         boolean patch = rules.ground.covers(sp.id());
         if (!patch && !rules.area.covers(sp.id()) && (second == null || !rules.area.covers(second.id()))) {
             return true;
@@ -46,7 +47,7 @@ final class CompanionAreas {
         return !blast || reached.size() > 1 || owner.companion.role() == CompanionRole.TANK;
     }
 
-    private static void addReached(World world, GameMap map, Creature body, Creature prey, SpellEngine.SpellInfo sp,
+    private static void addReached(World world, GameMap map, Creature body, Creature prey, SpellInfo sp,
             Set<Unit> reached) {
         AreaTargets area = world.spells.rules.area;
         if (area.covers(sp.id())) {
@@ -60,8 +61,8 @@ final class CompanionAreas {
         return !foe.inCombat || world.spells.rules.breaks.endsWithAnyBlow(foe);
     }
 
-    private static boolean hurts(World world, SpellEngine.SpellInfo sp) {
-        List<SpellEngine.SpellInfo> more = world.spells.extraEffectsOf(sp.id());
+    private static boolean hurts(World world, SpellInfo sp) {
+        List<SpellInfo> more = world.spells.catalog.extraEffectsOf(sp.id());
         return CompanionChannel.hurts(world, sp) || sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE
                 || more != null && more.stream().anyMatch(e -> e.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE);
     }

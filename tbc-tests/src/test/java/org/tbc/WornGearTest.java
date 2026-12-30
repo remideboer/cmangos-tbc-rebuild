@@ -206,7 +206,7 @@ class WornGearTest extends NpcScriptFixture {
     }
 
     private void ability(int id, int effect) {
-        world.spells.putTemplate(id, effect, 0, 1, 0, BONUS, BONUS, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 1, 0, BONUS, BONUS, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.putAbility(id, new SpellRules.Ability(true, 0, 0, 0, 0, COMBAT_RANGE, 0, false));
         p.spells.add(id);

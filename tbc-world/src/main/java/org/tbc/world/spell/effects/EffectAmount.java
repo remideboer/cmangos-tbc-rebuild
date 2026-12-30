@@ -1,6 +1,6 @@
 package org.tbc.world.spell.effects;
 
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 /** How much an effect does when nothing else counts for it. */
 final class EffectAmount {

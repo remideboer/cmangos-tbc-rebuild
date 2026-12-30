@@ -23,7 +23,7 @@ public final class AuraStatPackets {
      * After EFFECT_APPLY_AURA / unapply — push sheet UNIT_FIELD_* the aura mutator touched
      * (CMaNGOS ApplyModifier → HandleStatModifier; Frost Armor resist, Battle Shout AP, …).
      */
-    public static void send(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    public static void send(Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (target == null || sp == null || send == null) {
             return;
         }
@@ -98,7 +98,7 @@ public final class AuraStatPackets {
     }
 
     /** MOD_STAT — STAT/POSSTAT sheet + max health/mana when stamina/intellect change. */
-    private static void sendModStat(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    private static void sendModStat(Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         int misc = sp.misc();
         List<Integer> fields = new ArrayList<>();
         for (int i = 0; i < AuraEngine.MAX_STATS; i++) {
@@ -129,7 +129,7 @@ public final class AuraStatPackets {
     }
 
     /** MOD_RESISTANCE — UNIT_FIELD_RESISTANCES (+ buff-mod columns). */
-    private static void sendResistance(Unit target, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    private static void sendResistance(Unit target, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         int mask = sp.misc();
         if (mask == 0) {
             return;

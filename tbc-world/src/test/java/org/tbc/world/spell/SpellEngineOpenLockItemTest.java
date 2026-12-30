@@ -22,7 +22,7 @@ class SpellEngineOpenLockItemTest {
         Item crate = new Item(10, Content.ITEM_DENTED_CRATE);
         caster.items.put(10, crate);
         caster.setSpellItemTarget(crate);
-        SpellEngine.SpellInfo opening = new SpellEngine.SpellInfo(
+        SpellInfo opening = new SpellInfo(
                 3366, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, crate.flags & Content.ITEM_DYNFLAG_UNLOCKED);
@@ -39,7 +39,7 @@ class SpellEngineOpenLockItemTest {
     void applyOpenLockItemWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo opening = new SpellEngine.SpellInfo(
+        SpellInfo opening = new SpellInfo(
                 3366, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
         assertEquals(0, caster.lastOpenLockLootGuid());

@@ -22,7 +22,7 @@ class SpellEngineLanguageTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);
         p.spells.add(668);
-        SpellEngine.SpellInfo common = new SpellEngine.SpellInfo(
+        SpellInfo common = new SpellInfo(
                 668, SpellEngine.EFFECT_LANGUAGE, 0, 0, 0, 0, 0, 0f, 7);
         assertEquals(0, eng.apply(p, p, common));
         assertEquals(100, p.health());

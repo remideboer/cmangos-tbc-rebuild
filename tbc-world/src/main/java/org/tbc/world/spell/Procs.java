@@ -8,9 +8,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -280,7 +278,7 @@ public final class Procs {
 
     static boolean cast(SpellEngine e, GameMap map, ProcTriggers.Cast cast, Unit owner, Unit other,
             long nowMs) {
-        SpellInfo sp = e.info(cast.spell());
+        SpellInfo sp = e.catalog.info(cast.spell());
         if (sp == null || owner.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, sp)) {
             return false;
         }
@@ -362,7 +360,7 @@ public final class Procs {
             // Only a blow that it answers costs a charge.
             return false;
         }
-        SpellInfo first = e.info(rule.id());
+        SpellInfo first = e.catalog.info(rule.id());
         if (first == null || first.aura() != AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY) {
             return ProcRules.answers(rule, 0, blow, flags, spell);
         }

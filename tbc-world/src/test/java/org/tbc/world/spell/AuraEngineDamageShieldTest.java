@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineDamageShieldTest {
     /** Thorns-style +10 nature (schoolMask 8). */
-    private static final SpellEngine.SpellInfo THORNS = new SpellEngine.SpellInfo(
+    private static final SpellInfo THORNS = new SpellInfo(
             467, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_DAMAGE_SHIELD, 8, 0, 10, 10, 0f);
 
@@ -100,7 +100,7 @@ class AuraEngineDamageShieldTest {
 
         Player zero = new Player();
         zero.guid = 3L;
-        eng.apply(zero, zero, new SpellEngine.SpellInfo(
+        eng.apply(zero, zero, new SpellInfo(
                 468, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DAMAGE_SHIELD,
                 8, 0, 0, 0, 0f));
         assertTrue(zero.damageShields().isEmpty());

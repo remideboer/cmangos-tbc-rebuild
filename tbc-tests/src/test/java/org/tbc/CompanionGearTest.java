@@ -57,7 +57,7 @@ class CompanionGearTest extends NpcScriptFixture {
 
     @BeforeEach
     void bolt() {
-        world.spells.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 200, 200, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 200, 200, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.traits.put(BOLT, new SpellTraits.Trait(MAGIC, 0, 0, 0));
         foe = npc(MONSTER, 3);
@@ -163,10 +163,10 @@ class CompanionGearTest extends NpcScriptFixture {
         summon();
         double plain = AbilityTable.critChance(body, foe, false);
         int swing = body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME);
-        world.spells.apply(body, body, world.spells.info(BUFF_AGILITY), world.nowMs());
+        world.spells.apply(body, body, world.spells.catalog.info(BUFF_AGILITY), world.nowMs());
         CompanionBehavior.tick(world, p, 50);
         assertEquals(plain + 0.05, AbilityTable.critChance(body, foe, false), 0.001);
-        world.spells.apply(body, body, world.spells.info(BUFF_RATING), world.nowMs());
+        world.spells.apply(body, body, world.spells.catalog.info(BUFF_RATING), world.nowMs());
         CompanionBehavior.tick(world, p, 50);
         assertEquals(plain + 0.05 + snap.ratingBonus(8) / 100, AbilityTable.critChance(body, foe, false), 0.001);
         assertTrue(body.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME) < swing);
@@ -201,7 +201,7 @@ class CompanionGearTest extends NpcScriptFixture {
     }
 
     private void line(int id, int aura, int misc, int amount) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 

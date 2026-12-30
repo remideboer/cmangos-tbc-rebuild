@@ -8,6 +8,7 @@ import org.tbc.world.escort.Escorts;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 /** What a creature's EventAI does when a spell lands on it (UnitAI::SpellHit), and how it dies by its own script. */
 public final class SpellHits {
@@ -35,7 +36,7 @@ public final class SpellHits {
                 avoided(world, caster, target, spellId);
                 return;
             }
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            SpellInfo sp = world.spells.catalog.info(spellId);
             if (sp != null && sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
                 return;
             }
@@ -59,7 +60,7 @@ public final class SpellHits {
         if (!(target instanceof Creature c) || !c.alive() || !NpcEvents.heard(c)) {
             return;
         }
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         if (world.spells.rules.immunity.always(world.spells, caster, target, sp)) {
             return;
         }
@@ -70,7 +71,7 @@ public final class SpellHits {
     /** UnitAI::OnSpellCast and SpellHitTarget: what the caster's own script does with its spell. */
     static void sent(World world, GameMap map, Unit caster, Unit target, int spellId) {
         if (caster instanceof Creature c && c.alive() && NpcEvents.heard(c)) {
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            SpellInfo sp = world.spells.catalog.info(spellId);
             CreatureCasts sink = new CreatureCasts(world, map);
             NpcEvents.spellCast(c, target, spellId, sink);
             if (!world.spells.rules.immunity.always(world.spells, caster, target, sp)

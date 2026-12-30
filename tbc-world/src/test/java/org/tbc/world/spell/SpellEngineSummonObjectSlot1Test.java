@@ -30,7 +30,7 @@ class SpellEngineSummonObjectSlot1Test {
         Player hunter = new Player();
         hunter.guid = 7;
         hunter.relocate(10f, 20f, 30f, 1.5f);
-        SpellEngine.SpellInfo trap = new SpellEngine.SpellInfo(
+        SpellInfo trap = new SpellInfo(
                 1499, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1, 0, 0, 0, 0, 0, 0f, 2561);
         eng.apply(hunter, hunter, trap);
         GameObject go = hunter.objectSlot(0);
@@ -57,14 +57,14 @@ class SpellEngineSummonObjectSlot1Test {
         SpellEngine eng = new SpellEngine();
         Player hunter = new Player();
         hunter.guid = 3;
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 1499, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(hunter, hunter, none);
         assertNull(hunter.objectSlot(0));
         Creature npc = new Creature();
         npc.guid = 4;
         npc.relocate(1f, 2f, 3f, 0f);
-        SpellEngine.SpellInfo trap = new SpellEngine.SpellInfo(
+        SpellInfo trap = new SpellInfo(
                 1499, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1, 0, 0, 0, 0, 0, 0f, 2561);
         eng.apply(npc, npc, trap);
         assertNotNull(npc.objectSlot(0));
@@ -85,7 +85,7 @@ class SpellEngineSummonObjectSlot1Test {
         eng.effectMap = new GameMap(0, 0);
         Player p = new Player();
         p.guid = 9;
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(1499, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1, 0, 0, 0, 0, 0, 0f, 2561);
+        SpellInfo sp = new SpellInfo(1499, SpellEngine.EFFECT_SUMMON_OBJECT_SLOT1, 0, 0, 0, 0, 0, 0f, 2561);
         eng.apply(null, p, sp);
         assertTrue(eng.effectMap.gameObjects.isEmpty());
         eng.apply(p, p, sp);

@@ -107,7 +107,7 @@ class SpellModsTest extends NpcScriptFixture {
     @Test
     void aBurnIsWorthMoreAndLastsLonger() {
         spell(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 50, 0, FOE, FIRE);
-        world.spells.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 4, COST,
+        world.spells.catalog.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 4, COST,
                 50, 50, 30f, 0, 0, 0, 6_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2_000, 0, 0, 0);
         p.spells.add(BURN);
         talent(TALENT, "dot", 1, SpellModifiers.SPELLMOD_PCT, SpellModifiers.SPELLMOD_DOT, 20, FIRE);
@@ -161,7 +161,7 @@ class SpellModsTest extends NpcScriptFixture {
     @Test
     void theCooldownOfABuffForOneCastBeginsWhenItIsUsed() {
         buff(BUFF, SpellModifiers.SPELLMOD_COST, -100, FIRE);
-        world.spells.putTemplate(BUFF, SpellEngine.EFFECT_APPLY_AURA, SpellModifiers.SPELLMOD_PCT, 1, 0, -100, -100, 0f,
+        world.spells.catalog.putTemplate(BUFF, SpellEngine.EFFECT_APPLY_AURA, SpellModifiers.SPELLMOD_PCT, 1, 0, -100, -100, 0f,
                 0, 0, 180_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, SpellModifiers.SPELLMOD_COST, 0, 0);
         world.spells.rules.noteDuration(BUFF, 21);
         world.spells.rules.interrupts.put(BUFF, new SpellInterrupts.Row(0, 0, true));
@@ -240,7 +240,7 @@ class SpellModsTest extends NpcScriptFixture {
     }
 
     private void spell(int id, int effect, int aura, int amount, int castMs, int target, long flags) {
-        world.spells.putTemplate(id, effect, aura, 4, COST, amount, amount, 30f, castMs, 0, 0, aura >= 107 ? 0 : 30_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 4, COST, amount, amount, 30f, castMs, 0, 0, aura >= 107 ? 0 : 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, aura == 69 ? 127 : 0, 0, 0);
         world.spells.rules.put(id, new SpellRules.Row(MAGE, flags, 0, 1f, 0f, 1, 0));
         world.spells.rules.traits.put(id, new SpellTraits.Trait(SpellTraits.MAGIC, 0, 0, 0));
@@ -267,7 +267,7 @@ class SpellModsTest extends NpcScriptFixture {
 
     private void modifier(int id, int type, int op, int amount, int casts, long covers) {
         spell(id, SpellEngine.EFFECT_APPLY_AURA, type, amount, 0, SELF, 0);
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, type, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, type, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, op, 0, 0);
         world.spells.rules.mods.put(id, casts, covers);
     }

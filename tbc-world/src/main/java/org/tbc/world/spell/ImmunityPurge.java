@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.SheetDiff;
 
@@ -44,7 +43,7 @@ final class ImmunityPurge {
     private static boolean ends(SpellEngine e, SpellInfo sp, int held) {
         return switch (sp.aura()) {
             // Aura::HandleAuraModSchoolImmunity spares buffs, and only a buff purges.
-            case AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY -> e.info(held) != null && (e.info(held).school() & sp.misc()) != 0
+            case AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY -> e.catalog.info(held) != null && (e.catalog.info(held).school() & sp.misc()) != 0
                     && e.rules.auraTargets.positive(sp.id()) && !e.rules.auraTargets.positive(held);
             case AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY -> e.rules.immunity.has(held, 1 << sp.misc() - 1);
             case AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY_MASK -> e.rules.immunity.has(held, sp.misc());

@@ -41,9 +41,9 @@ class RebirthTest extends NpcScriptFixture {
         rebirth(USE_STONE, -300, 330);
         rebirth(ANKH_REBIRTH, 20, 0);
         rebirth(NETHER_REBIRTH, 20, 20);
-        world.spells.putReagent(ANKH_REBIRTH, ANKH, 1);
+        world.spells.reagents.put(ANKH_REBIRTH, ANKH, 1);
         world.spells.categories.put(ANKH_REBIRTH, 1161, 3_600_000);
-        world.spells.putTemplate(STONED, SpellEngine.EFFECT_APPLY_AURA, 4, 32, 0, 0, 0, 0f, 0, 0, 0,
+        world.spells.catalog.putTemplate(STONED, SpellEngine.EFFECT_APPLY_AURA, 4, 32, 0, 0, 0, 0f, 0, 0, 0,
                 1_800_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(STONED, new AuraTargets.Row(0, 0x100, 0, new int[] {6, 0, 0}, new int[] {57, 0, 0},
                 new int[3]));
@@ -106,7 +106,7 @@ class RebirthTest extends NpcScriptFixture {
     /** TP-SL34-512 */
     @Test
     void anotherPlayerRaisesWhoStillLiesThere() {
-        world.spells.putTemplate(RAISE, SpellEngine.EFFECT_RESURRECT_NEW, 0, 2, 0, 1_100, 1_100, 30f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(RAISE, SpellEngine.EFFECT_RESURRECT_NEW, 0, 2, 0, 1_100, 1_100, 30f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_150, 0, 0);
         WowClientDouble priest = priest();
         Player healer = priest.session().player();
@@ -145,7 +145,7 @@ class RebirthTest extends NpcScriptFixture {
     }
 
     private void rebirth(int id, int amount, int mana) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_SELF_RESURRECT, 0, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_SELF_RESURRECT, 0, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, mana, 0, 0);
     }
 

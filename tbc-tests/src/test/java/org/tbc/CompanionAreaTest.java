@@ -61,7 +61,7 @@ class CompanionAreaTest extends NpcScriptFixture {
         put(HAIL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, DAMAGE, 0f);
         area(HAIL, CHANNEL_DEST, AT_DEST, 0);
         aims(HAIL, CHANNEL_DEST);
-        world.spells.putTemplate(STORM, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_DUMMY, 16, COST,
+        world.spells.catalog.putTemplate(STORM, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_DUMMY, 16, COST,
                 0, 0, 30f, 0, 0, 0, 4_000, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0, 0, HAIL, 0, 0, 0, 0, 1_000, 0);
         world.spells.rules.auraTargets.put(STORM, new AuraTargets.Row(0, 0, 0,
@@ -69,14 +69,14 @@ class CompanionAreaTest extends NpcScriptFixture {
                 new int[] {ON_PATCH, 1, 0}, new int[3]));
         world.spells.rules.ground.put(STORM, new GroundAreas.Row(new float[] {RADIUS, RADIUS, RADIUS}, false, false));
         world.spells.rules.noteChannel(STORM, 0x4);
-        world.spells.putTemplate(HOLY_GROUND, SpellEngine.EFFECT_PERSISTENT_AREA_AURA,
+        world.spells.catalog.putTemplate(HOLY_GROUND, SpellEngine.EFFECT_PERSISTENT_AREA_AURA,
                 SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 2, COST, DAMAGE, DAMAGE, 0f, 0, 0, 0, 4_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
         world.spells.rules.ground.put(HOLY_GROUND, new GroundAreas.Row(new float[] {RADIUS, 0, 0}, true, false));
         put(PRAYER, SpellEngine.EFFECT_HEAL, 0, HEAL, 0f);
         area(PRAYER, GROUP, 0, 0);
         aims(PRAYER, GROUP);
-        world.spells.putTemplate(CLEAVE, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, DAMAGE, DAMAGE, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(CLEAVE, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, DAMAGE, DAMAGE, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         area(CLEAVE, FOE, 0, 2);
         spell(SHEEP, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CONFUSE, 0);
@@ -263,7 +263,7 @@ class CompanionAreaTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int amount, float range) {
-        world.spells.putTemplate(id, effect, aura, 16, id == HAIL ? 0 : COST, amount, amount, range, 0, 0, 5_000, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, 16, id == HAIL ? 0 : COST, amount, amount, range, 0, 0, 5_000, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
@@ -275,6 +275,6 @@ class CompanionAreaTest extends NpcScriptFixture {
 
     private void aims(int id, int a) {
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
-                new int[] {world.spells.info(id).effect(), 0, 0}, new int[] {a, 0, 0}, new int[3]));
+                new int[] {world.spells.catalog.info(id).effect(), 0, 0}, new int[] {a, 0, 0}, new int[3]));
     }
 }

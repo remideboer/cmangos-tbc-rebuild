@@ -14,9 +14,7 @@ import org.tbc.world.spell.effects.EffectHandler;
 import org.tbc.world.spell.effects.EffectTable;
 import org.tbc.world.net.wow8606.Opcodes;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -26,7 +24,7 @@ import java.util.function.IntSupplier;
 
 /**
  * The course of a cast: checks whether it may start, shows the cast bar, and lets every effect land on its target.
- * Also knows every {@code SpellInfo}. The rules live in classes of their own around it, which {@link SpellRules} and
+ * The rules live in classes of their own around it, which {@link SpellRules} and
  * {@link SpellWiring} hold. SMSG_CAST_RESULT with 0xFF, a cast without a problem, is never
  * sent.
  *
@@ -34,7 +32,7 @@ import java.util.function.IntSupplier;
  * goes is in {@link AuraLanding}, {@link PeriodicAuraTicks} and {@link AuraRemoval}. A rule for some spells belongs in a
  * class of its own.
  * <p>Works with: {@link SpellCastBar} and {@link SpellCastFinish} (the rest of the course), {@link EffectTable} (who
- * carries out an effect), {@link SpellRules} (all the rules around it), {@link SpellTemplateLoader} (fills it).
+ * carries out an effect), {@link SpellRules} (all the rules around it), {@link SpellCatalog} (what a spell is).
  */
 public final class SpellEngine {
     private static final Logger log = LoggerFactory.getLogger(SpellEngine.class);
@@ -328,64 +326,6 @@ public final class SpellEngine {
     public static final int SPELL_MISS_RESIST = 2;
     public static final int SPELL_MISS_IMMUNE = 7;
 
-    public record SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
-                            int misc, int equippedItemClass, int castTimeMs, int gcdMs, int recoveryMs, int durationMs,
-                            int amplitudeMs, int powerType, int miscB, int costPercent,
-                            float bonusCoefficient, float attackPowerCoefficient, int maxLevel, int spellLevel) {
-        public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange,
-                         int misc, int equippedItemClass) {
-            this(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    0, 0, 0, 0, 0, 0, 0, 0, 0f, 0f, 0, 0);
-        }
-
-        public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange, int misc) {
-            this(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, 0);
-        }
-
-        public SpellInfo(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float maxRange) {
-            this(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, 0);
-        }
-
-        /** Spell.dbc CastingTimeIndex → SpellCastTimes.dbc base (ms). */
-        public SpellInfo withCastTime(int ms) { return copy(ms, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB); }
-
-        /** Spell.dbc StartRecoveryTime (StartRecoveryCategory 133). */
-        public SpellInfo withGcd(int ms) { return copy(castTimeMs, ms, recoveryMs, durationMs, amplitudeMs, powerType, miscB); }
-
-        /** Spell.dbc RecoveryTime (ms). Applied at Spell::cast, not at prepare. */
-        public SpellInfo withRecovery(int ms) { return copy(castTimeMs, gcdMs, ms, durationMs, amplitudeMs, powerType, miscB); }
-
-        /** Spell.dbc DurationIndex → SpellDuration.dbc (ms). */
-        public SpellInfo withDuration(int ms) { return copy(castTimeMs, gcdMs, recoveryMs, ms, amplitudeMs, powerType, miscB); }
-
-        /** Spell.dbc EffectAmplitude (ms) for periodic auras. */
-        public SpellInfo withAmplitude(int ms) { return copy(castTimeMs, gcdMs, recoveryMs, durationMs, ms, powerType, miscB); }
-
-        /** Spell.dbc powerType (0 mana, 1 rage, 3 energy). */
-        public SpellInfo withPowerType(int pt) { return copy(castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, pt, miscB); }
-
-        /** Spell.dbc EffectMiscValueB (e.g. stat index for aura 174/182). */
-        public SpellInfo withMiscB(int b) { return copy(castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, b); }
-
-        /** CMaNGOS spell_template effect coefficients and down-ranking levels. */
-        public SpellInfo withBonusScaling(float coefficient, float apCoefficient, int maximumLevel, int requiredSpellLevel) {
-            return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB, costPercent,
-                    coefficient, apCoefficient, maximumLevel, requiredSpellLevel);
-        }
-
-        /** Spell.dbc ManaCostPercentage: a part of the base mana or health, on top of {@code mana}. */
-        public SpellInfo withCostPercent(int percent) {
-            return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    castTimeMs, gcdMs, recoveryMs, durationMs, amplitudeMs, powerType, miscB, percent, bonusCoefficient, attackPowerCoefficient, maxLevel, spellLevel);
-        }
-
-        private SpellInfo copy(int cast, int gcd, int recovery, int duration, int amplitude, int power, int otherMisc) {
-            return new SpellInfo(id, effect, aura, school, mana, minDmg, maxDmg, maxRange, misc, equippedItemClass,
-                    cast, gcd, recovery, duration, amplitude, power, otherMisc, costPercent, bonusCoefficient, attackPowerCoefficient, maxLevel, spellLevel);
-        }
-    }
-
     public static final int SPELL_FAILED_INTERRUPTED = 0x25;
 
     final SpellCastBar castBar = new SpellCastBar();
@@ -394,12 +334,9 @@ public final class SpellEngine {
     /** Fireball 133 / Lesser Heal 2050 rank 1: CastingTimeIndex 16 = 1500 ms. */
     static final int CAST_TIME_INDEX_16_MS = 1500;
 
-    private final Map<Integer, SpellInfo> spells = new HashMap<>();
-    /** Spell.dbc AuraInterruptFlags by spell id (CMaNGOS RemoveAurasWithInterruptFlags). */
-    final Map<Integer, Integer> auraInterruptFlags = new HashMap<>();
-    /** Spell.dbc RequiresSpellFocus (SpellFocusObject.dbc); 0 = none. */
-    private final Map<Integer, Integer> requiresSpellFocus = new HashMap<>();
-    final SpellReagents reagents = new SpellReagents();
+    /** Everything that is known of every spell. */
+    public final SpellCatalog catalog;
+    public final SpellReagents reagents = new SpellReagents();
     /** Navmesh for {@link ChargeMove}; the world sets it. */
     public java.util.function.Supplier<org.tbc.world.ai.PathFinder> chargePaths = () -> null;
     public final DoubleSupplier missRoll; // magic miss + PeriodicDummyTick chances
@@ -433,35 +370,10 @@ public final class SpellEngine {
     public SpellEngine(DoubleSupplier missRoll, SpellWiring wiring) {
         this.missRoll = missRoll;
         this.wiring = wiring;
-        SpellBuiltinSeed.catalog(spells, auraInterruptFlags, requiresSpellFocus, reagents, combo, extraEffects);
-        HunterTame.seed(this);
+        catalog = new SpellCatalog(reagents, combo);
         if (wiring.objectMgr() != null) {
             wiring.objectMgr().readEquipSpellsWith(this);
         }
-    }
-
-    /** SpellFocusObject.dbc id required to cast, or 0. */
-    public int requiresSpellFocus(int spellId) {
-        return requiresSpellFocus.getOrDefault(spellId, 0);
-    }
-
-    /** Consume spell reagents (CMaNGOS TakeReagents); optional sink updates the 8606 bag. */
-    public void takeReagents(Player player, int spellId) {
-        takeReagents(player, spellId, null);
-    }
-
-    /** Spell.dbc Reagent / ReagentCount of a spell that is not in the loaded spell_template. */
-    public void putReagent(int spellId, int itemId, int count) { reagents.put(spellId, itemId, count); }
-    public void putScaling(int spell, float share, int spellLevel) { spells.computeIfPresent(spell, (id, sp) -> sp.withBonusScaling(share, 0f, 0, spellLevel)); }
-    public void putCostPercent(int spell, int pct) { spells.computeIfPresent(spell, (id, sp) -> sp.withCostPercent(pct)); }
-
-    /** The item that {@code player} lacks for the spell, or 0. */
-    public int missingReagent(Player player, int spellId) {
-        return reagents.missing(player, spellId);
-    }
-
-    public void takeReagents(Player player, int spellId, BiConsumer<Integer, byte[]> send) {
-        reagents.take(player, spellId, send);
     }
 
     public static SpellEngine alwaysHit() {
@@ -475,100 +387,14 @@ public final class SpellEngine {
 
     public org.tbc.world.content.ObjectMgr objectMgr() { return wiring.objectMgr(); }
 
-    public SpellInfo info(int id) {
-        return spells.get(id);
-    }
-
-    /** EffectTriggerSpell id for {@code spellId}, or 0 when unset (PROC / PERIODIC_TRIGGER). */
-    public int triggerSpellId(int spellId) {
-        return triggerSpells.getOrDefault(spellId, 0);
-    }
-
-    /** SpellMgr procFlags bitmask for {@code spellId}, or 0 when unset. */
-    int procFlags(int spellId) {
-        return procFlags.getOrDefault(spellId, 0);
-    }
-
-    private final Map<Integer, List<SpellInfo>> extraEffects = new HashMap<>();
     final ComboPoints combo = new ComboPoints();
     /** Spell.dbc Category / CategoryRecoveryTime (spell_template) for shared cooldowns. */
     public final SpellCategories categories = new SpellCategories();
     public final SpellRules rules = new SpellRules();
-    private final Map<Integer, Integer> procFlags = new HashMap<>();
-    private final Map<Integer, Integer> triggerSpells = new HashMap<>();
-
-    /**
-     * One spell_template row. Replaces a hand-seeded id. Effects 2 and 3 apply after effect 1
-     * when their effect id is not 0.
-     * <p>
-     * Food ({@link AuraEngine#SPELL_AURA_MOD_REGEN}): EffectAmplitude 0 → 5000 ms (HandleModRegen).
-     * Drink ({@link AuraEngine#SPELL_AURA_MOD_POWER_REGEN} amount 0 + PERIODIC_DUMMY): copy dummy
-     * amount onto the primary (spell_scripts {@code Drink} OnApply).
-     */
-    public void putTemplate(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float range,
-                            int castMs, int gcdMs, int recoveryMs, int durationMs,
-                            int effect2, int aura2, int min2, int max2,
-                            int effect3, int aura3, int min3, int max3,
-                            int procFlag, int triggerSpell) {
-        putTemplate(id, effect, aura, school, mana, minDmg, maxDmg, range, castMs, gcdMs, recoveryMs, durationMs,
-                effect2, aura2, min2, max2, effect3, aura3, min3, max3, procFlag, triggerSpell, 0, 0, 0, 0, 0, 0, -1);
-    }
-
-    public void putTemplate(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float range,
-                            int castMs, int gcdMs, int recoveryMs, int durationMs,
-                            int effect2, int aura2, int min2, int max2,
-                            int effect3, int aura3, int min3, int max3,
-                            int procFlag, int triggerSpell, int misc1, int misc2, int misc3) {
-        putTemplate(id, effect, aura, school, mana, minDmg, maxDmg, range, castMs, gcdMs, recoveryMs, durationMs,
-                effect2, aura2, min2, max2, effect3, aura3, min3, max3, procFlag, triggerSpell,
-                misc1, misc2, misc3, 0, 0, 0, -1);
-    }
-
-    public void putTemplate(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float range,
-                            int castMs, int gcdMs, int recoveryMs, int durationMs,
-                            int effect2, int aura2, int min2, int max2,
-                            int effect3, int aura3, int min3, int max3,
-                            int procFlag, int triggerSpell, int misc1, int misc2, int misc3,
-                            int amp1, int amp2, int amp3) {
-        putTemplate(id, effect, aura, school, mana, minDmg, maxDmg, range, castMs, gcdMs, recoveryMs, durationMs,
-                effect2, aura2, min2, max2, effect3, aura3, min3, max3, procFlag, triggerSpell,
-                misc1, misc2, misc3, amp1, amp2, amp3, -1);
-    }
-
-    public void putTemplate(int id, int effect, int aura, int school, int mana, int minDmg, int maxDmg, float range,
-                            int castMs, int gcdMs, int recoveryMs, int durationMs,
-                            int effect2, int aura2, int min2, int max2,
-                            int effect3, int aura3, int min3, int max3,
-                            int procFlag, int triggerSpell, int misc1, int misc2, int misc3,
-                            int amp1, int amp2, int amp3, int powerType) {
-        SpellTemplatePut.apply(spells, extraEffects, procFlags, triggerSpells, this,
-                id, effect, aura, school, mana, minDmg, maxDmg, range,
-                castMs, gcdMs, recoveryMs, durationMs,
-                effect2, aura2, min2, max2, effect3, aura3, min3, max3,
-                procFlag, triggerSpell, misc1, misc2, misc3, amp1, amp2, amp3, powerType);
-    }
-
-    void putTemplate(SpellTemplateRow row) {
-        SpellTemplatePut.apply(spells, extraEffects, procFlags, triggerSpells, this, row);
-    }
-
-    /** Prefer SQL powerType when provided (≥0); else keep a prior seed's powerType. */
-    int powerTypeForTemplate(int spellId, int powerTypeFromSql) {
-        if (powerTypeFromSql >= 0 || powerTypeFromSql == SpellPowerCost.POWER_HEALTH) {
-            return powerTypeFromSql;
-        }
-        SpellInfo prev = spells.get(spellId);
-        return prev != null ? prev.powerType() : 0;
-    }
 
     /** SPELL_AURA_* modifier catalog applied by EFFECT_APPLY_AURA. */
     public AuraEngine auras() {
         return auras;
-    }
-
-    /** Effects 2 and 3 from the spell template. Companion casts apply these after the hit. */
-    public List<SpellInfo> extraEffectsOf(int spellId) {
-        return extraEffects.get(spellId);
     }
 
     public void catalogDummy(int effectId) {
@@ -632,7 +458,7 @@ public final class SpellEngine {
         if (spellId == 0) {
             return false;
         }
-        SpellInfo sp = info(spellId);
+        SpellInfo sp = catalog.info(spellId);
         if (sp == null) {
             sendFail(send, spellId, SPELL_FAILED_ERROR, castCount);
             return false;
@@ -652,7 +478,7 @@ public final class SpellEngine {
             sendFail(send, spellId, SPELL_FAILED_OUT_OF_RANGE, castCount);
             return false;
         }
-        if (SpellFocusCheck.refuse(caster, map, requiresSpellFocus.getOrDefault(spellId, 0),
+        if (SpellFocusCheck.refuse(caster, map, catalog.requiresSpellFocus(spellId),
                 spellId, castCount, send)
                 || reagents.refuse(caster, sp, target, castCount, send, wiring.objectMgr())
                 || Harvest.refuse(this, caster, target, sp, targets, castCount, send, false) || rules.mounts.refuse(this, caster, sp, castCount, send)
@@ -680,16 +506,16 @@ public final class SpellEngine {
         BiConsumer<Integer, byte[]> startToSet = SpellCleu.sink(map, caster, target, send);
         // ON_NEXT_SWING: SetCurrentCastedSpell(CURRENT_MELEE_SPELL); cast() waits for the next mainhand swing.
         if (rules.nextSwing(spellId)) {
-            int bonus = Math.max(1, SpellMods.value(this, caster, sp, 0, (sp.minDmg + sp.maxDmg) / 2));
+            int bonus = Math.max(1, SpellMods.value(this, caster, sp, 0, (sp.minDmg() + sp.maxDmg()) / 2));
             caster.queueNextMeleeSpell(spellId, castCount, bonus);
-            startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id, castCount, 0, targets));
+            startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id(), castCount, 0, targets));
             return true;
         }
         rules.channels.interrupt(this, caster);
         rules.shots.interruptWand(this, caster, send);
         rules.shots.aim(this, caster, sp, targets);
         int castMs = rules.traits.castMs(caster, sp);
-        startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id, castCount, castMs, targets));
+        startToSet.accept(Opcodes.SMSG_SPELL_START, SpellCastPackets.encodeStart(caster.guid, sp.id(), castCount, castMs, targets));
         if (castMs > 0) {
             castBar.arm(new SpellCastBar.PendingCast(caster, map, target, sp, castCount, targets, send,
                     onFinished, new int[]{castMs, 0, castMs}, caster.x, caster.y, caster.z));
@@ -743,7 +569,7 @@ public final class SpellEngine {
 
     /** The channels of an engine without spell_template: Drain Life 689, Tame Beast 1515. */
     static boolean isChanneled(SpellInfo sp) {
-        return sp != null && (sp.id == DRAIN_LIFE || sp.id == HunterTame.TAME_BEAST);
+        return sp != null && (sp.id() == DRAIN_LIFE || sp.id() == HunterTame.TAME_BEAST);
     }
 
     /** Spell::SendChannelUpdate(0) on InterruptSpell(CURRENT_CHANNELED_SPELL). */
@@ -763,21 +589,17 @@ public final class SpellEngine {
         send.accept(Opcodes.MSG_CHANNEL_UPDATE, upd.array());
     }
 
-    public int auraInterruptFlags(int spellId) {
-        return auraInterruptFlags.getOrDefault(spellId, 0);
-    }
-
     public int apply(Unit caster, Unit target, SpellInfo sp) {
         return apply(caster, target, sp, 0L);
     }
 
     public int apply(Unit caster, Unit target, SpellInfo sp, long nowMs) {
-        if (sp == null || target == null || EffectTable.doesNothing(sp.effect)
+        if (sp == null || target == null || EffectTable.doesNothing(sp.effect())
                 || rules.immunity.stops(this, caster, target, sp)) {
             return 0;
         }
         rules.sheets.beforeEffect(caster, target, sp);
-        EffectHandler handler = EFFECTS.get(sp.effect);
+        EffectHandler handler = EFFECTS.get(sp.effect());
         if (handler != null) {
             return handler.apply(this, caster, target, rules.consumed.spent(this, caster, target, sp), nowMs);
         }
@@ -807,7 +629,7 @@ public final class SpellEngine {
     }
 
     static boolean outOfRange(Unit caster, Unit target, SpellInfo sp) {
-        return target != caster && sp.maxRange > 0 && caster.distance2d(target) > SpellMods.range(caster, sp);
+        return target != caster && sp.maxRange() > 0 && caster.distance2d(target) > SpellMods.range(caster, sp);
     }
 
     public static Unit resolve(Player caster, GameMap map, long guid) {

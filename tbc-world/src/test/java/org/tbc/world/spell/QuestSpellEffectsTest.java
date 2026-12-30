@@ -45,7 +45,7 @@ class QuestSpellEffectsTest {
     }
 
     private void land(int effect, int misc, Unit target) {
-        engine.apply(player, target, new SpellEngine.SpellInfo(1, effect, 0, 0, 0, 0, 0, 0f, misc));
+        engine.apply(player, target, new SpellInfo(1, effect, 0, 0, 0, 0, 0, 0f, misc));
     }
 
     @Test

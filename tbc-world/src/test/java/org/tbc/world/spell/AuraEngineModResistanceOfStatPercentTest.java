@@ -16,7 +16,7 @@ class AuraEngineModResistanceOfStatPercentTest {
     private static final int SCHOOL_MASK_NORMAL = 1;
     private static final int STAT_INTELLECT = 3;
 
-    private static final SpellEngine.SpellInfo RESIST_OF_STAT = new SpellEngine.SpellInfo(
+    private static final SpellInfo RESIST_OF_STAT = new SpellInfo(
             999182, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT, 0, 0, 25, 25, 0f, SCHOOL_MASK_NORMAL)
             .withMiscB(STAT_INTELLECT);
@@ -62,13 +62,13 @@ class AuraEngineModResistanceOfStatPercentTest {
         Player player = new Player();
         player.setHealth(100);
         player.setInt(UpdateFields.UNIT_FIELD_STAT3, 80);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999191, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT,
                 0, 0, 25, 25, 0f, 2).withMiscB(STAT_INTELLECT));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999192, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT,
                 0, 0, 0, 0, 0f, SCHOOL_MASK_NORMAL).withMiscB(STAT_INTELLECT));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999193, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_OF_STAT_PERCENT,
                 0, 0, 25, 25, 0f, SCHOOL_MASK_NORMAL));
         assertEquals(0, player.resistanceOfStatPercentArmorBonus());

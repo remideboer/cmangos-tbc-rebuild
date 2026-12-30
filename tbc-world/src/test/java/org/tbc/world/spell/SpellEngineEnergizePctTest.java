@@ -19,7 +19,7 @@ class SpellEngineEnergizePctTest {
         t.setHealth(50);
         t.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         t.setPower(10);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 1, SpellEngine.EFFECT_ENERGIZE_PCT, 0, 0, 0, 50, 50, 0f, 0);
         eng.apply(new Player(), t, sp);
         assertEquals(60, t.power());
@@ -33,7 +33,7 @@ class SpellEngineEnergizePctTest {
         dead.setHealth(0);
         dead.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         dead.setPower(10);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 1, SpellEngine.EFFECT_ENERGIZE_PCT, 0, 0, 0, 50, 50, 0f, 0);
         eng.apply(new Player(), dead, sp);
         assertEquals(10, dead.power());

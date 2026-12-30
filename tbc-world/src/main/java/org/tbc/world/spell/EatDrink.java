@@ -4,7 +4,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.function.BiConsumer;
 
@@ -27,7 +26,7 @@ public final class EatDrink {
                 && sp.aura() != AuraEngine.SPELL_AURA_MOD_POWER_REGEN)) {
             return false;
         }
-        return (e.auraInterruptFlags(sp.id()) & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0;
+        return (e.catalog.auraInterruptFlags(sp.id()) & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0;
     }
 
     /**

@@ -51,7 +51,7 @@ class DazeTest extends NpcScriptFixture {
     /** The foe stands east of the player. */
     @BeforeEach
     void dazed() {
-        world.spells.putTemplate(DAZED, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, 1, 0,
+        world.spells.catalog.putTemplate(DAZED, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, 1, 0,
                 -50, -50, 100f, 0, 0, 0, 4_000, SpellEngine.EFFECT_DISPEL_MECHANIC, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, MOUNTED, 0);
         foe = npc(MONSTER, 2);

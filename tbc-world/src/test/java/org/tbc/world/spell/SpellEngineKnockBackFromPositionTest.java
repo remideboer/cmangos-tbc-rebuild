@@ -25,7 +25,7 @@ class SpellEngineKnockBackFromPositionTest {
         Player target = new Player();
         target.guid = 5;
         target.relocate(10f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo blast = new SpellEngine.SpellInfo(
+        SpellInfo blast = new SpellInfo(
                 44866, SpellEngine.EFFECT_KNOCKBACK_FROM_POSITION, 0, 0, 0, 75, 75, 0f, 125);
         eng.apply(caster, target, blast);
         byte[] payload = SpellMiscPackets.encodeMoveKnockBack(target, 1);
@@ -45,7 +45,7 @@ class SpellEngineKnockBackFromPositionTest {
         Player target = new Player();
         target.guid = 5;
         target.relocate(10f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo blast = new SpellEngine.SpellInfo(
+        SpellInfo blast = new SpellInfo(
                 44866, SpellEngine.EFFECT_KNOCKBACK_FROM_POSITION, 0, 0, 0, 75, 75, 0f, 125);
         eng.apply(null, target, blast);
         assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(target, 1).length);

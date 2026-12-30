@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * m_modSpellHitChance (creature path; player UpdateSpellHitChances).
  */
 class AuraEngineModSpellHitChanceTest {
-    private static final SpellEngine.SpellInfo INSPIRING_PRESENCE = new SpellEngine.SpellInfo(
+    private static final SpellInfo INSPIRING_PRESENCE = new SpellInfo(
             SpellEngine.INSPIRING_PRESENCE, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPELL_HIT_CHANCE, 0, 0, 1, 1, 0f);
 
@@ -42,7 +42,7 @@ class AuraEngineModSpellHitChanceTest {
     void applyWhenAmountZeroShouldLeaveSpellHitChance() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999055, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_HIT_CHANCE,
                 0, 0, 0, 0, 0f));
         assertEquals(0f, player.spellHitChance());

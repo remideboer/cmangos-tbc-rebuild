@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModMeleeRangedSpeedPct → ApplyAttackTimePercentMod BASE+OFF+RANGED.
  */
 class AuraEngineModMeleeRangedHasteTest {
-    private static final SpellEngine.SpellInfo HASTE = new SpellEngine.SpellInfo(
+    private static final SpellInfo HASTE = new SpellInfo(
             999192, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MELEE_RANGED_HASTE, 0, 0, 20, 20, 0f);
 
@@ -53,7 +53,7 @@ class AuraEngineModMeleeRangedHasteTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999302, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_RANGED_HASTE,
                 0, 0, 0, 0, 0f));
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));

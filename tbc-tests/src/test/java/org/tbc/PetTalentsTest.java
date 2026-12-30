@@ -41,7 +41,7 @@ class PetTalentsTest extends NpcScriptFixture {
         p.level = LEVEL;
         world.objectMgr.creatures.put(BEAST, new CreatureTemplate(BEAST, "Cat", 1, MONSTER, 40, 1, 0, "", "", 0,
                 "", "", 0, 0, 0, 0, 1, CAT, 0, 0, 1f, 1f, 0));
-        world.spells.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BEAST, 0, 0);
         world.spells.rules.pets.put(BEAST, LEVEL, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         p.spells.add(SUMMON);
@@ -122,13 +122,13 @@ class PetTalentsTest extends NpcScriptFixture {
     }
 
     private void passive(int id, int aura, int amount, int misc, int misc2) {
-        world.spells.putTemplate(id, AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 misc2 == 0 ? 0 : AURA, misc2 == 0 ? 0 : aura, amount, amount, 0, 0, 0, 0, 0, 0, misc, misc2, 0);
         world.spells.rules.petPassives.put(CAT, id);
     }
 
     private void put(int id, int amount, int misc, int unused) {
-        world.spells.putTemplate(id, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 1, 0, amount, amount, 0f, 0, 0,
+        world.spells.catalog.putTemplate(id, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 1, 0, amount, amount, 0f, 0, 0,
                 0, 10_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {AURA, 0, 0}, new int[] {1, 0, 0},
                 new int[3]));
@@ -137,7 +137,7 @@ class PetTalentsTest extends NpcScriptFixture {
     private void talent(int of, int operation, int amount) {
         int id = TALENT + of;
         long flag = 1L << of % 40;
-        world.spells.putTemplate(id, AURA, SpellModifiers.SPELLMOD_FLAT, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, AURA, SpellModifiers.SPELLMOD_FLAT, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, operation, 0, 0);
         world.spells.rules.put(of, new SpellRules.Row(HUNTER, flag, 0, 1f, 0f, 0, 0));
         world.spells.rules.put(id, new SpellRules.Row(HUNTER, 0L, 0, 1f, 0f, 0, 0));

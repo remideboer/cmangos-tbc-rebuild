@@ -48,9 +48,9 @@ class NpcAddonTest extends NpcScriptFixture {
     @BeforeEach
     void rows() {
         world.objectMgr.creatures.put(SMITH, new CreatureTemplate(SMITH, "Smith", 100, FRIENDLY, HEALTH, 1, 0, "", "", 0));
-        world.spells.putTemplate(GLOW, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 50, 50,
+        world.spells.catalog.putTemplate(GLOW, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 50, 50,
                 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0);
-        world.spells.putTemplate(UNSEEN, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INVISIBILITY, 1, 0, 1, 1,
+        world.spells.catalog.putTemplate(UNSEEN, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INVISIBILITY, 1, 0, 1, 1,
                 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
@@ -127,7 +127,7 @@ class NpcAddonTest extends NpcScriptFixture {
     /** TP-SL34-145: a ghost that died is a ghost again after its respawn, with its aura applied once. */
     @Test
     void afterItsRespawnItLooksTheSame() {
-        world.spells.putTemplate(GHOST_LOOK, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRANSFORM, 1, 0, 1, 1,
+        world.spells.catalog.putTemplate(GHOST_LOOK, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRANSFORM, 1, 0, 1, 1,
                 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, SMITH + 1, 0, 0);
         world.objectMgr.creatures.put(SMITH + 1, new CreatureTemplate(SMITH + 1, "Ghost", GHOST, MONSTER, HEALTH, 1, 0, "",
                 "", 0));
@@ -161,7 +161,7 @@ class NpcAddonTest extends NpcScriptFixture {
     /** TP-SL34-146: the fire shield burns the one it fights, never the creature itself. */
     @Test
     void aFireShieldBurnsTheEnemyAndNotItsOwner() {
-        world.spells.putTemplate(FIRE_SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1,
+        world.spells.catalog.putTemplate(FIRE_SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1,
                 0, 0, 0, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BURN, 0, 0, 0, 3_000, 0, 0);
         world.spells.rules.noteDuration(FIRE_SHIELD, UNTIL_CANCELLED);
         spell(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20);
@@ -187,7 +187,7 @@ class NpcAddonTest extends NpcScriptFixture {
     /** TP-SL34-379: a fire shield that burned for ten minutes with nobody near strikes the newcomer at its own pace. */
     @Test
     void whatAnAuraMissedWhileNobodyWasNearIsNotMadeUpFor() {
-        world.spells.putTemplate(FIRE_SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1,
+        world.spells.catalog.putTemplate(FIRE_SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 1,
                 0, 0, 0, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BURN, 0, 0, 0, 3_000, 0, 0);
         world.spells.rules.noteDuration(FIRE_SHIELD, UNTIL_CANCELLED);
         spell(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20);

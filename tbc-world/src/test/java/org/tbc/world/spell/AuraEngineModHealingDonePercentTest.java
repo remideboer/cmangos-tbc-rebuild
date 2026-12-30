@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; product (100+amount)/100 in SpellHealingBonusDone.
  */
 class AuraEngineModHealingDonePercentTest {
-    private static final SpellEngine.SpellInfo HEAL_DONE_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEAL_DONE_PCT = new SpellInfo(
             999274, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALING_DONE_PERCENT, 0, 0, 25, 25, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModHealingDonePercentTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999275, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING_DONE_PERCENT,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.healingDonePctMultiplier(), 0.001f);

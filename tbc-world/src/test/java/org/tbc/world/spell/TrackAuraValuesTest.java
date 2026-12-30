@@ -42,7 +42,7 @@ class TrackAuraValuesTest {
     @Test
     void castWhenFindHerbsAndTrackBeastsShouldPushTheirMasks() {
         SpellEngine eng = SpellEngine.alwaysHit();
-        eng.putTemplate(FIND_HERBS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_RESOURCES,
+        eng.catalog.putTemplate(FIND_HERBS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_RESOURCES,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,

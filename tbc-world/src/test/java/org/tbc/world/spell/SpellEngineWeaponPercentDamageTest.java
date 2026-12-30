@@ -19,7 +19,7 @@ class SpellEngineWeaponPercentDamageTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(80);
-        SpellEngine.SpellInfo backstab = new SpellEngine.SpellInfo(
+        SpellInfo backstab = new SpellInfo(
                 53, SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE, 0, 0, 0, 150, 150, 5f);
         int dmg = eng.apply(caster, target, backstab);
         assertEquals(3, dmg);
@@ -32,7 +32,7 @@ class SpellEngineWeaponPercentDamageTest {
         Creature dead = new Creature();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo backstab = new SpellEngine.SpellInfo(
+        SpellInfo backstab = new SpellInfo(
                 53, SpellEngine.EFFECT_WEAPON_PERCENT_DAMAGE, 0, 0, 0, 150, 150, 5f);
         assertEquals(0, eng.apply(new Player(), dead, backstab));
         assertEquals(0, dead.health());

@@ -76,7 +76,7 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
 
     private void demon(int entry, int summon, int knows) {
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Demon", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.putTemplate(summon, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(summon, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0);
         world.spells.rules.pets.put(entry, LEVEL, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         world.spells.rules.pets.teach(entry, knows);
@@ -425,7 +425,7 @@ class OwnPetBesideCompanionTest extends NpcScriptFixture {
     }
 
     private void revivable() {
-        world.spells.putTemplate(REVIVE_PET, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 1, 0, 15, 15, 0f, 0, 10_000, 0, 0,
+        world.spells.catalog.putTemplate(REVIVE_PET, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 1, 0, 15, 15, 0f, 0, 10_000, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(REVIVE_PET);
     }

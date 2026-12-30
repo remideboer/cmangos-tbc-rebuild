@@ -241,7 +241,7 @@ class RangedCreatureTest {
     }
 
     private void spell(int id, int effect, int amount, int mana, float range) {
-        world.spells.putTemplate(id, effect, 0, 1, mana, amount, amount, range, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 1, mana, amount, amount, range, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

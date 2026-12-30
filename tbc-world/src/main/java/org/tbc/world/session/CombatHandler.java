@@ -215,7 +215,7 @@ public final class CombatHandler {
         if (Gathering.refuses(world, player, map, spellId, castCount, targets, s::send)) {
             return;
         }
-        Unit unit = world.spells.rules.scriptTargets.aim(map, player, world.spells.info(spellId),
+        Unit unit = world.spells.rules.scriptTargets.aim(map, player, world.spells.catalog.info(spellId),
                 SpellEngine.resolve(player, map, targets.unitGuid));
         int hpBefore = unit == null ? 0 : unit.health();
         boolean wasAlive = unit != null && unit.alive();
@@ -252,7 +252,7 @@ public final class CombatHandler {
         if (player == null) {
             return;
         }
-        if (unit instanceof Creature foe && ChargeMove.isCharge(world.spells.info(spellId))) {
+        if (unit instanceof Creature foe && ChargeMove.isCharge(world.spells.catalog.info(spellId))) {
             chargeAttack(s, world, foe, ChargeMove.travelMs(Math.hypot(player.x - fromX, player.y - fromY)));
         }
         if (unit instanceof Creature hit) {

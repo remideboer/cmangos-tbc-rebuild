@@ -114,7 +114,7 @@ class SpiritOfRedemptionTest extends NpcScriptFixture {
     }
 
     private void put(int id, int lastsMs, int first, int misc, int second, int misc2) {
-        world.spells.putTemplate(id, AURA, first, 1, 0, 1, 1, 0f, 0, 0, 0, lastsMs,
+        world.spells.catalog.putTemplate(id, AURA, first, 1, 0, 1, 1, 0f, 0, 0, 0, lastsMs,
                 second == 0 ? 0 : AURA, second, 1, 1, 0, 0, 0, 0, 0, 0, misc, misc2, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {AURA, AURA, 0},
                 new int[] {1, 1, 0}, new int[3]));

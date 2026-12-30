@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.tbc.world.companion.role.CompanionAbilityTags.SpellClass;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,19 +79,19 @@ class CompanionSpellClassificationTest {
     /** name, id, expected, effect1, aura1, RecoveryTime, CategoryRecoveryTime, duration ms, {effect, aura} 2-3. */
     private static Arguments row(String name, int id, SpellClass expected, int effect, int aura,
                                  int recoveryMs, int categoryRecoveryMs, int durationMs, int[]... extras) {
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(id, effect, aura, 0, 0, 1, 1, 30f, 0, 0,
+        SpellInfo sp = new SpellInfo(id, effect, aura, 0, 0, 1, 1, 30f, 0, 0,
                 0, 1_500, recoveryMs, durationMs, 0, 0, 0, 0, 0f, 0f, 0, 0);
-        List<SpellEngine.SpellInfo> rest = new ArrayList<>();
+        List<SpellInfo> rest = new ArrayList<>();
         for (int[] e : extras) {
-            rest.add(new SpellEngine.SpellInfo(id, e[0], e[1], 0, 0, 1, 1, 30f));
+            rest.add(new SpellInfo(id, e[0], e[1], 0, 0, 1, 1, 30f));
         }
         return Arguments.of(name, sp, rest, categoryRecoveryMs, expected);
     }
 
     @ParameterizedTest(name = "{0} -> {4}")
     @MethodSource("spells")
-    void classifyWhenSpellDbcRowShouldMatchTheTable(String name, SpellEngine.SpellInfo sp,
-                                                     List<SpellEngine.SpellInfo> extras, int categoryRecoveryMs,
+    void classifyWhenSpellDbcRowShouldMatchTheTable(String name, SpellInfo sp,
+                                                     List<SpellInfo> extras, int categoryRecoveryMs,
                                                      SpellClass expected) {
         assertEquals(expected, CompanionAbilityTags.classify(sp, extras, categoryRecoveryMs), name);
         assertEquals(expected == SpellClass.BUFF, CompanionAbilityTags.isBuff(sp, extras, categoryRecoveryMs), name);
@@ -98,9 +99,9 @@ class CompanionSpellClassificationTest {
 
     @Test
     void giftOfTheNaaruShouldBeAnEmergencyHealAndNeverABuff() {
-        SpellEngine.SpellInfo gift = new SpellEngine.SpellInfo(28880, SpellEngine.EFFECT_APPLY_AURA, 8, 2, 0, 10, 10,
+        SpellInfo gift = new SpellInfo(28880, SpellEngine.EFFECT_APPLY_AURA, 8, 2, 0, 10, 10,
                 40f, 0, 0, 1_500, 1_500, 180_000, 15_000, 3_000, 0, 0, 0, 0f, 0f, 0, 0);
-        SpellEngine.SpellInfo renew = new SpellEngine.SpellInfo(139, SpellEngine.EFFECT_APPLY_AURA, 8, 2, 30, 9, 9,
+        SpellInfo renew = new SpellInfo(139, SpellEngine.EFFECT_APPLY_AURA, 8, 2, 30, 9, 9,
                 40f, 0, 0, 0, 1_500, 0, 15_000, 3_000, 0, 0, 0, 0f, 0f, 0, 0);
 
         assertFalse(CompanionAbilityTags.isBuff(gift));

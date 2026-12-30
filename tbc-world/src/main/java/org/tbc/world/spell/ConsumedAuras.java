@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.Comparator;
 import java.util.List;
@@ -118,7 +117,7 @@ public final class ConsumedAuras {
         if (tick == null) {
             return sp;
         }
-        int ticks = e.info(eaten.spellId()).durationMs() / Math.max(1, eaten.amplitudeMs());
+        int ticks = e.catalog.info(eaten.spellId()).durationMs() / Math.max(1, eaten.amplitudeMs());
         int heal = target.applied.tick(tick) * ticks;
         OneTarget.drop(e, target, eaten.spellId());
         return SpellMods.withAmount(sp, heal, heal);

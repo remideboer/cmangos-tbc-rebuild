@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModTotalPercentStat → TOTAL_PCT on stats + ApplyStatPercentBuffMod (POS/NEG).
  */
 class AuraEngineModTotalStatPercentageTest {
-    private static final SpellEngine.SpellInfo TOTAL_STR = new SpellEngine.SpellInfo(
+    private static final SpellInfo TOTAL_STR = new SpellInfo(
             999137, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE, 0, 0, 10, 10, 0f, 0);
 
@@ -53,7 +53,7 @@ class AuraEngineModTotalStatPercentageTest {
         for (int i = 0; i < 5; i++) {
             player.setInt(UpdateFields.UNIT_FIELD_STAT0 + i, 100);
         }
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999138, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE,
                 0, 0, 10, 10, 0f, -1));
         for (int i = 0; i < 5; i++) {
@@ -75,11 +75,11 @@ class AuraEngineModTotalStatPercentageTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_STAT0, 100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999139, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE,
                 0, 0, 10, 10, 0f, 5));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_STAT0));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999140, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_TOTAL_STAT_PERCENTAGE,
                 0, 0, 0, 0, 0f, 0));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_STAT0));

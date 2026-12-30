@@ -22,7 +22,7 @@ class SpellEngineThreatTest {
         Creature mob = new Creature();
         mob.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         mob.setHealth(80);
-        SpellEngine.SpellInfo threat = new SpellEngine.SpellInfo(
+        SpellInfo threat = new SpellInfo(
                 1, SpellEngine.EFFECT_THREAT, 0, 0, 0, 50, 50, 0f);
         eng.apply(caster, mob, threat);
         assertEquals(50f, mob.threatManager.threatOf(caster), 0.01f);
@@ -40,7 +40,7 @@ class SpellEngineThreatTest {
         Creature dead = new Creature();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo threat = new SpellEngine.SpellInfo(
+        SpellInfo threat = new SpellInfo(
                 1, SpellEngine.EFFECT_THREAT, 0, 0, 0, 50, 50, 0f);
         eng.apply(caster, dead, threat);
         assertEquals(0f, dead.threatManager.threatOf(caster), 0.01f);

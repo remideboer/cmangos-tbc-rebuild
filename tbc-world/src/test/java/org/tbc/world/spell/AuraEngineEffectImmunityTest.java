@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineEffectImmunityTest {
     /** Immune to EFFECT_SCHOOL_DAMAGE (2) via EffectMiscValue. */
-    private static final SpellEngine.SpellInfo IMMUNE_SCHOOL_DMG = new SpellEngine.SpellInfo(
+    private static final SpellInfo IMMUNE_SCHOOL_DMG = new SpellInfo(
             999137, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_EFFECT_IMMUNITY, 0, 0, 1, 1, 0f, SpellEngine.EFFECT_SCHOOL_DAMAGE);
 
@@ -50,7 +50,7 @@ class AuraEngineEffectImmunityTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999138, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_EFFECT_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.isImmuneToEffect(0));

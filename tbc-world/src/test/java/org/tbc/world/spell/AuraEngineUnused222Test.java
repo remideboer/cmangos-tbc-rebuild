@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-SL26-354 — SPELL_AURA unused (222). CMaNGOS HandleUnused — holder only, no modifiers.
  */
 class AuraEngineUnused222Test {
-    private static final SpellEngine.SpellInfo UNUSED_222 = new SpellEngine.SpellInfo(
+    private static final SpellInfo UNUSED_222 = new SpellInfo(
             999222, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_UNUSED_222, 0, 0, 0, 0, 0f);
 

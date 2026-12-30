@@ -15,7 +15,6 @@ import org.tbc.world.map.BattlegroundMaps;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -198,7 +197,7 @@ public final class PetCare {
             return;
         }
         Creature body = PetSpells.bodyOf(owner);
-        SpellInfo eating = e.info(meal);
+        SpellInfo eating = e.catalog.info(meal);
         if (body == null || !body.alive() || eating == null || worth(body, food.entry) == 0) {
             return;
         }

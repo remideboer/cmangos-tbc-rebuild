@@ -47,7 +47,7 @@ class PowerGainTest {
     }
 
     private void cast(int spell, int amount, int power) {
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_ENERGIZE, 0, 1, 0, amount, amount, 0f, 0, 0, 60_000, 0,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_ENERGIZE, 0, 1, 0, amount, amount, 0f, 0, 0, 60_000, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, power, 0, 0);
         p.spells.add(spell);
         client.clear();

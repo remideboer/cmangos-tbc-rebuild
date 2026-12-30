@@ -92,7 +92,7 @@ public class SpellSteps {
 
     @Then("mana spent equals the Fireball cost")
     public void manaSpent() {
-        int cost = world.spells.info(SpellEngine.FIREBALL).mana();
+        int cost = world.spells.catalog.info(SpellEngine.FIREBALL).mana();
         assertEquals(cost, manaBefore - client.session().player().power());
         assertTrue(cost > 0);
     }

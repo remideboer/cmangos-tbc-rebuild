@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModIncreaseEnergyPercentTest {
     /** Synthetic +20% max energy (misc POWER_ENERGY). */
-    private static final SpellEngine.SpellInfo ENERGY_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo ENERGY_PCT = new SpellInfo(
             999132, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT, 0, 0, 20, 20, 0f, Player.POWER_ENERGY);
 
@@ -50,7 +50,7 @@ class AuraEngineModIncreaseEnergyPercentTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, 100);
-        eng.apply(p, p, new SpellEngine.SpellInfo(
+        eng.apply(p, p, new SpellInfo(
                 999131, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT,
                 0, 0, 20, 20, 0f, 99));
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4));
@@ -61,7 +61,7 @@ class AuraEngineModIncreaseEnergyPercentTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, 100);
-        eng.apply(p, p, new SpellEngine.SpellInfo(
+        eng.apply(p, p, new SpellInfo(
                 999130, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY_PERCENT,
                 0, 0, 0, 0, 0f, Player.POWER_ENERGY));
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4));

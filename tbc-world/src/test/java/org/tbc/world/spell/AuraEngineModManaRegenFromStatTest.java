@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModManaRegenFromStatTest {
     private static final int STAT_INTELLECT = 3;
     /** +30% of intellect / 500 as mana per second (misc = STAT_INTELLECT). */
-    private static final SpellEngine.SpellInfo FROM_INT = new SpellEngine.SpellInfo(
+    private static final SpellInfo FROM_INT = new SpellInfo(
             999319, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MANA_REGEN_FROM_STAT, 0, 0, 30, 30, 0f, STAT_INTELLECT);
 
@@ -69,12 +69,12 @@ class AuraEngineModManaRegenFromStatTest {
 
         Player player = mage();
         float before = player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999320, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MANA_REGEN_FROM_STAT,
                 0, 0, 0, 0, 0f, STAT_INTELLECT));
         assertEquals(before, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN), 0.001f);
 
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999321, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MANA_REGEN_FROM_STAT,
                 0, 0, 30, 30, 0f, 5));
         assertEquals(before, player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN), 0.001f);

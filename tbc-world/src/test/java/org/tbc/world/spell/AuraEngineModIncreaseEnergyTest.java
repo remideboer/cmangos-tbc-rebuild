@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseEnergy → HandleStatModifier(UNIT_MOD_POWER_START + power).
  */
 class AuraEngineModIncreaseEnergyTest {
-    private static final SpellEngine.SpellInfo VIGOR = new SpellEngine.SpellInfo(
+    private static final SpellInfo VIGOR = new SpellInfo(
             SpellEngine.VIGOR, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY,
             0, 0, 10, 10, 0f, Player.POWER_ENERGY);
 
@@ -46,12 +46,12 @@ class AuraEngineModIncreaseEnergyTest {
         auras.apply(null, VIGOR);
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, 100);
-        SpellEngine.SpellInfo bad = new SpellEngine.SpellInfo(
+        SpellInfo bad = new SpellInfo(
                 999013, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY,
                 0, 0, 5, 5, 0f, 99);
         auras.apply(p, bad);
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_MAXPOWER4));
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 999014, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_ENERGY,
                 0, 0, 0, 0, 0f, Player.POWER_ENERGY);
         auras.apply(p, zero);

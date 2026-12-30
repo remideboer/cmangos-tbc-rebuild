@@ -30,7 +30,7 @@ public final class CastSight {
     };
 
     /** 0 when the spell may go ahead. {@code target} counts only when the client aimed at it. */
-    int castError(Unit caster, Unit target, SpellEngine.SpellInfo sp, SpellCastTargets targets) {
+    int castError(Unit caster, Unit target, SpellInfo sp, SpellCastTargets targets) {
         if (SpellLosRules.ignoresLos(sp.id())) {
             return 0;
         }

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModDetectRangeTest {
     /** +10 yards aggro detect. */
-    private static final SpellEngine.SpellInfo DETECT = new SpellEngine.SpellInfo(
+    private static final SpellInfo DETECT = new SpellInfo(
             999195, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DETECT_RANGE, 0, 0, 10, 10, 0f);
 
@@ -63,7 +63,7 @@ class AuraEngineModDetectRangeTest {
 
         Creature c = new Creature();
         c.setHealth(100);
-        eng.apply(c, c, new SpellEngine.SpellInfo(
+        eng.apply(c, c, new SpellInfo(
                 999196, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DETECT_RANGE,
                 0, 0, 0, 0, 0f));
         assertEquals(0, c.detectRangeBonus());

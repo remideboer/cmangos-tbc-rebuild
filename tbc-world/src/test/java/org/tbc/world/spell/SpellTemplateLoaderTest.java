@@ -65,13 +65,13 @@ class SpellTemplateLoaderTest {
             }
             SpellEngine spells = SpellEngine.alwaysHit(SpellWiring.defaults());
             SpellTemplateLoader.load(worldDb, null, spells);
-            SpellEngine.SpellInfo fireball = spells.info(133);
+            SpellInfo fireball = spells.catalog.info(133);
             assertNotNull(fireball, "rows still reach the engine");
             assertEquals(0.428571f, fireball.bonusCoefficient(), 0.000001f);
             assertEquals(0.15f, fireball.attackPowerCoefficient(), 0.000001f);
             assertEquals(6, fireball.maxLevel());
             assertEquals(1, fireball.spellLevel());
-            SpellEngine.SpellInfo secondEffect = spells.extraEffectsOf(133).get(0);
+            SpellInfo secondEffect = spells.catalog.extraEffectsOf(133).get(0);
             assertEquals(0.25f, secondEffect.bonusCoefficient(), 0.000001f);
             assertEquals(0.05f, secondEffect.attackPowerCoefficient(), 0.000001f);
             assertTrue(SpellLosRules.ignoresLos(7164));
@@ -100,7 +100,7 @@ class SpellTemplateLoaderTest {
             }
             SpellEngine spells = SpellEngine.alwaysHit(SpellWiring.defaults());
             SpellTemplateLoader.load(worldDb, null, spells);
-            SpellEngine.SpellInfo seal = spells.info(21082);
+            SpellInfo seal = spells.catalog.info(21082);
             assertNotNull(seal, "Seal of the Crusader must survive an earlier unsigned AttributesEx2");
             assertEquals(SpellEngine.EFFECT_APPLY_AURA, seal.effect());
             assertEquals(99, seal.aura());
@@ -142,7 +142,7 @@ class SpellTemplateLoaderTest {
         hurt.setHealth(100);
         raised[0] = -1f;
         threat.land(hurt, hurt, 200, false,
-                new SpellEngine.SpellInfo(spell, SpellEngine.EFFECT_HEAL, 0, 2, 0, 200, 200, 0f));
+                new SpellInfo(spell, SpellEngine.EFFECT_HEAL, 0, 2, 0, 200, 200, 0f));
         return raised[0];
     }
 
@@ -215,11 +215,11 @@ class SpellTemplateLoaderTest {
             }
             SpellEngine spells = SpellEngine.alwaysHit();
             SpellTemplateLoader.load(worldDb, null, spells);
-            assertEquals(1, spells.info(2687).misc());
-            assertEquals(29131, spells.extraEffectsOf(2687).getFirst().misc());
-            assertEquals(46546, spells.info(698).misc());
-            assertEquals(16, spells.info(2687).costPercent());
-            assertEquals(-2, spells.info(2687).powerType());
+            assertEquals(1, spells.catalog.info(2687).misc());
+            assertEquals(29131, spells.catalog.extraEffectsOf(2687).getFirst().misc());
+            assertEquals(46546, spells.catalog.info(698).misc());
+            assertEquals(16, spells.catalog.info(2687).costPercent());
+            assertEquals(-2, spells.catalog.info(2687).powerType());
         }
     }
 
@@ -237,10 +237,10 @@ class SpellTemplateLoaderTest {
             }
             SpellEngine spells = SpellEngine.alwaysHit();
             SpellTemplateLoader.load(worldDb, null, spells);
-            assertEquals(5350, spells.info(5504).misc());
-            assertEquals(6265, spells.info(1120).misc());
-            assertEquals(17223, spells.info(21180).misc());
-            assertEquals(8, spells.info(11189).misc(), "a mask of spells is no item");
+            assertEquals(5350, spells.catalog.info(5504).misc());
+            assertEquals(6265, spells.catalog.info(1120).misc());
+            assertEquals(17223, spells.catalog.info(21180).misc());
+            assertEquals(8, spells.catalog.info(11189).misc(), "a mask of spells is no item");
         }
     }
 

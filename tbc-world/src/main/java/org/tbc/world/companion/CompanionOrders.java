@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
@@ -39,7 +40,7 @@ public final class CompanionOrders {
     /** {@code target} is what the player has selected, 0 for nothing. A spell that cannot be cast now is refused. */
     public static void give(World world, Player owner, int spell, long target) {
         Companion companion = owner.companion;
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         Creature body = companion.worldBody();
         if (sp == null || body == null) {
             return;
@@ -68,7 +69,7 @@ public final class CompanionOrders {
      * An enemy for a harmful spell. A helpful one goes to the selected friend, and to the player when an enemy or
      * nothing is selected.
      */
-    private static Unit receiver(World world, Player owner, Creature body, SpellEngine.SpellInfo sp, long target) {
+    private static Unit receiver(World world, Player owner, Creature body, SpellInfo sp, long target) {
         AuraTargets targets = world.spells.rules.auraTargets;
         if (harms(world, sp)) {
             long foe = target != 0 ? target : owner.pet.victim != 0 ? owner.pet.victim : owner.foeGuid();
@@ -87,12 +88,12 @@ public final class CompanionOrders {
 
     /** The state changed since the order, or the friend is out of range. */
     static boolean refused(World world, Player owner, int spell, Unit unit) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         Creature body = owner.companion.worldBody();
         return refusal(world, owner, sp, unit) != 0 || unit != body && body.distance2d(unit) > sp.maxRange();
     }
 
-    private static int refusal(World world, Player owner, SpellEngine.SpellInfo sp, Unit unit) {
+    private static int refusal(World world, Player owner, SpellInfo sp, Unit unit) {
         if (unit == null || harms(world, sp) && friend(owner, unit)) {
             return SpellEngine.SPELL_FAILED_BAD_TARGETS;
         }
@@ -106,7 +107,7 @@ public final class CompanionOrders {
         if (NpcCastCheck.prevented(world, owner.companion.worldBody(), sp.id())) {
             return SPELL_FAILED_SILENCED;
         }
-        if (harms(world, sp) && world.spells.missingReagent(snap, sp.id()) != 0) {
+        if (harms(world, sp) && world.spells.reagents.missing(snap, sp.id()) != 0) {
             return SpellEngine.SPELL_FAILED_REAGENTS;
         }
         int tool = CompanionTools.refusal(world, snap, sp);
@@ -128,14 +129,14 @@ public final class CompanionOrders {
         return SpellPowerCost.hasPower(snap, sp) ? 0 : SpellEngine.SPELL_FAILED_NO_POWER;
     }
 
-    private static boolean harms(World world, SpellEngine.SpellInfo sp) {
+    private static boolean harms(World world, SpellInfo sp) {
         return world.spells.rules.auraTargets.harmful(sp.id()) || TAKES.contains(sp.effect())
                 || CompanionAbilityTags.tags(sp).stream().anyMatch(HOSTILE::contains);
     }
 
-    private static boolean helps(World world, SpellEngine.SpellInfo sp) {
+    private static boolean helps(World world, SpellInfo sp) {
         return world.spells.rules.auraTargets.forFriend(sp.id())
-                || CompanionAbilityTags.classify(sp, world.spells.extraEffectsOf(sp.id()), 0)
+                || CompanionAbilityTags.classify(sp, world.spells.catalog.extraEffectsOf(sp.id()), 0)
                         != CompanionAbilityTags.SpellClass.OTHER;
     }
 

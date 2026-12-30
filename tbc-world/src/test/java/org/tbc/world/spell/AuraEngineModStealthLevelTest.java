@@ -16,7 +16,7 @@ class AuraEngineModStealthLevelTest {
     private static final int STEALTH_NORMAL = 0;
     private static final int STEALTH_TRAP = 1;
 
-    private static final SpellEngine.SpellInfo STEALTH_LVL = new SpellEngine.SpellInfo(
+    private static final SpellInfo STEALTH_LVL = new SpellInfo(
             999302, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_STEALTH_LEVEL, 0, 0, 75, 75, 0f, STEALTH_NORMAL);
 
@@ -52,11 +52,11 @@ class AuraEngineModStealthLevelTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999303, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH_LEVEL,
                 0, 0, 0, 0, 0f, STEALTH_NORMAL));
         assertEquals(0, player.stealthStrength(STEALTH_NORMAL));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999304, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH_LEVEL,
                 0, 0, 75, 75, 0f, Unit.STEALTH_TYPE_MAX));
         assertEquals(0, player.stealthStrength(STEALTH_NORMAL));

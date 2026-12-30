@@ -8,6 +8,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -90,8 +91,8 @@ class CompanionCooldownTest {
     void sharedCategoryBlocksTheOtherSpellToo() {
         World world = World.inMemory();
         instantHolyLight(world, 0);
-        SpellEngine.SpellInfo hl = world.spells.info(SpellEngine.HOLY_LIGHT);
-        world.spells.putTemplate(SECOND_HEAL, hl.effect(), hl.aura(), hl.school(), hl.mana(),
+        SpellInfo hl = world.spells.catalog.info(SpellEngine.HOLY_LIGHT);
+        world.spells.catalog.putTemplate(SECOND_HEAL, hl.effect(), hl.aura(), hl.school(), hl.mana(),
                 hl.minDmg(), hl.maxDmg(), hl.maxRange(), 0, hl.gcdMs(), 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.categories.put(SpellEngine.HOLY_LIGHT, SHARED_CATEGORY, RECOVERY_MS);
@@ -113,8 +114,8 @@ class CompanionCooldownTest {
 
     /** Holy Light as an instant heal with the given RecoveryTime (Spell.dbc layout via putTemplate). */
     private static void instantHolyLight(World world, int recoveryMs) {
-        SpellEngine.SpellInfo hl = world.spells.info(SpellEngine.HOLY_LIGHT);
-        world.spells.putTemplate(SpellEngine.HOLY_LIGHT, hl.effect(), hl.aura(), hl.school(), hl.mana(),
+        SpellInfo hl = world.spells.catalog.info(SpellEngine.HOLY_LIGHT);
+        world.spells.catalog.putTemplate(SpellEngine.HOLY_LIGHT, hl.effect(), hl.aura(), hl.school(), hl.mana(),
                 hl.minDmg(), hl.maxDmg(), hl.maxRange(), 0, hl.gcdMs(), recoveryMs, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }

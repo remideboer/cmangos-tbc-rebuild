@@ -36,7 +36,7 @@ class SkinCorpseTest {
         Player p = sink.session.player();
         p.learnSkill(Content.SKILL_SKINNING, 1, 75, 1);
         p.spells.add(SKINNING);
-        world.spells.putTemplate(SKINNING, SpellEngine.EFFECT_SKINNING, 0, 0, 0, 0, 0, 5f,
+        world.spells.catalog.putTemplate(SKINNING, SpellEngine.EFFECT_SKINNING, 0, 0, 0, 0, 0, 5f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,

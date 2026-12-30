@@ -50,9 +50,9 @@ class CurseOfDoomTest extends NpcScriptFixture {
     void learn() {
         world.objectMgr.creatures.put(DOOMGUARD, new CreatureTemplate(DOOMGUARD, "Doomguard", 1, HOSTILE, HEALTH, 1, 0,
                 "EventAI", "", 0));
-        world.spells.putTemplate(DOOMGUARD_COMES, SpellEngine.EFFECT_SUMMON, 0, 5, 0, 1, 1, 0, 0, 0, 0, 900_000,
+        world.spells.catalog.putTemplate(DOOMGUARD_COMES, SpellEngine.EFFECT_SUMMON, 0, 5, 0, 1, 1, 0, 0, 0, 0, 900_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, DOOMGUARD, 0, 0);
-        world.spells.putTemplate(DOOM, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 5, 0, 50, 50,
+        world.spells.catalog.putTemplate(DOOM, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 5, 0, 50, 50,
                 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60_000, 0, 0);
         world.spells.rules.summons.put(WILD, 0, 0);
         world.spells.rules.summons.bind(DOOMGUARD_COMES, DOOMGUARD, WILD);
@@ -87,7 +87,7 @@ class CurseOfDoomTest extends NpcScriptFixture {
 
     private Creature doomed() {
         Creature victim = npc(NEUTRAL, 5);
-        world.spells.apply(p, victim, world.spells.info(DOOM), world.nowMs());
+        world.spells.apply(p, victim, world.spells.catalog.info(DOOM), world.nowMs());
         assertTrue(victim.hasAura(DOOM));
         return victim;
     }

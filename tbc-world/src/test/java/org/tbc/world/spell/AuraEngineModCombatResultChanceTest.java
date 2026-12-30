@@ -13,11 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModCombatResultChanceTest {
     /** −10% dodge (misc = VICTIMSTATE_DODGE). */
-    private static final SpellEngine.SpellInfo LESS_DODGE = new SpellEngine.SpellInfo(
+    private static final SpellInfo LESS_DODGE = new SpellInfo(
             999248, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE,
             0, 0, -10, -10, 0f, Unit.VICTIMSTATE_DODGE);
     /** −5% parry. */
-    private static final SpellEngine.SpellInfo LESS_PARRY = new SpellEngine.SpellInfo(
+    private static final SpellInfo LESS_PARRY = new SpellInfo(
             999249, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE,
             0, 0, -5, -5, 0f, Unit.VICTIMSTATE_PARRY);
 
@@ -55,7 +55,7 @@ class AuraEngineModCombatResultChanceTest {
     void applyWhenZeroOrNullShouldNoOp() {
         new AuraEngine().apply(null, LESS_DODGE);
         Player attacker = new Player();
-        new AuraEngine().apply(attacker, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(attacker, new SpellInfo(
                 999250, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_COMBAT_RESULT_CHANCE,
                 0, 0, 0, 0, 0f, Unit.VICTIMSTATE_DODGE));
         assertEquals(0, attacker.combatResultChanceBonus(Unit.VICTIMSTATE_DODGE));

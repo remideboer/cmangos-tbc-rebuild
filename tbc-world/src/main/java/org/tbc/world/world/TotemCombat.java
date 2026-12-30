@@ -10,6 +10,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.Totems;
 
 import java.util.Comparator;
@@ -36,7 +37,7 @@ final class TotemCombat {
         var first = totem.afterSpawn;
         totem.afterSpawn = List.of();
         first.forEach(todo -> todo.accept(new CreatureCasts(world, map)));
-        SpellEngine.SpellInfo sp = totem.totemSpell == 0 || !totem.alive() ? null : world.spells.info(totem.totemSpell);
+        SpellInfo sp = totem.totemSpell == 0 || !totem.alive() ? null : world.spells.catalog.info(totem.totemSpell);
         if (sp == null) {
             return;
         }
@@ -77,13 +78,13 @@ final class TotemCombat {
     }
 
     /** One tick of the aura that a totem wears. False when that aura does its own work, as Healing Stream does. */
-    static boolean trigger(World world, GameMap map, Creature totem, SpellEngine.SpellInfo aura) {
+    static boolean trigger(World world, GameMap map, Creature totem, SpellInfo aura) {
         if (totem.totemOf == null || aura == null || aura.aura() != AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL) {
             return false;
         }
         SpellEngine spells = world.spells;
-        int spell = spells.triggerSpellId(aura.id());
-        SpellEngine.SpellInfo sp = spells.info(spell);
+        int spell = spells.catalog.triggerSpellId(aura.id());
+        SpellInfo sp = spells.catalog.info(spell);
         if (sp == null) {
             return true;
         }
@@ -100,7 +101,7 @@ final class TotemCombat {
     }
 
     /** Whoever a spell of the totem hurt, slowed or taunted fights it, and its shaman too. */
-    static void hated(World world, Creature totem, SpellEngine.SpellInfo sp, Map<Unit, NpcCast.Landed> reached) {
+    static void hated(World world, Creature totem, SpellInfo sp, Map<Unit, NpcCast.Landed> reached) {
         Player owner = KillRewardService.responsiblePlayer(world, totem);
         reached.forEach((unit, landed) -> {
             if (!(unit instanceof Creature prey) || !prey.alive() || prey == totem || prey.evading

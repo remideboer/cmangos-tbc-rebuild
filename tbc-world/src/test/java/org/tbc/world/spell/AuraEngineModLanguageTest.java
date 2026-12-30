@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModLanguageTest {
     /** Demon language misc 8 (SharedDefines LANG_DEMONIC). */
-    private static final SpellEngine.SpellInfo DEMONIC = new SpellEngine.SpellInfo(
+    private static final SpellInfo DEMONIC = new SpellInfo(
             999177, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_LANGUAGE, 0, 0, 0, 0, 0f, 8);
 
@@ -45,7 +45,7 @@ class AuraEngineModLanguageTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999178, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_LANGUAGE,
                 0, 0, 0, 0, 0f, 0));
         // LANG_UNIVERSAL 0 — aura present, override active (CMaNGOS uses miscvalue as-is).

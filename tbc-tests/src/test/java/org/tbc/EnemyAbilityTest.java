@@ -96,9 +96,9 @@ class EnemyAbilityTest extends NpcScriptFixture {
     }
 
     private static void abilities(World world) {
-        world.spells.putTemplate(STRIKE, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, BONUS, BONUS, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(STRIKE, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, BONUS, BONUS, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(SHOOT, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, BONUS, BONUS, 30f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SHOOT, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, BONUS, BONUS, 30f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.putAbility(STRIKE, new SpellRules.Ability(true, 0, 0, 0, 0, COMBAT_RANGE, 0, false));
         world.spells.rules.traits.put(SHOOT, new SpellTraits.Trait(SpellTraits.RANGED, 0x2, 0, 0));

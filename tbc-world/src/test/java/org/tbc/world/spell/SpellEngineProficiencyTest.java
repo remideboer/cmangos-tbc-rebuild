@@ -18,7 +18,7 @@ class SpellEngineProficiencyTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_PROFICIENCY));
         Player caster = new Player();
         Creature dummy = new Creature();
-        SpellEngine.SpellInfo axes = new SpellEngine.SpellInfo(
+        SpellInfo axes = new SpellInfo(
                 196, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 1, Player.ITEM_CLASS_WEAPON);
         eng.apply(caster, dummy, axes);
         assertEquals(1, caster.weaponProficiency());
@@ -34,22 +34,22 @@ class SpellEngineProficiencyTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         Creature dummy = new Creature();
-        SpellEngine.SpellInfo axes = new SpellEngine.SpellInfo(
+        SpellInfo axes = new SpellInfo(
                 196, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 1, Player.ITEM_CLASS_WEAPON);
-        SpellEngine.SpellInfo zeroMask = new SpellEngine.SpellInfo(
+        SpellInfo zeroMask = new SpellInfo(
                 196, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 0, Player.ITEM_CLASS_WEAPON);
         eng.apply(p, dummy, zeroMask);
         assertEquals(0, p.weaponProficiency());
         eng.apply(p, dummy, axes);
         eng.apply(p, dummy, axes);
         assertEquals(1, p.weaponProficiency());
-        SpellEngine.SpellInfo cloth = new SpellEngine.SpellInfo(
+        SpellInfo cloth = new SpellInfo(
                 9078, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 1, Player.ITEM_CLASS_ARMOR);
         eng.apply(p, dummy, cloth);
         assertEquals(1, p.armorProficiency());
         eng.apply(p, dummy, cloth);
         assertEquals(1, p.armorProficiency());
-        SpellEngine.SpellInfo other = new SpellEngine.SpellInfo(
+        SpellInfo other = new SpellInfo(
                 196, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 1, 0);
         eng.apply(p, dummy, other);
         assertEquals(1, p.weaponProficiency());
@@ -61,7 +61,7 @@ class SpellEngineProficiencyTest {
         SpellEngine eng = new SpellEngine();
         Creature caster = new Creature();
         Player dummy = new Player();
-        SpellEngine.SpellInfo axes = new SpellEngine.SpellInfo(
+        SpellInfo axes = new SpellInfo(
                 196, SpellEngine.EFFECT_PROFICIENCY, 0, 0, 0, 0, 0, 0f, 1, Player.ITEM_CLASS_WEAPON);
         eng.apply(caster, dummy, axes);
         assertEquals(0, dummy.weaponProficiency());

@@ -48,7 +48,7 @@ class TriggeredSpellTest extends NpcScriptFixture {
     void damageAfterTheTriggerShowsInTheCombatLog() {
         Creature foe = npc(MONSTER, 3f);
         spell(SECOND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1);
-        world.spells.putTemplate(FIRST, SpellEngine.EFFECT_TRIGGER_SPELL, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(FIRST, SpellEngine.EFFECT_TRIGGER_SPELL, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 40, 40, 0, 0, 0, 0, 0, 0, SECOND, 0, 0);
         p.spells.add(FIRST);
 
@@ -142,7 +142,7 @@ class TriggeredSpellTest extends NpcScriptFixture {
     @Test
     void anExtraEffectForTheCasterStaysWithTheCaster() {
         Creature foe = npc(MONSTER, 3f);
-        world.spells.putTemplate(FIRST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 5, 5, 100f, 0, 0, 0, 3_000,
+        world.spells.catalog.putTemplate(FIRST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 5, 5, 100f, 0, 0, 0, 3_000,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(FIRST, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_SCHOOL_DAMAGE, SpellEngine.EFFECT_APPLY_AURA, 0}, new int[] {6, 1, 0},
@@ -181,13 +181,13 @@ class TriggeredSpellTest extends NpcScriptFixture {
         int bleed = 99_505;
         int curse = 99_506;
         for (int debuff : new int[] {slow, bleed, curse}) {
-            world.spells.putTemplate(debuff, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
+            world.spells.catalog.putTemplate(debuff, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
                     debuff == bleed ? 1 : 16, 0, -5, -5, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0);
             targets(debuff, 6);
-            world.spells.apply(npc(MONSTER, 3f), p, world.spells.info(debuff), world.nowMs());
+            world.spells.apply(npc(MONSTER, 3f), p, world.spells.catalog.info(debuff), world.nowMs());
         }
         world.spells.rules.immunity.putSpell(curse, true, 0);
-        world.spells.putTemplate(SECOND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY, 1, 0, 0,
+        world.spells.catalog.putTemplate(SECOND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY, 1, 0, 0,
                 0, 0f, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 0, 0);
         targets(SECOND, 1);
         world.spells.rules.immunity.putPurge(SECOND);
@@ -212,11 +212,11 @@ class TriggeredSpellTest extends NpcScriptFixture {
         Creature foe = npc(MONSTER, 3f);
         for (int aura : new int[] {AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY,
                 AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY_MASK}) {
-            world.spells.apply(foe, p, world.spells.info(root), world.nowMs());
-            world.spells.apply(foe, p, world.spells.info(other), world.nowMs());
+            world.spells.apply(foe, p, world.spells.catalog.info(root), world.nowMs());
+            world.spells.apply(foe, p, world.spells.catalog.info(other), world.nowMs());
             assertTrue(p.rooted());
             int misc = aura == AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY ? 7 : 1 << 6;
-            world.spells.putTemplate(SECOND, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 0, 0, 0f, 0, 0, 0, 1_000,
+            world.spells.catalog.putTemplate(SECOND, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 0, 0, 0f, 0, 0, 0, 1_000,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
             world.spells.rules.immunity.putPurge(SECOND);
             first(SpellEngine.EFFECT_DUMMY, 0, SECOND);
@@ -236,7 +236,7 @@ class TriggeredSpellTest extends NpcScriptFixture {
     }
 
     private void trigger(int id, int effect, int amount, int second, int third, int aura) {
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 0,
                 SpellEngine.EFFECT_TRIGGER_SPELL, 0, 0, 0, third == 0 ? 0 : SpellEngine.EFFECT_TRIGGER_SPELL, 0, 0, 0,
                 0, 0, effect == SpellEngine.EFFECT_TRIGGER_SPELL ? second : 0, second, third);
     }

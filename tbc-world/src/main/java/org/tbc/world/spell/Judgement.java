@@ -85,8 +85,8 @@ public final class Judgement {
     private Judgement() {}
 
     /** JudgementOfCommand::OnEffectExecute: half the base damage unless the target is stunned. */
-    private static SpellEngine.SpellInfo halved(SpellEngine.SpellInfo sp) {
-        return new SpellEngine.SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(),
+    private static SpellInfo halved(SpellInfo sp) {
+        return new SpellInfo(sp.id(), sp.effect(), sp.aura(), sp.school(), sp.mana(),
                 sp.minDmg() / 2, sp.maxDmg() / 2, sp.maxRange(), sp.misc(), sp.equippedItemClass())
                 .withBonusScaling(sp.bonusCoefficient(), sp.attackPowerCoefficient(), sp.maxLevel(), sp.spellLevel());
     }
@@ -158,7 +158,7 @@ public final class Judgement {
             return 0;
         }
         int seal = sealOf(caster);
-        SpellEngine.SpellInfo judgement = seal == 0 ? null : engine.info(SEAL_TO_JUDGEMENT.get(seal));
+        SpellInfo judgement = seal == 0 ? null : engine.catalog.info(SEAL_TO_JUDGEMENT.get(seal));
         if (judgement == null) {
             return 0;
         }
@@ -183,19 +183,19 @@ public final class Judgement {
     }
 
     /** The spell that the client names in the combat log: for Judgement the one that belongs to the seal. */
-    public static SpellEngine.SpellInfo named(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
+    public static SpellInfo named(SpellEngine engine, Unit caster, SpellInfo sp) {
         int seal = isJudgement(sp.id()) ? sealOf(caster) : 0;
-        SpellEngine.SpellInfo judged = seal == 0 ? null : engine.info(SEAL_TO_JUDGEMENT.get(seal));
+        SpellInfo judged = seal == 0 ? null : engine.catalog.info(SEAL_TO_JUDGEMENT.get(seal));
         return judged == null ? sp : judged;
     }
 
-    private static int judge(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo judgement, int seal,
+    private static int judge(SpellEngine engine, Unit caster, Unit target, SpellInfo judgement, int seal,
             long nowMs) {
         int judged = judgement.id();
         if (engine.rules.triggered.shown()) {
             // A cast of its own: it is named, rolls and sets off talents under its own id.
-            JudgementAuras.sanctified(engine, caster, engine.info(seal), nowMs);
-            SpellEngine.SpellInfo worth = weighed(caster, target, judgement);
+            JudgementAuras.sanctified(engine, caster, engine.catalog.info(seal), nowMs);
+            SpellInfo worth = weighed(caster, target, judgement);
             return worth == null ? 0 : engine.rules.triggered.cast(engine, caster, target, worth, nowMs);
         }
         if (engine.rules.resists.whole(engine, caster, target, judgement)) {
@@ -205,9 +205,9 @@ public final class Judgement {
             }
             return 0;
         }
-        JudgementAuras.sanctified(engine, caster, engine.info(seal), nowMs);
+        JudgementAuras.sanctified(engine, caster, engine.catalog.info(seal), nowMs);
         if (judgement.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE) {
-            SpellEngine.SpellInfo worth = weighed(caster, target, judgement);
+            SpellInfo worth = weighed(caster, target, judgement);
             if (worth == null) {
                 return 0;
             }
@@ -227,7 +227,7 @@ public final class Judgement {
     }
 
     /** What the state of the target makes of the damage. Null: nothing to judge. */
-    private static SpellEngine.SpellInfo weighed(Unit caster, Unit target, SpellEngine.SpellInfo judgement) {
+    private static SpellInfo weighed(Unit caster, Unit target, SpellInfo judgement) {
         if (JUDGEMENT_OF_COMMAND.contains(judgement.id())
                 && (target.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_STUNNED) == 0) {
             return halved(judgement);
@@ -244,9 +244,9 @@ public final class Judgement {
 
     /** Seal of Blood and its judgement hurt the paladin for a part of what they do. */
     static void recoil(SpellEngine engine, Unit caster, int spell, int damage, org.tbc.world.map.GameMap map, long nowMs) {
-        if (damage > 0 && engine.info(spell) != null && Procs.character(caster) != null
+        if (damage > 0 && engine.catalog.info(spell) != null && Procs.character(caster) != null
                 && !(caster instanceof Player p && p.session == null)) {
-            engine.rules.enchants.land(engine, caster, map, caster, TriggeredSpells.exactly(engine.info(spell), damage), nowMs,
+            engine.rules.enchants.land(engine, caster, map, caster, TriggeredSpells.exactly(engine.catalog.info(spell), damage), nowMs,
                     Procs.wire(caster));
         }
     }

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraMirrorImage → copy caster BYTES_0, UNIT_FLAG2_CLONED, display.
  */
 class AuraEngineMirrorImageTest {
-    private static final SpellEngine.SpellInfo MIRROR = new SpellEngine.SpellInfo(
+    private static final SpellInfo MIRROR = new SpellInfo(
             999247, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MIRROR_IMAGE,
             0, 0, 0, 0, 0f);
 

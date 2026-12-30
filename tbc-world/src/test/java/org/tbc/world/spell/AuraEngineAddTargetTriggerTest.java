@@ -66,22 +66,22 @@ class AuraEngineAddTargetTriggerTest {
     @Test
     void applyAuraWhenAddTargetTriggerShouldBeCataloged() {
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER));
-        eng.putTemplate(TRIGGER_AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER,
+        eng.catalog.putTemplate(TRIGGER_AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER,
                 0, 0, 100, 100, 0f, 0, 0, 0, 30_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, TRIGGERED_BUFF);
-        eng.apply(caster, caster, eng.info(TRIGGER_AURA));
+        eng.apply(caster, caster, eng.catalog.info(TRIGGER_AURA));
         assertTrue(caster.hasAura(TRIGGER_AURA));
     }
 
     @Test
     void castWhenTargetTriggerShouldApplyEffectTriggerSpellOnHit() {
-        eng.putTemplate(TRIGGER_AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER,
+        eng.catalog.putTemplate(TRIGGER_AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER,
                 0, 0, 100, 100, 0f, 0, 0, 0, 30_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, TRIGGERED_BUFF);
-        eng.putTemplate(TRIGGERED_BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN,
+        eng.catalog.putTemplate(TRIGGERED_BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN,
                 0, 0, 0, 0, 0f, 0, 0, 0, 5_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        eng.putTemplate(HIT_SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 10, 10, 30f,
+        eng.catalog.putTemplate(HIT_SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 10, 10, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         watch(100);
-        eng.apply(caster, caster, eng.info(TRIGGER_AURA));
+        eng.apply(caster, caster, eng.catalog.info(TRIGGER_AURA));
         caster.spells.add(HIT_SPELL);
         eng.cast(caster, map, 0, HIT_SPELL, 1, unitTarget(victim.guid), this::capture);
         assertTrue(victim.hasAura(TRIGGERED_BUFF));
@@ -89,14 +89,14 @@ class AuraEngineAddTargetTriggerTest {
 
     @Test
     void castWhenChanceZeroShouldNotFireTargetTrigger() {
-        eng.putTemplate(TRIGGER_AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER,
+        eng.catalog.putTemplate(TRIGGER_AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_TARGET_TRIGGER,
                 0, 0, 0, 0, 0f, 0, 0, 0, 30_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, TRIGGERED_BUFF);
-        eng.putTemplate(TRIGGERED_BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN,
+        eng.catalog.putTemplate(TRIGGERED_BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN,
                 0, 0, 0, 0, 0f, 0, 0, 0, 5_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        eng.putTemplate(HIT_SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 10, 10, 30f,
+        eng.catalog.putTemplate(HIT_SPELL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 10, 10, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         watch(0);
-        eng.apply(caster, caster, eng.info(TRIGGER_AURA));
+        eng.apply(caster, caster, eng.catalog.info(TRIGGER_AURA));
         caster.spells.add(HIT_SPELL);
         eng.cast(caster, map, 0, HIT_SPELL, 1, unitTarget(victim.guid), this::capture);
         assertFalse(victim.hasAura(TRIGGERED_BUFF));

@@ -25,7 +25,7 @@ import org.tbc.world.pvp.Honor;
 import org.tbc.world.spell.ChargeMove;
 import org.tbc.world.spell.Rituals;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 /**
  * Effects that move somebody: teleports, charges, leaps, knockbacks, pulls and taxis, and the home that a Hearthstone

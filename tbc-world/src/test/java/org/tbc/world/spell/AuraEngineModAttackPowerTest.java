@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModAttackPower → UNIT_FIELD_ATTACK_POWER_MODS.
  */
 class AuraEngineModAttackPowerTest {
-    private static final SpellEngine.SpellInfo BATTLE_SHOUT = new SpellEngine.SpellInfo(
+    private static final SpellInfo BATTLE_SHOUT = new SpellInfo(
             SpellEngine.BATTLE_SHOUT, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACK_POWER, 0, 0, 305, 305, 0f);
     private static final int TEST_WEAPON = 999_099;
@@ -79,7 +79,7 @@ class AuraEngineModAttackPowerTest {
     void applyWhenAmountZeroShouldLeaveAttackPowerMods() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999099, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
@@ -89,7 +89,7 @@ class AuraEngineModAttackPowerTest {
     void applyWhenNegativeAmountShouldLowerAttackPowerMods() {
         AuraEngine auras = new AuraEngine();
         Player player = new Player();
-        SpellEngine.SpellInfo demo = new SpellEngine.SpellInfo(
+        SpellInfo demo = new SpellInfo(
                 999100, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER,
                 0, 0, -35, -35, 0f);
         auras.apply(player, demo);

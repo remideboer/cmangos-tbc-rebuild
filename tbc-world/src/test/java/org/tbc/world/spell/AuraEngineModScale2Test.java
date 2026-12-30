@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModScale: max(0.1, (100+61)/100 * (100+239)/100).
  */
 class AuraEngineModScale2Test {
-    private static final SpellEngine.SpellInfo SCALE_2 = new SpellEngine.SpellInfo(
+    private static final SpellInfo SCALE_2 = new SpellInfo(
             999239, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SCALE_2,
             0, 0, 50, 50, 0f);
-    private static final SpellEngine.SpellInfo SCALE_61 = new SpellEngine.SpellInfo(
+    private static final SpellInfo SCALE_61 = new SpellInfo(
             999061, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SCALE,
             0, 0, 100, 100, 0f);
 
@@ -57,7 +57,7 @@ class AuraEngineModScale2Test {
         new AuraEngine().apply(null, SCALE_2);
         new AuraEngine().unapply(null, SCALE_2);
         Creature mob = new Creature();
-        new AuraEngine().apply(mob, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(mob, new SpellInfo(
                 999240, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SCALE_2,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, mob.getFloat(UpdateFields.OBJECT_FIELD_SCALE_X), 0.001f);

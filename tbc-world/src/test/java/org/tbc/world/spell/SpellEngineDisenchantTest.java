@@ -23,7 +23,7 @@ class SpellEngineDisenchantTest {
         Item sword = new Item(7, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(7, sword);
         caster.setSpellItemTarget(sword);
-        SpellEngine.SpellInfo de = new SpellEngine.SpellInfo(
+        SpellInfo de = new SpellInfo(
                 13262, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), de);
         assertEquals(7, caster.lastDisenchantLootGuid());
@@ -39,7 +39,7 @@ class SpellEngineDisenchantTest {
     void applyDisenchantWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo de = new SpellEngine.SpellInfo(
+        SpellInfo de = new SpellInfo(
                 13262, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), de);
         assertEquals(0, caster.lastDisenchantLootGuid());

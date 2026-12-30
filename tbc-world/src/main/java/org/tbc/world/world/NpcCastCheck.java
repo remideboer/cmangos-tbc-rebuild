@@ -10,8 +10,8 @@ import org.tbc.world.map.LineOfSight;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.NpcSpellRules;
-import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellImmunity;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellLosRules;
 
 /**
@@ -46,7 +46,7 @@ public final class NpcCastCheck {
 
     /** Spell::CheckCast(false) at the end of the cast bar: the target may have moved a little out of range. */
     static CastResult finish(World world, Creature c, Unit target, int spell) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         float slack = sp == null ? 0f : Math.min(MAX_RANGE_TOLERANCE, sp.maxRange() * 0.1f);
         LineOfSight los = world.surfaces().lineOfSight();
         if (target != c && !SpellLosRules.ignoresLos(spell) && !los.canEngage(c, target)) {
@@ -57,11 +57,11 @@ public final class NpcCastCheck {
 
     /** {@code target} is in range of {@code spell}. */
     static boolean reaches(World world, Creature c, Unit target, int spell) {
-        return range(c, target, world.spells.info(spell), world.spells.rules.npc.of(spell), 0f) == CastResult.OK;
+        return range(c, target, world.spells.catalog.info(spell), world.spells.rules.npc.of(spell), 0f) == CastResult.OK;
     }
 
     private static CastResult affords(World world, Creature c, Unit target, int spell, float slack) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         if (sp == null) {
             return CastResult.OK;
         }
@@ -79,7 +79,7 @@ public final class NpcCastCheck {
     }
 
     public static boolean prevented(World world, Creature c, int spell) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         if (sp != null && world.spells.rules.interrupts.locked(c, sp, world.nowMs())) {
             return true;
         }
@@ -91,7 +91,7 @@ public final class NpcCastCheck {
     }
 
     /** Spell::GetMinMaxRange. */
-    private static CastResult range(Creature c, Unit target, SpellEngine.SpellInfo sp, NpcSpellRules.Row row,
+    private static CastResult range(Creature c, Unit target, SpellInfo sp, NpcSpellRules.Row row,
                                     float slack) {
         if (sp.maxRange() <= 0f) {
             return CastResult.OK;
@@ -114,14 +114,14 @@ public final class NpcCastCheck {
      * What casting costs in mana. Free for a creature without a mana bar: 38 casters of the database have no
      * MinLevelMana, and rage or energy of creatures is not tracked.
      */
-    static int cost(World world, Creature c, SpellEngine.SpellInfo sp) {
+    static int cost(World world, Creature c, SpellInfo sp) {
         return sp == null || sp.powerType() != POWER_MANA || c.maxPower() <= 0 ? 0
                 : world.spells.rules.npc.manaCost(sp, c.level, c.maxPower());
     }
 
     /** Only in a fight: outside it the mana is back before anybody sees it. */
     static void pay(World world, GameMap m, Creature c, int spell) {
-        int cost = cost(world, c, world.spells.info(spell));
+        int cost = cost(world, c, world.spells.catalog.info(spell));
         if (cost <= 0 || !c.inCombat) {
             return;
         }

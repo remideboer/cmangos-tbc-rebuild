@@ -23,7 +23,7 @@ class SpellEngineDurabilityDamagePctTest {
         bow.durability = 100;
         bow.maxDurability = 100;
         p.items.put(1, bow);
-        SpellEngine.SpellInfo corrupt = new SpellEngine.SpellInfo(
+        SpellInfo corrupt = new SpellInfo(
                 23436, SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT, 0, 0, 0, 100, 100, 0f,
                 Player.EQUIPMENT_SLOT_RANGED);
         eng.apply(new Player(), p, corrupt);
@@ -34,7 +34,7 @@ class SpellEngineDurabilityDamagePctTest {
     void applyDurabilityDamagePctWhenNonPlayerZeroMaxOrZeroPctShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature c = new Creature();
-        SpellEngine.SpellInfo corrupt = new SpellEngine.SpellInfo(
+        SpellInfo corrupt = new SpellInfo(
                 23436, SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT, 0, 0, 0, 100, 100, 0f,
                 Player.EQUIPMENT_SLOT_RANGED);
         assertEquals(0, eng.apply(new Player(), c, corrupt));
@@ -48,21 +48,21 @@ class SpellEngineDurabilityDamagePctTest {
         eng.apply(new Player(), p, corrupt);
         assertEquals(80, bow.durability);
         bow.maxDurability = 100;
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 23436, SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT, 0, 0, 0, 0, 0, 0f,
                 Player.EQUIPMENT_SLOT_RANGED);
         eng.apply(new Player(), p, zero);
         assertEquals(80, bow.durability);
-        SpellEngine.SpellInfo invalid = new SpellEngine.SpellInfo(
+        SpellInfo invalid = new SpellInfo(
                 23436, SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT, 0, 0, 0, 100, 100, 0f, -1);
         eng.apply(new Player(), p, invalid);
         assertEquals(80, bow.durability);
-        SpellEngine.SpellInfo pastEnd = new SpellEngine.SpellInfo(
+        SpellInfo pastEnd = new SpellInfo(
                 23436, SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT, 0, 0, 0, 100, 100, 0f,
                 Player.INVENTORY_SLOT_BAG_END);
         eng.apply(new Player(), p, pastEnd);
         assertEquals(80, bow.durability);
-        SpellEngine.SpellInfo empty = new SpellEngine.SpellInfo(
+        SpellInfo empty = new SpellInfo(
                 23436, SpellEngine.EFFECT_DURABILITY_DAMAGE_PCT, 0, 0, 0, 100, 100, 0f,
                 Player.EQUIPMENT_SLOT_OFFHAND);
         eng.apply(new Player(), p, empty);

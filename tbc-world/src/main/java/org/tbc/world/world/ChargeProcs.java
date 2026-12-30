@@ -10,7 +10,7 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.PartyMembers;
 import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.TriggeredSpells;
 
 import java.util.Comparator;
@@ -86,7 +86,7 @@ final class ChargeProcs {
     private static void jump(World world, GameMap m, Unit caster, Unit to, Unit.Aura aura, int amount) {
         SpellEngine spells = world.spells;
         SheetDiff sheet = SheetDiff.of(to);
-        SpellInfo again = TriggeredSpells.worth(spells.info(aura.spellId()), amount);
+        SpellInfo again = TriggeredSpells.worth(spells.catalog.info(aura.spellId()), amount);
         spells.apply(caster, to, again, world.nowMs());
         for (int i = 0; i < to.auras.size(); i++) {
             Unit.Aura fresh = to.auras.get(i);
@@ -103,7 +103,7 @@ final class ChargeProcs {
 
     /** The holder heals itself, so the threat is its own. The priest's bonuses are already in {@code amount}. */
     private static void heal(World world, GameMap m, Unit holder, int amount) {
-        SpellInfo heal = world.spells.info(MENDING_HEAL);
+        SpellInfo heal = world.spells.catalog.info(MENDING_HEAL);
         if (heal == null) {
             return;
         }
@@ -122,7 +122,7 @@ final class ChargeProcs {
     /** Player::GetNextRaidMemberWithLowestLifePercentage, and for Cold Stare Unit::GetNextRandomRaidMember. */
     private static Optional<Unit> next(World world, GameMap m, Unit holder, int spell, boolean mends) {
         float radius = world.spells.rules.area.radius(spell);
-        float reach = radius > 0f ? radius : world.spells.info(spell).maxRange();
+        float reach = radius > 0f ? radius : world.spells.catalog.info(spell).maxRange();
         List<Unit> able = PartyMembers.raid(holder, m).stream()
                 .filter(u -> u != holder && u.alive() && u.mapId == holder.mapId && holder.distance3d(u) <= reach)
                 .filter(u -> u.auras.stream().noneMatch(a -> kind(world, a.spellId()) == kind(world, spell)))
@@ -139,7 +139,7 @@ final class ChargeProcs {
 
     /** The aura of {@code spell} when it is one of these, else 0. */
     private static int kind(World world, int spell) {
-        SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         return sp != null && AuraEngine.initialStacks(sp.aura()) > 1 ? sp.aura() : 0;
     }
 }

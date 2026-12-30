@@ -1,6 +1,5 @@
 package org.tbc.world.combat;
 
-import java.util.Map;
 import java.util.function.BiConsumer;
 
 import org.tbc.common.WowBuffer;
@@ -19,6 +18,7 @@ import org.tbc.world.spell.CastSight;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.WandShot;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.MeleeHitService;
@@ -88,7 +88,7 @@ public final class AutoShot {
      * Arm the repeat and tell the client the toggle landed. The seeded 1-point school hit is not applied.
      * @return true when this cast was Auto Shot or the Shoot of a wand
      */
-    public static boolean begin(SpellEngine engine, Player caster, GameMap map, SpellEngine.SpellInfo sp,
+    public static boolean begin(SpellEngine engine, Player caster, GameMap map, SpellInfo sp,
             int castCount, SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished) {
         if (engine == null || caster == null || sp == null || !repeats(sp.id())) {
             return false;
@@ -371,7 +371,7 @@ public final class AutoShot {
         if (world.objectMgr != null) {
             world.objectMgr.syncEquippedWeaponAttack(gear);
         }
-        SpellEngine.SpellInfo shot = world.spells.info(wand ? WandShot.SPELL_ID : SPELL_ID);
+        SpellInfo shot = world.spells.catalog.info(wand ? WandShot.SPELL_ID : SPELL_ID);
         MeleeAbility.Hit hit;
         if (wand) {
             shot = WandShot.of(shot, gear);
@@ -475,7 +475,7 @@ public final class AutoShot {
 
     /** Projectile GO, damage log, and health, to the shooter and anyone nearby. */
     private static void publishShot(World world, Player gear, Unit from, Unit target,
-            SpellEngine.SpellInfo shot, MeleeAbility.Hit hit, BiConsumer<Integer, byte[]> send) {
+            SpellInfo shot, MeleeAbility.Hit hit, BiConsumer<Integer, byte[]> send) {
         if (shot == null) {
             return;
         }

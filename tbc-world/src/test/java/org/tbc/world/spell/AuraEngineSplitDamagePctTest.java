@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineSplitDamagePctTest {
     /** Blessing of Sacrifice–style 50% all schools (mask 127). */
-    private static final SpellEngine.SpellInfo SACRIFICE = new SpellEngine.SpellInfo(
+    private static final SpellInfo SACRIFICE = new SpellInfo(
             6940, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT, 0, 0, 50, 50, 0f, 127);
 
@@ -64,7 +64,7 @@ class AuraEngineSplitDamagePctTest {
         victim.guid = 2L;
         victim.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         victim.setHealth(100);
-        eng.apply(caster, victim, new SpellEngine.SpellInfo(
+        eng.apply(caster, victim, new SpellInfo(
                 6941, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT,
                 0, 0, 50, 50, 0f, 4));
 
@@ -109,11 +109,11 @@ class AuraEngineSplitDamagePctTest {
 
         Player target = new Player();
         target.setHealth(100);
-        eng.apply(caster, target, new SpellEngine.SpellInfo(
+        eng.apply(caster, target, new SpellInfo(
                 6942, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT,
                 0, 0, 0, 0, 0f, 127));
         assertTrue(target.splitDamagePcts().isEmpty());
-        eng.apply(caster, target, new SpellEngine.SpellInfo(
+        eng.apply(caster, target, new SpellInfo(
                 6943, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_PCT,
                 0, 0, 50, 50, 0f, 0));
         assertTrue(target.splitDamagePcts().isEmpty());

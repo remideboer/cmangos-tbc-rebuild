@@ -64,7 +64,7 @@ class CompanionClientSpellGuardTest {
         // Heal (cast time) → buff → melee on a prey.
         CompanionBehavior.tick(world, owner, 50);
         if (owner.companion.isCasting()) {
-            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+            CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.HOLY_LIGHT).castTimeMs());
         }
         owner.setHealth(200);
         CompanionBehavior.tick(world, owner, 1500);

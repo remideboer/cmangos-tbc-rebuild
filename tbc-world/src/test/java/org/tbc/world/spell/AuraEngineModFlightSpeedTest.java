@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseFlightSpeed → UpdateSpeed(MOVE_FLIGHT) unmounted GetTotalAuraModifier.
  */
 class AuraEngineModFlightSpeedTest {
-    private static final SpellEngine.SpellInfo FLIGHT = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLIGHT = new SpellInfo(
             999206, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED, 0, 0, 100, 100, 0f);
 
@@ -81,7 +81,7 @@ class AuraEngineModFlightSpeedTest {
         new AuraEngine().apply(null, FLIGHT);
         new AuraEngine().unapply(null, FLIGHT);
         Player p = new Player();
-        new AuraEngine().apply(p, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(p, new SpellInfo(
                 999313, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED,
                 0, 0, 0, 0, 0f));
         assertEquals(Unit.BASE_FLIGHT_SPEED, p.flightSpeed(), 0.001f);

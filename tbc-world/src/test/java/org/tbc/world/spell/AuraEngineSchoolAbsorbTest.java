@@ -21,12 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineSchoolAbsorbTest {
     /** Power Word: Shield–style +40 all schools (mask 127). */
-    private static final SpellEngine.SpellInfo PWS = new SpellEngine.SpellInfo(
+    private static final SpellInfo PWS = new SpellInfo(
             17, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 1, 0, 40, 40, 0f, 127);
 
     /** Fire-only absorb (mask 4). */
-    private static final SpellEngine.SpellInfo FIRE_ABSORB = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIRE_ABSORB = new SpellInfo(
             999169, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 4, 0, 20, 20, 0f, 4);
 
@@ -145,11 +145,11 @@ class AuraEngineSchoolAbsorbTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999170, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB,
                 1, 0, 0, 0, 0f, 127));
         assertTrue(player.schoolAbsorbs().isEmpty());
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999171, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB,
                 1, 0, 10, 10, 0f, 0));
         assertTrue(player.schoolAbsorbs().isEmpty());

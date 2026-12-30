@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModAoeDamageAvoidanceTest {
     /** −50% AoE damage taken (avoidance). */
-    private static final SpellEngine.SpellInfo AOE_AVOID_DMG = new SpellEngine.SpellInfo(
+    private static final SpellInfo AOE_AVOID_DMG = new SpellInfo(
             999229, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE, 0, 0, -50, -50, 0f);
 
@@ -48,7 +48,7 @@ class AuraEngineModAoeDamageAvoidanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999230, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_AOE_DAMAGE_AVOIDANCE,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.aoeDamageAvoidanceMultiplier(), 0.001f);

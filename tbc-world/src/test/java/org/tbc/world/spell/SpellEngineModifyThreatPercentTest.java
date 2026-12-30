@@ -23,7 +23,7 @@ class SpellEngineModifyThreatPercentTest {
         mob.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         mob.setHealth(80);
         mob.threatManager.add(caster, 100f);
-        SpellEngine.SpellInfo shatter = new SpellEngine.SpellInfo(
+        SpellInfo shatter = new SpellInfo(
                 32835, SpellEngine.EFFECT_MODIFY_THREAT_PERCENT, 0, 0, 0, -50, -50, 0f);
         eng.apply(caster, mob, shatter);
         assertEquals(50f, mob.threatManager.threatOf(caster), 0.01f);
@@ -37,7 +37,7 @@ class SpellEngineModifyThreatPercentTest {
         Creature mob = new Creature();
         mob.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         mob.setHealth(80);
-        SpellEngine.SpellInfo shatter = new SpellEngine.SpellInfo(
+        SpellInfo shatter = new SpellInfo(
                 32835, SpellEngine.EFFECT_MODIFY_THREAT_PERCENT, 0, 0, 0, -50, -50, 0f);
         eng.apply(caster, mob, shatter);
         assertEquals(0f, mob.threatManager.threatOf(caster), 0.01f);
@@ -46,7 +46,7 @@ class SpellEngineModifyThreatPercentTest {
         other.setHealth(50);
         eng.apply(caster, other, shatter);
         mob.threatManager.add(caster, 80f);
-        SpellEngine.SpellInfo wipe = new SpellEngine.SpellInfo(
+        SpellInfo wipe = new SpellInfo(
                 32835, SpellEngine.EFFECT_MODIFY_THREAT_PERCENT, 0, 0, 0, -101, -101, 0f);
         eng.apply(caster, mob, wipe);
         assertEquals(0f, mob.threatManager.threatOf(caster), 0.01f);

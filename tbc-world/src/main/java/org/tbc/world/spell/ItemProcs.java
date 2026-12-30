@@ -5,7 +5,6 @@ import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.ProcTriggers.Cast;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.HashSet;
 import java.util.List;
@@ -176,7 +175,7 @@ final class ItemProcs {
 
     /** Unstable Power and Restless Strength begin at their most. */
     static void begin(SpellEngine e, Unit target, int spell, long nowMs) {
-        SpellInfo power = CHARMS.containsKey(spell) ? e.info(CHARMS.get(spell)) : null;
+        SpellInfo power = CHARMS.containsKey(spell) ? e.catalog.info(CHARMS.get(spell)) : null;
         if (power == null) {
             return;
         }

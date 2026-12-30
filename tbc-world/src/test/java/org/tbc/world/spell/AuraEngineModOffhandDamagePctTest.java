@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModOffhandDamagePctTest {
     /** Synthetic +25% offhand damage (Dual Wield Specialization shape). */
-    private static final SpellEngine.SpellInfo OFFHAND_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo OFFHAND_PCT = new SpellInfo(
             999122, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT, 0, 0, 25, 25, 0f);
 
@@ -48,7 +48,7 @@ class AuraEngineModOffhandDamagePctTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE, 40f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999121, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_OFFHAND_DAMAGE_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(40f, player.getFloat(UpdateFields.UNIT_FIELD_MINOFFHANDDAMAGE), 1e-4f);

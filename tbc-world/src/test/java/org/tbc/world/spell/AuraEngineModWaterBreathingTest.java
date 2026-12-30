@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Distinct from SPELL_AURA_WATER_BREATHING (82).
  */
 class AuraEngineModWaterBreathingTest {
-    private static final SpellEngine.SpellInfo MOD_BREATH = new SpellEngine.SpellInfo(
+    private static final SpellInfo MOD_BREATH = new SpellInfo(
             999305, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_WATER_BREATHING, 0, 0, -50, -50, 0f);
 
@@ -47,7 +47,7 @@ class AuraEngineModWaterBreathingTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999306, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_WATER_BREATHING,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.waterBreathingIntervalMultiplier(), 0.001f);

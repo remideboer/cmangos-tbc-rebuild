@@ -269,7 +269,7 @@ class CreatureAnswersTest extends NpcScriptFixture {
         world.characters.save(alt);
         world.companions.summon(world, p, "Helper");
         Creature body = p.companion.worldBody();
-        world.spells.apply(body, body, world.spells.info(SHIELD));
+        world.spells.apply(body, body, world.spells.catalog.info(SHIELD));
         world.engage(foe, p);
         int before = foe.health();
         client.clear();
@@ -296,13 +296,13 @@ class CreatureAnswersTest extends NpcScriptFixture {
     }
 
     private void throwing(int id, int effect, int misc, int amount) {
-        world.spells.putTemplate(id, effect, 0, 1, 0, amount, amount, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 1, 0, amount, amount, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 misc, 0, 0);
         target(id, effect, ENEMY, 0);
     }
 
     private void lasting(int id, int aura) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 2, 0, DAMAGE, DAMAGE, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 2, 0, DAMAGE, DAMAGE, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         target(id, SpellEngine.EFFECT_APPLY_AURA, CASTER, 0);
         world.spells.rules.noteDuration(id, UNTIL_CANCELLED);

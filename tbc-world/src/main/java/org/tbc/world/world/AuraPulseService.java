@@ -11,6 +11,7 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.EatDrink;
 import org.tbc.world.spell.PeriodicAuraTicks;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.WeaponEnchants;
 
 import java.util.Collection;
@@ -104,7 +105,7 @@ public final class AuraPulseService {
         Unit[] killer = new Unit[1];
         Map<Integer, Integer> lost = new HashMap<>();
         AuraSlots.pulsePeriodic(u, now, a -> {
-            SpellEngine.SpellInfo sp = spells.info(a.spellId());
+            SpellInfo sp = spells.catalog.info(a.spellId());
             if (EatDrink.is(spells, sp)) {
                 EatDrink.accrue(u, a, sp, now, Broadcaster.nearbyAndSelfSink(m, u, GameMap.VISIBILITY));
                 return true;
@@ -125,9 +126,9 @@ public final class AuraPulseService {
             if (!CreaturePulses.trigger(world, m, caster, u, sp)) {
                 PeriodicAuraTicks.tick(spells, caster, u, sp, sink);
             }
-            var extras = spells.extraEffectsOf(a.spellId());
+            var extras = spells.catalog.extraEffectsOf(a.spellId());
             if (extras != null) {
-                for (SpellEngine.SpellInfo extra : extras) {
+                for (SpellInfo extra : extras) {
                     if (extra.amplitudeMs() > 0 && u.applied.ticks(extra)
                             && !CreaturePulses.trigger(world, m, caster, u, extra)) {
                         PeriodicAuraTicks.tick(spells, caster, u, extra, sink);

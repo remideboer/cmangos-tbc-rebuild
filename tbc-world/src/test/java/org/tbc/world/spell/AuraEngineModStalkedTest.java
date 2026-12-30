@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModStalked → UNIT_DYNFLAG_TRACK_UNIT on UNIT_DYNAMIC_FLAGS.
  */
 class AuraEngineModStalkedTest {
-    private static final SpellEngine.SpellInfo HUNTERS_MARK = new SpellEngine.SpellInfo(
+    private static final SpellInfo HUNTERS_MARK = new SpellInfo(
             SpellEngine.HUNTERS_MARK, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_STALKED, 0, 0, 0, 0, 0f);
 

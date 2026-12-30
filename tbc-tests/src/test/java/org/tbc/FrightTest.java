@@ -43,7 +43,7 @@ class FrightTest extends NpcScriptFixture {
     }
 
     private void scare(Unit who, int aura) {
-        world.spells.putTemplate(SCARE, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 1, 1, 100f, 0, 0, 0, SCARE_MS,
+        world.spells.catalog.putTemplate(SCARE, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 1, 1, 100f, 0, 0, 0, SCARE_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         client.clear();
         world.creatureCast(foe, who, SCARE);

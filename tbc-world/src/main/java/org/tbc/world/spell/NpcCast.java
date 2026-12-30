@@ -52,7 +52,7 @@ public final class NpcCast {
      * @return everyone an effect was aimed at, with the damage it did there
      */
     public static Map<Unit, Landed> apply(SpellEngine engine, GameMap map, Unit caster, Unit target, Unit foe,
-                               SpellEngine.SpellInfo sp, List<AreaTargets.Hit> hits, long nowMs) {
+                               SpellInfo sp, List<AreaTargets.Hit> hits, long nowMs) {
         GameMap before = engine.effectMap;
         engine.effectMap = map;
         AreaTargets.Point aim = engine.rules.ground.aim(engine.rules.ground.atCaster(sp.id()) ? null
@@ -81,7 +81,7 @@ public final class NpcCast {
             MeleeAbility.Hit stopped = stopped(engine, caster, target, sp);
             Landed first = stopped != null ? Landed.of(stopped) : first(engine, caster, target, sp, nowMs);
             reached.put(target, first);
-            List<SpellEngine.SpellInfo> extras = first.missed ? null : engine.extraEffectsOf(sp.id());
+            List<SpellInfo> extras = first.missed ? null : engine.catalog.extraEffectsOf(sp.id());
             for (int i = 0; extras != null && i < extras.size(); i++) {
                 Unit unit = engine.rules.auraTargets.unitFor(sp.id(), i + 1, caster, target, foe);
                 // A corpse takes no slow or stun from the blow that killed it.
@@ -114,11 +114,11 @@ public final class NpcCast {
     }
 
     /** Null when at least a part of the spell reaches {@code target}. */
-    private static MeleeAbility.Hit stopped(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    private static MeleeAbility.Hit stopped(SpellEngine engine, Unit caster, Unit target, SpellInfo sp) {
         return MeleeAbility.stopped(engine, caster, target, sp);
     }
 
-    private static Landed one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellEngine.SpellInfo sp, long nowMs) {
+    private static Landed one(SpellEngine engine, Unit caster, AreaTargets.Hit hit, SpellInfo sp, long nowMs) {
         MeleeAbility.Hit stopped = stopped(engine, caster, hit.unit(), sp);
         if (stopped != null) {
             return Landed.of(stopped);
@@ -127,8 +127,8 @@ public final class NpcCast {
         if (caster instanceof Creature && MeleeAbility.covers(engine, sp) && MeleeAbility.hurts(engine, sp, shot)) {
             return Landed.of(MeleeAbility.strike(engine, caster, shot, sp, nowMs));
         }
-        List<SpellEngine.SpellInfo> all = new ArrayList<>(List.of(sp));
-        all.addAll(Objects.requireNonNullElse(engine.extraEffectsOf(sp.id()), List.of()));
+        List<SpellInfo> all = new ArrayList<>(List.of(sp));
+        all.addAll(Objects.requireNonNullElse(engine.catalog.extraEffectsOf(sp.id()), List.of()));
         Landed done = Landed.of(0);
         for (int i = 0; i < all.size() && !done.missed; i++) {
             if ((hit.mask() & 1 << i) != 0 && hit.unit().alive()) {
@@ -140,7 +140,7 @@ public final class NpcCast {
     }
 
     /** A damage spell that does nothing at all missed, and then its other effects do nothing either. */
-    private static Landed first(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
+    private static Landed first(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         int outer = engine.lastAbsorb;
         engine.lastAbsorb = 0;
         engine.rules.resists.last(0);

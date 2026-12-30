@@ -18,7 +18,7 @@ class SpellEngineSanctuaryTest {
         Player p = new Player();
         p.inCombat = true;
         p.victim = 99L;
-        SpellEngine.SpellInfo vanish = new SpellEngine.SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f);
+        SpellInfo vanish = new SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, vanish);
         assertFalse(p.inCombat);
         assertEquals(0L, p.victim);
@@ -30,7 +30,7 @@ class SpellEngineSanctuaryTest {
         Player p = new Player();
         p.inCombat = true;
         p.victim = 7L;
-        SpellEngine.SpellInfo vanish = new SpellEngine.SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f);
+        SpellInfo vanish = new SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, null, vanish));
         assertTrue(p.inCombat);
         assertEquals(7L, p.victim);
@@ -40,7 +40,7 @@ class SpellEngineSanctuaryTest {
     void applySanctuaryOnACreatureShouldStopItsCombat() {
         Creature c = new Creature();
         c.inCombat = true;
-        new SpellEngine().apply(c, c, new SpellEngine.SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f));
+        new SpellEngine().apply(c, c, new SpellInfo(1856, SpellEngine.EFFECT_SANCTUARY, 0, 0, 0, 0, 0, 0f));
         assertFalse(c.inCombat);
     }
 }

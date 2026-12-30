@@ -18,7 +18,7 @@ class SpellEngineBindTest {
         p.mapId = 0;
         p.zoneId = 12;
         p.relocate(-9465f, 16f, 57f, 0f);
-        SpellEngine.SpellInfo bind = new SpellEngine.SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
+        SpellInfo bind = new SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, bind);
         assertEquals(-9465f, p.bindX, 0.01f);
         assertEquals(16f, p.bindY, 0.01f);
@@ -35,7 +35,7 @@ class SpellEngineBindTest {
         p.zoneId = 14;
         p.areaId = 362;
         p.relocate(315.0f, -4743.0f, 10.0f, 0f);
-        SpellEngine.SpellInfo bind = new SpellEngine.SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
+        SpellInfo bind = new SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, bind);
         assertEquals(362, p.bindZone);
         assertEquals(1, p.bindMap);
@@ -45,7 +45,7 @@ class SpellEngineBindTest {
     void applyBindWhenNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature c = new Creature();
-        SpellEngine.SpellInfo bind = new SpellEngine.SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
+        SpellInfo bind = new SpellInfo(3286, SpellEngine.EFFECT_BIND, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(new Player(), c, bind));
         Player p = new Player();
         p.bindX = 1f;

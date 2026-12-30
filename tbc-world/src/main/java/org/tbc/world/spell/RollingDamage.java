@@ -1,7 +1,6 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
  * A debuff whose ticks are worth what the blow behind it was worth, such as Ignite and Deep Wounds. A second one takes

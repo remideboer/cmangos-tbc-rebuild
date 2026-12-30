@@ -25,10 +25,10 @@ class SpellEnginePowerTypeTest {
     @Test
     void hasPowerWhenNullOrZeroCostShouldReturnTrue() {
         Player p = new Player();
-        SpellEngine.SpellInfo cost = new SpellEngine.SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f);
+        SpellInfo cost = new SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f);
         assertTrue(SpellPowerCost.hasPower(null, cost));
         assertTrue(SpellPowerCost.hasPower(p, null));
-        assertTrue(SpellPowerCost.hasPower(p, new SpellEngine.SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f)));
+        assertTrue(SpellPowerCost.hasPower(p, new SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f)));
     }
 
     @Test
@@ -36,7 +36,7 @@ class SpellEnginePowerTypeTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
         p.setRage(100);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
+        SpellInfo sp = new SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
         assertTrue(SpellPowerCost.hasPower(p, sp));
         SpellPowerCost.takePower(p, sp, null);
@@ -50,7 +50,7 @@ class SpellEnginePowerTypeTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER4, Player.POWER_ENERGY_MAX);
         p.setInt(UpdateFields.UNIT_FIELD_POWER4, 80);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(2098, 0, 0, 0, 35, 0, 0, 0f)
+        SpellInfo sp = new SpellInfo(2098, 0, 0, 0, 35, 0, 0, 0f)
                 .withPowerType(Player.POWER_ENERGY);
         assertTrue(SpellPowerCost.hasPower(p, sp));
         assertEquals(80, SpellPowerCost.currentPower(p, Player.POWER_ENERGY));
@@ -67,7 +67,7 @@ class SpellEnginePowerTypeTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(133, 0, 0, 0, 30, 0, 0, 0f);
+        SpellInfo sp = new SpellInfo(133, 0, 0, 0, 30, 0, 0, 0f);
         Map<Integer, byte[]> last = new HashMap<>();
         SpellPowerCost.takePower(p, sp, last::put);
         assertEquals(70, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
@@ -85,7 +85,7 @@ class SpellEnginePowerTypeTest {
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
         p.setRage(50);
         session.setHeroPowerAddonEnabled(true);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
+        SpellInfo sp = new SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
         SpellPowerCost.takePower(p, sp, sink::send);
         assertEquals(40, p.rage());
@@ -101,7 +101,7 @@ class SpellEnginePowerTypeTest {
         p.session = null;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, Player.POWER_RAGE_MAX);
         p.setRage(50);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
+        SpellInfo sp = new SpellInfo(6673, 0, 0, 0, 10, 0, 0, 0f)
                 .withPowerType(Player.POWER_RAGE);
         SpellPowerCost.takePower(p, sp, (op, pl) -> {
         });
@@ -112,19 +112,19 @@ class SpellEnginePowerTypeTest {
     void takePowerWhenNullOrZeroCostShouldNoOp() {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 100);
-        SpellPowerCost.takePower(null, new SpellEngine.SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f), null);
+        SpellPowerCost.takePower(null, new SpellInfo(1, 0, 0, 0, 10, 0, 0, 0f), null);
         SpellPowerCost.takePower(p, null, null);
-        SpellPowerCost.takePower(p, new SpellEngine.SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f), null);
+        SpellPowerCost.takePower(p, new SpellInfo(1, 0, 0, 0, 0, 0, 0, 0f), null);
         assertEquals(100, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
     }
 
     @Test
     void powerTypeForTemplateShouldPreferSqlElseKeepSeed() {
         SpellEngine eng = new SpellEngine();
-        assertEquals(7, eng.powerTypeForTemplate(999_001, 7));
-        assertEquals(0, eng.powerTypeForTemplate(999_001, -1));
+        assertEquals(7, eng.catalog.powerTypeForTemplate(999_001, 7));
+        assertEquals(0, eng.catalog.powerTypeForTemplate(999_001, -1));
         // Seeded Heroic Strike keeps POWER_RAGE when SQL omits powerType (−1).
-        assertEquals(Player.POWER_RAGE, eng.powerTypeForTemplate(SpellEngine.HEROIC_STRIKE, -1));
+        assertEquals(Player.POWER_RAGE, eng.catalog.powerTypeForTemplate(SpellEngine.HEROIC_STRIKE, -1));
     }
 
     private static final class Sink implements PacketSink {

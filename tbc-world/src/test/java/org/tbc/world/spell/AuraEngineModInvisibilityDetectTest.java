@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleInvisibilityDetect → SetInvisibilityDetectMask + AddInvisibilityDetectValue.
  */
 class AuraEngineModInvisibilityDetectTest {
-    private static final SpellEngine.SpellInfo DETECT_INVIS = new SpellEngine.SpellInfo(
+    private static final SpellInfo DETECT_INVIS = new SpellInfo(
             132, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INVISIBILITY_DETECTION, 0, 0, 30, 30, 0f,
             Unit.INVISIBILITY_TRAP);

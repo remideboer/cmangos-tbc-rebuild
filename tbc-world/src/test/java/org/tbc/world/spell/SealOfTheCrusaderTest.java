@@ -19,7 +19,7 @@ class SealOfTheCrusaderTest {
     @Test
     void castRankOneShouldBalanceMainhandDamageUntilSealIsRemoved() {
         SpellEngine spells = new SpellEngine();
-        spells.putTemplate(SEAL_OF_THE_CRUSADER,
+        spells.catalog.putTemplate(SEAL_OF_THE_CRUSADER,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER,
                 2, 0, 36, 36, 0f, 0, 1500, 0, 30_000,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKSPEED, 40, 40,

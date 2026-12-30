@@ -22,6 +22,7 @@ import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.PlayerSummons;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -219,7 +220,7 @@ public final class StockPets {
             }
             for (Unit friend : world.spells.rules.auraTargets.onlyCaster(spell) ? List.of(body) : friends(owner, body)) {
                 if (friend.alive() && !friend.hasAura(spell)
-                        && world.spells.rules.stacking.improves(world.spells, body, friend, world.spells.info(spell))
+                        && world.spells.rules.stacking.improves(world.spells, body, friend, world.spells.catalog.info(spell))
                         && check(world, body, friend, pet, spell) == 0) {
                     start(world, map, owner, pet, body, friend == body ? new SpellCastTargets()
                             : SpellCastTargets.unit(friend.guid), spell);
@@ -239,13 +240,13 @@ public final class StockPets {
     }
 
     private static boolean isBuff(World world, int spell) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         return sp != null && (sp.effect() == SpellEngine.EFFECT_APPLY_AURA
                 || sp.effect() == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) && world.spells.rules.auraTargets.positive(spell);
     }
 
     private static boolean forEnemies(World world, int spell) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         return sp != null && (sp.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE || sp.effect() == SpellEngine.EFFECT_THREAT
                 || !world.spells.rules.auraTargets.positive(spell));
     }
@@ -284,7 +285,7 @@ public final class StockPets {
         if (body.casting != null || world.nowMs() < Math.max(pet.globalUntilMs, pet.readyAt.getOrDefault(spell, 0L))) {
             return SpellEngine.SPELL_FAILED_NOT_READY;
         }
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         if (cost(world, body, sp) > body.getInt(UpdateFields.UNIT_FIELD_POWER1 + sp.powerType())) {
             return SpellEngine.SPELL_FAILED_NO_POWER;
         }
@@ -295,14 +296,14 @@ public final class StockPets {
                 && world.surfaces().lineOfSight().canEngage(body, target) ? 0 : SpellEngine.SPELL_FAILED_OUT_OF_RANGE;
     }
 
-    private static int cost(World world, Creature body, SpellEngine.SpellInfo sp) {
+    private static int cost(World world, Creature body, SpellInfo sp) {
         int all = body.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1 + sp.powerType());
         return all <= 0 ? 0 : world.spells.rules.npc.manaCost(sp, body.level, all);
     }
 
     private static void start(World world, GameMap map, Player owner, Pet pet, Creature body, SpellCastTargets targets,
             int spell) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         pet.globalUntilMs = world.nowMs() + sp.gcdMs();
         if (sp.castTimeMs() <= 0) {
             finish(world, map, owner, pet, body, targets, spell, true);
@@ -344,7 +345,7 @@ public final class StockPets {
 
     private static void finish(World world, GameMap map, Player owner, Pet pet, Creature body, SpellCastTargets targets,
             int spell, boolean instant) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         if (!isBuff(world, spell)) {
             world.spells.rules.petSpells.attacks(world.spells, body, (op, payload) -> Broadcaster.nearby(map, body,
                     GameMap.VISIBILITY, op, payload));

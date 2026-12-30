@@ -53,11 +53,11 @@ public final class PersistedAuraRestore {
             }
             target.auras.add(a);
             target.applied.begin(a.spellId());
-            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            SpellInfo sp = eng.catalog.info(a.spellId());
             boolean own = a.casterGuid() == target.guid;
             if (sp != null) {
                 AuraModifiers.restore(eng, target, sp, own);
-                List<SpellEngine.SpellInfo> extras = eng.extraEffectsOf(a.spellId());
+                List<SpellInfo> extras = eng.catalog.extraEffectsOf(a.spellId());
                 if (extras != null) {
                     for (int i = 0; i < extras.size(); i++) {
                         if (eng.rules.auraTargets.reaches(a.spellId(), i + 1, a.casterGuid() == target.guid)) {

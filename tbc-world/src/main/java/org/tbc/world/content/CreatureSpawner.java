@@ -8,6 +8,7 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -201,7 +202,7 @@ final class CreatureSpawner {
         c.eventAi.onSpawned(c, new EventAi.SpellCast() {
             @Override
             public void cast(Creature cr, Unit t, int spellId) {
-                SpellEngine.SpellInfo info = eventAiSpells.info(spellId);
+                SpellInfo info = eventAiSpells.catalog.info(spellId);
                 if (info != null) {
                     eventAiSpells.apply(cr, t == null ? cr : t, info, 0L);
                 } else if (t == null || t == cr) {

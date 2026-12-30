@@ -21,7 +21,7 @@ class SpellEngineWeaponTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_WEAPON));
         Player p = new Player();
         p.spells.add(196);
-        SpellEngine.SpellInfo axes = new SpellEngine.SpellInfo(
+        SpellInfo axes = new SpellInfo(
                 196, SpellEngine.EFFECT_WEAPON, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, axes));
         assertFalse(p.hasSkill(SKILL_AXES));

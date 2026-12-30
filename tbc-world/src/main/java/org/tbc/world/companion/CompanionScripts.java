@@ -7,7 +7,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.CompanionBlows;
 import org.tbc.world.world.World;
 
@@ -19,7 +19,7 @@ final class CompanionScripts {
     }
 
     /** False when {@code sp} has more to it than a script. */
-    static boolean finish(World world, Player owner, Creature body, Unit target, SpellEngine.SpellInfo sp,
+    static boolean finish(World world, Player owner, Creature body, Unit target, SpellInfo sp,
             BiConsumer<Integer, byte[]> send) {
         if (!DummySpells.only(sp)) {
             return false;
@@ -35,7 +35,7 @@ final class CompanionScripts {
             CompanionBlows.script(world, owner, body, foe, sp, script);
         } else {
             script.run();
-            CompanionChannel.startOnItself(world, body, world.spells.info(DummySpells.channelOf(sp.id())));
+            CompanionChannel.startOnItself(world, body, world.spells.catalog.info(DummySpells.channelOf(sp.id())));
         }
         return true;
     }

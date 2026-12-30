@@ -54,7 +54,7 @@ class DotCorpseDeathTest {
         c.motion.moveChase(watcher);
         world.map(0, 0).add(c);
 
-        world.spells.putTemplate(DOT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
+        world.spells.catalog.putTemplate(DOT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
                 0, 0, 50, 50, 30f,
                 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

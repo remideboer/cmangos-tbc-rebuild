@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.dbscript.AreaSpells;
 import org.tbc.world.dbscript.Condition;
-import org.tbc.world.entity.Player;
 import org.tbc.world.map.AreaTable;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AuraEngine;
@@ -148,7 +147,7 @@ class AreaSpellsTest extends NpcScriptFixture {
     /** TP-SL34-759: the Spectral Essence is a trinket that shows the dead of Caer Darrow, and only there. */
     @Test
     void aWornTrinketShouldGiveItsBuffInItsArea() {
-        world.spells.putTemplate(VISIONS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INVISIBILITY_DETECTION,
+        world.spells.catalog.putTemplate(VISIONS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INVISIBILITY_DETECTION,
                 1, 0, 1_000, 1_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0);
         areas.putArea(VISIONS, HERE);
         p.gear.spells.add(VISIONS);

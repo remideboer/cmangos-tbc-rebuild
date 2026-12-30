@@ -7,7 +7,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -66,9 +65,9 @@ final class ProcDamage {
 
     private static SpellInfo effect(SpellEngine e, int spell, int index) {
         if (index == 0) {
-            return e.info(spell);
+            return e.catalog.info(spell);
         }
-        List<SpellInfo> extras = e.extraEffectsOf(spell);
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(spell);
         return extras == null || extras.size() < index ? null : extras.get(index - 1);
     }
 }

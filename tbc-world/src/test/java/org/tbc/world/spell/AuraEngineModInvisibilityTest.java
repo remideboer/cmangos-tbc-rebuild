@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleInvisibility → PLAYER_FIELD_BYTES2 glow byte PLAYER_FIELD_BYTE2_INVISIBILITY_GLOW.
  */
 class AuraEngineModInvisibilityTest {
-    private static final SpellEngine.SpellInfo INVIS = new SpellEngine.SpellInfo(
+    private static final SpellInfo INVIS = new SpellInfo(
             SpellEngine.SPELL_INVISIBILITY, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INVISIBILITY, 0, 0, 199, 199, 0f);
 

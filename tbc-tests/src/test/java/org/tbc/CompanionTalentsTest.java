@@ -44,7 +44,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
 
     @BeforeEach
     void bolt() {
-        world.spells.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 200, 200, 100f, 3_000, 0, 0, 0,
+        world.spells.catalog.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 200, 200, 100f, 3_000, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.traits.put(BOLT, new SpellTraits.Trait(MAGIC, 0, 0, 0));
         foe = npc(MONSTER, 3);
@@ -180,7 +180,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
     }
 
     private int castMs() {
-        return world.spells.rules.traits.castMs(body, world.spells.info(BOLT));
+        return world.spells.rules.traits.castMs(body, world.spells.catalog.info(BOLT));
     }
 
     /** TP-SL34-877: Unleashed Rage and Mental Quickness: what a talent makes of attack power counts for a Battle Shout too. */
@@ -244,7 +244,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
 
     private void buff(int aura, int misc, int amount) {
         effect(BUFF, aura, misc, amount);
-        world.spells.apply(body, body, world.spells.info(BUFF), world.nowMs());
+        world.spells.apply(body, body, world.spells.catalog.info(BUFF), world.nowMs());
         CompanionBehavior.tick(world, p, 50);
         CompanionBehavior.tick(world, p, 50);
     }
@@ -256,7 +256,7 @@ class CompanionTalentsTest extends NpcScriptFixture {
     }
 
     private void effect(int id, int aura, int misc, int amount) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 600_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 600_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 

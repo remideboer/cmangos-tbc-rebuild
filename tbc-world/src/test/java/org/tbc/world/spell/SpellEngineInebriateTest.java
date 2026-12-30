@@ -16,7 +16,7 @@ class SpellEngineInebriateTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_INEBRIATE));
         Player p = new Player();
-        SpellEngine.SpellInfo grog = new SpellEngine.SpellInfo(
+        SpellInfo grog = new SpellInfo(
                 22789, SpellEngine.EFFECT_INEBRIATE, 0, 0, 0, 1, 1, 0f);
         eng.apply(p, p, grog);
         assertEquals(256, p.drunkValue());
@@ -32,11 +32,11 @@ class SpellEngineInebriateTest {
     void applyInebriateWhenNonPlayerOrZeroShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature c = new Creature();
-        SpellEngine.SpellInfo grog = new SpellEngine.SpellInfo(
+        SpellInfo grog = new SpellInfo(
                 22789, SpellEngine.EFFECT_INEBRIATE, 0, 0, 0, 1, 1, 0f);
         eng.apply(new Player(), c, grog);
         Player p = new Player();
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 22789, SpellEngine.EFFECT_INEBRIATE, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, zero);
         assertEquals(0, p.drunkValue());

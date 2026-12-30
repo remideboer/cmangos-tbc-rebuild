@@ -4,6 +4,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -17,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 class CompanionHealPolicyTest {
 
     /** Holy Light–shaped: mana 35, heal 42–51 → expected 46. */
-    private static final SpellEngine.SpellInfo HEAL =
-            new SpellEngine.SpellInfo(635, SpellEngine.EFFECT_HEAL, 0, 2, 35, 42, 51, 40f);
+    private static final SpellInfo HEAL =
+            new SpellInfo(635, SpellEngine.EFFECT_HEAL, 0, 2, 35, 42, 51, 40f);
 
     @Test
     void decideWhenOocFivePercentMissingNoHostilesShouldSkip() {

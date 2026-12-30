@@ -16,7 +16,6 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellImmunity;
 import org.tbc.world.spell.SpellInterrupts;
 import org.tbc.world.spell.SpellRules;
 
@@ -69,7 +68,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
 
     @BeforeEach
     void spells() {
-        world.spells.putTemplate(EXECUTE, DUMMY, 0, 1, COST, 900, 900, 30f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(EXECUTE, DUMMY, 0, 1, COST, 900, 900, 30f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, Player.POWER_RAGE);
         world.spells.rules.auraTargets.put(EXECUTE, new AuraTargets.Row(0, 0, 0, new int[] {DUMMY, 0, 0},
                 new int[] {FOE, 0, 0}, new int[3]));
@@ -255,7 +254,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
     void cannibalizeOfACompanionIsAChannelThatABlowEnds() {
         summon(Player.CLASS_WARLOCK, CANNIBALIZE, 0);
         put(CANNIBALIZE, DUMMY, 0, 1, SELF, 0);
-        world.spells.putTemplate(FEAST, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(FEAST, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2_000, 0, 0);
         world.spells.rules.noteChannel(FEAST, 0x40);
         world.spells.rules.channels.put(FEAST, 0x3C0E, SELF);
@@ -281,7 +280,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
         fight(200);
         assertTrue(body.hasAura(FEAST));
         Creature other = npc(MONSTER, 4);
-        world.spells.apply(other, body, world.spells.info(BOLT), world.nowMs());
+        world.spells.apply(other, body, world.spells.catalog.info(BOLT), world.nowMs());
         fight(100);
         assertEquals(0, client.valuesField(body.guid, UpdateFields.UNIT_CHANNEL_SPELL));
         assertFalse(body.hasAura(FEAST));
@@ -422,7 +421,7 @@ class CompanionScriptsTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int amount, int target, int recoveryMs) {
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 30f, 0, 0, recoveryMs, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 30f, 0, 0, recoveryMs, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

@@ -21,7 +21,7 @@ class SpellEngineDefenseTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_DEFENSE));
         Player p = new Player();
         p.spells.add(204);
-        SpellEngine.SpellInfo defense = new SpellEngine.SpellInfo(
+        SpellInfo defense = new SpellInfo(
                 204, SpellEngine.EFFECT_DEFENSE, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, defense));
         assertFalse(p.hasSkill(SKILL_DEFENSE));

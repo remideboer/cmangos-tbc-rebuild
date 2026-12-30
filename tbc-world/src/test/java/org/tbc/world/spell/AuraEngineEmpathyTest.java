@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraEmpathy → UNIT_DYNFLAG_SPECIALINFO (player / beast).
  */
 class AuraEngineEmpathyTest {
-    private static final SpellEngine.SpellInfo EMPATHY = new SpellEngine.SpellInfo(
+    private static final SpellInfo EMPATHY = new SpellInfo(
             999121, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_EMPATHY, 0, 0, 0, 0, 0f);
 

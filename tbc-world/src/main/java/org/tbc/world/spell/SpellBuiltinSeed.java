@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ClassScripts;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.training.TravelDonkey;
 
 import java.util.List;
@@ -17,7 +16,7 @@ import static org.tbc.world.spell.SpellEngine.*;
  *
  * <p>Changes when: a test or an own feature needs a spell that is not in {@code spell_template}. Rows from the
  * database take their place.
- * <p>Works with: {@link SpellEngine} (fills its catalog with them), {@code HeroClassUnlock}, {@link TravelDonkey} and
+ * <p>Works with: {@link SpellCatalog} (starts with them), {@code HeroClassUnlock}, {@link TravelDonkey} and
  * {@code CasterArmorPolicy} (own features with a spell).
  */
 final class SpellBuiltinSeed {

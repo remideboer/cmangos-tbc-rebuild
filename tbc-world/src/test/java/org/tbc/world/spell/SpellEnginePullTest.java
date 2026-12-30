@@ -21,7 +21,7 @@ class SpellEnginePullTest {
         rogue.relocate(0f, 0f, 0f, 0f);
         Creature mob = new Creature();
         mob.relocate(10f, 5f, 0f, 1f);
-        SpellEngine.SpellInfo distractMove = new SpellEngine.SpellInfo(
+        SpellInfo distractMove = new SpellInfo(
                 15051, SpellEngine.EFFECT_PULL, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(rogue, mob, distractMove));
         assertEquals(10f, mob.x, 0.001f);

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; Player::GiveXP GetAurasByType product.
  */
 class AuraEngineModXpPctTest {
-    private static final SpellEngine.SpellInfo XP_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo XP_PCT = new SpellInfo(
             999200, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_XP_PCT, 0, 0, 25, 25, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModXpPctTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999307, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_XP_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.xpPctBonus());

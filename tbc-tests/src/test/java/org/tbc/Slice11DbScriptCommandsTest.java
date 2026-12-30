@@ -450,7 +450,7 @@ class Slice11DbScriptCommandsTest {
     }
 
     private void template(int id, int effect, int misc) {
-        world.spells.putTemplate(id, effect, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 

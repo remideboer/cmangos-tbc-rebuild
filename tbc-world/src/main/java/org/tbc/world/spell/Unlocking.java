@@ -19,7 +19,7 @@ public final class Unlocking {
 
     public static void finished(World world, GameMap map, Player p, SpellCastTargets targets, int spellId,
                                 BiConsumer<Integer, byte[]> send) {
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         if (!Locks.opens(sp)) {
             Harvest.finished(world, map, p, targets, sp, send);
             return;

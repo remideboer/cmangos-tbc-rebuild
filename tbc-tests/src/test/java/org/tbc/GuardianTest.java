@@ -27,7 +27,7 @@ class GuardianTest extends NpcScriptFixture {
     void allies() {
         world.objectMgr.creatures.put(BLACKGUARD, new CreatureTemplate(BLACKGUARD, "Defias Blackguard", 1, BYSTANDER,
                 500, 18, 0, "", "", 0));
-        world.spells.putTemplate(ALLIES, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 2, 2, 0f, 0, 0, 0, 300_000,
+        world.spells.catalog.putTemplate(ALLIES, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 2, 2, 0f, 0, 0, 0, 300_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BLACKGUARD, 0, 0, 0, 0, 0, 0);
         world.spells.rules.summons.put(GUARDIAN, 1, 2);
         world.spells.rules.summons.put(WILD, 0, 0);

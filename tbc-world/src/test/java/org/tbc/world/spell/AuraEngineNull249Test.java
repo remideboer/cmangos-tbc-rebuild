@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-SL26-362 — SPELL_AURA 249 (NULL). CMaNGOS HandleNULL — catalog holder only.
  */
 class AuraEngineNull249Test {
-    private static final SpellEngine.SpellInfo NULL_249 = new SpellEngine.SpellInfo(
+    private static final SpellInfo NULL_249 = new SpellInfo(
             999249, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_NULL_249, 0, 0, 0, 0, 0f);
 

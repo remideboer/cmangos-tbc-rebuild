@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModPowerCostSchoolPctTest {
     /** Frost school bit 4 → mask 16. Amount −1 → float −0.01. */
-    private static final SpellEngine.SpellInfo SERENITY_FROST = new SpellEngine.SpellInfo(
+    private static final SpellInfo SERENITY_FROST = new SpellInfo(
             SpellEngine.NETHER_PORTAL_SERENITY, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT, 0, 0, -1, -1, 0f, 16);
 
@@ -45,7 +45,7 @@ class AuraEngineModPowerCostSchoolPctTest {
     void applyWhenAmountZeroShouldLeaveMultipliers() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999072, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
                 0, 0, 0, 0, 0f, 16));
         assertEquals(0f, player.getFloat(UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + 4), 1e-6f);
@@ -55,7 +55,7 @@ class AuraEngineModPowerCostSchoolPctTest {
     void applyWhenMaskZeroShouldLeaveMultipliers() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999075, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT,
                 0, 0, -1, -1, 0f, 0));
         assertEquals(0f, player.getFloat(UpdateFields.UNIT_FIELD_POWER_COST_MULTIPLIER + 4), 1e-6f);

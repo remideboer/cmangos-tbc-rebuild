@@ -17,7 +17,7 @@ class AuraEngineModRatingTest {
     private static final int CR_HIT_MELEE = 5;
     private static final int RATING_MASK_HIT_MELEE = 1 << CR_HIT_MELEE;
 
-    private static final SpellEngine.SpellInfo RATING = new SpellEngine.SpellInfo(
+    private static final SpellInfo RATING = new SpellInfo(
             999189, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RATING, 0, 0, 10, 10, 0f, RATING_MASK_HIT_MELEE);
 
@@ -56,10 +56,10 @@ class AuraEngineModRatingTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999297, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RATING,
                 0, 0, 0, 0, 0f, RATING_MASK_HIT_MELEE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999298, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RATING,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_COMBAT_RATING_1 + CR_HIT_MELEE));

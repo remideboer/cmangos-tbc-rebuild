@@ -18,7 +18,7 @@ class SpellEngineLearnPetSpellTest {
         Player caster = new Player();
         caster.pet = new Pet();
         caster.pet.summoned = true;
-        SpellEngine.SpellInfo teach = new SpellEngine.SpellInfo(
+        SpellInfo teach = new SpellInfo(
                 2949, SpellEngine.EFFECT_LEARN_PET_SPELL, 0, 0, 0, 0, 0, 0f, 2947);
         eng.apply(caster, new Creature(), teach);
         assertTrue(caster.pet.spells.contains(2947));
@@ -28,7 +28,7 @@ class SpellEngineLearnPetSpellTest {
     void applyLearnPetSpellWhenMissingDeadOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo teach = new SpellEngine.SpellInfo(
+        SpellInfo teach = new SpellInfo(
                 2949, SpellEngine.EFFECT_LEARN_PET_SPELL, 0, 0, 0, 0, 0, 0f, 2947);
         eng.apply(caster, new Creature(), teach);
         Pet dead = new Pet();

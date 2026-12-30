@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModThreatTest {
     /** Blessing of Salvation-style −30% all schools (mask 127). */
-    private static final SpellEngine.SpellInfo SALVATION = new SpellEngine.SpellInfo(
+    private static final SpellInfo SALVATION = new SpellInfo(
             1038, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_THREAT, 0, 0, -30, -30, 0f, 127);
 
@@ -54,11 +54,11 @@ class AuraEngineModThreatTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999010, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_THREAT,
                 0, 0, 0, 0, 0f, 127));
         assertEquals(1.0f, player.threatModifier(0), 0.001f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999011, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_THREAT,
                 0, 0, -30, -30, 0f, 0));
         assertEquals(1.0f, player.threatModifier(0), 0.001f);

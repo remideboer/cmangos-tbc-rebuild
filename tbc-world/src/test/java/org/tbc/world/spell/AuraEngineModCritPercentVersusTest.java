@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModCritPercentVersusTest {
     private static final int BEAST_MASK = 1;
 
-    private static final SpellEngine.SpellInfo CRIT_VERSUS = new SpellEngine.SpellInfo(
+    private static final SpellInfo CRIT_VERSUS = new SpellInfo(
             999321, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT_VERSUS, 0, 0, 15, 15, 0f, BEAST_MASK);
 
@@ -49,10 +49,10 @@ class AuraEngineModCritPercentVersusTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999322, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT_VERSUS,
                 0, 0, 0, 0, 0f, BEAST_MASK));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999323, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT_VERSUS,
                 0, 0, 15, 15, 0f, 0));
         assertEquals(0, player.critPercentVersusBonus(BEAST_MASK));

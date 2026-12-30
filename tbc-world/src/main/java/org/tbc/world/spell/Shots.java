@@ -7,7 +7,6 @@ import org.tbc.world.combat.RangedGear;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.training.FreeEquipment;
 
 import java.sql.Connection;
@@ -116,7 +115,7 @@ public final class Shots {
             return 0;
         }
         int bonus = caster instanceof Player player ? player.ranged.averagedWeapon(e.missRoll.getAsDouble()) : 0;
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         if (extras != null && dazed(target)) {
             // The second effect carries the amount of the tooltip.
             bonus += extras.stream().mapToInt(extra -> (extra.minDmg() + extra.maxDmg()) / 2).sum();

@@ -210,7 +210,7 @@ class NpcCastBarTest {
     void aKickedPlayerCannotUseThatSchoolForAWhile() {
         Creature c = caster(2, 600_000);
         // Pummel does damage first and interrupts with its second effect.
-        world.spells.putTemplate(PUMMEL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 5, 5, 30f, 0, 0, 0, LOCK_MS,
+        world.spells.catalog.putTemplate(PUMMEL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 5, 5, 30f, 0, 0, 0, LOCK_MS,
                 SpellEngine.EFFECT_INTERRUPT_CAST, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         c.eventAi.load(List.of(timer(1_000, PUMMEL)));
         world.engage(c, p);
@@ -267,7 +267,7 @@ class NpcCastBarTest {
 
     private void spell(int id, int effect, int aura, int school, int castMs, int durationMs) {
         p.spells.add(id);
-        world.spells.putTemplate(id, effect, aura, school, 0, 20, 20, 30f, castMs, 0, 0, durationMs,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, 20, 20, 30f, castMs, 0, 0, durationMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

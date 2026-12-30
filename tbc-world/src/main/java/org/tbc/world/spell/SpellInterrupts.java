@@ -77,25 +77,25 @@ public final class SpellInterrupts {
     }
 
     /** WorldObject::CheckLockout as IsSpellReady asks it. */
-    public boolean locked(Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
+    public boolean locked(Unit caster, SpellInfo sp, long nowMs) {
         return of(sp.id()).prevention() == NpcSpellRules.PREVENTED_BY_SILENCE
                 && caster.lockout.blocks(sp.school(), nowMs);
     }
 
-    boolean ready(Player caster, SpellEngine.SpellInfo sp, int category, long nowMs) {
+    boolean ready(Player caster, SpellInfo sp, int category, long nowMs) {
         return caster.cooldowns.isSpellReady(sp.id(), category, nowMs) && !locked(caster, sp, nowMs);
     }
 
     /** Spell::EffectInterruptCast. A target that casts nothing loses nothing. */
-    public void interrupt(SpellEngine e, Unit target, SpellEngine.SpellInfo by, long nowMs) {
+    public void interrupt(SpellEngine e, Unit target, SpellInfo by, long nowMs) {
         int casting = !target.alive() ? 0 : target instanceof Creature c ? c.castingSpell()
                 : target instanceof Player p ? e.castingSpell(p) : 0;
-        SpellEngine.SpellInfo sp = e.info(casting);
+        SpellInfo sp = e.catalog.info(casting);
         if (sp == null || !interruptible(casting)) {
             return;
         }
         // A second effect does not carry the duration of its spell.
-        SpellEngine.SpellInfo whole = e.info(by.id());
+        SpellInfo whole = e.catalog.info(by.id());
         int lockMs = whole == null ? by.durationMs() : whole.durationMs();
         if (target instanceof Creature c) {
             // The cast bar and the channel end in the creature's next update.
@@ -116,7 +116,7 @@ public final class SpellInterrupts {
         b.putU64(p.guid);
         b.putU8(0);
         for (int spell : p.spells) {
-            SpellEngine.SpellInfo known = e.info(spell);
+            SpellInfo known = e.catalog.info(spell);
             if (known != null && (known.school() & schoolMask) != 0 && !of(spell).cooldownOnEvent()
                     && p.cooldowns.isSpellReady(spell, e.categories.category(spell), nowMs + durationMs)) {
                 b.putU32(spell);

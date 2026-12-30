@@ -55,14 +55,14 @@ class DispelTest extends NpcScriptFixture {
     }
 
     private void cure(int id, int effect, int misc) {
-        world.spells.putTemplate(id, effect, 0, 1, 0, 1, 1, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 1, 0, 1, 1, 40f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         p.spells.add(id);
     }
 
     private void aura(int id, int amount, int dispel, int target) {
         int aura = SpellEngine.EFFECT_APPLY_AURA;
-        world.spells.putTemplate(id, aura, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, amount, amount, 40f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, aura, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, amount, amount, 40f, 0, 0, 0,
                 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, MISC_ARMOR, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {aura, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));
@@ -71,7 +71,7 @@ class DispelTest extends NpcScriptFixture {
 
     private void wear(Unit caster, Unit target, int... spells) {
         for (int spell : spells) {
-            world.spells.apply(caster, target, world.spells.info(spell), world.nowMs());
+            world.spells.apply(caster, target, world.spells.catalog.info(spell), world.nowMs());
         }
     }
 

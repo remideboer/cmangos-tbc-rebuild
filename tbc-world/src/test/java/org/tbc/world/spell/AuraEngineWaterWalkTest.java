@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineWaterWalkTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo WATER_WALK = new SpellEngine.SpellInfo(
+    private static final SpellInfo WATER_WALK = new SpellInfo(
             SpellEngine.WATER_WALKING, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_WATER_WALK,
             0, 0, 0, 0, 0f);
 

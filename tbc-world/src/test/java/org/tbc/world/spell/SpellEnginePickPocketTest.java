@@ -20,7 +20,7 @@ class SpellEnginePickPocketTest {
         Player caster = new Player();
         Creature victim = new Creature();
         victim.guid = 55;
-        SpellEngine.SpellInfo pick = new SpellEngine.SpellInfo(
+        SpellInfo pick = new SpellInfo(
                 921, SpellEngine.EFFECT_PICKPOCKET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, victim, pick);
         assertEquals(55, caster.lastPickpocketLootGuid());
@@ -38,7 +38,7 @@ class SpellEnginePickPocketTest {
         Player caster = new Player();
         Player other = new Player();
         other.guid = 9;
-        SpellEngine.SpellInfo pick = new SpellEngine.SpellInfo(
+        SpellInfo pick = new SpellInfo(
                 921, SpellEngine.EFFECT_PICKPOCKET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, other, pick);
         assertEquals(0, caster.lastPickpocketLootGuid());

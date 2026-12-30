@@ -42,7 +42,7 @@ public final class Harvest {
     private Harvest() {}
 
     /** SMSG_CAST_RESULT: the client also wants to know which item is short, and by how many. */
-    static boolean refuse(SpellEngine e, Player p, Unit target, SpellEngine.SpellInfo sp, SpellCastTargets targets,
+    static boolean refuse(SpellEngine e, Player p, Unit target, SpellInfo sp, SpellCastTargets targets,
                           int castCount, BiConsumer<Integer, byte[]> send, boolean finishing) {
         int error = castError(e, p, target, sp, targets, finishing);
         if (error == 0) {
@@ -66,7 +66,7 @@ public final class Harvest {
     }
 
     /** Spell::CheckCast: 0, or the reason the client shows. */
-    private static int castError(SpellEngine e, Player p, Unit target, SpellEngine.SpellInfo sp, SpellCastTargets targets,
+    private static int castError(SpellEngine e, Player p, Unit target, SpellInfo sp, SpellCastTargets targets,
                                  boolean finishing) {
         ObjectMgr mgr = e.wiring().objectMgr();
         if (mgr == null) {
@@ -121,7 +121,7 @@ public final class Harvest {
         return WeaponEnchants.carried(p, targets.itemGuid).count < ORES ? SPELL_FAILED_NEED_MORE_ITEMS : 0;
     }
 
-    static void finished(World world, GameMap map, Player p, SpellCastTargets targets, SpellEngine.SpellInfo sp,
+    static void finished(World world, GameMap map, Player p, SpellCastTargets targets, SpellInfo sp,
                          BiConsumer<Integer, byte[]> send) {
         if (sp == null) {
             return;

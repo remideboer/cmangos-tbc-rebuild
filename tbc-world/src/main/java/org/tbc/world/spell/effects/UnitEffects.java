@@ -33,7 +33,7 @@ import org.tbc.world.spell.ItemUses;
 import org.tbc.world.spell.Rebirth;
 import org.tbc.world.spell.SpellDispel;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 /**
  * Effects on the life and power of a unit, on its weapon blows, and on the auras and casts that it loses.

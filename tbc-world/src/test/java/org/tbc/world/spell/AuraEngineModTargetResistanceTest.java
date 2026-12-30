@@ -14,12 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * full SPELL mask (124) → PLAYER_FIELD_MOD_TARGET_RESISTANCE (spell penetration).
  */
 class AuraEngineModTargetResistanceTest {
-    private static final SpellEngine.SpellInfo SPELL_PEN = new SpellEngine.SpellInfo(
+    private static final SpellInfo SPELL_PEN = new SpellInfo(
             999123, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, 0, 0, 20, 20, 0f,
             AuraEngine.SPELL_SCHOOL_MASK_SPELL);
 
-    private static final SpellEngine.SpellInfo ARMOR_PEN = new SpellEngine.SpellInfo(
+    private static final SpellInfo ARMOR_PEN = new SpellInfo(
             999124, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE, 0, 0, 15, 15, 0f, 1);
 
@@ -62,7 +62,7 @@ class AuraEngineModTargetResistanceTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         // fire only — not full SPELL mask
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999125, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE,
                 0, 0, 20, 20, 0f, 1 << 2));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_RESISTANCE));
@@ -72,7 +72,7 @@ class AuraEngineModTargetResistanceTest {
     void applyWhenAmountZeroShouldLeaveFields() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999126, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_TARGET_RESISTANCE,
                 0, 0, 0, 0, 0f, AuraEngine.SPELL_SCHOOL_MASK_SPELL));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_TARGET_RESISTANCE));

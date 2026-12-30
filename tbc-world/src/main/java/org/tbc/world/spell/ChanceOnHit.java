@@ -7,7 +7,6 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -49,7 +48,7 @@ public final class ChanceOnHit {
             BiConsumer<Integer, byte[]> send) {
         ItemTemplate t = e.objectMgr() == null ? null : e.objectMgr().item(weapon.entry);
         for (int i = 0; t != null && i < t.spellId.length && victim.alive(); i++) {
-            SpellInfo sp = t.spellTrigger[i] == TRIGGER ? e.info(t.spellId[i]) : null;
+            SpellInfo sp = t.spellTrigger[i] == TRIGGER ? e.catalog.info(t.spellId[i]) : null;
             if (sp != null && !(givesAttacks(e, sp) && attacker.extraAttacks() > 0)
                     && e.missRoll.getAsDouble() * 100 < chance(t, i)) {
                 e.rules.enchants.spread(e, attacker, map, victim, sp, nowMs, send);
@@ -67,7 +66,7 @@ public final class ChanceOnHit {
 
     /** An extra attack does not earn the next one. */
     static boolean givesAttacks(SpellEngine e, SpellInfo sp) {
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         return sp.effect() == SpellEngine.EFFECT_ADD_EXTRA_ATTACKS
                 || extras != null && extras.stream().anyMatch(x -> x.effect() == SpellEngine.EFFECT_ADD_EXTRA_ATTACKS);
     }

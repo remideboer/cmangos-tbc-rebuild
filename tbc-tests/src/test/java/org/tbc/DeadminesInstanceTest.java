@@ -239,7 +239,7 @@ class DeadminesInstanceTest {
         powder.spellId[0] = 6250;
         powder.spellCharges[0] = -1;
         world.objectMgr.items.put(5397, powder);
-        world.spells.putTemplate(6250, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 1, 0, 0, 0, 10f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(6250, SpellEngine.EFFECT_OPEN_LOCK_ITEM, 0, 1, 0, 0, 0, 10f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         enter();
         Item it = new Item(world.nextItemGuid(), 5397);
@@ -276,7 +276,7 @@ class DeadminesInstanceTest {
         weapon(2183, 7427);
         weapon(10756, 19766);
         for (int spell : new int[] {6432, 6433, 6435, 6436, 12787}) {
-            world.spells.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, spell == 6432 || spell == 6435 ? 12 : 42,
+            world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, spell == 6432 || spell == 6435 ? 12 : 42,
                     1, 0, 0, 0, 0f, 0, 0, 0, 10_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
         enter();
@@ -318,7 +318,7 @@ class DeadminesInstanceTest {
     @Test
     void npcWhenSummoningShouldBringCreaturesOfTheirOwnTemplate() {
         world.objectMgr.creatures.put(636, new CreatureTemplate(636, "Defias Blackguard", 100, HOSTILE, 70, 3, 0, "", "", 0));
-        world.spells.putTemplate(5200, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 2, 2, 0f, 0, 0, 0, 300_000,
+        world.spells.catalog.putTemplate(5200, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 2, 2, 0f, 0, 0, 0, 300_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 636, 0, 0, 0, 0, 0, 0);
         world.objectMgr.dbScriptData.put(new BroadcastText(1048, "Lapdogs, all of you!", "", 1, 0, 0, 0));
         world.objectMgr.eventAiStore.put(646, new EventAi.Script(EventAi.EVENT_AGGRO, 0, 100, 0, 0, 0, 0, 0,
@@ -353,7 +353,7 @@ class DeadminesInstanceTest {
     /** TP-SL10-023 */
     @Test
     void playerWhenKilledByACreatureSpellShouldLieDownAndLoseTheCreature() {
-        world.spells.putTemplate(99_010, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 200_000, 200_000, 30f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(99_010, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 200_000, 200_000, 30f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         enter();
         Creature smite = one(646);
@@ -367,7 +367,7 @@ class DeadminesInstanceTest {
     /** TP-SL10-024 */
     @Test
     void smiteWhenStompingShouldStunTheCompanionToo() {
-        world.spells.putTemplate(6432, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 0, 0, 0, 0f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(6432, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 0, 0, 0, 0f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature body = companion();
         Creature smite = one(646);
@@ -385,7 +385,7 @@ class DeadminesInstanceTest {
     /** TP-SL10-025 */
     @Test
     void creatureWhenAimingAtTheSecondOnItsThreatListShouldHitThem() {
-        world.spells.putTemplate(99_011, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 7, 7, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(99_011, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 7, 7, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.objectMgr.eventAiStore.put(643, EventAi.Script.timerInCombat(500, 60_000, 99_011,
                 EventAi.TARGET_HOSTILE_SECOND_AGGRO));
@@ -404,7 +404,7 @@ class DeadminesInstanceTest {
     @Test
     void creatureWhenKilledByADotShouldStillRunItsDeathScript() {
         world.objectMgr.creatures.put(643, new CreatureTemplate(643, "Sneed", 100, 35, 100, 3, 0, "", "", 0));
-        world.spells.putTemplate(5141, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 120_000,
+        world.spells.catalog.putTemplate(5141, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 120_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 643, 0, 0, 0, 0, 0, 0);
         world.objectMgr.dbScriptStore.add(DbScriptStore.castSpell(DbScriptStore.CREATURE_DEATH, 644, 3_500, 5141));
         enter();

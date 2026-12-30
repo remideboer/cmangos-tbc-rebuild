@@ -20,7 +20,7 @@ class SpellEngineApplyAreaAuraOwnerTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);
-        SpellEngine.SpellInfo link = new SpellEngine.SpellInfo(
+        SpellInfo link = new SpellInfo(
                 25228, SpellEngine.EFFECT_APPLY_AREA_AURA_OWNER, 0, 0, 0, 5, 5, 0f, 127);
         eng.apply(p, p, link);
         assertEquals(1, p.auras.size());
@@ -33,7 +33,7 @@ class SpellEngineApplyAreaAuraOwnerTest {
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo link = new SpellEngine.SpellInfo(
+        SpellInfo link = new SpellInfo(
                 25228, SpellEngine.EFFECT_APPLY_AREA_AURA_OWNER, 0, 0, 0, 5, 5, 0f, 127);
         eng.apply(dead, dead, link);
         assertEquals(0, dead.auras.size());

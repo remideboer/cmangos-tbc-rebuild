@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModRegenDuringCombatTest {
     /** 100% of spirit regen while in combat (Spirit of Redemption–shaped amount). */
-    private static final SpellEngine.SpellInfo COMBAT_REGEN = new SpellEngine.SpellInfo(
+    private static final SpellInfo COMBAT_REGEN = new SpellInfo(
             999258, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_REGEN_DURING_COMBAT, 0, 0, 100, 100, 0f);
 
@@ -79,7 +79,7 @@ class AuraEngineModRegenDuringCombatTest {
         assertEquals(0, dead.regenDuringCombatBonus());
 
         Player player = mageAtLowHealth();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999259, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_REGEN_DURING_COMBAT,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.regenDuringCombatBonus());

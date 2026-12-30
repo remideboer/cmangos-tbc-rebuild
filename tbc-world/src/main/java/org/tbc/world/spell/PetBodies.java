@@ -158,7 +158,7 @@ public final class PetBodies {
      * as many as the effect says, for the duration of the spell. A guardian takes the side of its summoner. Anybody can
      * have a totem.
      */
-    public static void summon(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
+    public static void summon(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         GameMap map = engine.effectMap;
         boolean npc = caster instanceof Creature c && !c.playerControlledPet && !c.pet;
         if (caster != null && engine.rules.totems.summon(engine, caster, sp, nowMs)) {
@@ -176,7 +176,7 @@ public final class PetBodies {
     }
 
     /** Creatures of their own template around {@code caster}, for the duration of the spell. */
-    static void creatures(SpellEngine engine, GameMap map, Unit caster, SpellEngine.SpellInfo sp, int count,
+    static void creatures(SpellEngine engine, GameMap map, Unit caster, SpellInfo sp, int count,
             boolean guardian) {
         for (int i = 0; i < count; i++) {
             double angle = caster.o + Math.PI * (i + 0.5) * 2 / count;
@@ -197,7 +197,7 @@ public final class PetBodies {
     }
 
     /** Effect 56. The pet of an NPC is a creature of its own that fights beside it; count and lifetime as in effect 28. */
-    public static void summonPet(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp) {
+    public static void summonPet(SpellEngine engine, Unit caster, SpellInfo sp) {
         if (caster instanceof Creature c && !c.playerControlledPet && !c.pet) {
             summon(engine, caster, null, sp, 0L);
         } else {

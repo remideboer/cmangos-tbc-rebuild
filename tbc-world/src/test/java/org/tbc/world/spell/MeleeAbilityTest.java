@@ -169,9 +169,9 @@ class MeleeAbilityTest {
         body.setFloat(UpdateFields.UNIT_FIELD_MINRANGEDDAMAGE, 50f);
         body.setFloat(UpdateFields.UNIT_FIELD_MAXRANGEDDAMAGE, 150f);
         rolls.addAll(List.of(LAND, 0.5, NO_CRIT));
-        assertEquals(970, MeleeAbility.strike(engine, body, target, engine.info(AIMED_SHOT), 0).damage());
+        assertEquals(970, MeleeAbility.strike(engine, body, target, engine.catalog.info(AIMED_SHOT), 0).damage());
         rolls.addAll(List.of(LAND, 0.5, 0.04));
-        assertEquals(1_940, MeleeAbility.strike(engine, body, target, engine.info(AIMED_SHOT), 0).damage());
+        assertEquals(1_940, MeleeAbility.strike(engine, body, target, engine.catalog.info(AIMED_SHOT), 0).damage());
     }
 
     /** Unit::CanCrit: only players and what fights for them. */
@@ -184,20 +184,20 @@ class MeleeAbilityTest {
         archer.entry = 7;
         archer.level = 70;
         rolls.addAll(List.of(LAND, 0.5, 0.0));
-        assertEquals(970, MeleeAbility.strike(engine, archer, target, engine.info(AIMED_SHOT), 0).damage());
+        assertEquals(970, MeleeAbility.strike(engine, archer, target, engine.catalog.info(AIMED_SHOT), 0).damage());
     }
 
     /** From rank 6 on Arcane Shot dispels first, and tbc-db gives the attack power to that first effect. */
     @Test
     void arcaneShotGrowsWithAttackPowerInEveryRank() {
-        engine.putTemplate(new SpellTemplateRow(ARCANE_SHOT, SpellEngine.EFFECT_DISPEL, 0, 64, 0, 1, 1, 40f,
+        engine.catalog.putTemplate(new SpellTemplateRow(ARCANE_SHOT, SpellEngine.EFFECT_DISPEL, 0, 64, 0, 1, 1, 40f,
                 0, 0, 0, 0, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 273, 273, 0, 0, 0, 0, 0, 0, 1, 0, 0,
                 0, 0, 0, Player.POWER_ENERGY, 0f, 0f, 0f, 0.15f, 0f, 0f, 0, 0, 0));
         engine.rules.traits.put(ARCANE_SHOT, new SpellTraits.Trait(SpellTraits.RANGED, 0, 0, 0));
         rogue.clazz = Player.CLASS_HUNTER;
         rogue.setInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER, 1_000);
         rolls.addAll(List.of(LAND, NO_CRIT));
-        assertEquals(423, MeleeAbility.strike(engine, rogue, target, engine.info(ARCANE_SHOT), 0).damage());
+        assertEquals(423, MeleeAbility.strike(engine, rogue, target, engine.catalog.info(ARCANE_SHOT), 0).damage());
     }
 
     /** Weapon damage 100, bonus 870. */
@@ -385,7 +385,7 @@ class MeleeAbilityTest {
         int slot = AuraSlots.slotOf(target, DEADLY_POISON_HIT);
         int applications = target.getInt(UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4) >>> (slot % 4) * 8 & 0xFF;
         assertEquals(4, applications, "the client shows the byte plus one");
-        PeriodicAuraTicks.tick(engine, rogue, target, engine.info(DEADLY_POISON_HIT), this::capture);
+        PeriodicAuraTicks.tick(engine, rogue, target, engine.catalog.info(DEADLY_POISON_HIT), this::capture);
         assertEquals(10_000 - 5 * 9, target.health());
     }
 
@@ -431,7 +431,7 @@ class MeleeAbilityTest {
 
     private void shiv() {
         put(SHIV, SpellEngine.EFFECT_DUMMY, 1, 20, Player.POWER_ENERGY);
-        engine.putTemplate(SHIV_HIT, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 1, 0, 1, 1, 5f, 0, 0, 0, 0,
+        engine.catalog.putTemplate(SHIV_HIT, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 1, 0, 1, 1, 5f, 0, 0, 0, 0,
                 SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, 0, 1, 1, 0, 0, 0, 0, 0, 0);
         engine.rules.putAbility(SHIV_HIT,
                 new SpellRules.Ability(true, 0x00240010, 0, 0, 0x01000200, 6, 0, false));
@@ -440,10 +440,10 @@ class MeleeAbilityTest {
     }
 
     private void poisons() {
-        engine.putTemplate(INSTANT_POISON, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 0,
+        engine.catalog.putTemplate(INSTANT_POISON, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, INSTANT_ENCHANT, 0, 0);
         put(INSTANT_POISON_HIT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 20, 0, 0);
-        engine.putTemplate(DEADLY_POISON_HIT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 8,
+        engine.catalog.putTemplate(DEADLY_POISON_HIT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 8,
                 0, 9, 9, 0f, 0, 0, 0, 12_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         engine.rules.enchants.put(INSTANT_ENCHANT, new WeaponEnchants.Proc(INSTANT_POISON_HIT, 20));
         engine.rules.enchants.put(DEADLY_ENCHANT, new WeaponEnchants.Proc(DEADLY_POISON_HIT, 30));
@@ -464,7 +464,7 @@ class MeleeAbilityTest {
     }
 
     private void put(int id, int effect, int amount, int cost, int powerType) {
-        engine.putTemplate(id, effect, 0, id == INSTANT_POISON_HIT ? 8 : 1, cost, amount, amount, 5f, 0, 0, 0, 0,
+        engine.catalog.putTemplate(id, effect, 0, id == INSTANT_POISON_HIT ? 8 : 1, cost, amount, amount, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, powerType);
     }
 

@@ -22,7 +22,7 @@ class SpellEngineResurrectTest {
         dead.guid = 20;
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo res = new SpellEngine.SpellInfo(2006, SpellEngine.EFFECT_RESURRECT, 0, 0, 0, 20, 20, 0f);
+        SpellInfo res = new SpellInfo(2006, SpellEngine.EFFECT_RESURRECT, 0, 0, 0, 20, 20, 0f);
         eng.apply(caster, dead, res);
         assertEquals(caster.guid, dead.resurrectGuid);
         assertEquals(0, dead.resurrectMap);
@@ -42,7 +42,7 @@ class SpellEngineResurrectTest {
         Player live = new Player();
         live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         live.setHealth(50);
-        SpellEngine.SpellInfo res = new SpellEngine.SpellInfo(2006, SpellEngine.EFFECT_RESURRECT, 0, 0, 0, 20, 20, 0f);
+        SpellInfo res = new SpellInfo(2006, SpellEngine.EFFECT_RESURRECT, 0, 0, 0, 20, 20, 0f);
         eng.apply(caster, live, res);
         assertEquals(0, live.resurrectGuid);
         Player ghost = new Player();

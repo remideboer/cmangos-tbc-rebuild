@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineSchoolImmunityTest {
     /** Fire school mask 4 (1<<2). */
-    private static final SpellEngine.SpellInfo IMMUNE_FIRE = new SpellEngine.SpellInfo(
+    private static final SpellInfo IMMUNE_FIRE = new SpellInfo(
             999139, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY, 0, 0, 1, 1, 0f, 4);
 
@@ -56,7 +56,7 @@ class AuraEngineSchoolImmunityTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999140, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.isImmuneToSchool(0));

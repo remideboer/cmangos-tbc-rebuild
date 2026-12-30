@@ -6,7 +6,6 @@ import org.tbc.world.content.Content;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
@@ -327,8 +326,8 @@ class LaterP0Test {
     void tpSl27SpeedAckDismount() {
         Ctx c = loginOne("Mounter");
         Player p = c.client.session().player();
-        c.world.spells.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        c.world.spells.apply(p, p, c.world.spells.info(MOUNT));
+        c.world.spells.catalog.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        c.world.spells.apply(p, p, c.world.spells.catalog.info(MOUNT));
         assertTrue(p.mounted);
         WowBuffer ack = new WowBuffer(64);
         ack.putU64(p.guid);

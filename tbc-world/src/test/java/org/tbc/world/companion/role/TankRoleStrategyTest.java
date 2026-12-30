@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.List;
 
@@ -12,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TankRoleStrategyTest {
-    private static final SpellEngine.SpellInfo TAUNT =
-            new SpellEngine.SpellInfo(355, SpellEngine.EFFECT_ATTACK_ME, 0, 0, 0, 0, 0, 30f);
-    private static final SpellEngine.SpellInfo HS =
-            new SpellEngine.SpellInfo(78, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 0, 150, 1, 3, 5f);
+    private static final SpellInfo TAUNT =
+            new SpellInfo(355, SpellEngine.EFFECT_ATTACK_ME, 0, 0, 0, 0, 0, 30f);
+    private static final SpellInfo HS =
+            new SpellInfo(78, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 0, 150, 1, 3, 5f);
 
     @Test
     void decideDamageShouldPreferTauntOverWeapon() {
@@ -38,7 +39,7 @@ class TankRoleStrategyTest {
         var ctx = new CompanionCombatContext(null, owner, body, null, CompanionRole.TANK,
                 RoleProfile.defaults(CompanionRole.TANK), 200, true, 1, List.of(),
                 List.of(new CompanionCombatContext.BarSpell(635,
-                        new SpellEngine.SpellInfo(635, SpellEngine.EFFECT_HEAL, 0, 2, 35, 42, 51, 40f))), 0, 0);
+                        new SpellInfo(635, SpellEngine.EFFECT_HEAL, 0, 2, 35, 42, 51, 40f))), 0, 0);
         assertTrue(RoleStrategies.TANK.decideHeal(ctx).isEmpty());
     }
 

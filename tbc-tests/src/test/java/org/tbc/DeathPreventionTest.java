@@ -59,7 +59,7 @@ class DeathPreventionTest {
         p.level = 70;
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50_000);
         p.setHealth(50_000);
-        world.spells.putTemplate(BLAST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 2_000, 2_000, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BLAST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 2_000, 2_000, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(BLAST);
     }
@@ -259,7 +259,7 @@ class DeathPreventionTest {
     }
 
     private void target(int spell, int entry, int school) {
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_DUMMY, 0, school, 0, 0, 0, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_DUMMY, 0, school, 0, 0, 0, 40f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.scriptTargets.noteTarget(spell, NEAR_CASTER);
         world.spells.rules.scriptTargets.add(spell, SpellScriptTargets.TYPE_CREATURE, entry, 0);

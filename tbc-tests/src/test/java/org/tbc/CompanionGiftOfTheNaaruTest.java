@@ -61,7 +61,7 @@ class CompanionGiftOfTheNaaruTest {
 
     /** Gift of the Naaru as cMaNGOS spell_template exports it (instant here; 1.5 s in Spell.dbc). */
     private static void giftFromSpellDbc(World world) {
-        world.spells.putTemplate(GIFT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0,
+        world.spells.catalog.putTemplate(GIFT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0,
                 10, 10, 40f, 0, 1_500, 180_000, 15_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 3_000, 0, 0);

@@ -9,7 +9,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.UnitEffects;
 
 import java.nio.file.Files;
@@ -183,7 +182,7 @@ public final class Forms {
 
     /** Heart of the Wild gives a bear its intellect bonus as stamina, and a cat half of it as attack power. */
     static int heartOfTheWild(SpellEngine e, Player p, int spell) {
-        SpellInfo talent = e.info(heart(p));
+        SpellInfo talent = e.catalog.info(heart(p));
         int percent = talent == null ? 0 : TriggeredSpells.worth(talent);
         return spell == HEART_OF_THE_WILD_CAT ? percent / 2 : percent;
     }
@@ -191,7 +190,7 @@ public final class Forms {
     /** Predatory Strikes adds a part of the level to the attack power of an animal or a moonkin. */
     static SpellInfo predatory(SpellEngine e, Player p, SpellInfo sp) {
         SpellInfo talent = !ATTACK_POWER_OF_FORMS.contains(sp.id()) || sp.aura() != AuraEngine.SPELL_AURA_MOD_ATTACK_POWER
-                ? null : e.info(best(PREDATORY_STRIKES, p));
+                ? null : e.catalog.info(best(PREDATORY_STRIKES, p));
         return talent == null ? sp : TriggeredSpells.exactly(sp, (sp.minDmg() + sp.maxDmg()) / 2
                 + p.level * TriggeredSpells.worth(talent) / 100);
     }
@@ -235,7 +234,7 @@ public final class Forms {
     }
 
     private static int keptRage(SpellEngine e, Player p) {
-        return p.spells.stream().filter(KEEPS_RAGE::contains).map(e::info).filter(Objects::nonNull)
+        return p.spells.stream().filter(KEEPS_RAGE::contains).map(e.catalog::info).filter(Objects::nonNull)
                 .mapToInt(talent -> TriggeredSpells.worth(talent) * 10).sum();
     }
 
@@ -246,8 +245,8 @@ public final class Forms {
     }
 
     static boolean gives(SpellEngine e, Unit.Aura a, int aura) {
-        SpellInfo first = e.info(a.spellId());
-        List<SpellInfo> extras = e.extraEffectsOf(a.spellId());
+        SpellInfo first = e.catalog.info(a.spellId());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(a.spellId());
         return first != null && first.aura() == aura
                 || extras != null && extras.stream().anyMatch(x -> x.aura() == aura);
     }
@@ -319,7 +318,7 @@ public final class Forms {
     }
 
     private static void aura(SpellEngine e, Unit unit, int spell, int amount) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp != null) {
             TriggeredSpells.land(e, unit, unit, TriggeredSpells.worth(sp, amount), 0L);
             if (unit instanceof Player p && p.session != null) {
@@ -330,8 +329,8 @@ public final class Forms {
     }
 
     private static void furor(SpellEngine e, Player p, boolean cat) {
-        SpellInfo talent = e.info(best(FUROR, p));
-        SpellInfo gift = e.info(cat ? FUROR_ENERGY : FUROR_RAGE);
+        SpellInfo talent = e.catalog.info(best(FUROR, p));
+        SpellInfo gift = e.catalog.info(cat ? FUROR_ENERGY : FUROR_RAGE);
         if (talent == null || gift == null || e.missRoll.getAsDouble() * 100 > TriggeredSpells.worth(talent)) {
             return;
         }
@@ -398,6 +397,6 @@ public final class Forms {
         if (!knowsStance) {
             p.spells.add(SpellEngine.SPELL_BATTLE_STANCE);
         }
-        e.apply(p, p, e.info(SpellEngine.SPELL_BATTLE_STANCE), 0L);
+        e.apply(p, p, e.catalog.info(SpellEngine.SPELL_BATTLE_STANCE), 0L);
     }
 }

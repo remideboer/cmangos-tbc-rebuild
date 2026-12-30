@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; Player::CalculateReputationGain GetTotalAuraModifier.
  */
 class AuraEngineModReputationGainTest {
-    private static final SpellEngine.SpellInfo REP_GAIN = new SpellEngine.SpellInfo(
+    private static final SpellInfo REP_GAIN = new SpellInfo(
             999307, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_REPUTATION_GAIN, 0, 0, 25, 25, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModReputationGainTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999308, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_REPUTATION_GAIN,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.reputationGainBonus());

@@ -131,7 +131,7 @@ class TestAccountTest {
         int maces = 198;
         int wands = 5009;
         for (int spell : new int[] {maces, wands}) {
-            world.spells.putTemplate(spell, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            world.spells.catalog.putTemplate(spell, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             world.spells.rules.proficiencies.put(spell, new Proficiencies.Taught(2, spell == maces ? 1 << 4 : 1 << 19, false));
         }
         world.objectMgr.skillLineAbilities.put(maces, 54, 0, 0, 1115, 0);
@@ -154,7 +154,7 @@ class TestAccountTest {
         world.objectMgr.trainerClass.put(911, 1);
         world.objectMgr.trainerTypeByEntry.put(911, 0);
         world.objectMgr.trainerSpells.put(911, java.util.List.of(shout));
-        world.spells.putTemplate(355, 6, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(355, 6, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.testers.refreshAtStart(world);
         WowClientDouble client = client(TESTER);
         client.login(world, guid("Turnin"));
@@ -187,7 +187,7 @@ class TestAccountTest {
         int maces = 198;
         world = world(true, ROSTER.replace("bar: [78],", "bar: [78], untrained: true,").replace("spells: [78]", "spells: [78, 198]")
                 .replace("level: 5", "level: 1, untrained: true, spells: [198]"));
-        world.spells.putTemplate(maces, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(maces, 60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.proficiencies.put(maces, new Proficiencies.Taught(2, 1 << 4, false));
         world.objectMgr.createSkills.add(new CreateSkill(0, 0, SKILL_SWORDS, 0));
         world.objectMgr.createSkills.add(new CreateSkill(0, 0, 54, 0));

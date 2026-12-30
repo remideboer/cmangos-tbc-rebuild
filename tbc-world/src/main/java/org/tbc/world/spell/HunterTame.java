@@ -58,23 +58,23 @@ public final class HunterTame {
     }
 
     /** Rank-1 Tame Beast when spell_template / Spell.dbc are absent (World.inMemory). */
-    static void seed(SpellEngine engine) {
-        if (engine == null) {
+    static void seed(SpellCatalog catalog) {
+        if (catalog == null) {
             return;
         }
-        engine.putTemplate(TAME_BEAST, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY,
+        catalog.putTemplate(TAME_BEAST, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY,
                 8, 0, 1, 1, 10f, 0, 1500, 0, TAME_DURATION_MS,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 0, 0,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_PCT, -100, -100,
                 0, TAME_BEAST_TRIGGER, 0, 0, 1, 0, TAME_DURATION_MS, 0);
-        engine.putTemplate(TAME_BEAST_TRIGGER, SpellEngine.EFFECT_TAME_CREATURE, 0, 8, 0, 10, 10, 10f,
+        catalog.putTemplate(TAME_BEAST_TRIGGER, SpellEngine.EFFECT_TAME_CREATURE, 0, 8, 0, 10, 10, 10f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        if (engine.info(org.tbc.world.HunterBeastControl.CALL_PET) == null) {
-            engine.putTemplate(org.tbc.world.HunterBeastControl.CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0,
+        if (catalog.info(org.tbc.world.HunterBeastControl.CALL_PET) == null) {
+            catalog.putTemplate(org.tbc.world.HunterBeastControl.CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0,
                     0, 0, 0, 0, 100f, 0, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
-        if (engine.info(org.tbc.world.HunterBeastControl.DISMISS_PET) == null) {
-            engine.putTemplate(org.tbc.world.HunterBeastControl.DISMISS_PET, SpellEngine.EFFECT_DISMISS_PET, 0,
+        if (catalog.info(org.tbc.world.HunterBeastControl.DISMISS_PET) == null) {
+            catalog.putTemplate(org.tbc.world.HunterBeastControl.DISMISS_PET, SpellEngine.EFFECT_DISMISS_PET, 0,
                     0, 0, 0, 0, 100f, 0, 1500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
     }
@@ -83,7 +83,7 @@ public final class HunterTame {
      * Call Pet and Revive Pet, and 1515 CheckCast: HIGHLEVEL, TargetCreatureType beast, SPELL_ATTR_EX2_NO_ACTIVE_PETS.
      * @return true when the cast was refused
      */
-    static boolean refuseCast(SpellEngine engine, Player caster, Unit target, SpellEngine.SpellInfo sp,
+    static boolean refuseCast(SpellEngine engine, Player caster, Unit target, SpellInfo sp,
                               int castCount, BiConsumer<Integer, byte[]> send) {
         if (engine == null || caster == null || sp == null) {
             return false;
@@ -112,7 +112,7 @@ public final class HunterTame {
     }
 
     /** Call Pet wants a living beast that is away, Revive Pet a dead one. CheckCast of effects 56 and 109. */
-    private static boolean refuseCall(SpellEngine engine, Player caster, SpellEngine.SpellInfo sp, int castCount,
+    private static boolean refuseCall(SpellEngine engine, Player caster, SpellInfo sp, int castCount,
                                       BiConsumer<Integer, byte[]> send) {
         Pet pet = caster.ownPet();
         boolean revive = sp.effect() == SpellEngine.EFFECT_SUMMON_DEAD_PET;
@@ -148,7 +148,7 @@ public final class HunterTame {
     }
 
     /** Dummy aura 1515 OnApply: AddThreat 1000 so the beast attacks the hunter. */
-    static void onDummyApply(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
+    static void onDummyApply(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         if (sp == null || sp.id() != TAME_BEAST || sp.aura() != SpellEngine.SPELL_AURA_DUMMY) {
             return;
         }
@@ -187,7 +187,7 @@ public final class HunterTame {
     }
 
     /** Periodic trigger 13481 lands on the channel beast, not the hunter holding the aura. */
-    static Unit triggerTarget(SpellEngine engine, Unit caster, Unit holder, SpellEngine.SpellInfo nested) {
+    static Unit triggerTarget(SpellEngine engine, Unit caster, Unit holder, SpellInfo nested) {
         if (nested == null || nested.effect() != SpellEngine.EFFECT_TAME_CREATURE) {
             return holder;
         }

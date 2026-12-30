@@ -32,7 +32,7 @@ final class SpellMagnets {
     }
 
     /** Pick damage victim for school/weapon effects (SelectMagnetTarget). */
-    static Unit selectVictim(SpellEngine.SpellInfo sp, Unit target) {
+    static Unit selectVictim(SpellInfo sp, Unit target) {
         if (sp == null || target == null) {
             return target;
         }

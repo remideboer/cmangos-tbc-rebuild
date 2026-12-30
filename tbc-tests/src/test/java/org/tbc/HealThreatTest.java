@@ -13,6 +13,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellThreats;
 import org.tbc.world.world.World;
 
@@ -46,9 +47,9 @@ class HealThreatTest {
         tank = enter(new WowClientDouble(), FRIEND, "Tank");
         near = foe(0x4242L, 3);
         other = foe(0x4243L, 4);
-        world.spells.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 0, 400, 400, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 0, 400, 400, 40f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(RENEW, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0,
+        world.spells.catalog.putTemplate(RENEW, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0,
                 100, 100, 40f, 0, 0, 0, 9_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 3_000, 0, 0);
@@ -182,7 +183,7 @@ class HealThreatTest {
         assertTrue(owner.health() > 40, "healed");
         assertFalse(near.threatManager.contains(owner.companion.worldBody().guid));
         owner.setHealth(100);
-        world.spells.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 0, 50, 50, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 0, 50, 50, 40f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         heal(HEAL, owner);
         assertEquals(1_025f, near.threatManager.threatOf(owner), 0.01f, "the player still raises threat");
@@ -203,8 +204,8 @@ class HealThreatTest {
 
     /** {@code healer} with a second character of the account as a healing companion. */
     private Player companion() {
-        SpellEngine.SpellInfo hl = world.spells.info(SpellEngine.HOLY_LIGHT);
-        world.spells.putTemplate(SpellEngine.HOLY_LIGHT, hl.effect(), hl.aura(), hl.school(), hl.mana(),
+        SpellInfo hl = world.spells.catalog.info(SpellEngine.HOLY_LIGHT);
+        world.spells.catalog.putTemplate(SpellEngine.HOLY_LIGHT, hl.effect(), hl.aura(), hl.school(), hl.mana(),
                 hl.minDmg(), hl.maxDmg(), hl.maxRange(), 0, hl.gcdMs(), 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Player alt = world.characters.create(ACC.id(), "Helper", 1, Player.CLASS_PALADIN, 0, 1, 1, 1, 1, 0,

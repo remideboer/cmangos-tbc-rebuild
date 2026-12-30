@@ -56,9 +56,9 @@ class StockPetTest extends NpcScriptFixture {
         p.level = LEVEL;
         demon(IMP, SUMMON_IMP, FIREBOLT);
         demon(VOIDWALKER, SUMMON_VOIDWALKER, TORMENT);
-        world.spells.putTemplate(FIREBOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 10, 50, 50, 30f, 2_000, 1_000, 0, 0,
+        world.spells.catalog.putTemplate(FIREBOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 10, 50, 50, 30f, 2_000, 1_000, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(TORMENT, SpellEngine.EFFECT_THREAT, 0, 32, 15, 45, 45, 5f, 0, 1_500, 0, 0,
+        world.spells.catalog.putTemplate(TORMENT, SpellEngine.EFFECT_THREAT, 0, 32, 15, 45, 45, 5f, 0, 1_500, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.categories.put(TORMENT, 36, 5_000);
         spell(STUN, SpellEngine.EFFECT_APPLY_AURA, 12, 0);
@@ -66,7 +66,7 @@ class StockPetTest extends NpcScriptFixture {
 
     private void demon(int entry, int summon, int knows) {
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Demon", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.putTemplate(summon, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(summon, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0);
         world.spells.rules.pets.put(entry, LEVEL, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         world.spells.rules.pets.teach(entry, knows);
@@ -153,7 +153,7 @@ class StockPetTest extends NpcScriptFixture {
         Creature imp = summon(SUMMON_IMP);
         run(100);
         Creature foe = npc(MONSTER, 10);
-        world.spells.apply(imp, foe, world.spells.info(FIREBOLT).withBonusScaling(1f, 0f, 0, 0), world.nowMs());
+        world.spells.apply(imp, foe, world.spells.catalog.info(FIREBOLT).withBonusScaling(1f, 0f, 0, 0), world.nowMs());
         assertEquals(foe.maxHealth() - 50 - 150, foe.health());
     }
 
@@ -247,7 +247,7 @@ class StockPetTest extends NpcScriptFixture {
     void demonShouldRefuseAGrimoireAboveItsLevelAndAFifthSpell() {
         summon(SUMMON_IMP);
         grimoire(GRIMOIRE, FIREBOLT_2, 0);
-        world.spells.putScaling(FIREBOLT_2, 0f, LEVEL + 1);
+        world.spells.catalog.putScaling(FIREBOLT_2, 0f, LEVEL + 1);
         client.clear();
         client.castSpell(world, GRIMOIRE, 1, p.guid);
         assertEquals(LOWLEVEL, client.payload(Opcodes.SMSG_CAST_RESULT)[4] & 0xFF);
@@ -313,7 +313,7 @@ class StockPetTest extends NpcScriptFixture {
 
     private void grimoire(int id, int teaches, int attributesEx) {
         spell(id, SpellEngine.EFFECT_LEARN_SPELL, 0, teaches);
-        if (world.spells.info(teaches) == null) {
+        if (world.spells.catalog.info(teaches) == null) {
             spell(teaches, SpellEngine.EFFECT_THREAT, 0, 0);
         }
         world.spells.rules.petSpells.put(id, teaches, 0, attributesEx);
@@ -476,7 +476,7 @@ class StockPetTest extends NpcScriptFixture {
     void deadBeastShouldNotComeWhenCalledButStandUpWhenRevived() {
         Pet pet = beast(LEVEL);
         spell(CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0, 0);
-        world.spells.putTemplate(REVIVE_PET, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 1, 0, 15, 15, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(REVIVE_PET, SpellEngine.EFFECT_SUMMON_DEAD_PET, 0, 1, 0, 15, 15, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(CALL_PET);
         p.spells.add(REVIVE_PET);
@@ -559,7 +559,7 @@ class StockPetTest extends NpcScriptFixture {
     /** TP-SL34-378 */
     @Test
     void beastShouldUseTheSpellOfItsKindAndPayFocus() {
-        world.spells.putTemplate(BITE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 35, 20, 20, 5f, 0, 1_500, 10_000, 0,
+        world.spells.catalog.putTemplate(BITE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 35, 20, 20, 5f, 0, 1_500, 10_000, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, FOCUS);
         world.spells.rules.pets.teach(BOAR, BITE);
         beast(LEVEL);

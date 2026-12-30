@@ -30,7 +30,7 @@ class AuraSheetTest extends NpcScriptFixture {
     }
 
     private void aura(int aura, int misc) {
-        world.spells.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 10, 10, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 10, 10, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         p.spells.add(AURA);
     }
@@ -80,7 +80,7 @@ class AuraSheetTest extends NpcScriptFixture {
     @ParameterizedTest
     @CsvSource({"10, 20", "-5, -10"})
     void agilityFromABuffGivesArmor(int agility, int armor) {
-        world.spells.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 1, 0,
+        world.spells.catalog.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 1, 0,
                 agility, agility, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0);
         p.spells.add(AURA);
         int before = p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES);
@@ -98,7 +98,7 @@ class AuraSheetTest extends NpcScriptFixture {
     /** TP-SL34-343: a debuff cast at nobody ended up on the caster. */
     @Test
     void aSpellForAnEnemyWithoutOneIsRefused() {
-        world.spells.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SILENCE, 1, 0, 1, 1,
+        world.spells.catalog.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SILENCE, 1, 0, 1, 1,
                 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(AURA, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {6, 0, 0}, new int[3]));

@@ -574,7 +574,7 @@ public final class AuraEngine {
      * CMaNGOS HandleAuraRetainComboPoints on AURA_REMOVE_BY_EXPIRE —
      * subtract amount from combo points when a combo target is set.
      */
-    public void expireRetainComboPoints(Unit target, SpellEngine.SpellInfo sp) {
+    public void expireRetainComboPoints(Unit target, SpellInfo sp) {
         if (!(target instanceof Player player) || !player.alive() || sp == null) {
             return;
         }
@@ -589,14 +589,14 @@ public final class AuraEngine {
     }
 
     /** Apply the modifier named by {@code sp.aura} to {@code target}. Unknown auras mutate nothing. */
-    public void apply(Unit target, SpellEngine.SpellInfo sp) {
+    public void apply(Unit target, SpellInfo sp) {
         apply(null, target, sp);
     }
 
     /**
      * Apply with caster (CMaNGOS GetCaster). BIND_SIGHT mutates the player caster's camera.
      */
-    public void apply(Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    public void apply(Unit caster, Unit target, SpellInfo sp) {
         if (target == null || sp == null) {
             return;
         }
@@ -1207,12 +1207,12 @@ public final class AuraEngine {
     }
 
     /** Reverse {@link #apply} for auras that mutate stats (CMaNGOS Aura::ApplyModifier(false)). */
-    public void unapply(Unit target, SpellEngine.SpellInfo sp) {
+    public void unapply(Unit target, SpellInfo sp) {
         unapply(null, target, sp);
     }
 
     /** Unapply with caster (BIND_SIGHT resets the player caster camera). */
-    public void unapply(Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    public void unapply(Unit caster, Unit target, SpellInfo sp) {
         if (target == null || sp == null) {
             return;
         }
@@ -1839,7 +1839,7 @@ public final class AuraEngine {
      * Aura 36 — CMaNGOS HandleAuraModShapeshift: misc = ShapeshiftForm → UNIT_FIELD_BYTES_2 byte 3.
      * {@link Forms} does the rest: model, power, claws and passive spells.
      */
-    private static void modShapeshift(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modShapeshift(Unit target, SpellInfo sp, boolean apply) {
         if (apply) {
             target.setShapeshiftForm(sp.misc());
         } else {
@@ -1855,7 +1855,7 @@ public final class AuraEngine {
      * Aura 22 — CMaNGOS HandleAuraModResistance: school bits in EffectMiscValue, TOTAL_VALUE amount,
      * then ApplyResistanceBuffModsMod for the character sheet bonus/malus columns.
      */
-    private static void modResistance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modResistance(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -1883,7 +1883,7 @@ public final class AuraEngine {
      * Aura 83 — CMaNGOS HandleModBaseResistance → BASE_VALUE per school bit.
      * Updates UNIT_FIELD_RESISTANCES only (no ApplyResistanceBuffModsMod).
      */
-    private static void modBaseResistance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modBaseResistance(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -1906,7 +1906,7 @@ public final class AuraEngine {
      * Aura 142 — CMaNGOS HandleAuraModBaseResistancePercent → BASE_PCT per school bit.
      * Scales UNIT_FIELD_RESISTANCES only (no buff columns).
      */
-    private static void modBaseResistancePct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modBaseResistancePct(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -1931,7 +1931,7 @@ public final class AuraEngine {
      * Aura 101 — CMaNGOS HandleModResistancePercent → TOTAL_PCT per school bit;
      * sheet buff columns get the resistance delta (ApplyResistanceBuffModsMod).
      */
-    private static void modResistancePct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modResistancePct(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -1959,7 +1959,7 @@ public final class AuraEngine {
      * TOTAL_VALUE amount then ApplyStatBuffMod for POSSTAT/NEGSTAT columns.
      * Stamina → UpdateMaxHealth; intellect → UpdateMaxPower(MANA) for players.
      */
-    private static void modStat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modStat(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -2050,7 +2050,7 @@ public final class AuraEngine {
      * Aura 73 — CMaNGOS HandleModPowerCost: misc school mask →
      * UNIT_FIELD_POWER_COST_MODIFIER + school += amount.
      */
-    private static void modPowerCostSchool(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modPowerCostSchool(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -2073,7 +2073,7 @@ public final class AuraEngine {
      * Aura 72 — CMaNGOS HandleModPowerCostPCT: school bits in EffectMiscValue,
      * UNIT_FIELD_POWER_COST_MULTIPLIER += amount/100 (signed float).
      */
-    private static void modPowerCostSchoolPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modPowerCostSchoolPct(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -2093,7 +2093,7 @@ public final class AuraEngine {
     }
 
     /** Aura 134 — HandleAuraModRegenInterrupt → UpdateManaRegen interrupt %. */
-    private static void modManaRegenInterrupt(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modManaRegenInterrupt(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             if (target instanceof Creature body) {
                 // Counts for the character of a companion; nobody asks this of an enemy.
@@ -2109,7 +2109,7 @@ public final class AuraEngine {
     }
 
     /** Aura 219 — HandleModManaRegen → UpdateManaRegen GetStat(misc)*amount/500. */
-    private static void modManaRegenFromStat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modManaRegenFromStat(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             if (target instanceof Creature body) {
                 // Counts for the character of a companion; nobody asks this of an enemy.
@@ -2129,7 +2129,7 @@ public final class AuraEngine {
      * Aura 135 — CMaNGOS HandleModHealingDone → UpdateSpellHealingBonus:
      * SpellBaseHealingBonusDone plus PLAYER_FIELD_MOD_HEALING_DONE_POS for players.
      */
-    private static void modHealingDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHealingDone(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0 || sp.misc() == 0) {
             return;
@@ -2144,7 +2144,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_HEALING_DONE_PERCENT — SpellHealingBonusDone product. */
-    private static void modHealingDonePercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHealingDonePercent(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2156,7 +2156,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_DAMAGE_TAKEN — mask+amount for MeleeDamageBonusTaken. */
-    private static void modDamageTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamageTaken(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2169,7 +2169,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_RANGED_DAMAGE_TAKEN — flat for RANGED_ATTACK. */
-    private static void modRangedDamageTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedDamageTaken(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2181,7 +2181,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_RANGED_DAMAGE_TAKEN_PCT — pct for RANGED_ATTACK. */
-    private static void modRangedDamageTakenPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedDamageTakenPct(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2193,7 +2193,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_HEALING — mask+amount for SpellBaseHealingBonusTaken. */
-    private static void modHealing(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHealing(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2206,7 +2206,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_REGEN_DURING_COMBAT — GetTotalAuraModifier in RegenerateHealth. */
-    private static void modRegenDuringCombat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRegenDuringCombat(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2218,7 +2218,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_MECHANIC_RESISTANCE — misc mechanic + amount %. */
-    private static void modMechanicResistance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMechanicResistance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2231,7 +2231,7 @@ public final class AuraEngine {
     }
 
     /** Aura 232 — CMaNGOS HandleNoImmediateEffect; CalculateAuraDuration stacking. */
-    private static void mechanicDurationMod(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void mechanicDurationMod(Unit target, SpellInfo sp, boolean apply) {
         if (target == null) {
             return;
         }
@@ -2244,7 +2244,7 @@ public final class AuraEngine {
     }
 
     /** Aura 234 — CMaNGOS HandleNoImmediateEffect; max-negative not-stack. */
-    private static void mechanicDurationModNotStack(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void mechanicDurationModNotStack(Unit target, SpellInfo sp, boolean apply) {
         if (target == null) {
             return;
         }
@@ -2257,7 +2257,7 @@ public final class AuraEngine {
     }
 
     /** Aura 235 — CMaNGOS HandleAuraModDispelResist; tracked for ProcessDispelList. */
-    private static void modDispelResist(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDispelResist(Unit target, SpellInfo sp, boolean apply) {
         if (target == null) {
             return;
         }
@@ -2269,7 +2269,7 @@ public final class AuraEngine {
     }
 
     /** HandleModHealingPCT — store amount for SpellHealingBonusTaken max+/-. */
-    private static void modHealingPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHealingPct(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2281,7 +2281,7 @@ public final class AuraEngine {
     }
 
     /** HandleForceReaction — misc faction id, amount = ReputationRank. */
-    private static void modForceReaction(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modForceReaction(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -2294,7 +2294,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_MELEE_DAMAGE_TAKEN — flat for BASE/OFFHAND_ATTACK. */
-    private static void modMeleeDamageTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMeleeDamageTaken(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2306,7 +2306,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_MELEE_DAMAGE_TAKEN_PCT — pct for BASE/OFFHAND_ATTACK. */
-    private static void modMeleeDamageTakenPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMeleeDamageTakenPct(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2318,7 +2318,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect RANGED_ATTACK_POWER_ATTACKER_BONUS — AP for ranged hitters. */
-    private static void modRangedAttackPowerAttackerBonus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedAttackPowerAttackerBonus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2330,7 +2330,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect DAMAGE_SHIELD — store for DealMeleeDamage reflect. */
-    private static void modDamageShield(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamageShield(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount <= 0) {
             return;
@@ -2344,7 +2344,7 @@ public final class AuraEngine {
     }
 
     /** HandleSchoolAbsorb — store pool; consume in CalculateAbsorbAndResist. */
-    private static void modSchoolAbsorb(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSchoolAbsorb(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2361,7 +2361,7 @@ public final class AuraEngine {
     }
 
     /** HandleManaShield — pool + school mask; {@link Drains#shield} sets what it costs. */
-    private static void modManaShield(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modManaShield(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2378,7 +2378,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect REFLECT_SPELLS — GetTotalAuraModifier for GetReflectChance. */
-    private static void modReflectSpells(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modReflectSpells(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2390,7 +2390,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect REFLECT_SPELLS_SCHOOL — misc mask + amount for GetReflectChance. */
-    private static void modReflectSpellsSchool(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modReflectSpellsSchool(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2403,7 +2403,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_LANGUAGE — miscvalue is language id (0 = universal). */
-    private static void modLanguage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modLanguage(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2411,7 +2411,7 @@ public final class AuraEngine {
     }
 
     /** HandleModMechanicImmunity — ApplySpellImmune(IMMUNITY_MECHANIC, EffectMiscValue). */
-    private static void modMechanicImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMechanicImmunity(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2423,7 +2423,7 @@ public final class AuraEngine {
     }
 
     /** HandleModMechanicImmunityMask — misc is mechanic flag bitmask. */
-    private static void modMechanicImmunityMask(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMechanicImmunityMask(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2435,7 +2435,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect RESIST_PUSHBACK — Spell::Delayed chance. */
-    private static void modResistPushback(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modResistPushback(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2450,7 +2450,7 @@ public final class AuraEngine {
      * HandleAuraMounted — misc is the creature_template entry of the mount. Without that template the amount is the
      * display id.
      */
-    private void modMounted(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private void modMounted(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2463,7 +2463,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect SPLIT_DAMAGE_PCT — store pct + school mask + caster. */
-    private static void modSplitDamagePct(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    private static void modSplitDamagePct(Unit caster, Unit target, SpellInfo sp,
                                           boolean apply) {
         if (apply && (!target.alive() || caster == null)) {
             return;
@@ -2481,7 +2481,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect SPLIT_DAMAGE_FLAT — store flat + school mask + caster. */
-    private static void modSplitDamageFlat(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    private static void modSplitDamageFlat(Unit caster, Unit target, SpellInfo sp,
                                            boolean apply) {
         if (apply && (!target.alive() || caster == null)) {
             return;
@@ -2502,7 +2502,7 @@ public final class AuraEngine {
      * HandleChannelDeathItem — store on apply; non-death unapply clears without create
      * (death path uses {@link ChannelDeathItems#grantOnDeath}).
      */
-    private static void modChannelDeathItem(Unit caster, Unit target, SpellEngine.SpellInfo sp,
+    private static void modChannelDeathItem(Unit caster, Unit target, SpellInfo sp,
                                             boolean apply) {
         if (!target.alive() || caster == null) {
             return;
@@ -2520,7 +2520,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_DAMAGE_PERCENT_TAKEN — mask+pct for DamageBonusTaken. */
-    private static void modDamagePercentTaken(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamagePercentTaken(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2533,7 +2533,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_HEALTH_REGEN_PERCENT — OOC RegenerateHealth multiplier. */
-    private static void modHealthRegenPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHealthRegenPercent(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2545,7 +2545,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_DETECT_RANGE — yards added in GetAttackDistance. */
-    private static void modDetectRange(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDetectRange(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2557,7 +2557,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_DETECTED_RANGE — yards on the detected target. */
-    private static void modDetectedRange(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDetectedRange(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2588,7 +2588,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect ADD_CASTER_HIT_TRIGGER — amount is redirect chance. */
-    private static void modCasterHitTrigger(Unit caster, Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCasterHitTrigger(Unit caster, Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2600,7 +2600,7 @@ public final class AuraEngine {
     }
 
     /** HandleAuraModEffectImmunity — ApplySpellImmune(IMMUNITY_EFFECT, EffectMiscValue). */
-    private static void modEffectImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modEffectImmunity(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2612,7 +2612,7 @@ public final class AuraEngine {
     }
 
     /** HandleAuraModStateImmunity — ApplySpellImmune(IMMUNITY_STATE, EffectMiscValue). */
-    private static void modStateImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modStateImmunity(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2624,7 +2624,7 @@ public final class AuraEngine {
     }
 
     /** HandleAuraModSchoolImmunity — ApplySpellImmune(IMMUNITY_SCHOOL) + UNIT_FLAG_IMMUNE. */
-    private static void modSchoolImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSchoolImmunity(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2636,7 +2636,7 @@ public final class AuraEngine {
     }
 
     /** HandleAuraModDmgImmunity — ApplySpellImmune(IMMUNITY_DAMAGE, EffectMiscValue). */
-    private static void modDamageImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamageImmunity(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2648,7 +2648,7 @@ public final class AuraEngine {
     }
 
     /** HandleAuraModDispelImmunity — ApplySpellDispelImmunity(DispelType). */
-    private static void modDispelImmunity(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDispelImmunity(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2660,7 +2660,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect PROC_TRIGGER_DAMAGE — store amount for melee proc. */
-    private static void modProcTriggerDamage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modProcTriggerDamage(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2680,14 +2680,14 @@ public final class AuraEngine {
      * HandleAuraTransform — amount is resolved display id (after ChooseDisplayId in CMaNGOS);
      * apply SetDisplayId; unapply RestoreDisplayId → UNIT_FIELD_NATIVEDISPLAYID.
      */
-    private void modTransform(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private void modTransform(Unit target, SpellInfo sp, boolean apply) {
         int ofCreature = sp.misc() > 0 ? displayOfEntry.applyAsInt(sp.misc()) : 0;
         int displayId = ofCreature > 0 ? ofCreature : (sp.minDmg() + sp.maxDmg()) / 2;
         target.applyTransform(displayId, apply);
     }
 
     /** HandleNoImmediateEffect MOD_DAMAGE_DONE_CREATURE — mask+amount for DamageBonusDone. */
-    private static void modDamageDoneCreature(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamageDoneCreature(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2700,7 +2700,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_MELEE_ATTACK_POWER_VERSUS — mask+AP for MeleeDamageBonusDone. */
-    private static void modMeleeAttackPowerVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMeleeAttackPowerVersus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2713,7 +2713,7 @@ public final class AuraEngine {
     }
 
     /** HandleNoImmediateEffect MOD_RANGED_ATTACK_POWER_VERSUS — mask+RAP for MeleeDamageBonusDone. */
-    private static void modRangedAttackPowerVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedAttackPowerVersus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2731,7 +2731,7 @@ public final class AuraEngine {
      * magic schools when EquippedItemClass −1 → POS/NEG+i for bits in misc mask.
      * A creature has no fields for it, and adds the flat bonus to its blows and spells.
      */
-    private static void modDamageDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamageDone(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -2775,7 +2775,7 @@ public final class AuraEngine {
      * NORMAL → PLAYER_FIELD_MOD_DAMAGE_DONE_PCT += amount/100;
      * magic schools → DONE_PCT+i for bits in misc mask.
      */
-    private static void modDamagePercentDone(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamagePercentDone(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -2818,7 +2818,7 @@ public final class AuraEngine {
      * Aura 71 — CMaNGOS HandleModSpellCritChanceShool: misc mask selects schools;
      * player UpdateSpellCritChance(school); creature m_modSpellCritChance[school].
      */
-    private static void modSpellCritChanceSchool(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellCritChanceSchool(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -2888,7 +2888,7 @@ public final class AuraEngine {
      * Aura 10 — CMaNGOS HandleModThreat → ApplyPercentModFloatVar(m_threatModifier[school])
      * for each school bit in misc. Special-case spell amounts (Defiance / shrouds) later.
      */
-    private static void modThreat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modThreat(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2929,7 +2929,7 @@ public final class AuraEngine {
     }
 
     /** Aura 177 — HandleAoECharm → TakeCharmOf / Uncharm; skip self. */
-    private static void modAoeCharm(Unit caster, Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAoeCharm(Unit caster, Unit target, SpellInfo sp, boolean apply) {
         if (target == null || !target.alive()) {
             return;
         }
@@ -2944,7 +2944,7 @@ public final class AuraEngine {
     }
 
     /** Aura 178 — HandleNoImmediateEffect → MagicSpellHitResult debuff resist by dispel. */
-    private static void modDebuffResistance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDebuffResistance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2957,7 +2957,7 @@ public final class AuraEngine {
     }
 
     /** Aura 179 — HandleNoImmediateEffect → SpellCriticalBonus attacker spell crit. */
-    private static void modAttackerSpellCritChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerSpellCritChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2970,7 +2970,7 @@ public final class AuraEngine {
     }
 
     /** Aura 180 — HandleNoImmediateEffect → SpellDamageBonusDone flat versus creature. */
-    private static void modFlatSpellDamageVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlatSpellDamageVersus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -2983,7 +2983,7 @@ public final class AuraEngine {
     }
 
     /** Aura 182 — HandleAuraModResistenceOfStatPercent → UpdateArmor (NORMAL only). */
-    private static void modResistanceOfStatPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modResistanceOfStatPercent(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player) || !target.alive()) {
             return;
         }
@@ -2998,7 +2998,7 @@ public final class AuraEngine {
     }
 
     /** Aura 183 — HandleNoImmediateEffect → ThreatCalcHelper critical threat multiplier. */
-    private static void modCriticalThreat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCriticalThreat(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3011,7 +3011,7 @@ public final class AuraEngine {
     }
 
     /** Aura 184 — HandleNoImmediateEffect → CalculateEffectiveMissChance melee. */
-    private static void modAttackerMeleeHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerMeleeHitChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3023,7 +3023,7 @@ public final class AuraEngine {
     }
 
     /** Aura 185 — HandleNoImmediateEffect → CalculateEffectiveMissChance ranged. */
-    private static void modAttackerRangedHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerRangedHitChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3035,7 +3035,7 @@ public final class AuraEngine {
     }
 
     /** Aura 186 — HandleNoImmediateEffect → MagicSpellHitResult by school mask. */
-    private static void modAttackerSpellHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerSpellHitChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3048,7 +3048,7 @@ public final class AuraEngine {
     }
 
     /** Aura 187 — HandleNoImmediateEffect → CalculateEffectiveCritChance melee. */
-    private static void modAttackerMeleeCritChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerMeleeCritChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3060,7 +3060,7 @@ public final class AuraEngine {
     }
 
     /** Aura 188 — HandleNoImmediateEffect → CalculateEffectiveCritChance ranged. */
-    private static void modAttackerRangedCritChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerRangedCritChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3072,7 +3072,7 @@ public final class AuraEngine {
     }
 
     /** Aura 189 — HandleModRating → ApplyRatingMod for each rating bit in misc. */
-    private static void modRating(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRating(Unit target, SpellInfo sp, boolean apply) {
         Player player = target.holder();
         if (player == null || !target.alive()) {
             return;
@@ -3086,7 +3086,7 @@ public final class AuraEngine {
     }
 
     /** Aura 190 — HandleNoImmediateEffect → CalculateReputationGain by faction. */
-    private static void modFactionReputationGain(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFactionReputationGain(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -3099,7 +3099,7 @@ public final class AuraEngine {
     }
 
     /** Aura 191 — HandleAuraModUseNormalSpeed → UpdateSpeed clamp (players). */
-    private static void modUseNormalMovementSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modUseNormalMovementSpeed(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player) || !target.alive()) {
             return;
         }
@@ -3111,7 +3111,7 @@ public final class AuraEngine {
     }
 
     /** Aura 192 — HandleModMeleeRangedSpeedPct → BASE+OFF+RANGED attack time %. */
-    private static void modMeleeRangedHaste(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMeleeRangedHaste(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3124,7 +3124,7 @@ public final class AuraEngine {
     }
 
     /** Aura 193 — HandleModCombatSpeedPct → cast + BASE+OFF+RANGED. */
-    private static void modHasteAll(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHasteAll(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3138,7 +3138,7 @@ public final class AuraEngine {
     }
 
     /** Aura 197 — HandleNoImmediateEffect → CalculateEffectiveCritChance spell+weapon. */
-    private static void modAttackerSpellAndWeaponCritChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerSpellAndWeaponCritChance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3150,7 +3150,7 @@ public final class AuraEngine {
     }
 
     /** Aura 199 — HandleNoImmediateEffect → GetHitChance by school mask. */
-    private static void modIncreasesSpellPctToHit(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreasesSpellPctToHit(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3163,7 +3163,7 @@ public final class AuraEngine {
     }
 
     /** Aura 200 — HandleNoImmediateEffect → Player::GiveXP percent product. */
-    private static void modXpPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modXpPct(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -3175,7 +3175,7 @@ public final class AuraEngine {
     }
 
     /** Aura 202 — HandleNoImmediateEffect → ignore MeleeHitOutcome in combat checks. */
-    private static void modIgnoreCombatResult(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIgnoreCombatResult(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3187,7 +3187,7 @@ public final class AuraEngine {
     }
 
     /** Aura 203 — HandleNoImmediateEffect → GetCritTakenMultiplier melee. */
-    private static void modAttackerMeleeCritDamage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerMeleeCritDamage(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3199,7 +3199,7 @@ public final class AuraEngine {
     }
 
     /** Aura 204 — HandleNoImmediateEffect → GetCritTakenMultiplier ranged. */
-    private static void modAttackerRangedCritDamage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerRangedCritDamage(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3211,7 +3211,7 @@ public final class AuraEngine {
     }
 
     /** Aura 205 — HandleNoImmediateEffect → GetCritTakenMultiplier spell by school mask. */
-    private static void modAttackerSpellCritDamage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackerSpellCritDamage(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3224,7 +3224,7 @@ public final class AuraEngine {
     }
 
     /** Aura 206 — HandleAuraModIncreaseFlightSpeed → UpdateSpeed(MOVE_FLIGHT) unmounted. */
-    private static void modFlightSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlightSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3233,7 +3233,7 @@ public final class AuraEngine {
     }
 
     /** Aura 207 — HandleAuraModIncreaseFlightSpeed → SetCanFly + mounted UpdateSpeed. */
-    private static void modFlightSpeedMounted(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlightSpeedMounted(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3243,7 +3243,7 @@ public final class AuraEngine {
     }
 
     /** Aura 208 — HandleAuraModIncreaseFlightSpeed → stack_bonus unmounted. */
-    private static void modFlightSpeedStacking(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlightSpeedStacking(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3252,7 +3252,7 @@ public final class AuraEngine {
     }
 
     /** Aura 209 — HandleAuraModIncreaseFlightSpeed → stack_bonus when mounted. */
-    private static void modFlightSpeedMountedStacking(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlightSpeedMountedStacking(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3261,7 +3261,7 @@ public final class AuraEngine {
     }
 
     /** Aura 210 — HandleAuraModIncreaseFlightSpeed → non_stack_bonus unmounted. */
-    private static void modFlightSpeedNotStacking(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlightSpeedNotStacking(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3270,7 +3270,7 @@ public final class AuraEngine {
     }
 
     /** Aura 211 — HandleAuraModIncreaseFlightSpeed → non_stack_bonus when mounted. */
-    private static void modFlightSpeedMountedNotStacking(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modFlightSpeedMountedNotStacking(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3279,7 +3279,7 @@ public final class AuraEngine {
     }
 
     /** Aura 212 — HandleAuraModRangedAttackPowerOfStatPercent → RAP mods from stat %. */
-    private static void modRangedAttackPowerOfStatPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedAttackPowerOfStatPercent(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive() || player.isWandUser()) {
             return;
         }
@@ -3292,7 +3292,7 @@ public final class AuraEngine {
     }
 
     /** Aura 213 — HandleNoImmediateEffect → RewardRage attacker percent. */
-    private static void modRageFromDamageDealt(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRageFromDamageDealt(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -3323,7 +3323,7 @@ public final class AuraEngine {
      * HandleAuraModTotalThreat — player target + alive caster; fade amount on all hostile
      * ThreatManagers (CMaNGOS HostileRefManager::threatTemporaryFade).
      */
-    private static void modTotalThreat(Unit caster, Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modTotalThreat(Unit caster, Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -3338,7 +3338,7 @@ public final class AuraEngine {
     }
 
     /** HandleModPowerRegenPCT — misc = Powers; amount is percent points. */
-    private static void modPowerRegenPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modPowerRegenPercent(Unit target, SpellInfo sp, boolean apply) {
         if (!target.alive()) {
             return;
         }
@@ -3353,7 +3353,7 @@ public final class AuraEngine {
      * Aura 107/108 — CMaNGOS HandleAddModifier: misc = SpellModOp, amount = value.
      * Affect mask from spell_affect is not loaded yet → {@link SpellModifiers#AFFECT_ALL}.
      */
-    private static void addSpellModifier(Unit target, SpellEngine.SpellInfo sp, int modType, boolean apply) {
+    private static void addSpellModifier(Unit target, SpellInfo sp, int modType, boolean apply) {
         Player player = spellModPlayer(target);
         if (player == null) {
             return;
@@ -3482,7 +3482,7 @@ public final class AuraEngine {
      * Aura 57 — CMaNGOS HandleModSpellCritChance → UpdateAllSpellCritChances (player):
      * flat add to PLAYER_SPELL_CRIT_PERCENTAGE1..+6; creature m_modSpellCritChance[school].
      */
-    private static void modSpellCritChanceAura(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellCritChanceAura(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3504,7 +3504,7 @@ public final class AuraEngine {
      * Aura 55 — CMaNGOS HandleModSpellHitChance: m_modSpellHitChance += amount
      * (creature path; player UpdateSpellHitChances same aura sum).
      */
-    private static void modSpellHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellHitChance(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3517,7 +3517,7 @@ public final class AuraEngine {
      * Aura 54 — CMaNGOS HandleModHitChance EquippedItemClass −1 path:
      * m_modWeaponHitChance[BASE/OFF/RANGED] += amount (creature path; player UpdateWeaponHitChances same sum).
      */
-    private static void modHitChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHitChance(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3531,7 +3531,7 @@ public final class AuraEngine {
     }
 
     /** False for a passive spell about another weapon than the one of {@code attack}. */
-    private static boolean counts(Unit target, SpellEngine.SpellInfo sp, int attack) {
+    private static boolean counts(Unit target, SpellInfo sp, int attack) {
         int weapons = target instanceof Player p ? p.passives.getOrDefault(sp.id(), 0) : 0;
         return weapons == 0 || (weapons & 1 << attack) != 0;
     }
@@ -3540,7 +3540,7 @@ public final class AuraEngine {
      * Aura 51 — CMaNGOS HandleAuraModBlockPercent → UpdateBlockPercentage (player).
      * Flat add to PLAYER_BLOCK_PERCENTAGE; creature m_modBlockChance later.
      */
-    private static void modBlockPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modBlockPercent(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3558,7 +3558,7 @@ public final class AuraEngine {
      * Aura 47 — CMaNGOS HandleAuraModParryPercent → UpdateParryPercentage (player).
      * Flat add to PLAYER_PARRY_PERCENTAGE, or to the parry chance of a creature.
      */
-    private static void modParryPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modParryPercent(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3576,7 +3576,7 @@ public final class AuraEngine {
      * Aura 49 — CMaNGOS HandleAuraModDodgePercent → UpdateDodgePercentage (player).
      * Flat add to PLAYER_DODGE_PERCENTAGE; creature m_modDodgeChance later.
      */
-    private static void modDodgePercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDodgePercent(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3595,7 +3595,7 @@ public final class AuraEngine {
      * HandleBaseModValue(CRIT / OFFHAND / RANGED_CRIT_PERCENTAGE, FLAT_MOD).
      * Weapon-class masks and creature m_modCritChance later.
      */
-    private static void modCritPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCritPercent(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3618,7 +3618,7 @@ public final class AuraEngine {
      * Aura 30 / 98 — CMaNGOS HandleAuraModSkill → ModifySkillBonus(misc=skillId, amount, permanent).
      * 30 = temporary; 98 MOD_SKILL_TALENT = permanent.
      */
-    private static void modSkill(Unit target, SpellEngine.SpellInfo sp, boolean apply, boolean permanent) {
+    private static void modSkill(Unit target, SpellInfo sp, boolean apply, boolean permanent) {
         if (!(target instanceof Player player)) {
             return;
         }
@@ -3643,7 +3643,7 @@ public final class AuraEngine {
      * Aura 80 — CMaNGOS HandleModPercentStat → HandleStatModifier(BASE_PCT) for matching stats.
      * Players only; misc −1 = all, 0–4 = one stat. Sheet uses UNIT_FIELD_STAT0+i percent math.
      */
-    private static void modPercentStat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modPercentStat(Unit target, SpellInfo sp, boolean apply) {
         if (target.holder() == null) {
             return;
         }
@@ -3671,7 +3671,7 @@ public final class AuraEngine {
      * Aura 137 — CMaNGOS HandleModTotalPercentStat → TOTAL_PCT on matching stats;
      * player/pet also ApplyStatPercentBuffMod (POSSTAT/NEGSTAT).
      */
-    private static void modTotalStatPercentage(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modTotalStatPercentage(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3704,7 +3704,7 @@ public final class AuraEngine {
      * Aura 34 / 250 — CMaNGOS HandleAuraModIncreaseHealth default → HandleStatModifier(UNIT_MOD_HEALTH).
      * Clamp current health when max drops below it on unapply.
      */
-    private static void modIncreaseHealth(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseHealth(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3717,7 +3717,7 @@ public final class AuraEngine {
      * Aura 133 — CMaNGOS HandleAuraModIncreaseHealthPercent → TOTAL_PCT on UNIT_MOD_HEALTH.
      * Multiplies max HP by (100+amount)/100; clamps current when max shrinks.
      */
-    private static void modIncreaseHealthPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseHealthPercent(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3740,7 +3740,7 @@ public final class AuraEngine {
      * Aura 230 — CMaNGOS HandleAuraModIncreaseMaxHealth (Commanding Shout).
      * TOTAL_VALUE on max health, then refresh current to the same percent of max.
      */
-    private static void modIncreaseMaxHealth(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseMaxHealth(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3761,7 +3761,7 @@ public final class AuraEngine {
      * Aura 35 — CMaNGOS HandleAuraModIncreaseEnergy: misc = Powers, TOTAL_VALUE on that max power.
      * Clamp current power when max drops on unapply.
      */
-    private static void modIncreaseEnergy(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseEnergy(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3784,7 +3784,7 @@ public final class AuraEngine {
      * Aura 132 — CMaNGOS HandleAuraModIncreaseEnergyPercent → TOTAL_PCT on power max (misc = Powers).
      * Multiplies max power by (100+amount)/100; clamps current when max shrinks.
      */
-    private static void modIncreaseEnergyPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseEnergyPercent(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3806,7 +3806,7 @@ public final class AuraEngine {
      * Aura 33 — CMaNGOS HandleAuraModDecreaseSpeed → UpdateSpeed; amount is EffectBasePoints+1 %.
      * Stacking strongest-negative later (GetMaxNegativeAuraModifier).
      */
-    private static void modDecreaseSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDecreaseSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3819,7 +3819,7 @@ public final class AuraEngine {
      * Aura 31 / 129 / 171 — CMaNGOS HandleAuraModIncreaseSpeed → UpdateSpeed;
      * amount EffectBasePoints+1 %. The highest one counts (GetMaxPositiveAuraModifier).
      */
-    private static void modIncreaseSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3833,7 +3833,7 @@ public final class AuraEngine {
      * Aura 32 — CMaNGOS HandleAuraModIncreaseMountedSpeed → UpdateSpeed(MOVE_RUN);
      * when mounted, main_speed_mod = MOD_INCREASE_MOUNTED_SPEED.
      */
-    private static void modIncreaseMountedSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseMountedSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3842,7 +3842,7 @@ public final class AuraEngine {
     }
 
     /** Aura 130 — stack_bonus GetTotalAuraMultiplier when mounted (UpdateSpeed MOVE_RUN). */
-    private static void modMountedSpeedAlways(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMountedSpeedAlways(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3854,7 +3854,7 @@ public final class AuraEngine {
     }
 
     /** Aura 172 — non_stack_bonus GetMaxPositiveAuraModifier when mounted (UpdateSpeed MOVE_RUN). */
-    private static void modMountedSpeedNotStack(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMountedSpeedNotStack(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3869,7 +3869,7 @@ public final class AuraEngine {
      * Aura 58 — CMaNGOS HandleAuraModIncreaseSwimSpeed → UpdateSpeed(MOVE_SWIM);
      * amount EffectBasePoints+1 %.
      */
-    private static void modIncreaseSwimSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modIncreaseSwimSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3908,7 +3908,7 @@ public final class AuraEngine {
     }
 
     /** Aura 17 — CMaNGOS HandleModStealthDetect → AddStealthDetectionStrength(misc, ±amount). */
-    private static void modStealthDetect(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modStealthDetect(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -3917,7 +3917,7 @@ public final class AuraEngine {
     }
 
     /** Aura 228 — CMaNGOS HandleNoImmediateEffect holder; isVisibleForOrDetect Shadow Sight. */
-    private static void detectStealth(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void detectStealth(Unit target, SpellInfo sp, boolean apply) {
         if (target == null) {
             return;
         }
@@ -3929,7 +3929,7 @@ public final class AuraEngine {
     }
 
     /** Aura 154 — CMaNGOS HandleModStealthLevel → AddStealthStrength(misc, ±amount). */
-    private static void modStealthLevel(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modStealthLevel(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -3944,7 +3944,7 @@ public final class AuraEngine {
      * Aura 19 — CMaNGOS HandleInvisibilityDetect → SetInvisibilityDetectMask(misc, apply)
      * + AddInvisibilityDetectValue(misc, ±amount).
      */
-    private static void modInvisibilityDetect(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modInvisibilityDetect(Unit target, SpellInfo sp, boolean apply) {
         int index = sp.misc();
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount != 0) {
@@ -3956,7 +3956,7 @@ public final class AuraEngine {
     /**
      * Aura 18 — CMaNGOS HandleInvisibility → glow byte + VISIBILITY_GROUP_INVISIBILITY when not stealthed.
      */
-    private static void modInvisibility(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modInvisibility(Unit target, SpellInfo sp, boolean apply) {
         target.changeInvisibility(sp.misc(), (sp.minDmg() + sp.maxDmg()) / 2, apply);
         if (apply) {
             target.addInvisAura();
@@ -3984,7 +3984,7 @@ public final class AuraEngine {
     /**
      * Aura 45 — CMaNGOS HandleAuraTrackResources → SetFlag/RemoveFlag(PLAYER_TRACK_RESOURCES, 1 &lt;&lt; (misc-1)).
      */
-    private static void modTrackResources(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modTrackResources(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player)) {
             return;
         }
@@ -4000,7 +4000,7 @@ public final class AuraEngine {
     /**
      * Aura 44 — CMaNGOS HandleAuraTrackCreatures → SetFlag/RemoveFlag(PLAYER_TRACK_CREATURES, 1 &lt;&lt; (misc-1)).
      */
-    private static void modTrackCreatures(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modTrackCreatures(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player)) {
             return;
         }
@@ -4030,7 +4030,7 @@ public final class AuraEngine {
      * Sheet bonus lives in UNIT_FIELD_ATTACK_POWER_MODS (same field ObjectMgr writes for ON_EQUIP 14052).
      * Packed pos/neg TWO_SHORT and full UpdateAttackPowerAndDamage later.
      */
-    private static void modAttackPower(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackPower(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4064,7 +4064,7 @@ public final class AuraEngine {
      * Aura 122 — CMaNGOS HandleModOffhandDamagePercent → TOTAL_PCT on UNIT_MOD_DAMAGE_OFFHAND;
      * scales UNIT_FIELD_MIN/MAXOFFHANDDAMAGE by (100+amount)/100.
      */
-    private static void modOffhandDamagePct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modOffhandDamagePct(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4089,7 +4089,7 @@ public final class AuraEngine {
      * NORMAL → PLAYER_FIELD_MOD_TARGET_PHYSICAL_RESISTANCE;
      * full SPELL mask → PLAYER_FIELD_MOD_TARGET_RESISTANCE.
      */
-    private static void modTargetResistance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modTargetResistance(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player)) {
             return;
         }
@@ -4113,7 +4113,7 @@ public final class AuraEngine {
      * Aura 166 — CMaNGOS HandleAuraModAttackPowerPercent → TOTAL_PCT;
      * UNIT_FIELD_ATTACK_POWER_MULTIPLIER = TOTAL_PCT − 1 (amount/100 additive for min green).
      */
-    private static void modAttackPowerPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackPowerPct(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4129,7 +4129,7 @@ public final class AuraEngine {
     /**
      * Aura 124 — CMaNGOS HandleAuraModRangedAttackPower; wand-users (priest/mage/warlock) skip.
      */
-    private static void modRangedAttackPower(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedAttackPower(Unit target, SpellInfo sp, boolean apply) {
         if (target instanceof Player player && player.isWandUser()) {
             return;
         }
@@ -4147,7 +4147,7 @@ public final class AuraEngine {
      * Aura 167 — CMaNGOS HandleAuraModRangedAttackPowerPercent (wand-users skip);
      * UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER += amount/100.
      */
-    private static void modRangedAttackPowerPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedAttackPowerPct(Unit target, SpellInfo sp, boolean apply) {
         if (target instanceof Player player && player.isWandUser()) {
             return;
         }
@@ -4213,7 +4213,7 @@ public final class AuraEngine {
      * Aura 144 — CMaNGOS HandleAuraSafeFall (fall damage in HandleMovementOpcodes uses
      * GetTotalAuraModifier). Accumulate yards reduced from fall height.
      */
-    private static void modSafeFall(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSafeFall(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4224,7 +4224,7 @@ public final class AuraEngine {
     /**
      * Aura 158 — CMaNGOS HandleShieldBlockValue FLAT_MOD → PLAYER_SHIELD_BLOCK.
      */
-    private static void modShieldBlockValue(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modShieldBlockValue(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player)) {
             return;
         }
@@ -4239,7 +4239,7 @@ public final class AuraEngine {
     /**
      * Aura 150 — CMaNGOS HandleShieldBlockValue PCT_MOD → PLAYER_SHIELD_BLOCK × (100+amount)/100.
      */
-    private static void modShieldBlockValuePct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modShieldBlockValuePct(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player)) {
             return;
         }
@@ -4253,7 +4253,7 @@ public final class AuraEngine {
     /**
      * Aura 9 — CMaNGOS HandleModAttackSpeed → ApplyAttackTimePercentMod(BASE_ATTACK) only.
      */
-    private static void modAttackSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAttackSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4286,7 +4286,7 @@ public final class AuraEngine {
      * Aura 138 — CMaNGOS HandleModMeleeSpeedPct → ApplyAttackTimePercentMod(BASE+OFF).
      * Attack times stay int ms (Combat); percent math mirrors ApplyPercentModFloatValue.
      */
-    private static void modMeleeHaste(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modMeleeHaste(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4297,7 +4297,7 @@ public final class AuraEngine {
     /**
      * Aura 140 — CMaNGOS HandleAuraModRangedHaste → ApplyAttackTimePercentMod(RANGED_ATTACK).
      */
-    private static void modRangedHaste(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedHaste(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4308,7 +4308,7 @@ public final class AuraEngine {
     /**
      * Aura 143 — CMaNGOS HandleAuraModResistanceExclusive — max+/- per school bit.
      */
-    private static void modResistanceExclusive(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modResistanceExclusive(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4323,7 +4323,7 @@ public final class AuraEngine {
     /**
      * Aura 141 — CMaNGOS HandleRangedAmmoHaste — only highest ammo mod affects ranged attack time.
      */
-    private static void modRangedAmmoHaste(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modRangedAmmoHaste(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -4393,7 +4393,7 @@ public final class AuraEngine {
     }
 
     /** Aura 155 — CMaNGOS HandleModWaterBreathing → product interval multiplier. */
-    private static void modWaterBreathingPct(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modWaterBreathingPct(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -4405,7 +4405,7 @@ public final class AuraEngine {
     }
 
     /** Aura 156 — CalculateReputationGain GetTotalAuraModifier. */
-    private static void modReputationGain(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modReputationGain(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -4425,7 +4425,7 @@ public final class AuraEngine {
     }
 
     /** Aura 160 — MagicSpellHitResult GetTotalAuraModifier. */
-    private static void modAoeAvoidance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAoeAvoidance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4437,7 +4437,7 @@ public final class AuraEngine {
     }
 
     /** Aura 229 — SpellDamageBonusTaken GetTotalAuraMultiplier for AoE spells. */
-    private static void modAoeDamageAvoidance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modAoeDamageAvoidance(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4449,7 +4449,7 @@ public final class AuraEngine {
     }
 
     /** Aura 161 — RegenerateHealth flat GetTotalAuraModifier while in combat. */
-    private static void modHealthRegenInCombat(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modHealthRegenInCombat(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4461,7 +4461,7 @@ public final class AuraEngine {
     }
 
     /** Aura 162 — HandleAuraPowerBurn register for PeriodicTick. */
-    private static void modPowerBurnMana(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modPowerBurnMana(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4473,7 +4473,7 @@ public final class AuraEngine {
     }
 
     /** Aura 163 — crit damage bonus GetTotalAuraModifier. */
-    private static void modCritDamageBonus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCritDamageBonus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4485,7 +4485,7 @@ public final class AuraEngine {
     }
 
     /** Aura 168 — damage done versus creature type mask. */
-    private static void modDamageDoneVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDamageDoneVersus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4498,7 +4498,7 @@ public final class AuraEngine {
     }
 
     /** Aura 169 — crit % versus creature type mask. */
-    private static void modCritPercentVersus(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCritPercentVersus(Unit target, SpellInfo sp, boolean apply) {
         if (apply && !target.alive()) {
             return;
         }
@@ -4511,7 +4511,7 @@ public final class AuraEngine {
     }
 
     /** Aura 170 — HandleDetectAmore → PLAYER_FIELD_BYTES2 byte 1 flag. */
-    private static void modDetectAmore(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modDetectAmore(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player) || !player.alive()) {
             return;
         }
@@ -4523,7 +4523,7 @@ public final class AuraEngine {
     }
 
     /** Aura 174 — HandleModSpellDamagePercentFromStat → SpellBaseDamageBonusDone. */
-    private static void modSpellDamageOfStatPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellDamageOfStatPercent(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player) || !target.alive()) {
             return;
         }
@@ -4537,7 +4537,7 @@ public final class AuraEngine {
     }
 
     /** Aura 237 — HandleModSpellDamagePercentFromAttackPower → SpellBaseDamageBonusDone. */
-    private static void modSpellDamageOfAttackPower(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellDamageOfAttackPower(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player) || !target.alive()) {
             return;
         }
@@ -4550,7 +4550,7 @@ public final class AuraEngine {
     }
 
     /** Aura 175 — HandleModSpellHealingPercentFromStat → SpellBaseHealingBonusDone. */
-    private static void modSpellHealingOfStatPercent(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellHealingOfStatPercent(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player) || !target.alive()) {
             return;
         }
@@ -4563,7 +4563,7 @@ public final class AuraEngine {
     }
 
     /** Aura 238 — HandleModSpellHealingPercentFromAttackPower → SpellBaseHealingBonusDone. */
-    private static void modSpellHealingOfAttackPower(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modSpellHealingOfAttackPower(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player) || !target.alive()) {
             return;
         }
@@ -4591,7 +4591,7 @@ public final class AuraEngine {
      * Positive amount: ApplyPercentModFloatValue(UNIT_MOD_CAST_SPEED, amount, !apply).
      * Bloodlust/Heroism exclusive max later.
      */
-    private static void modCastingSpeed(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCastingSpeed(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4607,7 +4607,7 @@ public final class AuraEngine {
     /**
      * Aura 61 — CMaNGOS HandleAuraModScale: scale = max(0.1, (100+MOD_SCALE)/100 * (100+MOD_SCALE_2)/100).
      */
-    private static void modScale(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modScale(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4616,7 +4616,7 @@ public final class AuraEngine {
     }
 
     /** Aura 239 — same handler as MOD_SCALE; second product factor. */
-    private static void modScale2(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modScale2(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4628,7 +4628,7 @@ public final class AuraEngine {
      * Aura 240 — CMaNGOS HandleAuraModExpertise → Player::UpdateExpertise BASE + OFF.
      * Item-neutral ({@code EquippedItemClass == -1}) or weapon-gated (miscB = subclass mask).
      */
-    private static void modExpertise(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modExpertise(Unit target, SpellInfo sp, boolean apply) {
         if (!(target instanceof Player player)) {
             return;
         }
@@ -4652,7 +4652,7 @@ public final class AuraEngine {
      * Aura 243 — CMaNGOS HandleFactionOverride: LookupEntry(misc) then setFaction / RestoreOriginalFaction;
      * then RemoveUnattackableTargets.
      */
-    private void factionOverride(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private void factionOverride(Unit target, SpellInfo sp, boolean apply) {
         int misc = sp.misc();
         if (misc == 0 || factions.get(misc) == null) {
             return;
@@ -4685,7 +4685,7 @@ public final class AuraEngine {
     /**
      * Aura 248 — HandleNoImmediateEffect; amount keyed by VICTIMSTATE misc for MeleeTable.
      */
-    private static void modCombatResultChance(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modCombatResultChance(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4694,7 +4694,7 @@ public final class AuraEngine {
     }
 
     /** Aura 251 — HandleNULL; track amount for CalculateEffectiveDodgeChance. */
-    private static void modEnemyDodge(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void modEnemyDodge(Unit target, SpellInfo sp, boolean apply) {
         int amount = (sp.minDmg() + sp.maxDmg()) / 2;
         if (amount == 0) {
             return;
@@ -4703,7 +4703,7 @@ public final class AuraEngine {
     }
 
     /** Aura 261 — CMaNGOS HandleAuraPhase → SetPhaseMask(misc) / 1; pet same mask. */
-    private static void auraPhase(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void auraPhase(Unit target, SpellInfo sp, boolean apply) {
         int mask = apply ? sp.misc() : 1;
         target.setPhaseMask(mask);
         if (target instanceof Player player && player.pet != null) {
@@ -4717,7 +4717,7 @@ public final class AuraEngine {
     }
 
     /** Aura 112 — CMaNGOS RegisterOverrideScriptAura(misc). */
-    private static void overrideClassScripts(Unit target, SpellEngine.SpellInfo sp, boolean apply) {
+    private static void overrideClassScripts(Unit target, SpellInfo sp, boolean apply) {
         if (target == null || sp.misc() == 0) {
             return;
         }

@@ -178,7 +178,7 @@ final class EquippedItemBonuses {
     /** {@code amount} 0 is that of the spell itself. */
     private void addSpell(int spellId, GearPower gear, int amount) {
         gear.spells.add(spellId);
-        if (spells != null && spells.info(spellId) != null) {
+        if (spells != null && spells.catalog.info(spellId) != null) {
             spells.rules.equip.add(spells, spellId, gear, amount);
         } else if (spellId == Content.SPELL_ATTACK_POWER_60) {
             gear.addAttackPower(0, Content.SPELL_ATTACK_POWER_60_AMOUNT);

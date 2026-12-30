@@ -25,7 +25,7 @@ class SpellEnginePowerDrainTest {
         target.setHealth(100);
         target.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         target.setPower(80);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 30, 30, 30f);
+        SpellInfo sp = new SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 30, 30, 30f);
         assertEquals(0, eng.apply(caster, target, sp), "no damage");
         assertEquals(50, target.power());
         assertEquals(40, caster.power());
@@ -44,12 +44,12 @@ class SpellEnginePowerDrainTest {
         dead.setHealth(0);
         dead.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         dead.setPower(80);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 30, 30, 30f);
+        SpellInfo sp = new SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 30, 30, 30f);
         assertEquals(0, eng.apply(caster, dead, sp));
         assertEquals(10, caster.power());
         eng.apply(caster, caster, sp);
         assertEquals(0, caster.power());
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 0, 0, 30f);
+        SpellInfo zero = new SpellInfo(5138, SpellEngine.EFFECT_POWER_DRAIN, 0, 5, 0, 0, 0, 30f);
         Creature live = new Creature();
         live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         live.setHealth(100);

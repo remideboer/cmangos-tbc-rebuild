@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseFlightSpeed → SetCanFly + UpdateSpeed(MOVE_FLIGHT) when mounted.
  */
 class AuraEngineModFlightSpeedMountedTest {
-    private static final SpellEngine.SpellInfo MOUNTED_FLIGHT = new SpellEngine.SpellInfo(
+    private static final SpellInfo MOUNTED_FLIGHT = new SpellInfo(
             999207, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED, 0, 0, 100, 100, 0f);
 
@@ -79,7 +79,7 @@ class AuraEngineModFlightSpeedMountedTest {
         new AuraEngine().apply(null, MOUNTED_FLIGHT);
         new AuraEngine().unapply(null, MOUNTED_FLIGHT);
         Player p = new Player();
-        new AuraEngine().apply(p, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(p, new SpellInfo(
                 999314, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_MOUNTED,
                 0, 0, 0, 0, 0f));
         assertEquals(0, p.flightSpeedMountedPct());

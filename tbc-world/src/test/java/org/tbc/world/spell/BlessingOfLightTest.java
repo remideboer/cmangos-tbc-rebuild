@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.junit.jupiter.api.Test;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -24,16 +23,16 @@ class BlessingOfLightTest {
 
     @Test
     void holyLightAndFlashOfLightHealMoreOnWhoeverHasTheBlessing() {
-        spells.putTemplate(BLESSING, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 2, 0, 580, 580, 30f, 0, 0, 0, 600_000,
+        spells.catalog.putTemplate(BLESSING, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 2, 0, 580, 580, 30f, 0, 0, 0, 600_000,
                 SpellEngine.EFFECT_APPLY_AURA, DUMMY, 185, 185, 0, 0, 0, 0, 0, 0);
-        spells.putTemplate(SOULS_REDEEMED, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 1, 0, 120, 120, 0f, 0, 0, 0, 0,
+        spells.catalog.putTemplate(SOULS_REDEEMED, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 1, 0, 120, 120, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         family(BLESSING, 0x10000000L);
         family(HOLY_LIGHT, 0x80000000L);
         family(FLASH_OF_LIGHT, 0x40000000L);
 
         assertEquals(1_000, heal(HOLY_LIGHT));
-        spells.apply(healer, target, spells.info(BLESSING), 0);
+        spells.apply(healer, target, spells.catalog.info(BLESSING), 0);
         assertEquals(1_000, heal(OTHER_HEAL));
         assertEquals(1_000 + 290, heal(HOLY_LIGHT), "the heal takes its usual part of it, half in this test");
         assertEquals(1_000 + 92, heal(FLASH_OF_LIGHT));

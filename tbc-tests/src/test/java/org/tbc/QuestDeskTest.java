@@ -212,7 +212,7 @@ class QuestDeskTest extends NpcScriptFixture {
     /** TP-SL34-823: the giver teaches, honor counts, and a letter comes. */
     @Test
     void theGiverTeachesAndHonorAndALetterCome() {
-        world.spells.putTemplate(LESSON, SpellEngine.EFFECT_LEARN_SPELL, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(LESSON, SpellEngine.EFFECT_LEARN_SPELL, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, LEARNED, 0, 0);
         world.objectMgr.dbScriptData.addMailLoot(120, new LootRow(LETTER, 100, 1, 1));
         quest(QUEST, 0, 0, extra(LEARNED, LESSON, 10, 120), Words.NONE, Terms.NONE, 0);

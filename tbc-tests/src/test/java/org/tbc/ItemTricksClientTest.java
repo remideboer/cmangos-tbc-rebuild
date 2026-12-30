@@ -106,7 +106,7 @@ class ItemTricksClientTest extends NpcScriptFixture {
 
         Creature sentry = npc(FRIENDLY, 3);
         asks(sentry.entry, 0);
-        world.spells.putTemplate(45_009, SpellEngine.EFFECT_KILL_CREDIT_GROUP, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(45_009, SpellEngine.EFFECT_KILL_CREDIT_GROUP, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, sentry.entry, 0, 0);
         use(44_997, sentry);
         assertTrue(gone(sentry));
@@ -114,7 +114,7 @@ class ItemTricksClientTest extends NpcScriptFixture {
 
         int junior = 7_168;
         world.objectMgr.creatures.put(junior, new CreatureTemplate(junior, "Polly Jr.", 1, MONSTER, 100, 1, 0, "", "", 0));
-        world.spells.putTemplate(POLLY_JR, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(POLLY_JR, SpellEngine.EFFECT_SUMMON, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, junior, 0, 0);
         Creature polly = npc(FRIENDLY, 3);
         use(POLLY_EATS, polly);
@@ -141,7 +141,7 @@ class ItemTricksClientTest extends NpcScriptFixture {
         spell(42_483, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 0);
         use(42_489, ooze);
         assertFalse(ooze.hasAura(42_483), "not energized");
-        world.spells.apply(p, p, world.spells.info(42_490), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(42_490), world.nowMs());
         use(42_489, ooze);
         assertTrue(ooze.hasAura(42_483));
     }
@@ -173,14 +173,14 @@ class ItemTricksClientTest extends NpcScriptFixture {
         dust.entry = bone;
         dust.stackable = 20;
         world.objectMgr.items.put(bone, dust);
-        world.spells.putTemplate(17_270, SpellEngine.EFFECT_CREATE_ITEM, 0, 1, 0, 1, 1, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(17_270, SpellEngine.EFFECT_CREATE_ITEM, 0, 1, 0, 1, 1, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, bone, 0, 0);
         use(17_271, null);
         assertEquals(1, p.items.values().stream().filter(i -> i.entry == bone).count());
         assertTrue(client.saw(Opcodes.SMSG_ITEM_PUSH_RESULT));
 
         spell(23_170, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 0);
-        world.spells.apply(p, p, world.spells.info(23_170), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(23_170), world.nowMs());
         assertTrue(p.hasAura(23_170));
         use(23_645, null);
         assertFalse(p.hasAura(23_170));
@@ -190,7 +190,7 @@ class ItemTricksClientTest extends NpcScriptFixture {
     @Test
     void aCostumeShouldChangeTheModel() {
         world.objectMgr.creatures.put(15_373, model(15_373, 15_510));
-        world.spells.putTemplate(24_708, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRANSFORM, 1, 0, 0, 0,
+        world.spells.catalog.putTemplate(24_708, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRANSFORM, 1, 0, 0, 0,
                 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15_373, 0, 0);
         int before = p.getInt(UpdateFields.UNIT_FIELD_DISPLAYID);
         use(24_717, null);

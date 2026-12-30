@@ -19,7 +19,7 @@ class SpellEngineDismissPetTest {
         Player caster = new Player();
         caster.pet = new Pet();
         caster.pet.summoned = true;
-        SpellEngine.SpellInfo dismiss = new SpellEngine.SpellInfo(
+        SpellInfo dismiss = new SpellInfo(
                 2641, SpellEngine.EFFECT_DISMISS_PET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), dismiss);
         assertNull(caster.pet);
@@ -29,7 +29,7 @@ class SpellEngineDismissPetTest {
     void applyDismissPetWhenMissingDeadOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo dismiss = new SpellEngine.SpellInfo(
+        SpellInfo dismiss = new SpellInfo(
                 2641, SpellEngine.EFFECT_DISMISS_PET, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), dismiss);
         assertNull(caster.pet);

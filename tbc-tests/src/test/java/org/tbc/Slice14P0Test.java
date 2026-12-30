@@ -4619,8 +4619,8 @@ class Slice14P0Test {
         Player a = rider.session().player();
         Player b = watcher.session().player();
         b.relocate(a.x, a.y, a.z, a.o);
-        world.spells.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.apply(a, a, world.spells.info(MOUNT));
+        world.spells.catalog.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.apply(a, a, world.spells.catalog.info(MOUNT));
         assertTrue(a.mounted);
         rider.clear();
         watcher.clear();

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleShieldBlockValue FLAT_MOD → PLAYER_SHIELD_BLOCK.
  */
 class AuraEngineModShieldBlockValueTest {
-    private static final SpellEngine.SpellInfo BLOCK_VAL = new SpellEngine.SpellInfo(
+    private static final SpellInfo BLOCK_VAL = new SpellInfo(
             999158, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE, 0, 0, 30, 30, 0f);
 
@@ -45,7 +45,7 @@ class AuraEngineModShieldBlockValueTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.PLAYER_SHIELD_BLOCK, 10);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999159, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SHIELD_BLOCKVALUE,
                 0, 0, 0, 0, 0f));
         assertEquals(10, player.getInt(UpdateFields.PLAYER_SHIELD_BLOCK));

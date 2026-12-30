@@ -91,7 +91,7 @@ class SpellEngineRestoreAurasTest {
     void restorePersistedAurasWhenExtraEffectShouldApplyExtra() {
         SpellEngine engine = new SpellEngine();
         // Primary armor + holy resist extra (same pattern as SpellEngineModResistanceTest).
-        engine.putTemplate(900_168, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
+        engine.catalog.putTemplate(900_168, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                 16, 0, 10, 10, 0f, 0, 0, 0, 30_000,
                 SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 5, 5,
                 0, 0, 0, 0, 0, 0, 1, 1 << 1, 0);

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS isVisibleForOrDetect: HasAuraType(DETECT_STEALTH) → stealthed target visible.
  */
 class AuraEngineDetectStealthTest {
-    private static final SpellEngine.SpellInfo SHADOW_SIGHT = new SpellEngine.SpellInfo(
+    private static final SpellInfo SHADOW_SIGHT = new SpellInfo(
             999228, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DETECT_STEALTH,
             0, 0, 1, 1, 0f, 0);
 
@@ -52,7 +52,7 @@ class AuraEngineDetectStealthTest {
         new AuraEngine().apply(null, SHADOW_SIGHT);
         new AuraEngine().unapply(null, SHADOW_SIGHT);
         Player player = new Player();
-        new AuraEngine().apply(player, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(player, new SpellInfo(
                 999229, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DETECT_STEALTH,
                 0, 0, 0, 0, 0f, 0));
         assertFalse(player.hasDetectStealth());

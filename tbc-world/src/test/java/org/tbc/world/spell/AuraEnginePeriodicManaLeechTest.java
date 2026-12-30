@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEnginePeriodicManaLeechTest {
     /** Drain Mana–style +20 mana (powerType 0), multiplier 1.0. */
-    private static final SpellEngine.SpellInfo DRAIN_MANA = new SpellEngine.SpellInfo(
+    private static final SpellInfo DRAIN_MANA = new SpellInfo(
             5138, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PERIODIC_MANA_LEECH, 5, 0, 20, 20, 0f, 0);
 

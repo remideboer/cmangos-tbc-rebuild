@@ -88,9 +88,9 @@ class CompanionShadowWordDeathTest extends NpcScriptFixture {
     /** TP-SL34-1069 */
     @Test
     void itPaysForWhatAShieldTookToo() {
-        world.spells.putTemplate(SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 2, 0,
+        world.spells.catalog.putTemplate(SHIELD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 2, 0,
                 100, 100, 40f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0, 0, 0, 0);
-        world.spells.apply(foe, foe, world.spells.info(SHIELD), world.nowMs());
+        world.spells.apply(foe, foe, world.spells.catalog.info(SHIELD), world.nowMs());
         cast();
         assertEquals(HEALTH - DAMAGE + 100, foe.health());
         p.pet.victim = 0;
@@ -103,7 +103,7 @@ class CompanionShadowWordDeathTest extends NpcScriptFixture {
     }
 
     private void template(int id, int effect, int aura, int amount, int ms, int target) {
-        world.spells.putTemplate(id, effect, aura, 32, 0, amount, amount, 40f, 0, 0, 0, ms,
+        world.spells.catalog.putTemplate(id, effect, aura, 32, 0, amount, amount, 40f, 0, 0, 0, ms,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ms, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

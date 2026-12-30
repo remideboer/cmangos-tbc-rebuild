@@ -17,7 +17,7 @@ class SpellEngineHealPctTest {
         Player t = new Player();
         t.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         t.setHealth(20);
-        SpellEngine.SpellInfo loh = new SpellEngine.SpellInfo(
+        SpellInfo loh = new SpellInfo(
                 633, SpellEngine.EFFECT_HEAL_PCT, 0, 1, 0, 50, 50, 0f);
         eng.apply(new Player(), t, loh);
         assertEquals(70, t.health());
@@ -29,14 +29,14 @@ class SpellEngineHealPctTest {
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo loh = new SpellEngine.SpellInfo(
+        SpellInfo loh = new SpellInfo(
                 633, SpellEngine.EFFECT_HEAL_PCT, 0, 1, 0, 50, 50, 0f);
         eng.apply(new Player(), dead, loh);
         assertEquals(0, dead.health());
         Player live = new Player();
         live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         live.setHealth(20);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 633, SpellEngine.EFFECT_HEAL_PCT, 0, 1, 0, 0, 0, 0f);
         eng.apply(new Player(), live, zero);
         assertEquals(20, live.health());

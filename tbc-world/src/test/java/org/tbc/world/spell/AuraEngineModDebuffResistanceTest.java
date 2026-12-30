@@ -15,7 +15,7 @@ class AuraEngineModDebuffResistanceTest {
     private static final int DISPEL_MAGIC = 1;
     private static final int DISPEL_CURSE = 2;
 
-    private static final SpellEngine.SpellInfo DEBUFF_RESIST = new SpellEngine.SpellInfo(
+    private static final SpellInfo DEBUFF_RESIST = new SpellInfo(
             999178, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DEBUFF_RESISTANCE, 0, 0, 30, 30, 0f, DISPEL_MAGIC);
 
@@ -51,10 +51,10 @@ class AuraEngineModDebuffResistanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999185, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DEBUFF_RESISTANCE,
                 0, 0, 0, 0, 0f, DISPEL_MAGIC));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999186, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DEBUFF_RESISTANCE,
                 0, 0, 30, 30, 0f, 0));
         assertEquals(0, player.debuffResistanceBonus(DISPEL_MAGIC));

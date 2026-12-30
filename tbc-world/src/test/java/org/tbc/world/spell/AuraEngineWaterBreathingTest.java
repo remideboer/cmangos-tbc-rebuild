@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineWaterBreathingTest {
     private static final float EPS = 1e-5f;
-    private static final SpellEngine.SpellInfo UNENDING_BREATH = new SpellEngine.SpellInfo(
+    private static final SpellInfo UNENDING_BREATH = new SpellInfo(
             SpellEngine.UNENDING_BREATH, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_WATER_BREATHING, 0, 50, 0, 0, 0f);
 

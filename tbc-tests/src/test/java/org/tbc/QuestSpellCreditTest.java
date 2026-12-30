@@ -217,7 +217,7 @@ class QuestSpellCreditTest extends NpcScriptFixture {
     }
 
     private void lands(int effect, int misc) {
-        world.spells.putTemplate(BOLT, effect, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BOLT, effect, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         p.spells.add(BOLT);
         client.castSpell(world, BOLT, 1, p.guid);

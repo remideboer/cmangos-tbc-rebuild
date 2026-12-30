@@ -96,7 +96,7 @@ class RitualTest extends NpcScriptFixture {
     }
 
     private void put(int spell, int effect, int misc, int amount, int lastsMs) {
-        world.spells.putTemplate(spell, effect, 0, 1, 0, amount, amount, 100f, 0, 0, 0, lastsMs,
+        world.spells.catalog.putTemplate(spell, effect, 0, 1, 0, amount, amount, 100f, 0, 0, 0, lastsMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 

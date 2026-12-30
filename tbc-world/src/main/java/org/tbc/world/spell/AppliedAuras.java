@@ -1,6 +1,5 @@
 package org.tbc.world.spell;
 
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.Arrays;

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineReflectSpellsTest {
     /** Spell Reflection-style +100% (Warrior 23920 amount). */
-    private static final SpellEngine.SpellInfo REFLECT = new SpellEngine.SpellInfo(
+    private static final SpellInfo REFLECT = new SpellInfo(
             23920, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_REFLECT_SPELLS, 0, 0, 100, 100, 0f);
 
@@ -49,7 +49,7 @@ class AuraEngineReflectSpellsTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 23921, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_REFLECT_SPELLS,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.reflectChance());

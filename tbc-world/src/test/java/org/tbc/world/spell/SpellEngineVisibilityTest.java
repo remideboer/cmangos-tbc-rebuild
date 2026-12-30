@@ -14,7 +14,7 @@ class SpellEngineVisibilityTest {
     @Test
     void affectsVisibilityWhenNullOrOtherAuraShouldBeFalse() {
         assertFalse(AuraLanding.affectsVisibility(null));
-        assertFalse(AuraLanding.affectsVisibility(new SpellEngine().info(SpellEngine.FIREBALL)));
+        assertFalse(AuraLanding.affectsVisibility(new SpellEngine().catalog.info(SpellEngine.FIREBALL)));
     }
 
     @Test
@@ -30,7 +30,7 @@ class SpellEngineVisibilityTest {
         AtomicInteger calls = new AtomicInteger();
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> calls.incrementAndGet()));
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
         assertEquals(1, calls.get());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(2, calls.get());
@@ -41,8 +41,8 @@ class SpellEngineVisibilityTest {
     void unapplyStealthWhenInvisRemainsShouldKeepInvisibilityGroup() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_INVISIBILITY));
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_INVISIBILITY));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(Unit.Visibility.GROUP_INVISIBILITY, p.visibility());
@@ -52,8 +52,8 @@ class SpellEngineVisibilityTest {
     void unapplyInvisWhenStealthRemainsShouldKeepStealthGroup() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_INVISIBILITY));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_INVISIBILITY));
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_INVISIBILITY);
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
@@ -63,10 +63,10 @@ class SpellEngineVisibilityTest {
     void unapplyWhenStackedStealthShouldClearOnlyOnLast() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
-        eng.putTemplate(900_1784, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH,
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
+        eng.catalog.putTemplate(900_1784, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        eng.apply(p, p, eng.info(900_1784));
+        eng.apply(p, p, eng.catalog.info(900_1784));
         assertEquals(2, p.stealthAuraCount());
         AuraRemoval.unapply(eng, p, SpellEngine.SPELL_STEALTH);
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
@@ -84,13 +84,13 @@ class SpellEngineVisibilityTest {
     void unapplyWhenVisibilityExtraShouldNotifyEvenIfPrimaryDoesNot() {
         AtomicInteger calls = new AtomicInteger();
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> calls.incrementAndGet()));
-        eng.putTemplate(900_200, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
+        eng.catalog.putTemplate(900_200, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE,
                 16, 0, 10, 10, 0f, 0, 0, 0, 30_000,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Player p = new Player();
-        eng.apply(p, p, eng.info(900_200));
-        eng.extraEffectsOf(900_200).forEach(e -> eng.apply(p, p, e));
+        eng.apply(p, p, eng.catalog.info(900_200));
+        eng.catalog.extraEffectsOf(900_200).forEach(e -> eng.apply(p, p, e));
         calls.set(0);
         AuraRemoval.unapply(eng, p, 900_200);
         assertEquals(1, calls.get());
@@ -100,12 +100,12 @@ class SpellEngineVisibilityTest {
     void unapplyWhenPrimaryVisibilityAndNonVisibilityExtraShouldShortCircuitOr() {
         AtomicInteger calls = new AtomicInteger();
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> calls.incrementAndGet()));
-        eng.putTemplate(900_201, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH,
+        eng.catalog.putTemplate(900_201, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH,
                 0, 0, 0, 0, 0f, 0, 0, 0, 30_000,
                 SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 16, 0,
                 5, 5, 0, 0, 0, 0, 0, 1, 0);
         Player p = new Player();
-        eng.apply(p, p, eng.info(900_201));
+        eng.apply(p, p, eng.catalog.info(900_201));
         calls.set(0);
         AuraRemoval.unapply(eng, p, 900_201);
         assertEquals(1, calls.get());
@@ -115,12 +115,12 @@ class SpellEngineVisibilityTest {
     void applyAreaAuraWhenStealthShouldNotifyVisibility() {
         AtomicInteger calls = new AtomicInteger();
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> calls.incrementAndGet()));
-        eng.putTemplate(900_202, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, AuraEngine.SPELL_AURA_MOD_STEALTH,
+        eng.catalog.putTemplate(900_202, SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY, AuraEngine.SPELL_AURA_MOD_STEALTH,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Player p = new Player();
         p.setHealth(100);
-        eng.apply(p, p, eng.info(900_202));
+        eng.apply(p, p, eng.catalog.info(900_202));
         assertEquals(1, calls.get());
         assertEquals(Unit.Visibility.GROUP_STEALTH, p.visibility());
     }

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModMeleeSpeedPct → ApplyAttackTimePercentMod(BASE+OFF).
  */
 class AuraEngineModMeleeHasteTest {
-    private static final SpellEngine.SpellInfo BLADE_FLURRY = new SpellEngine.SpellInfo(
+    private static final SpellInfo BLADE_FLURRY = new SpellInfo(
             SpellEngine.BLADE_FLURRY, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MELEE_HASTE, 0, 0, 20, 20, 0f);
 
@@ -45,7 +45,7 @@ class AuraEngineModMeleeHasteTest {
     void applyWhenAmountZeroShouldLeaveAttackTimes() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999138, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_HASTE,
                 0, 0, 0, 0, 0f));
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
@@ -55,7 +55,7 @@ class AuraEngineModMeleeHasteTest {
     void applyWhenNegativeAmountShouldLengthenAttackTimes() {
         AuraEngine auras = new AuraEngine();
         Player player = new Player();
-        SpellEngine.SpellInfo slow = new SpellEngine.SpellInfo(
+        SpellInfo slow = new SpellInfo(
                 999139, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_HASTE,
                 0, 0, -25, -25, 0f);
         auras.apply(player, slow);

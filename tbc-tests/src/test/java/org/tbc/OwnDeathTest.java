@@ -35,7 +35,7 @@ class OwnDeathTest extends NpcScriptFixture {
         hit(wolf);
         run(500);
         assertTrue(p.inCombat);
-        world.spells.apply(p, p, world.spells.info(SACRIFICE), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(SACRIFICE), world.nowMs());
         assertFalse(p.alive());
         client.clear();
         run(1_500);
@@ -69,7 +69,7 @@ class OwnDeathTest extends NpcScriptFixture {
         run(3_000);
         assertTrue(p.inCombat);
 
-        world.spells.apply(p, p, world.spells.info(SACRIFICE), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(SACRIFICE), world.nowMs());
         run(500);
         assertFalse(p.alive());
         assertFalse(p.inCombat);

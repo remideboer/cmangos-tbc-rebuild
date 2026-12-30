@@ -132,7 +132,7 @@ public final class SpellCastPackets {
         return b.array();
     }
 
-    public static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage) {
+    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage) {
         return encodeDamageLog(target, attacker, sp, damage, 0, 0);
     }
 
@@ -140,12 +140,12 @@ public final class SpellCastPackets {
      * {@code SMSG_SPELLNONMELEEDAMAGELOG}: damage is after absorb/resist; resist field is signed
      * amount resisted (holy school is never partial-resisted — CMaNGOS clears HOLY from the mask).
      */
-    public static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
+    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage,
                                   int absorb, int resist) {
         return encodeDamageLog(target, attacker, sp, damage, absorb, resist, 0, false);
     }
 
-    public static byte[] encodeDamageLog(long target, long attacker, SpellEngine.SpellInfo sp, int damage,
+    public static byte[] encodeDamageLog(long target, long attacker, SpellInfo sp, int damage,
                                   int absorb, int resist, int blocked, boolean crit) {
         WowBuffer b = new WowBuffer(64);
         b.putPackedGuid(target);

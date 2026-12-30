@@ -116,8 +116,8 @@ public final class Hazards {
 
     /** The bar of Feign Death only counts down with the buff. */
     private static void showFeignDeath(World world, Player p) {
-        Unit.Aura held = p.isFeigningDeath() ? p.auras.stream().filter(a -> world.spells.info(a.spellId()) != null
-                && world.spells.info(a.spellId()).aura() == AuraEngine.SPELL_AURA_FEIGN_DEATH && a.durationMs() > 0)
+        Unit.Aura held = p.isFeigningDeath() ? p.auras.stream().filter(a -> world.spells.catalog.info(a.spellId()) != null
+                && world.spells.catalog.info(a.spellId()).aura() == AuraEngine.SPELL_AURA_FEIGN_DEATH && a.durationMs() > 0)
                 .findFirst().orElse(null) : null;
         int spell = held == null ? 0 : held.spellId();
         if (spell == p.bars.feigning) {

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** CMaNGOS SpellDamageBonusDone + SpellBonusWithCoeffs for direct magic damage. */
 class SpellDamageBonusTest {
     private static final int FIRE_MASK = 1 << 2;
-    private static final SpellEngine.SpellInfo FIRE_POWER = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIRE_POWER = new SpellInfo(
             900_500, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE,
             FIRE_MASK, 0, 100, 100, 0f, FIRE_MASK, -1);
 
@@ -21,7 +21,7 @@ class SpellDamageBonusTest {
         caster.level = 70;
         caster.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, 140);
         Creature target = target();
-        SpellEngine.SpellInfo fire = new SpellEngine.SpellInfo(
+        SpellInfo fire = new SpellInfo(
                 900_501, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0,
                 FIRE_MASK, 0, 20, 20, 30f)
                 .withBonusScaling(0.5f, 0.1f, 60, 60);
@@ -41,7 +41,7 @@ class SpellDamageBonusTest {
         Player caster = new Player();
         caster.level = 70;
         Creature target = target();
-        SpellEngine.SpellInfo rankOne = new SpellEngine.SpellInfo(
+        SpellInfo rankOne = new SpellInfo(
                 900_502, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0,
                 FIRE_MASK, 0, 20, 20, 30f)
                 .withBonusScaling(0.5f, 0f, 6, 1);

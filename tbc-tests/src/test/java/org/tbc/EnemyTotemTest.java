@@ -102,14 +102,14 @@ class EnemyTotemTest extends NpcScriptFixture {
                 "", "", 0, 0, 0, 0, TYPE_TOTEM, 0, 0, 0, 1f, 1f, 0, "TotemAI", 0, 1f, 3f, 2_000, 1.5f, 0, 0, 0,
                 CreatureGrounding.DEFAULT_INHABIT);
         world.objectMgr.creatures.put(entry, t);
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 2_000, 2_000, 0f, 0, 0, 0, LASTS_MS,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 2_000, 2_000, 0f, 0, 0, 0, LASTS_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0);
         world.spells.rules.summons.bind(spell, entry, property);
         world.spells.rules.totems.put(entry, casts);
     }
 
     private void put(int id, int effect, int aura, int amount, int castMs, int everyMs, int trigger, int a, int b) {
-        world.spells.putTemplate(id, effect, aura, 32, 0, amount, amount, 30f, castMs, 0, 0, 3_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 32, 0, amount, amount, 30f, castMs, 0, 0, 3_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, trigger, 1, 0, 0, everyMs, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {a, 0, 0}, new int[] {b, 0, 0}));
@@ -199,7 +199,7 @@ class EnemyTotemTest extends NpcScriptFixture {
         foe.relocate(totem.x + 1, totem.y, totem.z, (float) Math.PI);
         foe.setFloat(UpdateFields.UNIT_FIELD_MINDAMAGE, 5f);
         foe.setFloat(UpdateFields.UNIT_FIELD_MAXDAMAGE, 5f);
-        world.combat.threat.hit(totem, foe, 1_000_000, world.spells.info(SCORCH), true);
+        world.combat.threat.hit(totem, foe, 1_000_000, world.spells.catalog.info(SCORCH), true);
         boolean stunned = false;
         for (int i = 0; i < 150 && !stunned; i++) {
             run(100);

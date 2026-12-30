@@ -18,7 +18,7 @@ class SpellEngineChargeDestTest {
         caster.relocate(0f, 0f, 0f, 0f);
         Creature dummy = new Creature();
         dummy.relocate(100f, 100f, 2f, 0f);
-        SpellEngine.SpellInfo swoop = new SpellEngine.SpellInfo(
+        SpellInfo swoop = new SpellInfo(
                 44732, SpellEngine.EFFECT_CHARGE_DEST, 0, 0, 0, 0, 0, 10f);
         eng.apply(caster, dummy, swoop);
         assertEquals(10f, caster.x, 0.01f);
@@ -34,7 +34,7 @@ class SpellEngineChargeDestTest {
         SpellEngine eng = new SpellEngine();
         Creature dummy = new Creature();
         dummy.relocate(100f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo swoop = new SpellEngine.SpellInfo(
+        SpellInfo swoop = new SpellInfo(
                 44732, SpellEngine.EFFECT_CHARGE_DEST, 0, 0, 0, 0, 0, 10f);
         eng.apply(null, dummy, swoop);
         assertEquals(100f, dummy.x, 0.01f);

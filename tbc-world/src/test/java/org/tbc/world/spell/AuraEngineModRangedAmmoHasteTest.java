@@ -12,11 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleRangedAmmoHaste — highest ammo mod → ApplyAttackTimePercentMod(RANGED).
  */
 class AuraEngineModRangedAmmoHasteTest {
-    private static final SpellEngine.SpellInfo AMMO_HASTE = new SpellEngine.SpellInfo(
+    private static final SpellInfo AMMO_HASTE = new SpellInfo(
             999284, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE, 0, 0, 15, 15, 0f);
 
-    private static final SpellEngine.SpellInfo AMMO_HASTE_LOW = new SpellEngine.SpellInfo(
+    private static final SpellInfo AMMO_HASTE_LOW = new SpellInfo(
             999285, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE, 0, 0, 10, 10, 0f);
 
@@ -68,7 +68,7 @@ class AuraEngineModRangedAmmoHasteTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999286, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.highestAmmoMod());

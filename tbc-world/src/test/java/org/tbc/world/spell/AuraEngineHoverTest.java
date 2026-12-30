@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineHoverTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo HOVER = new SpellEngine.SpellInfo(
+    private static final SpellInfo HOVER = new SpellInfo(
             SpellEngine.SPELL_HOVER, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_HOVER,
             0, 0, 0, 0, 0f);
 

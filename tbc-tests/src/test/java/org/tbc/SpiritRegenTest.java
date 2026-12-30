@@ -138,11 +138,11 @@ class SpiritRegenTest extends NpcScriptFixture {
     }
 
     private void apply(Unit who, int spell) {
-        world.spells.apply(who, who, world.spells.info(spell), world.nowMs());
+        world.spells.apply(who, who, world.spells.catalog.info(spell), world.nowMs());
     }
 
     private void aura(int id, int aura, int amount, int misc) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 600_000, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 600_000, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 }

@@ -109,7 +109,7 @@ class PassivesTest extends NpcScriptFixture {
     @Test
     void spellPowerFollowsTheStatOfTheTalent() {
         int fire = p.spellBaseDamageBonusDone(4);
-        world.spells.putTemplate(TALENT, SpellEngine.EFFECT_APPLY_AURA,
+        world.spells.catalog.putTemplate(TALENT, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT, 1, 0, 50, 50, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 126, 0, 0);
         world.spells.rules.passives.put(TALENT, new Passives.Row("Mind Mastery:3", 1, ALL, 0, 0, INTELLECT, 0, 0));
@@ -172,7 +172,7 @@ class PassivesTest extends NpcScriptFixture {
 
     /** {@code kind} and {@code subClasses}: the weapon it asks for. */
     private void passive(int id, int aura, int amount, int misc, int kind, int subClasses, int stances) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.passives.put(id, new Passives.Row("line " + id, 1, kind, subClasses, stances));
         p.spells.add(id);

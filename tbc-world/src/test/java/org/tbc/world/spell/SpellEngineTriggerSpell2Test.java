@@ -23,7 +23,7 @@ class SpellEngineTriggerSpell2Test {
         Creature target = new Creature();
         target.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         int hp = target.health();
-        SpellEngine.SpellInfo ritual = new SpellEngine.SpellInfo(
+        SpellInfo ritual = new SpellInfo(
                 698, SpellEngine.EFFECT_TRIGGER_SPELL_2, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         assertEquals(10, eng.apply(caster, target, ritual));
         assertEquals(hp - 10, target.health());
@@ -36,9 +36,9 @@ class SpellEngineTriggerSpell2Test {
         Creature target = new Creature();
         target.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         int hp = target.health();
-        assertEquals(0, eng.apply(caster, target, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(caster, target, new SpellInfo(
                 698, SpellEngine.EFFECT_TRIGGER_SPELL_2, 0, 0, 0, 0, 0, 0f, 46546)));
-        assertEquals(0, eng.apply(caster, target, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(caster, target, new SpellInfo(
                 698, SpellEngine.EFFECT_TRIGGER_SPELL_2, 0, 0, 0, 0, 0, 0f, 0)));
         assertEquals(hp, target.health());
         assertEquals(0, TriggerEffects.triggerRitualOfSummoning(eng, null, target, SpellEngine.FIREBALL));

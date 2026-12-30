@@ -75,7 +75,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     /** TP-SL34-569 */
     @Test
     void aSpellThatAlsoHitsComesLastWhileItsBurnRuns() {
-        world.spells.putTemplate(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 30, 30, 30f, 0, 0, 0, 15_000,
+        world.spells.catalog.putTemplate(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 30, 30, 30f, 0, 0, 0, 15_000,
                 SpellEngine.EFFECT_APPLY_AURA, PERIODIC, 5, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0);
         target(BURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, FOE);
         summon(Player.CLASS_WARLOCK, BURN, BOLT);
@@ -213,7 +213,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     /** TP-SL34-577 */
     @Test
     void aCompanionDoesNotMountInItsOwnRight() {
-        world.spells.putTemplate(GUARD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 0, 0, 0f, 0,
+        world.spells.catalog.putTemplate(GUARD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 0, 0, 0f, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         summon(Player.CLASS_WARLOCK, GUARD, 0);
         fight(3_000);
@@ -223,7 +223,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     /** TP-SL34-578 */
     @Test
     void aSpellThatSlowsFirstAndHitsSecondIsAttackingToo() {
-        world.spells.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, 16, 0,
+        world.spells.catalog.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, 16, 0,
                 -40, -40, 30f, 1_000, 0, 0, 5_000, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0,
                 0);
         target(BURN, SpellEngine.EFFECT_APPLY_AURA, FOE);
@@ -238,7 +238,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     /** TP-SL34-579 */
     @Test
     void aKickWaitsForAnEnemyThatCasts() {
-        world.spells.putTemplate(BURN, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 1, 0, 0, 0, 5f, 0, 0, 1_000, 0,
+        world.spells.catalog.putTemplate(BURN, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 1, 0, 0, 0, 5f, 0, 0, 1_000, 0,
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 30, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1);
         target(BURN, SpellEngine.EFFECT_INTERRUPT_CAST, FOE);
         summon(Player.CLASS_WARRIOR, BURN, 0);
@@ -254,7 +254,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     @Test
     void aSpellThatCostsAReagentUsesItUpAndIsRefusedWithout() {
         spell(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 20, 0, 0, 0, FOE);
-        world.spells.putReagent(BOLT, ARROW, 1);
+        world.spells.reagents.put(BOLT, ARROW, 1);
         summon(Player.CLASS_WARLOCK, BOLT, 0);
         fight(3_000);
         assertEquals(0, casts(body, BOLT));
@@ -301,7 +301,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     }
 
     private void both(int id, int effect, int aura, int second, int misc) {
-        world.spells.putTemplate(id, effect, aura, 8, 0, 14, 14, 30f, 0, 0, 0, 1_800_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 8, 0, 14, 14, 30f, 0, 0, 0, 1_800_000,
                 SpellEngine.EFFECT_APPLY_AURA, second, 14, 14, 0, 0, 0, 0, 0, 0, 1, misc, 0, 0, 3_000, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
                 new int[] {effect, SpellEngine.EFFECT_APPLY_AURA, 0}, new int[] {FRIEND, FRIEND, 0}, new int[3]));
@@ -406,7 +406,7 @@ class CompanionOrdersTest extends NpcScriptFixture {
     }
 
     private void spell(int id, int effect, int aura, int amount, int mana, int recoveryMs, int durationMs, int target) {
-        world.spells.putTemplate(id, effect, aura, 32, mana, amount, amount, 30f, 0, 0, recoveryMs, durationMs,
+        world.spells.catalog.putTemplate(id, effect, aura, 32, mana, amount, amount, 30f, 0, 0, recoveryMs, durationMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         target(id, effect, target);
     }

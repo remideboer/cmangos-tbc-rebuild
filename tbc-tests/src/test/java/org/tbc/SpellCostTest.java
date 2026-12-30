@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellPowerCost;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -86,9 +86,9 @@ class SpellCostTest extends NpcScriptFixture {
     }
 
     private void costs(int flat, int percent, int power) {
-        world.spells.putTemplate(SPELL, SpellEngine.EFFECT_DUMMY, 0, 1, flat, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SPELL, SpellEngine.EFFECT_DUMMY, 0, 1, flat, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, power);
-        world.spells.putCostPercent(SPELL, percent);
+        world.spells.catalog.putCostPercent(SPELL, percent);
         client.clear();
     }
 

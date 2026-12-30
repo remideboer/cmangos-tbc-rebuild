@@ -21,7 +21,7 @@ class SpellEngineSpawnTest {
         caster.setInt(UpdateFields.UNIT_FIELD_FLAGS,
                 caster.getInt(UpdateFields.UNIT_FIELD_FLAGS) | Unit.UNIT_FLAG_SPAWNING);
         dummy.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SPAWNING);
-        SpellEngine.SpellInfo spawn = new SpellEngine.SpellInfo(
+        SpellInfo spawn = new SpellInfo(
                 15750, SpellEngine.EFFECT_SPAWN, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, dummy, spawn);
         assertEquals(0, caster.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SPAWNING);
@@ -34,7 +34,7 @@ class SpellEngineSpawnTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SPAWNING);
-        SpellEngine.SpellInfo spawn = new SpellEngine.SpellInfo(
+        SpellInfo spawn = new SpellInfo(
                 15750, SpellEngine.EFFECT_SPAWN, 0, 0, 0, 0, 0, 0f);
         eng.apply(null, p, spawn);
         assertEquals(Unit.UNIT_FLAG_SPAWNING,

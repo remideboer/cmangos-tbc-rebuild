@@ -16,6 +16,7 @@ import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.World;
@@ -58,12 +59,12 @@ public final class CompanionActionSelector {
         if (ctx == null || world.surfaces() == null) {
             return Optional.empty();
         }
-        List<SpellEngine.SpellInfo> spells = new ArrayList<>();
+        List<SpellInfo> spells = new ArrayList<>();
         for (CompanionCombatContext.BarSpell bs : ctx.enabledSpells()) {
             // Effects 2-3 and CategoryRecoveryTime: Gift of the Naaru / Renew / racials are not buffs.
             // A lasting curse or Vampiric Embrace looks like a buff, but is meant for the enemy.
             if (!world.spells.rules.auraTargets.harmful(bs.spellId())
-                    && CompanionAbilityTags.isBuff(bs.spell(), world.spells.extraEffectsOf(bs.spellId()),
+                    && CompanionAbilityTags.isBuff(bs.spell(), world.spells.catalog.extraEffectsOf(bs.spellId()),
                     world.spells.categories.categoryRecoveryMs(bs.spellId()))) {
                 spells.add(bs.spell());
             }
@@ -76,7 +77,7 @@ public final class CompanionActionSelector {
     }
 
     /** A totem, a trap or a weapon enchant that the companion should renew now. */
-    public static Optional<SpellEngine.SpellInfo> decideTool(World world, Player owner, Creature body) {
+    public static Optional<SpellInfo> decideTool(World world, Player owner, Creature body) {
         CompanionCombatContext ctx = context(world, owner, body, null);
         return ctx == null ? Optional.empty() : ToolUpkeep.decide(ctx);
     }
@@ -88,7 +89,7 @@ public final class CompanionActionSelector {
 
     /** @param usable whether the companion can use the spell from where it stands */
     public static Optional<CompanionAction> decideDamage(World world, Player owner, Creature body, Creature prey,
-                                                          Predicate<SpellEngine.SpellInfo> usable) {
+                                                          Predicate<SpellInfo> usable) {
         CompanionCombatContext ctx = context(world, owner, body, prey);
         if (ctx == null) {
             return Optional.empty();
@@ -134,7 +135,7 @@ public final class CompanionActionSelector {
             if (AutoShot.isAutoShot(spellId)) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            SpellInfo sp = world.spells.catalog.info(spellId);
             if (sp == null) {
                 continue;
             }
@@ -163,12 +164,12 @@ public final class CompanionActionSelector {
         return out;
     }
 
-    private static Set<AbilityTag> tagsOf(World world, int spellId, SpellEngine.SpellInfo sp) {
+    private static Set<AbilityTag> tagsOf(World world, int spellId, SpellInfo sp) {
         // Hellfire burns the one who casts it: only what is meant for an enemy counts beyond the first effect.
         boolean meantForEnemy = !world.spells.rules.auraTargets.known(spellId)
                 || world.spells.rules.auraTargets.harmful(spellId);
         Set<AbilityTag> tags = CompanionAbilityTags.tags(sp,
-                meantForEnemy ? world.spells.extraEffectsOf(spellId) : null);
+                meantForEnemy ? world.spells.catalog.extraEffectsOf(spellId) : null);
         if (meantForEnemy && world.spells.rules.channeled(spellId)) {
             // Mind Flay takes the time of a Mind Blast, so it is no curse to keep up.
             tags.remove(AbilityTag.PERIODIC_DAMAGE);
@@ -192,7 +193,7 @@ public final class CompanionActionSelector {
     public static boolean attacks(World world, Player owner) {
         Set<AbilityTag> hurts = Set.copyOf(RoleProfileLoader.profile(owner.companion.role()).damagePriority());
         return enabledOnBar(owner).anyMatch(id -> {
-            SpellEngine.SpellInfo sp = world.spells.info(id);
+            SpellInfo sp = world.spells.catalog.info(id);
             return sp != null && (Judgement.isJudgement(id) || !Collections.disjoint(tagsOf(world, id, sp), hurts));
         });
     }
@@ -200,7 +201,7 @@ public final class CompanionActionSelector {
     /** How far the longest heal on the bar goes, ready or not; 0 without one. */
     public static float healReach(World world, Player owner) {
         CompanionCombatContext ctx = context(world, owner, owner.companion.worldBody(), null);
-        return (float) enabledOnBar(owner).mapToObj(id -> new CompanionCombatContext.BarSpell(id, world.spells.info(id)))
+        return (float) enabledOnBar(owner).mapToObj(id -> new CompanionCombatContext.BarSpell(id, world.spells.catalog.info(id)))
                 .filter(bs -> bs.spell() != null && !Collections.disjoint(tagsOf(world, bs.spellId(), bs.spell()), HEALS))
                 .mapToDouble(bs -> HealChoice.reach(ctx, bs)).max().orElse(0);
     }

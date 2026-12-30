@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraPowerBurn; PeriodicTick burns matching power.
  */
 class AuraEnginePowerBurnManaTest {
-    private static final SpellEngine.SpellInfo BURN = new SpellEngine.SpellInfo(
+    private static final SpellInfo BURN = new SpellInfo(
             999314, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_POWER_BURN_MANA, 0, 0, 30, 30, 0f, Player.POWER_MANA);
 
@@ -63,7 +63,7 @@ class AuraEnginePowerBurnManaTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999315, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_POWER_BURN_MANA,
                 0, 0, 0, 0, 0f, Player.POWER_MANA));
         assertEquals(0, player.powerBurnManaAmount());

@@ -29,7 +29,7 @@ class DeadCasterTest extends NpcScriptFixture {
 
     @BeforeEach
     void learn() {
-        world.spells.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 1, COST, 50, 50, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 1, COST, 50, 50, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(HEAL);
         p.setInt(UpdateFields.UNIT_FIELD_BYTES_0, p.getInt(UpdateFields.UNIT_FIELD_BYTES_0) & 0x00FF_FFFF);

@@ -16,7 +16,7 @@ class AuraEngineMechanicImmunityMaskTest {
     private static final int MECHANIC_ROOT = 7;
     private static final int FEAR_FLAG = 1 << (MECHANIC_FEAR - 1);
 
-    private static final SpellEngine.SpellInfo FEAR_MASK = new SpellEngine.SpellInfo(
+    private static final SpellInfo FEAR_MASK = new SpellInfo(
             999291, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY_MASK, 0, 0, 1, 1, 0f, FEAR_FLAG);
 
@@ -52,7 +52,7 @@ class AuraEngineMechanicImmunityMaskTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999292, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY_MASK,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.isImmuneToMechanic(MECHANIC_FEAR));

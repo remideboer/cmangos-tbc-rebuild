@@ -5,7 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -134,7 +133,7 @@ public final class SpellWatchers {
                     continue;
                 }
                 float chance = script ? 100f : effect.amount() + effect.perCombo() * caster.comboPoints();
-                SpellInfo second = e.info(script ? CASTS.get(effect.what()) : effect.what());
+                SpellInfo second = e.catalog.info(script ? CASTS.get(effect.what()) : effect.what());
                 if (second == null || rules.auraTargets.harmful(second.id()) && rules.friendly(caster, target)
                         || chance < 100f && e.missRoll.getAsDouble() * 100 >= chance) {
                     continue;
@@ -217,7 +216,7 @@ public final class SpellWatchers {
         for (Row row : of(caster)) {
             for (Effect effect : row.effects()) {
                 if (effect.aura() == SCRIPTS && IMPROVED_MARK.contains(effect.what())) {
-                    SpellInfo ranged = e.extraEffectsOf(sp.id()).get(MARK_RANGED - 1);
+                    SpellInfo ranged = e.catalog.extraEffectsOf(sp.id()).get(MARK_RANGED - 1);
                     return TriggeredSpells.exactly(sp, TriggeredSpells.worth(ranged) * effect.amount() / 100);
                 }
             }
@@ -244,7 +243,7 @@ public final class SpellWatchers {
 
     /** Healing Way: what a stack on the target adds to Healing Wave. */
     int healing(SpellEngine e, Unit target, SpellInfo sp, int amount) {
-        SpellInfo way = e.info(HEALING_WAY);
+        SpellInfo way = e.catalog.info(HEALING_WAY);
         return way == null || !of(sp.id(), SHAMAN, HEALING_WAVE) || !target.hasAura(HEALING_WAY) ? amount
                 : amount * (100 + TriggeredSpells.worth(way) * WeaponEnchants.stacks(target, HEALING_WAY)) / 100;
     }
@@ -252,7 +251,7 @@ public final class SpellWatchers {
     /** AURA_STATE_FROZEN: a stun or root of the frost school, such as Frost Nova. */
     static boolean frozen(SpellEngine e, Unit unit) {
         return unit.auras.stream().anyMatch(a -> {
-            SpellInfo first = e.info(a.spellId());
+            SpellInfo first = e.catalog.info(a.spellId());
             return first != null && (first.school() & FROST) != 0
                     && (Forms.gives(e, a, AuraEngine.SPELL_AURA_MOD_ROOT) || Forms.gives(e, a, AuraEngine.SPELL_AURA_MOD_STUN));
         });

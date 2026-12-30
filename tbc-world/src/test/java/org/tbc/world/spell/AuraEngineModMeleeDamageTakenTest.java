@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; GetTotalAuraModifier in MeleeDamageBonusTaken (BASE/OFF).
  */
 class AuraEngineModMeleeDamageTakenTest {
-    private static final SpellEngine.SpellInfo MELEE_FLAT = new SpellEngine.SpellInfo(
+    private static final SpellInfo MELEE_FLAT = new SpellInfo(
             999260, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN, 0, 0, 30, 30, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModMeleeDamageTakenTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999261, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.meleeDamageTakenBonus());

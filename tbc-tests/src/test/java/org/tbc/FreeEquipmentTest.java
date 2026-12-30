@@ -18,10 +18,10 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.Proficiencies;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.training.FreeEquipment;
 import org.yaml.snakeyaml.Yaml;
@@ -330,7 +330,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
     }
 
     private void magic(int id, int effect, int school, int amount) {
-        world.spells.putTemplate(id, effect, 0, school, 0, amount, amount, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, school, 0, amount, amount, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.put(id, new SpellRules.Row(MAGE_FAMILY, 0L, 0, 1f, 0f, 0, 0));
         p.spells.add(id);
@@ -351,9 +351,9 @@ class FreeEquipmentTest extends NpcScriptFixture {
             assertEquals(-5f * factor, p.spellHitChance(), 0.01);
             assertEquals(-5f * factor, p.weaponHitChance(Unit.BASE_ATTACK), 0.01);
             assertEquals(crit / Math.max(1, factor), sheet(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 2), 0.01);
-            assertEquals(100 - 5 * factor, FreeEquipment.spell(p, world.spells.info(FIREBALL), 100));
+            assertEquals(100 - 5 * factor, FreeEquipment.spell(p, world.spells.catalog.info(FIREBALL), 100));
             Creature foe = foe();
-            world.spells.apply(p, foe, world.spells.info(FIREBALL), world.nowMs());
+            world.spells.apply(p, foe, world.spells.catalog.info(FIREBALL), world.nowMs());
             assertEquals(HEALTH - (100 - 5 * factor), foe.health());
             map.remove(foe);
             p.inCombat = false;
@@ -529,7 +529,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
         foe.level = body.level;
         assertEquals(-25, body.spellHitChance(), 0.01);
         assertEquals(0, AbilityTable.critChance(body, foe, false), 0.0001);
-        assertEquals(75, FreeEquipment.spell(body, new SpellEngine.SpellInfo(1, 2, 0, FIRE, 0, 1, 1, 30f), 100));
+        assertEquals(75, FreeEquipment.spell(body, new SpellInfo(1, 2, 0, FIRE, 0, 1, 1, 30f), 100));
     }
 
     /** TP-SL34-790 */
@@ -554,7 +554,7 @@ class FreeEquipmentTest extends NpcScriptFixture {
         run(200);
         assertEquals(0, p.spellHitChance(), 0.01);
         assertEquals(1, FreeEquipment.crit(p, Unit.BASE_ATTACK));
-        assertEquals(100, FreeEquipment.spell(p, new SpellEngine.SpellInfo(1, 2, 0, FIRE, 0, 1, 1, 30f), 100));
+        assertEquals(100, FreeEquipment.spell(p, new SpellInfo(1, 2, 0, FIRE, 0, 1, 1, 30f), 100));
         assertEquals(100, FreeEquipment.skillMax(p, WeaponSkills.SKILL_MACES));
     }
 }

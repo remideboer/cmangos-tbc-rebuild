@@ -83,16 +83,16 @@ class ShamanWeaponsTest extends NpcScriptFixture {
         ItemTemplate burns = new ItemTemplate();
         burns.spellId[0] = FLAME;
         world.spells.rules.enchants.putGear(FLAME_ENCHANT, burns);
-        world.spells.putTemplate(ROCKBITER, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(ROCKBITER, 0, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
                 3, 0, 2, 2, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(ROCK_SPELL, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 1, 0, 1_800, 1_800, 0f, 0,
+        world.spells.catalog.putTemplate(ROCK_SPELL, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 1, 0, 1_800, 1_800, 0f, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ROCK_ENCHANT, 0, 0);
         world.spells.rules.enchants.putPerSecond(ROCK_ENCHANT, 5);
         p.spells.add(ROCKBITER);
     }
 
     private void put(int id, int effect, int aura, int school, int amount, float range) {
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, range, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, range, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

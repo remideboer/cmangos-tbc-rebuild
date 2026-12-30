@@ -175,11 +175,11 @@ class DeviationSettingsTest extends NpcScriptFixture {
     /** TP-SL34-1016 */
     @Test
     void aJudgedSealStaysOrGoes() {
-        world.spells.putTemplate(SEAL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 2, 0, 0, 0, 0f, 0, 0, 0,
+        world.spells.catalog.putTemplate(SEAL, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 2, 0, 0, 0, 0f, 0, 0, 0,
                 30_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(JUDGEMENT, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(JUDGEMENT, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0);
-        world.spells.putTemplate(20185, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 30, 30, 30f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(20185, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 30, 30, 30f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0);
         p.spells.addAll(List.of(SEAL, JUDGEMENT));
         Creature foe = npc(MONSTER, 3);

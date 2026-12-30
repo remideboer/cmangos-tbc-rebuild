@@ -24,7 +24,7 @@ class SpellEngineTeleportGraveyardTest {
         p.team = GraveyardManager.ALLIANCE;
         p.mapId = 489;
         p.relocate(1000f, 1000f, 10f, 1.2f);
-        SpellEngine.SpellInfo gy = new SpellEngine.SpellInfo(
+        SpellInfo gy = new SpellInfo(
                 24253, SpellEngine.EFFECT_TELEPORT_GRAVEYARD, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, gy);
         assertEquals(DeathHandler.GY_ELWYNN_MAP, p.mapId);
@@ -39,7 +39,7 @@ class SpellEngineTeleportGraveyardTest {
         Player continent = new Player();
         continent.mapId = 0;
         continent.relocate(5f, 6f, 7f, 0f);
-        SpellEngine.SpellInfo gy = new SpellEngine.SpellInfo(
+        SpellInfo gy = new SpellInfo(
                 24253, SpellEngine.EFFECT_TELEPORT_GRAVEYARD, 0, 0, 0, 0, 0, 0f);
         eng.apply(continent, continent, gy);
         assertEquals(5f, continent.x, 0.01f);

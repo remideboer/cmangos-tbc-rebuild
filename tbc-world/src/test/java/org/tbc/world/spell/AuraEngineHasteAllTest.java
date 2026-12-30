@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineHasteAllTest {
     private static final float EPS = 1e-5f;
-    private static final SpellEngine.SpellInfo HASTE_ALL = new SpellEngine.SpellInfo(
+    private static final SpellInfo HASTE_ALL = new SpellInfo(
             999193, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_HASTE_ALL, 0, 0, 20, 20, 0f);
 
@@ -55,7 +55,7 @@ class AuraEngineHasteAllTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999303, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_HASTE_ALL,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED), EPS);

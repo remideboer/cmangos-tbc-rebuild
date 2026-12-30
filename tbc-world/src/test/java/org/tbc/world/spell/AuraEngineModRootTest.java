@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModRootTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo FROST_NOVA = new SpellEngine.SpellInfo(
+    private static final SpellInfo FROST_NOVA = new SpellInfo(
             122, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ROOT, 16, 0, 0, 0, 0f);
 
     @Test
@@ -144,7 +144,7 @@ class AuraEngineModRootTest {
         World world = World.inMemory();
         Sink victim = login(world, "Victim");
         Player target = victim.session.player();
-        SpellEngine.SpellInfo corruption = new SpellEngine.SpellInfo(
+        SpellInfo corruption = new SpellInfo(
                 172, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0, 0, 0, 0f);
         new SpellEngine().apply(new Player(), target, corruption);
         assertFalse(victim.ops.contains(Opcodes.SMSG_FORCE_MOVE_ROOT));
@@ -158,7 +158,7 @@ class AuraEngineModRootTest {
     void unapplyWhenOtherModRootRemainsShouldKeepRooted() {
         SpellEngine eng = new SpellEngine();
         Player target = new Player();
-        SpellEngine.SpellInfo roots = eng.info(SpellEngine.ENTANGLING_ROOTS);
+        SpellInfo roots = eng.catalog.info(SpellEngine.ENTANGLING_ROOTS);
 
         eng.apply(new Player(), target, FROST_NOVA);
         eng.apply(new Player(), target, roots);

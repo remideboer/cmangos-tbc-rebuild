@@ -17,7 +17,7 @@ class SpellEngineParryTest {
         Player caster = new Player();
         Creature dummy = new Creature();
         assertFalse(caster.canParry());
-        SpellEngine.SpellInfo parry = new SpellEngine.SpellInfo(
+        SpellInfo parry = new SpellInfo(
                 3127, SpellEngine.EFFECT_PARRY, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, dummy, parry);
         assertTrue(caster.canParry());
@@ -28,7 +28,7 @@ class SpellEngineParryTest {
     void applyParryWhenNullCasterShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo parry = new SpellEngine.SpellInfo(
+        SpellInfo parry = new SpellInfo(
                 3127, SpellEngine.EFFECT_PARRY, 0, 0, 0, 0, 0, 0f);
         eng.apply(null, p, parry);
         assertFalse(p.canParry());

@@ -19,7 +19,7 @@ class SpellEngineSpellDefenseTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_SPELL_DEFENSE));
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 25);
-        SpellEngine.SpellInfo spellDefense = new SpellEngine.SpellInfo(
+        SpellInfo spellDefense = new SpellInfo(
                 522, SpellEngine.EFFECT_SPELL_DEFENSE, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, spellDefense));
         assertEquals(25, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));

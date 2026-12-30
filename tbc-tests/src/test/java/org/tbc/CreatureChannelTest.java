@@ -81,7 +81,7 @@ class CreatureChannelTest extends NpcScriptFixture {
         spell(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, DAMAGE);
         world.spells.rules.auraTargets.put(MISSILE, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0}, new int[] {AROUND_CASTER, 0, 0}, new int[] {15, 0, 0}));
-        world.spells.putTemplate(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+        world.spells.catalog.putTemplate(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
                 1, 0, 0, 0, 0f, 0, 0, 0, CHANNEL_MS, 0, 0, 0, 0, 0, 0, 0, 0, 0, MISSILE, 0, 0, 0, 1_000, 0, 0);
         target(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, CASTER);
         Creature calm = npc(PACK, 60f);
@@ -137,7 +137,7 @@ class CreatureChannelTest extends NpcScriptFixture {
     @Test
     void thePatchOfATriggerLiesThereForAllToSeeAndHurtsWhoStepsOnIt() {
         cloud();
-        world.spells.putTemplate(MISSILE, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
+        world.spells.catalog.putTemplate(MISSILE, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
                 1, 0, 50, 50, 0f, 0, 0, 0, 5_000, SpellEngine.EFFECT_PERSISTENT_AREA_AURA,
                 AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, -40, -40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 500, 0, 0);
         world.spells.rules.ground.put(MISSILE, new GroundAreas.Row(new float[] {5f, 5f, 0f}, true, false));
@@ -168,7 +168,7 @@ class CreatureChannelTest extends NpcScriptFixture {
         map.remove(foe);
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1_000);
         p.setHealth(1_000);
-        world.spells.putTemplate(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+        world.spells.catalog.putTemplate(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
                 1, 0, 0, 0, 0f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, MISSILE, 0, 0, 0, 1_000, 0, 0);
         target(WHIRLWIND, SpellEngine.EFFECT_APPLY_AURA, CASTER);
     }
@@ -289,7 +289,7 @@ class CreatureChannelTest extends NpcScriptFixture {
         world.spells.rules.area.put(MISSILE, new AreaTargets.Row(new int[] {CHANNEL_DEST, 0, 0},
                 new int[] {FOES_AT_DEST, 0, 0}, new float[] {8f, 0, 0}, new int[3], new float[] {1f, 1f, 1f}, 0, false,
                 false));
-        world.spells.putTemplate(CHANNEL, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_DUMMY, 64, 0,
+        world.spells.catalog.putTemplate(CHANNEL, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, SpellEngine.SPELL_AURA_DUMMY, 64, 0,
                 0, 0, 100f, 0, 0, 0, 2 * CHANNEL_MS, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0, 0, MISSILE, 0, 0, 0, 0, 1_000, 0);
         world.spells.rules.ground.put(CHANNEL, new GroundAreas.Row(new float[] {8f, 8f, 8f}, false, false));
@@ -311,7 +311,7 @@ class CreatureChannelTest extends NpcScriptFixture {
     }
 
     private void kick() {
-        world.spells.putTemplate(KICK, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 1, 0, 0, 0, 5f, 0, 0, 0, LOCK_MS,
+        world.spells.catalog.putTemplate(KICK, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 1, 0, 0, 0, 5f, 0, 0, 0, LOCK_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         new CreatureCasts(world, map).cast(foe, body, KICK);
     }
@@ -349,7 +349,7 @@ class CreatureChannelTest extends NpcScriptFixture {
     /** Its first effect works on the target, the second one on the caster itself. */
     private void aura(int id, int first, int second, int trigger) {
         int applies = second == 0 ? 0 : SpellEngine.EFFECT_APPLY_AURA;
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, first, 32, 0, DAMAGE, DAMAGE, 30f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, first, 32, 0, DAMAGE, DAMAGE, 30f, 0, 0, 0,
                 CHANNEL_MS, applies, second, 0, 0, 0, 0, 0, 0, 0, trigger, 0, 0, 0, second == 0 ? 1_000 : 0, 1_000, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, applies, 0}, new int[] {ENEMY, CASTER, 0}, new int[3]));

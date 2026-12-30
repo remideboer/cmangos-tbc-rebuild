@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (updates PLAYER_FARSIGHT when update_far_sight_field defaults true).
  */
 class AuraEngineBindSightTest {
-    private static final SpellEngine.SpellInfo BIND_SIGHT = new SpellEngine.SpellInfo(
+    private static final SpellInfo BIND_SIGHT = new SpellInfo(
             2585, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_BIND_SIGHT, 0, 0, 0, 0, 0f);
 

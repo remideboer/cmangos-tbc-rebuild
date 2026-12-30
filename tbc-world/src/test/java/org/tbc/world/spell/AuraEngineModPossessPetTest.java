@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModPossessPetTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo EYES = new SpellEngine.SpellInfo(
+    private static final SpellInfo EYES = new SpellInfo(
             1002, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POSSESS_PET, 0, 0, 0, 0, 0f);
 
     @Test

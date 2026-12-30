@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; GetCritTakenMultiplier GetTotalAuraModifier.
  */
 class AuraEngineModAttackerMeleeCritDamageTest {
-    private static final SpellEngine.SpellInfo CRIT_DMG = new SpellEngine.SpellInfo(
+    private static final SpellInfo CRIT_DMG = new SpellInfo(
             999203, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE, 0, 0, -20, -20, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModAttackerMeleeCritDamageTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999309, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_CRIT_DAMAGE,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.attackerMeleeCritDamageBonus());

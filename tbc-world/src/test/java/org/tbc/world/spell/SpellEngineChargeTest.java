@@ -18,7 +18,7 @@ class SpellEngineChargeTest {
         caster.relocate(0f, 0f, 0f, 0f);
         Creature target = new Creature();
         target.relocate(10f, 4f, 1f, 0f);
-        SpellEngine.SpellInfo charge = new SpellEngine.SpellInfo(
+        SpellInfo charge = new SpellInfo(
                 100, SpellEngine.EFFECT_CHARGE, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, target, charge);
         assertEquals(0.5, Math.hypot(10f - caster.x, 4f - caster.y), 0.01, "contact point in front of the target");
@@ -34,7 +34,7 @@ class SpellEngineChargeTest {
         SpellEngine eng = new SpellEngine();
         Creature target = new Creature();
         target.relocate(10f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo charge = new SpellEngine.SpellInfo(
+        SpellInfo charge = new SpellInfo(
                 100, SpellEngine.EFFECT_CHARGE, 0, 0, 0, 0, 0, 0f);
         eng.apply(null, target, charge);
         assertEquals(10f, target.x, 0.01f);

@@ -22,7 +22,7 @@ class SpellEnginePullTowardsDestTest {
         Player target = new Player();
         target.guid = 5;
         target.relocate(0f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo hole = new SpellEngine.SpellInfo(
+        SpellInfo hole = new SpellInfo(
                 46230, SpellEngine.EFFECT_PULL_TOWARDS_DEST, 0, 0, 0, 0, 0, 0f, 150);
         eng.apply(caster, target, hole);
         byte[] payload = SpellMiscPackets.encodeMoveKnockBack(target, 1);
@@ -46,7 +46,7 @@ class SpellEnginePullTowardsDestTest {
         Player target = new Player();
         target.guid = 5;
         target.relocate(0.05f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo hole = new SpellEngine.SpellInfo(
+        SpellInfo hole = new SpellInfo(
                 46230, SpellEngine.EFFECT_PULL_TOWARDS_DEST, 0, 0, 0, 0, 0, 0f, 150);
         eng.apply(caster, target, hole);
         assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(target, 1).length);

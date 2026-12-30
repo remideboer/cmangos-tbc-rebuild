@@ -16,7 +16,7 @@ class AuraEngineModDamageDoneCreatureTest {
     /** CREATURE_TYPE_UNDEAD=6 → bit 5 = 32. */
     private static final int UNDEAD_MASK = 32;
 
-    private static final SpellEngine.SpellInfo VS_BEAST = new SpellEngine.SpellInfo(
+    private static final SpellInfo VS_BEAST = new SpellInfo(
             999159, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_CREATURE, 0, 0, 25, 25, 0f, BEAST_MASK);
 
@@ -54,11 +54,11 @@ class AuraEngineModDamageDoneCreatureTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999160, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_CREATURE,
                 0, 0, 0, 0, 0f, BEAST_MASK));
         assertEquals(0, player.damageDoneCreatureBonus(BEAST_MASK));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999161, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_CREATURE,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.damageDoneCreatureBonus(BEAST_MASK));

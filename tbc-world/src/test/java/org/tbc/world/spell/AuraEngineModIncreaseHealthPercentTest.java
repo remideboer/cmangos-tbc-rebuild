@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModIncreaseHealthPercentTest {
     /** Synthetic +20% max health. */
-    private static final SpellEngine.SpellInfo HEALTH_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEALTH_PCT = new SpellInfo(
             999133, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT, 0, 0, 20, 20, 0f);
 
@@ -51,7 +51,7 @@ class AuraEngineModIncreaseHealthPercentTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999134, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH_PERCENT,
                 0, 0, 0, 0, 0f));
         assertEquals(50, player.maxHealth());

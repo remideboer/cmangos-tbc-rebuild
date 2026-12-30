@@ -26,7 +26,7 @@ class SpellEngineSummonObjectWildTest {
         Player p = new Player();
         p.guid = 9;
         p.relocate(1f, 2f, 3f, 0.5f);
-        SpellEngine.SpellInfo chest = new SpellEngine.SpellInfo(
+        SpellInfo chest = new SpellInfo(
                 6464, SpellEngine.EFFECT_SUMMON_OBJECT_WILD, 0, 0, 0, 0, 0, 0f, 19021);
         eng.apply(p, p, chest);
         GameObject go = p.lastWildObject();
@@ -45,7 +45,7 @@ class SpellEngineSummonObjectWildTest {
     void applySummonObjectWildWhenMissingEntryShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 6464, SpellEngine.EFFECT_SUMMON_OBJECT_WILD, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.lastWildObject());
@@ -63,7 +63,7 @@ class SpellEngineSummonObjectWildTest {
         eng.effectMap = new GameMap(0, 0);
         Player p = new Player();
         p.guid = 9;
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6464, SpellEngine.EFFECT_SUMMON_OBJECT_WILD, 0, 0, 0, 0, 0, 0f, 2561);
+        SpellInfo sp = new SpellInfo(6464, SpellEngine.EFFECT_SUMMON_OBJECT_WILD, 0, 0, 0, 0, 0, 0f, 2561);
         eng.apply(null, p, sp);
         assertTrue(eng.effectMap.gameObjects.isEmpty());
         eng.apply(p, p, sp);

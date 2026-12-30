@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModDamageTakenTest {
     /** Flat +30 all schools (mask 127). */
-    private static final SpellEngine.SpellInfo TAKEN_ALL = new SpellEngine.SpellInfo(
+    private static final SpellInfo TAKEN_ALL = new SpellInfo(
             999114, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 0, 0, 30, 30, 0f, 127);
 
     /** Flat −20 fire only (mask 4 = 1<<2). */
-    private static final SpellEngine.SpellInfo TAKEN_FIRE = new SpellEngine.SpellInfo(
+    private static final SpellInfo TAKEN_FIRE = new SpellInfo(
             999115, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 0, 0, -20, -20, 0f, 4);
 
@@ -66,11 +66,11 @@ class AuraEngineModDamageTakenTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999116, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN,
                 0, 0, 0, 0, 0f, 127));
         assertEquals(0, player.damageTakenBonus(127));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999117, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.damageTakenBonus(127));

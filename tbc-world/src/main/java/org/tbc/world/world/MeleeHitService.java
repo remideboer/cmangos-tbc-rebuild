@@ -164,7 +164,7 @@ public final class MeleeHitService {
                         world.spells.rules.enchants.hit(world.spells, p, hitMap, c, offhand, world.nowMs(),
                                 p.session::send);
                     }
-                    answers(world, hitMap, Procs.swing(p, c, struck, offhand, world.spells.info(spellId)));
+                    answers(world, hitMap, Procs.swing(p, c, struck, offhand, world.spells.catalog.info(spellId)));
                 });
                 if (!p.alive()) {
                     // Seal of Blood takes health.

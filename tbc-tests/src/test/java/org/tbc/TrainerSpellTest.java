@@ -35,7 +35,7 @@ class TrainerSpellTest extends NpcScriptFixture {
     private static final int MANA = 1_000;
 
     private void put(int id, int effect, int aura, int amount, int misc, int target) {
-        world.spells.putTemplate(id, effect, aura, 32, 0, amount, amount, 100f, 0, 0, 0, 600_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 32, 0, amount, amount, 100f, 0, 0, 0, 600_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));
@@ -77,7 +77,7 @@ class TrainerSpellTest extends NpcScriptFixture {
     /** TP-SL34-530 */
     @Test
     void theArdentDefenderIsHarderToHurtBelow35Percent() {
-        world.spells.putTemplate(ARDENT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, 1, 0,
+        world.spells.catalog.putTemplate(ARDENT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, 1, 0,
                 -30, -30, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0);
         world.spells.rules.passives.put(ARDENT, new Passives.Row("Ardent Defender:10", 5, -1, 0, 0, 0, 0, 0));
         world.spells.rules.passives.putWhenLow(ARDENT);
@@ -93,9 +93,9 @@ class TrainerSpellTest extends NpcScriptFixture {
         world.spells.rules.passives.refresh(world.spells, p);
         int maximum = p.maxHealth();
         assertEquals(MANA, maximum);
-        world.spells.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 32, 0, 100, 100, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 32, 0, 100, 100, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.apply(npc(MONSTER, 50), p, world.spells.info(BOLT), world.nowMs());
+        world.spells.apply(npc(MONSTER, 50), p, world.spells.catalog.info(BOLT), world.nowMs());
         return health - p.health();
     }
 

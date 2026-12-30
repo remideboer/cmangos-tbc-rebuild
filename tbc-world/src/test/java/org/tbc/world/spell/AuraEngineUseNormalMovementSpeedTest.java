@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModUseNormalSpeed → UpdateSpeed clamp by max positive amount.
  */
 class AuraEngineUseNormalMovementSpeedTest {
-    private static final SpellEngine.SpellInfo NORMAL_SPEED = new SpellEngine.SpellInfo(
+    private static final SpellInfo NORMAL_SPEED = new SpellInfo(
             999191, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED, 0, 0, 7, 7, 0f);
 
@@ -54,7 +54,7 @@ class AuraEngineUseNormalMovementSpeedTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999301, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_USE_NORMAL_MOVEMENT_SPEED,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.useNormalMovementSpeed());

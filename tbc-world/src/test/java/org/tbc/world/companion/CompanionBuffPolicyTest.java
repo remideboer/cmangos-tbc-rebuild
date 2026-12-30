@@ -9,6 +9,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.PartyAreaAuraService;
 
 import java.util.List;
@@ -31,7 +32,7 @@ class CompanionBuffPolicyTest {
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
         Creature mate = companionBody(owner, 1, 11, 2f, 0f, snapshot(11));
         Player stranger = livingPlayer(4, 3f, 0f);
-        SpellEngine.SpellInfo fort = eng.info(SpellEngine.POWER_WORD_FORTITUDE);
+        SpellInfo fort = eng.catalog.info(SpellEngine.POWER_WORD_FORTITUDE);
 
         CompanionBuffPolicy.Choice first = CompanionBuffPolicy.decide(
                 self, owner, snap, false, 0, List.of(fort), null);
@@ -60,13 +61,13 @@ class CompanionBuffPolicyTest {
         int might = 19740;
         int wisdom = 19742;
         for (int blessing : new int[] {might, wisdom}) {
-            eng.putTemplate(blessing, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 20, 20,
+            eng.catalog.putTemplate(blessing, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 20, 20,
                     30f, 0, 0, 0, 600_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
         Player owner = livingPlayer(1, 0f, 0f);
         Player snap = snapshot(10);
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
-        List<SpellEngine.SpellInfo> bar = List.of(eng.info(might), eng.info(wisdom));
+        List<SpellInfo> bar = List.of(eng.catalog.info(might), eng.catalog.info(wisdom));
         for (Unit expected : List.of(self, owner)) {
             CompanionBuffPolicy.Choice choice = choose(eng, self, owner, snap, bar);
             assertEquals(expected, choice.target());
@@ -77,7 +78,7 @@ class CompanionBuffPolicyTest {
     }
 
     private static CompanionBuffPolicy.Choice choose(SpellEngine eng, Creature self, Player owner, Player snap,
-                                                     List<SpellEngine.SpellInfo> bar) {
+                                                     List<SpellInfo> bar) {
         return CompanionBuffPolicy.decide(self, owner, snap, false, 0, bar, null,
                 (target, sp) -> eng.rules.stacking.improves(eng, self, target, sp));
     }
@@ -89,7 +90,7 @@ class CompanionBuffPolicyTest {
         Player snap = snapshot(10);
         snap.setInt(UpdateFields.UNIT_FIELD_POWER1, 10);
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
-        SpellEngine.SpellInfo fort = eng.info(SpellEngine.POWER_WORD_FORTITUDE);
+        SpellInfo fort = eng.catalog.info(SpellEngine.POWER_WORD_FORTITUDE);
 
         assertNull(CompanionBuffPolicy.decide(self, owner, snap, false, 0, List.of(fort), null));
 
@@ -106,7 +107,7 @@ class CompanionBuffPolicyTest {
         Player snap = snapshot(10);
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
         Creature mate = companionBody(owner, 1, 11, 2f, 0f, snapshot(11));
-        SpellEngine.SpellInfo devotion = eng.info(SpellEngine.DEVOTION_AURA);
+        SpellInfo devotion = eng.catalog.info(SpellEngine.DEVOTION_AURA);
 
         CompanionBuffPolicy.Choice choice = CompanionBuffPolicy.decide(
                 self, owner, snap, false, 0, List.of(devotion), null);
@@ -137,7 +138,7 @@ class CompanionBuffPolicyTest {
         Player snap = snapshot(10);
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
         Creature mate = companionBody(owner, 1, 11, 2f, 0f, snapshot(11));
-        SpellEngine.SpellInfo fort = eng.info(SpellEngine.POWER_WORD_FORTITUDE);
+        SpellInfo fort = eng.catalog.info(SpellEngine.POWER_WORD_FORTITUDE);
 
         CompanionBuffPolicy.Choice selfBuff = CompanionBuffPolicy.decide(
                 self, owner, snap, true, 3, List.of(fort), null);
@@ -173,7 +174,7 @@ class CompanionBuffPolicyTest {
         other.group = group;
         Player snap = snapshot(10);
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
-        SpellEngine.SpellInfo fort = eng.info(SpellEngine.POWER_WORD_FORTITUDE);
+        SpellInfo fort = eng.catalog.info(SpellEngine.POWER_WORD_FORTITUDE);
         eng.apply(self, self, fort, 1_000L);
         eng.apply(self, owner, fort, 1_000L);
 
@@ -188,7 +189,7 @@ class CompanionBuffPolicyTest {
         Player snap = snapshot(10);
         Creature self = companionBody(owner, 0, 10, 1f, 0f, snap);
         Creature mate = companionBody(owner, 1, 11, 2f, 0f, snapshot(11));
-        SpellEngine.SpellInfo fort = eng.info(SpellEngine.POWER_WORD_FORTITUDE);
+        SpellInfo fort = eng.catalog.info(SpellEngine.POWER_WORD_FORTITUDE);
         eng.apply(self, self, fort, 1_000L);
 
         CompanionBuffPolicy.Choice choice = CompanionBuffPolicy.decide(

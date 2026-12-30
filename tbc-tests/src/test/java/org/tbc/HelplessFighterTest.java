@@ -34,7 +34,7 @@ class HelplessFighterTest extends NpcScriptFixture {
     }
 
     private void holdSpell(int aura) {
-        world.spells.putTemplate(HOLD, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 1, 1, 100f, 0, 0, 0, HOLD_MS,
+        world.spells.catalog.putTemplate(HOLD, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 1, 1, 100f, 0, 0, 0, HOLD_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

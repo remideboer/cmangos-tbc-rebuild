@@ -17,14 +17,14 @@ final class CurseOfDoom {
     }
 
     static void died(World world, GameMap map, Creature victim) {
-        if (world.spells.info(DOOMGUARD_COMES) == null || victim.auras.stream().noneMatch(a -> RANKS.contains(a.spellId()))
+        if (world.spells.catalog.info(DOOMGUARD_COMES) == null || victim.auras.stream().noneMatch(a -> RANKS.contains(a.spellId()))
                 || world.spells.missRoll.getAsDouble() >= CHANCE) {
             return;
         }
         CreatureCasts casts = new CreatureCasts(world, map);
         casts.cast(victim, victim, DOOMGUARD_COMES);
         Creature doomguard = victim.lastSummon();
-        if (doomguard != null && world.spells.info(ARRIVAL) != null) {
+        if (doomguard != null && world.spells.catalog.info(ARRIVAL) != null) {
             casts.cast(doomguard, doomguard, ARRIVAL);
         }
     }

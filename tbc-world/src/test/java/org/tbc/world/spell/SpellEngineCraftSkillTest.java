@@ -20,7 +20,7 @@ class SpellEngineCraftSkillTest {
         Player p = new Player();
         p.guid = 1;
         p.learnSkill(Content.SKILL_BLACKSMITHING, 1, 75, 1);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 SkillLineAbility.SPELL_ROUGH_SHARPENING_STONE,
                 SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, Content.ITEM_WORN_SHORTSWORD);
         assertEquals(0, eng.apply(p, p, sp));
@@ -35,18 +35,18 @@ class SpellEngineCraftSkillTest {
         Player p = new Player();
         p.guid = 1;
         p.learnSkill(Content.SKILL_BLACKSMITHING, 1, 75, 1);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 SkillLineAbility.SPELL_ROUGH_SHARPENING_STONE,
                 SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 0, 0, 0f, Content.ITEM_WORN_SHORTSWORD);
         assertEquals(0, eng.apply(p, p, sp));
         assertEquals(0, p.items.size());
         assertEquals(1, p.skillValue(Content.SKILL_BLACKSMITHING));
-        assertEquals(0, eng.apply(p, new Creature(), new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(p, new Creature(), new SpellInfo(
                 SkillLineAbility.SPELL_ROUGH_SHARPENING_STONE,
                 SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, Content.ITEM_WORN_SHORTSWORD)));
         assertEquals(1, p.skillValue(Content.SKILL_BLACKSMITHING));
         // Item created on player target but caster is not a player → no craft skill-up.
-        assertEquals(0, eng.apply(new Creature(), p, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(new Creature(), p, new SpellInfo(
                 SkillLineAbility.SPELL_ROUGH_SHARPENING_STONE,
                 SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, Content.ITEM_WORN_SHORTSWORD)));
         assertEquals(1, p.items.size());

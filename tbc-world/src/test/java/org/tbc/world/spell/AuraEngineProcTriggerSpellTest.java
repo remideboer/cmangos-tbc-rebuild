@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineProcTriggerSpellTest {
     /** Lightning Shield-style holder (proc wired via putTemplate in SpellEngineTest). */
-    private static final SpellEngine.SpellInfo PROC_AURA = new SpellEngine.SpellInfo(
+    private static final SpellInfo PROC_AURA = new SpellInfo(
             324, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL, 0, 0, 0, 0, 0f);
 

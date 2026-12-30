@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS CalculateAbsorbAndResist: flat amount of remaining damage to alive aura caster.
  */
 class AuraEngineSplitDamageFlatTest {
-    private static final SpellEngine.SpellInfo FLAT_SPLIT = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_SPLIT = new SpellInfo(
             999299, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SPLIT_DAMAGE_FLAT, 0, 0, 15, 15, 0f, 127);
 
@@ -83,11 +83,11 @@ class AuraEngineSplitDamageFlatTest {
 
         Player target = new Player();
         target.setHealth(100);
-        eng.apply(caster, target, new SpellEngine.SpellInfo(
+        eng.apply(caster, target, new SpellInfo(
                 999300, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_FLAT,
                 0, 0, 0, 0, 0f, 127));
         assertTrue(target.splitDamageFlats().isEmpty());
-        eng.apply(caster, target, new SpellEngine.SpellInfo(
+        eng.apply(caster, target, new SpellInfo(
                 999301, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SPLIT_DAMAGE_FLAT,
                 0, 0, 15, 15, 0f, 0));
         assertTrue(target.splitDamageFlats().isEmpty());

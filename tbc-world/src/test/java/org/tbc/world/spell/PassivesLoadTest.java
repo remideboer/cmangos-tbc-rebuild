@@ -81,7 +81,7 @@ class PassivesLoadTest {
     }
 
     private void spell(int id, int aura, int amount, int misc, int itemClass) {
-        engine.putTemplate(new SpellTemplateRow(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f,
+        engine.catalog.putTemplate(new SpellTemplateRow(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0, 0, 0, 0, -1,
                 0f, 0f, 0f, 0f, 0f, 0f, 0, 0, itemClass));
     }

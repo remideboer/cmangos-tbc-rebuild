@@ -48,7 +48,7 @@ class LearningTest extends NpcScriptFixture {
     }
 
     private void teaches(int id, int spell) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_LEARN_SPELL, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_LEARN_SPELL, 0, 1, 0, 0, 0, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, spell, spell, 0, 0);
     }
 

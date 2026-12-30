@@ -18,7 +18,7 @@ class SpellEngineSelfResurrectTest {
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo ss = new SpellEngine.SpellInfo(
+        SpellInfo ss = new SpellInfo(
                 20707, SpellEngine.EFFECT_SELF_RESURRECT, 0, 0, 0, 20, 20, 0f);
         eng.apply(dead, dead, ss);
         assertEquals(20, dead.health());
@@ -38,7 +38,7 @@ class SpellEngineSelfResurrectTest {
         Player live = new Player();
         live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         live.setHealth(50);
-        SpellEngine.SpellInfo ss = new SpellEngine.SpellInfo(
+        SpellInfo ss = new SpellInfo(
                 20707, SpellEngine.EFFECT_SELF_RESURRECT, 0, 0, 0, 20, 20, 0f);
         eng.apply(live, live, ss);
         assertEquals(50, live.health());

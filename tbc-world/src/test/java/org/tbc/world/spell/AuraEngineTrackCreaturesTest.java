@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineTrackCreaturesTest {
     private static final int BEAST_BIT = 1 << (1 - 1);
-    private static final SpellEngine.SpellInfo TRACK_BEASTS = new SpellEngine.SpellInfo(
+    private static final SpellInfo TRACK_BEASTS = new SpellInfo(
             SpellEngine.TRACK_BEASTS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_CREATURES,
             0, 0, 0, 0, 0f, 1);
 
@@ -41,10 +41,10 @@ class AuraEngineTrackCreaturesTest {
     void applyWhenMiscOutOfRangeShouldLeaveTrackClear() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999044, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_CREATURES,
                 0, 0, 0, 0, 0f, 0));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999047, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_CREATURES,
                 0, 0, 0, 0, 0f, 33));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_TRACK_CREATURES));

@@ -4,7 +4,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.Map;
@@ -212,7 +211,7 @@ final class ProcTriggers {
     /** Mana back for a part of what the heal costs by the book. */
     private static List<Cast> illumination(SpellEngine e, ProcRules.Rule rule, Procs.Blow blow) {
         SpellInfo cast = blow.spell() == null ? null
-                : e.info(HOLY_SHOCK.getOrDefault(blow.spell().id(), blow.spell().id()));
+                : e.catalog.info(HOLY_SHOCK.getOrDefault(blow.spell().id(), blow.spell().id()));
         int back = cast == null ? 0 : cast.mana() * rule.effects().get(1).amount() / 100;
         return back <= 0 ? List.of() : List.of(new Cast(ILLUMINATION, back, true));
     }

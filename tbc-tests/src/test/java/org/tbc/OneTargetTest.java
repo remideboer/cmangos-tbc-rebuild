@@ -41,7 +41,7 @@ class OneTargetTest extends NpcScriptFixture {
     }
 
     private void curse(int id, int family, long flags) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CONFUSE, 1, 0, 1, 1, 40f,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CONFUSE, 1, 0, 1, 1, 40f,
                 0, 0, 0, 30_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {ENEMY, 0, 0}, new int[3]));
@@ -83,7 +83,7 @@ class OneTargetTest extends NpcScriptFixture {
     @Test
     void theSameTargetAgainKeepsItAndAnotherCasterIsLeftAlone() {
         Creature mage = npc(MONSTER, 12);
-        world.spells.apply(mage, first, world.spells.info(SHEEP), world.nowMs());
+        world.spells.apply(mage, first, world.spells.catalog.info(SHEEP), world.nowMs());
         client.castSpell(world, SHEEP, 1, second.guid);
         assertTrue(first.hasAura(SHEEP), "that of the other mage");
         client.castSpell(world, SHEEP, 1, second.guid);

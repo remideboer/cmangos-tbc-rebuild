@@ -5,7 +5,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.EquipSpells;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 import org.tbc.world.world.World;
 
@@ -45,11 +45,11 @@ final class WornAuras {
     }
 
     private static boolean buff(SpellEngine engine, int spell) {
-        SpellInfo first = engine.info(spell);
+        SpellInfo first = engine.catalog.info(spell);
         if (first == null || first.effect() != SpellEngine.EFFECT_APPLY_AURA || engine.rules.stacking.passive(spell)) {
             return false;
         }
-        List<SpellInfo> all = new ArrayList<>(Objects.requireNonNullElse(engine.extraEffectsOf(spell), List.of()));
+        List<SpellInfo> all = new ArrayList<>(Objects.requireNonNullElse(engine.catalog.extraEffectsOf(spell), List.of()));
         all.add(first);
         return all.stream().noneMatch(sp -> EquipSpells.sums(sp.aura()) || READ_ELSEWHERE.contains(sp.aura()));
     }

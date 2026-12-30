@@ -24,7 +24,7 @@ class SpellEngineCasterArmorTest {
         Player p = hero();
         equipPlate(p);
         Creature target = creature(100);
-        int dealt = eng.apply(p, target, eng.info(SpellEngine.FIREBALL));
+        int dealt = eng.apply(p, target, eng.catalog.info(SpellEngine.FIREBALL));
         assertEquals(1, dealt);
         assertEquals(99, target.health());
     }
@@ -34,7 +34,7 @@ class SpellEngineCasterArmorTest {
         SpellEngine eng = engWithArmor();
         Player p = hero();
         Creature target = creature(100);
-        int dealt = eng.apply(p, target, eng.info(SpellEngine.FIREBALL));
+        int dealt = eng.apply(p, target, eng.catalog.info(SpellEngine.FIREBALL));
         assertEquals(10, dealt);
     }
 
@@ -45,7 +45,7 @@ class SpellEngineCasterArmorTest {
         equipLeather(p);
         Creature target = creature(50);
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
-        eng.apply(p, target, eng.info(SpellEngine.HOLY_LIGHT));
+        eng.apply(p, target, eng.catalog.info(SpellEngine.HOLY_LIGHT));
         // Holy Light avg (42+51)/2 = 46 → leather half → 23
         assertEquals(50 + 23, target.health());
     }
@@ -55,12 +55,12 @@ class SpellEngineCasterArmorTest {
         SpellEngine eng = engWithArmor();
         Player p = hero();
         equipLeather(p);
-        eng.putTemplate(900_520, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
+        eng.catalog.putTemplate(900_520, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
                 CasterArmorPolicy.SCHOOL_MASK_SHADOW, 0, 20, 20, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature target = creature(100);
         java.util.ArrayList<Integer> ops = new java.util.ArrayList<>();
-        PeriodicAuraTicks.tick(eng, p, target, eng.info(900_520), (op, pl) -> ops.add(op));
+        PeriodicAuraTicks.tick(eng, p, target, eng.catalog.info(900_520), (op, pl) -> ops.add(op));
         assertEquals(90, target.health());
         assertFalse(ops.isEmpty());
     }
@@ -89,17 +89,17 @@ class SpellEngineCasterArmorTest {
         SpellEngine eng = engWithArmor();
         Creature caster = creature(100);
         Creature target = creature(100);
-        int dealt = eng.apply(caster, target, eng.info(SpellEngine.FIREBALL));
+        int dealt = eng.apply(caster, target, eng.catalog.info(SpellEngine.FIREBALL));
         assertEquals(10, dealt);
-        eng.putTemplate(900_521, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
+        eng.catalog.putTemplate(900_521, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE,
                 CasterArmorPolicy.SCHOOL_MASK_SHADOW, 0, 20, 20, 30f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         target.setHealth(100);
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_521), (op, pl) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(900_521), (op, pl) -> { });
         assertEquals(80, target.health());
         Creature healTarget = creature(10);
         healTarget.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
-        eng.apply(caster, healTarget, eng.info(SpellEngine.HOLY_LIGHT));
+        eng.apply(caster, healTarget, eng.catalog.info(SpellEngine.HOLY_LIGHT));
         assertEquals(10 + 46, healTarget.health());
     }
 
@@ -108,10 +108,10 @@ class SpellEngineCasterArmorTest {
         SpellEngine eng = engWithArmor();
         Player p = hero();
         equipPlate(p);
-        eng.putTemplate(900_522, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 0, 0, 20, 20, 5f,
+        eng.catalog.putTemplate(900_522, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 0, 0, 20, 20, 5f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature target = creature(100);
-        int dealt = eng.apply(p, target, eng.info(900_522));
+        int dealt = eng.apply(p, target, eng.catalog.info(900_522));
         assertEquals(20, dealt);
     }
 

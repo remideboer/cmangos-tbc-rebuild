@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.List;
 import java.util.Set;
@@ -132,8 +133,8 @@ public final class CrowdControl {
     }
 
     private static boolean holds(SpellEngine spells, int spell) {
-        SpellEngine.SpellInfo sp = spells.info(spell);
-        List<SpellEngine.SpellInfo> extras = spells.extraEffectsOf(spell);
+        SpellInfo sp = spells.catalog.info(spell);
+        List<SpellInfo> extras = spells.catalog.extraEffectsOf(spell);
         return sp != null && AURAS.contains(sp.aura())
                 || extras != null && extras.stream().anyMatch(x -> AURAS.contains(x.aura()));
     }

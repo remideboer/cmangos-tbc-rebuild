@@ -29,7 +29,7 @@ class SpellEngineDuelTest {
         Player target = new Player();
         target.guid = 22;
         target.relocate(10f, 0f, 4f, 0f);
-        SpellEngine.SpellInfo duel = new SpellEngine.SpellInfo(
+        SpellInfo duel = new SpellInfo(
                 7266, SpellEngine.EFFECT_DUEL, 0, 0, 0, 0, 0, 0f, 21680);
         eng.apply(caster, target, duel);
         GameObject flag = caster.duelFlag();
@@ -48,7 +48,7 @@ class SpellEngineDuelTest {
     @Test
     void applyDuelWhenNonPlayerBusyOrMissingFlagShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo duel = new SpellEngine.SpellInfo(
+        SpellInfo duel = new SpellInfo(
                 7266, SpellEngine.EFFECT_DUEL, 0, 0, 0, 0, 0, 0f, 21680);
         Player caster = new Player();
         caster.guid = 3;
@@ -58,7 +58,7 @@ class SpellEngineDuelTest {
         eng.apply(new Creature(), target, duel);
         eng.apply(caster, caster, duel);
         assertNull(caster.duelOpponent);
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 7266, SpellEngine.EFFECT_DUEL, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(caster, target, none);
         assertNull(caster.duelOpponent);

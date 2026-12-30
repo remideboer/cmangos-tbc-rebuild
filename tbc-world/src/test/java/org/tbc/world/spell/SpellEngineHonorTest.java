@@ -38,10 +38,10 @@ class SpellEngineHonorTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.honorPoints = Honor.MAX_HONOR_POINTS - 5;
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(9998, SpellEngine.EFFECT_ADD_HONOR, 0, 0, 0, 20, 20, 0f);
+        SpellInfo sp = new SpellInfo(9998, SpellEngine.EFFECT_ADD_HONOR, 0, 0, 0, 20, 20, 0f);
         eng.apply(p, p, sp);
         assertEquals(Honor.MAX_HONOR_POINTS, p.honorPoints);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(9998, SpellEngine.EFFECT_ADD_HONOR, 0, 0, 0, 0, 0, 0f);
+        SpellInfo zero = new SpellInfo(9998, SpellEngine.EFFECT_ADD_HONOR, 0, 0, 0, 0, 0, 0f);
         int before = p.honorPoints;
         eng.apply(p, p, zero);
         assertEquals(before, p.honorPoints);

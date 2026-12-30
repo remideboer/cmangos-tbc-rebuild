@@ -9,7 +9,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 
 import java.sql.Connection;
@@ -136,7 +135,7 @@ public final class Mounts {
         int running = 0;
         int flying = 0;
         for (Unit.Aura a : p.auras) {
-            List<SpellInfo> extras = e.extraEffectsOf(a.spellId());
+            List<SpellInfo> extras = e.catalog.extraEffectsOf(a.spellId());
             for (int i = 0; carries(e, a.spellId()) && extras != null && i < extras.size(); i++) {
                 SpellInfo x = extras.get(i);
                 running = Math.max(running, x.aura() == AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED ? x.minDmg() : 1);
@@ -150,8 +149,8 @@ public final class Mounts {
     }
 
     private static boolean carries(SpellEngine e, int spell) {
-        SpellInfo sp = e.info(spell);
-        List<SpellInfo> extras = e.extraEffectsOf(spell);
+        SpellInfo sp = e.catalog.info(spell);
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(spell);
         return sp != null && sp.aura() == AuraEngine.SPELL_AURA_MOUNTED
                 || extras != null && extras.stream().anyMatch(x -> x.aura() == AuraEngine.SPELL_AURA_MOUNTED);
     }

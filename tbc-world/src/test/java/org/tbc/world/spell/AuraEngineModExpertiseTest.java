@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Item-neutral (EquippedItemClass −1) like Weapon Expertise 30919.
  */
 class AuraEngineModExpertiseTest {
-    private static final SpellEngine.SpellInfo EXPERTISE_5 = new SpellEngine.SpellInfo(
+    private static final SpellInfo EXPERTISE_5 = new SpellInfo(
             999240, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_EXPERTISE,
             0, 0, 5, 5, 0f, 0, -1);
-    private static final SpellEngine.SpellInfo EXPERTISE_4 = new SpellEngine.SpellInfo(
+    private static final SpellInfo EXPERTISE_4 = new SpellInfo(
             999241, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_EXPERTISE,
             0, 0, 4, 4, 0f, 0, -1);
 
@@ -62,7 +62,7 @@ class AuraEngineModExpertiseTest {
         new AuraEngine().unapply(null, EXPERTISE_5);
         new AuraEngine().apply(new Creature(), EXPERTISE_5);
         Player player = new Player();
-        new AuraEngine().apply(player, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(player, new SpellInfo(
                 999242, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_EXPERTISE,
                 0, 0, 0, 0, 0f, 0, -1));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_EXPERTISE));

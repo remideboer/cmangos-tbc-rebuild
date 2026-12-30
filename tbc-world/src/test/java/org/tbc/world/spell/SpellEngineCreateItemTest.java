@@ -25,7 +25,7 @@ class SpellEngineCreateItemTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.guid = 1;
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 1, SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, Content.ITEM_WORN_SHORTSWORD);
         assertEquals(0, eng.apply(p, p, sp));
         assertEquals(1, p.items.size());
@@ -79,9 +79,9 @@ class SpellEngineCreateItemTest {
         assertNull(ItemEffects.createItem(eng, p, Content.ITEM_WORN_SHORTSWORD, -1, 1));
         // guid 0 uses nextItemGuid from wiring (unique lows); only fail when supplier absent.
         assertEquals(0, p.items.size());
-        assertEquals(0, eng.apply(p, c, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(p, c, new SpellInfo(
                 1, SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, Content.ITEM_WORN_SHORTSWORD)));
-        assertEquals(0, eng.apply(p, p, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(p, p, new SpellInfo(
                 1, SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 0, 0, 0f, Content.ITEM_WORN_SHORTSWORD)));
         for (int s = Player.INVENTORY_SLOT_ITEM_START; s < Player.INVENTORY_SLOT_ITEM_END; s++) {
             Item it = new Item(100 + s, Content.ITEM_WORN_SHORTSWORD);

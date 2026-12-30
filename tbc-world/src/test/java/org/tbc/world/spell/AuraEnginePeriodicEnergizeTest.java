@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEnginePeriodicEnergizeTest {
     /** Evocation 12051 — mana (misc 0). */
-    private static final SpellEngine.SpellInfo EVOCATION = new SpellEngine.SpellInfo(
+    private static final SpellInfo EVOCATION = new SpellInfo(
             12051, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE, 0, 0, 400, 400, 0f, 0);
 
@@ -80,17 +80,17 @@ class AuraEnginePeriodicEnergizeTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 12052, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
                 0, 0, 0, 0, 0f, 0), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
 
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 12053, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
                 0, 0, 50, 50, 0f, AuraEngine.MAX_POWERS), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));
 
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 12054, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_ENERGIZE,
                 0, 0, 50, 50, 0f, -1), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; Spell::Delayed GetTotalAuraModifier.
  */
 class AuraEngineResistPushbackTest {
-    private static final SpellEngine.SpellInfo PUSHBACK = new SpellEngine.SpellInfo(
+    private static final SpellInfo PUSHBACK = new SpellInfo(
             999295, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_RESIST_PUSHBACK, 0, 0, 100, 100, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineResistPushbackTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999296, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_RESIST_PUSHBACK,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.resistPushbackBonus());

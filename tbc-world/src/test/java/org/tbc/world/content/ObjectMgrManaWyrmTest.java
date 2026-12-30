@@ -6,6 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.ScriptRegistry;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -43,7 +44,7 @@ class ObjectMgrManaWyrmTest {
         int before = c.power();
         assertTrue(before > 0);
         SpellEngine eng = SpellEngine.alwaysHit();
-        eng.apply(p, c, new SpellEngine.SpellInfo(28734, SpellEngine.EFFECT_POWER_DRAIN, 0, 1, 0, 50, 50, 30f));
+        eng.apply(p, c, new SpellInfo(28734, SpellEngine.EFFECT_POWER_DRAIN, 0, 1, 0, 50, 50, 30f));
         assertEquals(before - 50, c.power());
         assertEquals(50, p.power());
     }

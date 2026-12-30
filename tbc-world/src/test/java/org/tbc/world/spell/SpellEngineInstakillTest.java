@@ -19,7 +19,7 @@ class SpellEngineInstakillTest {
         Creature target = new Creature();
         target.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(80);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(5, SpellEngine.EFFECT_INSTAKILL, 0, 0, 0, 0, 0, 0f);
+        SpellInfo sp = new SpellInfo(5, SpellEngine.EFFECT_INSTAKILL, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, target, sp);
         assertEquals(0, target.health());
         assertFalse(target.alive());
@@ -31,7 +31,7 @@ class SpellEngineInstakillTest {
         Creature target = new Creature();
         target.setInt(org.tbc.world.net.wow8606.UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(0);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(5, SpellEngine.EFFECT_INSTAKILL, 0, 0, 0, 0, 0, 0f);
+        SpellInfo sp = new SpellInfo(5, SpellEngine.EFFECT_INSTAKILL, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(new Player(), target, sp));
         assertEquals(0, target.health());
         assertEquals(0, eng.apply(new Player(), null, sp));

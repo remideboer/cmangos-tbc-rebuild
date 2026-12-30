@@ -24,7 +24,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
  * Spells with more than one target (Spell::FillTargetMap): everyone around the caster or a spot, in a cone, in the
@@ -199,7 +198,7 @@ public final class AreaTargets {
     /** Everyone the spell reaches, each once, in the order the client gets them. */
     public List<Hit> of(SpellEngine e, GameMap map, Unit caster, Unit chosen, SpellInfo sp, SpellCastTargets at) {
         Row row = rows.get(sp.id());
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         Map<Unit, Integer> masks = new LinkedHashMap<>();
         Map<Unit, Float> scales = new HashMap<>();
         Map<List<Number>, List<Unit>> found = new HashMap<>();

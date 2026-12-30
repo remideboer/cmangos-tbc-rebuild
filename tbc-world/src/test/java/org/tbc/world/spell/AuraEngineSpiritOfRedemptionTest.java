@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleSpiritOfRedemption — damage immune on apply; die at aura end.
  */
 class AuraEngineSpiritOfRedemptionTest {
-    private static final SpellEngine.SpellInfo SOR = new SpellEngine.SpellInfo(
+    private static final SpellInfo SOR = new SpellInfo(
             999176, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_SPIRIT_OF_REDEMPTION, 0, 0, 0, 0, 0f);
 

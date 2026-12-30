@@ -10,6 +10,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.DamageRage;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.function.BiConsumer;
 
@@ -36,7 +37,7 @@ public final class SharedDamage {
         boolean spared = bearer instanceof Creature c && c.evading || bearer instanceof Player p && p.taxiRide != null;
         int taken = spared ? 0 : damage;
         toSet.accept(Opcodes.SMSG_SPELLNONMELEEDAMAGELOG, MeleeAbility.encodeDamageLog(bearer.guid, victim.guid,
-                new SpellEngine.SpellInfo(spell, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, damage, damage, 0f),
+                new SpellInfo(spell, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, school, 0, damage, damage, 0f),
                 taken, damage - taken, 0, false));
         if (taken > 0) {
             hurt(world, map, victim, bearer, spell, taken, toSet);

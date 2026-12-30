@@ -12,7 +12,6 @@ import org.tbc.world.net.wow8606.DbcFile;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.ItemEffects;
 
 import java.nio.file.Files;
@@ -449,11 +448,11 @@ public final class WeaponEnchants {
         // Shiv lets the poison go off, not the enchant of the enchanter.
         for (int enchant : always ? new int[] {weapon.tempEnchant} : new int[] {weapon.enchant, weapon.tempEnchant}) {
             for (Proc proc : of(enchant)) {
-                if (victim.alive() && e.info(proc.spellId()) != null
-                        && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.info(proc.spellId())))
+                if (victim.alive() && e.catalog.info(proc.spellId()) != null
+                        && !(attacker.extraAttacks() > 0 && ChanceOnHit.givesAttacks(e, e.catalog.info(proc.spellId())))
                         && (always || e.missRoll.getAsDouble() * 100 < chance(e, proc, weapon))) {
                     Unit gets = helps(e, proc.spellId()) ? attacker : victim;
-                    spread(e, attacker, map, gets, ShamanWeapons.blow(e, attacker, weapon, e.info(proc.spellId())), nowMs, send);
+                    spread(e, attacker, map, gets, ShamanWeapons.blow(e, attacker, weapon, e.catalog.info(proc.spellId())), nowMs, send);
                 }
             }
         }
@@ -540,7 +539,7 @@ public final class WeaponEnchants {
         PowerBars bars = PowerBars.of(victim);
         effect(e, attacker, victim, sp, nowMs, toSet);
         gained(e, attacker, victim, sp, healed, bars, toSet);
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         for (int i = 0; extras != null && i < extras.size(); i++) {
             effect(e, attacker, e.rules.auraTargets.unitFor(sp.id(), i + 1, attacker, chosen, null), extras.get(i), nowMs,
                     toSet);
@@ -589,7 +588,7 @@ public final class WeaponEnchants {
             if (!leads || anew || !refreshed(victim, sp, nowMs)) {
                 e.apply(attacker, victim, sp, nowMs);
             }
-            if (leads && ticks && !sp.equals(e.info(sp.id()))) {
+            if (leads && ticks && !sp.equals(e.catalog.info(sp.id()))) {
                 RollingDamage.put(victim, sp, carried, nowMs);
             }
             victim.auras.stream().filter(a -> leads && a.spellId() == sp.id()).findFirst().ifPresent(a ->

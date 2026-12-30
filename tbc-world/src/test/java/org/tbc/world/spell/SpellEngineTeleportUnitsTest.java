@@ -36,7 +36,7 @@ class SpellEngineTeleportUnitsTest {
         p.mapId = 530;
         p.relocate(100f, 200f, 10f, 0f);
         p.setHomebindToLocation(0, 12, -9115.27f, 423.261f, 92.5f);
-        SpellEngine.SpellInfo hs = new SpellEngine.SpellInfo(8690, SpellEngine.EFFECT_TELEPORT_UNITS, 0, 0, 0, 0, 0, 0f);
+        SpellInfo hs = new SpellInfo(8690, SpellEngine.EFFECT_TELEPORT_UNITS, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, hs);
         assertEquals(530, p.mapId);
         assertEquals(100f, p.x, 0.01f);
@@ -57,7 +57,7 @@ class SpellEngineTeleportUnitsTest {
         npc.relocate(1f, 2f, 3f, 0f);
         MovementEffects.teleportUnits(npc, 0, 9f, 8f, 7f, 0f);
         assertEquals(9f, npc.x, 0.01f);
-        SpellEngine.SpellInfo other = new SpellEngine.SpellInfo(
+        SpellInfo other = new SpellInfo(
                 3561, SpellEngine.EFFECT_TELEPORT_UNITS, 0, 0, 0, 0, 0, 0f);
         Player stay = new Player();
         stay.relocate(7f, 8f, 9f, 0f);

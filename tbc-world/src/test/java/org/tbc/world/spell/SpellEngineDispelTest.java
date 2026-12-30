@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** TP-SL26-022 — SPELL_EFFECT_DISPEL (38). Priest Dispel Magic 527. Unapply reverses sheet mods. */
 class SpellEngineDispelTest {
-    private static final SpellEngine.SpellInfo DISPEL = new SpellEngine.SpellInfo(
+    private static final SpellInfo DISPEL = new SpellInfo(
                 527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 1, 1, 30f);
 
     @Test
@@ -25,7 +25,7 @@ class SpellEngineDispelTest {
         Player t = new Player();
         t.auras.add(new Unit.Aura(133, 30_000, 1));
         t.auras.add(new Unit.Aura(2050, 30_000, 1));
-        SpellEngine.SpellInfo dispel = new SpellEngine.SpellInfo(
+        SpellInfo dispel = new SpellInfo(
                 527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 1, 1, 30f);
         eng.apply(new Player(), t, dispel);
         assertEquals(1, t.auras.size());
@@ -37,13 +37,13 @@ class SpellEngineDispelTest {
     void applyDispelWhenNoAurasOrZeroDamageShouldRemoveOneIfPresent() {
         SpellEngine eng = new SpellEngine();
         Player empty = new Player();
-        SpellEngine.SpellInfo dispel = new SpellEngine.SpellInfo(
+        SpellInfo dispel = new SpellInfo(
                 527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 1, 1, 30f);
         eng.apply(new Player(), empty, dispel);
         assertEquals(0, empty.auras.size());
         Player t = new Player();
         t.auras.add(new Unit.Aura(133, 30_000, 1));
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 0, 0, 30f);
         eng.apply(new Player(), t, zero);
         assertEquals(0, t.auras.size());
@@ -53,7 +53,7 @@ class SpellEngineDispelTest {
     void dispelWhenBattleShoutShouldReverseAttackPowerMods() {
         SpellEngine eng = new SpellEngine();
         Player t = new Player();
-        eng.apply(t, t, eng.info(SpellEngine.BATTLE_SHOUT));
+        eng.apply(t, t, eng.catalog.info(SpellEngine.BATTLE_SHOUT));
         assertEquals(305, t.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertTrue(t.hasAura(SpellEngine.BATTLE_SHOUT));
         eng.apply(t, t, DISPEL);
@@ -66,7 +66,7 @@ class SpellEngineDispelTest {
         SpellEngine eng = new SpellEngine();
         Player t = new Player();
         t.guid = 1;
-        eng.apply(t, t, eng.info(SpellEngine.BATTLE_SHOUT));
+        eng.apply(t, t, eng.catalog.info(SpellEngine.BATTLE_SHOUT));
         ArrayList<byte[]> payloads = new ArrayList<>();
         eng.effectSend = (op, payload) -> {
             if (op == Opcodes.SMSG_UPDATE_OBJECT || op == Opcodes.SMSG_COMPRESSED_UPDATE_OBJECT) {

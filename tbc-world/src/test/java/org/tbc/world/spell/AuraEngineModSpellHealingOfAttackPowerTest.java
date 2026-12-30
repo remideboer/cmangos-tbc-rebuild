@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModSpellHealingOfAttackPowerTest {
     private static final int SCHOOL_MASK_HOLY = 2;
 
-    private static final SpellEngine.SpellInfo HEAL_OF_AP = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEAL_OF_AP = new SpellInfo(
             999240, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER, 0, 0, 25, 25, 0f, SCHOOL_MASK_HOLY);
 
@@ -54,10 +54,10 @@ class AuraEngineModSpellHealingOfAttackPowerTest {
         Player player = new Player();
         player.setHealth(100);
         player.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, 200);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999241, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER,
                 0, 0, 0, 0, 0f, SCHOOL_MASK_HOLY));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999242, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_HEALING_OF_ATTACK_POWER,
                 0, 0, 25, 25, 0f, 0));
         assertEquals(0, player.spellBaseHealingBonusDone(SCHOOL_MASK_HOLY));

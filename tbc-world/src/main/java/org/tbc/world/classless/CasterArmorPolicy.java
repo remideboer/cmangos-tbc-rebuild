@@ -1,12 +1,11 @@
 package org.tbc.world.classless;
 
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.catalog.ItemCatalog;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 /**
  * What heavy armor costs a Hero: spells of mages, warlocks and priests lose half their strength for each step above

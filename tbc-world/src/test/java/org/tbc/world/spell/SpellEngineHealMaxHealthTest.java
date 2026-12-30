@@ -15,7 +15,7 @@ class SpellEngineHealMaxHealthTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(10);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(9997, SpellEngine.EFFECT_HEAL_MAX_HEALTH, 0, 0, 0, 0, 0, 0f);
+        SpellInfo sp = new SpellInfo(9997, SpellEngine.EFFECT_HEAL_MAX_HEALTH, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, sp);
         assertEquals(100, p.health());
         assertTrue(EffectTable.known(SpellEngine.EFFECT_HEAL_MAX_HEALTH));

@@ -118,7 +118,7 @@ public final class SpellScriptTargets {
     }
 
     /** The object that was clicked, and the nearest of each kind that the spell looks for by itself. */
-    List<GameObject> objects(GameMap map, Unit caster, SpellEngine.SpellInfo sp, long clicked) {
+    List<GameObject> objects(GameMap map, Unit caster, SpellInfo sp, long clicked) {
         Set<GameObject> out = new LinkedHashSet<>();
         if (clicked != 0 && map.gameObjects.get(clicked) instanceof GameObject go) {
             out.add(go);
@@ -129,7 +129,7 @@ public final class SpellScriptTargets {
         return List.copyOf(out);
     }
 
-    private Optional<GameObject> nearest(GameMap map, Unit caster, SpellEngine.SpellInfo sp, int effect) {
+    private Optional<GameObject> nearest(GameMap map, Unit caster, SpellInfo sp, int effect) {
         List<Wanted> rows = rows(sp.id(), effect, false);
         return map.gameObjects.values().stream()
                 .filter(go -> go.spawned && rows.stream().anyMatch(w -> w.entry() == go.entry)
@@ -141,11 +141,11 @@ public final class SpellScriptTargets {
      * The object that one effect is for: the nearest of a kind, for a spell without a kind the one it has to be cast
      * at, and otherwise the one that was clicked. Null when there is none.
      */
-    GameObject object(SpellEngine e, GameMap map, Unit caster, SpellEngine.SpellInfo sp, int effect, long clicked) {
+    GameObject object(SpellEngine e, GameMap map, Unit caster, SpellInfo sp, int effect, long clicked) {
         if (!nearObjects.getOrDefault(sp.id(), Set.of()).contains(effect)) {
             return clicked == 0 ? null : map.gameObjects.get(clicked);
         }
-        return rows(sp.id(), effect, false).isEmpty() ? SpellFocusCheck.nearest(caster, map, e.requiresSpellFocus(sp.id()))
+        return rows(sp.id(), effect, false).isEmpty() ? SpellFocusCheck.nearest(caster, map, e.catalog.requiresSpellFocus(sp.id()))
                 : nearest(map, caster, sp, effect).orElse(null);
     }
 
@@ -153,7 +153,7 @@ public final class SpellScriptTargets {
      * Who the spell lands on: {@code chosen} for an ordinary spell or when it is one of the wanted creatures, otherwise
      * the nearest wanted creature in range, or null when there is none.
      */
-    public Unit aim(GameMap map, Unit caster, SpellEngine.SpellInfo sp, Unit chosen) {
+    public Unit aim(GameMap map, Unit caster, SpellInfo sp, Unit chosen) {
         if (sp == null || !picksOwnTarget(sp.id())) {
             return chosen;
         }
@@ -168,7 +168,7 @@ public final class SpellScriptTargets {
                 .orElse(null);
     }
 
-    private static double range(SpellEngine.SpellInfo sp) {
+    private static double range(SpellInfo sp) {
         if (sp.maxRange() >= UNLIMITED) {
             return UNLIMITED_SEARCH;
         }

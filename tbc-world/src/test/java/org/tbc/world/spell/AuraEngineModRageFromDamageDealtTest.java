@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; Player::RewardRage GetTotalAuraModifier when attacker.
  */
 class AuraEngineModRageFromDamageDealtTest {
-    private static final SpellEngine.SpellInfo RAGE = new SpellEngine.SpellInfo(
+    private static final SpellInfo RAGE = new SpellInfo(
             999213, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT, 0, 0, 25, 25, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModRageFromDamageDealtTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999321, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RAGE_FROM_DAMAGE_DEALT,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.rageFromDamageDealtBonus());

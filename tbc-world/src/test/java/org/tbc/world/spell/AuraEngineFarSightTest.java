@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleFarSight → same Camera::SetView/ResetView as BIND_SIGHT.
  */
 class AuraEngineFarSightTest {
-    private static final SpellEngine.SpellInfo FAR_SIGHT = new SpellEngine.SpellInfo(
+    private static final SpellInfo FAR_SIGHT = new SpellInfo(
             6197, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_FAR_SIGHT, 0, 0, 0, 0, 0f);
 

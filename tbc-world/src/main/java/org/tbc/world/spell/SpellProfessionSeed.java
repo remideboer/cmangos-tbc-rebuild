@@ -29,21 +29,21 @@ final class SpellProfessionSeed {
     static final int REAGENT_SMALL_EGG = 6889;
     static final int REAGENT_MILD_SPICES = 2678;
 
-    static void catalog(Map<Integer, SpellEngine.SpellInfo> spells, Map<Integer, Integer> requiresSpellFocus,
+    static void catalog(Map<Integer, SpellInfo> spells, Map<Integer, Integer> requiresSpellFocus,
                         SpellReagents reagents) {
-        spells.put(CreateSecondaries.SPELL_APPRENTICE_COOKING, new SpellEngine.SpellInfo(
+        spells.put(CreateSecondaries.SPELL_APPRENTICE_COOKING, new SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_COOKING, SpellEngine.EFFECT_TRADE_SKILL,
                 0, 0, 0, 0, 0, 0f));
-        spells.put(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID, new SpellEngine.SpellInfo(
+        spells.put(CreateSecondaries.SPELL_APPRENTICE_FIRST_AID, new SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_FIRST_AID, SpellEngine.EFFECT_TRADE_SKILL,
                 0, 0, 0, 0, 0, 0f));
-        spells.put(CreateSecondaries.SPELL_APPRENTICE_FISHING, new SpellEngine.SpellInfo(
+        spells.put(CreateSecondaries.SPELL_APPRENTICE_FISHING, new SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_FISHING, SpellEngine.EFFECT_DUMMY,
                 0, 0, 0, 0, 0, 0f));
-        spells.put(CreateSecondaries.SPELL_APPRENTICE_RIDING, new SpellEngine.SpellInfo(
+        spells.put(CreateSecondaries.SPELL_APPRENTICE_RIDING, new SpellInfo(
                 CreateSecondaries.SPELL_APPRENTICE_RIDING, SpellEngine.EFFECT_DUMMY,
                 0, 0, 0, 0, 0, 0f));
-        spells.put(CreateSecondaries.SPELL_BASIC_CAMPFIRE, new SpellEngine.SpellInfo(
+        spells.put(CreateSecondaries.SPELL_BASIC_CAMPFIRE, new SpellInfo(
                 CreateSecondaries.SPELL_BASIC_CAMPFIRE, SpellEngine.EFFECT_TRANS_DOOR,
                 0, 0, 0, 0, 0, 0f, GO_BASIC_CAMPFIRE)
                 .withCastTime(CAMPFIRE_CAST_MS).withRecovery(CAMPFIRE_RECOVERY_MS));
@@ -66,8 +66,8 @@ final class SpellProfessionSeed {
         }
     }
 
-    private static void createItem(Map<Integer, SpellEngine.SpellInfo> spells, int spellId, int itemId) {
-        spells.put(spellId, new SpellEngine.SpellInfo(
+    private static void createItem(Map<Integer, SpellInfo> spells, int spellId, int itemId) {
+        spells.put(spellId, new SpellInfo(
                 spellId, SpellEngine.EFFECT_CREATE_ITEM, 0, 0, 0, 1, 1, 0f, itemId));
     }
 }

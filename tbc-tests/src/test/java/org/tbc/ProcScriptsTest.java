@@ -249,7 +249,7 @@ class ProcScriptsTest extends NpcScriptFixture {
     }
 
     private void spell(int id, int effect, int aura, int amount, int target, int mana) {
-        world.spells.putTemplate(id, effect, aura, 8, mana, amount, amount, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, 8, mana, amount, amount, 100f, 0, 0, 0,
                 effect == SpellEngine.EFFECT_APPLY_AURA ? 10_000 : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModSpellDamageOfAttackPowerTest {
     private static final int SCHOOL_MASK_FIRE = 4;
 
-    private static final SpellEngine.SpellInfo DMG_OF_AP = new SpellEngine.SpellInfo(
+    private static final SpellInfo DMG_OF_AP = new SpellInfo(
             999237, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER, 0, 0, 25, 25, 0f, SCHOOL_MASK_FIRE);
 
@@ -55,10 +55,10 @@ class AuraEngineModSpellDamageOfAttackPowerTest {
         Player player = new Player();
         player.setHealth(100);
         player.setInt(UpdateFields.UNIT_FIELD_ATTACK_POWER, 200);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999238, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
                 0, 0, 0, 0, 0f, SCHOOL_MASK_FIRE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999239, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_DAMAGE_OF_ATTACK_POWER,
                 0, 0, 25, 25, 0f, 0));
         assertEquals(0, player.spellBaseDamageBonusDone(SCHOOL_MASK_FIRE));

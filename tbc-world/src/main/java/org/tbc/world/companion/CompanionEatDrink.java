@@ -14,6 +14,7 @@ import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.EatDrink;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 import java.util.LinkedHashMap;
@@ -85,7 +86,7 @@ public final class CompanionEatDrink {
             return;
         }
         ItemTemplate proto = world.objectMgr.item(it.entry);
-        SpellEngine.SpellInfo sp = mealSpell(world, proto, food, snap.level);
+        SpellInfo sp = mealSpell(world, proto, food, snap.level);
         long now = world.nowMs();
         // Same item-use cooldown gate and registration as InventoryHandler.useItem for players.
         if (sp == null || !snap.cooldowns.isSpellReady(sp.id(), world.spells.categories.categoryForItem(proto, sp.id()),
@@ -117,7 +118,7 @@ public final class CompanionEatDrink {
             if (it == null || it.count <= 0) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = mealSpell(world, world.objectMgr.item(it.entry), food, snap.level);
+            SpellInfo sp = mealSpell(world, world.objectMgr.item(it.entry), food, snap.level);
             if (sp == null) {
                 continue;
             }
@@ -130,17 +131,17 @@ public final class CompanionEatDrink {
     }
 
     /** Expendable ON_USE eat/drink the companion is high enough to use. */
-    private static SpellEngine.SpellInfo mealSpell(World world, ItemTemplate tpl, boolean food, int level) {
+    private static SpellInfo mealSpell(World world, ItemTemplate tpl, boolean food, int level) {
         if (tpl == null || level < tpl.requiredLevel) {
             return null;
         }
-        SpellEngine.SpellInfo best = null;
+        SpellInfo best = null;
         int bestAmount = -1;
         for (int i = 0; i < tpl.spellId.length; i++) {
             if (tpl.spellId[i] == 0 || tpl.spellTrigger[i] != 0 || tpl.spellCharges[i] >= 0) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = world.spells.info(tpl.spellId[i]);
+            SpellInfo sp = world.spells.catalog.info(tpl.spellId[i]);
             if (sp == null || !EatDrink.is(world.spells, sp) || food != isFood(sp)) {
                 continue;
             }
@@ -153,7 +154,7 @@ public final class CompanionEatDrink {
         return best;
     }
 
-    private static boolean isFood(SpellEngine.SpellInfo sp) {
+    private static boolean isFood(SpellInfo sp) {
         return sp.aura() == AuraEngine.SPELL_AURA_MOD_REGEN;
     }
 
@@ -170,7 +171,7 @@ public final class CompanionEatDrink {
             return false;
         }
         for (Unit.Aura aura : body.auras) {
-            SpellEngine.SpellInfo sp = world.spells.info(aura.spellId());
+            SpellInfo sp = world.spells.catalog.info(aura.spellId());
             if (sp != null && EatDrink.is(world.spells, sp) && food == isFood(sp)) {
                 return true;
             }

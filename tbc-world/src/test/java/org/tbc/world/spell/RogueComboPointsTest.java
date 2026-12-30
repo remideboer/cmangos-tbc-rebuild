@@ -111,7 +111,7 @@ class RogueComboPointsTest {
     @Test
     void kidneyShotThatTheTargetAvoidedShouldKeepComboPoints() {
         SpellEngine engine = new SpellEngine();
-        SpellEngine.SpellInfo kidneyShot = new SpellEngine.SpellInfo(8643, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 25, 0, 0, 5f);
+        SpellInfo kidneyShot = new SpellInfo(8643, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 25, 0, 0, 5f);
         engine.combo.note(8643, ComboPoints.FINISHING_MOVE_DURATION, 0f, 0, 6_000);
         Player rogue = new Player();
         rogue.setHealth(100);

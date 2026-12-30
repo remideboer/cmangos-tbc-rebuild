@@ -8,7 +8,7 @@ import org.tbc.world.entity.Unit;
 final class SpellBonusScaling {
     private SpellBonusScaling() {}
 
-    static int damageBonus(SpellEngine e, Unit caster, Unit victim, SpellEngine.SpellInfo spell) {
+    static int damageBonus(SpellEngine e, Unit caster, Unit victim, SpellInfo spell) {
         int benefit = caster == null ? 0
                 : caster.spellBaseDamageBonusDone(spell.school()) + e.rules.watchers.power(caster, spell)
                 + (victim == null ? 0 : caster.flatSpellDamageVersusBonus(Versus.kind(victim)));
@@ -18,13 +18,13 @@ final class SpellBonusScaling {
     }
 
     /** Unit::SpellHealingBonusDone: the part of the healer. */
-    static int healingDone(SpellEngine e, Unit caster, SpellEngine.SpellInfo spell, int base) {
+    static int healingDone(SpellEngine e, Unit caster, SpellInfo spell, int base) {
         int bonus = coefficientBonus(caster, spell, healingPower(e, caster, spell), true);
         return Math.max(0, (int) ((base + bonus) * caster.healingDonePctMultiplier()));
     }
 
     /** Aura::Aura: the caster's part of each tick of a damage or healing aura. */
-    static int tickBonus(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell, int index, int template) {
+    static int tickBonus(SpellEngine e, Unit caster, Unit target, SpellInfo spell, int index, int template) {
         int base = SpellMods.value(e, caster, spell, index, template);
         int bonus = switch (spell.aura()) {
             case SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, AuraEngine.SPELL_AURA_PERIODIC_LEECH ->
@@ -39,12 +39,12 @@ final class SpellBonusScaling {
                         * Versus.multiplier(caster, target, spell.school()))) - template;
     }
 
-    private static int healingPower(SpellEngine e, Unit caster, SpellEngine.SpellInfo spell) {
+    private static int healingPower(SpellEngine e, Unit caster, SpellInfo spell) {
         return caster.spellBaseHealingBonusDone(spell.school()) + e.rules.watchers.power(caster, spell)
                 + BlessingOfLight.libram(e, caster, spell);
     }
 
-    static int healingAmount(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo spell) {
+    static int healingAmount(SpellEngine e, Unit caster, Unit target, SpellInfo spell) {
         int base = Math.max(1, SpellMods.rolled(e, spell));
         int doneBenefit = caster == null ? 0 : healingPower(e, caster, spell);
         int heal = base + coefficientBonus(caster, spell, doneBenefit, true);
@@ -57,7 +57,7 @@ final class SpellBonusScaling {
         return Math.max(0, e.rules.watchers.healing(e, target, spell, (int) (heal * target.healingTakenPctMultiplier())));
     }
 
-    private static int coefficientBonus(Unit caster, SpellEngine.SpellInfo spell, int benefit, boolean includeAp) {
+    private static int coefficientBonus(Unit caster, SpellInfo spell, int benefit, boolean includeAp) {
         if (caster == null) {
             return 0;
         }
@@ -76,7 +76,7 @@ final class SpellBonusScaling {
                 ? p.totalRangedAttackPowerValue() : caster.totalAttackPowerValue();
     }
 
-    static float levelPenalty(Unit caster, SpellEngine.SpellInfo spell) {
+    static float levelPenalty(Unit caster, SpellInfo spell) {
         if (spell.spellLevel() <= 0 || spell.spellLevel() >= spell.maxLevel()) {
             return 1.0f;
         }

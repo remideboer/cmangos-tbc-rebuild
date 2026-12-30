@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * not aura 15 (DAMAGE_SHIELD). Kept filename for TP history.
  */
 class AuraEngineModDecreaseArmorTest {
-    private static final SpellEngine.SpellInfo FAERIE = new SpellEngine.SpellInfo(
+    private static final SpellInfo FAERIE = new SpellInfo(
             25602, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
             0, 0, -175, -175, 30f, 1);
 
@@ -43,11 +43,11 @@ class AuraEngineModDecreaseArmorTest {
         AuraEngine auras = new AuraEngine();
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 200);
-        auras.apply(p, new SpellEngine.SpellInfo(
+        auras.apply(p, new SpellInfo(
                 25603, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
                 0, 0, 0, 0, 0f, 1));
         assertEquals(200, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        auras.apply(p, new SpellEngine.SpellInfo(
+        auras.apply(p, new SpellInfo(
                 25604, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
                 0, 0, -10, -10, 0f, 0));
         assertEquals(200, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));

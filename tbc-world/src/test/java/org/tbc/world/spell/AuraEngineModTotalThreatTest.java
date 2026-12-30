@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModTotalThreatTest {
     /** Blessing of Salvation–style −30 flat threat fade on player. */
-    private static final SpellEngine.SpellInfo SALVATION = new SpellEngine.SpellInfo(
+    private static final SpellInfo SALVATION = new SpellInfo(
             1038, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_TOTAL_THREAT, 0, 0, -30, -30, 0f);
 

@@ -19,7 +19,7 @@ class SpellEnginePowerBurnTest {
         t.setHealth(80);
         t.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         t.setPower(50);
-        SpellEngine.SpellInfo burn = new SpellEngine.SpellInfo(
+        SpellInfo burn = new SpellInfo(
                 8129, SpellEngine.EFFECT_POWER_BURN, 0, 6, 0, 20, 20, 30f, 0);
         int dmg = eng.apply(new Player(), t, burn);
         assertEquals(20, dmg);
@@ -35,7 +35,7 @@ class SpellEnginePowerBurnTest {
         dead.setHealth(0);
         dead.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 100);
         dead.setPower(50);
-        SpellEngine.SpellInfo burn = new SpellEngine.SpellInfo(
+        SpellInfo burn = new SpellInfo(
                 8129, SpellEngine.EFFECT_POWER_BURN, 0, 6, 0, 20, 20, 30f, 0);
         assertEquals(0, eng.apply(new Player(), dead, burn));
         Player live = new Player();

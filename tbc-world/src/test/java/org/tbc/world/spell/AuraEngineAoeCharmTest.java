@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineAoeCharmTest {
     private static final int RADIUS = 15;
-    private static final SpellEngine.SpellInfo AOE_CHARM = new SpellEngine.SpellInfo(
+    private static final SpellInfo AOE_CHARM = new SpellInfo(
             999177, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_AOE_CHARM, 0, 0, 0, 0, 0f, RADIUS);
 

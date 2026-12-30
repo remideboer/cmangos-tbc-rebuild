@@ -2,7 +2,7 @@ package org.tbc.world.companion.role;
 
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 import java.util.List;
@@ -25,8 +25,8 @@ public record CompanionCombatContext(
         long requestedSpellTarget
 ) {
     /** Enabled pet-bar spell known to the companion. */
-    public record BarSpell(int spellId, SpellEngine.SpellInfo spell, Set<AbilityTag> tags) {
-        public BarSpell(int spellId, SpellEngine.SpellInfo spell) {
+    public record BarSpell(int spellId, SpellInfo spell, Set<AbilityTag> tags) {
+        public BarSpell(int spellId, SpellInfo spell) {
             this(spellId, spell, CompanionAbilityTags.tags(spell));
         }
     }

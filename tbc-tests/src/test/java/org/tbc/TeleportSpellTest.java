@@ -39,7 +39,7 @@ class TeleportSpellTest extends NpcScriptFixture {
                 GameObjectUse.TYPE_SPELLCASTER, 100, "Portal", "", "", "", new int[] {PORTAL_EFFECT, 0, 1}, 1f));
         teleport(PORTAL_EFFECT, DATABASE);
         world.spells.rules.destinations.put(PORTAL_EFFECT, new SpellDestinations.Place(OTHER_MAP, 10, 20, 30, 1));
-        world.spells.putTemplate(PORTAL, SpellEngine.EFFECT_TRANS_DOOR, 0, 1, 0, 0, 0, 100f, 0, 0, 0, MINUTE,
+        world.spells.catalog.putTemplate(PORTAL, SpellEngine.EFFECT_TRANS_DOOR, 0, 1, 0, 0, 0, 100f, 0, 0, 0, MINUTE,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, PORTAL_OBJECT, 0, 0);
         p.spells.addAll(List.of(TELEPORT, PORTAL));
     }

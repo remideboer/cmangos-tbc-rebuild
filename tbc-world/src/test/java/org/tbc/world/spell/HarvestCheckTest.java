@@ -22,7 +22,7 @@ class HarvestCheckTest {
         Player p = new Player();
         p.setHealth(100);
         p.spells.add(DISENCHANT);
-        world.spells.putTemplate(DISENCHANT, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f, 3_000, 0, 0, 0,
+        world.spells.catalog.putTemplate(DISENCHANT, SpellEngine.EFFECT_DISENCHANT, 0, 0, 0, 0, 0, 0f, 3_000, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         List<Integer> opcodes = new ArrayList<>();
         List<byte[]> payloads = new ArrayList<>();

@@ -2,10 +2,8 @@ package org.tbc.world.session;
 
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestQuery;
 import org.tbc.world.content.QuestTemplate;
-import org.tbc.world.content.QuestXp;
 import org.tbc.world.content.CreatureTemplate;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.GameObjectTemplate;
@@ -21,6 +19,7 @@ import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.SpellCategories;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 import java.sql.Connection;
@@ -464,7 +463,7 @@ public final class QueryHandler {
     }
 
     private static int recoveryMs(SpellEngine spells, int spellId) {
-        SpellEngine.SpellInfo sp = spells.info(spellId);
+        SpellInfo sp = spells.catalog.info(spellId);
         return sp == null ? 0 : sp.recoveryMs();
     }
 

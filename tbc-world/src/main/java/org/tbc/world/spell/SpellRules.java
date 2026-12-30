@@ -127,8 +127,6 @@ public final class SpellRules {
     public final PetCare petCare = new PetCare();
     public final TalentAuras talentAuras = new TalentAuras();
     public final SpellAreas areas = new SpellAreas();
-    /** TaxiPath.dbc rows that a spell flies (SPELL_EFFECT_SEND_TAXI). */
-    public final java.util.Set<Integer> taxiPaths = new java.util.HashSet<>();
     /** Set by the world. Null in domain tests: every creature is then an enemy. */
     public Factions factions;
 
@@ -248,17 +246,17 @@ public final class SpellRules {
     public final Traps traps = new Traps();
     public final Rituals rituals = new Rituals();
 
-    public void teleport(SpellEngine engine, Unit target, SpellEngine.SpellInfo sp) {
+    public void teleport(SpellEngine engine, Unit target, SpellInfo sp) {
         teleports.send(engine, target, sp);
     }
 
     /** Spell::EffectLeapForward. */
-    public void leap(Unit unit, SpellEngine.SpellInfo sp) {
+    public void leap(Unit unit, SpellInfo sp) {
         teleports.leap(this, unit, sp);
     }
 
     /** Spell::EffectTransmitted: the object stands as long as the spell lasts, or for good without a duration. */
-    public void place(SpellEngine engine, Unit caster, SpellEngine.SpellInfo sp, long nowMs) {
+    public void place(SpellEngine engine, Unit caster, SpellInfo sp, long nowMs) {
         if (caster instanceof Player p && fishing.cast(engine, p, sp, nowMs) || rituals.begin(engine, caster, sp, nowMs)) {
             return;
         }
@@ -274,7 +272,7 @@ public final class SpellRules {
      * for which there is no room.
      */
     public boolean castOnSelf(SpellEngine engine, Player user, GameMap map, int spell, long nowMs) {
-        SpellEngine.SpellInfo sp = engine.info(spell);
+        SpellInfo sp = engine.catalog.info(spell);
         if (sp == null) {
             return false;
         }
@@ -331,7 +329,7 @@ public final class SpellRules {
      * does what a creature casts on itself or another creature: that ends when it dies or gives up the fight. On a
      * player it keeps its fallback duration.
      */
-    boolean permanent(Unit caster, Unit holder, SpellEngine.SpellInfo sp) {
+    boolean permanent(Unit caster, Unit holder, SpellInfo sp) {
         return AuraLanding.areaAuraPermanent(sp)
                 || lasting.contains(sp.id()) && sp.durationMs() <= 0 && (npc(caster) && npc(holder)
                 || ThreatModifiers.characterOf(caster) != null && auraTargets.positive(sp.id()));
@@ -373,7 +371,7 @@ public final class SpellRules {
     }
 
     /** Unit::CalculateSpellEffectValue for effect 1, for a spell without a range: base plus the per-level part. */
-    int amount(Unit caster, SpellEngine.SpellInfo sp) {
+    int amount(Unit caster, SpellInfo sp) {
         return growth.grown(caster, sp.id(), 0, (sp.minDmg() + sp.maxDmg()) / 2);
     }
 
@@ -410,7 +408,7 @@ public final class SpellRules {
      * points, Backstab from the front, Ambush at all (it cannot hide). 0 when it can be used. Its stance is left out,
      * because it cannot change that.
      */
-    public int stateError(SpellEngine e, Unit body, Player companion, Unit target, SpellEngine.SpellInfo sp) {
+    public int stateError(SpellEngine e, Unit body, Player companion, Unit target, SpellInfo sp) {
         if (targetStateMissing(body, target, sp.id())) {
             return DummySpells.SPELL_FAILED_TARGET_AURASTATE;
         }
@@ -433,14 +431,14 @@ public final class SpellRules {
     }
 
     /** A mage, warlock, priest or druid with a shield, where everyone may carry one. */
-    public boolean shieldStops(Player p, SpellEngine.SpellInfo sp) {
+    public boolean shieldStops(Player p, SpellInfo sp) {
         return FreeEquipment.shieldStops(p, sp, of(sp.id()).family());
     }
 
     public static final int SPELL_FAILED_EQUIPPED_ITEM = 0x1A;
 
     /** Sight, form, stealth and side of the target, and what is in the off hand. An item casts whatever its owner holds. */
-    int stanceError(Player p, Unit target, SpellEngine.SpellInfo sp, SpellCastTargets targets, boolean fromItem,
+    int stanceError(Player p, Unit target, SpellInfo sp, SpellCastTargets targets, boolean fromItem,
             BiConsumer<Integer, byte[]> send) {
         int error = sight.castError(p, target, sp, targets);
         error = error != 0 ? error : posture.castError(p, target, sp.id());
@@ -448,7 +446,7 @@ public final class SpellRules {
     }
 
     /** The client has no words of its own for this, so it hears them. */
-    private int shieldError(Player p, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    private int shieldError(Player p, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (!shieldStops(p, sp)) {
             return 0;
         }
@@ -463,7 +461,7 @@ public final class SpellRules {
     }
 
     /** A finishing move of a companion uses up its points; a missed one keeps them. */
-    public void finished(SpellEngine e, Player companion, SpellEngine.SpellInfo sp, boolean missed) {
+    public void finished(SpellEngine e, Player companion, SpellInfo sp, boolean missed) {
         e.combo.consume(companion, sp, missed);
     }
 

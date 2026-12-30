@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModRangedAttackPower; wand-users skip.
  */
 class AuraEngineModRangedAttackPowerTest {
-    private static final SpellEngine.SpellInfo RAP_60 = new SpellEngine.SpellInfo(
+    private static final SpellInfo RAP_60 = new SpellInfo(
             SpellEngine.ATTACK_POWER_RANGED_60, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER, 0, 0, 60, 60, 0f);
 
@@ -51,7 +51,7 @@ class AuraEngineModRangedAttackPowerTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.clazz = 3;
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999124, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));

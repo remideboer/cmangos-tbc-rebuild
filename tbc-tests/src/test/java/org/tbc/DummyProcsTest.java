@@ -14,6 +14,7 @@ import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellTraits;
 import org.tbc.world.world.CreatureCasts;
@@ -108,7 +109,7 @@ class DummyProcsTest extends NpcScriptFixture {
     /** TP-SL34-421 */
     @Test
     void aCriticalFireSpellPaysAPartOfItsManaBack() {
-        world.spells.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, FIRE, 50, 20, 20, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, FIRE, 50, 20, 20, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         spell(ELEMENTS_MANA, SpellEngine.EFFECT_ENERGIZE, 0, 64, 1, SELF, MANA);
         talent(ELEMENTS, ProcRules.DEAL_HARMFUL_SPELL, 10, event(20, ProcRules.CRIT));
@@ -122,9 +123,9 @@ class DummyProcsTest extends NpcScriptFixture {
     @Test
     void combustionGrowsWithEveryHitAndEndsAfterThreeCriticalOnes() {
         world.spells.rules.put(BOLT, new SpellRules.Row(3, 1L, 0, 1f, 0f, 1, 0));
-        world.spells.putTemplate(COMBUSTION, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, FIRE, 0, 0, 0,
+        world.spells.catalog.putTemplate(COMBUSTION, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, FIRE, 0, 0, 0,
                 0f, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(COMBUSTION_BONUS, SpellEngine.EFFECT_APPLY_AURA, 107, FIRE, 0, 10, 10, 0f, 0, 0, 0, -1,
+        world.spells.catalog.putTemplate(COMBUSTION_BONUS, SpellEngine.EFFECT_APPLY_AURA, 107, FIRE, 0, 10, 10, 0f, 0, 0, 0, -1,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0);
         world.spells.rules.enchants.putStackLimit(COMBUSTION_BONUS, 10);
         world.spells.rules.mods.put(COMBUSTION_BONUS, 0, 1L);
@@ -178,7 +179,7 @@ class DummyProcsTest extends NpcScriptFixture {
         assertEquals(0, casts(p, ABSORPTION_MANA), "it landed");
         world.spells.rules.resists.put(BOLT, 1, 1, 0, 0, 0);
         spell(BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DEBUFF_RESISTANCE, 1, 200, SELF, 1);
-        world.spells.apply(p, p, world.spells.info(BUFF));
+        world.spells.apply(p, p, world.spells.catalog.info(BUFF));
         new CreatureCasts(world, map).cast(foe, p, BOLT);
         assertEquals(150, mana(p));
     }
@@ -249,7 +250,7 @@ class DummyProcsTest extends NpcScriptFixture {
     void whoIsHealedByAnotherGainsManaForWhatFitted() {
         spell(ATTUNED, SpellEngine.EFFECT_ENERGIZE, 0, 1, 0, SELF, MANA);
         spell(MEND, SpellEngine.EFFECT_HEAL, 0, 2, 500, FRIEND, 0);
-        world.spells.putTemplate(HOT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0, 100, 100,
+        world.spells.catalog.putTemplate(HOT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0, 100, 100,
                 100f, 0, 0, 0, 12_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
         targets(HOT, FRIEND);
         passive(ATTUNEMENT, ProcRules.TAKE_HELPFUL_SPELL | ProcRules.TAKE_HELPFUL_ABILITY | ProcRules.TAKE_PERIODIC, 8,
@@ -361,19 +362,19 @@ class DummyProcsTest extends NpcScriptFixture {
     }
 
     private void dot(int id, int school, int amount, int lasts, int every) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, school, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, school, 0,
                 amount, amount, 100f, 0, 0, 0, lasts, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, every, 0, 0);
         targets(id, FOE);
     }
 
     private void spell(int id, int effect, int aura, int school, int amount, int target, int misc) {
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         targets(id, target);
     }
 
     private void targets(int id, int target) {
-        SpellEngine.SpellInfo sp = world.spells.info(id);
+        SpellInfo sp = world.spells.catalog.info(id);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {sp.effect(), 0, 0},
                 new int[] {target, 0, 0}, new int[3]));
     }

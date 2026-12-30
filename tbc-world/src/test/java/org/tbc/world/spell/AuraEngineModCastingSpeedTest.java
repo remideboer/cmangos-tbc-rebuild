@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModCastingSpeedTest {
     private static final float EPS = 1e-5f;
-    private static final SpellEngine.SpellInfo ICY_VEINS = new SpellEngine.SpellInfo(
+    private static final SpellInfo ICY_VEINS = new SpellInfo(
             SpellEngine.ICY_VEINS, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK, 0, 0, 20, 20, 0f);
 
@@ -42,7 +42,7 @@ class AuraEngineModCastingSpeedTest {
     void applyWhenAmountZeroShouldLeaveModCastSpeed() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999065, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.getFloat(UpdateFields.UNIT_MOD_CAST_SPEED), EPS);
@@ -52,7 +52,7 @@ class AuraEngineModCastingSpeedTest {
     void applyWhenNegativeAmountShouldIncreaseModCastSpeed() {
         AuraEngine auras = new AuraEngine();
         Player player = new Player();
-        SpellEngine.SpellInfo slowCast = new SpellEngine.SpellInfo(
+        SpellInfo slowCast = new SpellInfo(
                 999066, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CASTING_SPEED_NOT_STACK,
                 0, 0, -20, -20, 0f);
         auras.apply(player, slowCast);

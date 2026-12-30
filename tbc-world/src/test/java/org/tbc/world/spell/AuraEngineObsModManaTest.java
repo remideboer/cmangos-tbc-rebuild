@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineObsModManaTest {
     /** +10% max mana per tick (amount is percent; misc POWER_MANA). */
-    private static final SpellEngine.SpellInfo MANA_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo MANA_PCT = new SpellInfo(
             24300, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_OBS_MOD_MANA, 0, 0, 10, 10, 0f, Unit.POWER_MANA);
 
@@ -78,7 +78,7 @@ class AuraEngineObsModManaTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(100);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 24301, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_OBS_MOD_MANA,
                 0, 0, 0, 0, 0f, Unit.POWER_MANA), last::put);
         assertEquals(100, target.getInt(UpdateFields.UNIT_FIELD_POWER1));

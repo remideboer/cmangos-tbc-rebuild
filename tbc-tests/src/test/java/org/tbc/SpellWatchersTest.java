@@ -14,7 +14,6 @@ import org.tbc.world.spell.SpellRules;
 import org.tbc.world.spell.SpellTraits;
 import org.tbc.world.spell.SpellWatchers;
 import org.tbc.world.world.CreatureCasts;
-import org.tbc.world.world.World;
 
 import java.util.List;
 
@@ -177,7 +176,7 @@ class SpellWatchersTest extends NpcScriptFixture {
         cast(SCORCH, foe);
         assertEquals(DAMAGE * 120 / 100, lost(foe));
 
-        world.spells.putTemplate(DOT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0, DAMAGE,
+        world.spells.catalog.putTemplate(DOT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0, DAMAGE,
                 DAMAGE, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
         target(DOT, FOE);
         world.spells.rules.put(DOT, new SpellRules.Row(ROGUE, 0x100L, 0, 1f, 0f, 0, 0));
@@ -208,7 +207,7 @@ class SpellWatchersTest extends NpcScriptFixture {
     @Test
     void theMarkAlsoCountsInMelee() {
         int mark = 14325;
-        world.spells.putTemplate(mark, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STALKED, 64, 0, 0, 0,
+        world.spells.catalog.putTemplate(mark, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STALKED, 64, 0, 0, 0,
                 100f, 0, 0, 0, 60_000, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, 110, 110, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS, 0, 0, 0, 0, 0, 0, 0);
@@ -251,9 +250,9 @@ class SpellWatchersTest extends NpcScriptFixture {
     void gearAddsPowerToSomeSpellsAndHealingWayStrengthensHealingWave() {
         int wave = 70_920;
         int way = 29203;
-        world.spells.putTemplate(wave, SpellEngine.EFFECT_HEAL, 0, 8, 0, DAMAGE, DAMAGE, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(wave, SpellEngine.EFFECT_HEAL, 0, 8, 0, DAMAGE, DAMAGE, 100f, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putScaling(wave, 0.5f, 0);
+        world.spells.catalog.putScaling(wave, 0.5f, 0);
         target(wave, FRIEND);
         world.spells.rules.put(wave, new SpellRules.Row(SHAMAN, 0x40L, 0, 1f, 0f, 0, 0));
         p.setHealth(1_000);
@@ -296,13 +295,13 @@ class SpellWatchersTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int school, int amount, int misc) {
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 
     private void target(int id, int who) {
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
-                new int[] {world.spells.info(id).effect(), 0, 0}, new int[] {who, 0, 0}, new int[3]));
+                new int[] {world.spells.catalog.info(id).effect(), 0, 0}, new int[] {who, 0, 0}, new int[3]));
     }
 
     private static SpellWatchers.Effect trigger(int spell, int chance, float perCombo, long mask) {

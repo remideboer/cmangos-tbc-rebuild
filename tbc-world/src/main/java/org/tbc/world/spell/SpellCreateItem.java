@@ -30,7 +30,7 @@ import java.util.function.LongSupplier;
 public final class SpellCreateItem {
     private SpellCreateItem() {}
 
-    static int amount(SpellEngine.SpellInfo sp) {
+    static int amount(SpellInfo sp) {
         return Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
     }
 

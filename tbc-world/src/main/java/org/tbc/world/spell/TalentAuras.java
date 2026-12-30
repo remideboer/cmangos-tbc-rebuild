@@ -9,7 +9,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -98,10 +97,10 @@ public final class TalentAuras {
         subtlety(e, map, p, nowMs);
         viper(e, map, p, nowMs);
         SetBonuses.step(e, map, p, nowMs);
-        int chance = CHEAT_DEATH.stream().filter(p.spells::contains).findFirst().map(e::info).map(TriggeredSpells::worth)
+        int chance = CHEAT_DEATH.stream().filter(p.spells::contains).findFirst().map(e.catalog::info).map(TriggeredSpells::worth)
                 .orElse(0);
         p.deathWard = chance > 0 ? left -> cheatDeath(e, map, p, left, chance)
-                : p.spells.contains(SPIRIT_OF_REDEMPTION) && e.info(SPIRIT) != null ? left -> redeemed(p, left) : null;
+                : p.spells.contains(SPIRIT_OF_REDEMPTION) && e.catalog.info(SPIRIT) != null ? left -> redeemed(p, left) : null;
     }
 
     /** The pet has the aura, and its owner a copy of the effects that are for both. */
@@ -129,7 +128,7 @@ public final class TalentAuras {
         due.forEach((aura, amount) -> {
             pet.talents.put(aura, amount);
             for (Unit unit : List.of(body, p)) {
-                if (e.info(aura) != null && !unit.hasAura(aura)) {
+                if (e.catalog.info(aura) != null && !unit.hasAura(aura)) {
                     share(e, map, body, unit, aura, amount, nowMs);
                 }
             }
@@ -137,9 +136,9 @@ public final class TalentAuras {
     }
 
     private void share(SpellEngine e, GameMap map, Creature body, Unit unit, int aura, int amount, long nowMs) {
-        List<SpellInfo> effects = new ArrayList<>(List.of(e.info(aura)));
-        if (e.extraEffectsOf(aura) != null) {
-            effects.addAll(e.extraEffectsOf(aura));
+        List<SpellInfo> effects = new ArrayList<>(List.of(e.catalog.info(aura)));
+        if (e.catalog.extraEffectsOf(aura) != null) {
+            effects.addAll(e.catalog.extraEffectsOf(aura));
         }
         for (int i = 0; i < effects.size(); i++) {
             SpellInfo sp = effects.get(i);
@@ -185,7 +184,7 @@ public final class TalentAuras {
     /** Master of Subtlety: more damage in stealth and for six seconds after it. */
     private static void subtlety(SpellEngine e, GameMap map, Player p, long nowMs) {
         int talent = MASTER_OF_SUBTLETY.stream().filter(p.spells::contains).findFirst().orElse(0);
-        if (talent == 0 || e.info(talent) == null) {
+        if (talent == 0 || e.catalog.info(talent) == null) {
             return;
         }
         boolean hidden = p.auras.stream().anyMatch(a -> Forms.gives(e, a, AuraEngine.SPELL_AURA_MOD_STEALTH));
@@ -194,7 +193,7 @@ public final class TalentAuras {
             if (held != null) {
                 AuraRemoval.drop(e, p, SUBTLETY, Procs.wire(p));
             }
-            give(e, map, p, SUBTLETY, TriggeredSpells.worth(e.info(talent)), nowMs);
+            give(e, map, p, SUBTLETY, TriggeredSpells.worth(e.catalog.info(talent)), nowMs);
         } else if (!hidden && held != null && held.expireAtMs() == 0) {
             p.auras.set(p.auras.indexOf(held), new Unit.Aura(SUBTLETY, SUBTLETY_LASTS_MS, held.stacks(), held.mechanic(),
                     nowMs + SUBTLETY_LASTS_MS, held.amplitudeMs(), held.nextTickAtMs(), held.casterGuid()));
@@ -250,8 +249,8 @@ public final class TalentAuras {
     }
 
     public static void give(SpellEngine e, GameMap map, Player p, int spell, int amount, long nowMs) {
-        if (e.info(spell) != null) {
-            e.rules.enchants.land(e, p, map, p, TriggeredSpells.worth(e.info(spell), amount), nowMs, Procs.wire(p));
+        if (e.catalog.info(spell) != null) {
+            e.rules.enchants.land(e, p, map, p, TriggeredSpells.worth(e.catalog.info(spell), amount), nowMs, Procs.wire(p));
         }
     }
 }

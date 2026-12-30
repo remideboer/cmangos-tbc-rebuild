@@ -290,7 +290,7 @@ class EnemyDebuffTest {
 
     private void spell(int id, int effect, int aura, int amount, int effect2, int aura2, int amount2, int misc,
                        int target, int target2) {
-        world.spells.putTemplate(id, effect, aura, FROST, 0, amount, amount, 30f, 0, 0, 0, LASTS,
+        world.spells.catalog.putTemplate(id, effect, aura, FROST, 0, amount, amount, 30f, 0, 0, 0, LASTS,
                 effect2, aura2, amount2, amount2, 0, 0, 0, 0, 0, 0, misc, misc, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[]{effect, effect2},
                 new int[]{target, target2}, new int[2]));

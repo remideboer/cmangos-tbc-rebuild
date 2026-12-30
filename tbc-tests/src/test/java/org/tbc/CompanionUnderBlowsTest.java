@@ -123,7 +123,7 @@ class CompanionUnderBlowsTest extends NpcScriptFixture {
     @Test
     void aBlowShortensItsChannel() {
         world.spells.rules.channels.put(BEAM, TICKS_SHORTEN, FOE);
-        NpcChannel.start(world, map, body, foe, world.spells.info(BEAM));
+        NpcChannel.start(world, map, body, foe, world.spells.catalog.info(BEAM));
         long until = body.channelUntilMs;
         sting();
         assertEquals(until - 1_000, body.channelUntilMs);
@@ -180,7 +180,7 @@ class CompanionUnderBlowsTest extends NpcScriptFixture {
     }
 
     private void template(int id, int effect, int aura, int amount, int castMs, int durationMs) {
-        world.spells.putTemplate(id, effect, aura, 4, 1, amount, amount, 100f, castMs, 0, 0, durationMs,
+        world.spells.catalog.putTemplate(id, effect, aura, 4, 1, amount, amount, 100f, castMs, 0, 0, durationMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {FOE, 0, 0}, new int[3]));

@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineChannelDeathItemTest {
     /** Drain Soul–style: misc = Soul Shard 6265, amount 1. */
     private static final int SOUL_SHARD = 6265;
-    private static final SpellEngine.SpellInfo DRAIN_SOUL = new SpellEngine.SpellInfo(
+    private static final SpellInfo DRAIN_SOUL = new SpellInfo(
             1120, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM, 0, 0, 1, 1, 0f, SOUL_SHARD);
 
@@ -69,7 +69,7 @@ class AuraEngineChannelDeathItemTest {
         victim.guid = 10L;
         victim.setHealth(50);
         eng.apply(caster, victim, DRAIN_SOUL);
-        eng.apply(caster, victim, new SpellEngine.SpellInfo(
+        eng.apply(caster, victim, new SpellInfo(
                 17877, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM,
                 0, 0, 1, 1, 0f, SOUL_SHARD));
 
@@ -103,11 +103,11 @@ class AuraEngineChannelDeathItemTest {
 
         Creature victim = new Creature();
         victim.setHealth(100);
-        eng.apply(caster, victim, new SpellEngine.SpellInfo(
+        eng.apply(caster, victim, new SpellInfo(
                 1121, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM,
                 0, 0, 0, 0, 0f, SOUL_SHARD));
         assertTrue(victim.channelDeathItems().isEmpty());
-        eng.apply(caster, victim, new SpellEngine.SpellInfo(
+        eng.apply(caster, victim, new SpellInfo(
                 1122, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM,
                 0, 0, 1, 1, 0f, 0));
         assertTrue(victim.channelDeathItems().isEmpty());

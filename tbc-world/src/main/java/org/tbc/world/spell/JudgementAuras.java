@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.Map;
@@ -45,10 +44,10 @@ final class JudgementAuras {
             }
             Integer gift = GIFTS.get(aura.spellId());
             ProcRules.Rule rule = e.rules.procRules.of(aura.spellId());
-            if (gift != null && e.info(gift) != null && rule != null && striker.alive() && !blow.second()
+            if (gift != null && e.catalog.info(gift) != null && rule != null && striker.alive() && !blow.second()
                     && ProcRules.answers(rule, 0, blow, blow.takes(), spell)
                     && (rule.chance() >= 100 || e.missRoll.getAsDouble() * 100 < rule.chance())) {
-                e.rules.enchants.land(e, striker, map, striker, e.info(gift), nowMs, Procs.wire(striker));
+                e.rules.enchants.land(e, striker, map, striker, e.catalog.info(gift), nowMs, Procs.wire(striker));
             }
             renew(map, blow, striker, aura, nowMs);
         }
@@ -56,14 +55,14 @@ final class JudgementAuras {
 
     /** Sanctified Judgement: a chance on most of the mana that the seal cost. */
     static void sanctified(SpellEngine e, Unit caster, SpellInfo seal, long nowMs) {
-        if (!(caster instanceof Player p) || seal == null || e.info(MANA_OF_SEAL) == null) {
+        if (!(caster instanceof Player p) || seal == null || e.catalog.info(MANA_OF_SEAL) == null) {
             return;
         }
-        int chance = SANCTIFIED.stream().filter(p.spells::contains).findFirst().map(e::info).map(TriggeredSpells::worth)
+        int chance = SANCTIFIED.stream().filter(p.spells::contains).findFirst().map(e.catalog::info).map(TriggeredSpells::worth)
                 .orElse(0);
         int mana = SpellMods.apply(p, seal.id(), SpellModifiers.SPELLMOD_COST, seal.mana()) * MANA_PERCENT / 100;
         if (mana > 0 && chance > 0 && (chance >= 100 || e.missRoll.getAsDouble() * 100 < chance)) {
-            e.rules.enchants.land(e, p, e.effectMap, p, TriggeredSpells.exactly(e.info(MANA_OF_SEAL), mana), nowMs,
+            e.rules.enchants.land(e, p, e.effectMap, p, TriggeredSpells.exactly(e.catalog.info(MANA_OF_SEAL), mana), nowMs,
                     Procs.wire(p));
         }
     }

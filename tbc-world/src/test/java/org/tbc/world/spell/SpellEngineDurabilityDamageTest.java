@@ -22,7 +22,7 @@ class SpellEngineDurabilityDamageTest {
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         sword.durability = 20;
         p.items.put(1, sword);
-        SpellEngine.SpellInfo melt = new SpellEngine.SpellInfo(
+        SpellInfo melt = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 10, 10, 0f,
                 Player.EQUIPMENT_SLOT_MAINHAND);
         eng.apply(new Player(), p, melt);
@@ -33,7 +33,7 @@ class SpellEngineDurabilityDamageTest {
     void applyDurabilityDamageWhenNonPlayerInvalidSlotOrMissingShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature c = new Creature();
-        SpellEngine.SpellInfo melt = new SpellEngine.SpellInfo(
+        SpellInfo melt = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 10, 10, 0f,
                 Player.EQUIPMENT_SLOT_MAINHAND);
         assertEquals(0, eng.apply(new Player(), c, melt));
@@ -43,22 +43,22 @@ class SpellEngineDurabilityDamageTest {
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         sword.durability = 20;
         p.items.put(1, sword);
-        SpellEngine.SpellInfo bagSlot = new SpellEngine.SpellInfo(
+        SpellInfo bagSlot = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 10, 10, 0f,
                 Player.INVENTORY_SLOT_BAG_END);
         eng.apply(new Player(), p, bagSlot);
         assertEquals(20, sword.durability);
-        SpellEngine.SpellInfo empty = new SpellEngine.SpellInfo(
+        SpellInfo empty = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 10, 10, 0f,
                 Player.EQUIPMENT_SLOT_OFFHAND);
         eng.apply(new Player(), p, empty);
         assertEquals(20, sword.durability);
-        SpellEngine.SpellInfo overkill = new SpellEngine.SpellInfo(
+        SpellInfo overkill = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 50, 50, 0f,
                 Player.EQUIPMENT_SLOT_MAINHAND);
         eng.apply(new Player(), p, overkill);
         assertEquals(0, sword.durability);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 0, 0, 0f,
                 Player.EQUIPMENT_SLOT_MAINHAND);
         sword.durability = 10;
@@ -69,12 +69,12 @@ class SpellEngineDurabilityDamageTest {
         bagSword.slot = Content.BACKPACK_START;
         bagSword.durability = 20;
         p.items.put(2, bagSword);
-        SpellEngine.SpellInfo allEquip = new SpellEngine.SpellInfo(
+        SpellInfo allEquip = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 5, 5, 0f, -1);
         eng.apply(new Player(), p, allEquip);
         assertEquals(5, sword.durability);
         assertEquals(20, bagSword.durability);
-        SpellEngine.SpellInfo allInv = new SpellEngine.SpellInfo(
+        SpellInfo allInv = new SpellInfo(
                 21388, SpellEngine.EFFECT_DURABILITY_DAMAGE, 0, 0, 0, 5, 5, 0f, -2);
         eng.apply(new Player(), p, allInv);
         assertEquals(0, sword.durability);

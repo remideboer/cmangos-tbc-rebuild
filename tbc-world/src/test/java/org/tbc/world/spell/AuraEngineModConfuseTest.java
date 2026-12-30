@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModConfuse → SetConfused → UNIT_FLAG_CONFUSED on UNIT_FIELD_FLAGS.
  */
 class AuraEngineModConfuseTest {
-    private static final SpellEngine.SpellInfo POLYMORPH = new SpellEngine.SpellInfo(
+    private static final SpellInfo POLYMORPH = new SpellInfo(
             SpellEngine.SPELL_POLYMORPH, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CONFUSE,
             0, 0, 0, 0, 0f);
 

@@ -15,12 +15,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Reads {@code spell_template}, the CMaNGOS copy of Spell.dbc, and hands every row to {@link SpellEngine}, with what
- * only the client files have, such as durations.
+ * Reads {@code spell_template}, the CMaNGOS copy of Spell.dbc, and hands every row to {@link SpellCatalog}, with
+ * what only the client files have, such as durations.
  *
  * <p>Changes when: the table has another column that everybody needs. A column for one subject is read by the class of
  * that subject.
- * <p>Works with: {@link SpellEngine} (what it fills), {@link SpellTemplateRow} (one row), {@link DbcFile} (reads the
+ * <p>Works with: {@link SpellCatalog} (what it fills), {@link SpellTemplateRow} (one row), {@link DbcFile} (reads the
  * client files), {@code WorldBootstrap} (starts it).
  */
 public final class SpellTemplateLoader {
@@ -59,7 +59,7 @@ public final class SpellTemplateLoader {
             while (rs.next()) {
                 int id = sqlInt(rs, "Id");
                 SpellLosRules.put(id, sqlInt(rs, "AttributesEx2"));
-                spells.putTemplate(new SpellTemplateRow(id,
+                spells.catalog.putTemplate(new SpellTemplateRow(id,
                         sqlInt(rs, "Effect1"), sqlInt(rs, "EffectApplyAuraName1"), sqlInt(rs, "SchoolMask"),
                         sqlInt(rs, "ManaCost"),
                         points(sqlInt(rs, "EffectBasePoints1"), sqlInt(rs, "EffectDieSides1"), true),
@@ -106,7 +106,7 @@ public final class SpellTemplateLoader {
             spells.rules.watchers.load(c);
             spells.rules.equip.load(c);
             spells.rules.enchants.load(c);
-            spells.rules.npc.eachCostPercent(spells::putCostPercent);
+            spells.rules.npc.eachCostPercent(spells.catalog::putCostPercent);
             spells.rules.immunity.load(c);
             spells.rules.resists.load(c);
             spells.rules.reflection.load(c);

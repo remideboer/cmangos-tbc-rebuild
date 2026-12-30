@@ -37,7 +37,7 @@ class VersusTest extends NpcScriptFixture {
     /** TP-SL34-450 */
     @Test
     void theMarkHelpsShotsAndGrowsWithEachOfThem() {
-        world.spells.putTemplate(MARK, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STALKED, 64, 0, 0, 0,
+        world.spells.catalog.putTemplate(MARK, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STALKED, 64, 0, 0, 0,
                 100f, 0, 0, 0, 60_000, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, 110, 110, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MELEE_ATTACK_POWER_ATTACKER_BONUS, 0, 0, 0, 0, 0, 0, 0);
@@ -71,9 +71,9 @@ class VersusTest extends NpcScriptFixture {
         foe.creatureType = 1;
         assertEquals(plain, swing(p, foe));
 
-        world.spells.putTemplate(SEED, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 100, 100, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SEED, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 100, 100, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putScaling(SEED, 0.5f, 0);
+        world.spells.catalog.putScaling(SEED, 0.5f, 0);
         apply(AuraEngine.SPELL_AURA_MOD_FLAT_SPELL_DAMAGE_VERSUS, 40, UNDEAD_MASK);
         assertEquals(100, blast());
         foe.creatureType = UNDEAD;
@@ -97,9 +97,9 @@ class VersusTest extends NpcScriptFixture {
 
     private void apply(int aura, int amount, int misc) {
         int id = next++;
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
-        world.spells.apply(p, p, world.spells.info(id), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(id), world.nowMs());
     }
 
     private static int swing(Unit from, Unit to) {
@@ -111,7 +111,7 @@ class VersusTest extends NpcScriptFixture {
     }
 
     private int blast() {
-        return lost(() -> world.spells.apply(p, foe, world.spells.info(SEED), world.nowMs()));
+        return lost(() -> world.spells.apply(p, foe, world.spells.catalog.info(SEED), world.nowMs()));
     }
 
     private int lost(Runnable blow) {

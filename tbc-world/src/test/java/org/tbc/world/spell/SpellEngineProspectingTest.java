@@ -23,7 +23,7 @@ class SpellEngineProspectingTest {
         Item ore = new Item(8, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(8, ore);
         caster.setSpellItemTarget(ore);
-        SpellEngine.SpellInfo prospect = new SpellEngine.SpellInfo(
+        SpellInfo prospect = new SpellInfo(
                 31252, SpellEngine.EFFECT_PROSPECTING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), prospect);
         assertEquals(8, caster.lastProspectingLootGuid());
@@ -39,7 +39,7 @@ class SpellEngineProspectingTest {
     void applyProspectingWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo prospect = new SpellEngine.SpellInfo(
+        SpellInfo prospect = new SpellInfo(
                 31252, SpellEngine.EFFECT_PROSPECTING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), prospect);
         assertEquals(0, caster.lastProspectingLootGuid());

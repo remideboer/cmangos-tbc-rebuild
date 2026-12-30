@@ -3,7 +3,6 @@ package org.tbc;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Player;
-import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.World;
@@ -166,8 +165,8 @@ class Slice27P0Test {
         World world = World.inMemory();
         WowClientDouble client = login(world, ACC_A, "Mounter");
         Player p = client.session().player();
-        world.spells.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.apply(p, p, world.spells.info(MOUNT));
+        world.spells.catalog.putTemplate(MOUNT, 6, 78, 1, 0, 2402, 2402, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.apply(p, p, world.spells.catalog.info(MOUNT));
         assertTrue(p.mounted);
         client.handle(world, Opcodes.CMSG_CANCEL_MOUNT_AURA, new byte[0]);
         assertFalse(p.mounted);

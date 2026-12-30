@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModSkill → ModifySkillBonus(skillId, amount, permanent=true).
  */
 class AuraEngineModSkillTalentTest {
-    private static final SpellEngine.SpellInfo DEFENSE_TALENT = new SpellEngine.SpellInfo(
+    private static final SpellInfo DEFENSE_TALENT = new SpellInfo(
             999098, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SKILL_TALENT, 0, 0, 5, 5, 0f, WeaponSkills.SKILL_DEFENSE);
 
@@ -50,7 +50,7 @@ class AuraEngineModSkillTalentTest {
         eng.apply(player, player, DEFENSE_TALENT);
         assertEquals(0, player.skillPermBonus(WeaponSkills.SKILL_DEFENSE));
         player.setSkill(0, WeaponSkills.SKILL_DEFENSE, 100, 300);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999099, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SKILL_TALENT,
                 0, 0, 0, 0, 0f, WeaponSkills.SKILL_DEFENSE));
         assertEquals(0, player.skillPermBonus(WeaponSkills.SKILL_DEFENSE));

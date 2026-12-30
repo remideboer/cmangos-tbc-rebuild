@@ -33,6 +33,7 @@ import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.ShadowWordDeath;
 import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.TriggeredSpells;
 import org.tbc.world.spell.SpellLosRules;
 import org.tbc.world.spell.SpellPowerCost;
@@ -262,7 +263,7 @@ public final class CompanionBehavior {
             return;
         }
         if (shouldFlee(body)) {
-            SpellEngine.SpellInfo ordered = world.spells.info(companion.requestedSpellId());
+            SpellInfo ordered = world.spells.catalog.info(companion.requestedSpellId());
             if (ordered != null && world.spells.rules.traits.castMs(body, ordered) <= 0) {
                 // Last Stand or Lay on Hands on the run.
                 tryStartOrderedAllyCast(world, owner, body);
@@ -290,7 +291,7 @@ public final class CompanionBehavior {
         }
         // Positive EFFECT_HEAL autocast (self → owner → party and other companions) before hostile victim work.
         if (companion.isCasting()) {
-            SpellEngine.SpellInfo pendingSp = world.spells.info(companion.pendingSpellId());
+            SpellInfo pendingSp = world.spells.catalog.info(companion.pendingSpellId());
             Unit ally = resolveCastUnit(world, owner, body, companion.pendingTargetGuid());
             if (pendingSp != null && (isFriendlyCast(pendingSp)
                     || ally != null && CompanionOrders.friend(owner, ally))) {
@@ -782,7 +783,7 @@ public final class CompanionBehavior {
         }
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
-        SpellEngine.SpellInfo sp = choice.spell();
+        SpellInfo sp = choice.spell();
         if (world.spells.rules.nextSwing(spellId)) {
             // Queue CURRENT_MELEE_SPELL on the offline snap; power spent on the assist swing.
             snap.queueNextMeleeSpell(spellId, 0, 0);
@@ -792,7 +793,7 @@ public final class CompanionBehavior {
             return false;
         }
         int spent = takePowerSpent(snap, sp);
-        world.spells.takeReagents(snap, spellId);
+        world.spells.reagents.take(snap, spellId, null);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
         float o = Combat.angleTo(body.x, body.y, prey.x, prey.y);
         body.relocate(body.x, body.y, body.z, o);
@@ -830,7 +831,7 @@ public final class CompanionBehavior {
             return;
         }
         int spellId = companion.pendingSpellId();
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         companion.clearPendingCast();
         if (sp == null) {
             return;
@@ -841,13 +842,13 @@ public final class CompanionBehavior {
 
     /** The spell, then the ones it triggers, such as the stun of Intercept. */
     static void finishCast(World world, Player owner, Creature body, Creature prey,
-            int spellId, SpellEngine.SpellInfo sp) {
+            int spellId, SpellInfo sp) {
         finishCast(world, owner, body, prey, spellId, sp, null);
     }
 
     /** {@code spot}: where an area spell falls, or null for at {@code prey}. */
     static void finishCast(World world, Player owner, Creature body, Creature prey,
-            int spellId, SpellEngine.SpellInfo sp, SpellCastTargets spot) {
+            int spellId, SpellInfo sp, SpellCastTargets spot) {
         if (world.spells.rules.area.covers(spellId) || world.spells.rules.ground.covers(spellId)) {
             finishArea(world, owner, body, prey, sp, spot == null ? SpellCastTargets.unit(prey.guid) : spot);
             return;
@@ -861,7 +862,7 @@ public final class CompanionBehavior {
     }
 
     /** An area spell lands on everyone in reach, a friend or an enemy, with threat and a kill for each. */
-    private static void finishArea(World world, Player owner, Creature body, Unit target, SpellEngine.SpellInfo sp,
+    private static void finishArea(World world, Player owner, Creature body, Unit target, SpellInfo sp,
             SpellCastTargets at) {
         Player snap = owner.companion.snapshot();
         snap.cooldowns.add(world.spells.categories.forSpell(sp.id(), sp.recoveryMs()), world.nowMs());
@@ -876,7 +877,7 @@ public final class CompanionBehavior {
     }
 
     private static void finishOne(World world, Player owner, Creature body, Creature prey,
-            int spellId, SpellEngine.SpellInfo sp) {
+            int spellId, SpellInfo sp) {
         if (CompanionScripts.finish(world, owner, body, prey, sp,
                 (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload))) {
             return;
@@ -913,7 +914,7 @@ public final class CompanionBehavior {
         } else {
             world.spells.rules.traits.takeCrit();
             world.spells.rules.resists.last(0);
-            SpellEngine.SpellInfo named = Judgement.named(world.spells, snap, sp);
+            SpellInfo named = Judgement.named(world.spells, snap, sp);
             dmg = ShadowWordDeath.paid(world.spells, body, prey, spellId, now,
                     () -> applyCompanionSpell(world, owner, body, prey, spellId, sp, now));
             crit = world.spells.rules.traits.takeCrit();
@@ -954,14 +955,14 @@ public final class CompanionBehavior {
         }
     }
 
-    private static void aftermath(World world, Player owner, Creature body, Creature prey, SpellEngine.SpellInfo sp) {
+    private static void aftermath(World world, Player owner, Creature body, Creature prey, SpellInfo sp) {
         Aftermath.landed(world.spells, body, world.mapOf(body), prey, sp, world.nowMs(),
                 (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
     }
 
     /** A weapon ability of the body: SPELL_GO with a possible miss, then the hit, threat and the kill. */
     private static void finishStrike(World world, Player owner, Creature body, Creature prey,
-            SpellEngine.SpellInfo sp, SpellCastTargets targets) {
+            SpellInfo sp, SpellCastTargets targets) {
         MeleeAbility.Hit hit = MeleeAbility.strike(world.spells, body, prey, sp, world.nowMs());
         Player snap = owner.companion.snapshot();
         MeleeAbility.react(snap, prey, hit, world.nowMs());
@@ -1034,7 +1035,7 @@ public final class CompanionBehavior {
         int refund = companion.pendingManaCost();
         int spellId = companion.pendingSpellId();
         if (refund > 0 && snap != null) {
-            SpellEngine.SpellInfo sp = world != null ? world.spells.info(spellId) : null;
+            SpellInfo sp = world != null ? world.spells.catalog.info(spellId) : null;
             int pt = sp != null ? sp.powerType() : 0;
             if (pt == Player.POWER_RAGE) {
                 snap.setRage(snap.rage() + refund);
@@ -1072,11 +1073,11 @@ public final class CompanionBehavior {
     }
 
     private static float rangedHoldDistance(World world, Player owner) {
-        SpellEngine.SpellInfo sp = firstRangedAutoSpell(world, owner);
+        SpellInfo sp = firstRangedAutoSpell(world, owner);
         return sp == null ? 25f : Math.max(5f, sp.maxRange());
     }
 
-    private static SpellEngine.SpellInfo firstRangedAutoSpell(World world, Player owner) {
+    private static SpellInfo firstRangedAutoSpell(World world, Player owner) {
         if (owner == null || owner.pet == null || world == null) {
             return null;
         }
@@ -1092,7 +1093,7 @@ public final class CompanionBehavior {
             if (AutoShot.isAutoShot(spellId)) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            SpellInfo sp = world.spells.catalog.info(spellId);
             if (sp == null || !damageAtRange(world, sp) || sp.maxRange() < RANGED_SPELL_RANGE) {
                 continue;
             }
@@ -1106,8 +1107,8 @@ public final class CompanionBehavior {
     }
 
     /** Frostbolt slows first and hits second. An instant one, such as Frost Shock, does not keep its caster away. */
-    private static boolean damageAtRange(World world, SpellEngine.SpellInfo sp) {
-        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(sp.id());
+    private static boolean damageAtRange(World world, SpellInfo sp) {
+        List<SpellInfo> extras = world.spells.catalog.extraEffectsOf(sp.id());
         return isCombatDamageEffect(sp.effect()) || CompanionChannel.hurts(world, sp) || sp.castTimeMs() > 0 && extras != null
                 && extras.stream().anyMatch(e -> isCombatDamageEffect(e.effect()));
     }
@@ -1150,8 +1151,8 @@ public final class CompanionBehavior {
     }
 
     private static AutoCastChoice autoCastChoice(World world, Player owner, Creature prey,
-            Predicate<SpellEngine.SpellInfo> reach) {
-        Predicate<SpellEngine.SpellInfo> usable = reach.and(sp -> sp.id() == owner.companion.requestedSpellId()
+            Predicate<SpellInfo> reach) {
+        Predicate<SpellInfo> usable = reach.and(sp -> sp.id() == owner.companion.requestedSpellId()
                 || byItself(world, owner, prey, sp));
         if (isFriendlyCompanionTarget(owner, owner.companion.worldBody(), prey)) {
             owner.pet.victim = 0;
@@ -1173,7 +1174,7 @@ public final class CompanionBehavior {
 
     /** An armed hunter shoots its spells between the automatic shots; true while one is under way. */
     private static boolean shootSpell(World world, Player owner, Creature body, Creature prey,
-            Predicate<SpellEngine.SpellInfo> usable) {
+            Predicate<SpellInfo> usable) {
         AutoCastChoice choice = autoCastChoice(world, owner, prey, usable);
         return choice != null && tryAutoCast(world, owner, body, prey, choice) && owner.companion.isCasting();
     }
@@ -1183,7 +1184,7 @@ public final class CompanionBehavior {
      * afar, an area spell that wakes others, a spell whose reagent it lacks (Shadowburn), or one that waits for a
      * moment (Overpower).
      */
-    private static boolean byItself(World world, Player owner, Creature prey, SpellEngine.SpellInfo sp) {
+    private static boolean byItself(World world, Player owner, Creature prey, SpellInfo sp) {
         if (sp.powerType() != 0 && sp.effect() == SpellEngine.EFFECT_INTERRUPT_CAST && prey.castingSpell() == 0) {
             return false;
         }
@@ -1193,14 +1194,14 @@ public final class CompanionBehavior {
         Player snap = owner.companion.snapshot();
         return CompanionAreas.wise(world, owner, prey, sp)
                 && ShadowWordDeath.safe(owner.companion.worldBody(), sp)
-                && world.spells.missingReagent(snap, sp.id()) == 0
+                && world.spells.reagents.missing(snap, sp.id()) == 0
                 && world.spells.rules.stateError(world.spells, owner.companion.worldBody(), snap, prey, sp) == 0
                 && (snap.clazz == Player.CLASS_WARRIOR || snap.comboPoints() >= ENOUGH_POINTS
                         || !world.spells.rules.finishes(world.spells, sp.id()));
     }
 
     /** SpellRange.dbc: a shot needs room, and so does Charge. */
-    private static boolean outsideMinimum(World world, Creature body, Creature prey, SpellEngine.SpellInfo sp) {
+    private static boolean outsideMinimum(World world, Creature body, Creature prey, SpellInfo sp) {
         var row = world.spells.rules.npc.of(sp.id());
         boolean ranged = (row.rangeFlags() & NpcSpellRules.RANGE_RANGED) != 0;
         return body.distance2d(prey) >= row.minRange() + (ranged ? Combat.meleeRange(body, prey) : 0f);
@@ -1245,7 +1246,7 @@ public final class CompanionBehavior {
 
     /** Primary effect plus spell_template effects 2 and 3. Damage is the sum of hit effects. */
     private static int applyCompanionSpell(World world, Player owner, Creature body, Creature prey, int spellId,
-            SpellEngine.SpellInfo sp, long now) {
+            SpellInfo sp, long now) {
         if (Judgement.isJudgement(spellId) && owner.companion != null) {
             int judged = Judgement.apply(world.spells, owner.companion.snapshot(), prey, now);
             Judgement.spend(world.spells, body, (op, payload) -> sendToCombatViewers(world, owner, body, prey, op, payload));
@@ -1256,12 +1257,12 @@ public final class CompanionBehavior {
         if (isCombatDamageEffect(sp.effect()) && got > 0) {
             dmg += got;
         }
-        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(spellId);
+        List<SpellInfo> extras = world.spells.catalog.extraEffectsOf(spellId);
         if (extras == null) {
             return dmg;
         }
         for (int i = 0; i < extras.size(); i++) {
-            SpellEngine.SpellInfo extra = extras.get(i);
+            SpellInfo extra = extras.get(i);
             Unit unit = world.spells.rules.auraTargets.unitFor(spellId, i + 1, body, prey, prey);
             int extraDmg = world.spells.apply(body, unit, extra, now);
             if (isCombatDamageEffect(extra.effect()) && extraDmg > 0) {
@@ -1273,28 +1274,28 @@ public final class CompanionBehavior {
 
     /** Aura icon for the hit's debuff. The client only shows a slot that was sent. */
     private static void publishCompanionAuras(World world, Player owner, Creature body, Creature prey,
-            int spellId, SpellEngine.SpellInfo sp) {
+            int spellId, SpellInfo sp) {
         java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) ->
                 sendToCombatViewers(world, owner, body, prey, op, payload);
         if (isAuraEffect(sp.effect())) {
             sendAuraIcon(world, body, prey, sp, send);
         }
-        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(spellId);
+        List<SpellInfo> extras = world.spells.catalog.extraEffectsOf(spellId);
         if (extras == null) {
             return;
         }
-        for (SpellEngine.SpellInfo extra : extras) {
+        for (SpellInfo extra : extras) {
             if (isAuraEffect(extra.effect())) {
                 sendAuraIcon(world, body, prey, extra, send);
             }
         }
     }
 
-    private static void sendAuraIcon(World world, Creature body, Creature prey, SpellEngine.SpellInfo sp,
+    private static void sendAuraIcon(World world, Creature body, Creature prey, SpellInfo sp,
             java.util.function.BiConsumer<Integer, byte[]> send) {
         int dur = sp.durationMs();
         if (dur <= 0) {
-            SpellEngine.SpellInfo primary = world.spells.info(sp.id());
+            SpellInfo primary = world.spells.catalog.info(sp.id());
             if (primary != null && primary.durationMs() > 0) {
                 dur = primary.durationMs();
             }
@@ -1318,12 +1319,12 @@ public final class CompanionBehavior {
     }
 
     /** Heal, HoT or beneficial buff. Hostile casts stay on the prey path. */
-    private static boolean isFriendlyCast(SpellEngine.SpellInfo sp) {
+    private static boolean isFriendlyCast(SpellInfo sp) {
         return sp != null && (isHealEffect(sp.effect()) || appliesFriendlyAura(sp));
     }
 
     /** Buff or HoT: the ally gets a visible aura slot after the cast. */
-    private static boolean appliesFriendlyAura(SpellEngine.SpellInfo sp) {
+    private static boolean appliesFriendlyAura(SpellInfo sp) {
         return org.tbc.world.companion.role.CompanionAbilityTags.isBuff(sp)
                 || org.tbc.world.companion.role.CompanionAbilityTags.has(sp,
                         org.tbc.world.companion.role.AbilityTag.HOT);
@@ -1372,7 +1373,7 @@ public final class CompanionBehavior {
                 || castBlockedByWall(world, body, ally, spellId)) {
             return false;
         }
-        startAllyCast(world, owner, body, ally, new AutoCastChoice(spellId, world.spells.info(spellId), true));
+        startAllyCast(world, owner, body, ally, new AutoCastChoice(spellId, world.spells.catalog.info(spellId), true));
         return true;
     }
 
@@ -1424,7 +1425,7 @@ public final class CompanionBehavior {
         Companion companion = owner.companion;
         Player snap = companion.snapshot();
         int spellId = choice.spellId();
-        SpellEngine.SpellInfo sp = choice.spell();
+        SpellInfo sp = choice.spell();
         int spent = takePowerSpent(snap, sp);
         mirrorSpentPowerToBody(world, owner, body, snap, sp);
         if (ally != body) {
@@ -1448,7 +1449,7 @@ public final class CompanionBehavior {
     }
 
     private static void updatePendingAllyCast(World world, Player owner, Creature body, Unit ally,
-            SpellEngine.SpellInfo pendingSp, int diff) {
+            SpellInfo pendingSp, int diff) {
         Companion companion = owner.companion;
         if (ally == null || !ally.alive() || ally.guid != companion.pendingTargetGuid()) {
             interruptPendingCast(world, owner, body, ally instanceof Creature c ? c : null);
@@ -1466,7 +1467,7 @@ public final class CompanionBehavior {
             return;
         }
         int spellId = companion.pendingSpellId();
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         companion.clearPendingCast();
         if (sp == null) {
             return;
@@ -1476,7 +1477,7 @@ public final class CompanionBehavior {
     }
 
     private static void finishHealCast(World world, Player owner, Creature body, Unit ally,
-            int spellId, SpellEngine.SpellInfo sp) {
+            int spellId, SpellInfo sp) {
         var viewers = allyViewers(world, owner, body, ally);
         java.util.function.BiConsumer<Integer, byte[]> send = (op, payload) -> {
             for (Player pl : viewers.values()) {
@@ -1500,7 +1501,7 @@ public final class CompanionBehavior {
                 world.nowMs());
         var healsBefore = ally.heals.mark();
         CompanionTools.apply(world, owner.companion.snapshot(), body, ally, sp);
-        List<SpellEngine.SpellInfo> extras = Objects.requireNonNullElse(world.spells.extraEffectsOf(spellId), List.of());
+        List<SpellInfo> extras = Objects.requireNonNullElse(world.spells.catalog.extraEffectsOf(spellId), List.of());
         for (int i = 0; i < extras.size(); i++) {
             world.spells.apply(body, world.spells.rules.auraTargets.unitFor(spellId, i + 1, body, ally, null),
                     extras.get(i), world.nowMs());
@@ -1568,7 +1569,7 @@ public final class CompanionBehavior {
         }
     }
 
-    record AutoCastChoice(int spellId, SpellEngine.SpellInfo spell, boolean requested) {}
+    record AutoCastChoice(int spellId, SpellInfo spell, boolean requested) {}
 
     static void followOwner(World world, Player owner, Creature body) {
         followOwner(world, owner, body, 50);
@@ -1856,7 +1857,7 @@ public final class CompanionBehavior {
         if (!offhand && snap != null && snap.hasNextMeleeSpellQueued()) {
             int spellId = snap.peekNextMeleeSpellId();
             snap.consumeNextMeleeSwing();
-            SpellEngine.SpellInfo sp = world.spells.info(spellId);
+            SpellInfo sp = world.spells.catalog.info(spellId);
             if (sp != null) {
                 SpellPowerCost.takePower(snap, sp, null);
                 mirrorSpentPowerToBody(world, owner, body, snap, sp);
@@ -2005,7 +2006,7 @@ public final class CompanionBehavior {
     }
 
     /** SpellPowerCost after spell mods. Returns the power actually removed, for a later refund. */
-    private static int takePowerSpent(Player snap, SpellEngine.SpellInfo sp) {
+    private static int takePowerSpent(Player snap, SpellInfo sp) {
         int field = UpdateFields.UNIT_FIELD_POWER1;
         if (sp != null && sp.powerType() == Player.POWER_RAGE) {
             field = UpdateFields.UNIT_FIELD_POWER2;
@@ -2019,7 +2020,7 @@ public final class CompanionBehavior {
 
     /** After SpellPowerCost.TakePower on the snap, mirror the spent pool onto the pet body + addon. */
     private static void mirrorSpentPowerToBody(World world, Player owner, Creature body, Player snap,
-                                               SpellEngine.SpellInfo sp) {
+                                               SpellInfo sp) {
         if (body == null || snap == null || sp == null || SpellPowerCost.powerCost(snap, sp) <= 0) {
             return;
         }

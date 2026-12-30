@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; RegenerateHealth flat while in combat (vs aura 116 %).
  */
 class AuraEngineModHealthRegenInCombatTest {
-    private static final SpellEngine.SpellInfo REGEN = new SpellEngine.SpellInfo(
+    private static final SpellInfo REGEN = new SpellInfo(
             999312, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT, 0, 0, 12, 12, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModHealthRegenInCombatTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999313, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_IN_COMBAT,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.healthRegenInCombatBonus());

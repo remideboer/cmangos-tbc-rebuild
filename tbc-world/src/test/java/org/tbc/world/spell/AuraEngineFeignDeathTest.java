@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-SL26-175 — PLAYER_CONTROLLED resist roll vs NPC attackers; fail → SMSG_FEIGN_DEATH_RESISTED.
  */
 class AuraEngineFeignDeathTest {
-    private static final SpellEngine.SpellInfo FEIGN_DEATH = new SpellEngine.SpellInfo(
+    private static final SpellInfo FEIGN_DEATH = new SpellInfo(
             SpellEngine.FEIGN_DEATH, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FEIGN_DEATH,
             0, 0, 0, 0, 0f);
 

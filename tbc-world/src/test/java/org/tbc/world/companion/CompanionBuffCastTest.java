@@ -17,6 +17,7 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.World;
 import org.tbc.common.WowBuffer;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,12 +62,12 @@ class CompanionBuffCastTest {
         mob.mapId = 0;
         mob.relocate(2f, 0f, 0f, 0f);
         world.map(0, 0).add(mob);
-        world.spells.putTemplate(20271, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f,
+        world.spells.catalog.putTemplate(20271, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0);
-        world.spells.putTemplate(20187, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 15, 15, 30f,
+        world.spells.catalog.putTemplate(20187, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 15, 15, 30f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
@@ -110,14 +111,14 @@ class CompanionBuffCastTest {
         Capture sink = new Capture();
         Player owner = ownerWithSession(sink);
         Creature body = summonCaster(owner, 500);
-        world.spells.putTemplate(SpellEngine.POWER_WORD_FORTITUDE, SpellEngine.EFFECT_APPLY_AURA,
+        world.spells.catalog.putTemplate(SpellEngine.POWER_WORD_FORTITUDE, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_STAT, 2, 60, 3, 3, 30f,
                 1_500, 1_500, 0, 1_800_000,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 2, 0, 0);
         enable(owner, SpellEngine.POWER_WORD_FORTITUDE);
-        assertEquals(1_500, world.spells.info(SpellEngine.POWER_WORD_FORTITUDE).castTimeMs());
+        assertEquals(1_500, world.spells.catalog.info(SpellEngine.POWER_WORD_FORTITUDE).castTimeMs());
 
         CompanionBehavior.tick(world, owner, 50);
         assertTrue(owner.companion.isCasting());
@@ -175,7 +176,7 @@ class CompanionBuffCastTest {
         Player owner = ownerWithSession(sink);
         Creature body = summonCaster(owner, 500);
         int immolate = HeroClassUnlock.SPELL_IMMOLATE;
-        world.spells.putTemplate(immolate, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 25, 20, 20, 30f,
+        world.spells.catalog.putTemplate(immolate, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 25, 20, 20, 30f,
                 0, 1_500, 0, 15_000,
                 SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 8, 8,
                 0, 0, 0, 0,
@@ -189,7 +190,7 @@ class CompanionBuffCastTest {
         prey.setHealth(200);
         world.map(0, 0).add(owner);
         world.map(0, 0).add(prey);
-        SpellEngine.SpellInfo sp = world.spells.info(immolate);
+        SpellInfo sp = world.spells.catalog.info(immolate);
         assertTrue(CompanionBehavior.tryAutoCast(world, owner, body, prey,
                 new CompanionBehavior.AutoCastChoice(immolate, sp, true)));
         assertTrue(prey.hasAura(immolate));

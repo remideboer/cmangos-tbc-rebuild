@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,7 +56,7 @@ public final class TriggeredSpells {
 
     /** The spell that always goes along with {@code spell}. */
     Optional<SpellInfo> partner(SpellEngine e, int spell) {
-        return Optional.ofNullable(PARTNERS.get(spell)).map(e::info);
+        return Optional.ofNullable(PARTNERS.get(spell)).map(e.catalog::info);
     }
 
     /**
@@ -97,7 +96,7 @@ public final class TriggeredSpells {
     }
 
     public int trigger(SpellEngine e, Unit from, Unit target, SpellInfo by, long nowMs) {
-        SpellInfo spell = e.info(by.misc());
+        SpellInfo spell = e.catalog.info(by.misc());
         if (spell == null || spell.id() == by.id() || !armed(e, from, spell)) {
             return 0;
         }
@@ -111,7 +110,7 @@ public final class TriggeredSpells {
 
     /** Spell::EffectTriggerSpellWithValue: the second spell is worth what this effect is worth. */
     public int triggerWithValue(SpellEngine e, Unit from, Unit target, SpellInfo by, long nowMs) {
-        SpellInfo spell = e.info(by.misc());
+        SpellInfo spell = e.catalog.info(by.misc());
         if (spell == null || spell.id() == by.id()) {
             return 0;
         }
@@ -125,7 +124,7 @@ public final class TriggeredSpells {
 
     /** Spell::EffectForceCast: the target casts the second spell itself, with the target of its own choice: itself. */
     public int force(SpellEngine e, Unit target, SpellInfo by, int value, long nowMs) {
-        SpellInfo spell = e.info(by.misc());
+        SpellInfo spell = e.catalog.info(by.misc());
         return spell == null || spell.id() == by.id() ? 0 : cast(e, target, target, worth(spell, value), nowMs);
     }
 
@@ -160,7 +159,7 @@ public final class TriggeredSpells {
             return 0;
         }
         int damage = e.apply(from, target, spell, nowMs);
-        List<SpellInfo> extras = e.extraEffectsOf(spell.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(spell.id());
         for (int i = 0; extras != null && i < extras.size(); i++) {
             damage += e.apply(from, e.rules.auraTargets.unitFor(spell.id(), i + 1, from, target, null), extras.get(i),
                     nowMs);
@@ -184,6 +183,6 @@ public final class TriggeredSpells {
     private void stealth(SpellEngine e, Player p, long nowMs) {
         STEALTH.stream().filter(p.spells::contains).max(Comparator.naturalOrder())
                 .filter(rank -> p.auras.stream().noneMatch(a -> a.spellId() == rank))
-                .map(e::info).ifPresent(rank -> cast(e, p, p, rank, nowMs));
+                .map(e.catalog::info).ifPresent(rank -> cast(e, p, p, rank, nowMs));
     }
 }

@@ -12,7 +12,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.MeleeHitService;
 import org.tbc.world.training.FreeEquipment;
 
@@ -86,7 +85,7 @@ public final class MeleeAbility {
 
     /** True for a spell that lands a weapon hit, directly or through its script. */
     public static boolean strikes(SpellEngine e, int spellId) {
-        return DummySpells.strikes(spellId) || covers(e, e.info(spellId));
+        return DummySpells.strikes(spellId) || covers(e, e.catalog.info(spellId));
     }
 
     /**
@@ -304,7 +303,7 @@ public final class MeleeAbility {
     private static List<SpellInfo> effects(SpellEngine e, SpellInfo sp) {
         List<SpellInfo> all = new ArrayList<>(3);
         all.add(sp);
-        List<SpellInfo> extra = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extra = e.catalog.extraEffectsOf(sp.id());
         if (extra != null) {
             all.addAll(extra);
         }

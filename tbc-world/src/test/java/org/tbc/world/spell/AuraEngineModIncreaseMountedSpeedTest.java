@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * when mounted, main_speed_mod = GetMaxPositiveAuraModifier(MOUNTED_SPEED).
  */
 class AuraEngineModIncreaseMountedSpeedTest {
-    private static final SpellEngine.SpellInfo MOUNTED_SPEED = new SpellEngine.SpellInfo(
+    private static final SpellInfo MOUNTED_SPEED = new SpellInfo(
             999032, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 0, 0, 60, 60, 0f);
 

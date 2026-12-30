@@ -18,7 +18,7 @@ class SpellEngineSendEventTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_SEND_EVENT));
         Player p = new Player();
-        SpellEngine.SpellInfo myzrael = new SpellEngine.SpellInfo(
+        SpellInfo myzrael = new SpellInfo(
                 4141, SpellEngine.EFFECT_SEND_EVENT, 0, 0, 0, 0, 0, 0f, 420);
         eng.apply(p, p, myzrael);
         assertEquals(420, p.lastSendEvent());
@@ -28,7 +28,7 @@ class SpellEngineSendEventTest {
     void applySendEventWhenMissingIdShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 4141, SpellEngine.EFFECT_SEND_EVENT, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertEquals(0, p.lastSendEvent());

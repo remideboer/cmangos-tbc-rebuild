@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; Player::RewardHonor HasAuraType.
  */
 class AuraEngineNoPvpCreditTest {
-    private static final SpellEngine.SpellInfo NO_CREDIT = new SpellEngine.SpellInfo(
+    private static final SpellInfo NO_CREDIT = new SpellInfo(
             999309, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_NO_PVP_CREDIT, 0, 0, 1, 1, 0f);
 

@@ -7,7 +7,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.Set;
 
@@ -84,7 +83,7 @@ public final class Enslaving {
     /** The spell with which {@code p} controls {@code body}, 0 when it does not. */
     public static int spellOn(SpellEngine e, Player p, Unit body) {
         return body.auras.stream().filter(a -> a.casterGuid() == p.guid).map(Unit.Aura::spellId)
-                .filter(id -> e.info(id) != null && charms(e.info(id))).findFirst().orElse(0);
+                .filter(id -> e.catalog.info(id) != null && charms(e.catalog.info(id))).findFirst().orElse(0);
     }
 
     private static boolean charms(SpellInfo sp) {

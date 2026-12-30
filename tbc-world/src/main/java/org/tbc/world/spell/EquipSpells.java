@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.GearPower;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -65,12 +64,12 @@ public final class EquipSpells {
 
     /** {@code amount} replaces that of every effect; 0 keeps them. */
     public void add(SpellEngine engine, int spellId, GearPower into, int amount) {
-        SpellInfo first = engine.info(spellId);
+        SpellInfo first = engine.catalog.info(spellId);
         if (first == null) {
             return;
         }
         add(first, into, amount);
-        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(spellId);
         if (extras != null) {
             extras.forEach(x -> add(x, into, amount));
         }

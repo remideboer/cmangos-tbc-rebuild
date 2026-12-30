@@ -7,6 +7,7 @@ import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -60,7 +61,7 @@ class CasterArmorPolicyTest {
         Player p = hero();
         equip(p, mgr, 4, plateChest(mgr));
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo fb = eng.info(SpellEngine.FIREBALL);
+        SpellInfo fb = eng.catalog.info(SpellEngine.FIREBALL);
         // Fireball avg (8+12)/2 = 10 → plate 1/8 → 1 (rounded, floor at 1).
         assertEquals(10, (fb.minDmg() + fb.maxDmg()) / 2);
         assertEquals(1, CasterArmorPolicy.scaleCasterAmount(p, 10, fb, mgr));
@@ -76,13 +77,13 @@ class CasterArmorPolicyTest {
         ObjectMgr mgr = seededMgr();
         Player hero = hero();
         equip(hero, mgr, 4, plateChest(mgr));
-        SpellEngine.SpellInfo phys = new SpellEngine.SpellInfo(1, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0, 0, 20, 20, 5f);
+        SpellInfo phys = new SpellInfo(1, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0, 0, 20, 20, 5f);
         assertEquals(20, CasterArmorPolicy.scaleCasterAmount(hero, 20, phys, mgr));
         Player warrior = new Player();
         warrior.clazz = 1;
         equip(warrior, mgr, 4, plateChest(mgr));
         SpellEngine eng = new SpellEngine();
-        assertEquals(10, CasterArmorPolicy.scaleCasterAmount(warrior, 10, eng.info(SpellEngine.FIREBALL), mgr));
+        assertEquals(10, CasterArmorPolicy.scaleCasterAmount(warrior, 10, eng.catalog.info(SpellEngine.FIREBALL), mgr));
     }
 
     @Test

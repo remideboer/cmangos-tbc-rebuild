@@ -69,7 +69,7 @@ class ItemTricksTest {
     }
 
     private void spell(int id, int effect, int aura, int target) {
-        spells.putTemplate(id, effect, aura, 0, 0, 0, 0, 100f, 0, 0, 0, 60_000,
+        spells.catalog.putTemplate(id, effect, aura, 0, 0, 0, 0, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));
@@ -209,9 +209,9 @@ class ItemTricksTest {
 
     private List<Go> ridden(int speedAura, int speed) {
         int mount = 458;
-        spells.putTemplate(mount, AURA, AuraEngine.SPELL_AURA_MOUNTED, 0, 0, 0, 0, 0f, 0, 0, 0, 60_000,
+        spells.catalog.putTemplate(mount, AURA, AuraEngine.SPELL_AURA_MOUNTED, 0, 0, 0, 0, 0f, 0, 0, 0, 60_000,
                 AURA, speedAura, speed, speed, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        TriggeredSpells.land(spells, p, p, spells.info(mount), 1L);
+        TriggeredSpells.land(spells, p, p, spells.catalog.info(mount), 1L);
         assertTrue(p.hasAura(mount));
         List<Go> after = use(25860, p, 0.0);
         assertFalse(p.hasAura(mount));

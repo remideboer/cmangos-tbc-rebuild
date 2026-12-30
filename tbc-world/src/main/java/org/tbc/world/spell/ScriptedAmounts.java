@@ -4,7 +4,6 @@ import org.tbc.world.combat.MeleeTable;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.Objects;
@@ -126,7 +125,7 @@ final class ScriptedAmounts {
         int by = is(e, sp.id(), WARLOCK, CORRUPTION) ? WORSE_CORRUPTION
                 : is(e, sp.id(), WARLOCK, IMMOLATE) ? WORSE_IMMOLATE : 0;
         return by == 0 || target.auras.stream().noneMatch(a -> a.spellId() == by && a.casterGuid() == caster.guid)
-                ? amount : amount * (100 + worth(e.info(by))) / 100;
+                ? amount : amount * (100 + worth(e.catalog.info(by))) / 100;
     }
 
     static boolean is(SpellEngine e, int spell, int family, long flags) {

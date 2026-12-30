@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineAddCasterHitTriggerTest {
     /** Intervene-style: amount 100 = always redirect physical. */
-    private static final SpellEngine.SpellInfo HIT_TRIGGER = new SpellEngine.SpellInfo(
+    private static final SpellInfo HIT_TRIGGER = new SpellInfo(
             999240, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_ADD_CASTER_HIT_TRIGGER, 0, 0, 100, 100, 0f);
-    private static final SpellEngine.SpellInfo PHYSICAL = new SpellEngine.SpellInfo(
+    private static final SpellInfo PHYSICAL = new SpellInfo(
             2098, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0, 35, 10, 10, 5f);
 
     @Test
@@ -66,7 +66,7 @@ class AuraEngineAddCasterHitTriggerTest {
         ally.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         ally.setHealth(200);
         eng.apply(warrior, ally, HIT_TRIGGER);
-        SpellEngine.SpellInfo fireball = new SpellEngine.SpellInfo(
+        SpellInfo fireball = new SpellInfo(
                 SpellEngine.FIREBALL, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 30, 10, 10, 30f);
         eng.apply(new Player(), ally, fireball);
         assertEquals(190, ally.health());
@@ -83,7 +83,7 @@ class AuraEngineAddCasterHitTriggerTest {
         Player ally = new Player();
         ally.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         ally.setHealth(200);
-        eng.apply(warrior, ally, new SpellEngine.SpellInfo(
+        eng.apply(warrior, ally, new SpellInfo(
                 999241, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_ADD_CASTER_HIT_TRIGGER, 0, 0, 0, 0, 0f));
         eng.apply(new Player(), ally, PHYSICAL);

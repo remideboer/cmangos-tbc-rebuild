@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModRangedAttackPowerOfStatPercentTest {
     private static final int STAT_AGILITY = 1;
 
-    private static final SpellEngine.SpellInfo RAP_OF_STAT = new SpellEngine.SpellInfo(
+    private static final SpellInfo RAP_OF_STAT = new SpellInfo(
             999212, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT, 0, 0, 25, 25, 0f, STAT_AGILITY);
 
@@ -64,10 +64,10 @@ class AuraEngineModRangedAttackPowerOfStatPercentTest {
         hunter.clazz = 3;
         hunter.setHealth(100);
         hunter.setInt(UpdateFields.UNIT_FIELD_STAT1, 80);
-        eng.apply(hunter, hunter, new SpellEngine.SpellInfo(
+        eng.apply(hunter, hunter, new SpellInfo(
                 999319, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
                 0, 0, 0, 0, 0f, STAT_AGILITY));
-        eng.apply(hunter, hunter, new SpellEngine.SpellInfo(
+        eng.apply(hunter, hunter, new SpellInfo(
                 999320, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT,
                 0, 0, 25, 25, 0f, 5));
         assertEquals(0, hunter.getInt(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MODS));

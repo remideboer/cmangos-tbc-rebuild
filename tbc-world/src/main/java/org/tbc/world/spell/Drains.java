@@ -7,7 +7,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -62,8 +61,8 @@ public final class Drains {
 
     /** Where the effect of {@code sp}, whatever its amount, stands in its spell. */
     private static int index(SpellEngine e, SpellInfo sp) {
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
-        SpellInfo first = e.info(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
+        SpellInfo first = e.catalog.info(sp.id());
         if (extras == null || first == null || same(first, sp)) {
             return 0;
         }

@@ -6,7 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.Comparator;
 import java.util.List;
@@ -47,7 +47,7 @@ final class CreatureSenses {
 
     /** FriendlyMissingBuffInRange: the range is that of the spell, not the radius of the row. */
     static Unit friendWithout(World world, GameMap map, Creature c, int spell, boolean inCombat) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         return friend(world, map, c, sp == null ? 0 : sp.maxRange(),
                 f -> (f.inCombat || !inCombat) && !f.hasAura(spell));
     }

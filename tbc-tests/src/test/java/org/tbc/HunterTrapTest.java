@@ -61,13 +61,13 @@ class HunterTrapTest extends NpcScriptFixture {
     }
 
     private void lays(int spell, int effect, int entry, int lastsMs) {
-        world.spells.putTemplate(spell, effect, 0, 1, 0, 0, 0, 0f, 0, 0, 0, lastsMs,
+        world.spells.catalog.putTemplate(spell, effect, 0, 1, 0, 0, 0, 0f, 0, 0, 0, lastsMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0);
         p.spells.add(spell);
     }
 
     private void does(int spell, int effect, int aura, int amount, int a, int b, float radius) {
-        world.spells.putTemplate(spell, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 20_000,
+        world.spells.catalog.putTemplate(spell, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 20_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(spell, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {a, 0, 0}, new int[] {b, 0, 0}));

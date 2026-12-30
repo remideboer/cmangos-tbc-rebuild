@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineOverrideClassScriptsTest {
     /** Improved Blizzard Rank 1 misc 836. */
     private static final int SCRIPT_IMPROVED_BLIZZARD_R1 = 836;
-    private static final SpellEngine.SpellInfo OVERRIDE_836 = new SpellEngine.SpellInfo(
+    private static final SpellInfo OVERRIDE_836 = new SpellInfo(
             999112, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_OVERRIDE_CLASS_SCRIPTS, 0, 0, 0, 0, 0f, SCRIPT_IMPROVED_BLIZZARD_R1);
 
@@ -43,7 +43,7 @@ class AuraEngineOverrideClassScriptsTest {
     void applyWhenZeroMiscShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999113, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_OVERRIDE_CLASS_SCRIPTS, 0, 0, 0, 0, 0f, 0));
         assertTrue(player.hasAura(999113));

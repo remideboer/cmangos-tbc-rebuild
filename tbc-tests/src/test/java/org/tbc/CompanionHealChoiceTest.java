@@ -51,9 +51,9 @@ class CompanionHealChoiceTest extends NpcScriptFixture {
                 new int[] {SpellEngine.EFFECT_HEAL, 0, 0}, new int[] {GROUP, 0, 0}, new int[3]));
         heal(SINGLE, 40f, HEAL);
         heal(HOLY_SHOCK_HEAL, 40f, HEAL);
-        world.spells.putTemplate(HOLY_SHOCK_DAMAGE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, HEAL, HEAL, 20f, 0, 0,
+        world.spells.catalog.putTemplate(HOLY_SHOCK_DAMAGE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, HEAL, HEAL, 20f, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(HOLY_SHOCK, SpellEngine.EFFECT_DUMMY, 0, 2, COST, 0, 0, 20f, 0, 0, 15_000, 0,
+        world.spells.catalog.putTemplate(HOLY_SHOCK, SpellEngine.EFFECT_DUMMY, 0, 2, COST, 0, 0, 20f, 0, 0, 15_000, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         foe = npc(MONSTER, 6);
         foe.setInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME, 600_000);
@@ -181,7 +181,7 @@ class CompanionHealChoiceTest extends NpcScriptFixture {
     }
 
     private void heal(int id, float range, int amount) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_HEAL, 0, 2, id == HOLY_SHOCK_HEAL ? 0 : COST, amount, amount,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_HEAL, 0, 2, id == HOLY_SHOCK_HEAL ? 0 : COST, amount, amount,
                 range, id == PRAYER ? CAST_MS : 0, 0, 5_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 }

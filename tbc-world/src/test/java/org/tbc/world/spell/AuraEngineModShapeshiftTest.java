@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * UNIT_FIELD_BYTES_2 byte 3. CMaNGOS HandleAuraModShapeshift → SetShapeshiftForm / FORM_NONE.
  */
 class AuraEngineModShapeshiftTest {
-    private static final SpellEngine.SpellInfo BATTLE_STANCE = new SpellEngine.SpellInfo(
+    private static final SpellInfo BATTLE_STANCE = new SpellInfo(
             SpellEngine.SPELL_BATTLE_STANCE, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SHAPESHIFT, 0, 0, 0, 0, 0f, Unit.FORM_BATTLESTANCE);
 

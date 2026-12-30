@@ -59,7 +59,7 @@ class CompanionPartyAreaAuraTest {
         map.add(allyPet);
         map.add(mob);
 
-        eng.apply(caster, caster, eng.info(SpellEngine.DEVOTION_AURA), 1_000L);
+        eng.apply(caster, caster, eng.catalog.info(SpellEngine.DEVOTION_AURA), 1_000L);
         PartyAreaAuraService.update(List.of(map), eng);
 
         assertTrue(caster.hasAura(SpellEngine.DEVOTION_AURA));
@@ -94,8 +94,8 @@ class CompanionPartyAreaAuraTest {
         map.add(mate);
         map.add(mob);
 
-        eng.apply(caster, caster, eng.info(SpellEngine.FROST_ARMOR), 1_000L);
-        eng.apply(mob, mob, eng.info(SpellEngine.DEVOTION_AURA), 1_000L);
+        eng.apply(caster, caster, eng.catalog.info(SpellEngine.FROST_ARMOR), 1_000L);
+        eng.apply(mob, mob, eng.catalog.info(SpellEngine.DEVOTION_AURA), 1_000L);
         PartyAreaAuraService.update(List.of(map), eng);
 
         assertTrue(caster.hasAura(SpellEngine.FROST_ARMOR));
@@ -141,7 +141,7 @@ class CompanionPartyAreaAuraTest {
         map.add(allyPet);
         map.add(otherPet);
 
-        eng.apply(paladin, paladin, eng.info(SpellEngine.DEVOTION_AURA), 1_000L);
+        eng.apply(paladin, paladin, eng.catalog.info(SpellEngine.DEVOTION_AURA), 1_000L);
         PartyAreaAuraService.update(List.of(map), eng);
 
         assertPartyBuff(ally);
@@ -176,7 +176,7 @@ class CompanionPartyAreaAuraTest {
         map.add(near);
         map.add(far);
 
-        eng.apply(paladin, paladin, eng.info(SpellEngine.DEVOTION_AURA), 1_000L);
+        eng.apply(paladin, paladin, eng.catalog.info(SpellEngine.DEVOTION_AURA), 1_000L);
         PartyAreaAuraService.update(List.of(map), eng);
 
         assertPartyBuff(near);
@@ -198,7 +198,7 @@ class CompanionPartyAreaAuraTest {
         map.add(paladin);
         map.add(ownPet);
 
-        eng.apply(paladin, paladin, eng.info(SpellEngine.DEVOTION_AURA), 1_000L);
+        eng.apply(paladin, paladin, eng.catalog.info(SpellEngine.DEVOTION_AURA), 1_000L);
         sink.clear();
         PartyAreaAuraService.update(List.of(map), eng);
 

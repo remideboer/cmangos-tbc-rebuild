@@ -120,7 +120,7 @@ class RatingTest extends NpcScriptFixture {
         put(BOW, Player.EQUIPMENT_SLOT_RANGED);
         assertEquals(2_900, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_RANGEDATTACKTIME));
 
-        world.spells.putTemplate(QUIVER_LINE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE,
+        world.spells.catalog.putTemplate(QUIVER_LINE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_AMMO_HASTE,
                 1, 0, 15, 15, 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         ItemTemplate quiver = template(QUIVER, 11, 18);
         quiver.spellId[0] = QUIVER_LINE;
@@ -145,11 +145,11 @@ class RatingTest extends NpcScriptFixture {
         spell(ROT, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 100);
         Creature foe = npc(MONSTER, 3);
         int before = p.health();
-        PeriodicAuraTicks.tick(world.spells, foe, p, world.spells.info(ROT), (op, payload) -> { });
+        PeriodicAuraTicks.tick(world.spells, foe, p, world.spells.catalog.info(ROT), (op, payload) -> { });
         assertEquals(100, before - p.health());
         wear(RING, FINGER, 35, 790);
         before = p.health();
-        PeriodicAuraTicks.tick(world.spells, foe, p, world.spells.info(ROT), (op, payload) -> { });
+        PeriodicAuraTicks.tick(world.spells, foe, p, world.spells.catalog.info(ROT), (op, payload) -> { });
         assertEquals(80, before - p.health());
     }
 
@@ -159,12 +159,12 @@ class RatingTest extends NpcScriptFixture {
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 0);
         p.applyAttackerSpellAndWeaponCritChanceMod(500, true);
         int before = p.health();
-        world.spells.apply(foe, p, world.spells.info(BLAST), world.nowMs());
+        world.spells.apply(foe, p, world.spells.catalog.info(BLAST), world.nowMs());
         assertEquals(100, before - p.health());
         assertFalse(world.spells.rules.traits.takeCrit());
         foe.setInt(UpdateFields.UNIT_FIELD_FLAGS, Player.UNIT_FLAG_PLAYER_CONTROLLED);
         before = p.health();
-        world.spells.apply(foe, p, world.spells.info(BLAST), world.nowMs());
+        world.spells.apply(foe, p, world.spells.catalog.info(BLAST), world.nowMs());
         assertEquals(150, before - p.health());
         assertTrue(world.spells.rules.traits.takeCrit());
     }

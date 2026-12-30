@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineReflectSpellsSchoolTest {
     /** Flat +40 fire (mask 4). */
-    private static final SpellEngine.SpellInfo FIRE_REFLECT = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIRE_REFLECT = new SpellInfo(
             999174, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL, 0, 0, 40, 40, 0f, 4);
 
     /** Spell Reflection 23920 +100% all schools (aura 28). */
-    private static final SpellEngine.SpellInfo REFLECT_ALL = new SpellEngine.SpellInfo(
+    private static final SpellInfo REFLECT_ALL = new SpellInfo(
             23920, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_REFLECT_SPELLS, 0, 0, 100, 100, 0f);
 
@@ -68,11 +68,11 @@ class AuraEngineReflectSpellsSchoolTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999175, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL,
                 0, 0, 0, 0, 0f, 4));
         assertEquals(0, player.reflectChance(4));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999176, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_REFLECT_SPELLS_SCHOOL,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.reflectChance(4));

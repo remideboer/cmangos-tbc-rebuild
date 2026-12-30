@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.Map;
@@ -31,10 +30,10 @@ final class BlessingOfLight {
         }
         int more = 0;
         for (Unit.Aura aura : target.auras) {
-            SpellInfo first = is(e, aura.spellId(), BLESSING) ? e.info(aura.spellId()) : null;
-            List<SpellInfo> second = e.extraEffectsOf(aura.spellId());
+            SpellInfo first = is(e, aura.spellId(), BLESSING) ? e.catalog.info(aura.spellId()) : null;
+            List<SpellInfo> second = e.catalog.extraEffectsOf(aura.spellId());
             if (first != null && first.aura() == SpellEngine.SPELL_AURA_DUMMY && second != null) {
-                int libram = wears(healer, SOULS_REDEEMED) ? TriggeredSpells.worth(e.info(SOULS_REDEEMED)) : 0;
+                int libram = wears(healer, SOULS_REDEEMED) ? TriggeredSpells.worth(e.catalog.info(SOULS_REDEEMED)) : 0;
                 more += holyLight ? TriggeredSpells.worth(first) + libram
                         : TriggeredSpells.worth(second.get(0)) + libram / 2;
             }

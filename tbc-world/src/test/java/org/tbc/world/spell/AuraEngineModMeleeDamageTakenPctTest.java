@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; GetTotalAuraMultiplier in MeleeDamageBonusTaken (melee).
  */
 class AuraEngineModMeleeDamageTakenPctTest {
-    private static final SpellEngine.SpellInfo MELEE_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo MELEE_PCT = new SpellInfo(
             999262, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT, 0, 0, 50, 50, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModMeleeDamageTakenPctTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999263, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MELEE_DAMAGE_TAKEN_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.meleeDamageTakenPctMultiplier(), 0.001f);

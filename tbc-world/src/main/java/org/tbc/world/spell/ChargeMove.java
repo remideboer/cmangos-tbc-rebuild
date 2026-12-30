@@ -29,12 +29,12 @@ public final class ChargeMove {
     private ChargeMove() {
     }
 
-    public static boolean isCharge(SpellEngine.SpellInfo sp) {
+    public static boolean isCharge(SpellInfo sp) {
         return sp != null && sp.effect() == SpellEngine.EFFECT_CHARGE;
     }
 
     /** Spell::CheckCast for SPELL_EFFECT_CHARGE. */
-    static int castError(Player caster, SpellEngine.SpellInfo sp) {
+    static int castError(Player caster, SpellInfo sp) {
         return isCharge(sp) && caster.rooted() ? SPELL_FAILED_ROOTED : 0;
     }
 

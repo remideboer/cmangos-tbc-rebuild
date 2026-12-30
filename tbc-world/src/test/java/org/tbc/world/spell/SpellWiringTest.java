@@ -56,7 +56,7 @@ class SpellWiringTest {
         AtomicInteger calls = new AtomicInteger();
         SpellEngine eng = new SpellEngine(SpellWiring.defaults().withVisibilityUpdater(u -> calls.incrementAndGet()));
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
         assertEquals(1, calls.get());
     }
 }

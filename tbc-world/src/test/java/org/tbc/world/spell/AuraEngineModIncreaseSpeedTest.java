@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseSpeed → UpdateSpeed → SMSG_FORCE_RUN_SPEED_CHANGE.
  */
 class AuraEngineModIncreaseSpeedTest {
-    private static final SpellEngine.SpellInfo SPRINT = new SpellEngine.SpellInfo(
+    private static final SpellInfo SPRINT = new SpellInfo(
             SpellEngine.SPRINT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_SPEED,
             0, 0, 50, 50, 0f);
 
@@ -72,7 +72,7 @@ class AuraEngineModIncreaseSpeedTest {
     void applyWhenTargetMissingOrZeroAmountShouldNoOp() {
         new AuraEngine().apply(null, SPRINT);
         Player p = new Player();
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 999011, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_SPEED,
                 0, 0, 0, 0, 0f);
         new AuraEngine().apply(p, zero);

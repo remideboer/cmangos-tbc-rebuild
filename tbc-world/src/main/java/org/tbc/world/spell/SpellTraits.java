@@ -72,7 +72,7 @@ public final class SpellTraits {
     }
 
     /** The time between two ticks: haste shortens that of a channel, and a talent that of Fire Nova Totem. */
-    int periodMs(Unit caster, SpellEngine.SpellInfo sp) {
+    int periodMs(Unit caster, SpellInfo sp) {
         Unit owner = caster instanceof Creature c && c.totemOf != null ? c.totemOf : caster;
         return hastedMs(caster, sp.id(),
                 SpellMods.apply(owner, sp.id(), SpellModifiers.SPELLMOD_ACTIVATION_TIME, sp.amplitudeMs()));
@@ -144,7 +144,7 @@ public final class SpellTraits {
     }
 
     /** Unit::RollSpellCritOutcome and CalculateCritAmount. Returns {@code base} with the talents of the caster, or more after a critical hit. */
-    int damage(SpellEngine engine, Unit caster, Unit victim, SpellEngine.SpellInfo sp, int base) {
+    int damage(SpellEngine engine, Unit caster, Unit victim, SpellInfo sp, int base) {
         int damage = engine.rules.watchers.damage(engine, caster, victim, sp,
                 SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_DAMAGE, base));
         damage = caster == null ? damage : (int) (damage * Versus.multiplier(caster, victim, sp.school()));
@@ -166,7 +166,7 @@ public final class SpellTraits {
     }
 
     /** Unit::GetCritChance: only players and what fights for them crit with spells. 0 when this spell never does. */
-    float chance(Unit caster, SpellEngine.SpellInfo sp) {
+    float chance(Unit caster, SpellInfo sp) {
         Trait trait = of(sp.id());
         if (caster == null || (trait.attributesEx2() & ATTR_EX2_CANT_CRIT) != 0
                 || trait.damageClass() != MAGIC && trait.damageClass() != RANGED) {
@@ -196,7 +196,7 @@ public final class SpellTraits {
     }
 
     /** Aura 57 on a pet or companion, such as Demonic Tactics. */
-    private static float schoolCrit(Unit caster, SpellEngine.SpellInfo sp) {
+    private static float schoolCrit(Unit caster, SpellInfo sp) {
         float best = 0f;
         for (int school = 0; school < SCHOOLS; school++) {
             if ((sp.school() & 1 << school) != 0) {
@@ -207,14 +207,14 @@ public final class SpellTraits {
     }
 
     /** Player::AddCooldown: a shot or throw also waits for the weapon, unless it leaves the swing timers alone. */
-    int weaponWaitMs(Player caster, SpellEngine.SpellInfo sp) {
+    int weaponWaitMs(Player caster, SpellInfo sp) {
         Trait trait = of(sp.id());
         return trait.has(ATTR_USES_RANGED_SLOT) && (trait.attributesEx2() & ATTR_EX2_KEEPS_SWING_TIMERS) == 0
                 ? caster.getInt(UpdateFields.UNIT_FIELD_RANGEDATTACKTIME) : 0;
     }
 
     /** GetSpellCastTime: haste and slows change the time of a spell; a shot goes with the speed of the bow. */
-    public int castMs(Unit caster, SpellEngine.SpellInfo sp) {
+    public int castMs(Unit caster, SpellInfo sp) {
         Trait trait = of(sp.id());
         int base = SpellMods.apply(caster, sp.id(), SpellModifiers.SPELLMOD_CASTING_TIME,
                 sp.castTimeMs() + (trait.has(ATTR_USES_RANGED_SLOT) ? AIM_MS : 0));
@@ -229,7 +229,7 @@ public final class SpellTraits {
     }
 
     /** Player::AddGCD: haste shortens the wait after a spell to one second at least. */
-    int gcdMs(Player caster, SpellEngine.SpellInfo sp) {
+    int gcdMs(Player caster, SpellInfo sp) {
         Trait trait = of(sp.id());
         if (sp.gcdMs() != GCD_MS || trait.damageClass() == MELEE || trait.damageClass() == RANGED
                 || trait.has(ATTR_USES_RANGED_SLOT | ATTR_IS_ABILITY)) {

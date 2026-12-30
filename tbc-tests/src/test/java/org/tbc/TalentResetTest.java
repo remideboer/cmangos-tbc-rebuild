@@ -195,7 +195,7 @@ class TalentResetTest extends NpcScriptFixture {
     @Test
     void theSameBuffFromSomeoneElseShouldStay() {
         client.learnTalent(world, MANGLE, 0);
-        world.spells.apply(trainer, p, world.spells.info(MANGLE_BEAR), world.nowMs());
+        world.spells.apply(trainer, p, world.spells.catalog.info(MANGLE_BEAR), world.nowMs());
 
         accept(trainer);
 

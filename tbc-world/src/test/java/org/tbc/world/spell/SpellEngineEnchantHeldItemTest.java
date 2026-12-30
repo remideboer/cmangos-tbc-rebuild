@@ -22,7 +22,7 @@ class SpellEngineEnchantHeldItemTest {
         sword.bag = 0;
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         target.items.put(1, sword);
-        SpellEngine.SpellInfo flame = new SpellEngine.SpellInfo(
+        SpellInfo flame = new SpellInfo(
                 8230, SpellEngine.EFFECT_ENCHANT_HELD_ITEM, 0, 0, 0, 0, 0, 0f, 124);
         eng.apply(new Creature(), target, flame);
         assertEquals(124, sword.tempEnchant);
@@ -31,7 +31,7 @@ class SpellEngineEnchantHeldItemTest {
     @Test
     void applyEnchantHeldItemWhenNonPlayerMissingOrOtherTempShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo flame = new SpellEngine.SpellInfo(
+        SpellInfo flame = new SpellInfo(
                 8230, SpellEngine.EFFECT_ENCHANT_HELD_ITEM, 0, 0, 0, 0, 0, 0f, 124);
         eng.apply(new Creature(), new Creature(), flame);
         Player target = new Player();
@@ -40,7 +40,7 @@ class SpellEngineEnchantHeldItemTest {
         sword.bag = 0;
         sword.slot = Player.EQUIPMENT_SLOT_MAINHAND;
         target.items.put(1, sword);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 8230, SpellEngine.EFFECT_ENCHANT_HELD_ITEM, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(new Creature(), target, zero);
         assertEquals(0, sword.tempEnchant);

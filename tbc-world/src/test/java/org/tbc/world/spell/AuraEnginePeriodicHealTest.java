@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandlePeriodicHeal + PeriodicTick → ModifyHealth + SMSG_PERIODICAURALOG (heal amount only).
  */
 class AuraEnginePeriodicHealTest {
-    private static final SpellEngine.SpellInfo REJUV = new SpellEngine.SpellInfo(
+    private static final SpellInfo REJUV = new SpellInfo(
             774, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PERIODIC_HEAL, 0, 0, 20, 20, 0f);
 
@@ -73,7 +73,7 @@ class AuraEnginePeriodicHealTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(40);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 775, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL,
                 0, 0, 0, 0, 0f), last::put);
         assertEquals(40, target.health());

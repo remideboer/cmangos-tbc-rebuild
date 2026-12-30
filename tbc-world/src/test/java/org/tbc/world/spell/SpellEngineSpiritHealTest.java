@@ -20,7 +20,7 @@ class SpellEngineSpiritHealTest {
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
         dead.auras.add(new Unit.Aura(2584, 0, 1));
-        SpellEngine.SpellInfo heal = new SpellEngine.SpellInfo(
+        SpellInfo heal = new SpellInfo(
                 22012, SpellEngine.EFFECT_SPIRIT_HEAL, 0, 0, 0, 99, 99, 0f);
         eng.apply(new Player(), dead, heal);
         assertEquals(100, dead.health());
@@ -41,7 +41,7 @@ class SpellEngineSpiritHealTest {
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo heal = new SpellEngine.SpellInfo(
+        SpellInfo heal = new SpellInfo(
                 22012, SpellEngine.EFFECT_SPIRIT_HEAL, 0, 0, 0, 99, 99, 0f);
         eng.apply(new Player(), dead, heal);
         assertEquals(0, dead.health());

@@ -4,7 +4,6 @@ import java.util.Set;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.SheetDiff;
 
 /**
@@ -23,13 +22,13 @@ final class EarthShields {
     }
 
     static void heal(SpellEngine e, GameMap map, Unit holder, Unit.Aura shield, long nowMs) {
-        SpellInfo heal = e.info(HEAL);
+        SpellInfo heal = e.catalog.info(HEAL);
         if (heal == null || map == null || !holder.alive()) {
             return;
         }
         Unit player = map.players.get(shield.casterGuid());
         Unit shaman = player != null ? player : map.creatures.get(shield.casterGuid());
-        int amount = SpellBonusScaling.healingAmount(e, shaman, holder, e.info(shield.spellId()));
+        int amount = SpellBonusScaling.healingAmount(e, shaman, holder, e.catalog.info(shield.spellId()));
         SheetDiff sheet = SheetDiff.of(holder);
         var before = holder.heals.mark();
         e.apply(holder, holder, TriggeredSpells.worth(heal, amount), nowMs);

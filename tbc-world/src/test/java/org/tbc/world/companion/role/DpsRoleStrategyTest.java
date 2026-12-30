@@ -5,6 +5,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.List;
 
@@ -12,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DpsRoleStrategyTest {
-    private static final SpellEngine.SpellInfo HEAL =
-            new SpellEngine.SpellInfo(635, SpellEngine.EFFECT_HEAL, 0, 2, 35, 42, 51, 40f);
-    private static final SpellEngine.SpellInfo FIREBALL =
-            new SpellEngine.SpellInfo(133, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 30, 8, 12, 30f);
+    private static final SpellInfo HEAL =
+            new SpellInfo(635, SpellEngine.EFFECT_HEAL, 0, 2, 35, 42, 51, 40f);
+    private static final SpellInfo FIREBALL =
+            new SpellInfo(133, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 30, 8, 12, 30f);
 
     @Test
     void decideHealWhenOwnerInjuredShouldNotHealAlly() {

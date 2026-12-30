@@ -7,7 +7,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 
 import java.util.ArrayList;
@@ -44,7 +43,7 @@ public final class SpellDispel {
     public static void cast(SpellEngine e, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         List<Integer> gone = run(e, caster, target, sp, nowMs,
                 a -> dispellable(e, caster, target, a.spellId(), sp.misc()));
-        SpellInfo meal = gone.isEmpty() ? null : e.info(MEALS.getOrDefault(sp.id(), 0));
+        SpellInfo meal = gone.isEmpty() ? null : e.catalog.info(MEALS.getOrDefault(sp.id(), 0));
         if (meal != null) {
             var before = caster.heals.mark();
             e.apply(caster, caster, meal, nowMs);
@@ -79,13 +78,13 @@ public final class SpellDispel {
     }
 
     private static void give(SpellEngine e, Unit thief, Unit.Aura taken, long nowMs) {
-        SpellInfo buff = e.info(taken.spellId());
+        SpellInfo buff = e.catalog.info(taken.spellId());
         if (buff == null) {
             thief.auras.add(taken);
             return;
         }
         e.apply(thief, thief, buff, nowMs);
-        List<SpellInfo> extras = e.extraEffectsOf(buff.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(buff.id());
         for (int i = 0; extras != null && i < extras.size(); i++) {
             e.apply(thief, thief, extras.get(i), nowMs);
         }
@@ -154,7 +153,7 @@ public final class SpellDispel {
         if (slot >= 0) {
             Drains.show(target, UpdateFields.UNIT_FIELD_AURAAPPLICATIONS + slot / 4, send(e, target, target));
         }
-        SpellInfo sp = e.info(a.spellId());
+        SpellInfo sp = e.catalog.info(a.spellId());
         if (sp != null) {
             AuraStatPackets.send(target, sp, send(e, target, target));
         }

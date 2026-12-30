@@ -55,9 +55,9 @@ class DamageThreatTest {
         aura(RIGHTEOUS_FURY, AuraEngine.SPELL_AURA_MOD_THREAT, HOLY, 60, 1_800_000, HOLY);
         aura(SUNDER_ARMOR, AuraEngine.SPELL_AURA_MOD_RESISTANCE, PHYSICAL, -520, 30_000, 1);
         aura(SHOUT, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER, PHYSICAL, 100, 120_000, 0);
-        world.spells.putTemplate(SMITE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, HOLY, 0, 100, 100, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SMITE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, HOLY, 0, 100, 100, 40f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(PAIN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, HOLY, 0,
+        world.spells.catalog.putTemplate(PAIN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, HOLY, 0,
                 50, 50, 40f, 0, 0, 0, 9_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
     }
 
@@ -205,7 +205,7 @@ class DamageThreatTest {
         enter(Player.CLASS_PALADIN);
         Player alt = world.characters.create(ACC.id(), "Bulwark", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0,
                 world.objectMgr);
-        world.spells.apply(alt, alt, world.spells.info(DEFENSIVE_STANCE), 0L);
+        world.spells.apply(alt, alt, world.spells.catalog.info(DEFENSIVE_STANCE), 0L);
         world.characters.save(alt);
         Creature body = summon("Bulwark");
         assertEquals(1.3f, threatPerSwing(body), 0.001f);
@@ -213,7 +213,7 @@ class DamageThreatTest {
         world.spells.rules.threatModifiers.putPassive(DEFIANCE, List.of(ThreatModifiers.Effect.percent(15, ALL)));
         body.representedCharacter.spells.add(DEFIANCE);
         assertEquals(1.3f * 1.15f, threatPerSwing(body), 0.001f, "Defiance");
-        world.spells.apply(body, body, world.spells.info(BATTLE_STANCE), 0L);
+        world.spells.apply(body, body, world.spells.catalog.info(BATTLE_STANCE), 0L);
         body.representedCharacter.spells.remove((Integer) DEFIANCE);
         assertEquals(0.8f, threatPerSwing(body), 0.001f);
     }
@@ -225,7 +225,7 @@ class DamageThreatTest {
                 world.objectMgr);
         alt.spells.add(SMITE);
         alt.actionButtons[0] = SMITE;
-        world.spells.apply(alt, alt, world.spells.info(RIGHTEOUS_FURY), world.nowMs());
+        world.spells.apply(alt, alt, world.spells.catalog.info(RIGHTEOUS_FURY), world.nowMs());
         world.characters.save(alt);
         Creature body = summon("Fury");
         assertEquals(1f, threatPerSwing(body), 0.001f);
@@ -294,7 +294,7 @@ class DamageThreatTest {
     }
 
     private void aura(int id, int aura, int school, int amount, int durationMs, int misc) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, school, 0, amount, amount, 5f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, school, 0, amount, amount, 5f, 0, 0, 0,
                 durationMs, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 

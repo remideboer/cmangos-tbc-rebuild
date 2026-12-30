@@ -24,11 +24,11 @@ class SpellImmunityTest {
         stunAnd(0);
         engine.rules.immunity.putCreature(7, 1 << STUN - 1, 0);
         engine.rules.immunity.putSpell(SPELL, false, STUN);
-        engine.apply(caster, boss, engine.info(SPELL));
+        engine.apply(caster, boss, engine.catalog.info(SPELL));
         assertFalse(boss.stunnedOrConfused());
-        assertTrue(engine.rules.immunity.whole(engine, caster, boss, engine.info(SPELL)));
-        assertFalse(engine.rules.immunity.whole(engine, caster, creature(8), engine.info(SPELL)));
-        engine.apply(boss, boss, engine.info(SPELL));
+        assertTrue(engine.rules.immunity.whole(engine, caster, boss, engine.catalog.info(SPELL)));
+        assertFalse(engine.rules.immunity.whole(engine, caster, creature(8), engine.catalog.info(SPELL)));
+        engine.apply(boss, boss, engine.catalog.info(SPELL));
         assertTrue(boss.stunnedOrConfused(), "IsImmuneToSpell does not count on itself");
     }
 
@@ -41,10 +41,10 @@ class SpellImmunityTest {
                 AuraEngine.SPELL_AURA_MOD_DECREASE_SPEED, SNARE);
         engine.rules.immunity.putSpell(SPELL, false, 0, stun, snare);
         engine.rules.immunity.putCreature(7, 1 << STUN - 1, 0);
-        assertFalse(engine.rules.immunity.whole(engine, caster, boss, engine.info(SPELL)));
-        assertTrue(engine.rules.immunity.stops(engine, caster, boss, engine.info(SPELL)));
+        assertFalse(engine.rules.immunity.whole(engine, caster, boss, engine.catalog.info(SPELL)));
+        assertTrue(engine.rules.immunity.stops(engine, caster, boss, engine.catalog.info(SPELL)));
         engine.rules.immunity.putCreature(7, 1 << STUN - 1 | 1 << SNARE - 1, 0);
-        assertTrue(engine.rules.immunity.whole(engine, caster, boss, engine.info(SPELL)));
+        assertTrue(engine.rules.immunity.whole(engine, caster, boss, engine.catalog.info(SPELL)));
     }
 
     @Test
@@ -55,7 +55,7 @@ class SpellImmunityTest {
     }
 
     private void stunAnd(int secondAura) {
-        engine.putTemplate(SPELL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 1, 0, 0, 0, 30f,
+        engine.catalog.putTemplate(SPELL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 1, 0, 0, 0, 30f,
                 0, 0, 0, 5_000, secondAura == 0 ? 0 : SpellEngine.EFFECT_APPLY_AURA, secondAura, 0, 0,
                 0, 0, 0, 0, 0, 0);
     }

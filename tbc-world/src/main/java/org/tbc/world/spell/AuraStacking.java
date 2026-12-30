@@ -6,7 +6,6 @@ import org.tbc.world.content.SkillLineAbility;
 import org.tbc.world.content.SpellBook;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -220,9 +219,9 @@ public final class AuraStacking {
 
     private static List<SpellInfo> amounts(SpellEngine e, Unit caster, int spell) {
         List<SpellInfo> found = new ArrayList<>();
-        List<SpellInfo> extras = e.extraEffectsOf(spell);
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(spell);
         for (int i = 0; i <= (extras == null ? 0 : extras.size()); i++) {
-            SpellInfo sp = i == 0 ? e.info(spell) : extras.get(i - 1);
+            SpellInfo sp = i == 0 ? e.catalog.info(spell) : extras.get(i - 1);
             if (sp != null && sp.aura() != 0) {
                 found.add(caster == null ? sp : SpellMods.valued(e, caster, sp, i));
             }

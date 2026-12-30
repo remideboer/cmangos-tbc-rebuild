@@ -1,5 +1,7 @@
 package org.tbc.world.companion.role;
 
+import org.tbc.world.spell.SpellInfo;
+
 /** Capability tags derived from SpellInfo (no hard-coded spell ids). */
 public enum AbilityTag {
     HEAL,

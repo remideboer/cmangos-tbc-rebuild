@@ -19,7 +19,7 @@ class SpellEngineDestroyAllTotemsTest {
         shaman.totems[1] = 22;
         shaman.totems[2] = 33;
         shaman.totems[3] = 44;
-        SpellEngine.SpellInfo recall = new SpellEngine.SpellInfo(
+        SpellInfo recall = new SpellInfo(
                 36936, SpellEngine.EFFECT_DESTROY_ALL_TOTEMS, 0, 0, 0, 0, 0, 0f);
         eng.apply(shaman, shaman, recall);
         assertEquals(0, shaman.totems[0]);
@@ -34,7 +34,7 @@ class SpellEngineDestroyAllTotemsTest {
         Player shaman = new Player();
         shaman.totems[0] = 11;
         Creature c = new Creature();
-        SpellEngine.SpellInfo recall = new SpellEngine.SpellInfo(
+        SpellInfo recall = new SpellInfo(
                 36936, SpellEngine.EFFECT_DESTROY_ALL_TOTEMS, 0, 0, 0, 0, 0, 0f);
         eng.apply(c, shaman, recall);
         assertEquals(11, shaman.totems[0]);

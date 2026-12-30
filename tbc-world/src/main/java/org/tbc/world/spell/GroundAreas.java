@@ -11,7 +11,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AreaTargets.Point;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.SummonEffects;
 
 import java.util.ArrayList;
@@ -127,10 +126,10 @@ public final class GroundAreas {
 
     /** The patch lies here from now on, and takes effect at once. */
     public void place(SpellEngine e, Unit caster, Unit target, SpellInfo effect, long nowMs) {
-        SpellInfo spell = e.info(effect.id());
+        SpellInfo spell = e.catalog.info(effect.id());
         Row row = rows.get(effect.id());
         Point at = aim != null ? aim : Point.of(target == null || atCaster(effect.id()) ? caster : target);
-        List<SpellInfo> extras = e.extraEffectsOf(effect.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(effect.id());
         int index = extras == null ? 0 : Math.max(0, extras.indexOf(effect) + 1);
         float radius = row == null ? 0f : SpellMods.radius(caster, effect.id(), row.radius()[index]);
         if (spell == null || row == null || e.effectMap == null || nowMs <= 0) {

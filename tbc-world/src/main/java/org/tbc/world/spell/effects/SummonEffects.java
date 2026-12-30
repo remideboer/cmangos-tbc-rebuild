@@ -20,6 +20,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.PetBodies;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellTransmitted;
 import org.tbc.world.spell.SummonProperties;
 
@@ -36,7 +37,7 @@ public final class SummonEffects {
     private SummonEffects() {
     }
 
-    private static void object(SpellEngine e, Unit caster, SpellEngine.SpellInfo sp, int slot, long now) {
+    private static void object(SpellEngine e, Unit caster, SpellInfo sp, int slot, long now) {
         if (caster == null || !e.rules.traps.lay(e, caster, sp, slot, now)) {
             summonObjectSlot(caster, slot, sp.misc());
         }

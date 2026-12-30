@@ -12,13 +12,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS ProcessDispelList: miss_chance += buff caster GetTotalAuraModifier(235).
  */
 class AuraEngineModDispelResistTest {
-    private static final SpellEngine.SpellInfo DISPEL = new SpellEngine.SpellInfo(
+    private static final SpellInfo DISPEL = new SpellInfo(
                 527, SpellEngine.EFFECT_DISPEL, 0, 0, 0, 1, 1, 30f);
     private static final int RESIST_SPELL = 900_235;
-    private static final SpellEngine.SpellInfo RESIST_100 = new SpellEngine.SpellInfo(
+    private static final SpellInfo RESIST_100 = new SpellInfo(
             RESIST_SPELL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DISPEL_RESIST,
             0, 0, 100, 100, 0f, 0);
-    private static final SpellEngine.SpellInfo RESIST_40 = new SpellEngine.SpellInfo(
+    private static final SpellInfo RESIST_40 = new SpellInfo(
             900_236, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DISPEL_RESIST,
             0, 0, 40, 40, 0f, 0);
 
@@ -40,7 +40,7 @@ class AuraEngineModDispelResistTest {
         Player player = new Player();
         player.guid = 1L;
         eng.apply(player, player, RESIST_100);
-        eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
+        eng.apply(player, player, eng.catalog.info(SpellEngine.BATTLE_SHOUT));
         eng.apply(player, player, DISPEL);
         assertTrue(player.hasAura(SpellEngine.BATTLE_SHOUT));
         assertTrue(player.hasAura(RESIST_SPELL));
@@ -51,7 +51,7 @@ class AuraEngineModDispelResistTest {
         SpellEngine eng = new SpellEngine(() -> 0.0);
         Player player = new Player();
         player.guid = 1L;
-        eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
+        eng.apply(player, player, eng.catalog.info(SpellEngine.BATTLE_SHOUT));
         eng.apply(player, player, DISPEL);
         assertFalse(player.hasAura(SpellEngine.BATTLE_SHOUT));
     }
@@ -63,7 +63,7 @@ class AuraEngineModDispelResistTest {
         Player player = new Player();
         player.guid = 1L;
         eng.apply(player, player, RESIST_100);
-        eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
+        eng.apply(player, player, eng.catalog.info(SpellEngine.BATTLE_SHOUT));
         player.auras.set(player.auras.size() - 1, new org.tbc.world.entity.Unit.Aura(
                 SpellEngine.BATTLE_SHOUT, 120_000, 1, 0, 0, 0, 0, 99L));
         eng.apply(player, player, DISPEL);
@@ -77,7 +77,7 @@ class AuraEngineModDispelResistTest {
         Player player = new Player();
         player.guid = 1L;
         eng.apply(player, player, RESIST_40);
-        eng.apply(player, player, eng.info(SpellEngine.BATTLE_SHOUT));
+        eng.apply(player, player, eng.catalog.info(SpellEngine.BATTLE_SHOUT));
         eng.apply(player, player, DISPEL);
         assertFalse(player.hasAura(SpellEngine.BATTLE_SHOUT));
     }
@@ -95,7 +95,7 @@ class AuraEngineModDispelResistTest {
     void applyWhenZeroOrNullShouldNoOp() {
         new AuraEngine().apply(null, RESIST_100);
         Player player = new Player();
-        new AuraEngine().apply(player, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(player, new SpellInfo(
                 900_237, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DISPEL_RESIST,
                 0, 0, 0, 0, 0f, 0));
         assertEquals(0, player.dispelResistBonus());

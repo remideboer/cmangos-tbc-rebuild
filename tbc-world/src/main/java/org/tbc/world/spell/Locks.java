@@ -90,7 +90,7 @@ public final class Locks {
         return required > between.applyAsInt(value - 25, value + 37);
     }
 
-    static boolean opens(SpellEngine.SpellInfo sp) {
+    static boolean opens(SpellInfo sp) {
         return sp != null && (sp.effect() == SpellEngine.EFFECT_OPEN_LOCK
                 || sp.effect() == SpellEngine.EFFECT_OPEN_LOCK_ITEM);
     }
@@ -139,7 +139,7 @@ public final class Locks {
      * @param finishing the cast bar is full: only then a hard lock may resist
      * @return 0, or the reason the client shows
      */
-    int castError(SpellEngine e, Player p, GameMap map, SpellEngine.SpellInfo sp, SpellCastTargets targets,
+    int castError(SpellEngine e, Player p, GameMap map, SpellInfo sp, SpellCastTargets targets,
                   boolean finishing) {
         if (!opens(sp) || locks.isEmpty()) {
             return 0;
@@ -174,7 +174,7 @@ public final class Locks {
     }
 
     /** Spell::CanOpenLock, and the chance that an attempt just within reach fails. */
-    private int fits(Player p, SpellEngine.SpellInfo sp, int lock, boolean byHand, long castItem, boolean finishing) {
+    private int fits(Player p, SpellInfo sp, int lock, boolean byHand, long castItem, boolean finishing) {
         List<Way> ways = locks.get(lock);
         if (ways == null) {
             return SpellEngine.SPELL_FAILED_BAD_TARGETS;

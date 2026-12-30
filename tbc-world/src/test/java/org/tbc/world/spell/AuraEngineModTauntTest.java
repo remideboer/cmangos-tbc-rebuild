@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModTauntTest {
     /** Warrior Taunt 355 aura effect (MOD_TAUNT). */
-    private static final SpellEngine.SpellInfo TAUNT = new SpellEngine.SpellInfo(
+    private static final SpellInfo TAUNT = new SpellInfo(
             355, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_TAUNT, 0, 0, 0, 0, 0f);
 

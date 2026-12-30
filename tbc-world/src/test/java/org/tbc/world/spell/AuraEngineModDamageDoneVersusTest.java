@@ -14,7 +14,7 @@ class AuraEngineModDamageDoneVersusTest {
     /** CREATURE_TYPE_BEAST mask bit 0 → 1. */
     private static final int BEAST_MASK = 1;
 
-    private static final SpellEngine.SpellInfo VERSUS = new SpellEngine.SpellInfo(
+    private static final SpellInfo VERSUS = new SpellInfo(
             999318, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_VERSUS, 0, 0, 40, 40, 0f, BEAST_MASK);
 
@@ -50,10 +50,10 @@ class AuraEngineModDamageDoneVersusTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999319, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
                 0, 0, 0, 0, 0f, BEAST_MASK));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999320, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE_VERSUS,
                 0, 0, 40, 40, 0f, 0));
         assertEquals(0, player.damageDoneVersusBonus(BEAST_MASK));

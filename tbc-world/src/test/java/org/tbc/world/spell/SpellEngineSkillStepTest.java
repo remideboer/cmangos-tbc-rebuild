@@ -20,7 +20,7 @@ class SpellEngineSkillStepTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_SKILL_STEP));
         Player p = new Player();
-        SpellEngine.SpellInfo apprentice = new SpellEngine.SpellInfo(
+        SpellInfo apprentice = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 1, 1, 0f, 164);
         eng.apply(p, p, apprentice);
         assertTrue(p.hasSkill(164));
@@ -30,16 +30,16 @@ class SpellEngineSkillStepTest {
     @Test
     void applySkillStepWhenNonPlayerOrInvalidShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo apprentice = new SpellEngine.SpellInfo(
+        SpellInfo apprentice = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 1, 1, 0f, 164);
         Creature npc = new Creature();
         eng.apply(npc, npc, apprentice);
         Player p = new Player();
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 1, 1, 0f, 0);
         eng.apply(p, p, none);
         assertFalse(p.hasSkill(164));
-        SpellEngine.SpellInfo zeroStep = new SpellEngine.SpellInfo(
+        SpellInfo zeroStep = new SpellInfo(
                 2020, SpellEngine.EFFECT_SKILL_STEP, 0, 0, 0, 0, 0, 0f, 164);
         eng.apply(p, p, zeroStep);
         assertFalse(p.hasSkill(164));

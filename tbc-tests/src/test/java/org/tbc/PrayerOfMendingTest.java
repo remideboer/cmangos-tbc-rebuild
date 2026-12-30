@@ -2,7 +2,6 @@ package org.tbc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.tbc.bdd.WowClientDouble;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Group;
@@ -120,7 +119,7 @@ class PrayerOfMendingTest extends NpcScriptFixture {
     @Test
     void aColdStareHurtsAndMovesOn() {
         Creature hawk = npc(MONSTER, 10);
-        world.spells.apply(hawk, p, world.spells.info(STARE), world.nowMs());
+        world.spells.apply(hawk, p, world.spells.catalog.info(STARE), world.nowMs());
         run(200);
         hurt(p, 1_000);
         assertEquals(400_000 - 1_000 - 70, p.health());
@@ -169,7 +168,7 @@ class PrayerOfMendingTest extends NpcScriptFixture {
     }
 
     private void spell(int id, int effect, int aura, int amount, int trigger, float range) {
-        world.spells.putTemplate(id, effect, aura, 2, 0, amount, amount, range, 0, 0, 0, 30_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 2, 0, amount, amount, range, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, trigger, 0, 0);
     }
 }

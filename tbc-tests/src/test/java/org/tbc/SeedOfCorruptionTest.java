@@ -14,6 +14,7 @@ import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.ProcRules;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CreatureCasts;
 import org.tbc.world.world.World;
@@ -53,9 +54,9 @@ class SeedOfCorruptionTest extends NpcScriptFixture {
     void seeds() {
         seed(SEED);
         seed(NPC_SEED);
-        world.spells.putTemplate(BURST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, DAMAGE, DAMAGE, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BURST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, DAMAGE, DAMAGE, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(NPC_BURST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 1, 1, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(NPC_BURST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         area(BURST, FOES_AT_DEST, 0, 15f, 0);
         area(NPC_BURST, AT_TARGET, FOES_AT_DEST, 15f, 0);
@@ -191,7 +192,7 @@ class SeedOfCorruptionTest extends NpcScriptFixture {
     @Test
     void aTalentWithAPartyBuffReachesTheWholeParty() {
         Player ally = friend();
-        world.spells.putTemplate(RAGE_BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0,
+        world.spells.catalog.putTemplate(RAGE_BUFF, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0,
                 50, 50, 0f, 0, 0, 0, 10_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0);
         area(RAGE_BUFF, PARTY, 0, 20f, 0);
         talent(RAGE_TALENT, RAGE_BUFF, ProcRules.DEAL_SWING);
@@ -205,7 +206,7 @@ class SeedOfCorruptionTest extends NpcScriptFixture {
     /** TP-SL34-440 */
     @Test
     void theSecondTargetOfCleaveSetsOffATalentToo() {
-        world.spells.putTemplate(TALENT_BUFF, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 1, 1, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(TALENT_BUFF, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 1, 1, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         targets(TALENT_BUFF);
         talent(TALENT, TALENT_BUFF, ProcRules.DEAL_ABILITY);
@@ -241,14 +242,14 @@ class SeedOfCorruptionTest extends NpcScriptFixture {
 
     /** One effect ticks, the other holds what the seed can take. */
     private void seed(int id) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, SHADOW, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, SHADOW, 0,
                 TICK, TICK, 100f, 0, 0, 0, 18_000, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY,
                 THRESHOLD, THRESHOLD, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
         targets(id);
     }
 
     private void targets(int id) {
-        SpellEngine.SpellInfo sp = world.spells.info(id);
+        SpellInfo sp = world.spells.catalog.info(id);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
                 new int[] {sp.effect(), id == SEED || id == NPC_SEED ? sp.effect() : 0, 0},
                 new int[] {FOE, FOE, 0}, new int[3]));

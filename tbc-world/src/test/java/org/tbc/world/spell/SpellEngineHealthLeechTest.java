@@ -21,7 +21,7 @@ class SpellEngineHealthLeechTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(80);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(689, SpellEngine.EFFECT_HEALTH_LEECH, 0, 5, 0, 20, 20, 30f);
+        SpellInfo sp = new SpellInfo(689, SpellEngine.EFFECT_HEALTH_LEECH, 0, 5, 0, 20, 20, 30f);
         int dmg = eng.apply(caster, target, sp);
         assertEquals(20, dmg);
         assertEquals(60, target.health());
@@ -37,10 +37,10 @@ class SpellEngineHealthLeechTest {
         Creature dead = new Creature();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(689, SpellEngine.EFFECT_HEALTH_LEECH, 0, 5, 0, 20, 20, 30f);
+        SpellInfo sp = new SpellInfo(689, SpellEngine.EFFECT_HEALTH_LEECH, 0, 5, 0, 20, 20, 30f);
         assertEquals(0, eng.apply(caster, dead, sp));
         assertEquals(40, caster.health());
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(689, SpellEngine.EFFECT_HEALTH_LEECH, 0, 5, 0, 0, 0, 30f);
+        SpellInfo zero = new SpellInfo(689, SpellEngine.EFFECT_HEALTH_LEECH, 0, 5, 0, 0, 0, 30f);
         Creature live = new Creature();
         live.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         live.setHealth(50);

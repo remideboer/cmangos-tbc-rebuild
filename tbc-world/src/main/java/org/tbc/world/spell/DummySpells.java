@@ -10,7 +10,6 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.ClassScripts;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.ItemEffects;
 import org.tbc.world.spell.effects.ThreatEffects;
 
@@ -261,9 +260,9 @@ public final class DummySpells {
         } else if (HOLY_SHOCK.containsKey(id)) {
             int[] pair = HOLY_SHOCK.get(id);
             if (e.rules.friendly(caster, target)) {
-                heal(e, caster, target, e.info(pair[1]), wire);
+                heal(e, caster, target, e.catalog.info(pair[1]), wire);
             } else {
-                hit(e, caster, target, e.info(pair[0]), nowMs, wire);
+                hit(e, caster, target, e.catalog.info(pair[0]), nowMs, wire);
             }
         } else if (HEALTHSTONE.containsKey(id)) {
             ItemEffects.createItem(e, p, healthstoneItem(p, id), 1, 0L, wire::own);
@@ -274,7 +273,7 @@ public final class DummySpells {
         } else if (ItemTricks.handles(id)) {
             ItemTricks.run(e, p, target, sp, nowMs);
         } else if (BERSERKING.contains(id)) {
-            e.rules.enchants.land(e, caster, e.effectMap, caster, e.info(ScriptedAmounts.BERSERKING_HASTE), nowMs, wire::toSet);
+            e.rules.enchants.land(e, caster, e.effectMap, caster, e.catalog.info(ScriptedAmounts.BERSERKING_HASTE), nowMs, wire::toSet);
         } else {
             runSingle(e, caster, p, target, id, nowMs, wire);
         }
@@ -286,12 +285,12 @@ public final class DummySpells {
             case SOUL_LINK -> p.controlledPet().soulLinked = true;
             case CANNIBALIZE -> cannibalize(e, body, p, nowMs, wire);
             case SOULSHATTER -> soulshatter(e, body);
-            case ENRAGE -> e.rules.enchants.land(e, body, e.effectMap, body, e.info(ScriptedAmounts.ENRAGE_ARMOR), nowMs,
+            case ENRAGE -> e.rules.enchants.land(e, body, e.effectMap, body, e.catalog.info(ScriptedAmounts.ENRAGE_ARMOR), nowMs,
                     wire::toSet);
             case RIGHTEOUS_DEFENSE -> righteousDefense(e, body, target, nowMs, wire);
             case SHIV -> shiv(e, body, p, target, nowMs, wire);
             case COLD_SNAP -> clearCooldowns(body, p, wire, s -> s != COLD_SNAP && family(e, s, FAMILY_MAGE)
-                    && e.info(s) != null && (e.info(s).school() & SCHOOL_MASK_FROST) != 0);
+                    && e.catalog.info(s) != null && (e.catalog.info(s).school() & SCHOOL_MASK_FROST) != 0);
             case READINESS -> clearCooldowns(body, p, wire, s -> s != READINESS && family(e, s, FAMILY_HUNTER));
             case PREPARATION -> clearCooldowns(body, p, wire, s -> family(e, s, FAMILY_ROGUE)
                     && (e.rules.of(s).familyFlags() & PREPARATION_FLAGS) != 0);
@@ -307,7 +306,7 @@ public final class DummySpells {
 
     /** WarriorExecute::OnCast, then WarriorExecuteDamage::OnHit empties the rage bar. A miss keeps the rage. */
     private static void execute(SpellEngine e, Unit body, Player p, Unit target, SpellInfo sp, long nowMs, CastWire wire) {
-        int damage = ClassScripts.executeDamage(e.rules.amount(p, e.info(sp.id())), p.rage(), e.rules.of(sp.id()).multiplier());
+        int damage = ClassScripts.executeDamage(e.rules.amount(p, e.catalog.info(sp.id())), p.rage(), e.rules.of(sp.id()).multiplier());
         MeleeAbility.Hit hit = strike(e, body, p, target, new SpellInfo(ClassScripts.SPELL_EXECUTE_DAMAGE,
                 SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, damage, damage, 0f), nowMs, wire);
         if (hit == null) {
@@ -324,7 +323,7 @@ public final class DummySpells {
 
     private static int lifeTapCost(SpellEngine e, Unit body, Player p, SpellInfo sp) {
         int cost = SpellMods.apply(p, sp.id(), SpellModifiers.SPELLMOD_COST,
-                e.rules.amount(p, e.info(sp.id())));
+                e.rules.amount(p, e.catalog.info(sp.id())));
         return Math.max(0, cost + SpellBonusScaling.damageBonus(e, body, null, sp));
     }
 
@@ -345,7 +344,7 @@ public final class DummySpells {
     }
 
     private static void lastStand(SpellEngine e, Unit body, long nowMs, CastWire wire) {
-        SpellInfo aura = e.info(LAST_STAND_AURA);
+        SpellInfo aura = e.catalog.info(LAST_STAND_AURA);
         if (aura == null || body.scriptedAuraAmounts.containsKey(LAST_STAND_AURA)) {
             return;
         }
@@ -378,7 +377,7 @@ public final class DummySpells {
 
     /** Spell::EffectDummy casts the second spell as any other, and that one is a channel. */
     private static void cannibalize(SpellEngine e, Unit body, Player p, long nowMs, CastWire wire) {
-        SpellInfo feast = e.info(CANNIBALIZE_AURA);
+        SpellInfo feast = e.catalog.info(CANNIBALIZE_AURA);
         if (body != p) {
             // CompanionScripts starts the channel of a companion.
             selfAura(e, body, feast, nowMs, wire);
@@ -418,7 +417,7 @@ public final class DummySpells {
     private static void righteousDefense(SpellEngine e, Unit body, Unit friend, long nowMs, CastWire wire) {
         List<Creature> attackers = attackersOf(e.effectMap, friend);
         Collections.shuffle(attackers, ThreadLocalRandom.current());
-        SpellInfo taunt = e.info(RIGHTEOUS_DEFENSE_TAUNT);
+        SpellInfo taunt = e.catalog.info(RIGHTEOUS_DEFENSE_TAUNT);
         for (Creature c : attackers.subList(0, Math.min(RIGHTEOUS_DEFENSE_TARGETS, attackers.size()))) {
             boolean resisted = e.rules.resists.whole(e, body, c, taunt);
             wire.toSet(Opcodes.SMSG_SPELL_GO,
@@ -428,7 +427,7 @@ public final class DummySpells {
                 continue;
             }
             e.apply(body, c, taunt, nowMs);
-            List<SpellInfo> extras = e.extraEffectsOf(RIGHTEOUS_DEFENSE_TAUNT);
+            List<SpellInfo> extras = e.catalog.extraEffectsOf(RIGHTEOUS_DEFENSE_TAUNT);
             if (extras != null) {
                 extras.forEach(x -> e.apply(body, c, x, nowMs));
             }
@@ -443,7 +442,7 @@ public final class DummySpells {
         if (target != null) {
             e.rules.enchants.shiv(e, body, null, target, nowMs, wire::toSet);
         }
-        strike(e, body, p, target, e.info(SHIV_HIT), nowMs, wire);
+        strike(e, body, p, target, e.catalog.info(SHIV_HIT), nowMs, wire);
     }
 
     /** A weapon hit cast by a script. Null when there was nothing to hit. */

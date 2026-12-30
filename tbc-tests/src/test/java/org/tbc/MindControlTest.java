@@ -52,7 +52,7 @@ class MindControlTest extends NpcScriptFixture {
     }
 
     private void channel(int id, int aura) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 32, 0, LIMIT, LIMIT, 100f, 0, 0, 0, LASTS_MS,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 32, 0, LIMIT, LIMIT, 100f, 0, 0, 0, LASTS_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.noteChannel(id, IS_CHANNELED);
         world.spells.rules.channels.put(id, Channels.BY_MOVEMENT, ENEMY);
@@ -272,7 +272,7 @@ class MindControlTest extends NpcScriptFixture {
     /** TP-SL34-782: Eyes of the Beast moves the own pet, which is a pet again afterwards. */
     @Test
     void shouldWalkAsTheOwnPet() {
-        world.spells.putTemplate(SUMMON_IMP, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SUMMON_IMP, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, IMP, 0, 0);
         world.spells.rules.pets.put(IMP, LIMIT, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         p.spells.add(SUMMON_IMP);

@@ -14,7 +14,7 @@ class AuraEngineIgnoreCombatResultTest {
     /** Unit.h MELEE_HIT_DODGE — used as misc in SPELL_AURA_IGNORE_COMBAT_RESULT. */
     private static final int MELEE_HIT_DODGE = 2;
 
-    private static final SpellEngine.SpellInfo IGNORE = new SpellEngine.SpellInfo(
+    private static final SpellInfo IGNORE = new SpellInfo(
             999202, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_IGNORE_COMBAT_RESULT, 0, 0, 1, 1, 0f, MELEE_HIT_DODGE);
 
@@ -50,7 +50,7 @@ class AuraEngineIgnoreCombatResultTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999308, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_IGNORE_COMBAT_RESULT,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.ignoresCombatResult(MELEE_HIT_DODGE));

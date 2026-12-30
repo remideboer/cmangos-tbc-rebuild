@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModFactionReputationGainTest {
     private static final int FACTION_STORMWIND = 72;
 
-    private static final SpellEngine.SpellInfo FACTION_REP = new SpellEngine.SpellInfo(
+    private static final SpellInfo FACTION_REP = new SpellInfo(
             999190, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_FACTION_REPUTATION_GAIN, 0, 0, 25, 25, 0f, FACTION_STORMWIND);
 
@@ -49,10 +49,10 @@ class AuraEngineModFactionReputationGainTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999299, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FACTION_REPUTATION_GAIN,
                 0, 0, 0, 0, 0f, FACTION_STORMWIND));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999300, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FACTION_REPUTATION_GAIN,
                 0, 0, 25, 25, 0f, 0));
         assertEquals(0, player.factionReputationGainBonus(FACTION_STORMWIND));

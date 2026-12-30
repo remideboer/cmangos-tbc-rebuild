@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModPacifyAndSilence → HandleAuraModPacify + HandleAuraModSilence.
  */
 class AuraEngineModPacifySilenceTest {
-    private static final SpellEngine.SpellInfo BLACK_SLEEP = new SpellEngine.SpellInfo(
+    private static final SpellInfo BLACK_SLEEP = new SpellInfo(
             SpellEngine.THE_BLACK_SLEEP, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_PACIFY_SILENCE, 0, 0, 0, 0, 0f);
 

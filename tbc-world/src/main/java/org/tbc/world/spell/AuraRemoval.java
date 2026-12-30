@@ -8,7 +8,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
  * Takes an aura off a unit: its modifiers, its icon, and what depends on it (CMaNGOS RemoveAurasWithInterruptFlags and
@@ -55,13 +54,13 @@ public final class AuraRemoval {
             }
             return;
         }
-        SpellInfo sp = engine.info(spellId);
+        SpellInfo sp = engine.catalog.info(spellId);
         boolean vis = false;
         if (sp != null) {
             engine.auras().unapply(target, DummySpells.appliedRow(target, sp));
             vis = AuraLanding.affectsVisibility(sp);
         }
-        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(spellId);
         if (extras != null) {
             for (SpellInfo e : extras) {
                 engine.auras().unapply(target, e);
@@ -75,7 +74,7 @@ public final class AuraRemoval {
 
     /** The lasting aura a form triggered ends with that form, such as the crit of Moonkin Form. */
     private static void endCompanions(SpellEngine engine, Unit target, int spellId) {
-        List<SpellInfo> extras = isForm(engine, spellId) ? engine.extraEffectsOf(spellId) : null;
+        List<SpellInfo> extras = isForm(engine, spellId) ? engine.catalog.extraEffectsOf(spellId) : null;
         if (extras == null) {
             return;
         }
@@ -97,7 +96,7 @@ public final class AuraRemoval {
         }
         ArrayList<Integer> drop = new ArrayList<>();
         for (Unit.Aura a : target.auras) {
-            int mask = engine.auraInterruptFlags(a.spellId());
+            int mask = engine.catalog.auraInterruptFlags(a.spellId());
             if ((mask & flags) != 0) {
                 drop.add(a.spellId());
             }
@@ -120,8 +119,8 @@ public final class AuraRemoval {
     }
 
     public static boolean isForm(SpellEngine engine, int spellId) {
-        SpellInfo sp = engine.info(spellId);
-        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        SpellInfo sp = engine.catalog.info(spellId);
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(spellId);
         return sp != null && sp.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT
                 || extras != null && extras.stream().anyMatch(e -> e.aura() == AuraEngine.SPELL_AURA_MOD_SHAPESHIFT);
     }
@@ -166,11 +165,11 @@ public final class AuraRemoval {
         if (target == null || send == null || spellId <= 0) {
             return;
         }
-        SpellInfo sp = engine.info(spellId);
+        SpellInfo sp = engine.catalog.info(spellId);
         if (sp != null) {
             AuraStatPackets.send(target, sp, send);
         }
-        List<SpellInfo> extras = engine.extraEffectsOf(spellId);
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(spellId);
         if (extras != null) {
             for (SpellInfo e : extras) {
                 AuraStatPackets.send(target, e, send);

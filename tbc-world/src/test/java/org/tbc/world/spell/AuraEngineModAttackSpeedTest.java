@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModAttackSpeed → ApplyAttackTimePercentMod(BASE_ATTACK) only.
  */
 class AuraEngineModAttackSpeedTest {
-    private static final SpellEngine.SpellInfo ATTACK_SPEED = new SpellEngine.SpellInfo(
+    private static final SpellInfo ATTACK_SPEED = new SpellInfo(
             999009, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACKSPEED, 0, 0, 20, 20, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModAttackSpeedTest {
     void applyWhenAmountZeroShouldLeaveAttackTime() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999010, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKSPEED,
                 0, 0, 0, 0, 0f));
         assertEquals(2000, player.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME));
@@ -56,7 +56,7 @@ class AuraEngineModAttackSpeedTest {
     void applyWhenNegativeAmountShouldLengthenMainhand() {
         AuraEngine auras = new AuraEngine();
         Player player = new Player();
-        SpellEngine.SpellInfo slow = new SpellEngine.SpellInfo(
+        SpellInfo slow = new SpellInfo(
                 999011, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKSPEED,
                 0, 0, -25, -25, 0f);
         auras.apply(player, slow);

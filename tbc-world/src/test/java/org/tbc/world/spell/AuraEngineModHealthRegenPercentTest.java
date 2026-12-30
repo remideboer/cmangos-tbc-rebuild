@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModHealthRegenPercentTest {
     /** +100% OOC spirit health regen. */
-    private static final SpellEngine.SpellInfo REGEN_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo REGEN_PCT = new SpellInfo(
             999191, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_PERCENT, 0, 0, 100, 100, 0f, 0);
 
@@ -71,7 +71,7 @@ class AuraEngineModHealthRegenPercentTest {
         assertEquals(1.0f, dead.healthRegenPctMultiplier(), 0.001f);
 
         Player player = mageAtLowHealth();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999192, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALTH_REGEN_PERCENT,
                 0, 0, 0, 0, 0f, 0));
         assertEquals(1.0f, player.healthRegenPctMultiplier(), 0.001f);

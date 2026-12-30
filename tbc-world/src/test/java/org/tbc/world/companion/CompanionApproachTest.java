@@ -152,7 +152,7 @@ class CompanionApproachTest {
 
     /** The second companion lies wounded beyond the wall, where the enemy is. */
     private void healerWithHiddenFriend() {
-        world.spells.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 10, 1_000, 1_000, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(HEAL, SpellEngine.EFFECT_HEAL, 0, 2, 10, 1_000, 1_000, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0);
         Player second = world.characters.create(ACC.id(), "Fallen", 1, Player.CLASS_WARRIOR, 0, 1, 1, 1, 1, 0, world.objectMgr);
         world.characters.save(second);

@@ -1,7 +1,6 @@
 package org.tbc.world.spell;
 
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.Set;
 

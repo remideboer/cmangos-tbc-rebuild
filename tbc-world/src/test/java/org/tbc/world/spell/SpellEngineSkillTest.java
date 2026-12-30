@@ -21,7 +21,7 @@ class SpellEngineSkillTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_SKILL));
         Player p = new Player();
-        SpellEngine.SpellInfo blacksmithing = new SpellEngine.SpellInfo(
+        SpellInfo blacksmithing = new SpellInfo(
                 2018, SpellEngine.EFFECT_SKILL, 0, 0, 0, 0, 0, 0f, SKILL_BLACKSMITHING);
         assertEquals(0, eng.apply(p, p, blacksmithing));
         assertFalse(p.hasSkill(SKILL_BLACKSMITHING));

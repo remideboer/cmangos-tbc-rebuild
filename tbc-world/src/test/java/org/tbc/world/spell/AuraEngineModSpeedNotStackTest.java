@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseSpeed (same as aura 31/129) → UpdateSpeed.
  */
 class AuraEngineModSpeedNotStackTest {
-    private static final SpellEngine.SpellInfo SPEED_NOT_STACK = new SpellEngine.SpellInfo(
+    private static final SpellInfo SPEED_NOT_STACK = new SpellInfo(
             999171, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPEED_NOT_STACK, 0, 0, 50, 50, 0f);
 
@@ -72,7 +72,7 @@ class AuraEngineModSpeedNotStackTest {
     void applyWhenTargetMissingOrZeroAmountShouldNoOp() {
         new AuraEngine().apply(null, SPEED_NOT_STACK);
         Player p = new Player();
-        new AuraEngine().apply(p, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(p, new SpellInfo(
                 999172, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPEED_NOT_STACK,
                 0, 0, 0, 0, 0f));
         assertEquals(Unit.BASE_RUN_SPEED, p.runSpeed(), 0.001f);

@@ -114,7 +114,7 @@ class SpellResistTest extends NpcScriptFixture {
         assertTrue(p.hasAura(BURN));
         resist(p, FIRE, 350);
         client.clear();
-        PeriodicAuraTicks.tick(world.spells, enemy, p, world.spells.info(BURN), (op, b) -> client.send(op, b));
+        PeriodicAuraTicks.tick(world.spells, enemy, p, world.spells.catalog.info(BURN), (op, b) -> client.send(op, b));
         byte[] log = client.payload(Opcodes.SMSG_PERIODICAURALOG);
         assertEquals(20, org.tbc.bdd.WowClientDouble.u32le(log, log.length - 4));
     }
@@ -174,10 +174,10 @@ class SpellResistTest extends NpcScriptFixture {
         p.adjustSpellHitChance(-200f);
         resist(enemy, FIRE, 350);
         resist(enemy, FROST, 350);
-        world.spells.putTemplate(talent, SpellEngine.EFFECT_APPLY_AURA,
+        world.spells.catalog.putTemplate(talent, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_INCREASES_SPELL_PCT_TO_HIT, 1, 0, 200, 200, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, FIRE, 0, 0);
-        world.spells.apply(p, p, world.spells.info(talent), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(talent), world.nowMs());
         client.castSpell(world, CHILL, 1, enemy.guid);
         assertEquals(RESIST, goMiss(CHILL, enemy.guid), "frost is another school");
         client.clear();
@@ -264,7 +264,7 @@ class SpellResistTest extends NpcScriptFixture {
 
     private void magic(int id, int effect, int aura, int school, int amount, int everyMs, int dispel) {
         p.spells.add(id);
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, everyMs, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {ENEMY, 0, 0}, new int[3]));

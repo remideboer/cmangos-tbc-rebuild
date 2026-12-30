@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModStatTest {
     /** Spell.dbc 1459 effect0: APPLY_AURA, aura 29, misc 3 (intellect), EffectBasePoints+1 = 10. */
-    private static final SpellEngine.SpellInfo ARCANE_INTELLECT = new SpellEngine.SpellInfo(
+    private static final SpellInfo ARCANE_INTELLECT = new SpellInfo(
             1459, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
             0, 0, 10, 10, 0f, 3);
 
@@ -41,7 +41,7 @@ class AuraEngineModStatTest {
         p.applyClasslessCreateStats(20, 100, 20, 20, 20, 20, 20);
         int maxBefore = p.maxHealth();
         // Rank-shaped: +27 stamina (TBC mid ranks); EffectBasePoints+1 style amount.
-        SpellEngine.SpellInfo fort = new SpellEngine.SpellInfo(
+        SpellInfo fort = new SpellInfo(
                 1243, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 27, 27, 0f, 2);
         auras.apply(p, fort);
@@ -58,7 +58,7 @@ class AuraEngineModStatTest {
         Player p = new Player();
         p.applyClasslessCreateStats(20, 100, 20, 20, 20, 20, 20);
         int maxBefore = p.maxHealth();
-        SpellEngine.SpellInfo fort = new SpellEngine.SpellInfo(
+        SpellInfo fort = new SpellInfo(
                 1243, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 27, 27, 0f, 2);
         auras.apply(p, fort);
@@ -83,7 +83,7 @@ class AuraEngineModStatTest {
         AuraEngine auras = new AuraEngine();
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_STAT0, 15);
-        SpellEngine.SpellInfo bad = new SpellEngine.SpellInfo(
+        SpellInfo bad = new SpellInfo(
                 999001, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 5, 5, 0f, 99);
         auras.apply(p, bad);
@@ -97,7 +97,7 @@ class AuraEngineModStatTest {
         for (int i = 0; i < AuraEngine.MAX_STATS; i++) {
             p.setInt(UpdateFields.UNIT_FIELD_STAT0 + i, 10);
         }
-        SpellEngine.SpellInfo all = new SpellEngine.SpellInfo(
+        SpellInfo all = new SpellInfo(
                 999002, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 2, 2, 0f, -1);
         auras.apply(p, all);
@@ -112,7 +112,7 @@ class AuraEngineModStatTest {
         auras.apply(null, ARCANE_INTELLECT);
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_STAT3, 20);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 999003, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, 0, 0, 0f, 3);
         auras.apply(p, zero);
@@ -125,7 +125,7 @@ class AuraEngineModStatTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_STAT0, 20);
         p.setInt(UpdateFields.UNIT_FIELD_NEGSTAT0, 0);
-        SpellEngine.SpellInfo curse = new SpellEngine.SpellInfo(
+        SpellInfo curse = new SpellInfo(
                 999004, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT,
                 0, 0, -5, -5, 0f, 0);
         auras.apply(p, curse);

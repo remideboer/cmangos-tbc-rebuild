@@ -96,7 +96,7 @@ public final class Pet {
     /** Stamina and intellect of its level, without anything on top. */
     public int[] born = new int[2];
     /** The passive spells of its kind and what they are worth, see PetPassives; and the body that has them. */
-    public java.util.Map<Integer, java.util.List<org.tbc.world.spell.SpellEngine.SpellInfo>> passives = java.util.Map.of();
+    public java.util.Map<Integer, java.util.List<org.tbc.world.spell.SpellInfo>> passives = java.util.Map.of();
     public Unit passivesOn;
     /** Soul Link was cast on it; it lasts until another pet comes. */
     public boolean soulLinked;

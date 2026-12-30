@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModDamagePercentTakenTest {
     /** +50% all schools (mask 127). */
-    private static final SpellEngine.SpellInfo TAKEN_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo TAKEN_PCT = new SpellInfo(
             999187, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, 0, 0, 50, 50, 0f, 127);
 
     /** −25% fire only (mask 4). */
-    private static final SpellEngine.SpellInfo FIRE_REDUCE = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIRE_REDUCE = new SpellInfo(
             999188, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN, 0, 0, -25, -25, 0f, 4);
 
@@ -77,11 +77,11 @@ class AuraEngineModDamagePercentTakenTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999189, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                 0, 0, 0, 0, 0f, 127));
         assertEquals(1.0f, player.damageTakenPctMultiplier(127), 0.001f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999190, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(1.0f, player.damageTakenPctMultiplier(127), 0.001f);

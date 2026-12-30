@@ -126,7 +126,7 @@ class SealsTest extends NpcScriptFixture {
     /** TP-SL34-434 */
     @Test
     void vengeanceGrowsToFiveAndItsJudgementCountsThem() {
-        world.spells.putTemplate(HOLY_VENGEANCE, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 2,
+        world.spells.catalog.putTemplate(HOLY_VENGEANCE, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 2,
                 0, 30, 30, 100f, 0, 0, 0, 15_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
         targets(HOLY_VENGEANCE, SpellEngine.EFFECT_APPLY_AURA, FOE);
         world.spells.rules.enchants.putStackLimit(HOLY_VENGEANCE, 5);
@@ -158,9 +158,9 @@ class SealsTest extends NpcScriptFixture {
         int mana = 31930;
         effect(mana, SpellEngine.EFFECT_ENERGIZE, 0, 1, 0, SELF, 0);
         effect(LIGHT, SpellEngine.EFFECT_APPLY_AURA, PROC, 0, 20_000, FOE, 0);
-        world.spells.putTemplate(SEAL_OF_LIGHT, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 2, 100, 0, 0, 0f, 0, 0, 0, 30_000,
+        world.spells.catalog.putTemplate(SEAL_OF_LIGHT, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 2, 100, 0, 0, 0f, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.apply(p, p, world.spells.info(SEAL_OF_LIGHT), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(SEAL_OF_LIGHT), world.nowMs());
         p.setInt(UpdateFields.UNIT_FIELD_POWER1, 200);
         client.castSpell(world, JUDGEMENT, 1, foe.guid);
         int without = p.getInt(UpdateFields.UNIT_FIELD_POWER1);
@@ -175,7 +175,7 @@ class SealsTest extends NpcScriptFixture {
     private void judge(int seal) {
         effect(seal, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 0, 30_000, SELF, 0);
         p.auras.removeIf(a -> a.spellId() == SEAL_OF_LIGHT);
-        world.spells.apply(p, p, world.spells.info(seal), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(seal), world.nowMs());
         client.clear();
         client.castSpell(world, JUDGEMENT, 1, foe.guid);
         run(1_600);
@@ -190,8 +190,8 @@ class SealsTest extends NpcScriptFixture {
         p.spells.addAll(seals);
         for (int first : seals) {
             for (int second : seals) {
-                world.spells.apply(p, p, world.spells.info(first), world.nowMs());
-                world.spells.apply(p, p, world.spells.info(second), world.nowMs());
+                world.spells.apply(p, p, world.spells.catalog.info(first), world.nowMs());
+                world.spells.apply(p, p, world.spells.catalog.info(second), world.nowMs());
                 assertEquals(List.of(second), p.auras.stream().map(Unit.Aura::spellId).filter(Judgement::isSeal).toList(),
                         first + " and then " + second);
             }
@@ -235,7 +235,7 @@ class SealsTest extends NpcScriptFixture {
     private void seal(int id, float chance) {
         effect(id, SpellEngine.EFFECT_APPLY_AURA, DUMMY, 0, 30_000, SELF, 0);
         rule(id, DUMMY, ProcRules.DEAL_SWING, chance);
-        world.spells.apply(p, p, world.spells.info(id), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(id), world.nowMs());
     }
 
     private void debuff(int id, int flags) {
@@ -248,7 +248,7 @@ class SealsTest extends NpcScriptFixture {
     }
 
     private void effect(int id, int effect, int aura, int amount, int lasts, int target, int misc) {
-        world.spells.putTemplate(id, effect, aura, 2, 0, amount, amount, 100f, 0, 0, 0, lasts,
+        world.spells.catalog.putTemplate(id, effect, aura, 2, 0, amount, amount, 100f, 0, 0, 0, lasts,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         targets(id, effect, target);
     }

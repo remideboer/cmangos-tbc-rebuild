@@ -10,6 +10,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.combat.Relations;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 /**
  * What damage does besides hurting: the creature hates the attacker, belongs to whoever hit it first, may turn, and
@@ -168,7 +169,7 @@ public final class ThreatPullService {
         if (p == null || c == null || !c.alive() || damage <= 0) {
             return;
         }
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         attacked(world, p, c, world.combat.threat.of(p, damage, spellId, sp == null ? 1 : sp.school()), spellId);
     }
 
@@ -177,7 +178,7 @@ public final class ThreatPullService {
      * too, without threat of its own.
      */
     public static void onHostileSpell(World world, Player p, Creature c, int spellId) {
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         boolean landed = c.hasAura(spellId) || sp != null && sp.effect() == SpellEngine.EFFECT_PICKPOCKET;
         if (!c.alive() || c.evading || !Relations.canAttackNow(p, c, world.factions)
                 || !world.spells.rules.startsFight(spellId, landed)) {

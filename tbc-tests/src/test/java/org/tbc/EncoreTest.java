@@ -69,7 +69,7 @@ class EncoreTest extends NpcScriptFixture {
         put(HOLY_ENERGY, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 100);
         world.spells.rules.enchants.putStackLimit(HOLY_ENERGY, 20);
         for (int i = 0; i < 7; i++) {
-            world.spells.apply(p, p, world.spells.info(HOLY_ENERGY), world.nowMs());
+            world.spells.apply(p, p, world.spells.catalog.info(HOLY_ENERGY), world.nowMs());
         }
         cast(VESSEL, p.guid);
         assertEquals(1_700, p.health());
@@ -126,13 +126,13 @@ class EncoreTest extends NpcScriptFixture {
     }
 
     private void dot(int id, long flags) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, SHADOW, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, SHADOW, 0,
                 100, 100, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3_000, 0, 0);
         family(id, WARLOCK, flags);
     }
 
     private void put(int id, int effect, int aura, int school, int amount) {
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0,
                 aura == NO_AURA ? 0 : 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

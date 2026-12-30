@@ -10,7 +10,7 @@ import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.PlayerSummons;
 import org.tbc.world.spell.SpellCastPackets;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.effects.UnitEffects;
 
 import java.util.List;
@@ -111,7 +111,7 @@ public final class PlayerGuardians {
     /** The control over an Infernal ends: a new enemy stands where it stood. */
     private static void breaksFree(World world, Player owner, Creature was) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
-        SpellEngine.SpellInfo by = world.spells.info(was.getInt(UpdateFields.UNIT_CREATED_BY_SPELL));
+        SpellInfo by = world.spells.catalog.info(was.getInt(UpdateFields.UNIT_CREATED_BY_SPELL));
         Creature wild = world.objectMgr.spawnCreature(was.entry, map.mapId, was.x, was.y, was.z, was.o, world.scripts);
         wild.temporarySummon = true;
         map.add(wild);
@@ -129,7 +129,7 @@ public final class PlayerGuardians {
         if (!pet.arrived) {
             pet.arrived = true;
             for (int spell : ARRIVES_WITH.getOrDefault(body.entry, List.of())) {
-                if (world.spells.info(spell) != null) {
+                if (world.spells.catalog.info(spell) != null) {
                     world.sendEventAiCast(map, body, body, spell);
                 }
             }
@@ -139,7 +139,7 @@ public final class PlayerGuardians {
         }
         for (Habit habit : HABITS.getOrDefault(body.entry, List.of())) {
             long ready = pet.readyAt.computeIfAbsent(habit.spell, k -> now + habit.firstMs);
-            if (now >= ready && world.spells.info(habit.spell) != null && near(world, body, foe, habit)) {
+            if (now >= ready && world.spells.catalog.info(habit.spell) != null && near(world, body, foe, habit)) {
                 pet.readyAt.put(habit.spell, now + habit.everyMs);
                 cast(world, map, body, habit.within > 0 ? body : foe, habit.spell);
                 return;
@@ -157,7 +157,7 @@ public final class PlayerGuardians {
     }
 
     private static void cast(World world, GameMap map, Creature body, Unit at, int spell) {
-        SpellEngine.SpellInfo sp = world.spells.info(spell);
+        SpellInfo sp = world.spells.catalog.info(spell);
         if (sp.castTimeMs() > 0) {
             CrowdControl.stand(world, map, body);
             body.motion.moveIdle();
@@ -177,7 +177,7 @@ public final class PlayerGuardians {
         var roll = world.spells.missRoll;
         if (roll.getAsDouble() * 100 < SNAKE_POISON_CHANCE) {
             int spell = roll.getAsDouble() * 100 < HALF ? MIND_NUMBING_POISON : CRIPPLING_POISON;
-            if (world.spells.info(spell) != null && near(world, body, foe, new Habit(spell, 0, 0, 0f))) {
+            if (world.spells.catalog.info(spell) != null && near(world, body, foe, new Habit(spell, 0, 0, 0f))) {
                 world.sendEventAiCast(map, body, foe, spell);
             }
         }

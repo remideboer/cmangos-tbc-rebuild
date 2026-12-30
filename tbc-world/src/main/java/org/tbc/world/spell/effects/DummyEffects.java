@@ -7,6 +7,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 /** Effects 3 and 77 — dummy and script. The spells that do something live in {@link DummySpells}. */
 final class DummyEffects {
@@ -19,7 +20,7 @@ final class DummyEffects {
         t.register(EFFECT_SCRIPT, DummyEffects::apply);
     }
 
-    private static int apply(SpellEngine engine, Unit caster, Unit target, SpellEngine.SpellInfo sp, long nowMs) {
+    private static int apply(SpellEngine engine, Unit caster, Unit target, SpellInfo sp, long nowMs) {
         engine.catalogDummy(sp.effect());
         if (Judgement.isJudgement(sp.id())) {
             return Judgement.apply(engine, caster, target, nowMs);

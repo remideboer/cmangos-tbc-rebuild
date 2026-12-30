@@ -56,7 +56,7 @@ class MeleeSheetTest extends NpcScriptFixture {
         float before = p.getFloat(UpdateFields.UNIT_FIELD_MINDAMAGE);
         assertTrue(before > 4f, "attack power counts after login");
         aura(MIGHT, AuraEngine.SPELL_AURA_MOD_STAT, 70, 0);
-        world.spells.apply(p, p, world.spells.info(MIGHT), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(MIGHT), world.nowMs());
         run(100);
         assertEquals(29 + 140, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_ATTACK_POWER));
         float now = Float.intBitsToFloat(client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MINDAMAGE));
@@ -108,9 +108,9 @@ class MeleeSheetTest extends NpcScriptFixture {
     void aShieldCastAgainRightAfterItBrokeStays() {
         Creature foe = striker(60);
         aura(SHIELD, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 50, ALL_SCHOOLS);
-        world.spells.apply(p, p, world.spells.info(SHIELD), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(SHIELD), world.nowMs());
         MeleeHitService.applyCreatureVsPlayer(world, foe, p);
-        world.spells.apply(p, p, world.spells.info(SHIELD), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(SHIELD), world.nowMs());
         run(100);
         assertTrue(p.hasAura(SHIELD));
         assertTrue(shown());
@@ -121,7 +121,7 @@ class MeleeSheetTest extends NpcScriptFixture {
     void manaShieldPaysWithManaAndTheClientSeesIt() {
         Creature foe = striker(30);
         aura(MANA_SHIELD, AuraEngine.SPELL_AURA_MANA_SHIELD, 100, 1);
-        world.spells.apply(p, p, world.spells.info(MANA_SHIELD), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(MANA_SHIELD), world.nowMs());
         p.powerType = 0;
         p.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 500);
         p.setPower(500);
@@ -136,7 +136,7 @@ class MeleeSheetTest extends NpcScriptFixture {
     void anEnemyShieldTakesTheSwingOfThePlayer() {
         Creature foe = npc(MONSTER, 2);
         aura(SHIELD, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 5_000, ALL_SCHOOLS);
-        world.spells.apply(foe, foe, world.spells.info(SHIELD), world.nowMs());
+        world.spells.apply(foe, foe, world.spells.catalog.info(SHIELD), world.nowMs());
         MeleeHitService.applyPlayerVsCreature(world, p, foe, false);
         assertEquals(HEALTH, foe.health());
         assertTrue(swing().get(1) > 0);
@@ -153,7 +153,7 @@ class MeleeSheetTest extends NpcScriptFixture {
     }
 
     private void aura(int id, int aura, int amount, int misc) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         p.spells.add(id);
     }

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS same HandleAuraModIncreaseHealth as aura 34 (TOTAL_VALUE on UNIT_MOD_HEALTH).
  */
 class AuraEngineModIncreaseHealth2Test {
-    private static final SpellEngine.SpellInfo HEALTH_2 = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEALTH_2 = new SpellInfo(
             999250, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH_2,
             0, 0, 50, 50, 0f);
 
@@ -48,7 +48,7 @@ class AuraEngineModIncreaseHealth2Test {
         new AuraEngine().apply(null, HEALTH_2);
         Creature mob = new Creature();
         mob.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
-        new AuraEngine().apply(mob, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(mob, new SpellInfo(
                 999251, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH_2,
                 0, 0, 0, 0, 0f));
         assertEquals(100, mob.maxHealth());

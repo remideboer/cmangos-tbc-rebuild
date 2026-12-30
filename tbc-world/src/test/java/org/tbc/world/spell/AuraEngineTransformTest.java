@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineTransformTest {
     /** Polymorph-style: amount is resolved display id (sheep 856); misc = creature entry. */
-    private static final SpellEngine.SpellInfo SHEEP = new SpellEngine.SpellInfo(
+    private static final SpellInfo SHEEP = new SpellInfo(
             118, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_TRANSFORM, 0, 0, 856, 856, 0f, 1280);
 
@@ -40,7 +40,7 @@ class AuraEngineTransformTest {
         Player player = new Player();
         player.setHealth(100);
         player.setInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID, 49);
-        eng.apply(player, player, new SpellEngine.SpellInfo(118, SpellEngine.EFFECT_APPLY_AURA,
+        eng.apply(player, player, new SpellInfo(118, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_TRANSFORM, 0, 0, 1, 1, 0f, 16_372));
         assertEquals(856, player.getInt(UpdateFields.UNIT_FIELD_DISPLAYID));
     }
@@ -64,7 +64,7 @@ class AuraEngineTransformTest {
         player.setHealth(100);
         player.setInt(UpdateFields.UNIT_FIELD_NATIVEDISPLAYID, 49);
         player.setInt(UpdateFields.UNIT_FIELD_DISPLAYID, 49);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 119, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRANSFORM,
                 0, 0, 0, 0, 0f, 1280));
         assertEquals(49, player.getInt(UpdateFields.UNIT_FIELD_DISPLAYID));

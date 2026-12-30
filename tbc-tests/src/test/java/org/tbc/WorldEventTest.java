@@ -55,7 +55,7 @@ class WorldEventTest extends NpcScriptFixture {
         creature(GUARD, 5_446);
         creature(GUEST, 5_447);
         creature(FESTIVE_GUARD, 5_448);
-        world.spells.putTemplate(HAT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 5, 5, 100f,
+        world.spells.catalog.putTemplate(HAT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 5, 5, 100f,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.noteDuration(HAT, 21);
         Spawn guard = spawn(GUARD_GUID, GUARD, 5);

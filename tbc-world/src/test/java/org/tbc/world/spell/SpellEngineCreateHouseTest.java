@@ -18,7 +18,7 @@ class SpellEngineCreateHouseTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_CREATE_HOUSE));
         Player p = new Player();
-        SpellEngine.SpellInfo createHouse = new SpellEngine.SpellInfo(
+        SpellInfo createHouse = new SpellInfo(
                 6757, SpellEngine.EFFECT_CREATE_HOUSE, 0, 0, 0, 0, 0, 0f, 20668);
         assertEquals(0, eng.apply(p, p, createHouse));
         assertNull(p.lastWildObject());

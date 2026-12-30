@@ -20,7 +20,7 @@ class SpellEngineEvadeTest {
         Creature c = new Creature();
         c.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         c.setHealth(100);
-        SpellEngine.SpellInfo evade = new SpellEngine.SpellInfo(
+        SpellInfo evade = new SpellInfo(
                 108, SpellEngine.EFFECT_EVADE, 0, 0, 0, 0, 0, 0f, 90);
         assertEquals(0, eng.apply(c, c, evade));
         assertEquals(100, c.health());

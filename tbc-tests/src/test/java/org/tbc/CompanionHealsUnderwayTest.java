@@ -204,7 +204,7 @@ class CompanionHealsUnderwayTest extends NpcScriptFixture {
     }
 
     private void heal(int id, float range) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_HEAL, 0, 2, COST, HEAL, HEAL,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_HEAL, 0, 2, COST, HEAL, HEAL,
                 range, CAST_MS, 0, 5_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 }

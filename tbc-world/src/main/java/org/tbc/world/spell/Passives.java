@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -193,9 +192,9 @@ public final class Passives {
         boolean known = p.spells.contains(spell) || Forms.passives(p).contains(spell);
         List<SpellInfo> all = new ArrayList<>();
         Row row = rows.get(spell);
-        List<SpellInfo> extras = Objects.requireNonNullElse(e.extraEffectsOf(spell), List.of());
+        List<SpellInfo> extras = Objects.requireNonNullElse(e.catalog.extraEffectsOf(spell), List.of());
         for (int i = 0; i <= extras.size(); i++) {
-            SpellInfo sp = i == 0 ? e.info(spell) : extras.get(i - 1);
+            SpellInfo sp = i == 0 ? e.catalog.info(spell) : extras.get(i - 1);
             if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AURA || !KINDS.contains(sp.aura())
                     || !known && EquipSpells.SUMMED.contains(sp.aura())) {
                 continue;

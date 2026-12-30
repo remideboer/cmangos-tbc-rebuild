@@ -15,7 +15,7 @@ class AuraEngineForceReactionTest {
     /** SharedDefines REP_FRIENDLY = 4. */
     private static final int REP_FRIENDLY = 4;
 
-    private static final SpellEngine.SpellInfo FORCE_SW = new SpellEngine.SpellInfo(
+    private static final SpellInfo FORCE_SW = new SpellInfo(
             999282, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_FORCE_REACTION, 0, 0, REP_FRIENDLY, REP_FRIENDLY, 0f,
             ReputationMgr.FACTION_STORMWIND);
@@ -51,7 +51,7 @@ class AuraEngineForceReactionTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999283, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FORCE_REACTION,
                 0, 0, REP_FRIENDLY, REP_FRIENDLY, 0f, 0));
         assertEquals(-1, player.reputations.forcedReactionRank(ReputationMgr.FACTION_STORMWIND));

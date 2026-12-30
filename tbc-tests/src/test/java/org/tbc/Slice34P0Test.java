@@ -71,7 +71,7 @@ class Slice34P0Test {
     @Test
     void tpSl34ExecuteHighestRankUsesItsOwnMultiplier() {
         Creature c = target(100_000, 10_000);
-        world.spells.putTemplate(25236, DUMMY, 0, 1, 150, 925, 925, 5f, 0, 1500, 0, 0,
+        world.spells.catalog.putTemplate(25236, DUMMY, 0, 1, 150, 925, 925, 5f, 0, 1500, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, RAGE);
         world.spells.rules.put(25236, new SpellRules.Row(4, 0x20000000L, 2, 2.1f, 0f, 70, 0));
         learn(25236);
@@ -99,7 +99,7 @@ class Slice34P0Test {
     @Test
     void tpSl34TargetDroppingBelowTwentyPercentShouldSendAuraState() {
         Creature c = target(1_000, 1_000);
-        world.spells.putTemplate(99_001, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 700, 700, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(99_001, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 700, 700, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         learn(99_001);
         client.clear();
@@ -175,7 +175,7 @@ class Slice34P0Test {
     /** TP-SL34-009: Charge rank 1 generates 9 rage. */
     @Test
     void tpSl34ChargeGeneratesRage() {
-        world.spells.putTemplate(100, SpellEngine.EFFECT_CHARGE, 0, 1, 0, 1, 1, 25f, 0, 0, 15_000, 0,
+        world.spells.catalog.putTemplate(100, SpellEngine.EFFECT_CHARGE, 0, 1, 0, 1, 1, 25f, 0, 0, 15_000, 0,
                 DUMMY, 0, 90, 90, 0, 0, 0, 0, 0, 0);
         learn(100);
         p.setRage(0);
@@ -189,7 +189,7 @@ class Slice34P0Test {
     @Test
     void tpSl34LastStandAddsThirtyPercentUntilItExpires() {
         script(12975, DUMMY, 1, 1, 0);
-        world.spells.putTemplate(12976, SpellEngine.EFFECT_APPLY_AURA, 34, 1, 0, 1, 1, 0f, 0, 0, 0, 20_000,
+        world.spells.catalog.putTemplate(12976, SpellEngine.EFFECT_APPLY_AURA, 34, 1, 0, 1, 1, 0f, 0, 0, 0, 20_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         learn(12975);
         pools(1_000, 400, 0, 0);
@@ -271,7 +271,7 @@ class Slice34P0Test {
     void tpSl34ShivHitsWithTheOffhandAndAddsAComboPoint() {
         Creature c = target(5_000, 5_000);
         script(5938, DUMMY, 1, 1, 0);
-        world.spells.putTemplate(5940, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 1, 0, 1, 1, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(5940, SpellEngine.EFFECT_ADD_COMBO_POINTS, 0, 1, 0, 1, 1, 5f, 0, 0, 0, 0,
                 SpellEngine.EFFECT_NORMALIZED_WEAPON_DMG, 0, 1, 1, 0, 0, 0, 0, 0, 0);
         world.spells.rules.putAbility(5940, new SpellRules.Ability(true, 0x240010, 0, 0, 0x1000200, 6, 0, false));
         learn(5938);
@@ -335,7 +335,7 @@ class Slice34P0Test {
     @Test
     void tpSl34CannibalizeNeedsACorpse() {
         script(20577, DUMMY, 1, 1, 0);
-        world.spells.putTemplate(20578, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(20578, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         learn(20577);
         world.objectMgr.creatures.put(6, new CreatureTemplate(6, "Kobold Vermin", 1, 7, 42, 1, 0, "", "", 0,
@@ -374,10 +374,10 @@ class Slice34P0Test {
         assertCannibalizeOver();
 
         cannibalize();
-        world.spells.putTemplate(99_900, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 1, 1, 30f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(99_900, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 1, 1, 30f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         c.setHealth(10);
-        world.spells.apply(c, p, world.spells.info(99_900), world.nowMs());
+        world.spells.apply(c, p, world.spells.catalog.info(99_900), world.nowMs());
         assertCannibalizeOver();
     }
 
@@ -387,7 +387,7 @@ class Slice34P0Test {
 
     private Creature cannibalize() {
         script(20577, DUMMY, 1, 1, 0);
-        world.spells.putTemplate(20578, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(20578, SpellEngine.EFFECT_APPLY_AURA, 20, 1, 0, 7, 7, 0f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2_000, 0, 0);
         world.spells.rules.noteChannel(20578, 0x40);
         world.spells.rules.channels.put(20578, 0x3C0E, 1);
@@ -463,7 +463,7 @@ class Slice34P0Test {
     }
 
     private void script(int id, int effect, int school, int amount, int recoveryMs) {
-        world.spells.putTemplate(id, effect, 0, school, 0, amount, amount, 0f, 0, 0, recoveryMs, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, school, 0, amount, amount, 0f, 0, 0, recoveryMs, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

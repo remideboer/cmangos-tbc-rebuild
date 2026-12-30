@@ -281,7 +281,7 @@ class CompanionHealerPlaceTest extends NpcScriptFixture {
     }
 
     private void template(int id, int effect, int amount, float range, int castMs) {
-        world.spells.putTemplate(id, effect, 0, 2, 10, amount, amount, range, castMs, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 2, 10, amount, amount, range, castMs, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0);
     }
 }

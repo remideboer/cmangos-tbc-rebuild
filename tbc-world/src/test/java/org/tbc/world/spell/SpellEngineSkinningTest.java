@@ -28,7 +28,7 @@ class SpellEngineSkinningTest {
         corpse.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         corpse.setHealth(0);
         corpse.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
-        SpellEngine.SpellInfo skin = new SpellEngine.SpellInfo(
+        SpellInfo skin = new SpellInfo(
                 8613, SpellEngine.EFFECT_SKINNING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, corpse, skin);
         assertEquals(0, corpse.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE);
@@ -84,7 +84,7 @@ class SpellEngineSkinningTest {
         Player caster = new Player();
         Player other = new Player();
         other.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
-        SpellEngine.SpellInfo skin = new SpellEngine.SpellInfo(
+        SpellInfo skin = new SpellInfo(
                 8613, SpellEngine.EFFECT_SKINNING, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, other, skin);
         assertEquals(Unit.UNIT_FLAG_SKINNABLE, other.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_SKINNABLE);

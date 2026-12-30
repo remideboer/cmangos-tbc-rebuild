@@ -335,7 +335,7 @@ class RaidTest extends NpcScriptFixture {
         command(".companion", "raid", "on");
         ALTS.forEach(name -> command(".companion", "summon", name));
         IntStream.range(0, 9).forEach(slot -> body(slot).relocate(p.x + 1, p.y, p.z, 0));
-        world.spells.apply(p, p, world.spells.info(SpellEngine.DEVOTION_AURA), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(SpellEngine.DEVOTION_AURA), world.nowMs());
         run(1_000);
         assertEquals(List.of(0, 1, 2, 3), with(p));
 
@@ -343,7 +343,7 @@ class RaidTest extends NpcScriptFixture {
         p.auras.clear();
         run(1_000);
         assertEquals(List.of(), with(p));
-        world.spells.apply(paladin, paladin, world.spells.info(SpellEngine.DEVOTION_AURA), world.nowMs());
+        world.spells.apply(paladin, paladin, world.spells.catalog.info(SpellEngine.DEVOTION_AURA), world.nowMs());
         run(1_000);
         assertEquals(List.of(4, 5, 6, 7, 8), with(paladin));
         assertFalse(p.hasAura(SpellEngine.DEVOTION_AURA));

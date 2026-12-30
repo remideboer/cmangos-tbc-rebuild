@@ -23,7 +23,7 @@ class SpellEngineSummonPetTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_SUMMON_PET));
         Player lock = new Player();
         lock.clazz = Player.CLASS_WARLOCK;
-        SpellEngine.SpellInfo imp = new SpellEngine.SpellInfo(
+        SpellInfo imp = new SpellInfo(
                 688, SpellEngine.EFFECT_SUMMON_PET, 0, 0, 0, 0, 0, 0f, 416);
         eng.apply(lock, lock, imp);
         assertNotNull(lock.pet);
@@ -36,7 +36,7 @@ class SpellEngineSummonPetTest {
         SpellEngine eng = new SpellEngine();
         Player hunter = new Player();
         hunter.clazz = Player.CLASS_HUNTER;
-        SpellEngine.SpellInfo call = new SpellEngine.SpellInfo(
+        SpellInfo call = new SpellInfo(
                 883, SpellEngine.EFFECT_SUMMON_PET, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(hunter, hunter, call);
         assertNull(hunter.pet);
@@ -51,7 +51,7 @@ class SpellEngineSummonPetTest {
         assertTrue(hunter.pet.summoned);
         Player lock = new Player();
         lock.clazz = Player.CLASS_WARLOCK;
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 688, SpellEngine.EFFECT_SUMMON_PET, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(lock, lock, none);
         assertNull(lock.pet);

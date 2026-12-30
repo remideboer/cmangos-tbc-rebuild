@@ -12,7 +12,6 @@ import org.tbc.world.content.GameObjectTemplate;
 import org.tbc.world.content.Spawn;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.GameObject;
-import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
@@ -213,7 +212,7 @@ class ShadowfangKeepInstanceTest {
     /** TP-SL10-034 */
     @Test
     void voidwalkerWhenAFriendIsHurtShouldGiveItsOwnHealth() {
-        world.spells.putTemplate(7154, SpellEngine.EFFECT_HEAL, 0, 5, 0, 300, 300, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(7154, SpellEngine.EFFECT_HEAL, 0, 5, 0, 300, 300, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         npc(160, 4627, WORGEN, "mob_arugal_voidwalker", 6);
         npc(161, 4627, WORGEN, "mob_arugal_voidwalker", 7);
@@ -386,7 +385,7 @@ class ShadowfangKeepInstanceTest {
     @Test
     void creatureWhenSummoningACompanionShouldBringAnEnemyAndNoPet() {
         world.objectMgr.creatures.put(3872, new CreatureTemplate(3872, "Captain", 100, FRIENDLY, 70, 3, 0, "", "", 0));
-        world.spells.putTemplate(99_056, SpellEngine.EFFECT_SUMMON_PET, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(99_056, SpellEngine.EFFECT_SUMMON_PET, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3872, 0, 0);
         enter();
         int before = all(3872).size();
@@ -403,7 +402,7 @@ class ShadowfangKeepInstanceTest {
     private Creature arugalFight() {
         spell(VOID_BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 5, 30f, 1_000, 0, 0);
         spell(THUNDERSHOCK, SpellEngine.EFFECT_APPLY_AURA, 12, 0, 0f, 0, 2_000, 0);
-        world.spells.putTemplate(CURSE, SpellEngine.EFFECT_APPLY_AURA, 6, 5, 0, 0, 0, 30f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(CURSE, SpellEngine.EFFECT_APPLY_AURA, 6, 5, 0, 0, 0, 30f, 0, 0, 0, 10_000,
                 SpellEngine.EFFECT_APPLY_AURA, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7079, 0);
         for (int i = 0; i < SHADOW_PORT.length; i++) {
             spell(SHADOW_PORT[i], SpellEngine.EFFECT_TELEPORT_UNITS, 0, 0, 0f, 0, 0, 0);
@@ -448,7 +447,7 @@ class ShadowfangKeepInstanceTest {
     }
 
     private void spell(int id, int effect, int aura, int points, float range, int castMs, int durationMs, int misc) {
-        world.spells.putTemplate(id, effect, aura, 5, 0, points, points, range, castMs, 0, 0, durationMs,
+        world.spells.catalog.putTemplate(id, effect, aura, 5, 0, points, points, range, castMs, 0, 0, durationMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
     }
 

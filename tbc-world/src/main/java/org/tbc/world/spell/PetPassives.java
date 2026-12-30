@@ -8,7 +8,6 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.DbcFile;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -99,10 +98,10 @@ public final class PetPassives {
         Map<Integer, List<SpellInfo>> due = new TreeMap<>();
         for (int spell : of(e, body.entry)) {
             List<SpellInfo> effects = new ArrayList<>();
-            if (e.info(spell) != null) {
-                effects.add(SpellMods.valued(e, owner, e.info(spell), 0));
+            if (e.catalog.info(spell) != null) {
+                effects.add(SpellMods.valued(e, owner, e.catalog.info(spell), 0));
             }
-            List<SpellInfo> more = e.extraEffectsOf(spell);
+            List<SpellInfo> more = e.catalog.extraEffectsOf(spell);
             for (int i = 0; more != null && i < more.size(); i++) {
                 effects.add(SpellMods.valued(e, owner, more.get(i), i + 1));
             }
@@ -133,13 +132,13 @@ public final class PetPassives {
         Set<Integer> has = of(e, body.entry);
         if (answers(e, owner, has, INSPIRATION, INSPIRED)) {
             // Its amount comes from the talent too, by way of the caster.
-            e.rules.enchants.spread(e, owner, map, owner, e.info(INSPIRED), nowMs, Procs.wire(owner));
+            e.rules.enchants.spread(e, owner, map, owner, e.catalog.info(INSPIRED), nowMs, Procs.wire(owner));
         }
         return answers(e, owner, has, FRENZY, FRENZIED) ? FRENZIED : 0;
     }
 
     private static boolean answers(SpellEngine e, Player owner, Set<Integer> has, int passive, int with) {
-        int chance = !has.contains(passive) || e.info(with) == null ? 0
+        int chance = !has.contains(passive) || e.catalog.info(with) == null ? 0
                 : SpellMods.apply(owner, passive, SpellModifiers.SPELLMOD_CHANCE_OF_SUCCESS, 0);
         return chance >= 100 || chance > 0 && e.missRoll.getAsDouble() * 100 < chance;
     }

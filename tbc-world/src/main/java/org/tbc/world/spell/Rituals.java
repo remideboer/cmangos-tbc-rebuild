@@ -13,7 +13,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.TriggerEffects;
 import org.tbc.world.world.Broadcaster;
 
@@ -112,7 +111,7 @@ public final class Rituals {
 
     /** Spell::EffectTriggerRitualOfSummoning: the second spell is a cast of its own, with the channel that comes with it. */
     public int second(SpellEngine e, Unit caster, Unit target, SpellInfo by, long nowMs) {
-        SpellInfo portal = e.info(by.misc());
+        SpellInfo portal = e.catalog.info(by.misc());
         return portal != null && caster instanceof Player && dataOf(e, portal.misc()) != null
                 ? e.rules.triggered.cast(e, caster, caster, portal, nowMs)
                 : TriggerEffects.triggerRitualOfSummoning(e, caster, target, by.misc());
@@ -185,7 +184,7 @@ public final class Rituals {
 
     /** What a helper channels: the spell of the object, or that of the leader. */
     private static SpellInfo pose(SpellEngine e, Ritual ritual) {
-        SpellInfo own = e.info(ritual.data[POSE]);
+        SpellInfo own = e.catalog.info(ritual.data[POSE]);
         return own == null ? ritual.spell : own;
     }
 
@@ -223,7 +222,7 @@ public final class Rituals {
             e.cancelChannel(p, p.session == null ? null : p.session::send);
         }
         Player leader = ritual.leader;
-        SpellInfo work = e.info(ritual.data[SPELL]);
+        SpellInfo work = e.catalog.info(ritual.data[SPELL]);
         Player whom = work != null && work.effect() == SpellEngine.EFFECT_SUMMON_PLAYER
                 ? selected(leader, ritual.subject) : leader;
         if (work != null && whom != null) {

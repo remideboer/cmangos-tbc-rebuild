@@ -30,7 +30,7 @@ class SpellEngineSkinPlayerCorpseTest {
         corpse.guid = 9001;
         corpse.ownerGuid = victim.guid;
         victim.corpse = corpse;
-        SpellEngine.SpellInfo skin = new SpellEngine.SpellInfo(
+        SpellInfo skin = new SpellInfo(
                 22027, SpellEngine.EFFECT_SKIN_PLAYER_CORPSE, 0, 0, 0, 0, 0, 0f);
         eng.apply(looter, victim, skin);
         assertEquals(Corpse.CORPSE_BONES, corpse.corpseType);
@@ -56,7 +56,7 @@ class SpellEngineSkinPlayerCorpseTest {
         Corpse corpse = new Corpse();
         corpse.guid = 3;
         continent.corpse = corpse;
-        SpellEngine.SpellInfo skin = new SpellEngine.SpellInfo(
+        SpellInfo skin = new SpellInfo(
                 22027, SpellEngine.EFFECT_SKIN_PLAYER_CORPSE, 0, 0, 0, 0, 0, 0f);
         eng.apply(looter, continent, skin);
         assertEquals(Corpse.CORPSE_RESURRECTABLE_PVE, corpse.corpseType);

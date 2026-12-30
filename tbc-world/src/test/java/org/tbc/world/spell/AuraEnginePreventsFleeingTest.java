@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandlePreventFleeing → clear fleeing while MOD_FEAR remains; restore on unapply.
  */
 class AuraEnginePreventsFleeingTest {
-    private static final SpellEngine.SpellInfo FEAR = new SpellEngine.SpellInfo(
+    private static final SpellInfo FEAR = new SpellInfo(
             SpellEngine.SPELL_FEAR, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FEAR,
             5, 0, 0, 0, 0f);
-    private static final SpellEngine.SpellInfo PREVENTS = new SpellEngine.SpellInfo(
+    private static final SpellInfo PREVENTS = new SpellInfo(
             999092, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PREVENTS_FLEEING, 0, 0, 0, 0, 0f);
 

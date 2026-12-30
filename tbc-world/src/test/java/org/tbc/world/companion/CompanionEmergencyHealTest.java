@@ -6,6 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Context pack companion-spell-classification: an emergency heal below the threshold, never a top-off.
  */
 class CompanionEmergencyHealTest {
-    private static final SpellEngine.SpellInfo GIFT = new SpellEngine.SpellInfo(28880,
+    private static final SpellInfo GIFT = new SpellInfo(28880,
             SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 0, 10, 10, 40f, 0, 0,
             0, 1_500, 180_000, 15_000, 3_000, 0, 0, 0, 0f, 0f, 0, 0);
 
@@ -70,7 +71,7 @@ class CompanionEmergencyHealTest {
 
     @Test
     void decideEmergencyWhenCostCannotBePaidShouldSkip() {
-        SpellEngine.SpellInfo costly = new SpellEngine.SpellInfo(28880, SpellEngine.EFFECT_APPLY_AURA,
+        SpellInfo costly = new SpellInfo(28880, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_HEAL, 2, 50, 10, 10, 40f, 0, 0,
                 0, 1_500, 180_000, 15_000, 3_000, 0, 0, 0, 0f, 0f, 0, 0);
         Creature body = unit(1L, 100, 100);

@@ -16,11 +16,11 @@ class AuraEngineModResistanceExclusiveTest {
     private static final int FIRE_MASK = 4;
     private static final int FIRE_SCHOOL = 2;
 
-    private static final SpellEngine.SpellInfo EXCL_30 = new SpellEngine.SpellInfo(
+    private static final SpellInfo EXCL_30 = new SpellInfo(
             999287, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, 0, 0, 30, 30, 0f, FIRE_MASK);
 
-    private static final SpellEngine.SpellInfo EXCL_20 = new SpellEngine.SpellInfo(
+    private static final SpellInfo EXCL_20 = new SpellInfo(
             999288, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE, 0, 0, 20, 20, 0f, FIRE_MASK);
 
@@ -70,10 +70,10 @@ class AuraEngineModResistanceExclusiveTest {
         Player player = new Player();
         player.setHealth(100);
         int base = player.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + FIRE_SCHOOL);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999289, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE,
                 0, 0, 0, 0, 0f, FIRE_MASK));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999290, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE_EXCLUSIVE,
                 0, 0, 30, 30, 0f, 0));
         assertEquals(base, player.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + FIRE_SCHOOL));

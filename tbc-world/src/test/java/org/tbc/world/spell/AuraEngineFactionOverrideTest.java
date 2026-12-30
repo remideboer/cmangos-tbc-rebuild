@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineFactionOverrideTest {
     /** Seeded monster template 14. */
-    private static final SpellEngine.SpellInfo OVERRIDE_14 = new SpellEngine.SpellInfo(
+    private static final SpellInfo OVERRIDE_14 = new SpellInfo(
             999243, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FACTION_OVERRIDE,
             0, 0, 0, 0, 0f, 14);
 
@@ -71,11 +71,11 @@ class AuraEngineFactionOverrideTest {
         Player player = new Player();
         player.faction = 1;
         player.setInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE, 1);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999244, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FACTION_OVERRIDE,
                 0, 0, 0, 0, 0f, 0));
         assertEquals(1, player.getInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999245, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FACTION_OVERRIDE,
                 0, 0, 0, 0, 0f, 999999));
         assertEquals(1, player.getInt(UpdateFields.UNIT_FIELD_FACTIONTEMPLATE));
@@ -110,7 +110,7 @@ class AuraEngineFactionOverrideTest {
         assertTrue(player.attackers().contains(mob));
         assertTrue(mob.threatManager.contains(player.guid));
 
-        SpellEngine.SpellInfo override25 = new SpellEngine.SpellInfo(
+        SpellInfo override25 = new SpellInfo(
                 999246, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FACTION_OVERRIDE,
                 0, 0, 0, 0, 0f, 25);
         eng.apply(player, player, override25);

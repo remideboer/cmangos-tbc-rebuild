@@ -8,7 +8,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 /**
  * A creature in combat that carries UNIT_FLAG_FLEEING runs around in fright and does not fight: by a fear spell, or
@@ -28,7 +28,7 @@ public final class Fleeing {
             return false;
         }
         for (Unit.Aura aura : c.auras) {
-            SpellEngine.SpellInfo sp = world.spells.info(aura.spellId());
+            SpellInfo sp = world.spells.catalog.info(aura.spellId());
             if (sp != null && sp.aura() == AuraEngine.SPELL_AURA_PREVENTS_FLEEING) {
                 return false;
             }

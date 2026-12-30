@@ -91,7 +91,7 @@ class LockTest extends NpcScriptFixture {
 
     /** A spell that opens locks of one type. */
     private void opener(int id, int effect, int lockType, int castMs) {
-        world.spells.putTemplate(id, effect, 0, 0, 0, 0, 0, 5f, castMs, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, 0, 0, 0, 0, 0, 5f, castMs, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, lockType, 0, 0);
     }
 

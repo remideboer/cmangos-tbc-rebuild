@@ -292,7 +292,7 @@ public final class NpcApi {
     }
 
     private int spell(String method, int id) {
-        if (world.spells.info(id) == null) {
+        if (world.spells.catalog.info(id) == null) {
             throw new ScriptFault(method + ": there is no spell " + id);
         }
         return id;

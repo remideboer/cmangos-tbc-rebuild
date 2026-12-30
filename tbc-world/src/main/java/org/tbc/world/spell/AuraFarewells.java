@@ -5,7 +5,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 
 import java.util.List;
@@ -54,12 +53,12 @@ public final class AuraFarewells {
         if (last) {
             lapsed(e, map, target, aura);
         }
-        SpellInfo blow = e.info(BACKLASH);
+        SpellInfo blow = e.catalog.info(BACKLASH);
         if (row.family() != WARLOCK || (row.familyFlags() & UNSTABLE_AFFLICTION) == 0 || blow == null) {
             return;
         }
         SpellInfo strike = TriggeredSpells.exactly(blow,
-                TriggeredSpells.worth(e.info(aura.spellId())) * BACKLASH_TICKS);
+                TriggeredSpells.worth(e.catalog.info(aura.spellId())) * BACKLASH_TICKS);
         if (dispeller instanceof Player p && map != null) {
             SpellCastFinish.triggered(e, p, map, p, strike, SpellCastTargets.unit(p.guid), nowMs);
         } else {
@@ -68,7 +67,7 @@ public final class AuraFarewells {
     }
 
     private static void bloom(SpellEngine e, GameMap map, Unit target, Unit.Aura aura) {
-        List<SpellInfo> extras = e.extraEffectsOf(aura.spellId());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(aura.spellId());
         SpellInfo bloom = extras == null ? null : extras.stream()
                 .filter(x -> x.aura() == SpellEngine.SPELL_AURA_DUMMY).findFirst().orElse(null);
         if (bloom == null) {

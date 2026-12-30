@@ -14,6 +14,7 @@ import org.tbc.world.spell.NpcCast;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellMeleeProcs;
 
 import java.util.ArrayList;
@@ -59,7 +60,7 @@ public final class CompanionBlows {
                 spells.rules.enchants.hit(spells, body, map, foe, offhand, world.nowMs(), send);
             }
             if (foe.alive()) {
-                spells.rules.procs.fire(spells, map, Procs.swing(body, foe, r, offhand, spells.info(spell)), world.nowMs());
+                spells.rules.procs.fire(spells, map, Procs.swing(body, foe, r, offhand, spells.catalog.info(spell)), world.nowMs());
             }
         });
     }
@@ -96,14 +97,14 @@ public final class CompanionBlows {
     }
 
     /** A spell of the companion that landed on an enemy with {@code damage}, or was stopped. */
-    public static void cast(World world, GameMap map, Creature body, Creature foe, SpellEngine.SpellInfo sp, int damage,
+    public static void cast(World world, GameMap map, Creature body, Creature foe, SpellInfo sp, int damage,
             boolean crit, boolean stopped) {
         answers(world, map, body, foe, stopped ? Procs.strike(world.spells, body, foe, sp, MeleeAbility.Hit.RESIST, false)
                 : Procs.harm(world.spells, body, foe, sp, damage, 0, crit, false));
     }
 
     /** Everyone an area spell of the companion reached. */
-    static void reached(World world, GameMap map, Creature body, SpellEngine.SpellInfo sp,
+    static void reached(World world, GameMap map, Creature body, SpellInfo sp,
             Map<Unit, NpcCast.Landed> reached) {
         if (ownerOf(world, body) == null) {
             return;
@@ -122,7 +123,7 @@ public final class CompanionBlows {
 
     /** Cleave: whom the swing at {@code prey} hits as well. Returns everyone it landed on. */
     public static List<Unit> cleave(World world, GameMap map, Player owner, Creature body, Creature prey,
-            SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+            SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         List<Unit> struck = new ArrayList<>(List.of(prey));
         if (!world.spells.rules.area.covers(sp.id())) {
             return struck;
@@ -144,7 +145,7 @@ public final class CompanionBlows {
     }
 
     /** The companion healed {@code ally}. */
-    public static void healed(World world, GameMap map, Creature body, Unit ally, SpellEngine.SpellInfo sp, int healed,
+    public static void healed(World world, GameMap map, Creature body, Unit ally, SpellInfo sp, int healed,
             int gained, boolean crit) {
         if (healed > 0 && body.alive()) {
             world.spells.rules.procs.fire(world.spells, map,
@@ -161,7 +162,7 @@ public final class CompanionBlows {
     }
 
     /** The script of {@code sp} may harm {@code foe}. The hate counts as that of the spell. */
-    public static void script(World world, Player owner, Creature body, Creature foe, SpellEngine.SpellInfo sp,
+    public static void script(World world, Player owner, Creature body, Creature foe, SpellInfo sp,
             Runnable script) {
         settle(world, owner, body, foe, script, sp.id(), sp.school());
     }

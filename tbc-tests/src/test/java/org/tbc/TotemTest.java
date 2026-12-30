@@ -94,7 +94,7 @@ class TotemTest extends NpcScriptFixture {
 
     private void totem(int spell, int entry, int property, int... casts) {
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Totem " + spell, 1, 35, 200, 1, 0, "", "", 0));
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 5, 5, 0f, 0, 0, 0, LASTS_MS,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 5, 5, 0f, 0, 0, 0, LASTS_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0, 0, 0, 0, 0);
         world.spells.rules.summons.bind(spell, entry, property);
         world.spells.rules.totems.put(entry, casts);
@@ -102,7 +102,7 @@ class TotemTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int amount, int castMs, int everyMs, int trigger, int misc, int target) {
-        world.spells.putTemplate(id, effect, aura, FIRE_SCHOOL, 0, amount, amount, 20f, castMs, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, FIRE_SCHOOL, 0, amount, amount, 20f, castMs, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, trigger, misc, 0, 0, everyMs, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[] {target == AROUND ? FOES : 0, 0, 0}));

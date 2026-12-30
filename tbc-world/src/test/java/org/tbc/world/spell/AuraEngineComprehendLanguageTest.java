@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleComprehendLanguage → UNIT_FLAG2_COMPREHEND_LANG on UNIT_FIELD_FLAGS_2.
  */
 class AuraEngineComprehendLanguageTest {
-    private static final SpellEngine.SpellInfo COMPREHEND = new SpellEngine.SpellInfo(
+    private static final SpellInfo COMPREHEND = new SpellInfo(
             999244, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_COMPREHEND_LANGUAGE,
             0, 0, 0, 0, 0f);
 

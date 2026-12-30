@@ -6,7 +6,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.UnitEffects;
 
 import java.util.List;
@@ -62,11 +61,11 @@ final class ClassTalents {
 
     /** What the best known rank says in its effect {@code index}, 0 without the talent. */
     static int effect(SpellEngine e, Player p, List<Integer> ranks, int index) {
-        SpellInfo talent = ranks.stream().filter(p.spells::contains).findFirst().map(e::info).orElse(null);
+        SpellInfo talent = ranks.stream().filter(p.spells::contains).findFirst().map(e.catalog::info).orElse(null);
         if (talent == null || index == 0) {
             return talent == null ? 0 : TriggeredSpells.worth(talent);
         }
-        List<SpellInfo> more = e.extraEffectsOf(talent.id());
+        List<SpellInfo> more = e.catalog.extraEffectsOf(talent.id());
         return more == null || more.size() < index ? 0 : TriggeredSpells.worth(more.get(index - 1));
     }
 

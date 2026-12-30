@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * m_modWeaponHitChance[BASE/OFF/RANGED] (creature path; player UpdateWeaponHitChances EquippedItemClass −1).
  */
 class AuraEngineModHitChanceTest {
-    private static final SpellEngine.SpellInfo HEROIC_PRESENCE = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEROIC_PRESENCE = new SpellInfo(
             SpellEngine.HEROIC_PRESENCE, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HIT_CHANCE, 0, 0, 1, 1, 0f);
 
@@ -47,7 +47,7 @@ class AuraEngineModHitChanceTest {
     void applyWhenAmountZeroShouldLeaveWeaponHitChance() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999054, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HIT_CHANCE,
                 0, 0, 0, 0, 0f));
         assertEquals(0f, player.weaponHitChance(Unit.BASE_ATTACK));

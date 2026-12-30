@@ -56,7 +56,7 @@ public final class PartyAreaAuraUpdate {
                 continue;
             }
             for (int spellId : List.copyOf(casterPartySpells)) {
-                SpellEngine.SpellInfo sp = eng.info(spellId);
+                SpellInfo sp = eng.catalog.info(spellId);
                 boolean inRange = member.alive()
                         && member.mapId == paladin.mapId
                         && distSq(paladin, member) <= sq(radiusYards(eng, sp));
@@ -92,7 +92,7 @@ public final class PartyAreaAuraUpdate {
                 continue;
             }
             for (int spellId : List.copyOf(casterPartySpells)) {
-                SpellEngine.SpellInfo sp = eng.info(spellId);
+                SpellInfo sp = eng.catalog.info(spellId);
                 boolean inRange = member.alive()
                         && member.mapId == body.mapId
                         && distSq(body, member) <= sq(radiusYards(eng, sp));
@@ -107,7 +107,7 @@ public final class PartyAreaAuraUpdate {
     }
 
     /** The same aura of somebody else stays, and so does a stronger one. */
-    private static void give(SpellEngine eng, GameMap map, Unit caster, Unit member, SpellEngine.SpellInfo sp) {
+    private static void give(SpellEngine eng, GameMap map, Unit caster, Unit member, SpellInfo sp) {
         if (member.hasAura(sp.id())) {
             return;
         }
@@ -121,8 +121,8 @@ public final class PartyAreaAuraUpdate {
     }
 
     /** The other party auras of the same spell, such as the crit of Totem of Wrath next to its hit. */
-    static void others(SpellEngine eng, Unit caster, Unit member, SpellEngine.SpellInfo sp, long nowMs) {
-        List<SpellEngine.SpellInfo> extras = eng.extraEffectsOf(sp.id());
+    static void others(SpellEngine eng, Unit caster, Unit member, SpellInfo sp, long nowMs) {
+        List<SpellInfo> extras = eng.catalog.extraEffectsOf(sp.id());
         for (int i = 0; extras != null && i < extras.size(); i++) {
             if (extras.get(i).effect() == SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
                 eng.apply(caster, member, extras.get(i), nowMs);
@@ -140,7 +140,7 @@ public final class PartyAreaAuraUpdate {
     /** AreaAura::Update on a copy: it ends when its caster is gone or no longer has the aura. */
     private static void dropOrphans(SpellEngine eng, Unit holder, GameMap map) {
         for (Unit.Aura a : List.copyOf(holder.auras)) {
-            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            SpellInfo sp = eng.catalog.info(a.spellId());
             if (a.casterGuid() == 0 || a.casterGuid() == holder.guid || sp == null
                     || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
                 continue;
@@ -158,7 +158,7 @@ public final class PartyAreaAuraUpdate {
     private static Set<Integer> partySpells(SpellEngine eng, Unit caster) {
         Set<Integer> spells = new HashSet<>();
         for (Unit.Aura a : caster.auras) {
-            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            SpellInfo sp = eng.catalog.info(a.spellId());
             if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
                 continue;
             }
@@ -221,7 +221,7 @@ public final class PartyAreaAuraUpdate {
             if (a.casterGuid() != caster.guid) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            SpellInfo sp = eng.catalog.info(a.spellId());
             if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
                 continue;
             }
@@ -232,13 +232,13 @@ public final class PartyAreaAuraUpdate {
         }
     }
 
-    private static float radiusYards(SpellEngine eng, SpellEngine.SpellInfo sp) {
+    private static float radiusYards(SpellEngine eng, SpellInfo sp) {
         float radius = eng.rules.area.partyAura(sp.id());
         return radius > 0f ? radius : radiusYards(sp);
     }
 
     /** For an engine without spell_template. */
-    static float radiusYards(SpellEngine.SpellInfo sp) {
+    static float radiusYards(SpellInfo sp) {
         if (sp == null) {
             return 0f;
         }
@@ -264,7 +264,7 @@ public final class PartyAreaAuraUpdate {
             if (a.casterGuid() != caster.guid) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = eng.info(a.spellId());
+            SpellInfo sp = eng.catalog.info(a.spellId());
             if (sp == null || sp.effect() != SpellEngine.EFFECT_APPLY_AREA_AURA_PARTY) {
                 continue;
             }
@@ -288,7 +288,7 @@ public final class PartyAreaAuraUpdate {
     }
 
     /** Aura slot plus the sheet fields the copy changed, to the owner and nearby players. */
-    static void publishApply(GameMap map, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    static void publishApply(GameMap map, Unit caster, Unit target, SpellInfo sp) {
         BiConsumer<Integer, byte[]> send = viewers(map, caster, target);
         int dur = AuraLanding.areaAuraPermanent(sp) ? 0 : AuraLanding.auraDurationMs(sp);
         AuraSlots.sendApply(target, caster, sp.id(), dur, dur, send);

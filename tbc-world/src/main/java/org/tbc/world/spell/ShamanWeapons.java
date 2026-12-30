@@ -5,7 +5,6 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.ItemEffects;
 
 import java.util.List;
@@ -70,7 +69,7 @@ final class ShamanWeapons {
         for (int i = 0; i < ELEMENTAL_WEAPONS.size(); i++) {
             points = DummySpells.knows(p, ELEMENTAL_WEAPONS.get(i)) ? i + 1 : points;
         }
-        SpellInfo enchant = e.info(ROCKBITER.get(spellId)[points]);
+        SpellInfo enchant = e.catalog.info(ROCKBITER.get(spellId)[points]);
         for (int slot : new int[] {Player.EQUIPMENT_SLOT_MAINHAND, Player.EQUIPMENT_SLOT_OFFHAND}) {
             Item weapon = p.usable(slot);
             if (enchant != null && weapon != null && weapon.itemClass == Player.ITEM_CLASS_WEAPON) {
@@ -96,15 +95,15 @@ final class ShamanWeapons {
 
     private static void windfury(SpellEngine e, Unit p, GameMap map, Unit victim, boolean offhand, int rank,
             long nowMs, BiConsumer<Integer, byte[]> send) {
-        SpellInfo blow = e.info(offhand ? WINDFURY_OFFHAND : WINDFURY_MAINHAND);
-        SpellInfo worth = e.info(rank);
+        SpellInfo blow = e.catalog.info(offhand ? WINDFURY_OFFHAND : WINDFURY_MAINHAND);
+        SpellInfo worth = e.catalog.info(rank);
         if (blow == null || worth == null || p.procReadyAt.getOrDefault(blow.id(), 0L) > nowMs
                 || e.missRoll.getAsDouble() * 100 >= WINDFURY_CHANCE) {
             return;
         }
         p.procReadyAt.put(blow.id(), nowMs + WINDFURY_REST_MS);
         int power = SpellMods.value(p, rank, 0, TriggeredSpells.worth(worth))
-                + (p.hasAura(MORE_WINDFURY) ? TriggeredSpells.worth(e.info(MORE_WINDFURY)) : 0);
+                + (p.hasAura(MORE_WINDFURY) ? TriggeredSpells.worth(e.catalog.info(MORE_WINDFURY)) : 0);
         int speed = p.getInt(UpdateFields.UNIT_FIELD_BASEATTACKTIME + (offhand ? 1 : 0));
         SpellInfo strike = TriggeredSpells.exactly(blow, (int) (power / 14f * speed / 1000 / (offhand ? 2 : 1)));
         for (int i = 0; i < WINDFURY_BLOWS && victim.alive(); i++) {
@@ -116,7 +115,7 @@ final class ShamanWeapons {
     private static SpellInfo burning(SpellEngine e, Item weapon) {
         for (int spell : e.rules.enchants.equipSpells(weapon.tempEnchant)) {
             if (is(e, spell, FLAMETONGUE_WEAPON)) {
-                return e.info(spell);
+                return e.catalog.info(spell);
             }
         }
         return null;
@@ -137,7 +136,7 @@ final class ShamanWeapons {
 
     /** A slow weapon burns more: the number of the spell is a hundredth of the damage for each second. */
     private static SpellInfo fire(SpellEngine e, Unit p, Item weapon, SpellInfo by, int with) {
-        SpellInfo fire = e.info(with);
+        SpellInfo fire = e.catalog.info(with);
         return fire == null ? by
                 : TriggeredSpells.exactly(fire, (int) (e.rules.amount(p, by) * 0.01f * weapon.delay / 1000f));
     }

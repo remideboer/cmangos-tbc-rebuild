@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEnginePeriodicLeechTest {
     /** Siphon Life–style +15 shadow per tick. */
-    private static final SpellEngine.SpellInfo SIPHON = new SpellEngine.SpellInfo(
+    private static final SpellInfo SIPHON = new SpellInfo(
             18265, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PERIODIC_LEECH, 5, 0, 15, 15, 0f);
 
@@ -79,7 +79,7 @@ class AuraEnginePeriodicLeechTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         caster.setHealth(50);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 18266, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_LEECH,
                 5, 0, 0, 0, 0f), last::put);
         assertEquals(100, target.health());

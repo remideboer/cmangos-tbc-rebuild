@@ -10,6 +10,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.pvp.Honor;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.World;
 
 /** What a quest gives besides items, money, experience and reputation. CMaNGOS Player::RewardQuest. */
@@ -33,7 +34,7 @@ public final class QuestGifts {
     }
 
     private static void cast(World world, GameMap map, Player p, Creature giver, int spell) {
-        SpellEngine.SpellInfo info = spell == 0 ? null : world.spells.info(spell);
+        SpellInfo info = spell == 0 ? null : world.spells.catalog.info(spell);
         if (info != null) {
             boolean byGiver = giver != null
                     && (BY_GIVER.contains(info.effect()) || world.spells.rules.auraTargets.forOneUnit(spell));

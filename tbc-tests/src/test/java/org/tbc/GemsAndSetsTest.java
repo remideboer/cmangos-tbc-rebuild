@@ -213,7 +213,7 @@ class GemsAndSetsTest extends NpcScriptFixture {
     }
 
     private void aura(int id, int kind, int amount) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, kind, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, kind, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.passives.put(id, new Passives.Row("line " + id, 1, -1, 0, 0));
     }

@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraTrackStealthed → PLAYER_FIELD_BYTE_TRACK_STEALTHED on PLAYER_FIELD_BYTES.
  */
 class AuraEngineTrackStealthedTest {
-    private static final SpellEngine.SpellInfo TRACK = new SpellEngine.SpellInfo(
+    private static final SpellInfo TRACK = new SpellInfo(
             999151, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_TRACK_STEALTHED, 0, 0, 0, 0, 0f);
 

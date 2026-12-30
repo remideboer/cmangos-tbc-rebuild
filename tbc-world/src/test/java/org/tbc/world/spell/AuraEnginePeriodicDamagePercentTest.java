@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEnginePeriodicDamagePercentTest {
     /** 10% max health per tick, school fire. */
-    private static final SpellEngine.SpellInfo PCT_DOT = new SpellEngine.SpellInfo(
+    private static final SpellInfo PCT_DOT = new SpellInfo(
             999193, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PERIODIC_DAMAGE_PERCENT, 4, 0, 10, 10, 0f);
 
@@ -74,7 +74,7 @@ class AuraEnginePeriodicDamagePercentTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(200);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 999194, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_DAMAGE_PERCENT,
                 4, 0, 0, 0, 0f), last::put);
         assertEquals(200, target.health());

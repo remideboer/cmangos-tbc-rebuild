@@ -20,7 +20,7 @@ class SpellEngineApplyAreaAuraFriendTest {
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         p.setHealth(100);
-        SpellEngine.SpellInfo earth = new SpellEngine.SpellInfo(
+        SpellInfo earth = new SpellInfo(
                 31634, SpellEngine.EFFECT_APPLY_AREA_AURA_FRIEND, 0, 0, 0, 20, 20, 0f);
         eng.apply(p, p, earth);
         assertEquals(1, p.auras.size());
@@ -33,7 +33,7 @@ class SpellEngineApplyAreaAuraFriendTest {
         Player dead = new Player();
         dead.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         dead.setHealth(0);
-        SpellEngine.SpellInfo earth = new SpellEngine.SpellInfo(
+        SpellInfo earth = new SpellInfo(
                 31634, SpellEngine.EFFECT_APPLY_AREA_AURA_FRIEND, 0, 0, 0, 20, 20, 0f);
         eng.apply(dead, dead, earth);
         assertEquals(0, dead.auras.size());

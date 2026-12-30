@@ -99,7 +99,7 @@ class Slice34ClientFindingsTest {
         Creature c = dummy();
         float x = c.x;
         spell(99_001, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1);
-        world.spells.putTemplate(99_001, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 900, 900, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(99_001, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 900, 900, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         client.castSpell(world, 99_001, 1, c.guid);
         assertEquals(100, client.valuesField(c.guid, UpdateFields.UNIT_FIELD_HEALTH));
@@ -123,7 +123,7 @@ class Slice34ClientFindingsTest {
     @Test
     void tpSl34CombatDummyRecoversWhenLeftAlone() {
         Creature c = dummy();
-        world.spells.putTemplate(99_001, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 900, 900, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(99_001, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 900, 900, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(99_001);
         client.castSpell(world, 99_001, 1, c.guid);
@@ -138,7 +138,7 @@ class Slice34ClientFindingsTest {
     /** TP-SL34-023: the first GUID and flag 0x40 name the item; with the item query that starts the icon cooldown. */
     @Test
     void tpSl34ItemCastNamesTheItemAndTheQueryCarriesItsCooldown() {
-        world.spells.putTemplate(27235, SpellEngine.EFFECT_HEAL, 0, 1, 0, 100, 100, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(27235, SpellEngine.EFFECT_HEAL, 0, 1, 0, 100, 100, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         ItemTemplate stone = new ItemTemplate();
         stone.entry = 22103;
@@ -180,9 +180,9 @@ class Slice34ClientFindingsTest {
     /** TP-SL34-024: a spell with a reagent takes it from the bags and is refused without it. */
     @Test
     void tpSl34ReagentSpellTakesOneShardAlsoFromABag() {
-        world.spells.putTemplate(SHADOWBURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 32, 0, 10, 10, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SHADOWBURN, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 32, 0, 10, 10, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putReagent(SHADOWBURN, SOUL_SHARD, 1);
+        world.spells.reagents.put(SHADOWBURN, SOUL_SHARD, 1);
         p.spells.add(SHADOWBURN);
         Creature c = creature(6, 3f);
         carry(4496, 1, 0, 19);
@@ -203,20 +203,20 @@ class Slice34ClientFindingsTest {
     /** TP-SL34-025: a kick that knocks the caster down ends the cast bar and the spell never lands. */
     @Test
     void tpSl34StunStopsTheCastBar() {
-        world.spells.putTemplate(STUN, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(STUN, SpellEngine.EFFECT_APPLY_AURA, 12, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature c = startLongCast();
-        world.spells.apply(c, p, world.spells.info(STUN), world.nowMs());
+        world.spells.apply(c, p, world.spells.catalog.info(STUN), world.nowMs());
         assertCastStopped(c);
     }
 
     /** TP-SL34-026: Kick and Shield Bash (effect 68) do the same without a stun. */
     @Test
     void tpSl34InterruptEffectStopsTheCastBar() {
-        world.spells.putTemplate(KICK, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(KICK, SpellEngine.EFFECT_INTERRUPT_CAST, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature c = startLongCast();
-        world.spells.apply(c, p, world.spells.info(KICK), world.nowMs());
+        world.spells.apply(c, p, world.spells.catalog.info(KICK), world.nowMs());
         assertCastStopped(c);
     }
 
@@ -265,7 +265,7 @@ class Slice34ClientFindingsTest {
     }
 
     private Creature startLongCast() {
-        world.spells.putTemplate(LONG_CAST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 50, 50, 100f, 3_000, 0, 0, 0,
+        world.spells.catalog.putTemplate(LONG_CAST, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 50, 50, 100f, 3_000, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(LONG_CAST);
         Creature c = creature(6, 10f);
@@ -296,7 +296,7 @@ class Slice34ClientFindingsTest {
     }
 
     private void spell(int id, int effect, int aura, int school) {
-        world.spells.putTemplate(id, effect, aura, school, 0, 1, 1, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(id);
     }

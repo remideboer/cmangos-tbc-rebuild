@@ -19,12 +19,12 @@ final class FrenziedRegeneration {
     }
 
     /** False for every other aura. */
-    static boolean tick(SpellEngine e, Unit bear, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    static boolean tick(SpellEngine e, Unit bear, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (!RANKS.contains(sp.id())) {
             return false;
         }
         int rage = Math.min(MOST_RAGE, bear.getInt(UpdateFields.UNIT_FIELD_POWER2));
-        SpellEngine.SpellInfo heal = e.info(HEAL);
+        SpellInfo heal = e.catalog.info(HEAL);
         if (rage <= 0 || heal == null || !bear.alive()) {
             return true;
         }

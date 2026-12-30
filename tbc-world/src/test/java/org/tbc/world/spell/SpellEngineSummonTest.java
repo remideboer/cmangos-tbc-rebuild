@@ -23,7 +23,7 @@ class SpellEngineSummonTest {
         Player p = new Player();
         p.guid = 11;
         p.relocate(4f, 5f, 6f, 1.2f);
-        SpellEngine.SpellInfo eye = new SpellEngine.SpellInfo(
+        SpellInfo eye = new SpellInfo(
                 126, SpellEngine.EFFECT_SUMMON, 0, 0, 0, 0, 0, 0f, 4277);
         eng.apply(p, p, eye);
         Creature summoned = p.lastSummon();
@@ -39,7 +39,7 @@ class SpellEngineSummonTest {
     void applySummonWhenMissingEntryShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 126, SpellEngine.EFFECT_SUMMON, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(p, p, none);
         assertNull(p.lastSummon());

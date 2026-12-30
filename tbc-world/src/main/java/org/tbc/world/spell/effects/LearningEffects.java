@@ -14,7 +14,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.Judgement;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 /**
  * Effects that teach a character something or take it away: spells, skill tiers, weapon and armor proficiency, dual

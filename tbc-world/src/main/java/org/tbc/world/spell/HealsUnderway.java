@@ -12,7 +12,7 @@ public final class HealsUnderway {
     private HealsUnderway() {
     }
 
-    private record Cast(Unit healer, SpellEngine.SpellInfo heal, Unit aim, SpellCastTargets targets) {
+    private record Cast(Unit healer, SpellInfo heal, Unit aim, SpellCastTargets targets) {
     }
 
     /** What {@code healers} are about to heal {@code friend} for, without their gear and without a critical heal. */
@@ -38,7 +38,7 @@ public final class HealsUnderway {
             return null;
         }
         Unit aim = map.creatures.get(cast.target());
-        return new Cast(healer, eng.info(cast.spell()), aim != null ? aim : map.players.get(cast.target()),
+        return new Cast(healer, eng.catalog.info(cast.spell()), aim != null ? aim : map.players.get(cast.target()),
                 SpellCastTargets.unit(cast.target()));
     }
 

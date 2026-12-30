@@ -49,7 +49,7 @@ class ReflectionTest extends NpcScriptFixture {
 
     private void put(int id, int effect, int aura, int amount, int target) {
         p.spells.add(id);
-        world.spells.putTemplate(id, effect, aura, 4, 0, amount, amount, 40f, 0, 0, 0, 8_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 4, 0, amount, amount, 40f, 0, 0, 0, 8_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));
@@ -114,7 +114,7 @@ class ReflectionTest extends NpcScriptFixture {
     /** TP-SL34-352 */
     @Test
     void whatIsNoSpellOrMayNotBeReflectedLands() {
-        world.spells.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 20, 20, 40f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(BOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 20, 20, 40f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(BOLT, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0}, new int[] {ENEMY, 0, 0}, new int[3]));

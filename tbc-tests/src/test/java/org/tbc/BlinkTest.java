@@ -69,7 +69,7 @@ class BlinkTest extends NpcScriptFixture {
         world.spells.rules.leaps.put(LEAP, new Leaps.Row(47, 10f));
         float x = mage.x;
 
-        world.spells.apply(mage, mage, world.spells.info(LEAP));
+        world.spells.apply(mage, mage, world.spells.catalog.info(LEAP));
         run(100);
 
         WowBuffer seen = new WowBuffer(client.payload(Opcodes.MSG_MOVE_TELEPORT));

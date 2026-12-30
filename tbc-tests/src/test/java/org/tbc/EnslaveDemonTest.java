@@ -40,9 +40,9 @@ class EnslaveDemonTest extends NpcScriptFixture {
         p.level = LIMIT;
         world.addSession(client.session());
         run(100);
-        world.spells.putTemplate(ENSLAVE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CHARM, 32, 0, LIMIT,
+        world.spells.catalog.putTemplate(ENSLAVE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CHARM, 32, 0, LIMIT,
                 LIMIT, 30f, 0, 0, 0, LASTS_MS, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-        world.spells.putTemplate(SUMMON_IMP, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SUMMON_IMP, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, IMP, 0, 0);
         world.spells.rules.pets.put(IMP, LIMIT, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         spell(CLEAVE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 25);

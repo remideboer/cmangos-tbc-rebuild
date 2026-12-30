@@ -103,7 +103,7 @@ class DiminishingTest extends NpcScriptFixture {
     /** TP-SL34-478 */
     @Test
     void aBlowStillHurtsWhenItsStunNoLongerTakes() {
-        world.spells.putTemplate(CONCUSSION, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 100, 100, 100f, 0, 0, 0, 4_000,
+        world.spells.catalog.putTemplate(CONCUSSION, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 100, 100, 100f, 0, 0, 0, 4_000,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 0, 0, 0, 0, 0, 0, 0, 0);
         target(CONCUSSION);
         world.spells.rules.immunity.putSpell(CONCUSSION, false, STUN);
@@ -191,7 +191,7 @@ class DiminishingTest extends NpcScriptFixture {
     }
 
     private void holds(int id, int aura, int mechanic, int ms) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 0, 0, 100f, 0, 0, 0, ms,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 0, 0, 100f, 0, 0, 0, ms,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.immunity.putSpell(id, false, mechanic);
         target(id);

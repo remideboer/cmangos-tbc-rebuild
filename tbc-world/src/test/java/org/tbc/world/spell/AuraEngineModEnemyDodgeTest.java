@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNULL; GetTotalAuraModifier in CalculateEffectiveDodgeChance.
  */
 class AuraEngineModEnemyDodgeTest {
-    private static final SpellEngine.SpellInfo LESS_DODGE = new SpellEngine.SpellInfo(
+    private static final SpellInfo LESS_DODGE = new SpellInfo(
             999251, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ENEMY_DODGE,
             0, 0, -5, -5, 0f);
 
@@ -39,7 +39,7 @@ class AuraEngineModEnemyDodgeTest {
         SpellEngine eng = new SpellEngine();
         Player attacker = new Player();
         eng.apply(attacker, attacker, LESS_DODGE);
-        eng.apply(attacker, attacker, new SpellEngine.SpellInfo(
+        eng.apply(attacker, attacker, new SpellInfo(
                 999252, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ENEMY_DODGE,
                 0, 0, -3, -3, 0f));
         assertEquals(-8, attacker.enemyDodgeBonus());
@@ -49,7 +49,7 @@ class AuraEngineModEnemyDodgeTest {
     void applyWhenZeroOrNullShouldNoOp() {
         new AuraEngine().apply(null, LESS_DODGE);
         Player attacker = new Player();
-        new AuraEngine().apply(attacker, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(attacker, new SpellInfo(
                 999253, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ENEMY_DODGE,
                 0, 0, 0, 0, 0f));
         assertEquals(0, attacker.enemyDodgeBonus());

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModPercentStat → BASE_PCT on matching UNIT_FIELD_STAT.
  */
 class AuraEngineModPercentStatTest {
-    private static final SpellEngine.SpellInfo SAYGE = new SpellEngine.SpellInfo(
+    private static final SpellInfo SAYGE = new SpellInfo(
             SpellEngine.SAYGES_STRENGTH, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_PERCENT_STAT, 0, 0, 10, 10, 0f, 0);
 
@@ -43,7 +43,7 @@ class AuraEngineModPercentStatTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_STAT0, 100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999080, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_PERCENT_STAT,
                 0, 0, 10, 10, 0f, 5));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_STAT0));
@@ -63,7 +63,7 @@ class AuraEngineModPercentStatTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_STAT0, 100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999081, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_PERCENT_STAT,
                 0, 0, 0, 0, 0f, 0));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_STAT0));

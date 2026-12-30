@@ -28,6 +28,7 @@ import org.tbc.world.spell.SpellDestinations;
 import org.tbc.world.spell.Procs;
 import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.Totems;
 import org.tbc.world.spell.TriggeredSpells;
 
@@ -78,7 +79,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
     public EventAi.CastResult tryCast(Creature c, Unit target, int spell) {
         EventAi.CastResult result = NpcCastCheck.check(world, c, target == null ? c : target, spell);
         if (result == EventAi.CastResult.OK) {
-            SpellEngine.SpellInfo sp = world.spells.info(spell);
+            SpellInfo sp = world.spells.catalog.info(spell);
             if (sp != null && sp.castTimeMs() > 0) {
                 NpcCastBar.start(world, map, c, target, spell, world.spells.rules.traits.castMs(c, sp));
             } else {
@@ -96,7 +97,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     @Override
     public int manaCost(Creature c, int spell) {
-        return NpcCastCheck.cost(world, c, world.spells.info(spell));
+        return NpcCastCheck.cost(world, c, world.spells.catalog.info(spell));
     }
 
     @Override
@@ -392,40 +393,40 @@ public final class CreatureCasts implements EventAi.SpellCast {
     }
 
     static void send(World world, GameMap m, Unit cr, Unit t, int spell) {
-        send(world, m, cr, t, spell, world.spells.info(spell), true);
+        send(world, m, cr, t, spell, world.spells.catalog.info(spell), true);
     }
 
     /** The end of a cast bar: SMSG_SPELL_START went out at its beginning. */
     static void finish(World world, GameMap m, Unit cr, Unit t, int spell) {
-        send(world, m, cr, t, spell, world.spells.info(spell), false);
+        send(world, m, cr, t, spell, world.spells.catalog.info(spell), false);
     }
 
     /** An area spell at the spot that {@code at} names. */
     static void aimed(World world, GameMap m, Unit cr, Unit t, int spell, SpellCastTargets at) {
-        send(world, m, cr, t, spell, world.spells.info(spell), true, at);
+        send(world, m, cr, t, spell, world.spells.catalog.info(spell), true, at);
     }
 
     /** What an aura of {@code cr} casts when it strikes or is struck, such as Thrash. */
     public static void answer(World world, GameMap m, Creature cr, Unit t, int spell) {
-        send(world, m, cr, t, spell, world.spells.info(spell), false);
+        send(world, m, cr, t, spell, world.spells.catalog.info(spell), false);
     }
 
     /** A spell of a companion that reaches more than one unit, or that of a trap that it laid down. */
-    public static void area(World world, GameMap m, Creature owner, Unit prey, SpellEngine.SpellInfo spell, SpellCastTargets at) {
+    public static void area(World world, GameMap m, Creature owner, Unit prey, SpellInfo spell, SpellCastTargets at) {
         send(world, m, owner, prey, spell.id(), spell, false, at);
     }
 
     /** {@code spell} with an amount of its own, without a cast bar. */
-    static void triggered(World world, GameMap m, Unit cr, Unit t, SpellEngine.SpellInfo spell) {
+    static void triggered(World world, GameMap m, Unit cr, Unit t, SpellInfo spell) {
         send(world, m, cr, t, spell.id(), spell, false);
     }
 
-    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
+    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellInfo info,
                              boolean showStart) {
         send(world, m, cr, t, spell, info, showStart, new SpellCastTargets());
     }
 
-    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellEngine.SpellInfo info,
+    private static void send(World world, GameMap m, Unit cr, Unit t, int spell, SpellInfo info,
                              boolean showStart, SpellCastTargets at) {
         SpellEngine spells = world.spells;
         if (cr instanceof Creature caster) {
@@ -473,7 +474,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
 
     /** {@code hits} holds everyone an area spell reaches, and is empty for a spell with one target. */
     private static void land(World world, GameMap m, Unit cr, Unit target, Unit foe, int spell,
-                             SpellEngine.SpellInfo info, boolean showStart, List<AreaTargets.Hit> hits,
+                             SpellInfo info, boolean showStart, List<AreaTargets.Hit> hits,
                              SpellCastTargets tgt) {
         SpellEngine spells = world.spells;
         boolean area = info != null && spells.rules.area.covers(spell);
@@ -562,7 +563,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
     }
 
     /** Trinkets, talents and shields of a player whom a creature's spell hit. */
-    private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellEngine.SpellInfo info,
+    private static void answers(World world, GameMap m, Unit cr, Unit unit, SpellInfo info,
             NpcCast.Landed landed) {
         if (CompanionBlows.ownerOf(world, unit) != null && cr instanceof Creature by && by != unit
                 && by.representedCharacter == null && !(landed.blow() != null && landed.blow().reflected())
@@ -582,14 +583,14 @@ public final class CreatureCasts implements EventAi.SpellCast {
         }
     }
 
-    private static Procs.Blow blow(World world, Creature c, Unit unit, SpellEngine.SpellInfo info, NpcCast.Landed landed) {
+    private static Procs.Blow blow(World world, Creature c, Unit unit, SpellInfo info, NpcCast.Landed landed) {
         return landed.blow() != null || landed.missed()
                 ? Procs.strike(world.spells, c, unit, info, landed.missed() ? MeleeAbility.Hit.RESIST : landed.blow(), false)
                 : Procs.harm(world.spells, c, unit, info, landed.damage(), landed.absorbed(), false, false);
     }
 
     /** Effect 5 of a creature that moves itself, such as a boss that changes place. */
-    private static void teleport(World world, GameMap m, Unit unit, SpellEngine.SpellInfo info) {
+    private static void teleport(World world, GameMap m, Unit unit, SpellInfo info) {
         SpellDestinations.Place to = info == null || info.effect() != SpellEngine.EFFECT_TELEPORT_UNITS ? null
                 : world.spells.rules.destinations.of(info.id());
         if (to != null && to.map() == m.mapId && unit instanceof Creature c && !c.playerControlledPet) {
@@ -598,7 +599,7 @@ public final class CreatureCasts implements EventAi.SpellCast {
     }
 
     /** No explicit target: what harms goes to the caster's victim, the rest to the caster (Spell::FillTargetMap). */
-    private static Unit implicitTarget(World world, GameMap m, Unit cr, SpellEngine.SpellInfo info) {
+    private static Unit implicitTarget(World world, GameMap m, Unit cr, SpellInfo info) {
         boolean harms = info != null && (DAMAGE_EFFECTS.contains(info.effect())
                 || info.effect() == SpellEngine.EFFECT_APPLY_AURA && ENEMY_AURAS.contains(info.aura()));
         Unit victim = harms && cr instanceof Creature c ? world.unitByGuid(m, c.victim) : null;

@@ -22,7 +22,7 @@ class SpellEngineTriggerMissileTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        SpellEngine.SpellInfo orb = new SpellEngine.SpellInfo(
+        SpellInfo orb = new SpellInfo(
                 34172, SpellEngine.EFFECT_TRIGGER_MISSILE, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         int dmg = eng.apply(caster, target, orb);
         assertEquals(10, dmg);
@@ -36,7 +36,7 @@ class SpellEngineTriggerMissileTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        assertEquals(0, eng.apply(caster, target, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(caster, target, new SpellInfo(
                 34172, SpellEngine.EFFECT_TRIGGER_MISSILE, 0, 0, 0, 0, 0, 0f, 34190)));
         assertEquals(50, target.health());
     }

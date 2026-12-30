@@ -23,7 +23,7 @@ class SpellEngineOpenLockTest {
         Item crate = new Item(9, Content.ITEM_DENTED_CRATE);
         caster.items.put(9, crate);
         caster.setSpellItemTarget(crate);
-        SpellEngine.SpellInfo opening = new SpellEngine.SpellInfo(
+        SpellInfo opening = new SpellInfo(
                 3365, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
         assertEquals(Content.ITEM_DYNFLAG_UNLOCKED, crate.flags & Content.ITEM_DYNFLAG_UNLOCKED);
@@ -44,7 +44,7 @@ class SpellEngineOpenLockTest {
         Item herb = new Item(9, Content.ITEM_DENTED_CRATE);
         caster.items.put(9, herb);
         caster.setSpellItemTarget(herb);
-        SpellEngine.SpellInfo opening = new SpellEngine.SpellInfo(
+        SpellInfo opening = new SpellInfo(
                 2366, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f, Locks.LOCKTYPE_HERBALISM);
         eng.apply(caster, new Creature(), opening);
         assertEquals(2, caster.skillValue(Content.SKILL_HERBALISM));
@@ -64,7 +64,7 @@ class SpellEngineOpenLockTest {
     void applyOpenLockWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player caster = new Player();
-        SpellEngine.SpellInfo opening = new SpellEngine.SpellInfo(
+        SpellInfo opening = new SpellInfo(
                 3365, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, new Creature(), opening);
         assertEquals(0, caster.lastOpenLockLootGuid());

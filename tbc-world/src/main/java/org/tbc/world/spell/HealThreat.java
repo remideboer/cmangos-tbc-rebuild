@@ -44,7 +44,7 @@ public final class HealThreat {
     }
 
     /** Gives {@code target} the heal, notes its full worth for the combat log and raises threat for what fitted. */
-    public void land(Unit healer, Unit target, int amount, boolean critical, SpellEngine.SpellInfo sp) {
+    public void land(Unit healer, Unit target, int amount, boolean critical, SpellInfo sp) {
         int before = target.health();
         target.setHealth(before + amount);
         target.heals.add(amount, target.health() - before, critical);
@@ -52,14 +52,14 @@ public final class HealThreat {
     }
 
     /** A tick of a heal over time: only while the healer is in a fight and has control of itself. */
-    void tick(Unit healer, Unit target, int gained, SpellEngine.SpellInfo sp) {
+    void tick(Unit healer, Unit target, int gained, SpellInfo sp) {
         int flags = healer == null ? 0 : healer.getInt(UpdateFields.UNIT_FIELD_FLAGS);
         if ((flags & Unit.UNIT_FLAG_IN_COMBAT) != 0 && (flags & CROWD_CONTROLLED) == 0) {
             raise(healer, target, gained, sp);
         }
     }
 
-    private void raise(Unit healer, Unit target, int gained, SpellEngine.SpellInfo sp) {
+    private void raise(Unit healer, Unit target, int gained, SpellInfo sp) {
         if (healer == null || silent.contains(sp.id())) {
             return;
         }

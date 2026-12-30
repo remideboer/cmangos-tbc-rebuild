@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS UpdateSpeed(MOVE_FLIGHT) unmounted GetMaxPositiveAuraModifier non_stack_bonus.
  */
 class AuraEngineModFlightSpeedNotStackingTest {
-    private static final SpellEngine.SpellInfo NOT_STACK = new SpellEngine.SpellInfo(
+    private static final SpellInfo NOT_STACK = new SpellInfo(
             999210, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING, 0, 0, 100, 100, 0f);
 
@@ -68,7 +68,7 @@ class AuraEngineModFlightSpeedNotStackingTest {
         new AuraEngine().apply(null, NOT_STACK);
         new AuraEngine().unapply(null, NOT_STACK);
         Player p = new Player();
-        new AuraEngine().apply(p, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(p, new SpellInfo(
                 999317, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_FLIGHT_SPEED_NOT_STACKING,
                 0, 0, 0, 0, 0f));
         assertEquals(0, p.flightSpeedNotStackingPct());

@@ -41,7 +41,7 @@ class GatherNodeTest {
         Player p = sink.session.player();
         p.learnSkill(Content.SKILL_HERBALISM, 1, 75, 1);
         p.spells.add(HERB_GATHERING);
-        world.spells.putTemplate(HERB_GATHERING, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 5f,
+        world.spells.catalog.putTemplate(HERB_GATHERING, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 5f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
@@ -105,7 +105,7 @@ class GatherNodeTest {
         Sink sink = login(world);
         Player p = sink.session.player();
         p.spells.add(HERB_GATHERING);
-        world.spells.putTemplate(HERB_GATHERING, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 5f,
+        world.spells.catalog.putTemplate(HERB_GATHERING, SpellEngine.EFFECT_OPEN_LOCK, 0, 0, 0, 0, 0, 5f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,

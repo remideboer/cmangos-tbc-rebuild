@@ -15,7 +15,7 @@ class SpellEngineSendTaxiTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_SEND_TAXI));
         Player target = new Player();
-        SpellEngine.SpellInfo taxi = new SpellEngine.SpellInfo(
+        SpellInfo taxi = new SpellInfo(
                 34907, SpellEngine.EFFECT_SEND_TAXI, 0, 0, 0, 0, 0, 0f, 564);
         eng.apply(new Player(), target, taxi);
         assertEquals(564, target.taxiPath);
@@ -25,11 +25,11 @@ class SpellEngineSendTaxiTest {
     void applySendTaxiWhenNonPlayerOrZeroPathShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature npc = new Creature();
-        SpellEngine.SpellInfo taxi = new SpellEngine.SpellInfo(
+        SpellInfo taxi = new SpellInfo(
                 34907, SpellEngine.EFFECT_SEND_TAXI, 0, 0, 0, 0, 0, 0f, 564);
         eng.apply(new Player(), npc, taxi);
         Player p = new Player();
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 34907, SpellEngine.EFFECT_SEND_TAXI, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(new Player(), p, zero);
         assertEquals(0, p.taxiPath);

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraUntrackable → UNIT_VIS_FLAG_UNTRACKABLE on UNIT_FIELD_BYTES_1.
  */
 class AuraEngineUntrackableTest {
-    private static final SpellEngine.SpellInfo UNTRACKABLE = new SpellEngine.SpellInfo(
+    private static final SpellInfo UNTRACKABLE = new SpellInfo(
             999120, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_UNTRACKABLE, 0, 0, 0, 0, 0f);
 

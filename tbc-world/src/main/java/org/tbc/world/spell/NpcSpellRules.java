@@ -55,7 +55,7 @@ public final class NpcSpellRules {
     }
 
     /** Spell::CalculatePowerCost for a creature: flat, a part of its mana, and scaled from the spell's level to its own. */
-    public int manaCost(SpellEngine.SpellInfo sp, int level, int maxMana) {
+    public int manaCost(SpellInfo sp, int level, int maxMana) {
         Row row = of(sp.id());
         int cost = sp.mana() + row.costPercent() * maxMana / 100;
         if (row.costScales() && known(row.spellLevel()) && known(level) && costScale[row.spellLevel() - 1] > 0f) {

@@ -6,7 +6,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -70,19 +69,19 @@ public final class Rebirth {
         if (p.netherRolled && p.netherHelps) {
             return NETHER_REBIRTH;
         }
-        SpellInfo ankh = e.info(ANKH_REBIRTH);
-        return ankh != null && p.spells.contains(REINCARNATION) && e.missingReagent(p, ANKH_REBIRTH) == 0
+        SpellInfo ankh = e.catalog.info(ANKH_REBIRTH);
+        return ankh != null && p.spells.contains(REINCARNATION) && e.reagents.missing(p, ANKH_REBIRTH) == 0
                 && p.cooldowns.isSpellReady(ANKH_REBIRTH, e.categories.category(ANKH_REBIRTH), nowMs) ? ANKH_REBIRTH : 0;
     }
 
     /** The dead player uses {@code spell}: it costs its reagent and starts to wait. Null for an unknown spell. */
     public static Life use(SpellEngine e, Player p, int spell, long nowMs, BiConsumer<Integer, byte[]> send) {
         p.netherRolled = false;
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp == null) {
             return null;
         }
-        e.takeReagents(p, spell, send);
+        e.reagents.take(p, spell, send);
         SpellCastFinish.cooldown(e, p, sp, nowMs);
         return life(e, p, sp);
     }

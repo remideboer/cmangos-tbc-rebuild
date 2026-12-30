@@ -83,9 +83,9 @@ class HunterPetCareTest extends NpcScriptFixture {
         care.putPoints(ARMOR, 5);
         spell(CALL_PET, SpellEngine.EFFECT_SUMMON_PET, 0, 0);
         spell(FEED, SpellEngine.EFFECT_FEED_PET, 0, 0);
-        world.spells.putTemplate(FEED, SpellEngine.EFFECT_FEED_PET, 0, 1, 0, 0, 0, 30f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(FEED, SpellEngine.EFFECT_FEED_PET, 0, 1, 0, 0, 0, 30f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, MEAL, 0, 0);
-        world.spells.putTemplate(MEAL, SpellEngine.EFFECT_APPLY_AURA, 24, 1, 0, 10_000, 10_000, 30f, 0, 0, 0, 20_000,
+        world.spells.catalog.putTemplate(MEAL, SpellEngine.EFFECT_APPLY_AURA, 24, 1, 0, 10_000, 10_000, 30f, 0, 0, 0, 20_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 2_000, 0, 0);
         spell(BITE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 5);
         spell(BITE_2, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 9);
@@ -327,7 +327,7 @@ class HunterPetCareTest extends NpcScriptFixture {
 
         run(100);
         int health = boar.maxHealth();
-        world.spells.putTemplate(ARMOR, SpellEngine.EFFECT_APPLY_AURA, 29, 1, 0, 10, 10, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(ARMOR, SpellEngine.EFFECT_APPLY_AURA, 29, 1, 0, 10, 10, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0);
         pet.trainingPoints = 6;
         client.castSpell(world, TEACH_ARMOR, 1, p.guid);

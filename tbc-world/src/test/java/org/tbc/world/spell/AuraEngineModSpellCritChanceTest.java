@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * UpdateAllSpellCritChances → PLAYER_SPELL_CRIT_PERCENTAGE1..+6.
  */
 class AuraEngineModSpellCritChanceTest {
-    private static final SpellEngine.SpellInfo MOONKIN_AURA = new SpellEngine.SpellInfo(
+    private static final SpellInfo MOONKIN_AURA = new SpellInfo(
             SpellEngine.MOONKIN_AURA, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE, 0, 0, 5, 5, 0f);
 
@@ -54,7 +54,7 @@ class AuraEngineModSpellCritChanceTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1, 5f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999057, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE,
                 0, 0, 0, 0, 0f));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1));

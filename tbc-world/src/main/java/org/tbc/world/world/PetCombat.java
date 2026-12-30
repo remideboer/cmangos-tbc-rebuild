@@ -16,6 +16,7 @@ import org.tbc.world.spell.PetSpells;
 import org.tbc.world.spell.SpellCastPackets;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.List;
 import java.util.Objects;
@@ -116,7 +117,7 @@ public final class PetCombat {
 
     /** Intimidation waits on the beast for its next blow. */
     private static void intimidate(World world, Player owner, Creature body, Creature prey) {
-        if (body.hasAura(INTIMIDATION) && world.spells.info(INTIMIDATION_STUNS) != null) {
+        if (body.hasAura(INTIMIDATION) && world.spells.catalog.info(INTIMIDATION_STUNS) != null) {
             PetSpells.used(world.spells, owner, body, INTIMIDATION);
             land(world, owner, owner.pet, INTIMIDATION_STUNS, SpellCastTargets.unit(prey.guid));
         }
@@ -126,7 +127,7 @@ public final class PetCombat {
         if (world == null || owner == null || pet == null || spellId == 0) {
             return;
         }
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         if (sp == null) {
             return;
         }
@@ -149,7 +150,7 @@ public final class PetCombat {
 
     /** What {@code spellId} does at the end of its cast bar. */
     static void land(World world, Player owner, Pet pet, int spellId, SpellCastTargets used) {
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         Creature body = body(world, owner, pet);
         Unit caster = body != null ? body : pet.asUnit();
         long hitGuid = used.unitGuid != 0 ? used.unitGuid : pet.guid;
@@ -178,7 +179,7 @@ public final class PetCombat {
         var healsBefore = hit.heals.mark();
         world.spells.rules.traits.takeCrit();
         int applied = world.spells.apply(caster, hit, sp, world.nowMs());
-        List<SpellEngine.SpellInfo> more = Objects.requireNonNullElse(world.spells.extraEffectsOf(spellId), List.of());
+        List<SpellInfo> more = Objects.requireNonNullElse(world.spells.catalog.extraEffectsOf(spellId), List.of());
         for (int i = 0; i < more.size(); i++) {
             Unit unit = world.spells.rules.auraTargets.unitFor(spellId, i + 1, caster, hit, null);
             if (unit.alive()) {
@@ -225,7 +226,7 @@ public final class PetCombat {
     /** Kill Command: the pet hits whatever it is fighting; nothing happens when it fights nothing. */
     public static void strikeVictim(World world, Player owner, int spellId) {
         Creature body = body(world, owner, owner.pet);
-        SpellEngine.SpellInfo sp = world.spells.info(spellId);
+        SpellInfo sp = world.spells.catalog.info(spellId);
         if (body == null || sp == null) {
             return;
         }
@@ -241,7 +242,7 @@ public final class PetCombat {
     }
 
     /** A weapon ability of the pet, with its own hit roll. The pet gets the threat, the owner the kill. */
-    static void strike(World world, Player owner, Creature body, Creature prey, SpellEngine.SpellInfo sp,
+    static void strike(World world, Player owner, Creature body, Creature prey, SpellInfo sp,
             SpellCastTargets targets) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
         BiConsumer<Integer, byte[]> toSet = (op, payload) ->

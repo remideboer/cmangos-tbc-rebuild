@@ -22,7 +22,7 @@ class SpellEngineTradeSkillTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_TRADE_SKILL));
         Player p = new Player();
         p.spells.add(2018);
-        SpellEngine.SpellInfo blacksmithing = new SpellEngine.SpellInfo(
+        SpellInfo blacksmithing = new SpellInfo(
                 2018, SpellEngine.EFFECT_TRADE_SKILL, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, blacksmithing));
         assertFalse(p.hasSkill(SKILL_BLACKSMITHING));

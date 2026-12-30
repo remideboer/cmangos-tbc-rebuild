@@ -210,7 +210,7 @@ class FollowPaceTest extends NpcScriptFixture {
 
     private Creature imp() {
         world.objectMgr.creatures.put(IMP, new CreatureTemplate(IMP, "Demon", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.putTemplate(SUMMON_IMP, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SUMMON_IMP, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, IMP, 0, 0);
         world.spells.rules.pets.put(IMP, p.level, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         p.clazz = 9;

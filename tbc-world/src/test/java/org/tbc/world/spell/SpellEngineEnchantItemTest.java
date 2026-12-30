@@ -24,7 +24,7 @@ class SpellEngineEnchantItemTest {
         Item sword = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(1, sword);
         caster.setSpellItemTarget(sword);
-        SpellEngine.SpellInfo sharpen = new SpellEngine.SpellInfo(
+        SpellInfo sharpen = new SpellInfo(
                 2605, SpellEngine.EFFECT_ENCHANT_ITEM, 0, 0, 0, 0, 0, 0f, 1);
         eng.apply(caster, caster, sharpen);
         assertEquals(1, sword.enchant);
@@ -33,7 +33,7 @@ class SpellEngineEnchantItemTest {
     @Test
     void applyEnchantItemWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo sharpen = new SpellEngine.SpellInfo(
+        SpellInfo sharpen = new SpellInfo(
                 2605, SpellEngine.EFFECT_ENCHANT_ITEM, 0, 0, 0, 0, 0, 0f, 1);
         eng.apply(new Creature(), new Creature(), sharpen);
         Player caster = new Player();
@@ -42,7 +42,7 @@ class SpellEngineEnchantItemTest {
         eng.apply(caster, caster, sharpen);
         assertEquals(0, sword.enchant);
         caster.setSpellItemTarget(sword);
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 2605, SpellEngine.EFFECT_ENCHANT_ITEM, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(caster, caster, none);
         assertEquals(0, sword.enchant);

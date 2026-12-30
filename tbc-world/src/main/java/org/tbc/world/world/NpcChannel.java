@@ -5,13 +5,13 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 /** An NPC that channels: the client draws the beam or the ritual from two fields for as long as they are set. */
 public final class NpcChannel {
     private NpcChannel() {}
 
-    public static void start(World world, GameMap map, Creature c, Unit target, SpellEngine.SpellInfo sp) {
+    public static void start(World world, GameMap map, Creature c, Unit target, SpellInfo sp) {
         c.channelInCombat = c.inCombat || target.playerControlled();
         c.channelOver = false;
         c.channelBlows = 0;

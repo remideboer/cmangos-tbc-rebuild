@@ -6,7 +6,6 @@ import org.tbc.world.classless.CasterArmorPolicy;
 import org.tbc.world.combat.Armor;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.training.FreeEquipment;
 
 /**

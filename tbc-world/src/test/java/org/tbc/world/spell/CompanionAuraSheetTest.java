@@ -16,15 +16,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CompanionAuraSheetTest {
     /** misc = SPELLMOD_COST (14), amount −10. Same shape as the player flat-modifier test. */
-    private static final SpellEngine.SpellInfo FLAT_COST = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_COST = new SpellInfo(
             999210, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_ADD_FLAT_MODIFIER, 0, 0, -10, -10, 0f, SpellModifiers.SPELLMOD_COST);
 
-    private static final SpellEngine.SpellInfo PAID_SPELL = new SpellEngine.SpellInfo(
+    private static final SpellInfo PAID_SPELL = new SpellInfo(
             999211, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 60, 10, 10, 30f);
 
     /** Flat +35 all-magic, EquippedItemClass −1. */
-    private static final SpellEngine.SpellInfo FLAT_MAGIC = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_MAGIC = new SpellInfo(
             999013, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 0, 0, 35, 35, 0f, 126, -1);
 
@@ -35,7 +35,7 @@ class CompanionAuraSheetTest {
         body.applyCombatStats(10f, 20f, 2000, 1.5f);
         Creature mob = new Creature();
         mob.applyCombatStats(10f, 20f, 2000, 1.5f);
-        SpellEngine.SpellInfo might = eng.info(HeroClassUnlock.SPELL_BLESSING_OF_MIGHT);
+        SpellInfo might = eng.catalog.info(HeroClassUnlock.SPELL_BLESSING_OF_MIGHT);
 
         eng.apply(new Player(), body, might, 1_000L);
         eng.apply(new Player(), mob, might, 1_000L);
@@ -65,7 +65,7 @@ class CompanionAuraSheetTest {
         body.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, savedMax);
         body.setHealth(savedMax / 2);
 
-        eng.apply(snap, body, eng.info(SpellEngine.POWER_WORD_FORTITUDE), 1_000L);
+        eng.apply(snap, body, eng.catalog.info(SpellEngine.POWER_WORD_FORTITUDE), 1_000L);
 
         assertEquals(savedSta, snap.getInt(UpdateFields.UNIT_FIELD_STAT2));
         assertEquals(savedMax, snap.maxHealth());
@@ -91,7 +91,7 @@ class CompanionAuraSheetTest {
         body.applyMana(savedMax);
         body.setInt(UpdateFields.UNIT_FIELD_POWER1, savedMax / 2);
 
-        eng.apply(snap, body, eng.info(HeroClassUnlock.SPELL_ARCANE_INTELLECT), 1_000L);
+        eng.apply(snap, body, eng.catalog.info(HeroClassUnlock.SPELL_ARCANE_INTELLECT), 1_000L);
 
         assertEquals(savedInt, snap.getInt(UpdateFields.UNIT_FIELD_STAT3));
         assertEquals(savedMax, snap.getInt(UpdateFields.UNIT_FIELD_MAXPOWER1));

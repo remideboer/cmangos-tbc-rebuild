@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; victim GetTotalAuraModifier in MeleeDamageBonusDone (RANGED).
  */
 class AuraEngineRangedAttackPowerAttackerBonusTest {
-    private static final SpellEngine.SpellInfo RAP_BONUS = new SpellEngine.SpellInfo(
+    private static final SpellInfo RAP_BONUS = new SpellInfo(
             999264, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, 0, 0, 45, 45, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineRangedAttackPowerAttackerBonusTest {
 
         Player victim = new Player();
         victim.setHealth(100);
-        eng.apply(victim, victim, new SpellEngine.SpellInfo(
+        eng.apply(victim, victim, new SpellInfo(
                 999265, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_RANGED_ATTACK_POWER_ATTACKER_BONUS, 0, 0, 0, 0, 0f));
         assertEquals(0, victim.rangedAttackPowerAttackerBonus());

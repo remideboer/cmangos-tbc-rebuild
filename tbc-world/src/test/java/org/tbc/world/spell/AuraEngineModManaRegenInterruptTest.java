@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModManaRegenInterruptTest {
     /** Meditation-shaped 50% casting regen. */
-    private static final SpellEngine.SpellInfo INTERRUPT_50 = new SpellEngine.SpellInfo(
+    private static final SpellInfo INTERRUPT_50 = new SpellInfo(
             999271, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT, 0, 0, 50, 50, 0f);
 
@@ -62,12 +62,12 @@ class AuraEngineModManaRegenInterruptTest {
         assertEquals(0, dead.manaRegenInterruptBonus());
 
         Player player = mage();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999272, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.manaRegenInterruptBonus());
 
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999273, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MANA_REGEN_INTERRUPT,
                 0, 0, 150, 150, 0f));
         float spiritRegen = player.getFloat(UpdateFields.PLAYER_FIELD_MOD_MANA_REGEN);

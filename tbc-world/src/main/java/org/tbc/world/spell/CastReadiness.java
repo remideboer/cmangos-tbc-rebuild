@@ -11,7 +11,7 @@ final class CastReadiness {
     }
 
     /** @return the SpellCastResult to refuse with, 0 when the caster may go on. */
-    static int error(SpellEngine e, Player caster, SpellEngine.SpellInfo sp, int castCount, boolean fromItem, long nowMs) {
+    static int error(SpellEngine e, Player caster, SpellInfo sp, int castCount, boolean fromItem, long nowMs) {
         int spell = sp.id();
         if (!(fromItem || spell == SpellEngine.LOGINEFFECT || caster.spells.contains(spell))) {
             return SpellEngine.SPELL_FAILED_NOT_KNOWN;

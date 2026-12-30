@@ -12,7 +12,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.UnitEffects;
 import org.tbc.world.world.Broadcaster;
 
@@ -151,9 +150,9 @@ public final class Totems {
 
     /** Fire and Earth Elemental Totem: one of the effects of the spell of the totem summons the elemental. */
     private static void calls(SpellEngine e, GameMap map, Player owner, Creature body, int spell, long nowMs) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp != null && owner != null) {
-            Stream.concat(Stream.of(sp), Objects.requireNonNullElse(e.extraEffectsOf(spell), List.<SpellInfo>of()).stream())
+            Stream.concat(Stream.of(sp), Objects.requireNonNullElse(e.catalog.extraEffectsOf(spell), List.<SpellInfo>of()).stream())
                     .filter(effect -> effect.effect() == SpellEngine.EFFECT_SUMMON)
                     .forEach(effect -> PlayerSummons.fromTotem(e, map, owner, body, effect, nowMs));
         }
@@ -161,7 +160,7 @@ public final class Totems {
 
     /** What has a cast time goes to an enemy; the rest is an aura that stays as long as the totem does. */
     private static void wear(SpellEngine e, Creature body, int spell, long nowMs) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp == null) {
             return;
         }
@@ -242,7 +241,7 @@ public final class Totems {
         int percent = (sp.minDmg() + sp.maxDmg()) / 2;
         int mana = 0;
         for (Standing it : standing.stream().filter(it -> it.owner == owner).toList()) {
-            SpellInfo by = e.info(it.body.getInt(UpdateFields.UNIT_CREATED_BY_SPELL));
+            SpellInfo by = e.catalog.info(it.body.getInt(UpdateFields.UNIT_CREATED_BY_SPELL));
             if (by != null && owner.holder() != null) {
                 mana += SpellPowerCost.powerCost(owner.holder(), by) * percent / 100;
             }

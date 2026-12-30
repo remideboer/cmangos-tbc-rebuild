@@ -134,7 +134,7 @@ class ChanceOnHitTest extends NpcScriptFixture {
     }
 
     private void effect(int id, int effect, int aura, int amount, int target) {
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

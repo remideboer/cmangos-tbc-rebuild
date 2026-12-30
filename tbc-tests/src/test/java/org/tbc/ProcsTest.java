@@ -333,7 +333,7 @@ class ProcsTest extends NpcScriptFixture {
 
     @Test
     void aBuffWithTwoEffectsGivesBothForItsWholeTime() {
-        world.spells.putTemplate(POWER, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 1, 0, 40, 40, 100f,
+        world.spells.catalog.putTemplate(POWER, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 1, 0, 40, 40, 100f,
                 0, 0, 0, 10_000, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STAT, 30, 30, 0, 0, 0, 0, 0, 0,
                 0, 1, 0);
         world.spells.rules.auraTargets.put(POWER, new AuraTargets.Row(0, 0, 0, new int[] {
@@ -388,7 +388,7 @@ class ProcsTest extends NpcScriptFixture {
     }
 
     private void effect(int id, int effect, int aura, int amount, int target, int misc) {
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

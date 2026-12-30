@@ -6,7 +6,7 @@ import org.tbc.world.entity.Seed;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.SeedSpells;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.TriggeredSpells;
 
 import java.util.List;

@@ -30,7 +30,7 @@ class SpellReagentsLoadTest {
     @Test
     void loadWhenTheRowOfBasicCampfireAsksForWoodShouldStillLightItWithEmptyBags() throws Exception {
         SpellEngine eng = SpellEngine.alwaysHit();
-        eng.putTemplate(CreateSecondaries.SPELL_BASIC_CAMPFIRE, SpellEngine.EFFECT_TRANS_DOOR,
+        eng.catalog.putTemplate(CreateSecondaries.SPELL_BASIC_CAMPFIRE, SpellEngine.EFFECT_TRANS_DOOR,
                 0, 0, 0, 0, 0, 0f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,

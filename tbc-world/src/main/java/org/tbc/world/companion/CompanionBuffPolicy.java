@@ -6,6 +6,7 @@ import org.tbc.world.entity.Group;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellLosRules;
 import org.tbc.world.spell.SpellPowerCost;
 
@@ -24,7 +25,7 @@ import java.util.function.BiPredicate;
  */
 public final class CompanionBuffPolicy {
     /** Chosen spell and the unit that should receive it. */
-    public record Choice(SpellEngine.SpellInfo spell, Unit target) {}
+    public record Choice(SpellInfo spell, Unit target) {}
 
     private CompanionBuffPolicy() {}
 
@@ -33,7 +34,7 @@ public final class CompanionBuffPolicy {
      * @param losClear       from caster to target; null treats every pair as clear. Self skips this.
      */
     public static Choice decide(Creature body, Player owner, Player snap, boolean inCombat,
-                                int nearbyHostiles, List<SpellEngine.SpellInfo> spells,
+                                int nearbyHostiles, List<SpellInfo> spells,
                                 BiPredicate<Unit, Unit> losClear) {
         return decide(body, owner, snap, inCombat, nearbyHostiles, spells, losClear, (target, spell) -> true);
     }
@@ -43,14 +44,14 @@ public final class CompanionBuffPolicy {
      *                 companion, such as a second blessing, or not land at all
      */
     public static Choice decide(Creature body, Player owner, Player snap, boolean inCombat,
-                                int nearbyHostiles, List<SpellEngine.SpellInfo> spells,
-                                BiPredicate<Unit, Unit> losClear, BiPredicate<Unit, SpellEngine.SpellInfo> improves) {
+                                int nearbyHostiles, List<SpellInfo> spells,
+                                BiPredicate<Unit, Unit> losClear, BiPredicate<Unit, SpellInfo> improves) {
         if (body == null || owner == null || spells == null || spells.isEmpty()) {
             return null;
         }
         boolean pressed = inCombat || nearbyHostiles >= CompanionHealPolicy.HIGH_THREAT_HOSTILES;
         for (Unit target : targets(body, owner)) {
-            for (SpellEngine.SpellInfo sp : spells) {
+            for (SpellInfo sp : spells) {
                 if (acceptable(body, owner, snap, target, sp, pressed, nearbyHostiles, losClear)
                         && improves.test(target, sp)) {
                     return new Choice(sp, target);
@@ -61,7 +62,7 @@ public final class CompanionBuffPolicy {
     }
 
     private static boolean acceptable(Creature body, Player owner, Player snap, Unit target,
-                                      SpellEngine.SpellInfo sp, boolean pressed, int nearbyHostiles,
+                                      SpellInfo sp, boolean pressed, int nearbyHostiles,
                                       BiPredicate<Unit, Unit> losClear) {
         if (!CompanionAbilityTags.isBuff(sp) || target == null || !target.alive()
                 || target.mapId != body.mapId || target.hasAura(sp.id())) {
@@ -110,7 +111,7 @@ public final class CompanionBuffPolicy {
      * Two or more hostiles and the spell costs power: keep enough for another cast.
      * Self is decided before this check.
      */
-    private static boolean reservesLastCast(Player snap, SpellEngine.SpellInfo sp, int nearbyHostiles) {
+    private static boolean reservesLastCast(Player snap, SpellInfo sp, int nearbyHostiles) {
         int cost = org.tbc.world.spell.SpellPowerCost.powerCost(snap, sp);
         if (nearbyHostiles < CompanionHealPolicy.HIGH_THREAT_HOSTILES || cost <= 0) {
             return false;

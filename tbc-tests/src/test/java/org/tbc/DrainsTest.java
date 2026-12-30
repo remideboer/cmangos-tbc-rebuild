@@ -170,10 +170,10 @@ class DrainsTest extends NpcScriptFixture {
     /** TP-SL34-485 */
     @Test
     void hasteFitsAsManyMissilesInLessTime() {
-        world.spells.putTemplate(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 20, 20, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(MISSILE, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, SHADOW, 0, 20, 20, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.channels.put(MISSILE, 0, 77);
-        world.spells.putTemplate(MISSILES, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, SHADOW, 0, 0, 0,
+        world.spells.catalog.putTemplate(MISSILES, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, SHADOW, 0, 0, 0,
                 100f, 0, 0, 0, 5_000, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
                 0, 0, 0, 0, 0, 0, 0, MISSILE, 0, 0, 0, 0, 1_000, 0);
         world.spells.rules.auraTargets.put(MISSILES, new AuraTargets.Row(0, 0, 0, new int[] {6, 6, 0},
@@ -245,13 +245,13 @@ class DrainsTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int amount, int misc, int everyMs) {
-        world.spells.putTemplate(id, effect, aura, SHADOW, 0, amount, amount, 100f, 0, 0, 0, 30_000,
+        world.spells.catalog.putTemplate(id, effect, aura, SHADOW, 0, amount, amount, 100f, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0, everyMs, 0, 0);
         world.spells.rules.put(id, new SpellRules.Row(FAMILY, COVERED, 0, 1f, 0f, 0, 0));
     }
 
     private void talent(int id, int type, int op, int amount) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, type, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, type, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, op, 0, 0);
         world.spells.rules.put(id, new SpellRules.Row(FAMILY, 0, 0, 1f, 0f, 0, 0));
         world.spells.rules.mods.put(id, 0, COVERED);

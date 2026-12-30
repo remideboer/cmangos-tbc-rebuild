@@ -21,7 +21,7 @@ class SpellEngineSpellstealTest {
         Player target = new Player();
         target.guid = 5;
         target.auras.add(new Unit.Aura(1459, 30_000, 1));
-        SpellEngine.SpellInfo steal = new SpellEngine.SpellInfo(
+        SpellInfo steal = new SpellInfo(
                 30449, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF, 0, 0, 0, 1, 1, 30f);
         eng.apply(caster, target, steal);
         assertEquals(0, target.auras.size());
@@ -43,7 +43,7 @@ class SpellEngineSpellstealTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.auras.add(new Unit.Aura(1459, 30_000, 1));
-        SpellEngine.SpellInfo steal = new SpellEngine.SpellInfo(
+        SpellInfo steal = new SpellInfo(
                 30449, SpellEngine.EFFECT_STEAL_BENEFICIAL_BUFF, 0, 0, 0, 1, 1, 30f);
         eng.apply(p, p, steal);
         assertEquals(1, p.auras.size());

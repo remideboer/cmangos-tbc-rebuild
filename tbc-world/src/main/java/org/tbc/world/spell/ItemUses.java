@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.Map;
 import java.util.Set;
@@ -61,7 +60,7 @@ public final class ItemUses {
     }
 
     private static void cast(SpellEngine e, Player p, Unit target, int spell, long nowMs, CastWire wire) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (sp != null && target != null && target.alive()) {
             e.rules.enchants.spread(e, p, e.effectMap, target, sp, nowMs, wire::toSet);
         }

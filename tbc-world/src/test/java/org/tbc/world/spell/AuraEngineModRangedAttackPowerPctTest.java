@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER = TOTAL_PCT − 1.
  */
 class AuraEngineModRangedAttackPowerPctTest {
-    private static final SpellEngine.SpellInfo RAP_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo RAP_PCT = new SpellInfo(
             999168, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT, 0, 0, 20, 20, 0f);
 
@@ -58,7 +58,7 @@ class AuraEngineModRangedAttackPowerPctTest {
         Player player = new Player();
         player.clazz = 3;
         player.setFloat(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER, 0f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999169, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_ATTACK_POWER_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(0f, player.getFloat(UpdateFields.UNIT_FIELD_RANGED_ATTACK_POWER_MULTIPLIER), 1e-5f);

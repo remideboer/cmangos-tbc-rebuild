@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; CalculateEffectiveMissChance GetTotalAuraModifier.
  */
 class AuraEngineModAttackerMeleeHitChanceTest {
-    private static final SpellEngine.SpellInfo HIT = new SpellEngine.SpellInfo(
+    private static final SpellInfo HIT = new SpellInfo(
             999184, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE, 0, 0, -5, -5, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModAttackerMeleeHitChanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999291, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_MELEE_HIT_CHANCE,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.attackerMeleeHitChanceBonus());

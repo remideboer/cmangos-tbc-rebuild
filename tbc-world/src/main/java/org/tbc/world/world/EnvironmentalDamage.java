@@ -10,7 +10,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.DeathHandler;
 import org.tbc.world.spell.MeleeAbility;
 import org.tbc.world.spell.SchoolAbsorbs;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 
 /** Player::EnvironmentalDamage: hurt by the world itself, by nobody. */
 final class EnvironmentalDamage {

@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineGhostTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo GHOST = new SpellEngine.SpellInfo(
+    private static final SpellInfo GHOST = new SpellInfo(
             SpellEngine.SPELL_GHOST, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_GHOST,
             0, 0, 0, 0, 0f);
 

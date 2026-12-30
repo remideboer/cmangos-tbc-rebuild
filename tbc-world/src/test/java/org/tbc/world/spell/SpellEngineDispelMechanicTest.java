@@ -17,7 +17,7 @@ class SpellEngineDispelMechanicTest {
         Player t = new Player();
         t.auras.add(new Unit.Aura(133, 30_000, 1, 0));
         t.auras.add(new Unit.Aura(122, 8_000, 1, 7));
-        SpellEngine.SpellInfo escape = new SpellEngine.SpellInfo(
+        SpellInfo escape = new SpellInfo(
                 20589, SpellEngine.EFFECT_DISPEL_MECHANIC, 0, 0, 0, 1, 1, 0f, 7);
         eng.apply(new Player(), t, escape);
         assertEquals(1, t.auras.size());
@@ -29,13 +29,13 @@ class SpellEngineDispelMechanicTest {
         SpellEngine eng = new SpellEngine();
         Player t = new Player();
         t.auras.add(new Unit.Aura(133, 30_000, 1, 0));
-        SpellEngine.SpellInfo escape = new SpellEngine.SpellInfo(
+        SpellInfo escape = new SpellInfo(
                 20589, SpellEngine.EFFECT_DISPEL_MECHANIC, 0, 0, 0, 1, 1, 0f, 7);
         eng.apply(new Player(), t, escape);
         assertEquals(1, t.auras.size());
         Player rooted = new Player();
         rooted.auras.add(new Unit.Aura(122, 8_000, 1, 7));
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 20589, SpellEngine.EFFECT_DISPEL_MECHANIC, 0, 0, 0, 1, 1, 0f, 0);
         eng.apply(new Player(), rooted, zero);
         assertEquals(1, rooted.auras.size());

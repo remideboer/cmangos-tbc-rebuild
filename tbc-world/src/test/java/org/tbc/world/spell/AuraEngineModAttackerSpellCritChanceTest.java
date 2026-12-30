@@ -14,7 +14,7 @@ class AuraEngineModAttackerSpellCritChanceTest {
     private static final int SCHOOL_MASK_FIRE = 4;
     private static final int SCHOOL_MASK_FROST = 16;
 
-    private static final SpellEngine.SpellInfo ATTACKER_CRIT = new SpellEngine.SpellInfo(
+    private static final SpellInfo ATTACKER_CRIT = new SpellInfo(
             999179, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE, 0, 0, 6, 6, 0f, SCHOOL_MASK_FIRE);
 
@@ -50,10 +50,10 @@ class AuraEngineModAttackerSpellCritChanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999187, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE,
                 0, 0, 0, 0, 0f, SCHOOL_MASK_FIRE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999188, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_CRIT_CHANCE,
                 0, 0, 6, 6, 0f, 0));
         assertEquals(0, player.attackerSpellCritChanceBonus(SCHOOL_MASK_FIRE));

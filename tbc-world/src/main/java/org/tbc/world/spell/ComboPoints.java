@@ -3,7 +3,6 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -197,7 +196,7 @@ public final class ComboPoints {
         }
         int points = points(caster);
         if (points > 0 && row.family() == DRUID && (flags & FAMILY_BITE_OR_RIP) != 0) {
-            return (wears(caster, FERAL_SHADOWS) ? TriggeredSpells.worth(e.info(FERAL_SHADOWS)) * points : 0)
+            return (wears(caster, FERAL_SHADOWS) ? TriggeredSpells.worth(e.catalog.info(FERAL_SHADOWS)) * points : 0)
                     + (int) (caster.totalAttackPowerValue() * Math.min(RIP_POINTS, points) / 100);
         }
         return row.family() == ROGUE && (flags & FAMILY_RUPTURE) != 0
@@ -219,7 +218,7 @@ public final class ComboPoints {
     private int baseDurationMs(SpellEngine engine, SpellInfo sp, Unit caster) {
         int explicit = sp.durationMs();
         if (explicit <= 0 && engine != null) {
-            SpellInfo primary = engine.info(sp.id());
+            SpellInfo primary = engine.catalog.info(sp.id());
             if (primary != null && primary.durationMs() > 0) {
                 explicit = primary.durationMs();
             }

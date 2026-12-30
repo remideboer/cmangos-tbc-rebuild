@@ -17,7 +17,7 @@ class AuraEngineModPowerRegenPercentTest {
     private static final int POWER_MANA = 0;
 
     /** +100% mana regen percent (misc = POWER_MANA). */
-    private static final SpellEngine.SpellInfo MANA_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo MANA_PCT = new SpellInfo(
             999202, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_POWER_REGEN_PERCENT, 0, 0, 100, 100, 0f, POWER_MANA);
 
@@ -73,7 +73,7 @@ class AuraEngineModPowerRegenPercentTest {
         assertEquals(1.0f, dead.powerRegenPctMultiplier(POWER_MANA), 0.001f);
 
         Player player = mageLowMana();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999203, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POWER_REGEN_PERCENT,
                 0, 0, 0, 0, 0f, POWER_MANA));
         assertEquals(1.0f, player.powerRegenPctMultiplier(POWER_MANA), 0.001f);

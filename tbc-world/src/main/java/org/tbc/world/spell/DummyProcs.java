@@ -6,9 +6,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.ProcTriggers.Cast;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -243,7 +241,7 @@ final class DummyProcs {
 
     /** Unit::SelectRandomUnfriendlyTarget. */
     private static Unit another(SpellEngine e, GameMap map, Unit owner, Unit struck, int spell) {
-        SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         if (map == null || sp == null) {
             return null;
         }

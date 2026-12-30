@@ -23,7 +23,7 @@ class SpellEngineTauntTest {
         mob.threatManager.add(tank, 50f);
         mob.threatManager.add(warrior, 10f);
         mob.victim = tank.guid;
-        SpellEngine.SpellInfo taunt = new SpellEngine.SpellInfo(355, SpellEngine.EFFECT_ATTACK_ME, 0, 0, 0, 0, 0, 0f);
+        SpellInfo taunt = new SpellInfo(355, SpellEngine.EFFECT_ATTACK_ME, 0, 0, 0, 0, 0, 0f);
         eng.apply(warrior, mob, taunt);
         assertEquals(50f, mob.threatManager.threatOf(warrior), 0.01f);
         assertEquals(warrior.guid, mob.victim);
@@ -38,7 +38,7 @@ class SpellEngineTauntTest {
         mob.guid = 10;
         mob.threatManager.add(warrior, 10f);
         mob.victim = warrior.guid;
-        SpellEngine.SpellInfo taunt = new SpellEngine.SpellInfo(355, SpellEngine.EFFECT_ATTACK_ME, 0, 0, 0, 0, 0, 0f);
+        SpellInfo taunt = new SpellInfo(355, SpellEngine.EFFECT_ATTACK_ME, 0, 0, 0, 0, 0, 0f);
         eng.apply(warrior, mob, taunt);
         assertEquals(10f, mob.threatManager.threatOf(warrior), 0.01f);
         assertEquals(warrior.guid, mob.victim);

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModAttackerSpellHitChanceTest {
     private static final int SCHOOL_MASK_FIRE = 4;
 
-    private static final SpellEngine.SpellInfo HIT = new SpellEngine.SpellInfo(
+    private static final SpellInfo HIT = new SpellInfo(
             999186, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE, 0, 0, -4, -4, 0f, SCHOOL_MASK_FIRE);
 
@@ -49,10 +49,10 @@ class AuraEngineModAttackerSpellHitChanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999293, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE,
                 0, 0, 0, 0, 0f, SCHOOL_MASK_FIRE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999294, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACKER_SPELL_HIT_CHANCE,
                 0, 0, -4, -4, 0f, 0));
         assertEquals(0, player.attackerSpellHitChanceBonus(SCHOOL_MASK_FIRE));

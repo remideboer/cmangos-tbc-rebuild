@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModCharmTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo ENSLAVE = new SpellEngine.SpellInfo(
+    private static final SpellInfo ENSLAVE = new SpellInfo(
             1098, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CHARM, 0, 0, 0, 0, 0f);
 
     @Test

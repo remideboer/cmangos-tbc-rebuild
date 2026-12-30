@@ -19,7 +19,7 @@ class SpellEngineFarsightTest {
         p.guid = 10L;
         Creature focus = new Creature();
         focus.guid = 888L;
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
+        SpellInfo sp = new SpellInfo(6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, focus, sp);
         assertEquals(888L, p.farSightGuid());
         assertEquals(888L, p.cameraViewGuid());
@@ -32,7 +32,7 @@ class SpellEngineFarsightTest {
         Creature caster = new Creature();
         Creature focus = new Creature();
         focus.guid = 1L;
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
+        SpellInfo sp = new SpellInfo(6197, SpellEngine.EFFECT_ADD_FARSIGHT, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, focus, sp);
         Player p = new Player();
         eng.apply(p, null, sp);

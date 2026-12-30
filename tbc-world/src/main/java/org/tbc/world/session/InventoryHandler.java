@@ -6,7 +6,6 @@ import org.tbc.world.content.Banker;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.EquipRules;
 import org.tbc.world.content.DurabilityCosts;
-import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ItemBinding;
 import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.ItemTemplate;
@@ -26,6 +25,7 @@ import org.tbc.world.loot.LootBag;
 import org.tbc.world.spell.Unlocking;
 import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.SpellHits;
 import org.tbc.world.world.World;
@@ -1131,7 +1131,7 @@ public final class InventoryHandler {
             if (Gathering.refuses(world, p, map, spellId, castCount, aimedAt, s::send)) {
                 return;
             }
-            Unit target = world.spells.rules.scriptTargets.aim(map, p, world.spells.info(spellId),
+            Unit target = world.spells.rules.scriptTargets.aim(map, p, world.spells.catalog.info(spellId),
                     SpellEngine.resolve(p, map, aimedAt.unitGuid));
             int before = target == null ? 0 : target.health();
             p.castItemGuid = itemGuid;
@@ -1144,7 +1144,7 @@ public final class InventoryHandler {
                             CompanionTravel.hearth(world, p);
                         }
                         // Player::AddCooldown(spell, itemProto): item_template cooldown columns override Spell.dbc.
-                        SpellEngine.SpellInfo used = world.spells.info(spellId);
+                        SpellInfo used = world.spells.catalog.info(spellId);
                         p.cooldowns.add(world.spells.categories.forItem(proto, spellId,
                                 used == null ? 0 : used.recoveryMs()), world.nowMs());
                         takeCastItem(s, world, it, proto, spellSlot);

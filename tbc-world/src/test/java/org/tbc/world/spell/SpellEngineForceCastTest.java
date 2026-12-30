@@ -21,7 +21,7 @@ class SpellEngineForceCastTest {
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        SpellEngine.SpellInfo portal = new SpellEngine.SpellInfo(
+        SpellInfo portal = new SpellInfo(
                 17607, SpellEngine.EFFECT_FORCE_CAST, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         int dmg = eng.apply(new Creature(), target, portal);
         assertEquals(10, dmg);
@@ -34,11 +34,11 @@ class SpellEngineForceCastTest {
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        SpellEngine.SpellInfo portal = new SpellEngine.SpellInfo(
+        SpellInfo portal = new SpellInfo(
                 17607, SpellEngine.EFFECT_FORCE_CAST, 0, 0, 0, 0, 0, 0f, 44089);
         assertEquals(0, eng.apply(new Creature(), target, portal));
         assertEquals(50, target.health());
-        assertEquals(0, eng.apply(new Creature(), target, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(new Creature(), target, new SpellInfo(
                 17607, SpellEngine.EFFECT_FORCE_CAST, 0, 0, 0, 0, 0, 0f, 0)));
     }
 }

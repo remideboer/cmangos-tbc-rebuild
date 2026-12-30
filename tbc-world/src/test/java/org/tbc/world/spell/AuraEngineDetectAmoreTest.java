@@ -14,7 +14,7 @@ class AuraEngineDetectAmoreTest {
     /** Detect Amore misc type 1 → flag 1<<(1-1). */
     private static final int AMORE_TYPE = 1;
 
-    private static final SpellEngine.SpellInfo DETECT = new SpellEngine.SpellInfo(
+    private static final SpellInfo DETECT = new SpellInfo(
             999324, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_DETECT_AMORE, 0, 0, 1, 1, 0f, AMORE_TYPE);
 
@@ -49,7 +49,7 @@ class AuraEngineDetectAmoreTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999325, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DETECT_AMORE,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.hasDetectAmoreByte(AMORE_TYPE));

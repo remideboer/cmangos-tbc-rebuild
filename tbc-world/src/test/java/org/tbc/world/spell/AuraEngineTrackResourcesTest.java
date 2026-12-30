@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineTrackResourcesTest {
     private static final int MINERAL_BIT = 1 << (3 - 1);
-    private static final SpellEngine.SpellInfo FIND_MINERALS = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIND_MINERALS = new SpellInfo(
             SpellEngine.FIND_MINERALS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_RESOURCES,
             0, 0, 0, 0, 0f, 3);
 
@@ -41,12 +41,12 @@ class AuraEngineTrackResourcesTest {
     void applyWhenMiscOutOfRangeShouldLeaveTrackClear() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        SpellEngine.SpellInfo badLow = new SpellEngine.SpellInfo(
+        SpellInfo badLow = new SpellInfo(
                 999045, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_RESOURCES,
                 0, 0, 0, 0, 0f, 0);
         eng.apply(player, player, badLow);
         assertEquals(0, player.getInt(UpdateFields.PLAYER_TRACK_RESOURCES));
-        SpellEngine.SpellInfo badHigh = new SpellEngine.SpellInfo(
+        SpellInfo badHigh = new SpellInfo(
                 999046, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_TRACK_RESOURCES,
                 0, 0, 0, 0, 0f, 33);
         eng.apply(player, player, badHigh);

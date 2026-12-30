@@ -22,7 +22,7 @@ class AuraEnginePeriodicTriggerSpellTest {
 
     private static SpellEngine engineWithParent() {
         SpellEngine eng = new SpellEngine();
-        eng.putTemplate(PARENT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+        eng.catalog.putTemplate(PARENT, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, TRIGGER);
         return eng;
@@ -33,7 +33,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         SpellEngine eng = engineWithParent();
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL));
         Player player = new Player();
-        eng.apply(player, player, eng.info(PARENT));
+        eng.apply(player, player, eng.catalog.info(PARENT));
         assertTrue(player.hasAura(PARENT));
     }
 
@@ -48,7 +48,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(PARENT), last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(PARENT), last::put);
 
         assertTrue(target.health() > 40);
     }
@@ -56,7 +56,7 @@ class AuraEnginePeriodicTriggerSpellTest {
     @Test
     void tickPeriodicWhenMissingTriggerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.putTemplate(900_024, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+        eng.catalog.putTemplate(900_024, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Player caster = new Player();
@@ -67,7 +67,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_024), last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(900_024), last::put);
 
         assertEquals(40, target.health());
         assertFalse(last.containsKey(org.tbc.world.net.wow8606.Opcodes.SMSG_PERIODICAURALOG));
@@ -76,7 +76,7 @@ class AuraEnginePeriodicTriggerSpellTest {
     @Test
     void tickPeriodicWhenUnknownTriggerIdShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.putTemplate(900_025, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
+        eng.catalog.putTemplate(900_025, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL,
                 0, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 999_001);
         Player caster = new Player();
@@ -86,7 +86,7 @@ class AuraEnginePeriodicTriggerSpellTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(40);
 
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_025), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(900_025), (op, payload) -> { });
 
         assertEquals(40, target.health());
     }

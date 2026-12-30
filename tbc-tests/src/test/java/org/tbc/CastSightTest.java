@@ -109,7 +109,7 @@ class CastSightTest extends NpcScriptFixture {
     }
 
     private void bolt(int id, int castMs, float range) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 20, 20, range, castMs, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, 20, 20, range, castMs, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(id);
     }

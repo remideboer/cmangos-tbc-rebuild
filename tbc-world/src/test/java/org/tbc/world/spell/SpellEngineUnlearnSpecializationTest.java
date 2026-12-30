@@ -17,7 +17,7 @@ class SpellEngineUnlearnSpecializationTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_UNLEARN_SPECIALIZATION));
         Player target = new Player();
         target.spells.add(26797);
-        SpellEngine.SpellInfo forget = new SpellEngine.SpellInfo(
+        SpellInfo forget = new SpellInfo(
                 41299, SpellEngine.EFFECT_UNLEARN_SPECIALIZATION, 0, 0, 0, 0, 0, 0f, 26797);
         eng.apply(new Player(), target, forget);
         assertFalse(target.spells.contains(26797));
@@ -27,13 +27,13 @@ class SpellEngineUnlearnSpecializationTest {
     void applyUnlearnSpecializationWhenMissingOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo forget = new SpellEngine.SpellInfo(
+        SpellInfo forget = new SpellInfo(
                 41299, SpellEngine.EFFECT_UNLEARN_SPECIALIZATION, 0, 0, 0, 0, 0, 0f, 26797);
         eng.apply(new Player(), p, forget);
         assertEquals(0, p.spells.size());
         Creature npc = new Creature();
         eng.apply(new Player(), npc, forget);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 41299, SpellEngine.EFFECT_UNLEARN_SPECIALIZATION, 0, 0, 0, 0, 0, 0f, 0);
         p.spells.add(26797);
         eng.apply(new Player(), p, zero);

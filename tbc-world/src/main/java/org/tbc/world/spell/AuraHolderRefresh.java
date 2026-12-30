@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.ChargeProc;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
  * What a new cast does to an aura that is already there: one timed entry per spell, whose time and ticks start again
@@ -61,7 +60,7 @@ final class AuraHolderRefresh {
      * Reports whether this call changed the state.
      */
     private static boolean sitForStandingCancel(SpellEngine engine, Unit target, int spellId) {
-        if ((engine.auraInterruptFlags(spellId) & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) == 0) {
+        if ((engine.catalog.auraInterruptFlags(spellId) & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) == 0) {
             return false;
         }
         if (target.isSitState()) {

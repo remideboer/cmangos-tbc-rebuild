@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineObsModHealthTest {
     /** First Aid–style +10% max HP per tick (amount is percent). */
-    private static final SpellEngine.SpellInfo BANDAGE = new SpellEngine.SpellInfo(
+    private static final SpellInfo BANDAGE = new SpellInfo(
             746, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_OBS_MOD_HEALTH, 0, 0, 10, 10, 0f);
 
@@ -74,7 +74,7 @@ class AuraEngineObsModHealthTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         target.setHealth(50);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 747, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_OBS_MOD_HEALTH,
                 0, 0, 0, 0, 0f), last::put);
         assertEquals(50, target.health());

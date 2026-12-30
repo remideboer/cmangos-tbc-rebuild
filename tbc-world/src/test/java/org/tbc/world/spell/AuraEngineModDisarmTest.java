@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModDisarm → UNIT_FLAG_DISARMED on UNIT_FIELD_FLAGS.
  */
 class AuraEngineModDisarmTest {
-    private static final SpellEngine.SpellInfo DISARM = new SpellEngine.SpellInfo(
+    private static final SpellInfo DISARM = new SpellInfo(
             SpellEngine.SPELL_DISARM, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_DISARM,
             0, 0, 0, 0, 0f);
 

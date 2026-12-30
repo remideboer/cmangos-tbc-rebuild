@@ -65,7 +65,7 @@ class AuraStackingTest extends NpcScriptFixture {
     }
 
     private void buff(int id, int family, long flags, int amount, int stat) {
-        world.spells.putTemplate(id, AURA, AuraEngine.SPELL_AURA_MOD_STAT, 0, 0, amount, amount, 40f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, AURA, AuraEngine.SPELL_AURA_MOD_STAT, 0, 0, amount, amount, 40f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, stat, 0, 0);
         row(id, family, flags, AuraEngine.SPELL_AURA_MOD_STAT, amount, stat, FRIEND);
     }
@@ -85,7 +85,7 @@ class AuraStackingTest extends NpcScriptFixture {
     }
 
     private void apply(Unit caster, Unit target, int spell) {
-        world.spells.apply(caster, target, world.spells.info(spell), world.nowMs());
+        world.spells.apply(caster, target, world.spells.catalog.info(spell), world.nowMs());
     }
 
     private static long casterOf(Unit unit, int spell) {
@@ -203,6 +203,6 @@ class AuraStackingTest extends NpcScriptFixture {
     }
 
     private boolean improves(int spell) {
-        return world.spells.rules.stacking.improves(world.spells, other, p, world.spells.info(spell));
+        return world.spells.rules.stacking.improves(world.spells, other, p, world.spells.catalog.info(spell));
     }
 }

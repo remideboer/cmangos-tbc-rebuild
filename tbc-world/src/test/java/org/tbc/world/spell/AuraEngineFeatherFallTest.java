@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineFeatherFallTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
-    private static final SpellEngine.SpellInfo SLOW_FALL = new SpellEngine.SpellInfo(
+    private static final SpellInfo SLOW_FALL = new SpellInfo(
             SpellEngine.SLOW_FALL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FEATHER_FALL,
             0, 0, 0, 0, 0f);
 

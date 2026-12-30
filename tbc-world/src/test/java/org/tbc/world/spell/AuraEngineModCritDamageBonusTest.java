@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; CalculateMeleeDamage / SpellCriticalDamageBonus.
  */
 class AuraEngineModCritDamageBonusTest {
-    private static final SpellEngine.SpellInfo CRIT_BONUS = new SpellEngine.SpellInfo(
+    private static final SpellInfo CRIT_BONUS = new SpellInfo(
             999316, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, 0, 0, 30, 30, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModCritDamageBonusTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999317, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRIT_DAMAGE_BONUS,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.critDamageBonus());

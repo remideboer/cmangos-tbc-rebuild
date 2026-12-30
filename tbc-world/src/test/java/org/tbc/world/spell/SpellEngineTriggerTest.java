@@ -16,7 +16,7 @@ class SpellEngineTriggerTest {
         Creature c = new Creature();
         c.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         int hp = c.health();
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 1, SpellEngine.EFFECT_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         assertEquals(10, eng.apply(p, c, sp));
         assertEquals(hp - 10, c.health());
@@ -30,9 +30,9 @@ class SpellEngineTriggerTest {
         Creature c = new Creature();
         c.applyTemplate(6, "Kobold Vermin", 1, 7, 42, 1);
         int hp = c.health();
-        assertEquals(0, eng.apply(p, c, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(p, c, new SpellInfo(
                 1, SpellEngine.EFFECT_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0f, 0)));
-        assertEquals(0, eng.apply(p, c, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(p, c, new SpellInfo(
                 1, SpellEngine.EFFECT_TRIGGER_SPELL, 0, 0, 0, 0, 0, 0f, 9)));
         assertEquals(hp, c.health());
     }

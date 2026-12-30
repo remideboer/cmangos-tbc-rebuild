@@ -221,7 +221,7 @@ class ReactiveButtonsTest {
     }
 
     private void ability(int id, int effect, int casterState, int attributesEx) {
-        world.spells.putTemplate(id, effect, 0, 1, 0, 50, 50, 5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        world.spells.catalog.putTemplate(id, effect, 0, 1, 0, 50, 50, 5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.putAbility(id, new SpellRules.Ability(true, 0, attributesEx, 0, 0, 2, casterState, true));
         p.spells.add(id);
     }

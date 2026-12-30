@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModHealingTest {
     /** +40 all schools (mask 127). */
-    private static final SpellEngine.SpellInfo HEALING_TAKEN = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEALING_TAKEN = new SpellInfo(
             999254, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALING, 0, 0, 40, 40, 0f, 127);
 
     /** +15 fire only (mask 4). */
-    private static final SpellEngine.SpellInfo FIRE_ONLY = new SpellEngine.SpellInfo(
+    private static final SpellInfo FIRE_ONLY = new SpellInfo(
             999255, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALING, 0, 0, 15, 15, 0f, 4);
 
@@ -63,11 +63,11 @@ class AuraEngineModHealingTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999256, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING,
                 0, 0, 0, 0, 0f, 127));
         assertEquals(0, player.healingTakenBonus(127));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999257, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.healingTakenBonus(127));

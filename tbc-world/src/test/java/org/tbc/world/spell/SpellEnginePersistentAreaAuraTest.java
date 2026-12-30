@@ -25,7 +25,7 @@ class SpellEnginePersistentAreaAuraTest {
         Player p = new Player();
         p.guid = 9;
         p.relocate(1f, 2f, 3f, 0.5f);
-        SpellEngine.SpellInfo blizzard = new SpellEngine.SpellInfo(
+        SpellInfo blizzard = new SpellInfo(
                 10, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, 0, 0, 0, 25, 25, 0f);
         eng.apply(p, p, blizzard);
         DynamicObject dyn = p.lastDynObject();
@@ -47,11 +47,11 @@ class SpellEnginePersistentAreaAuraTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.guid = 9;
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 0, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, 0, 0, 0, 0, 0, 0f);
         eng.apply(p, p, none);
         assertNull(p.lastDynObject());
-        SpellEngine.SpellInfo blizzard = new SpellEngine.SpellInfo(
+        SpellInfo blizzard = new SpellInfo(
                 10, SpellEngine.EFFECT_PERSISTENT_AREA_AURA, 0, 0, 0, 25, 25, 0f);
         eng.apply(null, p, blizzard);
         assertNull(p.lastDynObject());

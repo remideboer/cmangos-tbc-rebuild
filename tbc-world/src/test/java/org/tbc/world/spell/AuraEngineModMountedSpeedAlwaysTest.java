@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseMountedSpeed; GetTotalAuraMultiplier stack_bonus when mounted.
  */
 class AuraEngineModMountedSpeedAlwaysTest {
-    private static final SpellEngine.SpellInfo MOUNTED_ALWAYS = new SpellEngine.SpellInfo(
+    private static final SpellInfo MOUNTED_ALWAYS = new SpellInfo(
             999266, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS, 0, 0, 20, 20, 0f);
 
@@ -60,7 +60,7 @@ class AuraEngineModMountedSpeedAlwaysTest {
         Player player = new Player();
         player.setHealth(100);
         player.mounted = true;
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999267, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MOUNTED_SPEED_ALWAYS,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.mountedSpeedAlwaysMultiplier(), 0.001f);

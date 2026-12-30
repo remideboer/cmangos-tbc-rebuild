@@ -3,7 +3,6 @@ package org.tbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
-import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.role.CompanionRole;
 import org.tbc.world.content.ItemTemplate;
@@ -317,7 +316,7 @@ class CompanionBlowsTest extends NpcScriptFixture {
     }
 
     private void upkeep(int target) {
-        world.spells.putTemplate(CURSE, SpellEngine.EFFECT_APPLY_AURA, DUMMY, SHADOW, 0, 1, 1, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(CURSE, SpellEngine.EFFECT_APPLY_AURA, DUMMY, SHADOW, 0, 1, 1, 100f, 0, 0, 0,
                 MINUTES, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(CURSE, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {target, 0, 0}, new int[3]));
@@ -404,7 +403,7 @@ class CompanionBlowsTest extends NpcScriptFixture {
     }
 
     private void effect(int id, int effect, int aura, int school, int amount, int target, int misc) {
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 100f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

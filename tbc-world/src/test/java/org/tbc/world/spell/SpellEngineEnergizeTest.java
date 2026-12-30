@@ -42,7 +42,7 @@ class SpellEngineEnergizeTest {
         SpellEngine eng = new SpellEngine();
         Player p = drinker();
         p.setPower(5);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(9999, SpellEngine.EFFECT_ENERGIZE, 0, 0, 0, 20, 20, 0f);
+        SpellInfo sp = new SpellInfo(9999, SpellEngine.EFFECT_ENERGIZE, 0, 0, 0, 20, 20, 0f);
         eng.apply(p, p, sp);
         assertEquals(25, p.power());
         assertEquals(0, eng.apply(p, null, sp));

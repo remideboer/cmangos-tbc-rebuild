@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * TP-SL26-173 — VISIBILITY_GROUP_STEALTH + UNIT_VIS_FLAG_CREEP.
  */
 class AuraEngineModStealthTest {
-    private static final SpellEngine.SpellInfo STEALTH = new SpellEngine.SpellInfo(
+    private static final SpellInfo STEALTH = new SpellInfo(
             SpellEngine.SPELL_STEALTH, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH,
             0, 0, 0, 0, 0f, 30);
 

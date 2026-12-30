@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineManaShieldTest {
     /** Mana Shield–style +50 all schools (mask 127), 2 mana per damage. */
-    private static final SpellEngine.SpellInfo MANA_SHIELD = new SpellEngine.SpellInfo(
+    private static final SpellInfo MANA_SHIELD = new SpellInfo(
             1463, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MANA_SHIELD, 0, 0, 50, 50, 0f, 127);
 
@@ -75,11 +75,11 @@ class AuraEngineManaShieldTest {
         assertTrue(dead.manaShields().isEmpty());
 
         Player mage = mageWithMana(100);
-        eng.apply(mage, mage, new SpellEngine.SpellInfo(
+        eng.apply(mage, mage, new SpellInfo(
                 1464, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MANA_SHIELD,
                 0, 0, 0, 0, 0f, 127));
         assertTrue(mage.manaShields().isEmpty());
-        eng.apply(mage, mage, new SpellEngine.SpellInfo(
+        eng.apply(mage, mage, new SpellInfo(
                 1465, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MANA_SHIELD,
                 0, 0, 50, 50, 0f, 0));
         assertTrue(mage.manaShields().isEmpty());

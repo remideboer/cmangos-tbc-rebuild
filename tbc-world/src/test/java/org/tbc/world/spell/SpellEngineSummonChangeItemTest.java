@@ -24,7 +24,7 @@ class SpellEngineSummonChangeItemTest {
         Item old = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(1, old);
         caster.setSpellItemTarget(old);
-        SpellEngine.SpellInfo thunder = new SpellEngine.SpellInfo(
+        SpellInfo thunder = new SpellInfo(
                 21180, SpellEngine.EFFECT_SUMMON_CHANGE_ITEM, 0, 0, 0, 0, 0, 0f, 17223);
         eng.apply(caster, caster, thunder);
         assertEquals(17223, old.entry);
@@ -34,7 +34,7 @@ class SpellEngineSummonChangeItemTest {
     @Test
     void applySummonChangeItemWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo thunder = new SpellEngine.SpellInfo(
+        SpellInfo thunder = new SpellInfo(
                 21180, SpellEngine.EFFECT_SUMMON_CHANGE_ITEM, 0, 0, 0, 0, 0, 0f, 17223);
         eng.apply(new Creature(), new Creature(), thunder);
         Player caster = new Player();
@@ -43,7 +43,7 @@ class SpellEngineSummonChangeItemTest {
         eng.apply(caster, caster, thunder);
         assertEquals(Content.ITEM_WORN_SHORTSWORD, old.entry);
         caster.setSpellItemTarget(old);
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 21180, SpellEngine.EFFECT_SUMMON_CHANGE_ITEM, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(caster, caster, none);
         assertEquals(Content.ITEM_WORN_SHORTSWORD, old.entry);

@@ -18,7 +18,7 @@ class SpellEngineDistractTest {
         rogue.relocate(0f, 0f, 0f, 0f);
         Creature sentry = new Creature();
         sentry.relocate(10f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo distract = new SpellEngine.SpellInfo(
+        SpellInfo distract = new SpellInfo(
                 1725, SpellEngine.EFFECT_DISTRACT, 0, 0, 0, 1, 1, 0f);
         eng.apply(rogue, sentry, distract);
         assertEquals((float) Math.PI, sentry.o, 0.01f);
@@ -32,7 +32,7 @@ class SpellEngineDistractTest {
         Creature sentry = new Creature();
         sentry.relocate(10f, 0f, 0f, 0f);
         sentry.inCombat = true;
-        SpellEngine.SpellInfo distract = new SpellEngine.SpellInfo(
+        SpellInfo distract = new SpellInfo(
                 1725, SpellEngine.EFFECT_DISTRACT, 0, 0, 0, 1, 1, 0f);
         eng.apply(rogue, sentry, distract);
         assertEquals(0f, sentry.o, 0.01f);
@@ -43,7 +43,7 @@ class SpellEngineDistractTest {
         SpellEngine eng = new SpellEngine();
         Creature sentry = new Creature();
         sentry.relocate(10f, 0f, 0f, 1.5f);
-        SpellEngine.SpellInfo distract = new SpellEngine.SpellInfo(
+        SpellInfo distract = new SpellInfo(
                 1725, SpellEngine.EFFECT_DISTRACT, 0, 0, 0, 1, 1, 0f);
         eng.apply(null, sentry, distract);
         assertEquals(0f, sentry.o, 0.01f);

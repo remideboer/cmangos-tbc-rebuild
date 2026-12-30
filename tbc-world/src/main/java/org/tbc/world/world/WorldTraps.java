@@ -14,8 +14,7 @@ import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.PetSpells;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
-import org.tbc.world.spell.SummonedObjects;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.Comparator;
 import java.util.List;
@@ -179,7 +178,7 @@ public final class WorldTraps {
     }
 
     private static void spring(World world, GameMap map, ArmedTrap trap, GameObjectTemplate kind, Unit user) {
-        SpellInfo sp = world.spells.info(surprise(user, kind.data[SPELL]));
+        SpellInfo sp = world.spells.catalog.info(surprise(user, kind.data[SPELL]));
         trap.readyAtMs = world.nowMs() + (kind.data[COOLDOWN] > 0 ? kind.data[COOLDOWN] : DEFAULT_COOLDOWN) * 1000L;
         trap.uses++;
         if (sp != null) {

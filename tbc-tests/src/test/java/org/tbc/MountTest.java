@@ -50,7 +50,7 @@ class MountTest extends NpcScriptFixture {
     }
 
     private void mount(int spell, int speed, int percent) {
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 1, 1, 0f, 0,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 1, 1, 0f, 0,
                 0, 0, 0, SpellEngine.EFFECT_APPLY_AURA, speed, percent, percent, 0, 0, 0, 0, 0, 0, HORSE_ENTRY, 0, 0);
         world.spells.rules.traits.put(spell, new SpellTraits.Trait(0, NOT_IN_COMBAT, 0, 0));
     }

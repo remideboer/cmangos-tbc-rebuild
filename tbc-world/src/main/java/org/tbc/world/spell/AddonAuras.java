@@ -27,13 +27,13 @@ public final class AddonAuras {
         }
     }
 
-    private static List<SpellEngine.SpellInfo> aurasOf(SpellEngine engine, int spell) {
-        List<SpellEngine.SpellInfo> all = new ArrayList<>();
-        SpellEngine.SpellInfo first = engine.info(spell);
+    private static List<SpellInfo> aurasOf(SpellEngine engine, int spell) {
+        List<SpellInfo> all = new ArrayList<>();
+        SpellInfo first = engine.catalog.info(spell);
         if (first != null) {
             all.add(first);
         }
-        List<SpellEngine.SpellInfo> extras = engine.extraEffectsOf(spell);
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(spell);
         if (extras != null) {
             all.addAll(extras);
         }

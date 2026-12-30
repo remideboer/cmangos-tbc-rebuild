@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModCritPercent → HandleBaseModValue(CRIT/OFFHAND/RANGED, FLAT_MOD).
  */
 class AuraEngineModCritPercentTest {
-    private static final SpellEngine.SpellInfo RECKLESSNESS = new SpellEngine.SpellInfo(
+    private static final SpellInfo RECKLESSNESS = new SpellInfo(
             SpellEngine.RECKLESSNESS, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT, 0, 0, 100, 100, 0f);
 
@@ -54,7 +54,7 @@ class AuraEngineModCritPercentTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE, 5f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999052, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRIT_PERCENT,
                 0, 0, 0, 0, 0f));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_CRIT_PERCENTAGE));

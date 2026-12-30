@@ -117,13 +117,13 @@ class AurasAndGearTest extends NpcScriptFixture {
     }
 
     private void aura(int id, int aura, int amount, int misc, int ms) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 40f, 0, 0, 0, ms,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 40f, 0, 0, 0, ms,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0,
                 aura == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE ? 1_000 : 0, 0, 0);
     }
 
     private void put(int id) {
-        world.spells.apply(p, p, world.spells.info(id), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(id), world.nowMs());
     }
 
     private void off(int id) {

@@ -50,7 +50,7 @@ class ObjectActionTest extends NpcScriptFixture {
 
     /** One effect that looks for {@link #OBJECT} and does {@code action} with it. */
     private void spell(int action) {
-        world.spells.putTemplate(SPELL, SpellEngine.EFFECT_ACTIVATE_OBJECT, 0, 0, 0, 0, 0, 20f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SPELL, SpellEngine.EFFECT_ACTIVATE_OBJECT, 0, 0, 0, 0, 0, 20f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, action, 0, 0);
         world.spells.rules.scriptTargets.noteTarget(SPELL, OBJECT_NEAR_CASTER);
         world.spells.rules.scriptTargets.add(SPELL, 0, OBJECT, 0);
@@ -154,7 +154,7 @@ class ObjectActionTest extends NpcScriptFixture {
     @Test
     void aShrineShouldAnswerTheThirdEffectOfADrinkWhenNothingIsNamed() {
         GameObject shrine = object(GameObjectUse.TYPE_SPELL_FOCUS, 3, CoinFromOre.SPELL_FOCUS_COOKING, 20);
-        world.spells.putTemplate(DRINK, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 0, 0, 0, 0, 20f, 0,
+        world.spells.catalog.putTemplate(DRINK, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 0, 0, 0, 0, 20f, 0,
                 0, 0, 60_000, 0, 0, 0, 0, SpellEngine.EFFECT_ACTIVATE_OBJECT, 0, 0, 0, 0, 0, 0, 0, 4);
         world.spells.rules.scriptTargets.noteTargets(DRINK, 1, 0, OBJECT_NEAR_CASTER);
         p.spells.add(DRINK);
@@ -175,7 +175,7 @@ class ObjectActionTest extends NpcScriptFixture {
     void aStompWithoutSecondEffectShouldHurtEveryoneItStuns() {
         Creature near = npc(FOE_FACTION, 3);
         Creature far = npc(FOE_FACTION, 5);
-        world.spells.putTemplate(SPELL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 0, 0, 0, 0, 0f, 0,
+        world.spells.catalog.putTemplate(SPELL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STUN, 0, 0, 0, 0, 0f, 0,
                 0, 0, 5_000, 0, 0, 0, 0, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 5, 5, 0, 0, 0, 0, 0);
         world.spells.rules.area.put(SPELL, new AreaTargets.Row(new int[] {CASTER_SRC, 0, CASTER_SRC},
                 new int[] {FOES_AROUND, 0, FOES_AROUND}, new float[] {8, 0, 8}, new int[3], new float[] {1, 1, 1}, 0,
@@ -211,7 +211,7 @@ class ObjectActionTest extends NpcScriptFixture {
     @Test
     void anObjectThatWasClickedShouldServeASpellThatLooksForNone() {
         GameObject clicked = object(GameObjectUse.TYPE_DOOR, 3);
-        world.spells.putTemplate(SPELL, SpellEngine.EFFECT_ACTIVATE_OBJECT, 0, 0, 0, 0, 0, 20f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SPELL, SpellEngine.EFFECT_ACTIVATE_OBJECT, 0, 0, 0, 0, 0, 20f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0);
         p.spells.add(SPELL);
         cast();

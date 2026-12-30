@@ -48,7 +48,7 @@ class SpellEngineTameCreatureTest {
         beast.level = 10;
         beast.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         beast.setHealth(100);
-        SpellEngine.SpellInfo tame = new SpellEngine.SpellInfo(
+        SpellInfo tame = new SpellInfo(
                 13481, SpellEngine.EFFECT_TAME_CREATURE, 0, 0, 0, 0, 0, 0f);
         eng.apply(hunter, beast, tame);
         assertNotNull(hunter.pet);
@@ -61,7 +61,7 @@ class SpellEngineTameCreatureTest {
     @Test
     void applyTameCreatureWhenNonHunterOrNonCreatureShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo tame = new SpellEngine.SpellInfo(
+        SpellInfo tame = new SpellInfo(
                 13481, SpellEngine.EFFECT_TAME_CREATURE, 0, 0, 0, 0, 0, 0f);
         Player warrior = new Player();
         warrior.clazz = 1;

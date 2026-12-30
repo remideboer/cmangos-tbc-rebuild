@@ -24,7 +24,7 @@ import org.tbc.world.map.Terrain;
 import org.tbc.world.mmap.DetourNative;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellPowerCost;
 import org.tbc.world.tester.TestCharacter;
 import org.tbc.world.tester.TestRoster;
@@ -529,7 +529,7 @@ class ClientScenarioTest {
             }
             int mana = 0;
             for (int id : used) {
-                SpellEngine.SpellInfo spell = world.spells.info(id);
+                SpellInfo spell = world.spells.catalog.info(id);
                 if (spell == null || !p.spells.contains(id)) {
                     problems.add("does not know spell " + id);
                     continue;

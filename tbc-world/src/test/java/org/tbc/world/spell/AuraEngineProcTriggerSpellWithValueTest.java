@@ -24,13 +24,13 @@ class AuraEngineProcTriggerSpellWithValueTest {
 
     private static SpellEngine engineWithParent(int amount) {
         SpellEngine eng = new SpellEngine();
-        eng.putTemplate(PARENT, SpellEngine.EFFECT_APPLY_AURA,
+        eng.catalog.putTemplate(PARENT, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE,
                 0, 0, amount, amount, 0f, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0,
                 SpellEngine.PROC_FLAG_DEAL_MELEE_SWING, TRIGGER);
         // Nested defaults 1 — with-value must override to parent amount.
-        eng.putTemplate(TRIGGER, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0,
+        eng.catalog.putTemplate(TRIGGER, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0,
                 4, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         return eng;
@@ -41,7 +41,7 @@ class AuraEngineProcTriggerSpellWithValueTest {
         SpellEngine eng = engineWithParent(25);
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE));
         Player player = new Player();
-        eng.apply(player, player, eng.info(PARENT));
+        eng.apply(player, player, eng.catalog.info(PARENT));
         assertTrue(player.hasAura(PARENT));
     }
 
@@ -51,7 +51,7 @@ class AuraEngineProcTriggerSpellWithValueTest {
         Player attacker = new Player();
         attacker.guid = 1L;
         attacker.setHealth(100);
-        eng.apply(attacker, attacker, eng.info(PARENT));
+        eng.apply(attacker, attacker, eng.catalog.info(PARENT));
 
         Creature victim = new Creature();
         victim.guid = 10L;
@@ -77,7 +77,7 @@ class AuraEngineProcTriggerSpellWithValueTest {
         SpellEngine eng = engineWithParent(25);
         Player attacker = new Player();
         attacker.guid = 1L;
-        eng.apply(attacker, attacker, eng.info(PARENT));
+        eng.apply(attacker, attacker, eng.catalog.info(PARENT));
         Creature victim = new Creature();
         victim.guid = 10L;
         victim.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);

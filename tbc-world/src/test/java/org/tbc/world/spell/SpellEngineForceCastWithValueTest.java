@@ -21,7 +21,7 @@ class SpellEngineForceCastWithValueTest {
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 1000);
         target.setHealth(1000);
-        SpellEngine.SpellInfo bloodbolt = new SpellEngine.SpellInfo(
+        SpellInfo bloodbolt = new SpellInfo(
                 41065, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE, 0, 0, 0, 525, 525, 0f, SpellEngine.FIREBALL);
         int dmg = eng.apply(new Creature(), target, bloodbolt);
         assertEquals(525, dmg);
@@ -34,10 +34,10 @@ class SpellEngineForceCastWithValueTest {
         Player target = new Player();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        assertEquals(0, eng.apply(new Creature(), target, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(new Creature(), target, new SpellInfo(
                 41065, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE, 0, 0, 0, 525, 525, 0f, 41067)));
         assertEquals(50, target.health());
-        int catalog = eng.apply(new Creature(), target, new SpellEngine.SpellInfo(
+        int catalog = eng.apply(new Creature(), target, new SpellInfo(
                 41065, SpellEngine.EFFECT_FORCE_CAST_WITH_VALUE, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL));
         assertEquals(10, catalog);
         assertEquals(40, target.health());

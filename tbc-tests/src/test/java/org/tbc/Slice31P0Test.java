@@ -101,7 +101,7 @@ class Slice31P0Test {
         w.objectMgr.creatures.put(GRUUL,
                 new CreatureTemplate(GRUUL, "Gruul the Dragonkiller", 100, 14, 100, 73, 0, "boss_gruul", "", 0));
         w.objectMgr.spawns.add(new Spawn(9001, GRUUL, 0, -8940f, -132f, 83.5f, 0f));
-        w.spells.putTemplate(GROWTH, SpellEngine.EFFECT_APPLY_AURA, 79, 5, 0, 15, 15, 0f, 0, 0, 0, 30_000,
+        w.spells.catalog.putTemplate(GROWTH, SpellEngine.EFFECT_APPLY_AURA, 79, 5, 0, 15, 15, 0f, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         w.spells.rules.auraTargets.put(GROWTH, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {1, 0, 0}, new int[3]));

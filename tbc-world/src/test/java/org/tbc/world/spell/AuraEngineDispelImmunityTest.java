@@ -16,7 +16,7 @@ class AuraEngineDispelImmunityTest {
     /** SharedDefines.h DISPEL_CURSE = 2. */
     private static final int DISPEL_CURSE = 2;
 
-    private static final SpellEngine.SpellInfo IMMUNE_MAGIC = new SpellEngine.SpellInfo(
+    private static final SpellInfo IMMUNE_MAGIC = new SpellInfo(
             999141, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_DISPEL_IMMUNITY, 0, 0, 1, 1, 0f, DISPEL_MAGIC);
 
@@ -54,7 +54,7 @@ class AuraEngineDispelImmunityTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999142, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_DISPEL_IMMUNITY,
                 0, 0, 1, 1, 0f, 0));
         assertFalse(player.isImmuneToDispel(0));

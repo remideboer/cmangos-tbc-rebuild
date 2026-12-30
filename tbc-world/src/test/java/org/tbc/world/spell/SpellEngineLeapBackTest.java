@@ -20,7 +20,7 @@ class SpellEngineLeapBackTest {
         Player caster = new Player();
         caster.guid = 5;
         caster.relocate(0f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo jump = new SpellEngine.SpellInfo(
+        SpellInfo jump = new SpellInfo(
                 40622, SpellEngine.EFFECT_LEAP_BACK, 0, 0, 0, -350, -350, 0f, 100);
         eng.apply(caster, caster, jump);
         byte[] payload = SpellMiscPackets.encodeMoveKnockBack(caster, 1);
@@ -40,7 +40,7 @@ class SpellEngineLeapBackTest {
         Player caster = new Player();
         caster.guid = 5;
         caster.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_TAXI_FLIGHT);
-        SpellEngine.SpellInfo jump = new SpellEngine.SpellInfo(
+        SpellInfo jump = new SpellInfo(
                 40622, SpellEngine.EFFECT_LEAP_BACK, 0, 0, 0, -350, -350, 0f, 100);
         eng.apply(caster, caster, jump);
         assertEquals(0, SpellMiscPackets.encodeMoveKnockBack(caster, 1).length);

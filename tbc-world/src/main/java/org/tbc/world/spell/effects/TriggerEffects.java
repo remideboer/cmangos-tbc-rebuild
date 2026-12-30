@@ -10,7 +10,7 @@ import static org.tbc.world.spell.SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.Rituals;
 
 /**
@@ -49,7 +49,7 @@ public final class TriggerEffects {
         if (caster == null) {
             return 0;
         }
-        SpellInfo nested = e.info(triggerSpellId);
+        SpellInfo nested = e.catalog.info(triggerSpellId);
         if (nested == null) {
             return 0;
         }
@@ -69,7 +69,7 @@ public final class TriggerEffects {
         if (caster == null) {
             return 0;
         }
-        SpellInfo nested = e.info(triggerSpellId);
+        SpellInfo nested = e.catalog.info(triggerSpellId);
         if (nested == null) {
             return 0;
         }
@@ -88,7 +88,7 @@ public final class TriggerEffects {
         if (friend == null) {
             return 0;
         }
-        SpellInfo nested = e.info(triggerSpellId);
+        SpellInfo nested = e.catalog.info(triggerSpellId);
         if (nested == null) {
             return 0;
         }

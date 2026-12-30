@@ -17,7 +17,6 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 /**
  * The moment a spell goes off: takes the power and the reagents, finds out who is hit, lets the effects work, and
@@ -55,7 +54,7 @@ final class SpellCastFinish {
     /** SPELL_EFFECT_ACTIVATE_OBJECT, for each effect with the object it is for. */
     private static void activate(SpellEngine engine, Player caster, GameMap map, SpellInfo sp, long clicked) {
         List<SpellInfo> effects = new ArrayList<>(List.of(sp));
-        List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(sp.id());
         if (extras != null) {
             effects.addAll(extras);
         }
@@ -85,7 +84,7 @@ final class SpellCastFinish {
      */
     static void startWaiting(SpellEngine engine, Player caster, long nowMs) {
         for (int spell : caster.endedNow) {
-            cooldown(engine, caster, engine.info(spell), nowMs);
+            cooldown(engine, caster, engine.catalog.info(spell), nowMs);
             WowBuffer b = new WowBuffer(12);
             b.putU32(spell);
             b.putU64(caster.guid);
@@ -184,7 +183,7 @@ final class SpellCastFinish {
         }
         MeleeAbility.Hit stopped = MeleeAbility.stopped(engine, caster, target, sp);
         boolean immune = stopped == MeleeAbility.Hit.IMMUNE;
-        SpellInfo debuff = immune ? null : engine.info(engine.rules.exhaustion.broughtBy(sp.id()));
+        SpellInfo debuff = immune ? null : engine.catalog.info(engine.rules.exhaustion.broughtBy(sp.id()));
         if (debuff != null) {
             triggered(engine, caster, map, target, debuff, SpellCastTargets.unit(target.guid), nowMs);
         }
@@ -240,7 +239,7 @@ final class SpellCastFinish {
             } else if (shot.has(0)) {
                 dmg = engine.apply(caster, shot.unit(engine, sp.id(), 0, caster), sp, nowMs);
             }
-            List<SpellInfo> extra = engine.extraEffectsOf(sp.id());
+            List<SpellInfo> extra = engine.catalog.extraEffectsOf(sp.id());
             if (extra != null && melee == null) {
                 for (int i = 0; i < extra.size(); i++) {
                     if (!shot.has(i + 1)) {
@@ -320,7 +319,7 @@ final class SpellCastFinish {
                 int dur = engine.rules.permanent(caster, auraUnit, sp) ? 0 : engine.combo.durationMs(engine, sp, caster);
                 AuraSlots.sendApply(auraUnit, caster, sp.id(), dur, dur, send);
                 AuraStatPackets.send(auraUnit, sp, send);
-                List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
+                List<SpellInfo> extras = engine.catalog.extraEffectsOf(sp.id());
                 if (extras != null) {
                     for (int i = 0; i < extras.size(); i++) {
                         AuraStatPackets.send(
@@ -383,7 +382,7 @@ final class SpellCastFinish {
     /** spell_template Slice and Dice: the haste aura is effect 2, aimed at the caster. */
     private static void sendExtraAura(SpellEngine engine, Player caster, AreaTargets.Shot shot, SpellInfo sp,
             BiConsumer<Integer, byte[]> send) {
-        List<SpellInfo> extras = engine.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(sp.id());
         if (extras == null) {
             return;
         }

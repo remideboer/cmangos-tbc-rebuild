@@ -112,7 +112,7 @@ final class TestCharacterBuilder {
         }
         for (int spell : spec.spells()) {
             // War Caster is only a name: the server has no data of it.
-            if (world.spells.info(spell) == null && spell != FreeEquipment.WAR_CASTER) {
+            if (world.spells.catalog.info(spell) == null && spell != FreeEquipment.WAR_CASTER) {
                 problem("unknown spell " + spell);
             } else {
                 LearningEffects.learnSpell(world.spells, p, spell);

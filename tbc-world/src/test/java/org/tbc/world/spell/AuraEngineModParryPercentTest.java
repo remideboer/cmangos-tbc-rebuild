@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * EffectBasePoints 49 + 1 = +50% parry. CMaNGOS HandleAuraModParryPercent → UpdateParryPercentage.
  */
 class AuraEngineModParryPercentTest {
-    private static final SpellEngine.SpellInfo NIMBLE_REFLEXES = new SpellEngine.SpellInfo(
+    private static final SpellInfo NIMBLE_REFLEXES = new SpellInfo(
             SpellEngine.NIMBLE_REFLEXES, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_PARRY_PERCENT, 0, 0, 50, 50, 0f);
 
@@ -45,7 +45,7 @@ class AuraEngineModParryPercentTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE, 5f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999047, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_PARRY_PERCENT,
                 0, 0, 0, 0, 0f));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_PARRY_PERCENTAGE));

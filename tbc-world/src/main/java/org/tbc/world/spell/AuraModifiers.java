@@ -2,7 +2,6 @@ package org.tbc.world.spell;
 
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.util.List;
 import java.util.Set;
@@ -33,7 +32,7 @@ final class AuraModifiers {
                 return i + 1;
             }
         }
-        SpellInfo primary = engine.info(sp.id());
+        SpellInfo primary = engine.catalog.info(sp.id());
         if (primary == null || primary.aura() == sp.aura()) {
             return 0;
         }
@@ -51,7 +50,7 @@ final class AuraModifiers {
         if (index == 0) {
             return true;
         }
-        SpellInfo primary = engine.info(sp.id());
+        SpellInfo primary = engine.catalog.info(sp.id());
         if (primary != null && isAura(primary)) {
             return false;
         }
@@ -208,7 +207,7 @@ final class AuraModifiers {
     }
 
     private static List<SpellInfo> extras(SpellEngine engine, int spell) {
-        List<SpellInfo> extras = engine.extraEffectsOf(spell);
+        List<SpellInfo> extras = engine.catalog.extraEffectsOf(spell);
         return extras == null ? List.of() : extras;
     }
 }

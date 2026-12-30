@@ -73,7 +73,7 @@ public final class SpellMeleeProcs {
      * branch). Tip base from {@link #sealOfRighteousnessTipBase} plus holy SP from
      * {@link Player#holySpellPower()} when non-zero.
      */
-    static int sealOfRighteousnessDamage(Player attacker, SpellEngine.SpellInfo seal) {
+    static int sealOfRighteousnessDamage(Player attacker, SpellInfo seal) {
         int m1 = (seal.minDmg() + seal.maxDmg()) / 2;
         MainhandWeaponStats w = MainhandWeaponStats.from(attacker);
         float speed = w.speedSec();
@@ -101,7 +101,7 @@ public final class SpellMeleeProcs {
         for (Unit.Aura aura : held) {
             int sealTrigger = sealOfRighteousnessTrigger(aura.spellId());
             if (sealTrigger != 0) {
-                SpellEngine.SpellInfo seal = eng.info(aura.spellId());
+                SpellInfo seal = eng.catalog.info(aura.spellId());
                 int dmg = sealOfRighteousnessDamage(Procs.character(attacker), seal);
                 MainhandWeaponStats w = MainhandWeaponStats.from(Procs.character(attacker));
                 log.info("SoR proc spell={} amount={} speed={} avg={} unitMin={} unitMax={} unitDelay={} holy={}",
@@ -116,10 +116,10 @@ public final class SpellMeleeProcs {
             if (eng.rules.procRules.of(aura.spellId()) != null) {
                 continue;
             }
-            SpellEngine.SpellInfo sp = eng.info(aura.spellId());
-            if ((eng.procFlags(aura.spellId()) & SpellEngine.PROC_FLAG_DEAL_MELEE_SWING) != 0) {
+            SpellInfo sp = eng.catalog.info(aura.spellId());
+            if ((eng.catalog.procFlags(aura.spellId()) & SpellEngine.PROC_FLAG_DEAL_MELEE_SWING) != 0) {
                 SpellCleu.landMeleeProcTrigger(eng, attacker, map, victim, sp,
-                        eng.triggerSpellId(aura.spellId()), send);
+                        eng.catalog.triggerSpellId(aura.spellId()), send);
             }
         }
         for (Unit.ProcTriggerDamage ptd : attacker.procTriggerDamages()) {
@@ -140,7 +140,7 @@ public final class SpellMeleeProcs {
         if (caster == null || target == null || send == null || spellId == 0) {
             return;
         }
-        SpellEngine.SpellInfo sp = eng.info(spellId);
+        SpellInfo sp = eng.catalog.info(spellId);
         if (sp == null) {
             return;
         }
@@ -179,7 +179,7 @@ public final class SpellMeleeProcs {
 
     /** The units that Cleave hits besides {@code target}, with their health before. Their hits go into {@code all}. */
     private static Map<Creature, Integer> cleave(SpellEngine eng, Player caster, GameMap map, Unit target,
-            SpellEngine.SpellInfo sp, SpellCastTargets targets, long nowMs, Map<Unit, MeleeAbility.Hit> all) {
+            SpellInfo sp, SpellCastTargets targets, long nowMs, Map<Unit, MeleeAbility.Hit> all) {
         Map<Creature, Integer> others = new LinkedHashMap<>();
         if (!eng.rules.area.covers(sp.id())) {
             return others;

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEnginePeriodicHealthFunnelTest {
     /** Health Funnel–style +12 per tick. */
-    private static final SpellEngine.SpellInfo FUNNEL = new SpellEngine.SpellInfo(
+    private static final SpellInfo FUNNEL = new SpellInfo(
             755, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PERIODIC_HEALTH_FUNNEL, 5, 0, 12, 12, 0f);
 
@@ -79,7 +79,7 @@ class AuraEnginePeriodicHealthFunnelTest {
         assertFalse(last.containsKey(Opcodes.SMSG_PERIODICAURALOG));
 
         caster.setHealth(100);
-        PeriodicAuraTicks.tick(eng, caster, target, new SpellEngine.SpellInfo(
+        PeriodicAuraTicks.tick(eng, caster, target, new SpellInfo(
                 756, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEALTH_FUNNEL,
                 5, 0, 0, 0, 0f), last::put);
         assertEquals(100, caster.health());

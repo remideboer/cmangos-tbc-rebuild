@@ -16,6 +16,5 @@ split is a `refac/` branch of its own, see [maintainability-refactoring-plan.md]
 | `session` `InventoryHandler` | moving items; vendors; the bank | the vendors, then the bank |
 | `session` `GuildHandler` | membership and ranks; the guild bank | the guild bank |
 | `companion` `CompanionBehavior` | following and walking; blows and shots; casting | casting, as `CompanionOrders` and `HealerPlace` already are |
-| `spell` `SpellEngine` | the course of a cast; the life of an aura; what common effects do | the effects, as the `spell/effects` package already does for some |
 | `content` `QuestGiver` | taking and keeping a quest; counting objectives; the reward | the reward, to `QuestDesk` |
 | `tbc-editor` `QuestDomain` | the layout of the screen; what each button does; the form of an NPC | the form of an NPC |

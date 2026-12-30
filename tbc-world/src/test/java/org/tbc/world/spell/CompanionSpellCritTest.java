@@ -17,7 +17,7 @@ class CompanionSpellCritTest {
     void theHealOfACompanionCrits() {
         SpellEngine spells = new SpellEngine(() -> 0.5);
         spells.rules.traits.put(MEND, new SpellTraits.Trait(SpellTraits.MAGIC, 0, 0, 0));
-        SpellEngine.SpellInfo mend = new SpellEngine.SpellInfo(MEND, SpellEngine.EFFECT_HEAL, 0, HOLY, 0, 100, 100, 40f);
+        SpellInfo mend = new SpellInfo(MEND, SpellEngine.EFFECT_HEAL, 0, HOLY, 0, 100, 100, 40f);
         Creature body = new Creature();
         body.playerControlledPet = true;
         body.representedCharacter = new Player();
@@ -30,7 +30,7 @@ class CompanionSpellCritTest {
         assertEquals(plain * 3 / 2, healed(spells, body, mend));
     }
 
-    private static int healed(SpellEngine spells, Creature body, SpellEngine.SpellInfo mend) {
+    private static int healed(SpellEngine spells, Creature body, SpellInfo mend) {
         body.setHealth(1);
         DirectHeal.heal(spells, body, body, mend);
         return body.health() - 1;

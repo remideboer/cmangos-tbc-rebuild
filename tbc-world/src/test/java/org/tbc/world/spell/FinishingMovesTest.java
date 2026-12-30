@@ -86,7 +86,7 @@ class FinishingMovesTest {
     /** TP-SL34-678 */
     @Test
     void exposeArmorTakesArmorForEachPoint() {
-        spells.putTemplate(EXPOSE_ARMOR, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 0, 0,
+        spells.catalog.putTemplate(EXPOSE_ARMOR, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 1, 0, 0, 0,
                 5f, 0, 0, 0, 30_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0);
         spells.combo.note(EXPOSE_ARMOR, FINISHER, -410f, 0x80000, 30_000);
         foe.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 5_000);
@@ -126,13 +126,13 @@ class FinishingMovesTest {
     }
 
     private void overTime(int id, int family, long flags, int amount, int lastsMs, int everyMs) {
-        spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, PERIODIC, 1, 0, amount, amount, 5f, 0, 0, 0, lastsMs,
+        spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, PERIODIC, 1, 0, amount, amount, 5f, 0, 0, 0, lastsMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, everyMs, 0, 0);
         spells.rules.put(id, new SpellRules.Row(family, flags, 0, 1f, 0f, 0, 0));
     }
 
     private void atOnce(int id, int family, long flags, int state, int amount, float multiplier) {
-        spells.putTemplate(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, amount, amount, 5f, 0, 0, 0, 0,
+        spells.catalog.putTemplate(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 1, 0, amount, amount, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         spells.rules.put(id, new SpellRules.Row(family, flags, state, multiplier, 0f, 0, 0));
         spells.rules.putAbility(id, new SpellRules.Ability(true, 0, FINISHER, 0, 0, 2, 0, false));
@@ -141,7 +141,7 @@ class FinishingMovesTest {
 
     private void poison(int doses) {
         for (int i = 0; i < doses; i++) {
-            spells.apply(p, foe, spells.info(DEADLY_POISON), now);
+            spells.apply(p, foe, spells.catalog.info(DEADLY_POISON), now);
         }
     }
 

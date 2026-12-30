@@ -12,6 +12,7 @@ import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.spell.SpellCastTargets;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.World;
 import org.junit.jupiter.api.Test;
@@ -155,7 +156,7 @@ class CombatLogCompanionTest {
 
     /** Free, instant, weapon damage + 50. */
     private static void weaponAbility(World world) {
-        world.spells.putTemplate(WEAPON_ABILITY, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 50, 50, 5f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(WEAPON_ABILITY, SpellEngine.EFFECT_WEAPON_DAMAGE, 0, 1, 0, 50, 50, 5f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.putAbility(WEAPON_ABILITY, SpellRules.Ability.plain());
     }
@@ -189,7 +190,7 @@ class CombatLogCompanionTest {
 
         CompanionBehavior.tick(world, owner, 50);
         if (owner.companion.isCasting()) {
-            CompanionBehavior.tick(world, owner, world.spells.info(SpellEngine.HOLY_LIGHT).castTimeMs());
+            CompanionBehavior.tick(world, owner, world.spells.catalog.info(SpellEngine.HOLY_LIGHT).castTimeMs());
         }
 
         assertHealLog(ownerClient, body.guid, "owner");
@@ -216,7 +217,7 @@ class CombatLogCompanionTest {
         World world = World.inMemory();
         WowClientDouble lockClient = login(world, ACC, "Lock", 1, Player.CLASS_WARLOCK);
         Player lock = lockClient.session().player();
-        SpellEngine.SpellInfo voidwalker = new SpellEngine.SpellInfo(
+        SpellInfo voidwalker = new SpellInfo(
                 697, SpellEngine.EFFECT_SUMMON_PET, 0, 0, 0, 0, 0, 0f, 1860);
         world.spells.bindEffectMap(world.map(lock.mapId, lock.instanceId));
         world.spells.apply(lock, lock, voidwalker);

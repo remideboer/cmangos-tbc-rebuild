@@ -4,7 +4,6 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.spell.effects.ThreatEffects;
 
 import java.util.List;
@@ -79,7 +78,7 @@ public final class Aftermath {
                     .forEach(x -> e.rules.castOnSelf(e, p, map, x.spell, nowMs));
         }
         if (ScriptedAmounts.is(e, id, MAGE, ARCANE_BLAST)) {
-            e.rules.enchants.land(e, caster, map, caster, e.info(ARCANE_BLAST_STACK), nowMs, send);
+            e.rules.enchants.land(e, caster, map, caster, e.catalog.info(ARCANE_BLAST_STACK), nowMs, send);
         } else if (ScriptedAmounts.is(e, id, DRUID, ScriptedAmounts.MANGLE_CAT)
                 || ScriptedAmounts.is(e, id, ROGUE, HEMORRHAGE)) {
             ComboPoints.add(caster, target, 1);
@@ -107,7 +106,7 @@ public final class Aftermath {
         int before = target.auras.stream().filter(a -> SUNDER_ARMOR.contains(a.spellId()))
                 .mapToInt(a -> Math.max(1, a.stacks())).max().orElse(0);
         Player warrior = Procs.character(caster);
-        SUNDER_ARMOR.stream().filter(warrior.spells::contains).findFirst().map(e::info).ifPresent(best -> {
+        SUNDER_ARMOR.stream().filter(warrior.spells::contains).findFirst().map(e.catalog::info).ifPresent(best -> {
             e.rules.enchants.certain(e, caster, map, target, best, nowMs, send);
             if (before < ScriptedAmounts.MOST_SUNDERS) {
                 e.rules.damageThreat.landed(caster, target, best);

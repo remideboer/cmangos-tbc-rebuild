@@ -71,7 +71,7 @@ class ForcedSpellTest extends NpcScriptFixture {
     }
 
     private void first(int effect, int amount) {
-        world.spells.putTemplate(FIRST, effect, 0, 1, 0, amount, amount, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(FIRST, effect, 0, 1, 0, amount, amount, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, BOLT, 0, 0);
     }
 }

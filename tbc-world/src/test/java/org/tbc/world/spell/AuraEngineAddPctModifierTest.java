@@ -14,11 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineAddPctModifierTest {
     /** misc = SPELLMOD_COST, amount −50 → half mana cost. */
-    private static final SpellEngine.SpellInfo PCT_COST = new SpellEngine.SpellInfo(
+    private static final SpellInfo PCT_COST = new SpellInfo(
             999220, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_ADD_PCT_MODIFIER, 0, 0, -50, -50, 0f, SpellModifiers.SPELLMOD_COST);
 
-    private static final SpellEngine.SpellInfo PAID_SPELL = new SpellEngine.SpellInfo(
+    private static final SpellInfo PAID_SPELL = new SpellInfo(
             999221, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 60, 10, 10, 30f);
 
     @Test
@@ -56,7 +56,7 @@ class AuraEngineAddPctModifierTest {
     void applyWhenMiscOutOfRangeShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999222, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_ADD_PCT_MODIFIER,
                 0, 0, -50, -50, 0f, SpellModifiers.MAX_SPELLMOD));
         assertFalse(player.spellMods().has(SpellModifiers.SPELLMOD_COST, 999222));

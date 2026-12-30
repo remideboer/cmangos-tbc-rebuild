@@ -4,7 +4,6 @@ import org.tbc.world.combat.CritRules;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.training.FreeEquipment;
 
 /**

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModUnattackable → UNIT_FLAG_UNTARGETABLE + CombatStop on apply.
  */
 class AuraEngineModUnattackableTest {
-    private static final SpellEngine.SpellInfo UNATTACKABLE = new SpellEngine.SpellInfo(
+    private static final SpellInfo UNATTACKABLE = new SpellInfo(
             999093, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_UNATTACKABLE, 0, 0, 0, 0, 0f);
 

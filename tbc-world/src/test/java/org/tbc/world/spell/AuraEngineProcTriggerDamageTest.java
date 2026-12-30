@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineProcTriggerDamageTest {
     /** Flat +25 fire (schoolMask 4) on melee swing. */
-    private static final SpellEngine.SpellInfo PROC_DMG = new SpellEngine.SpellInfo(
+    private static final SpellInfo PROC_DMG = new SpellInfo(
             999143, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_PROC_TRIGGER_DAMAGE, 4, 0, 25, 25, 0f);
 
@@ -95,7 +95,7 @@ class AuraEngineProcTriggerDamageTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999144, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PROC_TRIGGER_DAMAGE,
                 4, 0, 0, 0, 0f));
         assertTrue(player.procTriggerDamages().isEmpty());

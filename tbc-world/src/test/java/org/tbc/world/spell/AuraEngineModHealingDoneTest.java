@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModHealingDoneTest {
     /** Synthetic +35 all-schools (mask 127) — Elixir of Healing Power shape. */
-    private static final SpellEngine.SpellInfo FLAT_HEAL = new SpellEngine.SpellInfo(
+    private static final SpellInfo FLAT_HEAL = new SpellInfo(
             999135, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALING_DONE, 0, 0, 35, 35, 0f, 127);
 
@@ -43,7 +43,7 @@ class AuraEngineModHealingDoneTest {
     void applyWhenMiscZeroShouldLeaveHealingDonePos() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999136, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING_DONE,
                 0, 0, 35, 35, 0f, 0));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS));
@@ -53,7 +53,7 @@ class AuraEngineModHealingDoneTest {
     void applyWhenAmountZeroShouldLeaveHealingDonePos() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999137, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING_DONE,
                 0, 0, 0, 0, 0f, 127));
         assertEquals(0, player.getInt(UpdateFields.PLAYER_FIELD_MOD_HEALING_DONE_POS));

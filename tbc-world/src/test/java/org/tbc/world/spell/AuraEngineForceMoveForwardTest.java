@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleForceMoveForward → UNIT_FLAG2_FORCE_MOVE on UNIT_FIELD_FLAGS_2.
  */
 class AuraEngineForceMoveForwardTest {
-    private static final SpellEngine.SpellInfo FORCE_FWD = new SpellEngine.SpellInfo(
+    private static final SpellInfo FORCE_FWD = new SpellInfo(
             999241, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_FORCE_MOVE_FORWARD,
             0, 0, 0, 0, 0f);
 

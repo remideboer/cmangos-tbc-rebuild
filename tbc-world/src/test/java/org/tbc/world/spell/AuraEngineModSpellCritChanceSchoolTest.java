@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModSpellCritChanceSchoolTest {
     /** Holymask bit 1 → SPELL_SCHOOL_HOLY. */
-    private static final SpellEngine.SpellInfo HOLY_POWER = new SpellEngine.SpellInfo(
+    private static final SpellInfo HOLY_POWER = new SpellInfo(
             SpellEngine.HOLY_POWER, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL, 0, 0, 1, 1, 0f, 2);
 
@@ -51,7 +51,7 @@ class AuraEngineModSpellCritChanceSchoolTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, 5f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999071, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL,
                 0, 0, 0, 0, 0f, 2));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1));
@@ -72,7 +72,7 @@ class AuraEngineModSpellCritChanceSchoolTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1, 5f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999072, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SPELL_CRIT_CHANCE_SCHOOL,
                 0, 0, 1, 1, 0f, 0));
         assertEquals(5f, player.getFloat(UpdateFields.PLAYER_SPELL_CRIT_PERCENTAGE1 + 1));

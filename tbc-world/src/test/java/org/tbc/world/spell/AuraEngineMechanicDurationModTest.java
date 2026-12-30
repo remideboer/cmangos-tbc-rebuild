@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineMechanicDurationModTest {
     /** MECHANIC_ROOT = 7 (SharedDefines). −50% root duration. */
     private static final int MECHANIC_ROOT = 7;
-    private static final SpellEngine.SpellInfo ROOT_DUR_MINUS_50 = new SpellEngine.SpellInfo(
+    private static final SpellInfo ROOT_DUR_MINUS_50 = new SpellInfo(
             999232, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
             0, 0, -50, -50, 0f, MECHANIC_ROOT);
 
@@ -42,7 +42,7 @@ class AuraEngineMechanicDurationModTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         eng.apply(player, player, ROOT_DUR_MINUS_50);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999233, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, -20, -20, 0f, MECHANIC_ROOT));
         assertEquals(-70, player.mechanicDurationMod(MECHANIC_ROOT));
@@ -63,11 +63,11 @@ class AuraEngineMechanicDurationModTest {
     void applyWhenZeroOrNullShouldNoOp() {
         new AuraEngine().apply(null, ROOT_DUR_MINUS_50);
         Player player = new Player();
-        new AuraEngine().apply(player, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(player, new SpellInfo(
                 999234, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, 0, 0, 0f, MECHANIC_ROOT));
         assertEquals(0, player.mechanicDurationMod(MECHANIC_ROOT));
-        new AuraEngine().apply(player, new SpellEngine.SpellInfo(
+        new AuraEngine().apply(player, new SpellInfo(
                 999235, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_DURATION_MOD,
                 0, 0, -50, -50, 0f, 0));
         assertEquals(0, player.mechanicDurationMod(0));

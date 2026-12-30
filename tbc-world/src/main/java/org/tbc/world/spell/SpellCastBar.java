@@ -30,7 +30,7 @@ final class SpellCastBar {
      * Spell::m_currentSpells[CURRENT_GENERIC_SPELL] while the cast bar is running. {@code timerMs} holds the time left,
      * the number of blows so far and the full time.
      */
-    record PendingCast(Player caster, GameMap map, org.tbc.world.entity.Unit target, SpellEngine.SpellInfo sp,
+    record PendingCast(Player caster, GameMap map, org.tbc.world.entity.Unit target, SpellInfo sp,
                        int castCount, SpellCastTargets targets, BiConsumer<Integer, byte[]> send, Runnable onFinished,
                        int[] timerMs, float castX, float castY, float castZ) {
         /** Spell::update: m_castPosition differs from the caster's position. */

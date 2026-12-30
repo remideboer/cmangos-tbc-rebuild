@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModRangedDamageTakenPctTest {
     /** +50% ranged damage taken. */
-    private static final SpellEngine.SpellInfo RANGED_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo RANGED_PCT = new SpellInfo(
             999252, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT, 0, 0, 50, 50, 0f);
 
@@ -47,7 +47,7 @@ class AuraEngineModRangedDamageTakenPctTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999253, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RANGED_DAMAGE_TAKEN_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.rangedDamageTakenPctMultiplier(), 0.001f);

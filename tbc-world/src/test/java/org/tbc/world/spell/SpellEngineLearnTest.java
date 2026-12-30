@@ -15,7 +15,7 @@ class SpellEngineLearnTest {
     void applyWhenLearnSpellShouldAddTriggerSpellToBook() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 1, SpellEngine.EFFECT_LEARN_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         assertEquals(0, eng.apply(p, p, sp));
         assertTrue(p.spells.contains(SpellEngine.FIREBALL));
@@ -33,7 +33,7 @@ class SpellEngineLearnTest {
         LearningEffects.learnSpell(eng, p, -1);
         assertFalse(p.spells.contains(SpellEngine.FIREBALL));
         assertEquals(0, p.spells.size());
-        assertEquals(0, eng.apply(p, c, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(p, c, new SpellInfo(
                 1, SpellEngine.EFFECT_LEARN_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL)));
     }
 
@@ -42,7 +42,7 @@ class SpellEngineLearnTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.spells.add(SpellEngine.FIREBALL);
-        SpellEngine.SpellInfo sp = new SpellEngine.SpellInfo(
+        SpellInfo sp = new SpellInfo(
                 1, SpellEngine.EFFECT_LEARN_SPELL, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         eng.apply(p, p, sp);
         LearningEffects.learnSpell(eng, p, SpellEngine.FIREBALL);

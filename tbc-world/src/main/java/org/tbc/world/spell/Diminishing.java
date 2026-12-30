@@ -6,7 +6,6 @@ import org.tbc.world.combat.Relations;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -191,7 +190,7 @@ public final class Diminishing {
         if (!aura(sp)) {
             return false;
         }
-        List<SpellInfo> extras = e.extraEffectsOf(sp.id());
+        List<SpellInfo> extras = e.catalog.extraEffectsOf(sp.id());
         return (extras == null || extras.stream().allMatch(Diminishing::aura)) && spent(e, caster, target, sp);
     }
 

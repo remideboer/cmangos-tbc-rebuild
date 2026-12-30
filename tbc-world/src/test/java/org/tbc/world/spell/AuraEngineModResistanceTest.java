@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Aura 22 SPELL_AURA_MOD_RESISTANCE — Frost Armor rank 1 (+30 armor, school mask physical).
  */
 class AuraEngineModResistanceTest {
-    private static final SpellEngine.SpellInfo FROST_ARMOR = new SpellEngine.SpellInfo(
+    private static final SpellInfo FROST_ARMOR = new SpellInfo(
             SpellEngine.FROST_ARMOR, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_RESISTANCE,
             16, 60, 30, 30, 0f, 1);
 
@@ -46,7 +46,7 @@ class AuraEngineModResistanceTest {
         auras.unapply(null, FROST_ARMOR);
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 10);
-        auras.apply(p, new SpellEngine.SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA,
+        auras.apply(p, new SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0, 0, 0, 0f, 1));
         assertEquals(10, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         auras.apply(p, null);
@@ -58,7 +58,7 @@ class AuraEngineModResistanceTest {
         AuraEngine auras = new AuraEngine();
         Unit u = new Player();
         u.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 4, 5);
-        auras.apply(u, new SpellEngine.SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA,
+        auras.apply(u, new SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0, 20, 20, 0f, 1 << 4));
         assertEquals(0, u.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(25, u.getInt(UpdateFields.UNIT_FIELD_RESISTANCES + 4));
@@ -69,7 +69,7 @@ class AuraEngineModResistanceTest {
         AuraEngine auras = new AuraEngine();
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 40);
-        auras.apply(p, new SpellEngine.SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA,
+        auras.apply(p, new SpellInfo(1, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_RESISTANCE, 0, 0, -10, -10, 0f, 1));
         assertEquals(30, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
         assertEquals(-10, p.getInt(UpdateFields.UNIT_FIELD_RESISTANCEBUFFMODSNEGATIVE));

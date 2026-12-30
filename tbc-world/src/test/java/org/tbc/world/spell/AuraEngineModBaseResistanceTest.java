@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (UNIT_FIELD_RESISTANCES only; no sheet buff columns).
  */
 class AuraEngineModBaseResistanceTest {
-    private static final SpellEngine.SpellInfo BASE_ARMOR = new SpellEngine.SpellInfo(
+    private static final SpellInfo BASE_ARMOR = new SpellInfo(
             999083, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE, 0, 0, 40, 40, 0f, 1);
 
@@ -48,7 +48,7 @@ class AuraEngineModBaseResistanceTest {
         SpellEngine eng = new SpellEngine();
         Unit u = new Player();
         u.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 2, 10);
-        eng.apply(u, u, new SpellEngine.SpellInfo(
+        eng.apply(u, u, new SpellInfo(
                 999084, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE,
                 0, 0, 15, 15, 0f, 1 << 2));
         assertEquals(0, u.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
@@ -60,11 +60,11 @@ class AuraEngineModBaseResistanceTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999085, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE,
                 0, 0, 0, 0, 0f, 1));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999086, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE,
                 0, 0, 40, 40, 0f, 0));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleNoImmediateEffect; MagicSpellHitResult GetTotalAuraModifier.
  */
 class AuraEngineModAoeAvoidanceTest {
-    private static final SpellEngine.SpellInfo AOE_AVOID = new SpellEngine.SpellInfo(
+    private static final SpellInfo AOE_AVOID = new SpellInfo(
             999310, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_AOE_AVOIDANCE, 0, 0, 20, 20, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModAoeAvoidanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999311, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_AOE_AVOIDANCE,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.aoeAvoidanceBonus());

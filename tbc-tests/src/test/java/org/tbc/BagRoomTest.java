@@ -49,7 +49,7 @@ class BagRoomTest extends NpcScriptFixture {
     @Test
     void aSoulWithoutRoomSaysThatTheBagsAreFull() {
         int aura = SpellEngine.EFFECT_APPLY_AURA;
-        world.spells.putTemplate(DRAIN_SOUL, aura, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0, 20, 20, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(DRAIN_SOUL, aura, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0, 20, 20, 100f, 0, 0, 0,
                 10_000, aura, AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM, 1, 1, 0, 0, 0, 0, 0, 0, 0, SHARD, 0, 1_000, 0, 0, 0);
         world.spells.rules.auraTargets.put(DRAIN_SOUL, new AuraTargets.Row(0, 0, 0, new int[] {aura, aura, 0},
                 new int[] {6, 6, 0}, new int[3]));
@@ -80,7 +80,7 @@ class BagRoomTest extends NpcScriptFixture {
     /** TP-SL34-843: a recipe keeps its materials. */
     @Test
     void aRecipeWithoutRoomKeepsItsMaterials() {
-        world.spells.putReagent(CONJURE, THREAD, 1);
+        world.spells.reagents.put(CONJURE, THREAD, 1);
         fill();
         first().entry = THREAD;
         first().count = 2;
@@ -139,7 +139,7 @@ class BagRoomTest extends NpcScriptFixture {
     }
 
     private void makes(int item, int count) {
-        world.spells.putTemplate(CONJURE, SpellEngine.EFFECT_CREATE_ITEM, 0, 1, COST, count, count, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(CONJURE, SpellEngine.EFFECT_CREATE_ITEM, 0, 1, COST, count, count, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, item, 0, 0);
     }
 

@@ -15,7 +15,7 @@ class AuraEngineModMechanicResistanceTest {
     private static final int MECHANIC_SNARE = 11;
     private static final int MECHANIC_STUN = 12;
 
-    private static final SpellEngine.SpellInfo SNARE_RESIST = new SpellEngine.SpellInfo(
+    private static final SpellInfo SNARE_RESIST = new SpellInfo(
             999276, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_MECHANIC_RESISTANCE, 0, 0, 25, 25, 0f, MECHANIC_SNARE);
 
@@ -51,11 +51,11 @@ class AuraEngineModMechanicResistanceTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999277, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MECHANIC_RESISTANCE,
                 0, 0, 0, 0, 0f, MECHANIC_SNARE));
         assertEquals(0, player.mechanicResistanceBonus(MECHANIC_SNARE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999278, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_MECHANIC_RESISTANCE,
                 0, 0, 10, 10, 0f, 0));
         assertEquals(0, player.mechanicResistanceBonus(MECHANIC_SNARE));

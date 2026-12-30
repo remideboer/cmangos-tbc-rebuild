@@ -4,6 +4,7 @@ import org.tbc.world.ai.MotionMaster;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.Totems;
 import org.tbc.world.spell.WeaponEnchants;
 import org.tbc.world.world.World;
@@ -21,12 +22,12 @@ final class ToolUpkeep {
     private ToolUpkeep() {
     }
 
-    static Optional<SpellEngine.SpellInfo> decide(CompanionCombatContext ctx) {
+    static Optional<SpellInfo> decide(CompanionCombatContext ctx) {
         return ctx.enabledSpells().stream().map(CompanionCombatContext.BarSpell::spell)
                 .filter(sp -> sp.recoveryMs() < CompanionAbilityTags.LONG_COOLDOWN_MS && missing(ctx, sp)).findFirst();
     }
 
-    private static boolean missing(CompanionCombatContext ctx, SpellEngine.SpellInfo sp) {
+    private static boolean missing(CompanionCombatContext ctx, SpellInfo sp) {
         World world = ctx.world();
         Player character = ctx.owner().companion.snapshot();
         if (WeaponEnchants.imbues(sp)) {

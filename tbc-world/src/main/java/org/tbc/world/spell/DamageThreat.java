@@ -45,7 +45,7 @@ public final class DamageThreat {
     }
 
     /** A weapon ability, with its flat threat when it landed. */
-    public float ability(Unit dealer, MeleeAbility.Hit hit, SpellEngine.SpellInfo sp) {
+    public float ability(Unit dealer, MeleeAbility.Hit hit, SpellInfo sp) {
         return hit.landed() ? of(dealer, hit.damage(), sp.id(), sp.school()) + bonus(dealer, sp.id(), sp.school()) : 0f;
     }
 
@@ -64,7 +64,7 @@ public final class DamageThreat {
     }
 
     /** Damage of an answer to a blow, which {@link #settled} keeps from counting again with the rest of that blow. */
-    void settle(Unit dealer, Unit target, int damage, SpellEngine.SpellInfo sp) {
+    void settle(Unit dealer, Unit target, int damage, SpellInfo sp) {
         hit(dealer, target, damage, sp, true);
         settled += damage;
     }
@@ -75,14 +75,14 @@ public final class DamageThreat {
     }
 
     /** Damage outside the caster's own hit: a proc, a pet spell, a tick. */
-    public void hit(Unit dealer, Unit target, int damage, SpellEngine.SpellInfo sp, boolean fights) {
+    public void hit(Unit dealer, Unit target, int damage, SpellInfo sp, boolean fights) {
         if (target instanceof Creature c && (dealer instanceof Player || dealer instanceof Creature)) {
             hate.raise(dealer, c, of(dealer, damage, sp.id(), sp.school()), fights);
         }
     }
 
     /** The bonus of a landed spell: on the enemy it hit, or shared by those that hate the friend it helped. */
-    public void landed(Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    public void landed(Unit caster, Unit target, SpellInfo sp) {
         if (!(caster instanceof Player) && !(caster instanceof Creature)) {
             return;
         }

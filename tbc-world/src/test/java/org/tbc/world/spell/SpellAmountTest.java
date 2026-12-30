@@ -65,8 +65,8 @@ class SpellAmountTest {
             roll = r;
             p.setHealth(1_000);
             p.setInt(UpdateFields.UNIT_FIELD_POWER1, 0);
-            spells.apply(p, p, spells.info(HOLY_LIGHT), now);
-            spells.apply(p, p, spells.info(MANA_POTION), now);
+            spells.apply(p, p, spells.catalog.info(HOLY_LIGHT), now);
+            spells.apply(p, p, spells.catalog.info(MANA_POTION), now);
             assertEquals(1_000 + expected, p.health());
             assertEquals(expected, p.getInt(UpdateFields.UNIT_FIELD_POWER1));
         }
@@ -76,7 +76,7 @@ class SpellAmountTest {
     void everyNumberInTheRangeCanCome() {
         TreeSet<Integer> seen = new TreeSet<>();
         for (roll = 0; roll < 1; roll += 0.001) {
-            seen.add(SpellMods.rolled(spells, spells.info(FIREBALL)));
+            seen.add(SpellMods.rolled(spells, spells.catalog.info(FIREBALL)));
         }
         assertEquals(LOW, seen.first());
         assertEquals(HIGH, seen.last());
@@ -86,14 +86,14 @@ class SpellAmountTest {
     /** TP-SL34-708 */
     @Test
     void ticksKeepTheAmountTheirAuraLandedWith() {
-        spells.putTemplate(CORRUPTION, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 5, 0,
+        spells.catalog.putTemplate(CORRUPTION, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 5, 0,
                 LOW, HIGH, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         for (double r : new double[] {0, Math.nextDown(1.0)}) {
             roll = r;
-            spells.apply(p, foe, spells.info(CORRUPTION), now);
+            spells.apply(p, foe, spells.catalog.info(CORRUPTION), now);
             roll = 0.5;
-            assertEquals(r == 0 ? LOW : HIGH, foe.applied.tick(spells.info(CORRUPTION)));
-            assertEquals(r == 0 ? LOW : HIGH, foe.applied.tick(spells.info(CORRUPTION)));
+            assertEquals(r == 0 ? LOW : HIGH, foe.applied.tick(spells.catalog.info(CORRUPTION)));
+            assertEquals(r == 0 ? LOW : HIGH, foe.applied.tick(spells.catalog.info(CORRUPTION)));
         }
     }
 
@@ -101,11 +101,11 @@ class SpellAmountTest {
     @Test
     void aShieldAbsorbsAnythingWithinItsRange() {
         p.setHealth(HEALTH);
-        spells.putTemplate(ABSORB, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 1, 0,
+        spells.catalog.putTemplate(ABSORB, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 1, 0,
                 LOW, HIGH, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0);
         for (double r : new double[] {0, Math.nextDown(1.0)}) {
             roll = r;
-            spells.apply(p, p, spells.info(ABSORB), now);
+            spells.apply(p, p, spells.catalog.info(ABSORB), now);
             roll = 0.5;
             assertEquals(r == 0 ? LOW : HIGH, p.absorbSchoolDamage(1, HEALTH));
         }
@@ -132,7 +132,7 @@ class SpellAmountTest {
     }
 
     private void spell(int id, int effect, int school) {
-        spells.putTemplate(id, effect, 0, school, 0, LOW, HIGH, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        spells.catalog.putTemplate(id, effect, 0, school, 0, LOW, HIGH, 40f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(id);
     }
 }

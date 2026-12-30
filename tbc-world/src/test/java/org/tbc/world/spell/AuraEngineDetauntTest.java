@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (below STATE_NONE). Catalog 220: TP-SL26-358 / AuraEngineUnused220Test.
  */
 class AuraEngineDetauntTest {
-    private static final SpellEngine.SpellInfo DETAUNT = new SpellEngine.SpellInfo(
+    private static final SpellInfo DETAUNT = new SpellInfo(
             999221, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_DETAUNT, 0, 0, 0, 0, 0f);
 

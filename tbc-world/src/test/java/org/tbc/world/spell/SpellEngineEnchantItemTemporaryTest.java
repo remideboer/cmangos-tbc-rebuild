@@ -24,7 +24,7 @@ class SpellEngineEnchantItemTemporaryTest {
         Item sword = new Item(1, Content.ITEM_WORN_SHORTSWORD);
         caster.items.put(1, sword);
         caster.setSpellItemTarget(sword);
-        SpellEngine.SpellInfo poison = new SpellEngine.SpellInfo(
+        SpellInfo poison = new SpellInfo(
                 2823, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 0, 0, 0, 0, 0f, 7);
         eng.apply(caster, caster, poison);
         assertEquals(7, sword.tempEnchant);
@@ -33,7 +33,7 @@ class SpellEngineEnchantItemTemporaryTest {
     @Test
     void applyEnchantItemTemporaryWhenMissingItemOrNonPlayerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        SpellEngine.SpellInfo poison = new SpellEngine.SpellInfo(
+        SpellInfo poison = new SpellInfo(
                 2823, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 0, 0, 0, 0, 0f, 7);
         eng.apply(new Creature(), new Creature(), poison);
         Player caster = new Player();
@@ -42,7 +42,7 @@ class SpellEngineEnchantItemTemporaryTest {
         eng.apply(caster, caster, poison);
         assertEquals(0, sword.tempEnchant);
         caster.setSpellItemTarget(sword);
-        SpellEngine.SpellInfo none = new SpellEngine.SpellInfo(
+        SpellInfo none = new SpellInfo(
                 2823, SpellEngine.EFFECT_ENCHANT_ITEM_TEMPORARY, 0, 0, 0, 0, 0, 0f, 0);
         eng.apply(caster, caster, none);
         assertEquals(0, sword.tempEnchant);

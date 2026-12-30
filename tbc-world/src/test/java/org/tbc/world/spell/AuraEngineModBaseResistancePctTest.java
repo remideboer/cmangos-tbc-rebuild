@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (UNIT_FIELD_RESISTANCES only; no sheet buff columns). Of armor, only that of items counts, not that of agility.
  */
 class AuraEngineModBaseResistancePctTest {
-    private static final SpellEngine.SpellInfo BASE_ARMOR_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo BASE_ARMOR_PCT = new SpellInfo(
             999142, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE_PCT, 0, 0, 25, 25, 0f, 1);
 
@@ -50,7 +50,7 @@ class AuraEngineModBaseResistancePctTest {
         SpellEngine eng = new SpellEngine();
         Unit u = new Player();
         u.setInt(UpdateFields.UNIT_FIELD_RESISTANCES + 3, 80);
-        eng.apply(u, u, new SpellEngine.SpellInfo(
+        eng.apply(u, u, new SpellInfo(
                 999143, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE_PCT,
                 0, 0, 50, 50, 0f, 1 << 3));
         assertEquals(0, u.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
@@ -62,11 +62,11 @@ class AuraEngineModBaseResistancePctTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setInt(UpdateFields.UNIT_FIELD_RESISTANCES, 100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999144, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE_PCT,
                 0, 0, 0, 0, 0f, 1));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999145, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_BASE_RESISTANCE_PCT,
                 0, 0, 25, 25, 0f, 0));
         assertEquals(100, player.getInt(UpdateFields.UNIT_FIELD_RESISTANCES));

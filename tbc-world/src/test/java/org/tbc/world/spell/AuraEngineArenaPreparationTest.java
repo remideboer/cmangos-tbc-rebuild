@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleArenaPreparation → UNIT_FLAG_PREPARATION; max HP/mana/energy; rage 0 on unapply.
  */
 class AuraEngineArenaPreparationTest {
-    private static final SpellEngine.SpellInfo PREP = new SpellEngine.SpellInfo(
+    private static final SpellInfo PREP = new SpellInfo(
             999215, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_ARENA_PREPARATION, 0, 0, 0, 0, 0f);
 

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraRetainComboPoints — subtract amount only on AURA_REMOVE_BY_EXPIRE.
  */
 class AuraEngineRetainComboPointsTest {
-    private static final SpellEngine.SpellInfo RETAIN = new SpellEngine.SpellInfo(
+    private static final SpellInfo RETAIN = new SpellInfo(
             999293, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_RETAIN_COMBO_POINTS, 0, 0, 2, 2, 0f);
 
@@ -64,7 +64,7 @@ class AuraEngineRetainComboPointsTest {
         Player victim = new Player();
         victim.guid = 7L;
         player.addComboPoints(victim, 4);
-        eng.auras().expireRetainComboPoints(player, new SpellEngine.SpellInfo(
+        eng.auras().expireRetainComboPoints(player, new SpellInfo(
                 999294, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_RETAIN_COMBO_POINTS,
                 0, 0, 0, 0, 0f));
         assertEquals(4, player.comboPoints());

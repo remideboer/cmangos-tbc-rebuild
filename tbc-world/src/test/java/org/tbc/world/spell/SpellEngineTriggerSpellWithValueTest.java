@@ -23,7 +23,7 @@ class SpellEngineTriggerSpellWithValueTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        SpellEngine.SpellInfo pom = new SpellEngine.SpellInfo(
+        SpellInfo pom = new SpellInfo(
                 33076, SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, 0, 0, 0, 1, 1, 0f, SpellEngine.FIREBALL);
         int dmg = eng.apply(caster, target, pom);
         assertEquals(1, dmg);
@@ -37,10 +37,10 @@ class SpellEngineTriggerSpellWithValueTest {
         Creature target = new Creature();
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         target.setHealth(50);
-        assertEquals(0, eng.apply(caster, target, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(caster, target, new SpellInfo(
                 33076, SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, 0, 0, 0, 1, 1, 0f, 41635)));
         assertEquals(50, target.health());
-        int catalog = eng.apply(caster, target, new SpellEngine.SpellInfo(
+        int catalog = eng.apply(caster, target, new SpellInfo(
                 33076, SpellEngine.EFFECT_TRIGGER_SPELL_WITH_VALUE, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL));
         assertEquals(10, catalog);
         assertEquals(40, target.health());

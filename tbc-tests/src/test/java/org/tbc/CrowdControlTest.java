@@ -228,7 +228,7 @@ class CrowdControlTest {
         c.movementType = MotionMaster.RANDOM;
         c.spawnDist = 5;
         client.heartbeat(world, p.x, p.y, p.z, p.o);
-        world.spells.apply(p, c, world.spells.info(SHEEP), world.nowMs());
+        world.spells.apply(p, c, world.spells.catalog.info(SHEEP), world.nowMs());
         run(3_000);
         assertEquals(MotionMaster.CONFUSED, c.motion.type());
         run(HOLD_MS);
@@ -376,7 +376,7 @@ class CrowdControlTest {
         client.heartbeat(world, p.x, p.y, p.z, p.o);
         c.motion.movePoint(c.x + 30, c.y, c.z, 0f, 2.5f);
         run(500);
-        world.spells.apply(p, c, world.spells.info(STUN), world.nowMs());
+        world.spells.apply(p, c, world.spells.catalog.info(STUN), world.nowMs());
         run(100);
         float x = c.x;
         walkTo(c.x - 3);
@@ -399,13 +399,13 @@ class CrowdControlTest {
 
     private void aura(int id, int aura, int durationMs) {
         p.spells.add(id);
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 0, 0, 40f, 0, 0, 0, durationMs,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, 0, 0, 40f, 0, 0, 0, durationMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
     private void spell(int id, int effect, int aura, int amount, int effect2, int aura2) {
         p.spells.add(id);
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 40f, 0, 0, 0, HOLD_MS,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 40f, 0, 0, 0, HOLD_MS,
                 effect2, aura2, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 

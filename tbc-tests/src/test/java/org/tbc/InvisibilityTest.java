@@ -117,7 +117,7 @@ class InvisibilityTest extends NpcScriptFixture {
     /** TP-SL34-758: a mage fades for a few seconds before Invisibility hides the mage and ends the fight. */
     @Test
     void aFadingMageShouldBecomeInvisible() {
-        world.spells.putTemplate(FADING, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 1, 1, 0, 0, 0,
+        world.spells.catalog.putTemplate(FADING, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 1, 0, 1, 1, 0, 0, 0,
                 0, 3_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         aura(INVISIBILITY, AuraEngine.SPELL_AURA_MOD_INVISIBILITY, 340, ORDINARY);
         give(FADING);
@@ -150,12 +150,12 @@ class InvisibilityTest extends NpcScriptFixture {
     }
 
     private void aura(int id, int aura, int amount, int kind) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0, 0, 0, 0, 600_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0, 0, 0, 0, 600_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, kind, 0, 0);
     }
 
     private void give(int spell) {
-        world.spells.apply(p, p, world.spells.info(spell), world.nowMs());
+        world.spells.apply(p, p, world.spells.catalog.info(spell), world.nowMs());
     }
 
     private boolean sees(Creature c) {

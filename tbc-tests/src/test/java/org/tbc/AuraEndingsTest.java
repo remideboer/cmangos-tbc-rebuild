@@ -126,16 +126,16 @@ class AuraEndingsTest extends NpcScriptFixture {
     void spellDamageAndBurnsWakeAPlayer() {
         Creature mage = npc(MONSTER, 10, casts(BOLT));
         world.engage(mage, p);
-        world.spells.apply(mage, p, world.spells.info(SHEEP), world.nowMs());
+        world.spells.apply(mage, p, world.spells.catalog.info(SHEEP), world.nowMs());
         run(500);
         ends(SHEEP, () -> run(1_000));
 
-        world.spells.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0, 5, 5,
+        world.spells.catalog.putTemplate(BURN, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 1, 0, 5, 5,
                 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
         world.spells.rules.breaks.putAlways(BURN);
-        world.spells.apply(mage, p, world.spells.info(SHEEP), world.nowMs());
+        world.spells.apply(mage, p, world.spells.catalog.info(SHEEP), world.nowMs());
         run(100);
-        world.spells.apply(mage, p, world.spells.info(BURN), world.nowMs());
+        world.spells.apply(mage, p, world.spells.catalog.info(BURN), world.nowMs());
         ends(SHEEP, () -> run(1_500));
     }
 

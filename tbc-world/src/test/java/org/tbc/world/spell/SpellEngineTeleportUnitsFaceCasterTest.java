@@ -24,7 +24,7 @@ class SpellEngineTeleportUnitsFaceCasterTest {
         caster.relocate(10f, 20f, 5f, 1.5f);
         Player target = new Player();
         target.relocate(0f, 0f, 0f, 0f);
-        SpellEngine.SpellInfo summon = new SpellEngine.SpellInfo(
+        SpellInfo summon = new SpellInfo(
                 20279, SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, target, summon);
         assertEquals(10f, target.x, 0.01f);
@@ -41,7 +41,7 @@ class SpellEngineTeleportUnitsFaceCasterTest {
         Player flying = new Player();
         flying.relocate(1f, 2f, 3f, 0f);
         flying.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_TAXI_FLIGHT);
-        SpellEngine.SpellInfo summon = new SpellEngine.SpellInfo(
+        SpellInfo summon = new SpellInfo(
                 20279, SpellEngine.EFFECT_TELEPORT_UNITS_FACE_CASTER, 0, 0, 0, 0, 0, 0f);
         eng.apply(caster, flying, summon);
         assertEquals(1f, flying.x, 0.01f);

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineWeaponExpertiseTest {
     /** Weapon class 2, any subclass (miscB 0). */
-    private static final SpellEngine.SpellInfo WEAPON_EXP_5 = new SpellEngine.SpellInfo(
+    private static final SpellInfo WEAPON_EXP_5 = new SpellInfo(
             999339, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_EXPERTISE,
             0, 0, 5, 5, 0f, 0, Player.ITEM_CLASS_WEAPON);
 
@@ -66,7 +66,7 @@ class AuraEngineWeaponExpertiseTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         equipMainhand(player, Player.ITEM_CLASS_WEAPON, 0); // axe
-        SpellEngine.SpellInfo swordsOnly = WEAPON_EXP_5.withMiscB(1 << 7); // swords
+        SpellInfo swordsOnly = WEAPON_EXP_5.withMiscB(1 << 7); // swords
         eng.apply(player, player, swordsOnly);
         assertEquals(0, player.getInt(UpdateFields.PLAYER_EXPERTISE));
     }

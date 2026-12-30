@@ -25,7 +25,7 @@ public final class SpellPowerCost {
     private SpellPowerCost() {}
 
     /** Spell::CalculatePowerCost: flat, a part of the base, auras on the school, then the talents. */
-    public static int powerCost(Player caster, SpellEngine.SpellInfo sp) {
+    public static int powerCost(Player caster, SpellInfo sp) {
         if (sp == null || caster == null) {
             return sp == null ? 0 : Math.max(0, sp.mana());
         }
@@ -43,7 +43,7 @@ public final class SpellPowerCost {
     }
 
     /** Before auras and talents. */
-    static int byTheBook(Player caster, SpellEngine.SpellInfo sp) {
+    static int byTheBook(Player caster, SpellInfo sp) {
         return sp.mana() + sp.costPercent() * base(caster, sp.powerType()) / 100;
     }
 
@@ -57,7 +57,7 @@ public final class SpellPowerCost {
     }
 
     /** Spell::CheckPower. 0 when the caster can pay. */
-    static int castError(Player caster, SpellEngine.SpellInfo sp) {
+    static int castError(Player caster, SpellInfo sp) {
         if (hasPower(caster, sp)) {
             return 0;
         }
@@ -72,7 +72,7 @@ public final class SpellPowerCost {
         sendPower(caster, field, send);
     }
 
-    public static boolean hasPower(Player caster, SpellEngine.SpellInfo sp) {
+    public static boolean hasPower(Player caster, SpellInfo sp) {
         int cost = caster == null ? 0 : powerCost(caster, sp);
         if (cost <= 0) {
             return true;
@@ -80,7 +80,7 @@ public final class SpellPowerCost {
         return sp.powerType() == POWER_HEALTH ? caster.health() > cost : currentPower(caster, sp.powerType()) >= cost;
     }
 
-    public static void takePower(Player caster, SpellEngine.SpellInfo sp, BiConsumer<Integer, byte[]> send) {
+    public static void takePower(Player caster, SpellInfo sp, BiConsumer<Integer, byte[]> send) {
         if (caster == null) {
             return;
         }

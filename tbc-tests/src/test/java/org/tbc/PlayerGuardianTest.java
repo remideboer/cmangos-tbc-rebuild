@@ -62,14 +62,14 @@ class PlayerGuardianTest extends NpcScriptFixture {
         summon(FIEND, PlayerSummons.SHADOWFIEND, PET, 1, LASTS_MS);
         summon(INFERNAL, PlayerSummons.INFERNAL, INFERNO, 1, LASTS_MS);
         summon(CAT, CAT_ENTRY, SMALL, 1, 0);
-        world.spells.putTemplate(WATERBOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 16, 0, 50, 50, 30f, 1_000, 1_000, 0, 0,
+        world.spells.catalog.putTemplate(WATERBOLT, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 16, 0, 50, 50, 30f, 1_000, 1_000, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.pets.teach(PlayerSummons.WATER_ELEMENTAL, WATERBOLT);
     }
 
     private void summon(int spell, int entry, int property, int count, int lastsMs) {
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Helper " + entry, 1, 35, 100, 1, 0, "", "", 0));
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, count, count, 30f, 0, 0, 0, lastsMs,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_SUMMON, 0, 8, 0, count, count, 30f, 0, 0, 0, lastsMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0, 0, 0, 0, 0);
         world.spells.rules.summons.bind(spell, entry, property);
         world.spells.rules.pets.putGuardian(entry, LEVEL, new PetStats.Level(4_000, 1_000, 500, SMALLEST_BLOW, 0, 0, 0, 0, 0));
@@ -195,7 +195,7 @@ class PlayerGuardianTest extends NpcScriptFixture {
     @Test
     void fireElementalShouldComeWithItsTotemAndGoWithIt() {
         world.objectMgr.creatures.put(TOTEM_ENTRY, new CreatureTemplate(TOTEM_ENTRY, "Totem", 1, 35, 200, 1, 0, "", "", 0));
-        world.spells.putTemplate(TOTEM, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 5, 5, 0f, 0, 0, 0, LASTS_MS,
+        world.spells.catalog.putTemplate(TOTEM, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 5, 5, 0f, 0, 0, 0, LASTS_MS,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, TOTEM_ENTRY, 0, 0, 0, 0, 0, 0);
         world.spells.rules.summons.bind(TOTEM, TOTEM_ENTRY, FIRE_TOTEM);
         world.spells.rules.totems.put(TOTEM_ENTRY, TOTEM_CALLS);
@@ -215,7 +215,7 @@ class PlayerGuardianTest extends NpcScriptFixture {
     }
 
     private void nova() {
-        world.spells.putTemplate(FIRE_NOVA, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 100, 100, 0f, 2_000, 0, 0, 0,
+        world.spells.catalog.putTemplate(FIRE_NOVA, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 4, 0, 100, 100, 0f, 2_000, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(FIRE_NOVA, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 0}, new int[] {22, 0, 0}, new int[] {15, 0, 0}));

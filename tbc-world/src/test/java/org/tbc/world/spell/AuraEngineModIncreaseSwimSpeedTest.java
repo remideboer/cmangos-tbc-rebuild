@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseSwimSpeed → UpdateSpeed(MOVE_SWIM) → FORCE/SPLINE swim speed.
  */
 class AuraEngineModIncreaseSwimSpeedTest {
-    private static final SpellEngine.SpellInfo SWIM = new SpellEngine.SpellInfo(
+    private static final SpellInfo SWIM = new SpellInfo(
             SpellEngine.SWIM_SPEED, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_INCREASE_SWIM_SPEED, 0, 0, 100, 100, 0f);
 
@@ -71,7 +71,7 @@ class AuraEngineModIncreaseSwimSpeedTest {
         new AuraEngine().apply(null, SWIM);
         new AuraEngine().unapply(null, SWIM);
         Player p = new Player();
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 999058, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_SWIM_SPEED,
                 0, 0, 0, 0, 0f);
         new AuraEngine().apply(p, zero);

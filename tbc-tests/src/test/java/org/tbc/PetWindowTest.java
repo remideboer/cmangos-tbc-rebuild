@@ -45,7 +45,7 @@ class PetWindowTest extends NpcScriptFixture {
         assertEquals(Player.CLASS_PALADIN, classOf(summon(FELHUNTER)));
         assertEquals(Player.CLASS_WARRIOR, classOf(summon(UNKNOWN_DEMON)), "a template without a class");
         world.objectMgr.creatures.put(TREANT, new CreatureTemplate(TREANT, "Treant", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.putTemplate(CALL_TREANT, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 1, 1, 0f, 0, 0, 0, 30_000,
+        world.spells.catalog.putTemplate(CALL_TREANT, SpellEngine.EFFECT_SUMMON, 0, 8, 0, 1, 1, 0f, 0, 0, 0, 30_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, TREANT, 0, 0);
         p.spells.add(CALL_TREANT);
         client.castSpell(world, CALL_TREANT, 1, p.guid);
@@ -158,7 +158,7 @@ class PetWindowTest extends NpcScriptFixture {
         cat.level = 1;
         cat.name = "Mittens";
         p.pet = cat;
-        world.spells.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(SUMMON, SpellEngine.EFFECT_SUMMON_PET, 0, 1, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         p.spells.add(SUMMON);
         client.castSpell(world, SUMMON, 1, p.guid);
@@ -192,7 +192,7 @@ class PetWindowTest extends NpcScriptFixture {
             world.objectMgr.creatures.put(demon, new CreatureTemplate(demon, "Demon", 1, MONSTER, 40, 1, 0, "", "", 0));
         }
         int spell = SUMMON + demon % 10;
-        world.spells.putTemplate(spell, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(spell, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, demon, 0, 0);
         p.spells.add(spell);
         client.castSpell(world, spell, 1, p.guid);

@@ -2,6 +2,7 @@ package org.tbc.world.companion.role;
 
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -37,7 +38,7 @@ public final class CompanionAbilityTags {
 
     private CompanionAbilityTags() {}
 
-    public static Set<AbilityTag> tags(SpellEngine.SpellInfo sp) {
+    public static Set<AbilityTag> tags(SpellInfo sp) {
         EnumSet<AbilityTag> out = EnumSet.noneOf(AbilityTag.class);
         if (sp == null) {
             return out;
@@ -89,9 +90,9 @@ public final class CompanionAbilityTags {
      *
      * @param extras effects 2 and 3; may be null
      */
-    public static Set<AbilityTag> tags(SpellEngine.SpellInfo sp, List<SpellEngine.SpellInfo> extras) {
+    public static Set<AbilityTag> tags(SpellInfo sp, List<SpellInfo> extras) {
         Set<AbilityTag> out = tags(sp);
-        for (SpellEngine.SpellInfo extra : extras == null ? List.<SpellEngine.SpellInfo>of() : extras) {
+        for (SpellInfo extra : extras == null ? List.<SpellInfo>of() : extras) {
             Set<AbilityTag> more = tags(extra);
             more.retainAll(ON_ENEMY);
             if (sp.durationMs() < WORTH_KEEPING_MS) {
@@ -102,12 +103,12 @@ public final class CompanionAbilityTags {
         return out;
     }
 
-    /** {@link #classify(SpellEngine.SpellInfo, List, int)} on the primary effect only. */
-    public static boolean isBuff(SpellEngine.SpellInfo sp) {
+    /** {@link #classify(SpellInfo, List, int)} on the primary effect only. */
+    public static boolean isBuff(SpellInfo sp) {
         return classify(sp, List.of(), 0) == SpellClass.BUFF;
     }
 
-    public static boolean isBuff(SpellEngine.SpellInfo sp, List<SpellEngine.SpellInfo> extras,
+    public static boolean isBuff(SpellInfo sp, List<SpellInfo> extras,
                                  int categoryRecoveryMs) {
         return classify(sp, extras, categoryRecoveryMs) == SpellClass.BUFF;
     }
@@ -125,16 +126,16 @@ public final class CompanionAbilityTags {
      * @param extras             effects 2 and 3 ({@code SpellEngine.extraEffectsOf}); may be null
      * @param categoryRecoveryMs Spell.dbc CategoryRecoveryTime
      */
-    public static SpellClass classify(SpellEngine.SpellInfo sp, List<SpellEngine.SpellInfo> extras,
+    public static SpellClass classify(SpellInfo sp, List<SpellInfo> extras,
                                       int categoryRecoveryMs) {
         if (sp == null) {
             return SpellClass.OTHER;
         }
-        List<SpellEngine.SpellInfo> rest = extras == null ? List.of() : extras;
+        List<SpellInfo> rest = extras == null ? List.of() : extras;
         if (heals(sp)) {
             return SpellClass.HEAL;
         }
-        for (SpellEngine.SpellInfo e : rest) {
+        for (SpellInfo e : rest) {
             if (heals(e)) {
                 return SpellClass.HEAL;
             }
@@ -142,7 +143,7 @@ public final class CompanionAbilityTags {
         if (!FRIENDLY_AURA_EFFECTS.contains(sp.effect()) || NOT_A_BUFF_AURAS.contains(sp.aura())) {
             return SpellClass.OTHER;
         }
-        for (SpellEngine.SpellInfo e : rest) {
+        for (SpellInfo e : rest) {
             if (NOT_A_BUFF_AURAS.contains(e.aura())) {
                 return SpellClass.OTHER;
             }
@@ -158,11 +159,11 @@ public final class CompanionAbilityTags {
     }
 
     /** Heal or HoT with a long recovery (Gift of the Naaru): kept for a target below the emergency threshold. */
-    public static boolean isEmergencyHeal(SpellEngine.SpellInfo sp) {
+    public static boolean isEmergencyHeal(SpellInfo sp) {
         return sp != null && heals(sp) && sp.recoveryMs() >= LONG_COOLDOWN_MS;
     }
 
-    private static boolean heals(SpellEngine.SpellInfo sp) {
+    private static boolean heals(SpellInfo sp) {
         return isHealEffect(sp.effect()) || sp.aura() == AuraEngine.SPELL_AURA_PERIODIC_HEAL;
     }
 
@@ -210,7 +211,7 @@ public final class CompanionAbilityTags {
             AuraEngine.SPELL_AURA_FEIGN_DEATH,
             AuraEngine.SPELL_AURA_GHOST);
 
-    public static boolean has(SpellEngine.SpellInfo sp, AbilityTag tag) {
+    public static boolean has(SpellInfo sp, AbilityTag tag) {
         return tags(sp).contains(tag);
     }
 }

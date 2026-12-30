@@ -695,7 +695,7 @@ class ScarletMonasteryInstanceTest {
     }
 
     private void spell(int id, int effect, int aura, int points, float range, int castMs, int durationMs) {
-        world.spells.putTemplate(id, effect, aura, 5, 0, points, points, range, castMs, 0, 0, durationMs,
+        world.spells.catalog.putTemplate(id, effect, aura, 5, 0, points, points, range, castMs, 0, 0, durationMs,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         if (effect == SpellEngine.EFFECT_APPLY_AURA && range == 0f) {
             world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},

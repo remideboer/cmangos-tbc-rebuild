@@ -18,7 +18,7 @@ class SpellEngineCallPetTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_CALL_PET));
         Player hunter = new Player();
-        SpellEngine.SpellInfo callPet = new SpellEngine.SpellInfo(
+        SpellInfo callPet = new SpellInfo(
                 23498, SpellEngine.EFFECT_CALL_PET, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(hunter, hunter, callPet));
         assertNull(hunter.pet);

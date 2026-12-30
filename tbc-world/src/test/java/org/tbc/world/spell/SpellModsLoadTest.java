@@ -116,7 +116,7 @@ class SpellModsLoadTest {
 
     /** Puts on effect {@code index} of a talent, half a second off. */
     private void add(int talent, int index) {
-        rules.mods.prepare(player, new SpellEngine.SpellInfo(talent, 6, FLAT, 0, 0, -500, -500, 0f), index);
+        rules.mods.prepare(player, new SpellInfo(talent, 6, FLAT, 0, 0, -500, -500, 0f), index);
         player.spellMods().add(new SpellModifiers.SpellModifier(SpellModifiers.SPELLMOD_CASTING_TIME, FLAT, -500, talent,
                 SpellModifiers.AFFECT_ALL), true);
     }

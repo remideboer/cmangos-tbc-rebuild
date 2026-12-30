@@ -14,6 +14,7 @@ import org.tbc.world.spell.AuraTargets;
 import org.tbc.world.spell.Passives;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellGrowth;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellModifiers;
 import org.tbc.world.spell.SpellRules;
 import org.tbc.world.world.CreatureCasts;
@@ -49,9 +50,9 @@ class AuraFarewellsTest extends NpcScriptFixture {
     @BeforeEach
     void scene() {
         foe = npc(MONSTER, 40);
-        world.spells.putTemplate(DISPEL, SpellEngine.EFFECT_DISPEL, 0, 1, 0, 1, 1, 100f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(DISPEL, SpellEngine.EFFECT_DISPEL, 0, 1, 0, 1, 1, 100f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, MAGIC, 0, 0);
-        world.spells.putTemplate(BACKLASH, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 32, 0, 1, 1, 100f, 0, 0, 0, 5_000,
+        world.spells.catalog.putTemplate(BACKLASH, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 32, 0, 1, 1, 100f, 0, 0, 0, 5_000,
                 SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_SILENCE, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
@@ -82,7 +83,7 @@ class AuraFarewellsTest extends NpcScriptFixture {
     void aTalentOfTheCasterKeepsItsAuraFromADispel() {
         aura(WARD, AuraEngine.SPELL_AURA_MOD_RESISTANCE, 40, 1, 0, FRIEND);
         world.spells.rules.put(WARD, new SpellRules.Row(DRUID, COVERED, 0, 1f, 0f, 0, 0));
-        world.spells.putTemplate(TALENT, SpellEngine.EFFECT_APPLY_AURA, SpellModifiers.SPELLMOD_FLAT, 1, 0, 101, 101,
+        world.spells.catalog.putTemplate(TALENT, SpellEngine.EFFECT_APPLY_AURA, SpellModifiers.SPELLMOD_FLAT, 1, 0, 101, 101,
                 0f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, SpellModifiers.SPELLMOD_RESIST_DISPEL_CHANCE, 0, 0);
         world.spells.rules.put(TALENT, new SpellRules.Row(DRUID, 0, 0, 1f, 0f, 0, 0));
         world.spells.rules.mods.put(TALENT, 0, COVERED);
@@ -149,7 +150,7 @@ class AuraFarewellsTest extends NpcScriptFixture {
     @Test
     void curseOfAgonyGrowsWhileItLasts() {
         aura(AGONY, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 20, 32, 2_000, ENEMY);
-        world.spells.putTemplate(AGONY, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0,
+        world.spells.catalog.putTemplate(AGONY, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_PERIODIC_DAMAGE, 32, 0,
                 20, 20, 100f, 0, 0, 0, 24_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2_000, 0, 0);
         world.spells.rules.put(AGONY, new SpellRules.Row(WARLOCK, 0x400L, 0, 1f, 0f, 0, 0));
         client.clear();
@@ -162,7 +163,7 @@ class AuraFarewellsTest extends NpcScriptFixture {
     @Test
     void whatSomeoneElseGaveIsWorthTheSameAfterLoggingIn() {
         aura(WARD, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 100, 1, 0, FRIEND);
-        world.spells.putTemplate(WARD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 1, 0,
+        world.spells.catalog.putTemplate(WARD, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SCHOOL_ABSORB, 1, 0,
                 100, 100, 100f, 0, 0, 0, 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 127, 0, 0);
         aura(SUNDER, AuraEngine.SPELL_AURA_MOD_RESISTANCE, -10, 1, 0, ENEMY);
         world.spells.rules.enchants.putStackLimit(SUNDER, 5);
@@ -196,7 +197,7 @@ class AuraFarewellsTest extends NpcScriptFixture {
     }
 
     private void lifebloom() {
-        world.spells.putTemplate(LIFEBLOOM, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 8, 0,
+        world.spells.catalog.putTemplate(LIFEBLOOM, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PERIODIC_HEAL, 8, 0,
                 20, 20, 100f, 0, 0, 0, 7_000, SpellEngine.EFFECT_APPLY_AURA, SpellEngine.SPELL_AURA_DUMMY, 600, 600,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
         world.spells.rules.put(LIFEBLOOM, new SpellRules.Row(DRUID, 0x1000000000L, 0, 1f, 0f, 0, 0));
@@ -228,15 +229,15 @@ class AuraFarewellsTest extends NpcScriptFixture {
     }
 
     private void wear(Unit caster, Unit target, int spell) {
-        world.spells.apply(caster, target, world.spells.info(spell), world.nowMs());
-        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(spell);
+        world.spells.apply(caster, target, world.spells.catalog.info(spell), world.nowMs());
+        List<SpellInfo> extras = world.spells.catalog.extraEffectsOf(spell);
         if (extras != null) {
             extras.forEach(x -> world.spells.apply(caster, target, x, world.nowMs()));
         }
     }
 
     private void aura(int id, int aura, int amount, int school, int everyMs, int target) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, school, 0, amount, amount, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, school, 0, amount, amount, 100f, 0, 0, 0,
                 60_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, everyMs, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {6, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

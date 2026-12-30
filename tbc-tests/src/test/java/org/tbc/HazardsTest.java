@@ -413,7 +413,7 @@ class HazardsTest {
     }
 
     private void wear(int aura, int amount, int misc) {
-        world.spells.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 600_000,
+        world.spells.catalog.putTemplate(AURA, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 600_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         p.spells.add(AURA);
         client.castSpell(world, AURA, 1, 0L);

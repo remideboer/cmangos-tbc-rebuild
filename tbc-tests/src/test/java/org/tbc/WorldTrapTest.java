@@ -95,7 +95,7 @@ class WorldTrapTest extends NpcScriptFixture {
     }
 
     private void does(int spell, int effect, int aura, int amount, int target, int misc) {
-        world.spells.putTemplate(spell, effect, aura, 4, 0, amount, amount, 100f, 0, 0, 0, 20_000,
+        world.spells.catalog.putTemplate(spell, effect, aura, 4, 0, amount, amount, 100f, 0, 0, 0, 20_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.auraTargets.put(spell, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[] {target == AROUND ? FOES : 0, 0, 0}));
@@ -163,7 +163,7 @@ class WorldTrapTest extends NpcScriptFixture {
     /** TP-SL34-795 (D-56): Spell::EffectEnvironmentalDMG, the least of the damage and never a critical hit. */
     @Test
     void theClientShowsWhatACampfireDoes() {
-        world.spells.putTemplate(FLAMES, SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE, 0, 4, 0, BURN, BURN + 60, 100f, 0, 0, 0,
+        world.spells.catalog.putTemplate(FLAMES, SpellEngine.EFFECT_ENVIRONMENTAL_DAMAGE, 0, 4, 0, BURN, BURN + 60, 100f, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         stands(trap(FLAMES, DIAMETER, 0, 3, 0, GameObjectTemplate.TRIGGER_FOES, false), 0);
         run(31_000);

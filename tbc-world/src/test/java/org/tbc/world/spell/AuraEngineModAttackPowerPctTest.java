@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineModAttackPowerPctTest {
     /** Synthetic +20% melee AP — Trueshot Aura / Unleashed Rage shape. */
-    private static final SpellEngine.SpellInfo AP_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo AP_PCT = new SpellInfo(
             999166, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_ATTACK_POWER_PCT, 0, 0, 20, 20, 0f);
 
@@ -46,7 +46,7 @@ class AuraEngineModAttackPowerPctTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER, 0f);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999167, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_ATTACK_POWER_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(0f, player.getFloat(UpdateFields.UNIT_FIELD_ATTACK_POWER_MULTIPLIER), 1e-5f);

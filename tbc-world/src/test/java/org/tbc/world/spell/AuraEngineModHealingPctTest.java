@@ -11,11 +11,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModHealingPCT; SpellHealingBonusTaken max+/- GetMax*AuraModifier.
  */
 class AuraEngineModHealingPctTest {
-    private static final SpellEngine.SpellInfo HEAL_PCT = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEAL_PCT = new SpellInfo(
             999279, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALING_PCT, 0, 0, 50, 50, 0f);
 
-    private static final SpellEngine.SpellInfo HEAL_REDUCE = new SpellEngine.SpellInfo(
+    private static final SpellInfo HEAL_REDUCE = new SpellInfo(
             999280, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_HEALING_PCT, 0, 0, -25, -25, 0f);
 
@@ -61,7 +61,7 @@ class AuraEngineModHealingPctTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999281, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_HEALING_PCT,
                 0, 0, 0, 0, 0f));
         assertEquals(1.0f, player.healingTakenPctMultiplier(), 0.001f);

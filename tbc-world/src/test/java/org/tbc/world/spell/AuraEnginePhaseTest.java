@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEnginePhaseTest {
     /** misc 18 like Bash'ir Phasing Device 44856. */
-    private static final SpellEngine.SpellInfo PHASE_18 = new SpellEngine.SpellInfo(
+    private static final SpellInfo PHASE_18 = new SpellInfo(
             999261, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_PHASE,
             0, 0, 0, 0, 0f, 18);
 

@@ -25,7 +25,7 @@ class JudgementTest {
     @Test
     void castWhenSealIsAppliedShouldEnableJudgementOnTheClient() {
         Harness h = harness();
-        h.engine.putTemplate(SpellEngine.SEAL_OF_RIGHTEOUSNESS, SpellEngine.EFFECT_APPLY_AURA,
+        h.engine.catalog.putTemplate(SpellEngine.SEAL_OF_RIGHTEOUSNESS, SpellEngine.EFFECT_APPLY_AURA,
                 0, 2, 0, 0, 0, 0f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
@@ -59,7 +59,7 @@ class JudgementTest {
     void castWhenTrainerJudgementAndSealIsUpShouldDealTheSameHolyDamage() {
         Harness h = harness();
         h.paladin.spells.add(JUDGEMENT_TRAINER);
-        h.engine.putTemplate(JUDGEMENT_TRAINER, SpellEngine.EFFECT_LEARN_SPELL, 0, 2, 0, 0, 0, 30f,
+        h.engine.catalog.putTemplate(JUDGEMENT_TRAINER, SpellEngine.EFFECT_LEARN_SPELL, 0, 2, 0, 0, 0, 30f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
@@ -109,17 +109,17 @@ class JudgementTest {
 
     private static Harness harness() {
         SpellEngine engine = SpellEngine.alwaysHit();
-        engine.putTemplate(JUDGEMENT, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f,
+        engine.catalog.putTemplate(JUDGEMENT, SpellEngine.EFFECT_SCRIPT, 0, 2, 0, 0, 0, 30f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0);
-        engine.putTemplate(JUDGEMENT_OF_RIGHTEOUSNESS, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 15, 15, 30f,
+        engine.catalog.putTemplate(JUDGEMENT_OF_RIGHTEOUSNESS, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, 2, 0, 15, 15, 30f,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0);
-        engine.putTemplate(JUDGEMENT_OF_THE_CRUSADER, SpellEngine.EFFECT_APPLY_AURA,
+        engine.catalog.putTemplate(JUDGEMENT_OF_THE_CRUSADER, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_DAMAGE_TAKEN, 2, 0, 22, 22, 30f,
                 0, 0, 0, 20_000,
                 0, 0, 0, 0,

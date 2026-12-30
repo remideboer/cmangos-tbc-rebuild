@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AuraEngineModCriticalThreatTest {
     private static final int SCHOOL_MASK_FIRE = 4;
 
-    private static final SpellEngine.SpellInfo CRIT_THREAT = new SpellEngine.SpellInfo(
+    private static final SpellInfo CRIT_THREAT = new SpellInfo(
             999183, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_CRITICAL_THREAT, 0, 0, -30, -30, 0f, SCHOOL_MASK_FIRE);
 
@@ -49,10 +49,10 @@ class AuraEngineModCriticalThreatTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999289, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRITICAL_THREAT,
                 0, 0, 0, 0, 0f, SCHOOL_MASK_FIRE));
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999290, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_CRITICAL_THREAT,
                 0, 0, -30, -30, 0f, 0));
         assertEquals(1.0f, player.criticalThreatMultiplier(SCHOOL_MASK_FIRE), 0.001f);

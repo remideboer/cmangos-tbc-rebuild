@@ -21,7 +21,7 @@ class SpellEngineRedirectThreatTest {
         hunter.guid = 4;
         Player tank = new Player();
         tank.guid = 7;
-        SpellEngine.SpellInfo misdirection = new SpellEngine.SpellInfo(
+        SpellInfo misdirection = new SpellInfo(
                 34477, SpellEngine.EFFECT_REDIRECT_THREAT, 0, 0, 0, 0, 0, 0f);
         eng.apply(hunter, tank, misdirection);
         assertEquals(7, hunter.threatRedirectionGuid());

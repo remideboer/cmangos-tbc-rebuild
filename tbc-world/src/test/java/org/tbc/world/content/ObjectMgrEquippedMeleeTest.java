@@ -185,7 +185,7 @@ class ObjectMgrEquippedMeleeTest {
         t.spellTrigger[0] = 1; // ON_EQUIP
         mgr.items.put(entry, t);
         SpellEngine spells = SpellEngine.alwaysHit();
-        spells.putTemplate(spellId, SpellEngine.EFFECT_APPLY_AURA, 13, 1, 0, 14, 14, 0f, 0, 0, 0, 0,
+        spells.catalog.putTemplate(spellId, SpellEngine.EFFECT_APPLY_AURA, 13, 1, 0, 14, 14, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0);
         mgr.readEquipSpellsWith(spells);
 

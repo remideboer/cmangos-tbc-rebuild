@@ -40,7 +40,7 @@ public final class SpellReagents {
 
     private final Map<Integer, List<Need>> bySpell = new HashMap<>();
 
-    void put(int spellId, int itemId, int count) {
+    public void put(int spellId, int itemId, int count) {
         if (spellId <= 0 || itemId <= 0 || count <= 0) {
             return;
         }
@@ -76,7 +76,7 @@ public final class SpellReagents {
     }
 
     /** Spell::CheckItems: true when the cast must stop, for a missing reagent or because what it makes has no room. */
-    boolean refuse(Player p, SpellEngine.SpellInfo sp, Unit target, int castCount, BiConsumer<Integer, byte[]> send,
+    boolean refuse(Player p, SpellInfo sp, Unit target, int castCount, BiConsumer<Integer, byte[]> send,
                    ObjectMgr mgr) {
         int missing = missing(p, sp.id());
         if (missing != 0) {
@@ -94,7 +94,7 @@ public final class SpellReagents {
     }
 
     /** Missing reagent item id, or 0 when all present. */
-    int missing(Player p, int spellId) {
+    public int missing(Player p, int spellId) {
         if (p == null) {
             return 0;
         }
@@ -106,7 +106,7 @@ public final class SpellReagents {
         return 0;
     }
 
-    void take(Player p, int spellId, BiConsumer<Integer, byte[]> send) {
+    public void take(Player p, int spellId, BiConsumer<Integer, byte[]> send) {
         if (p == null) {
             return;
         }

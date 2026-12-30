@@ -7,6 +7,7 @@ import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.world.NpcCastCheck;
 import org.tbc.world.world.NpcChannel;
 import org.tbc.world.world.World;
@@ -23,28 +24,28 @@ public final class CompanionChannel {
     }
 
     /** Whether {@code spell} is a channel worth its time in a fight. Drain Soul only pays when the enemy dies of it. */
-    public static boolean hurts(World world, SpellEngine.SpellInfo spell) {
+    public static boolean hurts(World world, SpellInfo spell) {
         if (!world.spells.rules.channeled(spell.id())) {
             return false;
         }
-        List<SpellEngine.SpellInfo> effects = new ArrayList<>(List.of(spell));
-        List<SpellEngine.SpellInfo> extras = world.spells.extraEffectsOf(spell.id());
+        List<SpellInfo> effects = new ArrayList<>(List.of(spell));
+        List<SpellInfo> extras = world.spells.catalog.extraEffectsOf(spell.id());
         effects.addAll(extras == null ? List.of() : extras);
-        SpellEngine.SpellInfo second = world.spells.info(world.spells.triggerSpellId(spell.id()));
+        SpellInfo second = world.spells.catalog.info(world.spells.catalog.triggerSpellId(spell.id()));
         return effects.stream().noneMatch(e -> e.aura() == AuraEngine.SPELL_AURA_CHANNEL_DEATH_ITEM)
                 && (second != null && second.effect() == SpellEngine.EFFECT_SCHOOL_DAMAGE
                 || effects.stream().anyMatch(e -> e.aura() == SpellEngine.SPELL_AURA_PERIODIC_DAMAGE
                 || e.aura() == AuraEngine.SPELL_AURA_PERIODIC_LEECH));
     }
 
-    static void start(World world, Creature body, Creature prey, SpellEngine.SpellInfo spell) {
+    static void start(World world, Creature body, Creature prey, SpellInfo spell) {
         if (world.spells.rules.channeled(spell.id()) && prey.alive()) {
             NpcChannel.start(world, world.mapOf(body), body, prey, spell);
         }
     }
 
     /** Cannibalize. A fight that begins ends it; in a fight it goes on until a blow. */
-    static void startOnItself(World world, Creature body, SpellEngine.SpellInfo spell) {
+    static void startOnItself(World world, Creature body, SpellInfo spell) {
         if (spell != null && world.spells.rules.channeled(spell.id())) {
             NpcChannel.start(world, world.mapOf(body), body, body, spell);
             body.channelInCombat = body.inCombat;
@@ -86,7 +87,7 @@ public final class CompanionChannel {
         if (onItself(body)) {
             return true;
         }
-        SpellEngine.SpellInfo spell = world.spells.info(body.getInt(UpdateFields.UNIT_CHANNEL_SPELL));
+        SpellInfo spell = world.spells.catalog.info(body.getInt(UpdateFields.UNIT_CHANNEL_SPELL));
         if (body.getGuid(UpdateFields.UNIT_FIELD_CHANNEL_OBJECT) != prey.guid
                 || spell.maxRange() > 0f && body.distance2d(prey) > spell.maxRange() * RANGE_LEEWAY) {
             stop(world, body);
@@ -100,7 +101,7 @@ public final class CompanionChannel {
      * A tick of the aura {@code channel} that the companion wears for its channel: {@code second} is a cast of its own.
      * Blizzard falls on its patch, wherever the target went.
      */
-    public static void strike(World world, Player owner, Creature body, int channel, SpellEngine.SpellInfo second) {
+    public static void strike(World world, Player owner, Creature body, int channel, SpellInfo second) {
         GameMap map = world.mapOf(body);
         Unit target = NpcChannel.target(world, map, body);
         Companion companion = CompanionService.companionAt(owner, CompanionService.slotOfBody(owner, body));

@@ -30,7 +30,7 @@ class SpellEngineFoodDrinkSitTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         assertTrue(p.isStanding());
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_FOOD));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD));
         assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
     }
@@ -39,7 +39,7 @@ class SpellEngineFoodDrinkSitTest {
     void applyDrinkWhenStandingShouldSit() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_DRINK));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_DRINK));
         assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
     }
 
@@ -49,7 +49,7 @@ class SpellEngineFoodDrinkSitTest {
         Player p = new Player();
         p.leaveSeatedAuras = u -> AuraRemoval.removeWithInterruptFlags(eng,
                 u, SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS, null);
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_FOOD));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD));
         assertTrue(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
         p.stand();
         assertFalse(p.auras.stream().anyMatch(a -> a.spellId() == SpellEngine.SPELL_FOOD));
@@ -59,9 +59,9 @@ class SpellEngineFoodDrinkSitTest {
     @Test
     void auraInterruptFlagsWhenFoodDrinkShouldStandingCancel() {
         SpellEngine eng = new SpellEngine();
-        assertTrue((eng.auraInterruptFlags(SpellEngine.SPELL_FOOD)
+        assertTrue((eng.catalog.auraInterruptFlags(SpellEngine.SPELL_FOOD)
                 & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0);
-        assertTrue((eng.auraInterruptFlags(SpellEngine.SPELL_DRINK)
+        assertTrue((eng.catalog.auraInterruptFlags(SpellEngine.SPELL_DRINK)
                 & SpellEngine.AURA_INTERRUPT_FLAG_STANDING_CANCELS) != 0);
     }
 
@@ -70,7 +70,7 @@ class SpellEngineFoodDrinkSitTest {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
         p.sit();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_FOOD));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD));
         assertEquals(Unit.UNIT_STAND_STATE_SIT, p.standState());
     }
 
@@ -78,7 +78,7 @@ class SpellEngineFoodDrinkSitTest {
     void applyStealthShouldNotSit() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_STEALTH));
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_STEALTH));
         assertTrue(p.isStanding());
     }
 
@@ -95,15 +95,15 @@ class SpellEngineFoodDrinkSitTest {
     void applyFoodWhenTimedShouldCreditFromNowNotTheFullPeriod() {
         SpellEngine eng = new SpellEngine();
         Player p = new Player();
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_FOOD), 1_000);
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD), 1_000);
         assertEquals(1_000L, p.auras.get(0).nextTickAtMs());
-        eng.apply(p, p, eng.info(30108), 1_000);
+        eng.apply(p, p, eng.catalog.info(30108), 1_000);
         assertEquals(1_000L + SpellEngine.UA_AMPLITUDE_MS, p.auras.get(p.auras.size() - 1).nextTickAtMs());
-        assertTrue(EatDrink.is(eng, eng.info(SpellEngine.SPELL_FOOD)));
-        assertTrue(EatDrink.is(eng, eng.info(SpellEngine.SPELL_DRINK)));
-        assertFalse(EatDrink.is(eng, eng.info(SpellEngine.SPELL_STEALTH)));
+        assertTrue(EatDrink.is(eng, eng.catalog.info(SpellEngine.SPELL_FOOD)));
+        assertTrue(EatDrink.is(eng, eng.catalog.info(SpellEngine.SPELL_DRINK)));
+        assertFalse(EatDrink.is(eng, eng.catalog.info(SpellEngine.SPELL_STEALTH)));
         assertFalse(EatDrink.is(eng, null));
-        assertFalse(EatDrink.is(eng, new SpellEngine.SpellInfo(
+        assertFalse(EatDrink.is(eng, new SpellInfo(
                 99999, 6, AuraEngine.SPELL_AURA_MOD_REGEN, 0, 0, 17, 17, 0f, 0)));
     }
 
@@ -113,23 +113,23 @@ class SpellEngineFoodDrinkSitTest {
         Player p = standingPlayer();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         p.setHealth(40);
-        eng.apply(p, p, eng.info(SpellEngine.SPELL_FOOD), 1_000);
+        eng.apply(p, p, eng.catalog.info(SpellEngine.SPELL_FOOD), 1_000);
         p.auras.add(0, new Unit.Aura(1, 1, 1, 0, 0, 0, 0, 0));
         Unit.Aura food = p.auras.get(1);
-        assertTrue(EatDrink.accrue(null, food, eng.info(SpellEngine.SPELL_FOOD), 3_000, (op, payload) -> { }));
-        assertTrue(EatDrink.accrue(p, null, eng.info(SpellEngine.SPELL_FOOD), 3_000, (op, payload) -> { }));
+        assertTrue(EatDrink.accrue(null, food, eng.catalog.info(SpellEngine.SPELL_FOOD), 3_000, (op, payload) -> { }));
+        assertTrue(EatDrink.accrue(p, null, eng.catalog.info(SpellEngine.SPELL_FOOD), 3_000, (op, payload) -> { }));
         assertTrue(EatDrink.accrue(p, food, null, 3_000, (op, payload) -> { }));
         p.setHealth(0);
-        assertTrue(EatDrink.accrue(p, food, eng.info(SpellEngine.SPELL_FOOD), 3_000, (op, payload) -> { }));
+        assertTrue(EatDrink.accrue(p, food, eng.catalog.info(SpellEngine.SPELL_FOOD), 3_000, (op, payload) -> { }));
         p.setHealth(40);
-        assertTrue(EatDrink.accrue(p, food, eng.info(SpellEngine.SPELL_FOOD), 1_000, null));
+        assertTrue(EatDrink.accrue(p, food, eng.catalog.info(SpellEngine.SPELL_FOOD), 1_000, null));
         assertEquals(40, p.health());
         Unit.Aura missing = new Unit.Aura(SpellEngine.SPELL_FOOD, 18_000, 1, 0, 0, 5_000, 50, 1);
-        assertTrue(EatDrink.accrue(p, missing, eng.info(SpellEngine.SPELL_FOOD), 3_000, null));
-        assertTrue(EatDrink.accrue(p, food, eng.info(SpellEngine.SPELL_FOOD), 3_000, null));
+        assertTrue(EatDrink.accrue(p, missing, eng.catalog.info(SpellEngine.SPELL_FOOD), 3_000, null));
+        assertTrue(EatDrink.accrue(p, food, eng.catalog.info(SpellEngine.SPELL_FOOD), 3_000, null));
         assertEquals(46, p.health());
         food = p.auras.get(1);
-        assertTrue(EatDrink.accrue(p, food, eng.info(SpellEngine.SPELL_FOOD), 6_000, (op, payload) -> { }));
+        assertTrue(EatDrink.accrue(p, food, eng.catalog.info(SpellEngine.SPELL_FOOD), 6_000, (op, payload) -> { }));
         assertEquals(57, p.health());
 
         Player quiet = standingPlayer();
@@ -138,8 +138,8 @@ class SpellEngineFoodDrinkSitTest {
         quiet.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         quiet.setPower(10);
         quiet.powerType = 0;
-        eng.apply(quiet, quiet, eng.info(SpellEngine.SPELL_DRINK), 1_000);
-        assertTrue(EatDrink.accrue(quiet, quiet.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        eng.apply(quiet, quiet, eng.catalog.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(EatDrink.accrue(quiet, quiet.auras.get(0), eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(52, quiet.power());
 
         Player drinker = standingPlayer();
@@ -148,18 +148,18 @@ class SpellEngineFoodDrinkSitTest {
         drinker.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         drinker.setPower(10);
         drinker.powerType = 0;
-        eng.apply(drinker, drinker, eng.info(SpellEngine.SPELL_DRINK), 1_000);
+        eng.apply(drinker, drinker, eng.catalog.info(SpellEngine.SPELL_DRINK), 1_000);
         Unit.Aura drink = drinker.auras.get(0);
         drinker.powerType = 1;
-        assertTrue(EatDrink.accrue(drinker, drink, eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        assertTrue(EatDrink.accrue(drinker, drink, eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(10, drinker.getInt(UpdateFields.UNIT_FIELD_POWER1));
         Creature mob = new Creature();
         mob.setHealth(40);
         mob.auras.add(drink);
-        assertTrue(EatDrink.accrue(mob, drink, eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        assertTrue(EatDrink.accrue(mob, drink, eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(0, mob.power());
         drinker.powerType = 0;
-        assertTrue(EatDrink.accrue(drinker, drink, eng.info(SpellEngine.SPELL_DRINK), 6_000,
+        assertTrue(EatDrink.accrue(drinker, drink, eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000,
                 (op, payload) -> { }));
         assertEquals(52, drinker.power());
     }
@@ -221,8 +221,8 @@ class SpellEngineFoodDrinkSitTest {
         warrior.setHealth(40);
         warrior.setInt(UpdateFields.UNIT_FIELD_MAXPOWER2, 100);
         warrior.setPower(10);
-        eng.apply(warrior, warrior, eng.info(SpellEngine.SPELL_DRINK), 1_000);
-        assertTrue(EatDrink.accrue(warrior, warrior.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        eng.apply(warrior, warrior, eng.catalog.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(EatDrink.accrue(warrior, warrior.auras.get(0), eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(10, warrior.power());
     }
 
@@ -235,8 +235,8 @@ class SpellEngineFoodDrinkSitTest {
         mage.setHealth(40);
         mage.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         mage.setPower(10);
-        eng.apply(mage, mage, eng.info(SpellEngine.SPELL_DRINK), 1_000);
-        assertTrue(EatDrink.accrue(mage, mage.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        eng.apply(mage, mage, eng.catalog.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(EatDrink.accrue(mage, mage.auras.get(0), eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(52, mage.power());
     }
 
@@ -249,8 +249,8 @@ class SpellEngineFoodDrinkSitTest {
         mana.setHealth(40);
         mana.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         mana.setPower(10);
-        eng.apply(mana, mana, eng.info(SpellEngine.SPELL_DRINK), 1_000);
-        assertTrue(EatDrink.accrue(mana, mana.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        eng.apply(mana, mana, eng.catalog.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(EatDrink.accrue(mana, mana.auras.get(0), eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(52, mana.power());
 
         Creature rage = new Creature();
@@ -260,8 +260,8 @@ class SpellEngineFoodDrinkSitTest {
         rage.setInt(UpdateFields.UNIT_FIELD_BYTES_0, Player.POWER_RAGE << 24);
         rage.setInt(UpdateFields.UNIT_FIELD_MAXPOWER1, 200);
         rage.setPower(10);
-        eng.apply(rage, rage, eng.info(SpellEngine.SPELL_DRINK), 1_000);
-        assertTrue(EatDrink.accrue(rage, rage.auras.get(0), eng.info(SpellEngine.SPELL_DRINK), 6_000, null));
+        eng.apply(rage, rage, eng.catalog.info(SpellEngine.SPELL_DRINK), 1_000);
+        assertTrue(EatDrink.accrue(rage, rage.auras.get(0), eng.catalog.info(SpellEngine.SPELL_DRINK), 6_000, null));
         assertEquals(10, rage.power());
     }
 

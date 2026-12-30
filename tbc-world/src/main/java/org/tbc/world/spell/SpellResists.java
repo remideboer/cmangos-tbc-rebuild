@@ -6,7 +6,6 @@ import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.Resistance;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 
 import java.sql.Connection;
 import java.sql.ResultSet;

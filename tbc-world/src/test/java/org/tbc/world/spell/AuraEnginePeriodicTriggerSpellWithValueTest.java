@@ -21,11 +21,11 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
 
     private static SpellEngine engineWithParent(int amount) {
         SpellEngine eng = new SpellEngine();
-        eng.putTemplate(PARENT, SpellEngine.EFFECT_APPLY_AURA,
+        eng.catalog.putTemplate(PARENT, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE,
                 0, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, TRIGGER);
-        eng.putTemplate(TRIGGER, SpellEngine.EFFECT_HEAL, 0,
+        eng.catalog.putTemplate(TRIGGER, SpellEngine.EFFECT_HEAL, 0,
                 0, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         return eng;
@@ -36,7 +36,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         SpellEngine eng = engineWithParent(25);
         assertTrue(eng.auras().knownAura(AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE));
         Player player = new Player();
-        eng.apply(player, player, eng.info(PARENT));
+        eng.apply(player, player, eng.catalog.info(PARENT));
         assertTrue(player.hasAura(PARENT));
     }
 
@@ -51,7 +51,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         target.setHealth(40);
         Map<Integer, byte[]> last = new HashMap<>();
 
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(PARENT), last::put);
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(PARENT), last::put);
 
         assertEquals(65, target.health());
     }
@@ -66,7 +66,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 200);
         target.setHealth(40);
 
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(PARENT), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(PARENT), (op, payload) -> { });
 
         // value 0 → triggerSpellWithValue uses nested min/max (1)
         assertEquals(41, target.health());
@@ -75,7 +75,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
     @Test
     void tickPeriodicWhenMissingTriggerShouldNoOp() {
         SpellEngine eng = new SpellEngine();
-        eng.putTemplate(900_229, SpellEngine.EFFECT_APPLY_AURA,
+        eng.catalog.putTemplate(900_229, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE,
                 0, 0, 25, 25, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -86,7 +86,7 @@ class AuraEnginePeriodicTriggerSpellWithValueTest {
         target.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 100);
         target.setHealth(40);
 
-        PeriodicAuraTicks.tick(eng, caster, target, eng.info(900_229), (op, payload) -> { });
+        PeriodicAuraTicks.tick(eng, caster, target, eng.catalog.info(900_229), (op, payload) -> { });
 
         assertEquals(40, target.health());
     }

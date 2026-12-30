@@ -48,8 +48,8 @@ class CompanionAuraPersistTest {
         int apBefore = body.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS);
         int staBefore = body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_STAMINA);
 
-        world.spells.apply(owner, body, world.spells.info(BLESSING), world.nowMs());
-        world.spells.apply(owner, body, world.spells.info(FORTITUDE), world.nowMs());
+        world.spells.apply(owner, body, world.spells.catalog.info(BLESSING), world.nowMs());
+        world.spells.apply(owner, body, world.spells.catalog.info(FORTITUDE), world.nowMs());
 
         assertEquals(apBefore + 20, body.getInt(UpdateFields.UNIT_FIELD_ATTACK_POWER_MODS));
         assertEquals(staBefore + 3, body.getInt(UpdateFields.UNIT_FIELD_STAT0 + STAT_STAMINA));
@@ -73,7 +73,7 @@ class CompanionAuraPersistTest {
         assertTrue(stored.auras.stream().noneMatch(a -> a.spellId() == BLESSING));
         assertNotNull(aura(stored, FORTITUDE));
 
-        world.spells.apply(owner, body, world.spells.info(BLESSING), world.nowMs());
+        world.spells.apply(owner, body, world.spells.catalog.info(BLESSING), world.nowMs());
         assertEquals(CompanionService.OK_DISMISS, world.companions.dismiss(world, owner));
         stored = world.characters.load(ACC.id(), alt.guid, world.objectMgr);
         assertNotNull(aura(stored, BLESSING));

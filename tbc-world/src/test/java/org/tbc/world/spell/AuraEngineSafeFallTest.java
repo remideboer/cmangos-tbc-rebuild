@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS GetTotalAuraModifier(SAFE_FALL) reduces fall height before damage.
  */
 class AuraEngineSafeFallTest {
-    private static final SpellEngine.SpellInfo SAFE_FALL = new SpellEngine.SpellInfo(
+    private static final SpellInfo SAFE_FALL = new SpellInfo(
             SpellEngine.SAFE_FALL, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SAFE_FALL,
             0, 0, 17, 17, 0f);
 
@@ -39,7 +39,7 @@ class AuraEngineSafeFallTest {
     void applyWhenAmountZeroShouldLeaveSafeFallClear() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999144, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_SAFE_FALL,
                 0, 0, 0, 0, 0f));
         assertEquals(0, player.safeFall());

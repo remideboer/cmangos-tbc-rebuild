@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class AuraEngineMountedTest {
     /** Pinto-style: amount is resolved mount display id; misc = creature entry. */
-    private static final SpellEngine.SpellInfo PINTO = new SpellEngine.SpellInfo(
+    private static final SpellInfo PINTO = new SpellInfo(
             472, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOUNTED, 0, 0, 2404, 2404, 0f, 306);
 
@@ -54,7 +54,7 @@ class AuraEngineMountedTest {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 999032, SpellEngine.EFFECT_APPLY_AURA,
                 AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 0, 0, 60, 60, 0f));
         eng.apply(player, player, PINTO);
@@ -72,7 +72,7 @@ class AuraEngineMountedTest {
 
         Player player = new Player();
         player.setHealth(100);
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 473, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED,
                 0, 0, 0, 0, 0f, 306));
         assertEquals(0, player.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));

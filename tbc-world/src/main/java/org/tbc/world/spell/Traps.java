@@ -8,7 +8,6 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.spell.AreaTargets.Point;
-import org.tbc.world.spell.SpellEngine.SpellInfo;
 import org.tbc.world.world.Broadcaster;
 
 import java.util.ArrayList;
@@ -141,7 +140,7 @@ public final class Traps {
     }
 
     private void spring(SpellEngine e, Trap trap, long nowMs) {
-        SpellInfo sp = e.info(trap.kind.data[SPELL]);
+        SpellInfo sp = e.catalog.info(trap.kind.data[SPELL]);
         if (sp == null) {
             return;
         }
@@ -179,13 +178,13 @@ public final class Traps {
 
     /** PROC_FLAG_ON_TRAP_ACTIVATION: the talent roots whoever set off a trap of the hunter. */
     private void entrap(SpellEngine e, Trap trap, Unit prey, long nowMs) {
-        if (trap.kind.data[LOCK] != HUNTER_LOCK || !prey.alive() || e.info(ENTRAPMENT_ROOTS) == null) {
+        if (trap.kind.data[LOCK] != HUNTER_LOCK || !prey.alive() || e.catalog.info(ENTRAPMENT_ROOTS) == null) {
             return;
         }
         int chance = ENTRAPMENT.stream().filter(rank -> Procs.character(trap.owner).spells.contains(rank.spell()))
                 .mapToInt(Rank::chance).max().orElse(0);
         if (e.missRoll.getAsDouble() * 100 < chance) {
-            strike(e, trap, prey, e.info(ENTRAPMENT_ROOTS), aimed(new Point(prey.x, prey.y, prey.z)), nowMs);
+            strike(e, trap, prey, e.catalog.info(ENTRAPMENT_ROOTS), aimed(new Point(prey.x, prey.y, prey.z)), nowMs);
         }
     }
 

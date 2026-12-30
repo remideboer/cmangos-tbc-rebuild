@@ -26,7 +26,7 @@ class AuraEngineModPossessTest {
     private static final World.Account ACC =
             new World.Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     /** Mind Control 605 — APPLY_AURA aura 2. */
-    private static final SpellEngine.SpellInfo MIND_CONTROL = new SpellEngine.SpellInfo(
+    private static final SpellInfo MIND_CONTROL = new SpellInfo(
             605, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_POSSESS, 0, 0, 0, 0, 0f);
 
     @Test

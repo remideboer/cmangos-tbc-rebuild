@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleModStealthDetect → AddStealthDetectionStrength(StealthType(misc), ±amount).
  */
 class AuraEngineModStealthDetectTest {
-    private static final SpellEngine.SpellInfo PERCEPTION = new SpellEngine.SpellInfo(
+    private static final SpellInfo PERCEPTION = new SpellInfo(
             20600, SpellEngine.EFFECT_APPLY_AURA,
             AuraEngine.SPELL_AURA_MOD_STEALTH_DETECT, 0, 0, 50, 50, 0f, Unit.STEALTH_UNIT);
 
@@ -42,7 +42,7 @@ class AuraEngineModStealthDetectTest {
     void applyWhenAmountZeroOrTargetMissingShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Player player = new Player();
-        eng.apply(player, player, new SpellEngine.SpellInfo(
+        eng.apply(player, player, new SpellInfo(
                 20601, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_STEALTH_DETECT,
                 0, 0, 0, 0, 0f, Unit.STEALTH_UNIT));
         assertEquals(0, player.stealthDetectionStrength(Unit.STEALTH_UNIT));

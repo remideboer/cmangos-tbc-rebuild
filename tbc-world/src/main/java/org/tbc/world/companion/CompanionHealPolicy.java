@@ -4,7 +4,7 @@ import org.tbc.world.companion.role.CompanionAbilityTags;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 
 import java.util.Comparator;
 import java.util.List;
@@ -59,7 +59,7 @@ public final class CompanionHealPolicy {
      *                     Other summoned companions are considered with them.
      * @return heal target or null to skip (regen / reserve mana)
      */
-    public static Unit decide(SpellEngine.SpellInfo sp, Creature body, Player owner,
+    public static Unit decide(SpellInfo sp, Creature body, Player owner,
                               int currentMana, boolean inCombat, int nearbyHostileCount,
                               List<Player> groupMembers) {
         return sp == null ? null : decide(sp, expectedHeal(sp), sp.maxRange(), body, owner, currentMana, inCombat,
@@ -73,7 +73,7 @@ public final class CompanionHealPolicy {
      * @param reach    how far it heals, in yards
      * @param underway what others are about to heal a friend for: that part of the wound counts as closed
      */
-    public static Unit decide(SpellEngine.SpellInfo sp, int expected, float reach, Creature body, Player owner,
+    public static Unit decide(SpellInfo sp, int expected, float reach, Creature body, Player owner,
                               int currentMana, boolean inCombat, int nearbyHostileCount,
                               List<Player> groupMembers, ToIntFunction<Unit> underway) {
         if (body == null || owner == null) {
@@ -143,7 +143,7 @@ public final class CompanionHealPolicy {
     }
 
     /** Health fraction when the candidate should be healed, or a value above any real fraction. */
-    private static float consider(SpellEngine.SpellInfo sp, Creature body, Unit candidate, float range,
+    private static float consider(SpellInfo sp, Creature body, Unit candidate, float range,
                                   int expected,
                                   boolean reactive, boolean highThreat, int currentMana, int cost,
                                   ToIntFunction<Unit> underway) {
@@ -159,7 +159,7 @@ public final class CompanionHealPolicy {
      * each alive, in range, below {@code belowPct} health and without this spell's HoT.
      * Cost must be payable; cooldown is checked before (enabled bar spells are ready).
      */
-    public static Unit decideEmergency(SpellEngine.SpellInfo sp, Creature body, Player owner,
+    public static Unit decideEmergency(SpellInfo sp, Creature body, Player owner,
                                        int currentMana, List<Player> groupMembers, float belowPct) {
         if (sp == null || body == null || owner == null) {
             return null;
@@ -198,7 +198,7 @@ public final class CompanionHealPolicy {
         return best;
     }
 
-    private static boolean emergencyTarget(Creature body, Unit candidate, SpellEngine.SpellInfo sp,
+    private static boolean emergencyTarget(Creature body, Unit candidate, SpellInfo sp,
                                            float range, float below) {
         if (candidate == null || !candidate.alive() || candidate.mapId != body.mapId
                 || candidate.maxHealth() <= 0 || healthPct(candidate) >= below || hotRunning(candidate, sp)) {
@@ -210,12 +210,12 @@ public final class CompanionHealPolicy {
     }
 
     /** A HoT already ticking from this spell: the cast would only refresh it. */
-    private static boolean hotRunning(Unit candidate, SpellEngine.SpellInfo sp) {
+    private static boolean hotRunning(Unit candidate, SpellInfo sp) {
         return sp.aura() == org.tbc.world.spell.AuraEngine.SPELL_AURA_PERIODIC_HEAL && candidate.hasAura(sp.id());
     }
 
     /** Whether {@code sp}, which heals {@code expected}, is not mostly wasted on {@code friend}, who gets {@code underway} from others. */
-    public static boolean worthHealing(SpellEngine.SpellInfo sp, int expected, Unit friend, int underway) {
+    public static boolean worthHealing(SpellInfo sp, int expected, Unit friend, int underway) {
         int missing = friend.maxHealth() - friend.health() - underway;
         return friend.alive() && missing > 0 && missing >= worthwhile(friend.maxHealth(), expected)
                 && !hotRunning(friend, sp);
@@ -229,7 +229,7 @@ public final class CompanionHealPolicy {
         return healthPct(friend) <= FRIEND_IN_DANGER_PCT;
     }
 
-    public static int expectedHeal(SpellEngine.SpellInfo sp) {
+    public static int expectedHeal(SpellInfo sp) {
         return Math.max(0, (sp.minDmg() + sp.maxDmg()) / 2);
     }
 
@@ -254,7 +254,7 @@ public final class CompanionHealPolicy {
         return n;
     }
 
-    private static boolean eligible(SpellEngine.SpellInfo sp, Creature body, Unit candidate, float range,
+    private static boolean eligible(SpellInfo sp, Creature body, Unit candidate, float range,
                                     int expected,
                                     boolean reactive, boolean highThreat, int currentMana, int cost,
                                     boolean targetIsSelf, ToIntFunction<Unit> underway) {

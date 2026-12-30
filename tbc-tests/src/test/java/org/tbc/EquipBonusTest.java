@@ -243,7 +243,7 @@ class EquipBonusTest extends NpcScriptFixture {
     }
 
     private void enchantSpell(int itemLevel) {
-        world.spells.putTemplate(ENCHANT_SPELL, SpellEngine.EFFECT_ENCHANT_ITEM, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(ENCHANT_SPELL, SpellEngine.EFFECT_ENCHANT_ITEM, 0, 1, 0, 1, 1, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ENCHANT, 0, 0);
         world.spells.rules.enchants.putFits(ENCHANT_SPELL, new WeaponEnchants.Fits(Player.ITEM_CLASS_WEAPON, 0, 0, itemLevel));
         p.spells.add(ENCHANT_SPELL);
@@ -267,16 +267,16 @@ class EquipBonusTest extends NpcScriptFixture {
 
     private int aura(int aura, int misc, int amount) {
         int line = LINE + aura;
-        world.spells.putTemplate(line, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(line, SpellEngine.EFFECT_APPLY_AURA, aura, 1, 0, amount, amount, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         return line;
     }
 
     /** A fire spell with a share of the bonus; auras tick every second. */
     private void scaled(int id, int effect, int aura, int amount, float share) {
-        world.spells.putTemplate(id, effect, aura, 4, 0, amount, amount, 100f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 4, 0, amount, amount, 100f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1_000, 0, 0);
-        world.spells.putScaling(id, share, 0);
+        world.spells.catalog.putScaling(id, share, 0);
         p.spells.add(id);
     }
 

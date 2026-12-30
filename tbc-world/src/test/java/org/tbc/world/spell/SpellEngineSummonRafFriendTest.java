@@ -26,7 +26,7 @@ class SpellEngineSummonRafFriendTest {
         friend.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         friend.setHealth(50);
         caster.setRecruitingFriend(friend);
-        SpellEngine.SpellInfo summon = new SpellEngine.SpellInfo(
+        SpellInfo summon = new SpellInfo(
                 45927, SpellEngine.EFFECT_SUMMON_RAF_FRIEND, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         int dmg = eng.apply(caster, caster, summon);
         assertEquals(10, dmg);
@@ -40,7 +40,7 @@ class SpellEngineSummonRafFriendTest {
         Player caster = new Player();
         caster.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         caster.setHealth(50);
-        SpellEngine.SpellInfo summon = new SpellEngine.SpellInfo(
+        SpellInfo summon = new SpellInfo(
                 45927, SpellEngine.EFFECT_SUMMON_RAF_FRIEND, 0, 0, 0, 0, 0, 0f, SpellEngine.FIREBALL);
         assertEquals(0, eng.apply(caster, caster, summon));
         assertEquals(50, caster.health());
@@ -48,7 +48,7 @@ class SpellEngineSummonRafFriendTest {
         friend.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
         friend.setHealth(50);
         caster.setRecruitingFriend(friend);
-        assertEquals(0, eng.apply(caster, caster, new SpellEngine.SpellInfo(
+        assertEquals(0, eng.apply(caster, caster, new SpellInfo(
                 45927, SpellEngine.EFFECT_SUMMON_RAF_FRIEND, 0, 0, 0, 0, 0, 0f, 48955)));
         assertEquals(50, friend.health());
         assertEquals(0, eng.apply(new Creature(), new Creature(), summon));

@@ -78,7 +78,7 @@ class TalentAurasTest extends NpcScriptFixture {
     void theNextBlowOfAnIntimidatingPetStuns() {
         int stun = 24394;
         put(19577, AURA, 4, 0, 0, PET);
-        world.spells.putTemplate(stun, SpellEngine.EFFECT_THREAT, 0, 1, 0, 580, 580, 100f, 0, 0, 0, 3_000,
+        world.spells.catalog.putTemplate(stun, SpellEngine.EFFECT_THREAT, 0, 1, 0, 580, 580, 100f, 0, 0, 0, 3_000,
                 AURA, AuraEngine.SPELL_AURA_MOD_STUN, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         Creature pet = summon(SUMMON_VOIDWALKER);
         Creature foe = npc(MONSTER, 3);
@@ -189,7 +189,7 @@ class TalentAurasTest extends NpcScriptFixture {
         int stealth = 1784;
         put(stealth, AURA, AuraEngine.SPELL_AURA_MOD_STEALTH, 100, 0, SELF);
         put(31223, AURA, 4, 10, 0, SELF);
-        world.spells.putTemplate(31665, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 1, 0, 1, 1, 0f, 0, 0, 0, -1,
+        world.spells.catalog.putTemplate(31665, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 1, 0, 1, 1, 0f, 0, 0, 0, -1,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ALL_SCHOOLS, 0, 0);
         world.spells.rules.noteDuration(31665, 21);
         p.spells.add(31223);
@@ -286,7 +286,7 @@ class TalentAurasTest extends NpcScriptFixture {
         for (Creature c : List.of(pet, foe)) {
             assertEquals(100, Versus.blow(c, p, false, 2f, 100));
             put(GIVEN, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 50, ALL_SCHOOLS, SELF);
-            world.spells.apply(c, c, world.spells.info(GIVEN), world.nowMs());
+            world.spells.apply(c, c, world.spells.catalog.info(GIVEN), world.nowMs());
             assertEquals(150, Versus.blow(c, p, false, 2f, 100));
             int before = p.health();
             new CreatureCasts(world, map).cast(c == pet ? npc(MONSTER, 4) : c, p, BOLT);
@@ -302,7 +302,7 @@ class TalentAurasTest extends NpcScriptFixture {
     void anAuraWithAFlatAmountChangesTheBlowsOfAnEnemy() {
         Creature foe = npc(MONSTER, 3);
         put(GIVEN, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, 25, 1, SELF);
-        world.spells.apply(foe, foe, world.spells.info(GIVEN), world.nowMs());
+        world.spells.apply(foe, foe, world.spells.catalog.info(GIVEN), world.nowMs());
         assertEquals(125, Versus.blow(foe, p, false, 2f, 100));
         put(BETTER, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_DONE, -35, 1, FOE);
         cast(BETTER, foe);
@@ -319,7 +319,7 @@ class TalentAurasTest extends NpcScriptFixture {
         int shadow = 71_040;
         int fire = 71_041;
         for (int id : List.of(shadow, fire)) {
-            world.spells.putTemplate(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, id == shadow ? 32 : 4, 0, 100, 100, 100f,
+            world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_SCHOOL_DAMAGE, 0, id == shadow ? 32 : 4, 0, 100, 100, 100f,
                     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         }
         put(GIVEN, AURA, AuraEngine.SPELL_AURA_MOD_DAMAGE_PERCENT_DONE, 15, 32, SELF);
@@ -350,7 +350,7 @@ class TalentAurasTest extends NpcScriptFixture {
 
     private void demon(int entry, int summon) {
         world.objectMgr.creatures.put(entry, new CreatureTemplate(entry, "Demon", 1, MONSTER, 40, 1, 0, "", "", 0));
-        world.spells.putTemplate(summon, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
+        world.spells.catalog.putTemplate(summon, SpellEngine.EFFECT_SUMMON_PET, 0, 32, 0, 0, 0, 0f, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, entry, 0, 0);
         world.spells.rules.pets.put(entry, LEVEL, new PetStats.Level(700, 300, 500, 20, 50, 20, 40, 30, 30));
         p.spells.add(summon);
@@ -368,7 +368,7 @@ class TalentAurasTest extends NpcScriptFixture {
     }
 
     private void put(int id, int effect, int aura, int amount, int misc, int target) {
-        world.spells.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
+        world.spells.catalog.putTemplate(id, effect, aura, 1, 0, amount, amount, 100f, 0, 0, 0, 60_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

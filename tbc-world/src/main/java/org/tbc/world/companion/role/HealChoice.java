@@ -7,7 +7,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.spell.DummySpells;
 import org.tbc.world.spell.HealsUnderway;
 import org.tbc.world.spell.SpellCastTargets;
-import org.tbc.world.spell.SpellEngine;
+import org.tbc.world.spell.SpellInfo;
 import org.tbc.world.spell.SpellLosRules;
 
 import java.util.List;
@@ -115,7 +115,7 @@ final class HealChoice {
 
     private static int amount(CompanionCombatContext ctx, BarSpell bs) {
         int healer = DummySpells.healOf(bs.spellId());
-        SpellEngine.SpellInfo heal = healer == 0 || ctx.world() == null ? bs.spell() : ctx.world().spells.info(healer);
+        SpellInfo heal = healer == 0 || ctx.world() == null ? bs.spell() : ctx.world().spells.catalog.info(healer);
         return heal == null ? 0 : CompanionHealPolicy.expectedHeal(heal);
     }
 

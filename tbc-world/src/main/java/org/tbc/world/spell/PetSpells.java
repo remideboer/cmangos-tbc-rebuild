@@ -96,7 +96,7 @@ public final class PetSpells {
     private List<Integer> toControl(SpellEngine e, Creature body) {
         List<Integer> own = Arrays.stream(e.rules.totems.spellsOf(body.entry)).boxed().toList();
         return underControl.getOrDefault(body.entry, own).stream()
-                .filter(spell -> spell != ATTACK && e.info(spell) != null).toList();
+                .filter(spell -> spell != ATTACK && e.catalog.info(spell) != null).toList();
     }
 
     /** The demon or beast of {@code owner}, alive or not; null for a companion, which has an AI of its own. */
@@ -112,7 +112,7 @@ public final class PetSpells {
     }
 
     /** TARGET_UNIT_CASTER_PET: Mend Pet and Bestial Wrath go to the pet, whatever is selected. */
-    static Unit aim(SpellEngine e, Player owner, SpellEngine.SpellInfo sp, Unit chosen) {
+    static Unit aim(SpellEngine e, Player owner, SpellInfo sp, Unit chosen) {
         Creature body = e.rules.auraTargets.forPet(sp.id(), 0) ? bodyOf(owner) : null;
         return body == null ? chosen : body;
     }
@@ -135,14 +135,14 @@ public final class PetSpells {
         if (full(e.wiring().skillLineAbilities(), pet, spell)) {
             return SPELL_FAILED_TOO_MANY_SKILLS;
         }
-        SpellEngine.SpellInfo sp = e.info(spell);
+        SpellInfo sp = e.catalog.info(spell);
         return sp == null ? SpellEngine.SPELL_FAILED_NOT_KNOWN : sp.spellLevel() > pet.level ? SPELL_FAILED_LOWLEVEL
                 : e.rules.petCare.affords(e.wiring().skillLineAbilities(), pet, spell) ? 0
                 : PetCare.SPELL_FAILED_TRAINING_POINTS;
     }
 
     /** Effect 36: the pet learns when the spell is aimed at it, else the target does. */
-    public void learn(SpellEngine e, Unit caster, Unit target, SpellEngine.SpellInfo sp) {
+    public void learn(SpellEngine e, Unit caster, Unit target, SpellInfo sp) {
         Integer spell = taught.get(sp.id());
         if (spell == null || !(caster instanceof Player owner)) {
             Learning.teach(e, target, sp.misc());
@@ -270,7 +270,7 @@ public final class PetSpells {
     void passives(SpellEngine e, Pet pet, List<Integer> spells) {
         for (int spell : List.copyOf(spells)) {
             if (passive.contains(spell) && pet.asUnit() instanceof Creature body && !body.hasAura(spell)) {
-                e.apply(body, body, e.info(spell), 0L);
+                e.apply(body, body, e.catalog.info(spell), 0L);
             }
         }
     }
@@ -278,7 +278,7 @@ public final class PetSpells {
     /** AURA_INTERRUPT_FLAG_ATTACKING: the Phase Shift of an imp ends when it attacks. */
     public void attacks(SpellEngine e, Creature body, BiConsumer<Integer, byte[]> send) {
         for (Unit.Aura a : List.copyOf(body.auras)) {
-            if ((e.auraInterruptFlags(a.spellId()) & ATTACKING) != 0) {
+            if ((e.catalog.auraInterruptFlags(a.spellId()) & ATTACKING) != 0) {
                 AuraRemoval.drop(e, body, a.spellId(), send);
             }
         }

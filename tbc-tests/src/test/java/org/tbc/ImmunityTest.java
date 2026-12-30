@@ -257,7 +257,7 @@ class ImmunityTest extends NpcScriptFixture {
 
     /** Six seconds long, and Divine Shield does not stop it. */
     private void debuff(int id, int mechanic) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY, 2, 0, 0, 0,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MECHANIC_IMMUNITY, 2, 0, 0, 0,
                 40f, 0, 0, 0, 6_000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, mechanic, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0x24000000, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {25, 0, 0}, new int[3]));
@@ -288,7 +288,7 @@ class ImmunityTest extends NpcScriptFixture {
 
     private void put(int id, int effect, int aura, int school, int amount, int misc, int everyMs, int target) {
         p.spells.add(id);
-        world.spells.putTemplate(id, effect, aura, school, 0, amount, amount, 40f, 0, 0, 0, 12_000,
+        world.spells.catalog.putTemplate(id, effect, aura, school, 0, amount, amount, 40f, 0, 0, 0, 12_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, misc, 0, 0, everyMs, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0, new int[] {effect, 0, 0},
                 new int[] {target, 0, 0}, new int[3]));

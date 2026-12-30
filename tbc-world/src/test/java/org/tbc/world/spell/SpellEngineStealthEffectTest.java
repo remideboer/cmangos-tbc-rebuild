@@ -19,7 +19,7 @@ class SpellEngineStealthEffectTest {
         assertTrue(EffectTable.known(SpellEngine.EFFECT_STEALTH));
         Player p = new Player();
         int bytes1 = p.getInt(UpdateFields.UNIT_FIELD_BYTES_1);
-        SpellEngine.SpellInfo baseStealth = new SpellEngine.SpellInfo(
+        SpellInfo baseStealth = new SpellInfo(
                 2426, SpellEngine.EFFECT_STEALTH, 0, 0, 0, 0, 0, 0f);
         assertEquals(0, eng.apply(p, p, baseStealth));
         assertEquals(bytes1, p.getInt(UpdateFields.UNIT_FIELD_BYTES_1));

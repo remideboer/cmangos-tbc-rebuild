@@ -377,7 +377,7 @@ public final class PetHandler {
         int spellId = in.remaining() >= 4 ? in.getU32() : 0;
         Companion matched = CompanionService.companionByPetGuid(p, guid);
         Pet pet = matched != null ? matched.pet() : p.pet;
-        if (pet == null || pet.guid != guid || spellId == 0 || world.spells.info(spellId) == null) {
+        if (pet == null || pet.guid != guid || spellId == 0 || world.spells.catalog.info(spellId) == null) {
             return;
         }
         if (!pet.alive) {
@@ -419,7 +419,7 @@ public final class PetHandler {
         if (pet == null || spellId == 0 || !pet.spells.contains(spellId)) {
             return;
         }
-        var sp = world.spells.info(spellId);
+        var sp = world.spells.catalog.info(spellId);
         if (sp == null) {
             return;
         }

@@ -83,7 +83,7 @@ class HostileSpellTest extends NpcScriptFixture {
     }
 
     private void learn(int id, int aura, int target, int ex, int ex3) {
-        world.spells.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 8, 0, 0, 0, 40f, 0, 0, 0, 10_000,
+        world.spells.catalog.putTemplate(id, SpellEngine.EFFECT_APPLY_AURA, aura, 8, 0, 0, 0, 40f, 0, 0, 0, 10_000,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         world.spells.rules.auraTargets.put(id, new AuraTargets.Row(0, 0, 0,
                 new int[] {SpellEngine.EFFECT_APPLY_AURA, 0, 0}, new int[] {target, 0, 0}, new int[3]));

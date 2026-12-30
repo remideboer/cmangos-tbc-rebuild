@@ -17,7 +17,7 @@ class SpellEngineReputationTest {
         SpellEngine eng = new SpellEngine();
         assertTrue(EffectTable.known(SpellEngine.EFFECT_REPUTATION));
         Player p = new Player();
-        SpellEngine.SpellInfo plus5 = new SpellEngine.SpellInfo(
+        SpellInfo plus5 = new SpellInfo(
                 21187, SpellEngine.EFFECT_REPUTATION, 0, 0, 0, 5, 5, 0f, FACTION_STORMPIKE);
         eng.apply(p, p, plus5);
         assertEquals(5, p.reputationStanding(FACTION_STORMPIKE));
@@ -29,11 +29,11 @@ class SpellEngineReputationTest {
     void applyReputationWhenNonPlayerOrZeroFactionShouldNoOp() {
         SpellEngine eng = new SpellEngine();
         Creature c = new Creature();
-        SpellEngine.SpellInfo plus5 = new SpellEngine.SpellInfo(
+        SpellInfo plus5 = new SpellInfo(
                 21187, SpellEngine.EFFECT_REPUTATION, 0, 0, 0, 5, 5, 0f, FACTION_STORMPIKE);
         eng.apply(new Player(), c, plus5);
         Player p = new Player();
-        SpellEngine.SpellInfo zeroFac = new SpellEngine.SpellInfo(
+        SpellInfo zeroFac = new SpellInfo(
                 21187, SpellEngine.EFFECT_REPUTATION, 0, 0, 0, 5, 5, 0f, 0);
         eng.apply(p, p, zeroFac);
         assertEquals(0, p.reputationStanding(FACTION_STORMPIKE));

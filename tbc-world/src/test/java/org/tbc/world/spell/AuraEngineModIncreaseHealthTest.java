@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CMaNGOS HandleAuraModIncreaseHealth default → HandleStatModifier(UNIT_MOD_HEALTH, TOTAL_VALUE).
  */
 class AuraEngineModIncreaseHealthTest {
-    private static final SpellEngine.SpellInfo PET_HARDINESS = new SpellEngine.SpellInfo(
+    private static final SpellInfo PET_HARDINESS = new SpellInfo(
             SpellEngine.PET_HARDINESS, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH,
             0, 0, 20, 20, 0f);
 
@@ -48,7 +48,7 @@ class AuraEngineModIncreaseHealthTest {
         auras.apply(null, PET_HARDINESS);
         Player p = new Player();
         p.setInt(UpdateFields.UNIT_FIELD_MAXHEALTH, 50);
-        SpellEngine.SpellInfo zero = new SpellEngine.SpellInfo(
+        SpellInfo zero = new SpellInfo(
                 999012, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOD_INCREASE_HEALTH,
                 0, 0, 0, 0, 0f);
         auras.apply(p, zero);
