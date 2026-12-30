@@ -12,6 +12,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 
+/**
+ * Anything that can live, move and fight: players, creatures and pets. It holds the state that they share, such as
+ * health, speed, visibility and auras, and above all the sum of what every aura does to it.
+ *
+ * <p>The pairs of {@code applyX} and {@code xBonus} follow one pattern: an aura calls the first when it lands and when
+ * it ends, and the calculation of a blow, a heal or a speed asks for the second.
+ *
+ * <p>Changes when: auras can change something new on a unit; also when speed, visibility, standing or sitting, shields
+ * or immunity change (docs/split-candidates.md). The rules of a fight belong in {@code combat}, those of a spell in
+ * {@code spell}.
+ * <p>Works with: {@code AuraEngine} (applies the auras), {@code Combat} (asks for the bonuses), {@link AppliedAuras}
+ * (what each aura brought, to take it back), {@link Player} and {@link Creature} (add what only they have).
+ */
 public class Unit extends Entity {
     /** Spell schools closed by an interrupt. */
     public final org.tbc.world.spell.SchoolLockout lockout = new org.tbc.world.spell.SchoolLockout();

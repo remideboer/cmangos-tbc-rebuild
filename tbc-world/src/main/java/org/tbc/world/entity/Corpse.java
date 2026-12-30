@@ -2,6 +2,13 @@ package org.tbc.world.entity;
 
 import org.tbc.world.net.wow8606.UpdateFields;
 
+/**
+ * What a player leaves behind on releasing its ghost, to walk back to. After three days, or an hour for bones, it is
+ * gone.
+ *
+ * <p>Changes when: the lifetime of a corpse or what it shows changes. The way back to life is up to
+ * {@code DeathHandler}.
+ */
 public final class Corpse extends Entity {
     public static final int TYPEID_CORPSE = 7;
     /** Corpse.h CORPSE_BONES / CORPSE_RESURRECTABLE_PVE. */

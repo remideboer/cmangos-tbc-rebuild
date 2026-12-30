@@ -28,6 +28,16 @@ import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.IntSupplier;
 
+/**
+ * A character in the world: everything that belongs to it and that a creature does not have, such as items, quests,
+ * skills, spells, reputation, experience, companions and the stats on its character sheet.
+ *
+ * <p>Changes when: a character can have or remember something new; also when regeneration, stats, skills, experience,
+ * duels or control over other units change (docs/split-candidates.md). Saving it is up to {@code CharacterStore}.
+ * <p>Works with: {@link WorldSession} (its client; null while it is offline), {@link Unit} (what it shares with
+ * creatures), {@code PlayerPersist} (copies it for a save), {@code Companion} (its companions), {@link Group} (its
+ * party).
+ */
 public final class Player extends Unit {
     public static final int TYPEMASK_PLAYER = 0x0019;
     public static final int AT_LOGIN_RENAME = 0x01;

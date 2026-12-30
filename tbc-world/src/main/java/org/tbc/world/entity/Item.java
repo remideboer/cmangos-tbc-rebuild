@@ -1,5 +1,13 @@
 package org.tbc.world.entity;
 
+/**
+ * One item of a player, with everything that can differ between two of the same kind: number, wear, charges, enchants,
+ * gems and suffix. What all of them share is in the item template.
+ *
+ * <p>Changes when: single items can differ in something new.
+ * <p>Works with: {@code ItemStore} (the templates), {@code InventoryPersist} (saves it), {@code WeaponEnchants} and
+ * {@code Gems} (what is on it).
+ */
 public final class Item {
     public long guid;
     public int entry;

@@ -2,6 +2,13 @@ package org.tbc.world.entity;
 
 import org.tbc.world.net.wow8606.UpdateFields;
 
+/**
+ * Anything that has a place in the world and that a client can see: a unit, an object or a corpse. Its {@code values}
+ * are the update fields, the numbers that the client itself keeps of it; the server sends every change of them.
+ *
+ * <p>Changes when: the client's idea of an object changes, or the way its fields are read and written.
+ * <p>Works with: {@code UpdateFields} (what each number means), {@code UpdateBuilder} (sends them).
+ */
 public class Entity {
     public long guid;
     public int mapId;

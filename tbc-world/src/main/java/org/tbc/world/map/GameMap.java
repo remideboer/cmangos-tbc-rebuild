@@ -15,6 +15,14 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+/**
+ * One copy of a map: the continent, or one instance of a dungeon. Knows who and what is on it, and who is near whom.
+ * It also keeps what scripts remember about this copy.
+ *
+ * <p>Changes when: the way presence or proximity on a map is tracked changes.
+ * <p>Works with: {@link CellIndex} (finds neighbours by cell), {@code World} (creates one per map and instance),
+ * {@link DbScriptEngine} (the scripts that run on this copy).
+ */
 public final class GameMap {
     public final int mapId;
     public final int instanceId;

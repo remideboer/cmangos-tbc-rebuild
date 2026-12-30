@@ -32,6 +32,17 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * One client that is connected to the world server, from its login to its logout. It takes the packets of the client
+ * from a queue, has each one handled, and does what a player needs every tick: save, regenerate, swing, look around.
+ *
+ * <p>Changes when: the course of a connection changes (login, entering the world, logout, a lost line); also when
+ * something is added to the tick of a player or to account data (docs/split-candidates.md). The meaning of an opcode
+ * belongs in a handler.
+ * <p>Works with: {@link OpcodeTable} (finds the handler of an opcode), {@link SessionGate} (which opcodes are allowed
+ * before the player is in the world), {@link PacketSink} (the way to the client), {@link Player} (the character
+ * played).
+ */
 public final class WorldSession {
     private static final Logger log = LoggerFactory.getLogger(WorldSession.class);
     private static final AtomicLong NEXT_ID = new AtomicLong(1);

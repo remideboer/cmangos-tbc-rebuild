@@ -11,6 +11,17 @@ import org.tbc.world.world.World;
 
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * The network side of one connection to the world server: cuts the incoming bytes into packets, decrypts and encrypts
+ * the headers, and hands every packet to the world.
+ *
+ * <p>It runs on a network thread. Packets therefore wait in a queue for the world thread, except the login, the ping
+ * and the keep-alive.
+ *
+ * <p>Changes when: the transport or the framing changes. What a packet means is up to {@link WorldSession}.
+ * <p>Works with: {@link WorldSession} (one per connection), {@link AuthCrypt} (the headers), {@link WorldHeader}
+ * (sizes), {@link World} (takes the packets).
+ */
 public final class WorldSocket extends ChannelInboundHandlerAdapter implements PacketSink {
     private final World world;
     private final AuthCrypt crypt = new AuthCrypt();

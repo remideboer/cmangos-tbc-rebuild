@@ -23,6 +23,16 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+/**
+ * All characters, whether they play or not: create, load, save, rename and delete them. It remembers what was saved,
+ * so that a character comes back at once while the database is still being written. Without a database it only
+ * remembers.
+ *
+ * <p>Changes when: the course of loading or saving a character changes. The SQL of a table belongs in its own Persist
+ * class.
+ * <p>Works with: {@link CharacterSaveWriter} (writes off the world thread), {@link CharacterLoadSession} (builds a
+ * player from its rows), {@link PlayerPersist} (copies a player), {@link CharacterSocialMail} (mail and friends).
+ */
 public final class CharacterStore {
     private static final Logger log = LoggerFactory.getLogger(CharacterStore.class);
     private final DbPool chars;

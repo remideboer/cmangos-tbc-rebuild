@@ -46,8 +46,7 @@ class ArchitectureRulesTest {
      */
     static final int RAW_CATALOG_MAP_READS_MAX = 0;
     private static final int LARGE_CLASS_LINES = 100;
-    /** Core classes that still wait for their header; zero once they have one. */
-    static final int LARGE_CLASSES_WITHOUT_HEADER_MAX = 10;
+    static final int LARGE_CLASSES_WITHOUT_HEADER_MAX = 0;
 
     private static final Path MAIN = mainRoot();
 

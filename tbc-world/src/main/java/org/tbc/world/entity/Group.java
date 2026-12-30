@@ -9,6 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * A party or a raid: its members, its leader, their subgroups and roles, and how they share the loot. Companions are
+ * no members; they stand next to their player and take no place.
+ *
+ * <p>Changes when: the composition or the settings of a group change.
+ * <p>Works with: {@code GroupHandler} (invites, removes and tells the clients), {@link SharedLoot} (divides the loot),
+ * {@code Instances} (keeps one copy of a dungeon for the whole group).
+ */
 public final class Group {
     private static final AtomicInteger NEXT = new AtomicInteger(1);
     public static final int MAX_PARTY = 5;

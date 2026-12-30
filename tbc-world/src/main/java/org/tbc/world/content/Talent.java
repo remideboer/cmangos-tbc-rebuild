@@ -1,5 +1,6 @@
 package org.tbc.world.content;
 
+/** One talent of a talent tree: its place, the spell of each rank, and what must be learned first. From Talent.dbc. */
 public record Talent(int id, int tab, int row, int col, int rank0, int rank1, int rank2, int rank3, int rank4,
                      int dependsOn, int dependsOnRank, int dependsOnSpell) {
     public int rank(int i) {

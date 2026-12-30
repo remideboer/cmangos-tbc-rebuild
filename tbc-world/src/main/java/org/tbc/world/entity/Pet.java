@@ -2,6 +2,14 @@ package org.tbc.world.entity;
 
 import org.tbc.world.net.wow8606.UpdateFields;
 
+/**
+ * The pet of a player, apart from its body: name, level, spells, bar, orders, loyalty and hunger. It outlives the
+ * body, so that a pet that is dismissed or stabled comes back as it was.
+ *
+ * <p>Changes when: the server has to remember something new about a pet.
+ * <p>Works with: {@link Player} (owns it), {@link Creature} (its visible body, see {@link #bindBody}),
+ * {@code PetPersist} (saves it), {@code PetScaling} (gives it a part of the stats of its owner).
+ */
 public final class Pet {
     /** Pet.h PetType */
     public static final int SUMMON_PET = 0;

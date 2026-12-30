@@ -61,6 +61,16 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 
+/**
+ * The running game world: every map, every connected player and every service that the game rules share. One thread
+ * runs it and carries out {@link #tick} step by step, in the order of CMaNGOS World::Update. The game state belongs to
+ * that thread; the network only puts packets in a queue.
+ *
+ * <p>Changes when: the world gets a new service or a new step in its tick; also when the way to look up accounts,
+ * players or maps changes (docs/split-candidates.md). A game rule belongs in the service that owns it, not here.
+ * <p>Works with: {@link WorldTicker} (the steps and their order), {@link WorldBootstrap} (loads the content at the
+ * start), {@link GameMap} (who is where), {@link WorldSession} (one per connection), {@link CharacterStore} (saves).
+ */
 public final class World implements Runnable {
     private static final Logger log = LoggerFactory.getLogger(World.class);
     public static final int TICK_MS = 50;

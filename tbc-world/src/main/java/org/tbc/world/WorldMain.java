@@ -18,6 +18,14 @@ import org.tbc.world.world.WorldConfig;
 
 import java.nio.file.Path;
 
+/**
+ * Starts the world server: reads the settings, opens the databases, builds the world, and listens for clients until
+ * the process ends. On the way out it saves the players, also after a stop signal.
+ *
+ * <p>Changes when: the world server needs something else at its start or its end.
+ * <p>Works with: {@link Conf} (conf/mangosd.conf), {@link World} (runs on its own thread), {@link WorldSocket} (one
+ * per connection), {@link DebugMcpHost} (looks into the running world).
+ */
 public final class WorldMain {
     private static final Logger log = LoggerFactory.getLogger(WorldMain.class);
 

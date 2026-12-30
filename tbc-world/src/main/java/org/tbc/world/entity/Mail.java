@@ -4,6 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
+/**
+ * One letter in a mailbox, with its money, its items and the time at which it arrives and expires. The numbers are
+ * those of the client and of the mail table.
+ *
+ * <p>Changes when: a letter can carry something new.
+ * <p>Works with: {@code SocialHandler} (sends and opens it), {@code MailPersist} (saves it), {@code AuctionSales}
+ * (letters of the auction house).
+ */
 public final class Mail {
     public int id;
     public int sender;

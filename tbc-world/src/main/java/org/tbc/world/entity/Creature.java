@@ -8,6 +8,18 @@ import org.tbc.world.combat.ThreatManager;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.script.BossScript;
 
+/**
+ * Everything alive that is not a player's own character: monsters, townsfolk, totems, and the visible body of a pet or
+ * a companion. It holds the state of its spawn, its fight, its loot and its spells.
+ *
+ * <p>The body of a companion represents a character. That character brings the gear and the talents, the body has the
+ * health and the buffs, and both count: see {@link #holder}.
+ *
+ * <p>Changes when: a creature can remember something new; also when a companion or a totem takes over more from its
+ * owner (docs/split-candidates.md). What a creature decides belongs in {@code ai}.
+ * <p>Works with: {@link UnitAI} and {@link EventAi} (decide what it does), {@link MotionMaster} (where it walks),
+ * {@link ThreatManager} (whom it attacks), {@code CreatureLifecycle} (its death and return).
+ */
 public final class Creature extends Unit {
     public static final int TYPEMASK_UNIT = 0x0009;
     /** C++ CREATURE_EXTRA_FLAG_GUARD */

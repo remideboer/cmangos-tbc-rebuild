@@ -2,6 +2,13 @@ package org.tbc.world.entity;
 
 import org.tbc.world.net.wow8606.UpdateFields;
 
+/**
+ * An object in the world that does not live but can be used: a door, a chest, a vein, a trap, a boat. It holds its
+ * state, its loot and the time at which it comes back.
+ *
+ * <p>Changes when: an object has to remember something new. What happens on use is up to {@code GameObjectUse}.
+ * <p>Works with: {@code GameObjectSpawner} (places it), {@code Gathering} and {@code Locks} (who may open it).
+ */
 public final class GameObject extends Entity {
     public static final int TYPEID_GAMEOBJECT = 5;
     /** SharedDefines.h GAMEOBJECT_TYPE_QUESTGIVER. */
