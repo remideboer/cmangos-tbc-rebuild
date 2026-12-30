@@ -371,7 +371,7 @@ The world needs a new start before the round; most of these can be done once.
 | `6.178-preparation` | Haggler offers baubles, cloth and a gem in the auction house | 130 | before the next two |
 | `6.181` | Bidder looks only for Trade Goods, and turns the order of the prices around | 100 | before `6.178` |
 | `6.178` | Bidder buys the baubles for 1 gold and gets mail | 90 | |
-| `6.325` | From the auction house to Gunther Weller, who gives five percent off | 130 | after `6.178-preparation` |
+| `6.325` | Gunther Weller gives five percent off to who is Friendly | 130 | |
 | `6.153` | Loganaar takes the talents back for 1 gold, and asks 5 gold the next time | 150 | |
 | `6.108` | Piter Verance repairs a sword and a breastplate | 80 | |
 | `6.24` | Heroic Strike rank 2 takes the place of rank 1 on the bar and in the book | 90 | |
@@ -385,12 +385,12 @@ New for round 29:
 |---|---|---|---|
 | `6.479` | Two healers take turns for 45 seconds; Life Tap makes the wounds | 140 | |
 | `6.487` | Divine Spirit brings mana back faster, and a fight without spells does not slow it down (D-88) | 170 | |
-| `6.488` | Frenzied Regeneration turns at most 10 rage a second into health (D-89) | 210 | |
+| `6.488` | Frenzied Regeneration turns at most 10 rage a second into health (D-89) | 230 | |
 | `6.421` | Also row 6.489: the wild tiger that `6.420` tamed is back (D-90) | 200 | an hour or more after `6.420` |
 
 The column `round` of `scenarios.csv` has the order of round 29: what round 28 did not decide and `6.379`, with `6.420` and
 `6.178-preparation` for what comes after them. `6.369` needs the client patch of D-91 and is left out without it. `6.421` needs an hour after `6.420`. A round is at most an hour and a half. During this round a second client with somebody
-else is open, as the proof of "Playing during a round".
+else was open, see "After round twenty-nine".
 
 **Nine out of ten.** A script that has to win its fight (`strike` in `scenarios.csv`) is played ten times by `ClientScenarioTest`, each time with other
 blows and with the pace of the runner, and has to win nine of them. Round 27 lost the chapel of `9.7` after two rehearsals that went well: without
@@ -486,6 +486,24 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
+### After round twenty-nine, 30 December on c8fed605
+
+Of the 19 tests 15 pass and four are not decided; no test found a new fault of the server. It took 21 runs: `6.488` had three. The runner called `7.7` a fail,
+but the script did not look for the last two voidwalkers, so it counts as not decided. Confirmed are D-88 (`6.487`), D-89 (`6.488`), D-90 (`6.421`, row 6.489) and
+D-91 (`6.369`, with the new client patch). `9.7` does not test D-92, because its healers are passive; that stays row 6.490, by hand.
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.472` | They came along around the corner, but the player died just after the way, and then nothing was said about being stuck | Only a death on the way counts |
+| `7.7` | Two of the four voidwalkers were dead, and then the script struck at a wolf on the other side of the wall | Holy Wrath three times, only voidwalkers as target, and once around before it says that nobody is left |
+| `9.7` | The fight went well this time, but the script waited for a blow of the paladin on Whitemane, who stays away and casts | No wait for that blow |
+| `6.325` | A railing in the auction house | A character of its own in the shop |
+| `6.488` | The armor stayed on: the second step was over during the loading screen. The second try had the heals 2.9 s late in the client and then three at once, while the server went on evenly and a search on the disk ran | The step is longer, and `evaluate-check.ps1` looks for such steps; the third try passes with the same check |
+
+From the first minute of `7.7` to the end a client that the runner did not start stood open at the login screen, in a folder of its own. During 16 runs its
+window kept its place, its `Config.wtf` did not change and it still answered; none of the runs sent a key with the focus. Somebody who plays in the world meanwhile has not been
+tested in the client.
 
 ### After round twenty-eight, 29 December on c225acdf
 
@@ -961,7 +979,7 @@ character, steps and a judgement of its own, and each has its own row in `scenar
 
 ## Playing during a round
 
-The player can keep WoW open and play while the tests run. This needs a proof in the client with a second open client; round 29 has it.
+The player can keep WoW open and play while the tests run. Round 29 ran 16 times beside an open client at the login screen, which was left alone; with a player in the world it has not been tried yet.
 
 - A test runs in a client folder of its own, `WoW-2.4.3-client-2`: own programs, `WTF`, `Interface`, `Screenshots`, `Errors`, `Logs` and `Cache`, and a link to
   `Data`. Settings and add-ons are copied from the client of the player at the start of each run; the runner writes nothing in that client.

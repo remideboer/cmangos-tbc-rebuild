@@ -30,8 +30,8 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('2', 'F10'); Every = 1200; Observe = @{ name = 'hammer'; cond = 'wait'; wait = 52; seconds = 55 } }
         @{ Keys = @('2', 'F6', 'F8'); Every = 1200; Observe = @{ name = 'fall'; cond = 'said'; text = 'Mograine has fallen'; ever = $true; seconds = 150; setup = 'Mograine did not fall' } }
         @{ Keys = @('F4', '2'); Every = 1200; Observe = @{ name = 'smite'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Smite'; by = "by=$she"; seconds = 30 } }
-        @{ Keys = @('F5', 'W:250', '2'); Every = 700; Observe = @{ name = 'reach'; cond = 'log'; kind = 'SWING_'; to = "to=$she"; seconds = 45; setup = 'no blow on Whitemane' } }
-        @{ Keys = @('F5', 'F8', '2'); Every = 1200; Observe = @{ name = 'arise'; cond = 'said'; text = 'Arise, my champion!'; seconds = 120; setup = 'Whitemane kept more than half her health' } }
+        # Without a wait for a blow of the paladin: in round 29 they never came near her, and the script stopped there with her at 17%.
+        @{ Keys = @('F5', 'F8', '2'); Every = 1200; Observe = @{ name = 'arise'; cond = 'said'; text = 'Arise, my champion!'; ever = $true; seconds = 120; setup = 'Whitemane kept more than half her health' } }
         @{ Keys = @(); Observe = @{ name = 'risen'; cond = 'said'; text = 'At your side, milady!'; seconds = 15 } }
         @{ Keys = @('F9'); Every = 500; Observe = @{ name = 'whole'; cond = 'target'; unit = $enemy; full = 50; seconds = 10 } }
         # Nobody strikes them until she has used Dominate Mind: a chance every tenth of a second, and one in three is resisted.

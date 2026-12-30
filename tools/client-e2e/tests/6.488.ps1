@@ -3,7 +3,7 @@
 $enemy = 'Theramore Combat Dummy'
 @{
     Account = 'tester12'; Character = 'Shifter'; NeedsCommit = '78705646'
-    Seconds = 210
+    Seconds = 230
     Patience = 5 # the dummy stays in the fight: no logout, the client is closed
     Casts = $false
     Helpers = @{
@@ -14,7 +14,7 @@ $enemy = 'Theramore Combat Dummy'
     Watch = @{ log = $true; auras = $true; combat = $true; own = $true; rage = $true; powerType = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F5'); Every = 2500; Observe = @{ name = 'no form'; cond = 'power'; kind = 0; seconds = 30; setup = 'the druid stays in a form' } }
-        @{ Keys = @('F2', 'F3', 'F4'); Every = 1500; Observe = @{ name = 'off'; cond = 'wait'; wait = 8; seconds = 10 } }
+        @{ Keys = @('F2', 'F3', 'F4'); Every = 1500; Observe = @{ name = 'off'; cond = 'wait'; wait = 26; seconds = 28 } } # the druid is in no form at the login, so this begins during the loading screen
         @{ Keys = @('F6'); Every = 2500; Observe = @{ name = 'wound'; cond = 'missing'; health = 800; seconds = 15; setup = 'the armor made no wound of 800 health' } }
         @{ Keys = @('1'); Every = 2500; Observe = @{ name = 'bear'; cond = 'power'; kind = 1; seconds = 15; setup = 'no Dire Bear Form' } }
         @{ Keys = @('F9', 'F8', 'W:200'); Every = 1000; Observe = @{ name = 'blow'; cond = 'log'; kind = 'SWING_'; by = 'by=Shifter'; to = "to=$enemy"; seconds = 30; setup = 'no blow on the dummy' } }

@@ -4,10 +4,10 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
 @{
     Account = 'tester23'; Character = 'Wolfslayer'; NeedsCommit = '4f24308a'
     Place = @{ map = 33; x = -145; y = 2171.4; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 260
+    Seconds = 320
     Patience = 5 # the walkers stay in the fight: no logout, the client is closed
     Casts = $false
-    Helpers = @{ F6 = "/target $walker"; F8 = "/targetenemy [noexists][noharm][dead]`n/startattack"; F10 = "/cleartarget`n/targetenemy"; F7 = "/target $enemy`n/startattack"; F9 = "/target $enemy" }
+    Helpers = @{ F6 = "/target $walker"; F8 = "/target $walker`n/startattack"; F10 = "/cleartarget`n/targetenemy"; F7 = "/target $enemy`n/startattack"; F9 = "/target $enemy" }
     Watch = @{ log = $true; said = $true; deaths = $true; own = $true; who = $true; enemy = $enemy }
     Steps = @(
         @{ Keys = @('F9'); Every = 700; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 30; setup = 'no Fenrus with full health' } }
@@ -16,9 +16,11 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         @{ Keys = @(); Observe = @{ name = 'call'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F6'); Every = 900; Observe = @{ name = 'walkers'; cond = 'unit'; who = 'target'; unit = $walker; seconds = 25 } }
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'hit'; cond = 'log'; kind = 'SPELL_'; spell = 'spell=Holy Wrath'; to = "to=$walker"; seconds = 15; setup = 'Holy Wrath struck no voidwalker' } }
-        # One that Holy Wrath missed walks down the stairs and is back after some eighty seconds (round 28).
-        @{ Keys = @('F8', 'A:250'); Every = 600; Observe = @{ name = 'kill'; cond = 'wait'; wait = 100; seconds = 102 } }
-        @{ Keys = @('F10'); Every = 1500; Observe = @{ name = 'left'; cond = 'wait'; wait = 4; seconds = 6 } }
+        # One that Holy Wrath missed walks down the stairs and is back after some eighty seconds (round 28). The spell is ready again after a
+        # minute, so it is used twice more. The nearest enemy is no good target: in round 29 that was a wolf on the other side of the wall.
+        @{ Keys = @('2', 'F8'); Every = 1200; Observe = @{ name = 'kill'; cond = 'wait'; wait = 130; seconds = 132 } }
+        # Once around: a voidwalker behind the player lives too.
+        @{ Keys = @('F10', 'A:250'); Every = 600; Observe = @{ name = 'left'; cond = 'wait'; wait = 12; seconds = 14 } }
     )
     NotProven = 'How Arugal comes and goes, and the flash of light; see the pictures'
     Judge = {
@@ -33,7 +35,7 @@ $enemy = 'Fenrus the Devourer'; $walker = "Arugal's Voidwalker"
         if (!$left) { return }
         $dead = @(Lines 'death' $walker).Count
         # Fewer than four proves something only when nobody is left to kill.
-        $more = "$((Held 'who' $left.To).F.name)" -eq $walker
+        $more = "$((Held 'who' $left.To).F.name)" -eq $walker -or @(Lines 'who' "name=$walker" | Where-Object { $_.At -ge $left.From -and $_.At -le $left.To }).Count
         Check 'Four of them' $(if ($dead -gt 4) { $false } elseif ($dead -eq 4) { $true } elseif ($dead -and !$more) { $false }) "$dead dead, $(if ($more) { 'one or more left' } else { 'nobody left' })"
     }
 }

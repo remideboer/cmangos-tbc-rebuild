@@ -1730,7 +1730,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.325 @auto @zonder-klik
     Scenario: Een handelaar geeft korting aan wie bij zijn factie geliefd is
-      Gegeven "Haggler" op tester12 is Friendly bij Stormwind en loopt van het veilinghuis naar Gunther Weller ernaast
+      Gegeven "Spearman" op tester33 is Friendly bij Stormwind en staat bij Gunther Weller in de winkel
       Als ik een Short Spear bij Gunther Weller koop
       Dan staat hij te koop voor 96 zilver en 37 koper, vijf procent onder de volle prijs, en gaat precies dat bedrag van mijn geld af
 

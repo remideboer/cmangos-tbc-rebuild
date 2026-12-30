@@ -326,7 +326,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.54;;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
 9.2;;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
 7.5;;Jailbreaker;33 -248 2134;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
-7.7;6;Wolfslayer;33 -145 2171.4;Fenrus the Devourer/Arugal's Voidwalker/Son of Arugal/Lupine Horror/Lupine Delusion/Shadowfang Ragetooth/Bleak Worg/Slavering Worg/Wolfguard Worg;20;12;strike;60;260;27139*1;;;yes;yes;Only after a new start of the world. Which worgs stand in the hall is a throw of the world;
+7.7;6;Wolfslayer;33 -145 2171.4;Fenrus the Devourer/Arugal's Voidwalker/Son of Arugal/Lupine Horror/Lupine Delusion/Shadowfang Ragetooth/Bleak Worg/Slavering Worg/Wolfguard Worg;20;12;strike;60;320;27139*3;;;yes;yes;Only after a new start of the world. Which worgs stand in the hall is a throw of the world;
 5.7;;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
 6.468;;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
 6.469;;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag
@@ -364,11 +364,11 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.178-preparation;9;Haggler;;;;;none;1;130;;;;;;Before 6.181 and 6.178. Once per start of the world;;Auctioneer Chilton MSG_AUCTION_HELLO
 6.181;;Bidder;;;;;none;1;100;;;;;;After 6.178-preparation and before 6.178;;Auctioneer Chilton MSG_AUCTION_HELLO
 6.178;;Bidder;;;;;none;1;90;;;;;;After 6.181. Once per start of the world;;Auctioneer Chilton MSG_AUCTION_HELLO
-6.325;10;Haggler;0 -8820.9 667.8;;;;none;1;130;;;;;yes;After 6.178-preparation. Once per start of the world;;;-8806.9 658.8/-8807.9 642.8/-8807.9 637.8/-8795.9 616.8/-8792.9 610.8
+6.325;10;Spearman;;;;;none;1;130;;;;;yes;;;;;
 6.471;11;Witness;;Theramore Combat Dummy;34;12;none;60;130;;;;;;;Payback
 6.379;12;Dealbreaker;;Calvin Montague;;;none;1;140;;;;;;Once per start of the world;;Calvin Montague SMSG_GOSSIP_MESSAGE
 6.478;19;Tamer;any;;;;none;1;120;;;;;;After 6.420 and 6.421
 6.479;14;Wounded;;;;;none;60;140;;;;;;Life Tap makes the wounds;Nurse/Medica;;;
 6.487;15;Wellspring;;Theramore Combat Dummy;20;12;none;60;170;25235*7/25312*1;;;;yes;;;;;
-6.488;16;Shifter;;Theramore Combat Dummy;20;12;none;60;210;9634*1;;;;yes;;;;;
+6.488;16;Shifter;;Theramore Combat Dummy;20;12;none;60;230;9634*1;;;;yes;;;;;
 6.10;;Netherdrake;530 4271.6 2127.7;;;;none;1;170;;;;;;Flies a round of a minute;;Protectorate Nether Drake SMSG_GOSSIP_MESSAGE

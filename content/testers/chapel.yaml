@@ -81,3 +81,13 @@ characters:
     spells: [197]
     items: [12784]
     bar: [6603]                                           # Attack
+
+  - name: Spearman
+    tests: "6.325"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 1289, distance: 3}                        # Gunther Weller, Stormwind
+    zone: 1519
+    money: 1000000                                        # 100 gold
+    bar: [6603]                                           # Attack

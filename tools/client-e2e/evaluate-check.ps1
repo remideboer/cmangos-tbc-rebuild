@@ -2134,8 +2134,8 @@ $he = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
 $good = @('0.00|ready|Penitent', '0.10|debuffs|names=', '0.10|control|on=1', '0.10|combat|on=0') + (Met 'four' 0.1 6.1) + (Met 'roles' 6.2 8) + (Met 'fury' 8.1 11) + (Met 'select' 11.1 15) + '18.00|combat|on=1' + "18.00|ally|SWING_DAMAGE;spell=Attack;by=Verger;to=$he;amount=300;crit=0" + "20.50|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$he;amount=100;crit=0" +
     "18.10|said|by=$he;text=Infidels! They must be purified!" + (Met 'pull' 15.1 18.1) + (Met 'hold' 18.2 19.2) + (Met 'blow' 19.3 20.6) + '22.00|log|SWING_DAMAGE;spell=Attack;by=Scarlet Monk;to=Penitent;amount=20;crit=0' + '22.10|log|SWING_DAMAGE;spell=Attack;by=Scarlet Abbot;to=Penitent;amount=20;crit=0' + '23.00|log|SPELL_DAMAGE;spell=Fireball;by=Scarlet Wizard;to=Penitent;amount=50;crit=0' +
     "27.00|log|SPELL_DAMAGE;spell=Crusader Strike;by=$he;to=Penitent;amount=200;crit=0" + '28.50|debuffs|names=Hammer of Justice' + '33.50|debuffs|names=' + (Met 'hammer' 20.7 42.7) + "50.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!" + (Met 'fall' 42.8 50.1) +
-    '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + (Met 'reach' 56.2 62) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
-    '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 62.1 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
+    '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
+    '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 56.2 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
     "82.00|heal|spell=Lay on Hands;to=$she;amount=4000" + "84.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Penitent;amount=90;crit=0" + "85.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" +
     '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) +
     "125.00|death|$she" + (Met 'her end' 110.3 125.1) + "140.00|death|$he" + (Met 'his end' 125.2 140.1) + (Met 'stay' 140.2 150.3) + '150.40|done|hits=0'
@@ -2213,6 +2213,9 @@ foreach ($path in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'tests') -
     # Run 20261224-140056 of 6.46: a first step that only waits was over before the first key, and with it the walk of the second.
     $first = $definition.Steps[0].Observe; $loading = if ($definition.Loading) { $definition.Loading } else { 12 }
     if ($definition.Steps[0].Keys.Count -and $first.cond -eq 'wait' -and $first.wait -lt $loading + 4) { throw "$test : the first step ends during the loading screen, before its keys" }
+    # Run 20261230-075645 of 6.488: the druid was in no form at the login, so the first step was met at once and the second was over before its keys.
+    $second = $definition.Steps[1]
+    if ($first.cond -eq 'power' -and $second -and @($second.Keys).Count -and $second.Observe.cond -eq 'wait' -and $second.Observe.wait -lt $loading + 4) { throw "$test : the second step can end during the loading screen, before its keys" }
     foreach ($step in $definition.Steps) {
         if ($observer -notmatch "(?m)^(    |observer\.conditions\.)$($step.Observe.cond) = function") { throw "$test : unknown condition $($step.Observe.cond)" }
         # Run 20261227-060812 of 6.222: after the turn the walk had to wait for a minute, and the shaman stood still.
@@ -4272,6 +4275,8 @@ ExpectFail 'come along' (Verdict $good 20 ($way -replace '-89\.0/', '-75.0/')) '
 ExpectFail 'stuck' (Verdict $good 20 ($way + "`n" + (@(Chased 2 5500 10500 '-92.0/-829.0' "$one/-75.0/-829.0/0.0") -join "`n"))) 'five seconds against the wall, and then he comes'
 ExpectFail 'floats or sinks' (Verdict $good 20 ($way -replace '/0\.4', '/-2.2')) 'two yards in the deck'
 Expect 'INCONCLUSIVE' (Verdict ($good + '45.00|life|state=dead;health=0;mana=0') 20 ($way -replace '-89\.0/', '-75.0/')) 'dead before he came'
+# Run 20261230-072008: VanCleef and his guards stood beside the player for two seconds and more, and struck the player down after the way.
+Expect 'PASS' (Verdict ($good + '49.15|life|state=dead;health=0;mana=0') 20 $way) 'dead after the way'
 Expect 'INCONCLUSIVE' (Verdict ($start + (Late 'front' 30.2 70.2) + '70.30|done|hits=0')) 'the walk went another way'
 Expect 'INCONCLUSIVE' (Verdict $good) 'the world told nothing'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '38.00|log*') 20 $way) 'only his guards came'
@@ -4515,6 +4520,8 @@ ExpectFail 'before the flash' (Verdict ($good -replace '^21\.90?\|', '12.00|')) 
 ExpectFail 'Four of them' (Verdict (Without $good '37.00*')) 'three'
 ExpectFail 'Four of them' (Verdict ($good + "41.00|death|$void")) 'five'
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '37.00*') -replace 'name=none', "name=$void")) 'one lives on'
+# Run 20261230-072919: the last target says nothing about a voidwalker that was seen a moment before.
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '37.00*') + "68.00|who|name=$void" + '69.00|who|name=Shadowfang Ragetooth')) 'one behind the player, then a wolf'
 
 $test = '5.7'
 $walk = (Met 'select' 1 2) + (Met 'view' 2.1 3) + (Met 'rest' 3.1 4.6) + (Met 'turn' 4.7 8) + (Met 'near' 8.1 12) + (Met 'face' 12.1 13)
@@ -5028,13 +5035,13 @@ ExpectFail 'about 6287' (Verdict ($good -replace 'armor=6289', 'armor=7739')) 'a
 ExpectSetup 'whole already' (Verdict ($good -replace 'low=74;high=76', 'low=231;high=344')) 'done before'
 
 $test = '6.325'
-$good = @('0.00|ready|Haggler', '0.50|money|copper=1000000', '0.50|bag|i15810=0') + (Met 'walk' 0.1 30) + '32.00|window|name=merchant;by=Gunther Weller;text=Gunther Weller' + '32.00|entry|window=merchant;kind=item;name=Short Spear;price=9637;count=1' + (Met 'shop' 30.1 32.1) + (Met 'list' 32.2 34.2) + (Hand 34.5 'Short Spear') +
+$good = @('0.00|ready|Spearman', '0.50|money|copper=1000000', '0.50|bag|i15810=0') + (Met 'npc' 0.1 30) + '32.00|window|name=merchant;by=Gunther Weller;text=Gunther Weller' + '32.00|entry|window=merchant;kind=item;name=Short Spear;price=9637;count=1' + (Met 'shop' 30.1 32.1) + (Met 'list' 32.2 34.2) + (Hand 34.5 'Short Spear') +
     '35.00|money|copper=990363' + '35.00|bag|i15810=1' + (Met 'buy' 34.3 39.3) + '39.40|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail '96 silver' (Verdict ($good -replace 'price=9637', 'price=10145' -replace 'copper=990363', 'copper=989855')) 'the full price'
 ExpectFail 'goes off the money' (Verdict ($good -replace 'copper=990363', 'copper=989855')) 'another price than he names'
 ExpectFail 'in the bag' (Verdict (Without $good '35.00|bag*')) 'no spear'
-Expect 'INCONCLUSIVE' (Verdict (@('0.00|ready|Haggler') + (Late 'walk' 0.1 60.1) + '60.20|done|hits=0')) 'lost on the way'
+Expect 'INCONCLUSIVE' (Verdict (@('0.00|ready|Spearman') + (Late 'npc' 0.1 60.1) + '60.20|done|hits=0')) 'he is not there'
 
 $test = '6.471'
 $dummy = 'Theramore Combat Dummy'

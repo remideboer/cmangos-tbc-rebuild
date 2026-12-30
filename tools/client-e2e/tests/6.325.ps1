@@ -1,15 +1,15 @@
-# 6.325 Gunther Weller gives five percent off to who is Friendly with Stormwind. The way from the auction house to his shop is 69 yards.
+# 6.325 Gunther Weller gives five percent off to who is Friendly with Stormwind. The player stands in his shop: the way from the auction house
+# was blocked by a railing in rounds 28 and 29.
 . (Join-Path $PSScriptRoot '..\talk.ps1')
 @{
-    Account = 'tester12'; Character = 'Haggler'; NeedsCommit = '7ea6af81'
-    Place = @{ map = 0; x = -8820.9; y = 667.8; radius = 3; fix = 'Only a new start of the world puts the character back in the auction house.' }
+    Account = 'tester33'; Character = 'Spearman'; NeedsCommit = '7ea6af81'
     Seconds = 130
     Patience = 30
     Casts = $false
     Helpers = TalkKeys 'Gunther Weller' @{ F2 = '/run ClientE2E_Choose("I want to browse")'; F3 = '/run ClientE2E_Buy("Short Spear")' }
     Watch = @{ money = $true; bag = , 15810 }
     Steps = @(
-        @{ Route = @(@(-8806.9, 658.8), @(-8807.9, 642.8), @(-8807.9, 637.8), @(-8795.9, 616.8), @(-8792.9, 610.8)); Keys = @('F11'); Every = 1500; Observe = @{ name = 'walk'; cond = 'unit'; who = 'target'; unit = 'Gunther Weller'; seconds = 60; setup = 'the character did not come to Gunther Weller' } }
+        @{ Keys = @('F11'); Every = 1500; Observe = @{ name = 'npc'; cond = 'unit'; who = 'target'; unit = 'Gunther Weller'; seconds = 60; setup = 'Gunther Weller is not there' } }
         # The client skips a conversation with a single choice.
         @{ Keys = @('F12', 'F2'); Every = 3000; Observe = @{ name = 'shop'; cond = 'entry'; window = 'merchant'; entry = 'Short Spear'; seconds = 20 } }
         LookFor 'list' 2

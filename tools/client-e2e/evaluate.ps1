@@ -97,7 +97,8 @@ function Dealt([double] $from, [double] $to, [string] $spell = '') {
 function CheckFollowed([string] $from, [string] $to) {
     $all = @(Followed $Packets $definition.Steps $from $to)
     $told = ($all | ForEach-Object { '{0}: {1}, still {2:0.0} s, {3:0.0} from the floor' -f $_.Name, $(if ($null -ne $_.Least) { '{0:0.0} yards' -f $_.Least } else { 'gone' }), $_.Still, $_.Off }) -join '; '
-    $dead = @(Lines 'life' 'state=dead').Count -gt 0
+    $over = (Step $to).To # what happens after the way says nothing about it
+    $dead = @(Lines 'life' 'state=dead' | Where-Object { !$over -or $_.At -le $over }).Count -gt 0
     $here = @($all | Where-Object { $null -ne $_.Least -and $_.Least -le 6 })
     Check 'They come along to the end of the way' $(if ($here.Count) { $true } elseif ($all.Count -and !$dead) { $false }) $(if ($told) { $told } else { 'nobody was after the player' })
     if (!$all.Count) { return }
