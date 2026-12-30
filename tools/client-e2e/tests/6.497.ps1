@@ -1,7 +1,7 @@
 # 6.497 A character that walks runs in a fight, and walks again after it. Needs RunInCombat.Enable at its default of 1.
 $enemy = 'Defias Cutpurse'
 @{
-    Account = 'tester31'; Character = 'Stroller'; NeedsCommit = '@@HASH@@'
+    Account = 'tester31'; Character = 'Stroller'; NeedsCommit = '8ae18cd3'
     Seconds = 200
     Patience = 30
     Casts = $false
