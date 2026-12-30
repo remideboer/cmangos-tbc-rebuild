@@ -4,6 +4,8 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.companion.CompanionService;
+import org.tbc.world.companion.CompanionSpeech;
+import org.tbc.world.content.ItemStore;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Entity;
 import org.tbc.world.entity.Guid;
@@ -20,8 +22,8 @@ import java.util.List;
  * Trade between two players, or between a player and a companion: what each offers, and the exchange itself.
  *
  * <p>Changes when: what may be traded changes, or the packets of a trade do.
- * <p>Works with: {@link Item} (what is traded), {@link CompanionPartyAddon} (shows a trade with a companion),
- * {@link CompanionService} (finds that companion), {@code CharacterStore} (saves both sides together).
+ * <p>Works with: {@link CompanionGift} (what the companion takes), {@link CompanionPartyAddon} (shows a trade with a
+ * companion), {@link CompanionService} (finds that companion), {@code CharacterStore} (saves both sides together).
  */
 public final class TradeHandler {
     public static final float TRADE_DISTANCE = 11.11f;
@@ -155,7 +157,7 @@ public final class TradeHandler {
             return false;
         }
         Item it = p.itemAt(bag, slot);
-        if (it == null) {
+        if (it == null || !CompanionGift.inBags(it)) {
             return false;
         }
         // Same bag item cannot occupy two deposit slots.
@@ -343,9 +345,11 @@ public final class TradeHandler {
             return;
         }
         Entity distanceTo = o;
+        Companion partner = null;
         if (p.trade.companionTrade && p.trade.partner != null && p.companions != null) {
             for (Companion c : p.companions) {
                 if (c != null && c.snapshot() == p.trade.partner && c.worldBody() != null) {
+                    partner = c;
                     distanceTo = c.worldBody();
                     break;
                 }
@@ -363,13 +367,14 @@ public final class TradeHandler {
             return;
         }
         if (p.trade.companionTrade) {
-            java.util.ArrayList<Item> leftOwner = new java.util.ArrayList<>();
-            java.util.ArrayList<Integer> leftSlots = new java.util.ArrayList<>();
             java.util.ArrayList<Item> gainedOwner = new java.util.ArrayList<>();
-            swapTradedCompanion(p, o, leftOwner, leftSlots, gainedOwner);
+            boolean allTaken = swapTradedCompanion(world, p, o, gainedOwner);
             saveTraders(world, p, o);
-            syncOwnerAfterCompanionTrade(s, p, leftOwner, leftSlots, gainedOwner);
+            syncOwnerAfterCompanionTrade(s, p, gainedOwner);
             CompanionPartyAddon.pushTradeDone(s, true);
+            if (!allTaken && partner != null) {
+                CompanionSpeech.say(p, partner, CompanionGift.NO_ROOM);
+            }
             clearTrade(p);
             clearTrade(o);
             return;
@@ -385,7 +390,7 @@ public final class TradeHandler {
     }
 
     /** TradeHandler.cpp HandleAcceptTradeOpcode: both sides in one transaction. */
-    private static void saveTraders(World world, Player a, Player b) {
+    static void saveTraders(World world, Player a, Player b) {
         if (world == null || world.characters == null) {
             return;
         }
@@ -466,13 +471,13 @@ public final class TradeHandler {
     }
 
     /**
-     * Companion deposit: gold always moves (clamped); items in slot order until the
-     * recipient's backpack is full — leftovers stay on the giver (TP-COMP-017).
+     * Companion deposit: gold always moves (clamped); items in slot order, and what the
+     * recipient has no room for stays on the giver (TP-COMP-017).
+     *
+     * @return whether the companion took everything
      */
-    private static void swapTradedCompanion(Player owner, Player snap,
-                                            java.util.List<Item> leftOwner,
-                                            java.util.List<Integer> leftSlots,
-                                            java.util.List<Item> gainedOwner) {
+    private static boolean swapTradedCompanion(World world, Player owner, Player snap,
+                                               java.util.List<Item> gainedOwner) {
         int goldOwner = Math.min(Math.max(0, owner.trade.gold), owner.money);
         int goldSnap = Math.min(Math.max(0, snap.trade.gold), snap.money);
         owner.setMoney(owner.money - goldOwner + goldSnap);
@@ -480,19 +485,12 @@ public final class TradeHandler {
         owner.trade.gold = 0;
         snap.trade.gold = 0;
 
-        for (int i = 0; i < COMPANION_DEPOSIT_SLOTS; i++) {
-            Item it = owner.trade.slots[i];
-            if (it == null) {
-                continue;
+        boolean allTaken = true;
+        for (Item it : owner.trade.slots) {
+            // What was sold, eaten or moved to the bank since it was offered is not there to give.
+            if (it != null && owner.items.get(Guid.low(it.guid)) == it && CompanionGift.inBags(it)) {
+                allTaken &= CompanionGift.pass(world, owner, snap, it);
             }
-            if (countFree(snap) <= 0) {
-                break;
-            }
-            leftSlots.add(it.slot);
-            owner.items.remove(Guid.low(it.guid));
-            owner.trade.slots[i] = null;
-            leftOwner.add(it);
-            give(snap, it);
         }
         for (int i = 0; i < COMPANION_DEPOSIT_SLOTS; i++) {
             Item it = snap.trade.slots[i];
@@ -507,25 +505,13 @@ public final class TradeHandler {
             give(owner, it);
             gainedOwner.add(it);
         }
+        return allTaken;
     }
 
     private static void syncOwnerAfterCompanionTrade(WorldSession s, Player p,
-                                                     java.util.List<Item> removed,
-                                                     java.util.List<Integer> removedSlots,
                                                      java.util.List<Item> added) {
         if (s == null || p == null) {
             return;
-        }
-        for (int i = 0; i < removed.size(); i++) {
-            Item it = removed.get(i);
-            int invSlot = removedSlots.get(i);
-            int field = UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + invSlot * 2;
-            p.setGuid(field, 0);
-            WowBuffer destroy = new WowBuffer(8);
-            destroy.putU64(it.guid);
-            s.send(Opcodes.SMSG_DESTROY_OBJECT, destroy.array());
-            var clear = UpdateBuilder.maybeCompress(UpdateBuilder.values(p, field, field + 1));
-            s.send(clear.opcode(), clear.payload());
         }
         for (Item it : added) {
             var pkt = UpdateBuilder.maybeCompress(UpdateBuilder.createItem(it, p.guid));
@@ -538,9 +524,9 @@ public final class TradeHandler {
         sendCoinage(p);
     }
 
-    /** Backpack free slots for companion TradeUI. */
+    /** Free places for companion TradeUI. */
     public static int freeBagSlots(Player p) {
-        return countFree(p);
+        return ItemStore.freeSlots(p);
     }
 
     private static int countFree(Player p) {

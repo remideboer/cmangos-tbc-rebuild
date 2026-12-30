@@ -10,10 +10,10 @@ import java.util.Map;
 import java.util.function.LongSupplier;
 
 /**
- * Puts new items in the bags of a player: first on top of what is there, then in an empty place, and says why when it
+ * Puts items in the bags of a player: first on top of what is there, then in an empty place, and says why when it
  * does not fit (CMaNGOS Player::CanStoreNewItem, StoreNewItem).
  *
- * <p>Changes when: it changes where a new item ends up, or how many of it somebody may have.
+ * <p>Changes when: it changes where an item ends up, or how many of it somebody may have.
  * <p>Works with: {@link ItemTemplate} (stack size and maximum), {@link StoredItem} (what became of it),
  * {@link RandomProperties} (rolls "of the Bear"), {@link ItemVisuals} (fills in the item).
  */
@@ -51,16 +51,7 @@ public final class ItemStore {
         }
         int maxStack = t == null ? 1 : Math.max(1, t.stackable);
         if (maxStack > 1) {
-            left = mergeInto(p, 0, Player.INVENTORY_SLOT_ITEM_START, Player.INVENTORY_SLOT_ITEM_END,
-                    itemId, maxStack, left, out);
-            for (int bagSlot = Player.INVENTORY_SLOT_BAG_START;
-                 bagSlot < Player.INVENTORY_SLOT_BAG_END && left > 0; bagSlot++) {
-                Item holder = p.itemAt(0, bagSlot);
-                if (holder == null || holder.containerSlots <= 0) {
-                    continue;
-                }
-                left = mergeInto(p, bagSlot, 0, holder.containerSlots, itemId, maxStack, left, out);
-            }
+            left = mergeIntoAll(p, itemId, maxStack, left, out);
         }
         while (left > 0) {
             Dest dest = firstFree(p);
@@ -87,6 +78,30 @@ public final class ItemStore {
             p.dirty = true;
         }
         return out;
+    }
+
+    /**
+     * CMaNGOS StoreItem: an item that comes from somebody else keeps what it is (enchants, gems, wear), but fills up
+     * stacks first and disappears when nothing is left of it. The caller has asked {@link #hasRoomForNewItem}.
+     */
+    public static void storeHanded(Player p, Map<Integer, ItemTemplate> templates, Item it) {
+        ItemTemplate t = templates.get(it.entry);
+        p.dirty = true;
+        if (t != null && t.stackable > 1) {
+            it.count = mergeIntoAll(p, it.entry, t.stackable, it.count, new ArrayList<>());
+        }
+        if (it.count <= 0) {
+            return;
+        }
+        Dest dest = firstFree(p);
+        it.ownerGuid = Guid.low(p.guid);
+        it.bag = dest.bag;
+        it.slot = dest.slot;
+        p.items.put(Guid.low(it.guid), it);
+        if (dest.bag == 0) {
+            p.setGuid(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + dest.slot * 2,
+                    Guid.HIGH_ITEM | (Guid.low(it.guid) & 0xFFFFFFFFL));
+        }
     }
 
     /** What an item takes from its template, undamaged. */
@@ -118,6 +133,21 @@ public final class ItemStore {
             }
         }
         return n;
+    }
+
+    /** Fill matching stacks in the backpack and the carried bags. Returns the count still unstored. */
+    private static int mergeIntoAll(Player p, int itemId, int maxStack, int count, List<StoredItem> out) {
+        int left = mergeInto(p, 0, Player.INVENTORY_SLOT_ITEM_START, Player.INVENTORY_SLOT_ITEM_END,
+                itemId, maxStack, count, out);
+        for (int bagSlot = Player.INVENTORY_SLOT_BAG_START;
+             bagSlot < Player.INVENTORY_SLOT_BAG_END && left > 0; bagSlot++) {
+            Item holder = p.itemAt(0, bagSlot);
+            if (holder == null || holder.containerSlots <= 0) {
+                continue;
+            }
+            left = mergeInto(p, bagSlot, 0, holder.containerSlots, itemId, maxStack, left, out);
+        }
+        return left;
     }
 
     /** Fill matching stacks in one container. Returns the count still unstored. */
@@ -225,7 +255,8 @@ public final class ItemStore {
         return room;
     }
 
-    private static int freeSlots(Player p) {
+    /** Empty places in the backpack and the carried bags. */
+    public static int freeSlots(Player p) {
         int slots = 0;
         for (int slot = Player.INVENTORY_SLOT_ITEM_START; slot < Player.INVENTORY_SLOT_ITEM_END; slot++) {
             if (p.itemAt(0, slot) == null) {

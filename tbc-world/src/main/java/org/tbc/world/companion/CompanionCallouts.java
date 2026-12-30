@@ -3,31 +3,23 @@ package org.tbc.world.companion;
 import org.tbc.world.combat.AutoShot;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
-import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
-import org.tbc.world.session.ChatHandler;
-import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.World;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 /**
- * Companion warns its owner about low mana, low health in combat and low ammo: party chat from the companion's
- * character GUID (name via the offline name query) plus the /oom or /healme text emote from its body, to the owner
- * and the owner's group (the companion is not a group member). Throttled per companion
+ * Companion warns its owner about low mana, low health in combat and low ammo: party chat plus the /oom or /healme text
+ * emote. Throttled per companion
  * ({@link CompanionCalloutConfig#checkIntervalMs}), once per trigger per {@link CompanionCalloutConfig#cooldownMs},
  * and re-armed only after the value rose above threshold + margin.
  *
- * <p>Changes when: a companion has to warn for something else, or tell it in another way.
+ * <p>Changes when: a companion has to warn for something else, or at another moment.
  * <p>Works with: {@link CompanionCalloutConfig} (when to warn), {@link CompanionBehavior} (calls it every step),
- * {@code ChatHandler} (makes the name known to the client), {@code TextEmotes} (/oom and /healme).
+ * {@link CompanionSpeech} (says it, with /oom or /healme).
  */
 public final class CompanionCallouts {
     /** EmotesText.dbc (2.4.3): OOM, HEALME. */
     public static final int TEXT_EMOTE_OOM = 323;
     public static final int TEXT_EMOTE_HEALME = 326;
-    static final int CHAT_MSG_PARTY = 0x02;
     static final long MANA_SHORT_WINDOW_MS = 2_000;
 
     public enum Trigger {
@@ -69,7 +61,7 @@ public final class CompanionCallouts {
         long metric = org.tbc.world.world.TickMetrics.begin();
         Reading r = read(world, companion, nowMs);
         for (Trigger t : decide(companion.callouts, cfg, r, nowMs)) {
-            send(world, owner, companion, t);
+            CompanionSpeech.say(owner, companion, t.text, t.textEmote);
         }
         org.tbc.world.world.TickMetrics.end("companion.callouts", metric);
     }
@@ -153,47 +145,6 @@ public final class CompanionCallouts {
         st.disarmed[i] = true;
         st.lastFiredMs[i] = nowMs == 0 ? 1 : nowMs;
         out.add(t);
-    }
-
-    /** Owner + the owner's group members with a session, each once. */
-    static Map<Long, WorldSession> recipients(Player owner) {
-        Map<Long, WorldSession> out = new LinkedHashMap<>();
-        if (owner == null) {
-            return out;
-        }
-        if (owner.session != null) {
-            out.put(owner.guid, owner.session);
-        }
-        if (owner.group != null) {
-            for (Player m : owner.group.members) {
-                if (m != null && m.session != null) {
-                    out.putIfAbsent(m.guid, m.session);
-                }
-            }
-        }
-        return out;
-    }
-
-    static void send(World world, Player owner, Companion companion, Trigger t) {
-        Player snap = companion.snapshot();
-        Creature body = companion.worldBody();
-        if (snap == null) {
-            return;
-        }
-        byte[] chat = ChatHandler.chatPacket(CHAT_MSG_PARTY, 0, snap.guid, snap.guid, t.text, 0);
-        byte[] emote = t.textEmote == 0 || body == null ? null
-                : org.tbc.world.world.TextEmotes.packet(body.guid, t.textEmote, 0, "");
-        for (WorldSession s : recipients(owner).values()) {
-            // Group mates (and a fresh client cache) do not know the offline alt: name both GUIDs.
-            org.tbc.world.session.ChatHandler.publishName(s, snap.guid, snap);
-            if (emote != null) {
-                org.tbc.world.session.ChatHandler.publishName(s, body.guid, snap);
-            }
-            s.send(Opcodes.SMSG_MESSAGECHAT, chat);
-            if (emote != null) {
-                s.send(Opcodes.SMSG_TEXT_EMOTE, emote);
-            }
-        }
     }
 
     private static int pct(int value, int max) {

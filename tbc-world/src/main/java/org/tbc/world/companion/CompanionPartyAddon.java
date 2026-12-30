@@ -9,6 +9,7 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.ChatHandler;
+import org.tbc.world.session.CompanionGift;
 import org.tbc.world.session.PetHandler;
 import org.tbc.world.session.TradeHandler;
 import org.tbc.world.session.WorldSession;
@@ -72,6 +73,8 @@ public final class CompanionPartyAddon {
             summonParty(session, world);
         } else if ("Trade".equals(body) || body.startsWith("Trade;")) {
             tradeOpen(session, world, body);
+        } else if (body.startsWith("Give;")) {
+            give(session, world, body);
         } else if (body.startsWith("GiveItem;")) {
             giveItem(session, body);
         } else if (body.startsWith("GiveClear;")) {
@@ -316,6 +319,24 @@ public final class CompanionPartyAddon {
             return;
         }
         send(session, "TradeSlot;" + tradeSlot + ";" + entry + ";" + count);
+    }
+
+    /** Inbound: {@code Give;<wireSlot>;<bag>;<slot>;<count>}, an item dropped on a companion; count 0 is the whole stack. */
+    private static void give(WorldSession session, World world, String body) {
+        Player owner = ownerOf(session);
+        String[] fields = body.split(";", -1);
+        if (!session.companionPartyAddonEnabled() || world == null || owner == null || fields.length != 5) {
+            return;
+        }
+        try {
+            Companion c = CompanionService.companionAt(owner, Integer.parseInt(fields[1]) - 1);
+            if (c != null) {
+                CompanionGift.drop(session, world, c, Integer.parseInt(fields[2]), Integer.parseInt(fields[3]),
+                        Integer.parseInt(fields[4]));
+            }
+        } catch (NumberFormatException ignored) {
+            // malformed addon payload
+        }
     }
 
     private static void giveItem(WorldSession session, String body) {

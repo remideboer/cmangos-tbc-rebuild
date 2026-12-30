@@ -1,0 +1,33 @@
+# Items dropped on a companion: docs/features/give-to-companion.md. Login tester38, same password as tester.
+account: tester38
+characters:
+  # Theramore: the dummies strike nobody and nobody else joins.
+  - name: Almsgiver
+    tests: "6.508 - 6.511"
+    race: human
+    class: warrior
+    level: 70
+    near: {npc: 4952, distance: 6}                        # Theramore Combat Dummy
+    zone: 15
+    # Roasted Quail, Super Healing Potion, Runecloth Bag to put on in 6.511
+    items: [{id: 8952, count: 20}, {id: 22829, count: 5}, {id: 14046, count: 1, carried: true}]
+    bar: [6603]                                           # Attack
+
+  - name: Haversack
+    tests: "companion of 6.508, 6.509 and 6.511: room in the backpack"
+    race: human
+    class: mage
+    level: 70
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    bar: [133]                                            # Fireball, rank 1
+
+  - name: Packmule
+    tests: "companion of 6.510 and 6.511: every place in the backpack is a shard"
+    race: human
+    class: warlock
+    level: 70
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    items: [{id: 6265, count: 20}]                        # Soul Shard
+    bar: [686]                                            # Shadow Bolt, rank 1

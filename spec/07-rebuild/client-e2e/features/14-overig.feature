@@ -3183,3 +3183,40 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan heeft de imp een groene naam en level 8
       En valt hij mij niet aan, ook niet als ik naast hem ga staan
       En staat er na een halve minuut nog steeds precies één imp
+
+  Regel: Een companion neemt aan wat ik op hem laat vallen
+
+    @TC-6.508 @handmatig
+    Scenario: Een item op het lichaam van een companion laten vallen
+      Gegeven "Almsgiver" op tester38 heeft Haversack opgeroepen, die naast hem staat en ruimte in zijn tassen heeft
+      Als ik Roasted Quail uit mijn rugzak sleep en op Haversack in de wereld loslaat
+      Dan is het voedsel uit mijn rugzak verdwenen en hangt er niets meer aan de cursor
+      Als ik het ruilvenster met Haversack open
+      Dan ligt het voedsel in de tassen van Haversack
+      Als ik Super Healing Potion oppak met een klik en daarna op Haversack klik
+      Dan heeft Haversack ook de drankjes
+
+    @TC-6.509 @handmatig
+    Scenario: Een item of een deel van een stapel op het portret laten vallen
+      Gegeven "Almsgiver" op tester38 heeft Haversack opgeroepen
+      Als ik Roasted Quail op het portret van Haversack loslaat
+      Dan is het voedsel uit mijn rugzak verdwenen en ligt het bij Haversack
+      Als ik met Shift en een klik twee Super Healing Potions afsplits en die op het portret loslaat
+      Dan houd ik er drie over en heeft Haversack er twee
+
+    @TC-6.510 @handmatig
+    Scenario: Een companion met volle tassen weigert
+      Gegeven "Almsgiver" op tester38 heeft Packmule opgeroepen, wiens rugzak vol Soul Shards zit
+      Als ik Roasted Quail op Packmule of op zijn portret loslaat
+      Dan zegt Packmule in de groepschat "No room in my bags for that."
+      En ligt het voedsel nog in mijn rugzak
+
+    @TC-6.511 @handmatig
+    Scenario: Het ruilvenster zegt het ook, en ruilt uit een extra tas
+      Gegeven "Almsgiver" op tester38 heeft Packmule opgeroepen
+      Als ik in het ruilvenster Roasted Quail aan Packmule aanbied en de ruil accepteer
+      Dan zegt Packmule "No room in my bags for that." en houd ik het voedsel
+      Als ik Runecloth Bag aandoe, het voedsel daarin leg, Haversack oproep en het hem in het ruilvenster aanbied
+      Dan staat het voedsel in het venster en niet de tas
+      Als ik de ruil accepteer
+      Dan heeft Haversack het voedsel en draag ik de tas nog

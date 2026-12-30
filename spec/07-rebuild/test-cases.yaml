@@ -11009,6 +11009,38 @@ cases:
       - "the owner session receives the companion aura slot when the buff lands, including after a cast-time buff finishes"
     automation: "CompanionBuffPolicyTest; CompanionBuffCastTest"
 
+  - id: TP-COMP-030
+    slice: 35
+    severity: P0
+    method: [junit]
+    fr: []
+    us: []
+    spec: [docs/features/give-to-companion.md]
+    preconditions: ["companion summoned", "CompanionPartyBar enabled", "an item in the backpack or a carried bag of the owner"]
+    steps: ["Give;<bag>;<slot>;<count> from the add-on"]
+    expect:
+      - "with room the item leaves the bags of the owner and lies in those of the companion, both saved together"
+      - "part of a stack passes as that part; the rest stays"
+      - "without room for all of it nothing moves and the companion says 'No room in my bags for that.' in party chat"
+      - "out of trade distance nothing moves and the companion says 'I'm too far away for that.'"
+      - "worn items, bags in use and items offered in a trade window stay where they are"
+    automation: "CompanionGiftTest; CompanionPartyBarDropTest"
+
+  - id: TP-COMP-031
+    slice: 35
+    severity: P0
+    method: [junit]
+    fr: []
+    us: []
+    spec: [docs/features/give-to-companion.md]
+    preconditions: ["trade window open with a companion"]
+    steps: ["CMSG_ACCEPT_TRADE with an item the companion has no room for"]
+    expect:
+      - "the item stays with the owner and the companion says 'No room in my bags for that.'"
+      - "room counts the carried bags of the companion and stacks that are not full"
+      - "an item in a carried bag is offered itself, not the bag it lies in"
+    automation: "CompanionGiftTest; CompanionTradeTest; CompanionPartyBarDropTest"
+
   - id: TP-COMP-UI-007
     slice: 35
     severity: P0

@@ -168,7 +168,7 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("GiveClear;"));
         assertTrue(lua.contains("clearTradeSlots"));
         assertTrue(lua.contains("OnReceiveDrag"));
-        assertTrue(lua.contains("findLockedContainerItem"));
+        assertTrue(lua.contains("findCursorItem"));
         assertTrue(lua.contains("IsShiftKeyDown"));
         assertTrue(lua.contains("ADDON .. \"TradeSlot\""));
     }

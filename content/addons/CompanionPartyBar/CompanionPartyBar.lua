@@ -186,43 +186,121 @@ firstEmptyTradeSlot = function()
     return nil
 end
 
--- TBC: bag 0 backpack slot 1..n → server INVENTORY_SLOT_ITEM_START + (slot-1).
-local function serverInvSlot(bag, slot)
+-- Container bag and slot -> bag and slot as the server counts: the backpack is bag 0 from slot 23, the four bags are 19..22.
+local function serverPlace(bag, slot)
     if bag == 0 then
-        return 23 + slot - 1
+        return 0, 23 + slot - 1
     end
-    if ContainerIDToInventoryID then
-        return ContainerIDToInventoryID(bag, slot)
-    end
-    return nil
+    return 18 + bag, slot - 1
 end
 
--- Find the container slot currently locked on the cursor (TBC has no GetCursorInfo item bag).
-local function findLockedContainerItem()
+-- The container slot of the item on the cursor. Its slot is locked, but so can others be: the link tells them apart.
+local function findCursorItem()
+    if not CursorHasItem or not CursorHasItem() then
+        return nil
+    end
+    local cursorLink
+    if GetCursorInfo then
+        local kind, _, link = GetCursorInfo()
+        if kind == "item" then
+            cursorLink = link
+        end
+    end
     for bag = 0, 4 do
         local slots = GetContainerNumSlots and GetContainerNumSlots(bag) or 0
         for slot = 1, slots do
-            local texture, count, locked = GetContainerItemInfo(bag, slot)
-            if locked and texture then
-                return bag, slot, count or 1
+            local texture, _, locked = GetContainerItemInfo(bag, slot)
+            if locked and texture and (not cursorLink or GetContainerItemLink(bag, slot) == cursorLink) then
+                return bag, slot
             end
         end
     end
     return nil
 end
 
-placeBagItemInTrade = function(bag, slot, tradeSlot)
-    local invSlot = serverInvSlot(bag, slot)
-    if not invSlot then
+-- The client does not tell how much of a stack is on the cursor.
+local splitBag, splitSlot, splitCount
+hooksecurefunc("SplitContainerItem", function(bag, slot, count)
+    splitBag, splitSlot, splitCount = bag, slot, count
+end)
+hooksecurefunc("PickupContainerItem", function()
+    splitCount = nil
+end)
+
+-- The item on the cursor goes to this companion at once. The server answers when it cannot take it.
+local function giveCursorItem(row)
+    local bag, slot = findCursorItem()
+    if not bag or not row or not row.active then
         return false
     end
+    local count = 0
+    if splitCount and splitBag == bag and splitSlot == slot then
+        count = splitCount
+    end
+    local serverBag, serverSlot = serverPlace(bag, slot)
+    send("Give;" .. row.index .. ";" .. serverBag .. ";" .. serverSlot .. ";" .. count)
+    ClearCursor()
+    return true
+end
+
+-- The companion behind a unit such as "target". Its body is a creature with the name of the character.
+local function rowOfUnit(unit)
+    if not unit or not UnitExists(unit) or UnitIsPlayer(unit) then
+        return nil
+    end
+    local name = UnitName(unit)
+    for i = 1, NUM_COMPANIONS do
+        local row = rows[i]
+        if row and row.active and row.baseName and row.baseName == name then
+            return row
+        end
+    end
+    return nil
+end
+
+-- Unit frames call this for a click with an item. For a creature other than the own pet the client does nothing and
+-- the item stays on the cursor (client-re/notes/item-on-unit.md).
+hooksecurefunc("DropItemOnUnit", function(unit)
+    giveCursorItem(rowOfUnit(unit))
+end)
+
+-- A click in the world turns the camera too: only a short one is a drop.
+local CLICK_SECONDS = 0.5
+local pressedRow, pressedAt
+
+local function hookWorld(script, func)
+    if WorldFrame:GetScript(script) then
+        WorldFrame:HookScript(script, func)
+    else
+        WorldFrame:SetScript(script, func)
+    end
+end
+
+-- The item was dragged: the mouse button goes up above the companion.
+hookWorld("OnReceiveDrag", function()
+    giveCursorItem(rowOfUnit("mouseover"))
+end)
+-- The item was already on the cursor. This runs before the client handles the click, which then selects the companion.
+hookWorld("OnMouseDown", function(_, button)
+    pressedRow = button == "LeftButton" and findCursorItem() and rowOfUnit("mouseover") or nil
+    pressedAt = GetTime()
+end)
+hookWorld("OnMouseUp", function(_, button)
+    if button == "LeftButton" and pressedRow and GetTime() - pressedAt <= CLICK_SECONDS then
+        giveCursorItem(pressedRow)
+    end
+    pressedRow = nil
+end)
+
+placeBagItemInTrade = function(bag, slot, tradeSlot)
     if tradeSlot == nil then
         tradeSlot = firstEmptyTradeSlot()
     end
     if tradeSlot == nil then
         return false
     end
-    send("GiveItem;0;" .. tostring(invSlot) .. ";" .. tostring(tradeSlot))
+    local serverBag, serverSlot = serverPlace(bag, slot)
+    send("GiveItem;" .. serverBag .. ";" .. serverSlot .. ";" .. tostring(tradeSlot))
     return true
 end
 
@@ -374,7 +452,7 @@ local function portraitTooltip(row)
     if (row.threatPct or 0) > 0 then
         GameTooltip:AddLine("Threat " .. math.floor(row.threatPct + 0.5) .. "%", 0.9, 0.2, 0.2)
     end
-    GameTooltip:AddLine("Right-click for commands", 0.7, 0.7, 0.7)
+    GameTooltip:AddLine("Right-click for commands, drop an item to give it", 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end
 
@@ -501,7 +579,13 @@ local function createPortrait(index)
     border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
     row.border = border
 
+    button:SetScript("OnReceiveDrag", function()
+        giveCursorItem(row)
+    end)
     button:SetScript("OnClick", function(self, mouseButton)
+        if mouseButton == "LeftButton" and giveCursorItem(row) then
+            return
+        end
         if mouseButton == "RightButton" then
             if row.active then
                 openCommandMenu(row)
@@ -822,7 +906,7 @@ ensureBar = function()
         button.tradeIndex = i
         button:SetScript("OnClick", function(self)
             if CursorHasItem and CursorHasItem() then
-                local bag, slot = findLockedContainerItem()
+                local bag, slot = findCursorItem()
                 if bag ~= nil then
                     placeBagItemInTrade(bag, slot, self.tradeIndex)
                     if ClearCursor then
@@ -837,7 +921,7 @@ ensureBar = function()
         end)
         button:SetScript("OnReceiveDrag", function(self)
             if CursorHasItem and CursorHasItem() then
-                local bag, slot = findLockedContainerItem()
+                local bag, slot = findCursorItem()
                 if bag ~= nil then
                     placeBagItemInTrade(bag, slot, self.tradeIndex)
                     if ClearCursor then

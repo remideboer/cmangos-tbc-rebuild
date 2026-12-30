@@ -1,0 +1,89 @@
+-- As much of the 2.4.3 client as CompanionPartyBar needs to load, with two bags, a mouse and units.
+sent = {}
+items = {}
+cursor = nil
+units = {}
+now = 0
+frames = {}
+
+local function any() return nil end
+local widget = {}
+widget.__index = function(_, key) return widget[key] or any end
+function widget:SetScript(name, func) self.scripts[name] = func end
+function widget:GetScript(name) return self.scripts[name] end
+function widget:HookScript(name, func)
+    local old = self.scripts[name]
+    self.scripts[name] = function(...) old(...) func(...) end
+end
+function widget:CreateTexture() return newWidget() end
+function widget:CreateFontString() return newWidget() end
+function widget:GetFrameLevel() return 1 end
+function widget:Show() self.shown = true end
+function widget:Hide() self.shown = false end
+function widget:IsShown() return self.shown end
+function newWidget() return setmetatable({ scripts = {}, shown = true }, widget) end
+
+function CreateFrame(_, name)
+    local frame = newWidget()
+    if name then
+        frames[name] = frame
+        _G[name] = frame
+    end
+    return frame
+end
+UIParent, PlayerPortrait, WorldFrame, GameTooltip = newWidget(), newWidget(), newWidget(), newWidget()
+DEFAULT_CHAT_FRAME = newWidget()
+SlashCmdList = {}
+table.getn = table.getn or function(t) return #t end
+function getglobal(name) return _G[name] end
+function hooksecurefunc(name, func)
+    local old = _G[name]
+    _G[name] = function(...) old(...) func(...) end
+end
+for _, name in ipairs({ "UnitFrame_Update", "UnitFrame_OnEvent", "QuestLog_UpdateQuestDetails", "DropItemOnUnit" }) do
+    _G[name] = any
+end
+function GetTime() return now end
+function UnitName(unit) return units[unit] and units[unit].name end
+function UnitExists(unit) return units[unit] and 1 end
+function UnitIsPlayer(unit) return units[unit] and units[unit].player and 1 end
+function SendAddonMessage(_, body) table.insert(sent, body) end
+function TargetByName(name) table.insert(sent, "target " .. name) end
+
+local function key(bag, slot) return bag .. ":" .. slot end
+function GetContainerNumSlots() return 16 end
+function GetContainerItemInfo(bag, slot)
+    local it = items[key(bag, slot)]
+    if it then return "icon", it.count, it.locked end
+end
+function GetContainerItemLink(bag, slot)
+    local it = items[key(bag, slot)]
+    return it and it.link
+end
+function CursorHasItem() return cursor and 1 end
+function GetCursorInfo()
+    if cursor then return "item", 1, cursor.link end
+end
+function ClearCursor()
+    if cursor then cursor.locked = nil end
+    cursor = nil
+end
+function PickupContainerItem(bag, slot)
+    cursor = items[key(bag, slot)]
+    cursor.locked = 1
+end
+function SplitContainerItem(bag, slot) PickupStack(bag, slot) end
+PickupStack = PickupContainerItem
+
+-- What a test does.
+function put(bag, slot, link) items[key(bag, slot)] = { count = 20, link = link } end
+function lock(bag, slot) items[key(bag, slot)].locked = 1 end
+function fire(frame, script, ...) frame.scripts[script](frame, ...) end
+function receive(body) frames.CompanionPartyBarEvents.scripts.OnEvent(nil, "CHAT_MSG_ADDON", "CompanionBar", body) end
+function gives()
+    local out = {}
+    for _, body in ipairs(sent) do
+        if string.find(body, "^Give") then table.insert(out, body) end
+    end
+    return table.concat(out, " ")
+end
