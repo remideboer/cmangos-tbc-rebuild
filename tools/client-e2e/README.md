@@ -527,6 +527,40 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
 
+### Round thirty-two, planned: a regression round after the change of the database code, with a new message and the running animation
+
+One start of the world, 27 scripts, about 57 minutes. The order is in the column `round` of `scenarios.csv`:
+
+| Subject | Tests in this order |
+|---|---|
+| The end of the chapel (9.10), first because Penitent needs a new start | `9.7` |
+| Running and walking, with a picture while the character moves (6.521, by eye); `CalmPace.WalkSpeed` is 4.5 | `6.497`, `6.462`, and `6.498` with a thief of its own, near the end |
+| Trainers and XP of a Hero, and the Hero after a new login | `4.6`, `4.7`, `4.8`, `4.8-relog` |
+| Money and gear of a companion, and both after a new login | `6.505`, `6.503`, `6.514` |
+| The line "Traded [item] with ..." (6.508b; with the new add-on CompanionPartyBar) | `6.509` |
+| The action bars after Play and back (D-107), and after a journey to another map (D-109) | `6.522`, `6.526` |
+| Trainer of a paladin | `6.466` |
+| Own pets | `6.312`, `6.312-relog`, `6.206` |
+| Rules that come from the database: immune creatures, Forbearance | `6.22`, `6.189` |
+| Threat | `6.36`, `6.35`, `6.496` |
+| Talents and procs | `6.249`, `6.320`, `6.151-preparation`, `6.151` |
+
+A step with `moving` takes its picture 0.3 seconds, or that many, after the character leaves its place.
+
+The place of Ambler in `6.498` is new, and not tried in the client yet.
+
+`6.494` stays out: it plays Penitent too. `6.514` compares with the record before it, so nothing may come between `6.503` and `6.514`.
+
+The start, and the way back:
+
+1. The owner makes a copy of the characters database; the runner does not know the password. The first start of this build adds the
+   table `own_tables_version`. The build of 0229c982 does not look at it, so its files can go back without that copy.
+2. Copy the server files of 0229c982, `Config.wtf`, `local-mangosd.conf` and the old add-on CompanionPartyBar to
+   `target/claude/backup-round32`, then put the new files and the new add-on in place.
+3. Start both servers. `world.log` must show `Build:` with the new commit, `Navigation: loaded` and `characters ready`, and no
+   `The server does not start. Queries for game content that failed`.
+4. When one of these is missing: stop what was started, put the files of 0229c982 and the old add-on back, start those, and report the line with the error. No round then.
+
 ### After round thirty-one, 31 December on 0229c982, with a second start
 
 Of the 20 scripts 19 pass in the end, five of them after one or more other runs. `9.7` does not end: its rows 9.7, 9.8, 9.9 and 9.11 pass, and 9.10 is not decided. No new fault of

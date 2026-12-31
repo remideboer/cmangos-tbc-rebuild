@@ -83,7 +83,7 @@ characters:
 
   # The pace on foot, north of Goldshire: 94 yards of even ground to the left, and a Defias Cutpurse (level 5) 28 yards ahead, alone.
   - name: Stroller
-    tests: "6.460 6.463 6.482 6.497 6.498 6.499"
+    tests: "6.460 6.463 6.482 6.497 6.499"
     race: human
     class: warrior
     level: 10

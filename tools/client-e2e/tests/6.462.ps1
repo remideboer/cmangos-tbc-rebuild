@@ -12,10 +12,10 @@ $friend = 'Outrider'
         # The client calls a companion the pet as long as there is no own one.
         @{ Keys = @('1'); Every = 14000; Observe = @{ name = 'imp'; cond = 'petother'; unit = $friend; seconds = 40; setup = 'no imp' } }
         @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 3; seconds = 5 } }
-        @{ Keys = @('Q:10000'); Every = 60000; Observe = @{ name = 'there'; cond = 'wait'; wait = 16; seconds = 18 } }
-        @{ Keys = @('E:10000'); Every = 60000; Observe = @{ name = 'back'; cond = 'wait'; wait = 16; seconds = 18 } }
+        @{ Keys = @('Q:10000'); Every = 60000; Observe = @{ name = 'there'; cond = 'wait'; moving = 4; wait = 16; seconds = 18 } }
+        @{ Keys = @('E:10000'); Every = 60000; Observe = @{ name = 'back'; cond = 'wait'; moving = 4; wait = 16; seconds = 18 } }
     )
-    NotProven = 'The pet of a hunter: here it is the imp of a warlock'
+    NotProven = 'The pet of a hunter: here it is the imp of a warlock', 'How the running looks (6.521): see the pictures of there and back'
     Judge = {
         $friend = 'Outrider'
         $there = Step 'there'; $back = Step 'back'

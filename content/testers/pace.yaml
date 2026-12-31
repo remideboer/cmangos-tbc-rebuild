@@ -1,0 +1,13 @@
+# The pace on foot, for the character that no longer fits in deviations.yaml. Login tester35, same password as tester.
+account: tester35
+characters:
+  # As Stroller of deviations.yaml, 84 yards further on with a thief of its own: the lab brings a dead one back only after 72 minutes.
+  - name: Ambler
+    tests: "6.498"
+    race: human
+    class: warrior
+    level: 10
+    at: {map: 0, x: -9300.9, y: 182.9, z: 67.0, o: 0.75}
+    zone: 12
+    items: [1194]                                         # Bastard Sword
+    bar: [6603]                                           # Attack

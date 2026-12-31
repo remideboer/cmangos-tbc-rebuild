@@ -1,4 +1,4 @@
-# Items dropped on a companion: docs/features/give-to-companion.md. Login tester38, same password as tester.
+# Items dropped on a companion: docs/features/give-to-companion.md, and the action bar after Play. Login tester38, same password as tester.
 account: tester38
 characters:
   # Theramore: the dummies strike nobody and nobody else joins.
@@ -31,3 +31,33 @@ characters:
     zone: 15
     items: [{id: 6265, count: 20}]                        # Soul Shard
     bar: [686]                                            # Shadow Bolt, rank 1
+
+  # Two bars that differ: six spells against two, and none of one is on the other. Both on level 9, with the first ranks.
+  - name: Playactor
+    tests: "6.522"
+    race: human
+    class: warlock
+    level: 9
+    near: {npc: 4952, distance: 6}
+    zone: 15
+    bar: [686, 687, 348, 172, 702, 1454]                  # Shadow Bolt, Demon Skin, Immolate, Corruption, Curse of Weakness, Life Tap
+
+  - name: Understudy
+    tests: "companion of 6.522"
+    race: human
+    class: mage
+    level: 9
+    near: {npc: 4952, distance: 10}
+    zone: 15
+    bar: [133, 116]                                       # Fireball, Frostbolt; the test puts Arcane Intellect on 5 and 9
+
+  # Moves two buttons and goes to Northshire with the stone.
+  - name: Rearranger
+    tests: "6.526"
+    race: human
+    class: warlock
+    level: 9
+    near: {npc: 4952, distance: 6}
+    zone: 15
+    items: [6948]                                         # Hearthstone
+    bar: [686, 687, 348, 172, 702, 1454]                  # as Playactor

@@ -4,7 +4,7 @@ account: tester37
 characters:
   # Beside Brother Danil, who buys and sells, Northshire. Summons Rucksack.
   - name: Provider
-    tests: "6.502 - 6.505, 6.507"
+    tests: "6.502 - 6.505, 6.507, 6.514"
     race: human
     class: warrior
     level: 60
@@ -17,7 +17,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Rucksack
-    tests: "companion of 6.502 - 6.505"
+    tests: "companion of 6.502 - 6.505, 6.514"
     race: human
     class: paladin
     level: 25

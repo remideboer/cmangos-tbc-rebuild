@@ -5323,8 +5323,8 @@ ExpectFail 'comes back' (Verdict ($good -replace 'You 824 ', 'You 2324 ')) 'it c
 # --- 6.509 items dropped on a companion
 $test = '6.509'
 $good = @('0.00|ready|Almsgiver', '0.10|items|used=15;made=5', '0.10|cursor|on=0') + (Met 'load' 0.1 14) + (Met 'summon' 14.1 16) + (Met 'here' 16.1 21) +
-    '21.10|cursor|on=1' + '22.00|pressed|what=give 22829 portrait1;done=1' + '22.10|cursor|on=0' + '22.40|items|used=15;made=3' + (Met 'part' 21.1 26) + (Met 'friend' 26.1 27) +
-    '27.10|cursor|on=1' + '28.00|pressed|what=give 8952 target;done=1' + '28.10|cursor|on=0' + '28.40|items|used=0;made=3' + (Met 'whole' 27.1 32) + '32.10|done|hits=0'
+    '21.10|cursor|on=1' + '22.00|pressed|what=give 22829 portrait1;done=1' + '22.10|cursor|on=0' + '22.40|items|used=15;made=3' + '22.45|traded|link=1;text=Traded [Super Healing Potion]x2 with Haversack.' + (Met 'part' 21.1 26) + (Met 'friend' 26.1 27) +
+    '27.10|cursor|on=1' + '28.00|pressed|what=give 8952 target;done=1' + '28.10|cursor|on=0' + '28.40|items|used=0;made=3' + '28.45|traded|link=1;text=Traded [Roasted Quail]x15 with Haversack.' + (Met 'whole' 27.1 32) + '32.10|done|hits=0'
 $goods = "goods step=2 at=1 who=Haversack/9`ngoods step=3 at=2 who=Haversack/10`ngoods step=5 at=3 who=Haversack/11"
 Expect 'PASS' (Verdict $good 20 $goods) 'good record'
 ExpectFail 'two of the five' (Verdict ($good -replace 'made=3', 'made=0') 20 $goods) 'the whole stack went'
@@ -5333,6 +5333,10 @@ Expect 'INCONCLUSIVE' (Verdict $good 20 ($goods -replace '/11', '/10')) 'the res
 ExpectFail 'and Haversack has it' (Verdict ($good -replace 'used=15', 'used=20') 20 ($goods -replace '/11', '/10')) 'a whole stack that comes nowhere'
 ExpectFail 'target frame' (Verdict ($good -replace 'used=0;', 'used=15;') 20 ($goods -replace '/11', '/10')) 'the food stays'
 ExpectFail 'has them' (Verdict $good 20 ($goods -replace '/1[01]', '/9')) 'gone here and not there'
+ExpectFail 'two potions' (Verdict (Without $good '22.45*') 20 $goods) 'the chat is silent, as in 0229c982'
+ExpectFail 'two potions' (Verdict ($good -replace 'x2 with', ' with') 20 $goods) 'without the number'
+ExpectFail 'two potions' (Verdict ($good -replace '22.45\|traded\|link=1', '22.45|traded|link=0') 20 $goods) 'a name that cannot be clicked'
+ExpectFail 'all the food' (Verdict ($good + '29.00|traded|link=1;text=Traded [Roasted Quail]x15 with Haversack.') 20 $goods) 'twice in the chat'
 ExpectFail 'cursor' (Verdict ($good -replace '28.10\|cursor\|on=0', '28.10|cursor|on=1') 20 $goods) 'it hangs on the cursor'
 ExpectSetup 'add-on' (Verdict ($good -replace 'what=give 22829 portrait1;done=1', 'what=give 22829 portrait1;done=0;why=not there') 20 $goods) 'no party bar'
 
@@ -5406,6 +5410,48 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'sells' (Verdict (Without $good '20.10*')) 'nothing is sold'
 ExpectFail '26 silver' (Verdict ($good -replace '26 silver 47 copper', '1 silver')) 'too little'
 ExpectFail 'My own money' (Verdict ($good + '21.00|money|copper=2647')) 'the money comes to me'
+
+# --- 6.514 a companion after a new login
+$test = '6.514'
+$good = @('0.00|ready|Provider', '0.05|previous|character=Provider;pet=Rucksack;xp=nil;petfrom=812', '0.10|pet|name=none;health=0;max=0') + (Met 'load' 0.1 14) + (Met 'summon' 14.1 15) + '15.20|pet|name=Rucksack;health=100;max=872' +
+    (Met 'here' 15.1 20) + '20.50|pocket|copper=2647;free=9' + (Met 'open' 20.1 24) + '24.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'breastplate' (Verdict ($good -replace 'max=872', 'max=812')) 'the breastplate is gone'
+Expect 'INCONCLUSIVE' (Verdict ($good -replace 'max=872', 'max=1012')) 'health that has another cause'
+ExpectFail '26 silver' (Verdict ($good -replace 'copper=2647', 'copper=0')) 'the money is gone'
+ExpectSetup 'run 6.505 and 6.503' (Verdict ($good -replace 'character=Provider', 'character=Barkeep')) 'after another test'
+ExpectSetup 'run 6.505 and 6.503' (Verdict ($good -replace 'petfrom=812', 'petfrom=nil')) 'after 6.505 only'
+ExpectSetup 'did not open' (Verdict (Without $good '20.50*')) 'no window'
+
+# --- 6.522 the action bars after Play
+$test = '6.522'
+$main = 'who=Playactor;names=1:Shadow Bolt/2:Demon Skin/3:Immolate/4:Corruption/5:Curse of Weakness/6:Life Tap'
+$mage = 'who=Understudy;names=1:Fireball/2:Frostbolt'
+$placed = "$mage/5:Arcane Intellect/9:Arcane Intellect"
+$good = @('0.00|ready|Playactor', "0.10|bars|$main") + (Met 'load' 0.1 14) + (Met 'summon' 14.1 15) + (Met 'here' 15.1 20) + "26.00|bars|$mage" + (Met 'play' 20.1 26) + (Met 'mage' 26.1 31) +
+    "31.50|bars|$placed" + (Met 'place' 31.1 33) + "39.00|bars|$main" + (Met 'return' 33.1 39) + (Met 'main' 39.1 44) + "50.00|bars|$placed" + (Met 'again' 44.1 50) + (Met 'kept' 50.1 55) + "61.00|bars|$main" + (Met 'end' 55.1 61) + (Met 'last' 61.1 66) + '66.10|done|hits=0'
+Expect 'PASS' (Verdict $good 20 'SMSG_ACTION_BUTTONS') 'good record'
+ExpectFail 'only the spells of the companion' (Verdict ($good -replace '^26.00.*', "26.00|bars|$mage/3:Immolate/4:Corruption/5:Curse of Weakness/6:Life Tap") 20 'SMSG_ACTION_BUTTONS') 'D-107: the bars keep those of the main'
+ExpectFail 'only the spells of the companion' (Verdict ($good -replace '^26.00.*', "26.00|bars|$mage/3:?") 20 'SMSG_ACTION_BUTTONS') 'an empty button that counts as filled'
+ExpectFail 'only my own spells' (Verdict ($good -replace '^39.00.*', "39.00|bars|$main/9:Arcane Intellect") 20 'SMSG_ACTION_BUTTONS') 'D-107: the way back'
+ExpectFail 'are still there' (Verdict ($good -replace '^50.00.*', "50.00|bars|$mage") 20 'SMSG_ACTION_BUTTONS') 'what was placed is gone'
+ExpectFail 'saves nothing' (Verdict $good 20 "SMSG_ACTION_BUTTONS`nCMSG_SET_ACTION_BUTTON") 'the client sends an empty button back'
+Expect 'INCONCLUSIVE' (Verdict $good 20 '') 'without packets'
+ExpectSetup 'was not placed' (Verdict (Without $good '31.50*') 20 'SMSG_ACTION_BUTTONS') 'the spell stays in the book'
+ExpectSetup 'start bar' (Verdict ($good -replace '^0.10.*', '0.10|bars|who=Playactor;names=1:Shadow Bolt') 20 'SMSG_ACTION_BUTTONS') 'another bar from the start'
+
+# --- 6.526 the action bar after a journey to another continent
+$test = '6.526'
+$old = 'who=Rearranger;names=1:Shadow Bolt/2:Demon Skin/3:Immolate/4:Corruption/5:Curse of Weakness/6:Life Tap'
+$new = 'who=Rearranger;names=1:Shadow Bolt/4:Corruption/5:Curse of Weakness/6:Life Tap/8:Demon Skin'
+$good = @('0.00|ready|Rearranger', "0.10|bars|$old") + (Met 'load' 0.1 14) + "14.50|bars|$new" + (Met 'move' 14.1 16) + (Met 'home' 16.1 32) + (Met 'arrive' 32.1 37) + '37.10|done|hits=0'
+Expect 'PASS' (Verdict $good 20 'CMSG_SET_ACTION_BUTTON') 'good record'
+ExpectFail 'in its new place' (Verdict ($good + "33.00|bars|$old/8:Demon Skin") 20 'CMSG_SET_ACTION_BUTTON') 'D-109: the bar of the login is back'
+ExpectFail 'stays away' (Verdict ($good + "33.00|bars|$old/8:Demon Skin") 20 'CMSG_SET_ACTION_BUTTON') 'D-109: and so is the one taken off'
+ExpectFail 'where they were' (Verdict ($good + '33.00|bars|who=Rearranger;names=1:Shadow Bolt/8:Demon Skin') 20 'CMSG_SET_ACTION_BUTTON') 'others are lost'
+ExpectSetup 'were not moved' (Verdict (Without $good '14.50*') 20 'SMSG_ACTION_BUTTONS') 'nothing was moved'
+$stuck = @('0.00|ready|Rearranger', "0.10|bars|$old") + (Met 'load' 0.1 14) + "14.50|bars|$new" + (Met 'move' 14.1 16) + (Late 'home' 16.1 91) + '91.10|setup|the stone did not bring me home' + '91.20|done|hits=0'
+ExpectSetup 'did not bring me home' (Verdict $stuck 20 'CMSG_SET_ACTION_BUTTON') 'the stone does not work'
 
 # --- 6.507 Well Fed for the player
 $test = '6.507'

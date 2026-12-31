@@ -10,14 +10,14 @@ $enemy = 'Defias Cutpurse'
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         @{ Keys = @('DIVIDE'); Every = 60000; Observe = @{ name = 'key'; cond = 'wait'; wait = 1; seconds = 4 } }
-        @{ Keys = @('Q:1500'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; wait = 2.8; seconds = 5 } }
+        @{ Keys = @('Q:1500'); Every = 60000; Observe = @{ name = 'walk'; cond = 'wait'; moving = $true; wait = 2.8; seconds = 5 } }
         @{ Keys = @('E:1500'); Every = 60000; Observe = @{ name = 'back'; cond = 'wait'; wait = 2.8; seconds = 5 } }
         @{ Keys = @('F9'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 90; seconds = 25; clear = 'F9'; setup = "no $enemy" } }
         @{ Keys = @('W:400', 'F7'); Every = 900; Observe = @{ name = 'pull'; cond = 'log'; kind = 'SWING_'; by = "by=$enemy"; seconds = 60; setup = 'no fight with the thief' } }
-        @{ Keys = @('Q:900'); Every = 60000; Observe = @{ name = 'fight'; cond = 'wait'; wait = 1.6; seconds = 4 } }
+        @{ Keys = @('Q:900'); Every = 60000; Observe = @{ name = 'fight'; cond = 'wait'; moving = $true; wait = 1.6; seconds = 4 } }
         @{ Keys = @('F7', 'W:150'); Every = 1200; Observe = @{ name = 'kill'; cond = 'death'; unit = $enemy; seconds = 45; setup = 'the thief lived on' } }
         @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'quiet'; seconds = 20; setup = 'the fight did not end' } }
-        @{ Keys = @('E:1500'); Every = 60000; Observe = @{ name = 'after'; cond = 'wait'; wait = 2.8; seconds = 5 } }
+        @{ Keys = @('E:1500'); Every = 60000; Observe = @{ name = 'after'; cond = 'wait'; moving = $true; wait = 2.8; seconds = 5 } }
     )
     NotProven = 'How it looks: see the pictures', 'The change with the key down, unless the fight began during a step'
     Problem = {

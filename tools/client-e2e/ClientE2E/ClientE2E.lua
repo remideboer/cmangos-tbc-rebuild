@@ -13,6 +13,7 @@ local LOGOUT = 12    -- seconds after the end; meanwhile the server may refuse b
 local lines, history, seen, facts = {}, {}, {}, {}
 local started, ending, index, step, since
 local owed, pictured, closed = 0, 0, false
+local place, moved -- in a step with "moving": where it began, and since when the character is on the way
 local shut = false
 local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
@@ -569,10 +570,24 @@ local conditions = {
 -- For Windows.lua.
 ClientE2E = { event = event, conditions = conditions }
 
+-- What stands on the action bars, page after page: "1:Fireball". A button that is there but draws nothing is "?".
+local function bars()
+    local list = {}
+    for slot = 1, 120 do
+        if HasAction(slot) then
+            local kind, id, book = GetActionInfo(slot)
+            local name = kind == "spell" and GetSpellName(id, book or "spell") or kind
+            list[#list + 1] = slot .. ":" .. (GetActionTexture(slot) and tostring(name) or "?")
+        end
+    end
+    return table.concat(list, "/")
+end
+
 local function begin(now)
     index = index + 1
     step, since, seen, kicked, avoided, calm = plan.steps[index], now, {}, false, false, nil
     lowest = percent("target") > 0 and percent("target") or 100
+    place, moved = nil, nil
     if step then note("step", step.name) end
 end
 
@@ -720,7 +735,13 @@ local function sample(now)
         fact("kept", "all=" .. ClientE2EResult.kept)
     end
     if watch.stats then fact("stats", string.format("stamina=%d;spirit=%d", (select(2, UnitStat("player", 3))), (select(2, UnitStat("player", 5))))) end
+    if watch.bars then fact("bars", string.format("who=%s;names=%s", tostring(UnitName("player")), bars())) end
     if watch.money then fact("money", "copper=" .. GetMoney()) end
+    -- What the window for a trade with a companion says of it. The add-on remembers the last one over a logout: only while it is open.
+    if watch.pocket and CompanionPartyBarTradeFrame and CompanionPartyBarTradeFrame:IsVisible() then
+        local copper, free = string.match(CompanionPartyBarDB.lastTradeUi or "", "^TradeUI;(%d+);(%d+)$")
+        fact("pocket", string.format("copper=%s;free=%s", copper or "none", free or "none"))
+    end
     -- 0 mana, 1 rage, 3 energy.
     -- A test in which the player dies: that is no setup problem then.
     if watch.life then
@@ -769,6 +790,8 @@ local function sample(now)
     if watch.pet then
         -- Until the server has told the name, and while the player leaves, the client says "Unknown".
         if UnitExists("pet") and UnitName("pet") ~= UNKNOWNOBJECT then ClientE2EResult.pet = UnitName("pet") end
+        -- The first one: a test after a new login compares with what the pet or companion had before it put something on.
+        if UnitExists("pet") and UnitHealthMax("pet") > 1 then ClientE2EResult.petfrom = ClientE2EResult.petfrom or UnitHealthMax("pet") end
         fact("pet", string.format("name=%s;health=%d;max=%d", UnitName("pet") or "none", percent("pet"), UnitExists("pet") and UnitHealthMax("pet") or 0))
     end
     -- The tips for new players: how many the client wanted to show since the login, and what it says of the setting.
@@ -1104,9 +1127,17 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s;mail=%s", tostring(previous.character), tostring(previous.stance),
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s;mail=%s;petfrom=%s", tostring(previous.character), tostring(previous.stance),
                 tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
-                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp), tostring(previous.mail)))
+                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp), tostring(previous.mail), tostring(previous.petfrom)))
+        end
+        -- A line that an add-on writes in the chat comes without an event. A link would break the record: only its name, and that it is one.
+        if plan.watch.traded then
+            hooksecurefunc(DEFAULT_CHAT_FRAME, "AddMessage", function(_, text)
+                if not string.find(tostring(text), "^Traded ") then return end
+                local plain = string.gsub(string.gsub(string.gsub(text, "|c%x%x%x%x%x%x%x%x", ""), "|r", ""), "|H.-|h(.-)|h", "%1")
+                event("traded", string.format("link=%d;text=%s", flag(string.find(text, "|Hitem:", 1, true)), plain))
+            end)
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
@@ -1187,13 +1218,25 @@ events:SetScript("OnEvent", function(_, name, ...)
         combat(kind, source, sourceName, target, targetName, select(9, ...))
     end
 end)
+-- A picture shows the way of walking only while the character moves: a step with "moving" takes it 0.3 seconds, or that many, after it leaves its
+-- place, and keeps the picture of the step before it back for that.
+local function still(now)
+    if not step or not step.moving then return false end
+    local x, y = GetPlayerMapPosition("player")
+    place = place or { x = x, y = y }
+    if not moved and (x ~= place.x or y ~= place.y) then moved = now end
+    return not moved or now - moved < (type(step.moving) == "number" and step.moving or 0.3)
+end
+
 events:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
     if not started or elapsed < 0.05 then return end
     elapsed = 0
     local now = GetTime()
-    if owed > 0 and now - pictured >= PICTURE then
+    local early = still(now)
+    if owed > 0 and not early and now - pictured >= PICTURE then
         owed, pictured = owed - 1, now
+        if moved then note("pictured", step.name) end
         Screenshot()
     elseif ending and not closed and now - pictured >= PICTURE then
         -- Another kind of file, because an early end must not look like the next step. The runner puts Config.wtf back.

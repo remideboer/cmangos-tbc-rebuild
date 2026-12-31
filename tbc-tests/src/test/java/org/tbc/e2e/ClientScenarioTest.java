@@ -286,7 +286,8 @@ class ClientScenarioTest {
             Spawn target = nearestSpawn(row);
             if (target != null) {
                 if (backAt.getOrDefault(target.guid(), 0) > now) {
-                    problems.add(row.test() + ": " + String.join(" or ", row.target()) + " is dead since " + killer.get(target.guid()));
+                    problems.add(row.test() + ": " + String.join(" or ", row.target()) + " is dead since " + killer.get(target.guid())
+                            + " and comes back " + (backAt.get(target.guid()) - now) + " seconds too late");
                 }
                 if (row.kills()) {
                     backAt.put(target.guid(), now + row.seconds() + target.respawnMaxSecs());

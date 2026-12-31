@@ -9,7 +9,7 @@ $bar = { param($text) "/run SendAddonMessage('CompanionBar','$text','WHISPER',Un
     Goods = $true
     Helpers = @{ F2 = '/say .companion summon Rucksack'; F3 = (& $bar 'Trade;1'); F4 = '/run ClientE2E_Give(2153, "trade")'; F5 = '/run ClientE2E_Press("CompanionPartyBarTradeAccept")'
         F6 = '/run ClientE2E_Give(2870, "trade")'; F7 = (& $bar 'WearUpgrades;1') }
-    Watch = @{ items = @{ used = 2153; made = 2870 }; cursor = $true; chat = $true }
+    Watch = @{ items = @{ used = 2153; made = 2870 }; cursor = $true; chat = $true; pet = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }

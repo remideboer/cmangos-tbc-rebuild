@@ -3015,7 +3015,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.498 @auto
     Scenario: Het vinkje in het spel
-      Gegeven "Stroller" op tester31 staat ten noorden van Goldshire op lopen
+      Gegeven "Ambler" op tester35 staat ten noorden van Goldshire op lopen
       Als ik bij Interface Options, AddOns, "Run in Combat" het vinkje uitzet en een vijand aanval
       Dan blijf ik lopen
       Als ik het vinkje weer aanzet, W ingedrukt houd en zo een vijand tegenkom
@@ -3225,6 +3225,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is het voedsel uit mijn rugzak verdwenen en ligt het bij Haversack
       Als ik met Shift en een klik twee Super Healing Potions afsplits en die op het portret loslaat
       Dan houd ik er drie over en heeft Haversack er twee
+      En meldt de chat bij allebei een keer wat Haversack heeft gekregen, met een item waarop ik kan klikken
 
     @TC-6.510 @auto
     Scenario: Een companion met volle tassen weigert
@@ -3292,6 +3293,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan lees ik "Rucksack sells 12 gray items for 26 silver 47 copper."
       En is mijn eigen geld gelijk gebleven
 
+    @TC-6.514 @auto @companion
+    Scenario: Een companion houdt zijn geld en zijn gear na opnieuw inloggen
+      Gegeven "Rucksack", de companion van "Provider" op tester37, heeft zijn grijze voorwerpen verkocht en het Shining Silver Breastplate aangetrokken
+      Als ik opnieuw inlog, Rucksack oproep en het ruilvenster open
+      Dan heeft Rucksack 60 health meer dan voordat hij het borststuk aantrok
+      En heeft hij nog de 26 silver en 47 copper van zijn verkoop
+
     @TC-6.506 @handmatig @companion
     Scenario: Soulbound buit gaat naar wie er het meest aan heeft
       Gegeven een eigen personage met companions van andere rollen in een dungeon
@@ -3304,3 +3312,23 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven personage "Provider" op tester37 heeft Spicy Crawdad
       Als ik die eet en tien seconden blijf zitten
       Dan heb ik Well Fed, met 30 stamina en 20 spirit, voor een mens 22
+
+  Regel: Wisselen van personage met Play laat alles van het nieuwe personage zien
+
+    @TC-6.522 @auto @companion
+    Scenario: De action bar wisselt mee met het personage
+      Gegeven "Playactor" op tester38 heeft zes spells op de action bar en companion "Understudy" heeft er twee andere
+      Als ik in het menu van zijn portret Play kies
+      Dan staan de twee spells van Understudy op de action bar en geen enkele van Playactor
+      Als ik Arcane Intellect op twee lege knoppen zet en terugwissel
+      Dan staan de zes spells van Playactor op dezelfde knoppen en geen enkele van Understudy
+      Als ik nog een keer naar Understudy wissel
+      Dan staat Arcane Intellect nog op die twee knoppen
+
+    @TC-6.526 @auto
+    Scenario: Een verplaatste knop blijft staan na een reis naar een andere map
+      Gegeven "Rearranger" op tester38 staat in Theramore en heeft zes spells op de action bar
+      Als ik Demon Skin van knop 2 naar knop 8 verplaats en Immolate van knop 3 haal
+      En ik met de Hearthstone naar Northshire ga
+      Dan staat Demon Skin nog op knop 8 en niet op knop 2
+      En knop 3 is nog leeg

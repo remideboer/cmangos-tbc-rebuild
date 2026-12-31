@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 417 | 287 | 0 | 0 | 1 | 129 |
+| Overig werk zonder eigen testpersonage | 420 | 288 | 0 | 1 | 1 | 130 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 615 | 422 | 0 | 0 | 4 | 189 |
+| **Totaal** | 618 | 423 | 0 | 1 | 4 | 190 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1300,7 +1300,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ✅ pass | 0229c98 | Slepen met de muis naar een companion werkt | Met de hand gedaan en gemeld door Rémi. Welke stappen precies is niet doorgegeven |
 | TC-6.508b | De chat meldt wat een companion heeft gekregen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ✅ pass | 0229c98 | Twee van de vijf potions en daarna de hele stapel van 20 gaan weg en zitten in de tassen van Haversack | De eerste keer onbeslist: na 6.511 kwam het eten bij de vijf stuks die daar al lagen, en de wereld telt alleen stapels |
 | TC-6.510 | Een companion met volle tassen weigert | automatisch | ✅ pass | 0229c98 | Packmule zegt op het portret en op het doelframe een keer "No room in my bags for that." en ik houd het eten | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
@@ -1321,8 +1321,16 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 0229c98 | Rucksack trekt de Polished Scale Vest aan | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle nam een halve seconde van de volgende stap mee |
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 0229c98 | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
+| TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
+
+**Wisselen van personage met Play laat alles van het nieuwe personage zien**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.522 | De action bar wisselt mee met het personage | automatisch | 🔁 fail, hersteld, hertest nodig | 0229c98 | Na wisselen naar een companion en ook terug blijven de spells van het vorige personage op de action bar staan | Gezien en gemeld door Rémi. D-107. D-107: hersteld in `73dde14c` |
+| TC-6.526 | Een verplaatste knop blijft staan na een reis naar een andere map | automatisch | ⬜ niet uitgevoerd |  |  | D-109: hersteld in `763a1094` |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1475,6 +1483,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
 | D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | bevestigd in de client |
 | D-103 | TC-6.513 | Op een nieuwe wereld (core-update s2485 of later, zoals een nieuwe Docker-wereld) leest de server geen enkele rij van gameobject_template: de kolom castBarCaption heet daar OpeningText. Kisten, ertsaders, deuren en brievenbussen hebben dan geen naam en doen niets. Gevonden bij het nalopen van mislukte queries, zonder client; de wereld van de laptop (s2477) heeft er geen last van | fd6a9662 | 02d25f48 | hersteld, nog niet bevestigd |
+| D-107 | TC-6.522 | Na het wisselen van de main naar een companion met Play blijven de spells van het vorige personage op de action bar staan, en bij het terugwisselen ook. Gezien en gemeld door Rémi. Oorzaak, gelezen in Wow.exe (005ef060): in SMSG_ACTION_BUTTONS slaat de client een 0 en een onbekende spell over en houdt zijn eigen knop. Alleen het karakterscherm maakt de balk leeg, en dat zit niet tussen Play en de nieuwe wereld. De server stuurt daar nu voor elke lege knop een macro die niet bestaat (LoginBurst) | 0229c982 | 73dde14c | hersteld, nog niet bevestigd |
+| D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
@@ -2302,3 +2312,5 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-9.10 | 2026-12-31 | 0229c98 | automatisch | 1 | ❔ onbeslist | Whitemane kwam tot 15 procent en genas zichzelf weer | Alleen Verger raakte haar: het altaar stond tussen de paladin en haar. Het script loopt er nu omheen, wat nog niet in de client is geprobeerd. In de opname van 9.7 | 20261231-105231-9.7-1 |
 | TC-6.501 | 2026-12-31 | 0229c98 | automatisch | 2 | ✅ pass | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet | 20261231-115325-6.501-1 |
 | TC-6.496 | 2026-12-31 | 0229c98 | automatisch | 4 | ✅ pass | Fade neemt alle 206 dreiging weg, minder dan 1500, en na tien seconden is die terug: 1030, precies de schade tot dan | Drie keer onbeslist: het script vroeg niet naar de schade van Shadow Word: Pain, en de dummy ging tien seconden na de laatste klap in rust. De vierde keer eerst fail: de controle vergat de klap na Fade; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft | 20261231-115716-6.496-1 |
+| TC-6.508 | 2026-12-31 | 0229c98 | handmatig | 1 | ✅ pass | Slepen met de muis naar een companion werkt | Met de hand gedaan en gemeld door Rémi. Welke stappen precies is niet doorgegeven |  |
+| TC-6.522 | 2026-12-31 | 0229c98 | handmatig | 1 | ❌ fail | Na wisselen naar een companion en ook terug blijven de spells van het vorige personage op de action bar staan | Gezien en gemeld door Rémi. D-107 |  |
