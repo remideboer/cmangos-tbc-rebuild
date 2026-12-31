@@ -51,7 +51,9 @@ class CharacterDataLossTest {
 
     @AfterEach
     void close() {
-        chars.close();
+        if (chars != null) { // null without a mysqld, where the test is skipped
+            chars.close();
+        }
     }
 
     private void restart() {

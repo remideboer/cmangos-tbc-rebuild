@@ -48,8 +48,11 @@ class SavedRowsTest {
 
     @AfterEach
     void close() {
-        lean.close();
-        full.close();
+        for (DbPool pool : new DbPool[] {lean, full}) {
+            if (pool != null) { // null without a mysqld, where the test is skipped
+                pool.close();
+            }
+        }
     }
 
     DbPool database(String name) throws Exception {
