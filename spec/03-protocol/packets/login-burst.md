@@ -163,6 +163,8 @@ Always **132** `uint32` (`MAX_ACTION_BUTTONS`). Missing button → `0`.
 
 Packed: `action` in low 24 bits, `ActionButtonType` in high 8 bits (`0` spell, `0x40` macro, `0x80` item). From `playercreateinfo_action` / `character_action`.
 
+The 8606 client copies these buttons to its bars when the own character appears (`005ef060`), and skips a `0` and a spell that is not in `SMSG_INITIAL_SPELLS`. After the character screen the bars are empty, so nothing shows. After **Play** on a companion (`SMSG_NEW_WORLD`, no character screen) the bars still hold the other character. For that entry only, the server sends `0x4FFFFFFF` for each button that the client would skip: a macro that does not exist, which the client draws as empty. The saved button stays as it is.
+
 #### 10h. `SMSG_INITIALIZE_FACTIONS` (`0x122`)
 
 | Field | Type |

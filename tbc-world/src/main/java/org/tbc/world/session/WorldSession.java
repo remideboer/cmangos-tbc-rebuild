@@ -345,10 +345,10 @@ public final class WorldSession {
         }
         if (identityTransferSummonFormer != null) {
             String former = identityTransferSummonFormer;
-            identityTransferSummonFormer = null;
             player.teleportPending = false;
             ChatHandler.publishName(this, player);
             enterWorld(world, player);
+            identityTransferSummonFormer = null;
             org.tbc.world.companion.CompanionIdentityTransfer.summonFormer(world, player, former);
             return;
         }

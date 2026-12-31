@@ -30,6 +30,8 @@ public class CompanionSwapLabSteps {
     private long warrior;
     private long mage;
     private long warriorItem;
+    /** Entered through the loading screen of Play, not through the character screen. */
+    private boolean playedOn;
     private long pet;
     private byte[] companionPose;
     private float berylX;
@@ -224,6 +226,7 @@ public class CompanionSwapLabSteps {
 
     @When("the client acknowledges the worldport")
     public void acknowledgeWorldport() {
+        playedOn = true;
         client.clear();
         client.worldportAck(world);
     }
@@ -393,8 +396,10 @@ public class CompanionSwapLabSteps {
         assertModel(7, 8, 1, 1564);
         byte[] bar = client.payload(Opcodes.SMSG_ACTION_BUTTONS);
         assertEquals(132 * Integer.BYTES, bar.length);
+        // D-107: without a character screen the client keeps its own button for a 0, so an empty one is a missing macro.
+        int empty = playedOn ? 0x4FFFFFFF : 0;
         for (int i = 0; i < 12; i++) {
-            assertEquals(i == 5 ? SpellEngine.FIREBALL : 0, WowClientDouble.u32le(bar, i * Integer.BYTES),
+            assertEquals(i == 5 ? SpellEngine.FIREBALL : empty, WowClientDouble.u32le(bar, i * Integer.BYTES),
                     "main bar slot " + (i + 1));
         }
     }

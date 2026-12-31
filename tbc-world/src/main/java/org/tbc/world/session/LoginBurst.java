@@ -57,7 +57,20 @@ public final class LoginBurst {
             Opcodes.SMSG_LFG_DISABLED
     };
 
+    /** The kind of a button: 0 is a spell, 0x4 a macro, 0x8 an item. */
+    private static final int BUTTON_KIND = 0xF0000000;
+    /** A macro with an id that the client never gives out: it draws an empty button, and a drag onto it works. */
+    private static final int EMPTIED_BUTTON = 0x4FFFFFFF;
+
     private LoginBurst() {}
+
+    /**
+     * The client leaves its own button in place for a 0 and for a spell that the character does not know. After the
+     * character screen its bars are empty, but after a change to a companion they still hold the other character.
+     */
+    private static boolean skippedByClient(int button, Collection<Integer> known) {
+        return (button & BUTTON_KIND) == 0 && !known.contains(button);
+    }
 
     public static List<Integer> send(WorldSession s, Player p, World world) {
         long metric = org.tbc.world.world.TickMetrics.begin();
@@ -151,7 +164,7 @@ public final class LoginBurst {
         sent.add(Opcodes.SMSG_SEND_UNLEARN_SPELLS);
         WowBuffer ab = new WowBuffer(132 * 4);
         for (int b : p.actionButtons) {
-            ab.putU32(b);
+            ab.putU32(s.identityTransferPending() && skippedByClient(b, book) ? EMPTIED_BUTTON : b);
         }
         s.send(Opcodes.SMSG_ACTION_BUTTONS, ab.array());
         sent.add(Opcodes.SMSG_ACTION_BUTTONS);
