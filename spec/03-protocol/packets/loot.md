@@ -73,7 +73,7 @@ Empty. Solo: add `gold` to the player (no `SMSG_LOOT_MONEY_NOTIFY`). Group share
 | guid | uint64 |
 | unk | uint8 | `1` |
 
-After full loot, creature corpse may become skinnable (`skinning_loot_template`). No extra CMSG: status `LOOTED` + `SkinningLootId` → `UNIT_FLAG_SKINNABLE`. Spell effect 95 builds loot `LOOT_SKINNING` with `clientLootType = PICKPOCKETING (2)`, same `SMSG_LOOT_RESPONSE`. Full skin → `SKINNED` (corpse despawn); release mid-skin → `SKIN_AVAILABLE`.
+After full loot, creature corpse may become skinnable (`skinning_loot_template`). No extra CMSG: status `LOOTED` + `SkinningLootId` → `UNIT_FLAG_SKINNABLE`. Spell effect 95 builds loot `LOOT_SKINNING` with `clientLootType = PICKPOCKETING (2)`, same `SMSG_LOOT_RESPONSE`, sent after `SMSG_SPELL_GO`: the client closes an open loot window when its own cast ends. Full skin → `SKINNED` (corpse despawn); release mid-skin → `SKIN_AVAILABLE`.
 
 ## Master loot give
 

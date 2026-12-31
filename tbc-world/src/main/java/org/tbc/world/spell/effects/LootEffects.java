@@ -127,7 +127,7 @@ public final class LootEffects {
      * UpdateGatherSkill once when loot is first opened (skill known).
      */
     public static void skinning(SpellEngine e, Unit caster, Unit target) {
-        Skinning.open(e, caster, target, e.objectMgr(), e.wiring().gatherSkillRoll(), e.effectPackets());
+        Skinning.open(caster, target, e.objectMgr(), e.wiring().gatherSkillRoll());
     }
 
     /**

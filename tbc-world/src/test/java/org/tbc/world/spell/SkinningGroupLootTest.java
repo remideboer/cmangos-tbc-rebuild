@@ -30,11 +30,10 @@ class SkinningGroupLootTest {
         Creature boar = new Creature();
         boar.guid = 11;
         boar.entry = 113;
-        SpellEngine engine = new SpellEngine();
         for (int i = 0; i < 40; i++) {
             boar.setInt(UpdateFields.UNIT_FIELD_FLAGS, Unit.UNIT_FLAG_SKINNABLE);
             boar.skinned = false;
-            Skinning.open(engine, skinner, boar, objects, () -> 1, (op, payload) -> {});
+            Skinning.open(skinner, boar, objects, () -> 1);
             assertEquals(1, boar.lootItems.size());
             int item = boar.lootItems.get(0).itemId();
             assertTrue(item == LIGHT_LEATHER || item == RUINED_SCRAPS);

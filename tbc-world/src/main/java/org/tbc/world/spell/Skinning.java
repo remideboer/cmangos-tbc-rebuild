@@ -39,8 +39,8 @@ public final class Skinning {
         return Math.max(0, skill < 100 ? (c.level - 10) * 10 : c.level * 5);
     }
 
-    public static void open(SpellEngine engine, Unit caster, Unit target, ObjectMgr objects,
-                     IntSupplier gatherRoll, BiConsumer<Integer, byte[]> send) {
+    /** The hide comes off. {@link #show} opens the window, once the cast is over. */
+    public static void open(Unit caster, Unit target, ObjectMgr objects, IntSupplier gatherRoll) {
         if (!(caster instanceof Player p) || !(target instanceof Creature c)) {
             return;
         }
@@ -59,7 +59,14 @@ public final class Skinning {
         fill(objects, p, c);
         p.lootWindows.showSkinningLoot(c.guid);
         p.lootGuid = c.guid;
-        if (send != null) {
+    }
+
+    /**
+     * The loot window of the hide. It must come after SMSG_SPELL_GO, as in CMaNGOS Spell::cast: that packet ends the
+     * cast animation in the client, and the client closes an open loot window with it (Wow.exe 0x617a30).
+     */
+    static void show(Player p, Creature c, BiConsumer<Integer, byte[]> send) {
+        if (c != null && c.skinned && p.lootGuid == c.guid) {
             send.accept(Opcodes.SMSG_LOOT_RESPONSE, encode(c));
         }
     }

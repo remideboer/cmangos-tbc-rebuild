@@ -2535,6 +2535,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1337` — a quest item that only a companion needs goes to that companion, without waiting for a turn. (**p0_junit** `AreaLootTest`; not client-tested)
 - [x] `TP-SL34-1344` — D-115: a beast that was looted without a click, by the player or a companion, can be skinned. (**p0_junit** `SkinAfterLootTest`; not client-tested)
 - [x] `TP-SL34-1345` — D-115: anyone may skin a looted beast, also who has no part in the kill. (**p0_junit** `SkinAfterLootTest`; not client-tested)
+- [x] `TP-SL34-1349` — D-117: the window with the hide comes after `SMSG_SPELL_GO`, so the client keeps it open and the hide can be taken. (**p0_junit** `LootWindowAfterCastTest`, as all to 1351; not client-tested)
+- [x] `TP-SL34-1350` — the same holds for a herb and a vein.
+- [x] `TP-SL34-1351` — and for Disenchant and Prospecting.
 - [x] `TP-SL34-1232` — custom: when the window of a vendor opens, companions sell the gray items in their backpack and bags, each for its own money; what is worn, not gray or worth nothing stays. (**p0_junit** `CompanionJunkTest`; not client-tested)
 - [x] `TP-SL34-1233` — nothing is sold while a trade with it is open. (**p0_junit** `CompanionJunkTest`; not client-tested)
 - [x] `TP-SL34-1234` — `CompanionSellJunk.Enable = 0`: they keep them. (**p0_junit** `CompanionJunkTest`; not client-tested)
