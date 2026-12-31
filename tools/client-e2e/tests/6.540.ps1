@@ -1,0 +1,47 @@
+# 6.540 A companion that is called in a fight stands on the bar at once and takes an order, and the client refuses the add-on nothing (D-119).
+. (Join-Path $PSScriptRoot '..\talk.ps1')
+$enemy = 'Mangy Wolf'; $friend = 'Hauler'
+@{
+    Account = 'tester41'; Character = 'Flenser'; NeedsCommit = 'be1d28bd'
+    Seconds = 150
+    Patience = 30
+    Casts = $false
+    # The menu as the player opens it. Only the add-on answers a click on the portrait, and an empty place opens the list to summon instead.
+    Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = '/startattack'; F3 = '/click CompanionPartyBarPortrait1 RightButton'
+        F4 = '/run for i=1,32 do local b=getglobal("DropDownList1Button"..i) if b and b:IsVisible() and b:GetText()=="Stay" then b:Click() end end' }
+    Watch = @{ chat = $true; combat = $true; portrait = $true; menu = $true; deaths = $true }
+    Steps = @(
+        @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
+        # The wolves come by themselves. Flenser does not strike back yet, or the fight is over too soon.
+        @{ Keys = @('F9'); Every = 3000; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 40; setup = 'no wolf attacked' } }
+        @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
+        PressOnce 'F3' 'open' 1.2
+        PressOnce 'F4' 'stay' 1.2
+        PressOnce 'F3' 'again' 1.2
+        @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'over'; cond = 'quiet'; seconds = 45; setup = 'the fight did not end' } }
+        LookFor 'end' 2
+    )
+    NotProven = 'A left click on the portrait: the client has no TargetByName, so it opens the list to summon', 'The frame of an own pet that is called in a fight: CompanionPartyBarCombatTest', 'A right click with the mouse: the script uses /click'
+    Problem = {
+        $summon = Step 'summon'
+        if ($summon -and $summon.Met -and (Held 'combat' $summon.To).F.on -ne 1) { 'the fight was over before the companion came' }
+    }
+    Judge = {
+        $summon = Step 'summon'; $open = Step 'open'; $again = Step 'again'; $end = Step 'end'
+        if (!$summon -or !$summon.Met) { return }
+        $refused = @(Lines 'blocked' 'by=CompanionPartyBar;')
+        Check 'The client refuses the add-on nothing' (!$refused.Count) $(if ($refused.Count) { $refused[0].Text } else { 'none' })
+        $menu = { param($step) First @(Lines 'menu' 'on=' | Where-Object { $_.At -ge $step.From -and $_.At -le $step.To }) }
+        $inFight = { param($step) (Held 'combat' $step.To).F.on -eq 1 }
+        if (!$open) { return }
+        $first = & $menu $open
+        Check 'The companion is on the bar at once: its portrait opens its menu' $(if ($first) { $true } elseif (& $inFight $open) { $false }) $(if ($first) { $first.Text } else { 'no menu' })
+        if (!$again) { return }
+        $second = & $menu $again
+        $stays = $second -and "$($second.F.on)" -match '(^|/)Stay(/|$)'
+        Check 'It takes an order in the fight' $(if ($stays) { $true } elseif (& $inFight $again) { $false }) $(if ($second) { $second.Text } else { 'no menu' })
+        if (!$end) { return }
+        $after = (Held 'portrait' $end.To).F
+        Check 'The frame and the bar of a pet are gone after the fight' ($after.shown -eq 0 -and $after.bar -eq 0) "shown=$($after.shown);bar=$($after.bar)"
+    }
+}

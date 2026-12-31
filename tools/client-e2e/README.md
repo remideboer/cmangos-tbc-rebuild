@@ -548,6 +548,9 @@ and the client patch with Travel Pony. The results are below.
 | `6.531` | A companion called in deep water takes its elixir and eats only on land |
 | `6.430`, `6.452` | The pony under the player and under a companion (row 6.527 by the pictures) |
 
+New after round thirty-three: `6.540`. Flenser calls Hauler while wolves attack. Hauler is in the row at once and takes an order from its menu, and the client
+refuses the add-on nothing. The new watch `menu` gives what has a check mark in the open menu. Before `6.536` in one round: that moves Flenser.
+
 The new watches: `place` is what the client itself says of indoors, swimming and riding; `gains` are the lines of the chat about a skill; `quests` is
 the quest log as the player reads it, also what `CompanionPartyBar` makes of it; `news` are the yellow words in the middle of the screen. The record keeps
 the quest log and the buttons for the next login. A helper key can take an own auction back (`ClientE2E_CancelAuction`): the item comes by mail.

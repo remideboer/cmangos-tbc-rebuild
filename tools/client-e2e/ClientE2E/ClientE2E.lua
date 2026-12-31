@@ -833,6 +833,15 @@ local function sample(now)
         fact("portrait", string.format("shown=%d;name=%s;drawn=%d;bar=%d", flag(PetFrame:IsVisible()), UnitName("pet") or "none", ClientE2EDrawn or 0,
             flag(PetActionBarFrame:IsVisible())))
     end
+    -- What has a check mark in the open menu, such as that of a companion: "Follow/Defensive/DPS".
+    if watch.menu then
+        local on, i = {}, 1
+        while DropDownList1 and DropDownList1:IsVisible() and getglobal("DropDownList1Button" .. i) and getglobal("DropDownList1Button" .. i):IsShown() do
+            if getglobal("DropDownList1Button" .. i .. "Check"):IsShown() then on[#on + 1] = getglobal("DropDownList1Button" .. i):GetText() end
+            i = i + 1
+        end
+        fact("menu", i == 1 and "closed" or "on=" .. table.concat(on, "/"))
+    end
     -- What decides how often the own blows miss.
     if watch.aim then
         fact("aim", string.format("level=%d;target=%d;rating=%d;hand=%s", UnitLevel("player"), UnitLevel("target"), GetCombatRating(6),

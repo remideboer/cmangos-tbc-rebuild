@@ -12,7 +12,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Hauler
-    tests: "companion of 6.532 and 6.536"
+    tests: "companion of 6.532, 6.536 and 6.540"
     race: human
     class: paladin
     level: 20
@@ -22,7 +22,7 @@ characters:
 
   # Among the Mangy Wolves in the west of Elwynn. A Young Wolf has no skin in this database. Summons Hauler.
   - name: Flenser
-    tests: "6.536"
+    tests: "6.536, 6.540"
     race: human
     class: warrior
     level: 20

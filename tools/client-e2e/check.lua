@@ -287,6 +287,24 @@ do
     unit.pet = kept
 end
 
+-- 6.540: the open menu of a companion.
+do
+    local open, plain = true, getglobal
+    local function line(text, on)
+        return { IsShown = function() return true end, GetText = function() return text end }, { IsShown = function() return on end }
+    end
+    local parts = {}
+    parts.DropDownList1Button1, parts.DropDownList1Button1Check = line("Follow", nil)
+    parts.DropDownList1Button2, parts.DropDownList1Button2Check = line("Stay", 1)
+    parts.DropDownList1Button3, parts.DropDownList1Button3Check = line("Defensive", 1)
+    parts.DropDownList1Button4 = { IsShown = function() end }
+    DropDownList1 = { IsVisible = function() return open end }
+    function getglobal(name) if string.find(name, "^DropDown") then return parts[name] end return plain(name) end
+    run(plan({ { name = "look", cond = "wait", wait = 9, seconds = 19 } }, { menu = true }))
+    tick(1); assert(has("menu|on=Stay/Defensive")); open = false; tick(1); assert(has("menu|closed"))
+    getglobal, DropDownList1 = plain, nil
+end
+
 -- The empty places in the bags.
 run(plan({ { name = "wait", cond = "wait", wait = 1, seconds = 9 } }, { room = true })); bags = {}; tick(1)
 do

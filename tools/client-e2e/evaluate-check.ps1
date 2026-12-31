@@ -4290,6 +4290,19 @@ ExpectFail 'Candlemaid hands in' (Verdict $good -packets (& $say 10)) 'it keeps 
 Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
 ExpectSetup 'begin at 5/8' (Verdict ($good -replace '5/8', '0/8') -packets (& $say)) 'handed in before'
 
+$test = '6.540'
+$good = @('0.00|ready|Flenser', '0.05|combat|on=0', '0.05|portrait|shown=0;name=none;drawn=0;bar=0', '0.05|menu|closed', '1.30|combat|on=1') + (Met 'load' 0.1 14.1) + (Met 'fight' 14.2 14.3) + '14.60|chat|Companion summoned.' + '14.60|portrait|shown=0;name=Hauler;drawn=0;bar=1' +
+    (Met 'summon' 14.4 14.7) + '15.20|menu|on=Follow/Defensive/DPS' + (Met 'open' 14.8 16.8) + '17.00|menu|closed' + (Met 'stay' 16.9 18.9) + '19.20|menu|on=Stay/Defensive/DPS' + (Met 'again' 19 21) + '26.00|combat|on=0' + '26.30|portrait|shown=0;name=Hauler;drawn=0;bar=0' + (Met 'over' 21.1 27.6) + (Met 'end' 27.7 29.7) + '29.80|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good + '27.60|blocked|by=ClientE2E;call=RunMacro()')) 'the client refuses another add-on'
+ExpectFail 'refuses the add-on nothing' (Verdict ($good + '14.61|blocked|by=CompanionPartyBar;call=PetFrame:Hide()')) 'the message of D-119'
+ExpectFail 'on the bar at once' (Verdict (Without (Without $good '15.20*') '19.20*')) 'the place of the companion is still empty'
+ExpectFail 'takes an order' (Verdict ($good -replace 'on=Stay', 'on=Follow')) 'the order is lost'
+ExpectFail 'after the fight' (Verdict (Without $good '26.30*')) 'the bar of the pet stays'
+ExpectSetup 'no wolf attacked' (Verdict ($good[0..3] + (Met 'load' 0.1 14.1) + '54.00|setup|no wolf attacked' + '54.00|done|hits=0')) 'no fight'
+ExpectSetup 'over before' (Verdict ((Without $good '26.00*') + '14.40|combat|on=0')) 'the fight ended as the companion came'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '26.00*') + '19.05|combat|on=0' -replace '19.20\|menu\|on=Stay', '19.20|menu|on=Follow')) 'the second look came after the fight'
+
 $test = '6.536'
 $walk = foreach ($s in @('select', 14.1), @('look', 16), @('rest', 18), @('turn', 20), @('near', 22), @('face', 24)) { Met $s[0] $s[1] ($s[1] + 1.5) }
 $good = @('0.00|ready|Flenser', '0.10|bag|i2318=0;i2934=0') + (Met 'load' 0.1 12) + (Met 'summon' 12.1 14) + $walk + '30.00|death|Mangy Wolf' + (Met 'kill' 26 30) + '34.00|chat|Flenser loots Tough Wolf Meat.' + (Met 'looted' 30.1 37.1)

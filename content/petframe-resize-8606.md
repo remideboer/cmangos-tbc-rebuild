@@ -27,6 +27,9 @@ The instruction at "0x0055DD41" referenced memory at "0x00000030".
 - While a companion is active, replace `PetFrame_Update` so the client does not `Show` the stock portrait.
 - `PetFrame:Hide()` from the pet-bar refresh and from the half-second `OnUpdate` if the frame was shown again.
 - In combat the hide waits (`stockUpdatePending`) and runs on `PLAYER_REGEN_ENABLED`.
+- In combat the replacement does not call the stock function when that would show or hide the frame (D-119). `PetFrame` is
+  protected, and what the client calls through a replaced global counts as the AddOn's: it refused, with "Interface action
+  failed because of an AddOn". This happened when `UNIT_PET` came before the message that the companion is out.
 
 Dismiss every companion and the stock `PetFrame_Update` runs again, so a real hunter or warlock pet still gets the portrait. Companion portraits on `CompanionPartyBar` are separate frames and stay visible.
 

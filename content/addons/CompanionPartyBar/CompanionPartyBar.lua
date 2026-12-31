@@ -364,33 +364,41 @@ local function companionHasPetPlace()
     return anyCompanionActive() and not ownPetOut
 end
 
+-- In a fight the client refuses an add-on Show, Hide, SetPoint and SetAttribute on a frame with a secure template, and says
+-- "Interface action failed because of an AddOn". What needs one of those waits for PLAYER_REGEN_ENABLED.
+local function fighting()
+    return InCombatLockdown and InCombatLockdown()
+end
+
 local function keepStockPetFrameHidden()
     -- 8606 lays PetFrame out again on a window resize and crashes if the companion
     -- pet has no happiness object. Keep the stock portrait hidden while companions are out.
     if PetFrame_Update and not stockPetFrameUpdate then
         stockPetFrameUpdate = PetFrame_Update
         function PetFrame_Update()
-            if companionHasPetPlace() then
-                if PetFrame and not (InCombatLockdown and InCombatLockdown()) then
-                    PetFrame:Hide()
+            if fighting() then
+                -- The client calls this too (UNIT_PET), and by then it counts as ours, so the stock function may not show or
+                -- hide the frame either. A pet that was there already is still brought up to date.
+                if PetFrame:IsShown() and UnitIsVisible("pet") and not companionHasPetPlace() then
+                    stockPetFrameUpdate()
+                else
+                    stockUpdatePending = true
                 end
-                return
+            elseif companionHasPetPlace() then
+                PetFrame:Hide()
+            else
+                stockPetFrameUpdate()
             end
-            stockPetFrameUpdate()
         end
     end
     if not PetFrame or not companionHasPetPlace() then
-        return
-    end
-    if InCombatLockdown and InCombatLockdown() then
-        stockUpdatePending = true
         return
     end
     PetFrame:Hide()
 end
 
 local function applyStockPetBar()
-    if InCombatLockdown and InCombatLockdown() then
+    if fighting() then
         stockUpdatePending = true
         return
     end
@@ -407,6 +415,17 @@ local function applyStockPetBar()
     elseif UnitExists("pet") then
         PetActionBarFrame:Show()
     end
+end
+
+-- What the client asked of the pet frame during the fight.
+local function catchUpPetFrame()
+    if not PetFrame or not PetFrame_Update then
+        return
+    end
+    local previous = this
+    this = PetFrame
+    PetFrame_Update()
+    this = previous
 end
 
 local function defaultPosition()
@@ -1314,10 +1333,20 @@ local ACTION_BARS = {
     "MultiBarLeftButton",
 }
 
+local actionBarsPending = false
+
+-- The buttons are protected: in a fight only the picture changes, and an empty place comes or goes afterwards.
 local function refreshActionBars()
+    actionBarsPending = fighting() and true or false
     for bar = 1, table.getn(ACTION_BARS) do
         for slot = 1, 12 do
-            refreshActionButton(getglobal(ACTION_BARS[bar] .. slot))
+            local name = ACTION_BARS[bar] .. slot
+            local button, icon = getglobal(name), getglobal(name .. "Icon")
+            if not actionBarsPending then
+                refreshActionButton(button)
+            elseif button and button.action and icon then
+                icon:SetTexture(GetActionTexture(button.action))
+            end
         end
     end
 end
@@ -1520,6 +1549,10 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "PLAYER_REGEN_ENABLED" then
         if stockUpdatePending then
             applyStockPetBar()
+            catchUpPetFrame()
+        end
+        if actionBarsPending then
+            refreshActionBars()
         end
         return
     end
@@ -1548,7 +1581,7 @@ events:SetScript("OnUpdate", function(self, elapsed)
     elseif rosterIsOpen() then
         syncElapsed = 0
     end
-    if companionHasPetPlace() and not (InCombatLockdown and InCombatLockdown()) then
+    if companionHasPetPlace() and not fighting() then
         if PetActionBarFrame and PetActionBarFrame:IsShown() then
             PetActionBarFrame:Hide()
         end
