@@ -1,5 +1,6 @@
 package org.tbc.world.spell;
 
+import org.tbc.world.combat.AttackEnd;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
@@ -29,9 +30,9 @@ public final class CreatureCharm {
         flag(target, false);
         charmer.threatManager.modifyThreatPercent(target, FORGET);
         if (target instanceof Player p) {
-            p.victim = 0;
-            p.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0L);
             p.charms.updateClientControl(p, false);
+            AttackEnd.force(p, charmer.messageToSet);
+            p.setGuid(UpdateFields.UNIT_FIELD_TARGET, 0L);
         }
     }
 
@@ -43,6 +44,7 @@ public final class CreatureCharm {
         target.restoreOriginalFaction();
         flag(target, target instanceof Player || target instanceof Creature c && c.playerControlledPet);
         if (target instanceof Player p) {
+            AttackEnd.force(p, null);
             p.charms.updateClientControl(p, true);
         }
     }

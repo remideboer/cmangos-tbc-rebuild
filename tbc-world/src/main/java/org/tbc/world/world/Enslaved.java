@@ -1,5 +1,6 @@
 package org.tbc.world.world;
 
+import org.tbc.world.combat.AttackEnd;
 import org.tbc.world.combat.CombatPackets;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Pet;
@@ -52,6 +53,7 @@ final class Enslaved {
         CrowdControl.release(world, map, body);
         long fought = body.victim;
         if (owner.victim == body.guid) {
+            AttackEnd.force(owner, Broadcaster.nearbyAndSelfSink(map, owner, GameMap.VISIBILITY));
             world.combat.stopAttack(owner);
         }
         NpcCastBar.stop(world, map, body);

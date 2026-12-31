@@ -29,6 +29,8 @@ Skill cap: `GetSkillMaxForLevel = level × 5`. Creatures use `GetUnitMeleeSkill 
 
 When auto-attack is on and victim is in melee range (with leeway if moving) **and** the attacker `HasInArc` the victim (`2π/3`, CMaNGOS `UpdateMeleeAttackingState`): on each mainhand/offhand timer, roll the hit table, apply damage, add threat, send `SMSG_ATTACKERSTATEUPDATE`. Bad facing: `SMSG_ATTACKSWING_BADFACING`, swingError retry **100 ms**, no damage. Height counts for the reach of a player and of whatever a player controls, as in the client. For a creature it does not in CMaNGOS (`Unit::CanReachWithMeleeAttack`), which lets it strike through a floor. Here, on purpose (D-101), nobody but the player strikes at a victim more than 3 yards plus both combat reaches higher or lower (`CREATURE_Z_ATTACK_RANGE_MELEE`), nor, from 3 yards on, through a floor (`MotionMaster.onLevelWith`). Creatures out of melee **chase** (`ChaseMovementGenerator`) and do not swing; `UpdateMeleeAttackingState` swingError retries in **100 ms** (not a full `BASEATTACKTIME`). They do not `AttackStop` merely for range — combat continues until evade / empty hostiles.
 
+When the server ends the attack of a player by itself (`Unit::AttackStop`, for instance in `TakeCharmOf`), the own client gets `SMSG_CANCEL_COMBAT` and everybody near `SMSG_ATTACKSTOP` (`combat/AttackEnd`). Without the second one the 8606 client thinks that it still attacks, and `/startattack` does nothing. Fear, Polymorph and stuns do not end the attack.
+
 Range: `ATTACK_DISTANCE` 5 yd + combat reach + `MELEE_LEEWAY` when moving. Damage: `frand(UNIT_FIELD_MINDAMAGE, UNIT_FIELD_MAXDAMAGE)` (offhand/ranged fields for those attacks).
 
 Armor (`Player::UpdateArmor`) counts two for each point of agility, buffs and curses included.

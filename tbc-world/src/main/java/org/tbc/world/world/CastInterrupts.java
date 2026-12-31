@@ -4,7 +4,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.spell.CastInterrupt;
 
-/** Stops the casts of players who were stunned, feared, confused or killed since the last tick. */
+/** Stops the casts of players who were stunned, feared, confused, charmed or killed since the last tick. */
 final class CastInterrupts {
     private CastInterrupts() {
     }

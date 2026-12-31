@@ -11,9 +11,9 @@ public final class CastInterrupt {
     private CastInterrupt() {
     }
 
-    /** SetStunned, SetFleeing, SetConfused and death stop every spell of the caster. */
+    /** SetStunned, SetFleeing, SetConfused, TakeCharmOf and death stop every spell of the caster. */
     public static boolean unable(Player p) {
-        return !p.alive() || (p.getInt(UpdateFields.UNIT_FIELD_FLAGS) & NO_CONTROL) != 0;
+        return !p.alive() || CreatureCharm.charmed(p) || (p.getInt(UpdateFields.UNIT_FIELD_FLAGS) & NO_CONTROL) != 0;
     }
 
     /** Cast bar: SMSG_SPELL_FAILURE and SMSG_CAST_RESULT. Channel: MSG_CHANNEL_UPDATE 0. */
