@@ -4341,6 +4341,10 @@ ExpectFail 'come along' (Verdict $good 20 ($way -replace 'f1=Vile Familiar/-130'
 $late = (Without ($way -split "`n") 'chase step=0*') -join "`n"
 Expect 'PASS' (Verdict $good 20 $late) 'the first look is on the way'
 ExpectFail 'come along' (Verdict $good 20 ($late -replace 'f1=Vile Familiar/-130', 'f2=Vile Familiar/-130')) 'and then nobody comes along'
+# Run 20261231-104706: attacked in the last moment of the step, half a second after the last look.
+$last = ($way -replace '(?m)^(chase step=0 .* who=).*$', '$1')
+Expect 'PASS' (Verdict $good 20 $last) 'the first look with somebody is on the way'
+ExpectFail 'come along' (Verdict $good 20 ($last -replace 'f1=Vile Familiar/-130', 'f2=Vile Familiar/-130')) 'nobody at first, and then nobody comes along'
 ExpectFail 'floats or sinks' (Verdict $good 20 ($way -replace '/0\.3', '/3.1')) 'through the air down the slope'
 ExpectSetup 'no familiar came' (Verdict (@($good[0..2]) + '0.10|step|attacked' + '75.10|timeout|attacked' + '75.10|setup|no familiar came' + '75.20|done|hits=0')) 'nobody attacks'
 
@@ -5299,15 +5303,22 @@ $cases++
 
 # --- 6.496 threat after Fade
 $test = '6.496'
-$good = @('0.00|ready|Fadeaway') + (Met 'select' 0.1 14) + (Met 'pain' 14.1 18) + (Met 'worn' 18.1 39) + '39.90|chat|1. You 1236 (100%) - has aggro' + (Met 'before' 39.1 40) +
-    '41.00|cast|succeeded;spell=Fade' + (Met 'fade' 40.1 41) + '41.40|chat|1. You 0 (0%) - has aggro' + (Met 'after' 41.1 41.5) + (Met 'over' 41.6 53) +
-    '53.40|chat|1. You 1236 (100%) - has aggro' + (Met 'later' 53.1 53.5) + '53.60|done|hits=0'
+# Runs 20261231-113404 and 114642: ten seconds after the last blow or debuff a dummy goes back to rest, so Shadow Word: Pain runs on during the test.
+$tick = { param($at) "$at|log|SPELL_PERIODIC_DAMAGE;spell=Shadow Word: Pain;by=Fadeaway;to=Theramore Combat Dummy;amount=206;crit=0" }
+$good = @('0.00|ready|Fadeaway') + (Met 'select' 0.1 14) + (& $tick '17.00') + (Met 'pain' 14.1 17) + '17.40|chat|1. You 206 (100%) - has aggro' + (Met 'before' 17.1 17.5) +
+    '18.00|cast|succeeded;spell=Fade' + (Met 'fade' 17.6 18) + '18.40|chat|1. You 0 (0%) - has aggro' + (Met 'after' 18.1 18.5) + (& $tick '20.00') + (& $tick '23.00') + (& $tick '26.00') + (Met 'over' 18.6 28.9) +
+    '29.00|chat|1. You 824 (100%) - has aggro' + (& $tick '29.10') + (Met 'later' 28.9 29.2) + '29.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-Expect 'PASS' (Verdict ($good -replace 'You 1236', 'You 1736' -replace 'You 0 ', 'You 236 ')) 'more threat than Fade takes'
-ExpectFail 'Fade takes 1500' (Verdict ($good -replace 'You 0 ', 'You 1236 ')) 'Fade does nothing'
-ExpectFail 'comes back' (Verdict ($good -replace '53.40\|chat\|1. You 1236', '53.40|chat|1. You 0')) 'the threat stays away, as before D-96'
-ExpectFail 'comes back' (Verdict ($good -replace '53.40\|chat\|1. You 1236', '53.40|chat|1. You 2736')) 'it comes back twice'
-ExpectSetup 'struck in between' (Verdict ($good + '45.00|log|SPELL_PERIODIC_DAMAGE;spell=Shadow Word: Pain;by=Fadeaway;to=Theramore Combat Dummy;amount=206;crit=0')) 'the pain was not over'
+$more = $good -replace 'You 206 ', 'You 2060 ' -replace 'You 0 ', 'You 560 ' -replace 'You 824 ', 'You 8240 '
+Expect 'PASS' (Verdict $more) 'more threat than Fade takes'
+ExpectFail 'Fade takes 1500' (Verdict ($more -replace 'You 560 ', 'You 0 ')) 'it takes all of it'
+ExpectFail 'Fade takes 1500' (Verdict ($good -replace 'You 0 ', 'You 206 ')) 'Fade does nothing'
+ExpectFail 'comes back' (Verdict ($good -replace 'You 824 ', 'You 618 ')) 'the threat stays away, as before D-96'
+# Run 20261231-115716: the pain struck between Fade and the answer. HostileReference::addThreat takes no more than there is, so that blow counts from nothing.
+$struck = ($good -replace 'You 0 ', 'You 206 ' -replace 'You 824 ', 'You 1030 ') + (& $tick '18.20')
+Expect 'PASS' (Verdict $struck) 'a blow after Fade'
+ExpectFail 'Fade takes 1500' (Verdict ($struck -replace '^(18.40.*)You 206 ', '$1You 412 ')) 'a blow after Fade, and Fade did nothing'
+ExpectFail 'comes back' (Verdict ($good -replace 'You 824 ', 'You 2324 ')) 'it comes back twice'
 
 # --- 6.509 items dropped on a companion
 $test = '6.509'
@@ -5317,6 +5328,9 @@ $good = @('0.00|ready|Almsgiver', '0.10|items|used=15;made=5', '0.10|cursor|on=0
 $goods = "goods step=2 at=1 who=Haversack/9`ngoods step=3 at=2 who=Haversack/10`ngoods step=5 at=3 who=Haversack/11"
 Expect 'PASS' (Verdict $good 20 $goods) 'good record'
 ExpectFail 'two of the five' (Verdict ($good -replace 'made=3', 'made=0') 20 $goods) 'the whole stack went'
+# Run 20261231-112314: 6.511 had given five of the twenty, and the other fifteen joined them in one stack. The world counts stacks.
+Expect 'INCONCLUSIVE' (Verdict $good 20 ($goods -replace '/11', '/10')) 'the rest of a stack of which five went before'
+ExpectFail 'and Haversack has it' (Verdict ($good -replace 'used=15', 'used=20') 20 ($goods -replace '/11', '/10')) 'a whole stack that comes nowhere'
 ExpectFail 'target frame' (Verdict ($good -replace 'used=0;', 'used=15;') 20 ($goods -replace '/11', '/10')) 'the food stays'
 ExpectFail 'has them' (Verdict $good 20 ($goods -replace '/1[01]', '/9')) 'gone here and not there'
 ExpectFail 'cursor' (Verdict ($good -replace '28.10\|cursor\|on=0', '28.10|cursor|on=1') 20 $goods) 'it hangs on the cursor'
@@ -5325,8 +5339,8 @@ ExpectSetup 'add-on' (Verdict ($good -replace 'what=give 22829 portrait1;done=1'
 # --- 6.510 a companion with full bags
 $test = '6.510'
 $good = @('0.00|ready|Almsgiver', '0.10|items|used=20;made=5', '0.10|cursor|on=0') + (Met 'load' 0.1 14) + (Met 'summon' 14.1 16) + (Met 'here' 16.1 21) +
-    '22.00|pressed|what=give 8952 portrait1;done=1' + '22.30|talk|by=Packmule;text=No room in my bags for that.' + (Met 'portrait' 21.1 26) + (Met 'friend' 26.1 27) +
-    '28.00|pressed|what=give 8952 target;done=1' + '28.30|talk|by=Packmule;text=No room in my bags for that.' + (Met 'body' 27.1 32) + '32.10|done|hits=0'
+    '22.00|pressed|what=give 8952 portrait1;done=1' + '22.30|talk|kind=party;from=Packmule;language=;text=No room in my bags for that.' + (Met 'portrait' 21.1 26) + (Met 'friend' 26.1 27) +
+    '28.00|pressed|what=give 8952 target;done=1' + '28.30|talk|kind=party;from=Packmule;language=;text=No room in my bags for that.' + (Met 'body' 27.1 32) + '32.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'says' (Verdict (Without $good '28.30|talk*')) 'silent the second time'
 ExpectFail 'keep' (Verdict ($good + '23.00|items|used=0;made=5')) 'the food is gone'
@@ -5334,7 +5348,7 @@ ExpectFail 'keep' (Verdict ($good + '23.00|items|used=0;made=5')) 'the food is g
 # --- 6.511 the trade window
 $test = '6.511'
 $good = @('0.00|ready|Almsgiver', '0.10|items|used=20;made=1') + (Met 'load' 0.1 14) + (Met 'summon' 14.1 16) + (Met 'here' 16.1 21) + (Met 'open' 21.1 24) +
-    '25.00|pressed|what=give 8952 trade;done=1' + (Met 'offer' 24.1 28) + '28.50|pressed|what=CompanionPartyBarTradeAccept;done=1' + '28.90|talk|by=Packmule;text=No room in my bags for that.' + (Met 'refused' 28.1 32) +
+    '25.00|pressed|what=give 8952 trade;done=1' + (Met 'offer' 24.1 28) + '28.50|pressed|what=CompanionPartyBarTradeAccept;done=1' + '28.90|talk|kind=party;from=Packmule;language=;text=No room in my bags for that.' + (Met 'refused' 28.1 32) +
     (Met 'bag' 32.1 35) + '36.00|pressed|what=pack 8952;done=1' + (Met 'packed' 35.1 39) + (Met 'other' 39.1 41) + (Met 'there' 41.1 46) + (Met 'again' 46.1 49) +
     '50.00|pressed|what=give 8952 trade;done=1' + '51.00|offered|name=Roasted Quail;count=5' + (Met 'second' 49.1 53) + '53.50|pressed|what=CompanionPartyBarTradeAccept;done=1' + '54.00|items|used=15;made=1' + (Met 'given' 53.1 57) + '57.10|done|hits=0'
 $goods = "goods step=11 at=1 who=Packmule/20,Haversack/9`ngoods step=12 at=2 who=Packmule/20,Haversack/10"
@@ -5349,12 +5363,13 @@ $cases++
 
 # --- 6.501 a potion in need
 $test = '6.501'
-$good = @('0.00|ready|Barkeep', '0.10|member|name=none;health=0;max=0') + (Met 'load' 0.1 14) + (Met 'summon' 14.1 16) + '16.50|member|name=Swiller;health=2203;max=2203' + (Met 'select' 16.1 17) +
-    '22.00|ally|SWING_DAMAGE;spell=nil;by=Hulking Mountain Lion;to=Swiller;amount=48;crit=0' + (Met 'bitten' 17.1 22) + '200.00|member|name=Swiller;health=790;max=2203' + '210.00|member|name=Swiller;health=740;max=2203' +
-    '210.20|ally|SPELL_HEAL;spell=Healing Potion;by=Swiller;to=Swiller;amount=320;crit=0' + '210.40|member|name=Swiller;health=1060;max=2203' + (Met 'drink' 22.1 210.3) + (Met 'after' 210.4 213.4) + '213.50|done|hits=0'
+# Run 20261231-111202: one companion is the pet of the client and no member of a party, so its health is on the line 'pet', in percent.
+$good = @('0.00|ready|Barkeep', '0.10|pet|name=none;health=0;max=0') + (Met 'load' 0.1 14) + (Met 'summon' 14.1 16) + '16.50|pet|name=Swiller;health=100;max=2203' + (Met 'select' 16.1 17) +
+    '22.00|ally|SWING_DAMAGE;spell=nil;by=Hulking Mountain Lion;to=Swiller;amount=48;crit=0' + (Met 'bitten' 17.1 22) + '200.00|pet|name=Swiller;health=36;max=2203' + '210.00|pet|name=Swiller;health=34;max=2203' +
+    '210.20|ally|SPELL_HEAL;spell=Healing Potion;by=Swiller;to=Swiller;amount=320;crit=0' + '210.40|pet|name=Swiller;health=48;max=2203' + (Met 'drink' 22.1 210.3) + (Met 'after' 210.4 213.4) + '213.50|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'drinks a Healing Potion' (Verdict (Without ($good -replace '^210.3\|met\|', '262.1|timeout|' -replace 'health=1060', 'health=440') '210.20*')) 'it never drinks'
-ExpectFail 'only in need' (Verdict ($good -replace 'health=(790|740)', 'health=1500')) 'a potion at two thirds of its health'
+ExpectFail 'drinks a Healing Potion' (Verdict (Without ($good -replace '^210.3\|met\|', '262.1|timeout|' -replace 'health=48', 'health=20') '210.20*')) 'it never drinks'
+ExpectFail 'only in need' (Verdict ($good -replace 'health=(36|34)', 'health=68')) 'a potion at two thirds of its health'
 
 # --- 6.502 an elixir and food before the fight
 $test = '6.502'
@@ -5376,6 +5391,10 @@ Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Polished Scale Vest' (Verdict (Without $good '28.00*')) 'the vest stays in the bag'
 ExpectFail 'soulbound' (Verdict (Without $good '40.00*')) 'it says nothing'
 ExpectFail 'without my leave' (Verdict ($good + '41.00|chat|Rucksack puts on Shining Silver Breastplate.')) 'it does not wait'
+# Run 20261231-110622: the breastplate went on a third of a second after the leave.
+$soon = (Without $good '44.60*') + '44.40|chat|Rucksack puts on Shining Silver Breastplate.'
+Expect 'PASS' (Verdict $soon) 'on at once after the leave'
+ExpectFail 'without my leave' (Verdict ($soon -replace '^44\.40', '43.90')) 'on just before the leave'
 ExpectFail 'After my leave' (Verdict (Without $good '44.60*')) 'my leave does nothing'
 ExpectSetup 'did not get' (Verdict ($good -replace 'used=0;made=1', 'used=1;made=1')) 'the trade failed'
 
@@ -5390,12 +5409,25 @@ ExpectFail 'My own money' (Verdict ($good + '21.00|money|copper=2647')) 'the mon
 
 # --- 6.507 Well Fed for the player
 $test = '6.507'
-$good = @('0.00|ready|Provider', '0.10|stats|stamina=113;spirit=50', '0.10|buffs|names=') + (Met 'load' 0.1 14) + '15.00|buffs|names=Food' + '25.10|buffs|names=Food/Well Fed' + '25.10|stats|stamina=143;spirit=70' + (Met 'meal' 14.1 30) + '30.10|done|hits=0'
+$good = @('0.00|ready|Provider', '0.10|stats|stamina=113;spirit=50', '0.10|buffs|names=') + (Met 'load' 0.1 14) + '15.00|buffs|names=Food' + '25.10|buffs|names=Food/Well Fed' + '25.10|stats|stamina=143;spirit=72' + (Met 'meal' 14.1 30) + '30.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'Well Fed' (Verdict (Without $good '25.10*')) 'nothing after the meal'
-ExpectFail '20 spirit' (Verdict ($good -replace 'spirit=70', 'spirit=50')) 'only the first half of the buff, as in fd09b169'
+ExpectFail '22 spirit' (Verdict ($good -replace 'spirit=72', 'spirit=70')) 'without the tenth more that a human has'
+ExpectFail '22 spirit' (Verdict ($good -replace 'spirit=72', 'spirit=50')) 'only the first half of the buff, as in fd09b169'
 ExpectFail 'ten seconds' (Verdict ($good + '17.00|buffs|names=Food/Well Fed')) 'too early'
 ExpectSetup 'did not eat' (Verdict (Without (Without $good '15.00*') '25.10*')) 'no food'
+# Run 20261231-111012: the test asked for 'buffs', which the observer does not know, and so no meal was seen.
+$known = @([regex]::Matches("$observer", '\bwatch\.(\w+)') | ForEach-Object { $_.Groups[1].Value })
+foreach ($path in Get-ChildItem (Join-Path $PSScriptRoot 'tests\*.ps1')) {
+    $plan = & $path.FullName
+    # Run 20261231-112507: 6.496 waited for periodic damage, which the observer only writes when it is asked to.
+    foreach ($step in $plan.Steps) {
+        if ("$($step.Observe.kind)" -notmatch '^SPELL_PERIODIC_DAMAGE') { continue }
+        if (!$plan.Watch[$(if ($step.Observe.cond -eq 'ally') { 'allyPeriodic' } else { 'periodic' })]) { throw "$($path.BaseName) waits for periodic damage and does not ask for it" }
+    }
+    foreach ($key in $plan.Watch.Keys) { if ($known -notcontains $key) { throw "$($path.BaseName) watches '$key', which the observer does not know" } }
+    $cases++
+}
 
 # --- 6.512b blows through a floor
 $test = '6.512b'
@@ -5440,6 +5472,21 @@ if ($go.Turn -or $go.Walk) { throw "it walks through the one it already stands b
 $place.o = 3.1
 if (!(TowardMove $place @('She', 'Verger')).Turn) { throw 'it stands with its back to her' }
 if (TowardMove $place @('Nobody', 'Asleep')) { throw 'a way to nobody' }
+# In round 31 the altar stood between the paladin and Whitemane: ninety seconds against it, and not one blow on her (run 20261231-105231).
+foreach ($half in 0.0, 2.5, 4.0) {
+    $me = [pscustomobject]@{ x = 0.0; y = 0.0; o = 0.0; attackers = @([pscustomobject]@{ name = 'She'; x = 8.0; y = 0.5 }) }; $try = $null; $moves = 0
+    $go = { param($angle, $yards) for ($i = 0; $i -lt $yards * 10; $i++) { $x = $me.x + [math]::Cos($angle) / 10; $y = $me.y + [math]::Sin($angle) / 10; if (($me.x -lt 3) -ne ($x -lt 3) -and [math]::Abs($y) -lt $half) { break }; $me.x = $x; $me.y = $y } }
+    while (($move = TowardMove $me @('She')).Walk) {
+        if (++$moves -gt 20) { throw "an altar of $($half * 2) yards keeps it from her: at $($me.x), $($me.y)" }
+        $try = RouteTry $try 0 $move.Far; $aside = TowardAside $try
+        if ($move.Turn) { $me.o += $(if ($move.Turn[0] -eq 'A') { 1 } else { -1 }) * [int] ($move.Turn -split ':')[1] / 1000 * [math]::PI }
+        if ($aside) { & $go ($me.o + $(if ($aside[0] -eq 'Q') { 1 } else { -1 }) * [math]::PI / 2) ([int] ($aside -split ':')[1] / 1000 * 7) }
+        & $go $me.o ([int] ($move.Walk -split ':')[1] / 1000 * 7)
+    }
+    if (!$half -and $moves -ne 1) { throw 'nothing in the way, and still a detour' }
+    $cases++
+}
+if ("$runner" -notmatch 'TowardAside') { throw 'the runner walks against an altar without end' }
 if (TowardMove ([pscustomobject]@{ x = 1; y = 1; o = 0 }) @('She')) { throw 'a world that names no attackers' }
 $cases += 6
 

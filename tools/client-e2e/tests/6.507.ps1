@@ -6,7 +6,7 @@
     Patience = 30
     Casts = $false
     Helpers = @{ F2 = '/use Spicy Crawdad' }
-    Watch = @{ buffs = $true; stats = $true }
+    Watch = @{ auras = $true; stats = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         PressOnce 'F2' 'meal' 16
@@ -27,6 +27,7 @@
         Check 'about ten seconds after the first bite' ($fed.At - $food.At -ge 8.5 -and $fed.At - $food.At -le 12) ('{0:0.0} s' -f ($fed.At - $food.At))
         $was = (Held 'stats' $load.To).F; $now = (Held 'stats' $meal.To).F
         Check 'with 30 stamina more' ($now.stamina - $was.stamina -eq 30) "$($was.stamina) -> $($now.stamina)"
-        Check 'and 20 spirit more' ($now.spirit - $was.spirit -eq 20) "$($was.spirit) -> $($now.spirit)"
+        # Twenty, and a tenth more for a human.
+        Check 'and 22 spirit more' ($now.spirit - $was.spirit -eq 22) "$($was.spirit) -> $($now.spirit)"
     }
 }

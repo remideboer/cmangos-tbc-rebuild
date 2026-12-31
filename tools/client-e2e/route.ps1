@@ -28,6 +28,8 @@ function RouteAside([int] $times) {
     if ($times -gt 6) { return 'blocked' }
     '{0}:{1}' -f $(if ($times % 2) { 'E' } else { 'Q' }), (($times - 1) * 300)
 }
+# The same on the way to a creature. It walks too, so this never gives up: it begins again with a short step.
+function TowardAside($try) { RouteAside ($try.Times % 7) }
 # A step with Toward = 'name', 'another name' goes after the nearest creature of the first name that is after the player, or else after a
 # companion of that name: $me is the answer of inspect_player. It stops at arm's length, and says nothing when there is nobody.
 function TowardMove($me, [string[]] $names) {

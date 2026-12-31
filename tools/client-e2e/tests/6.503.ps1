@@ -39,7 +39,7 @@ $bar = { param($text) "/run SendAddonMessage('CompanionBar','$text','WHISPER',Un
         if (!$waits) { return }
         $line = & $told 'Rucksack could use Shining Silver Breastplate, but it becomes soulbound.' $waits
         Check 'It says that the breastplate becomes soulbound' ([bool] $line) $(if ($line) { $line.Text } else { 'the chat said nothing of it' })
-        Check 'and does not wear it without my leave' (!(& $told 'puts on Shining Silver Breastplate' $waits)) ''
+        Check 'and does not wear it without my leave' (!(Lines 'chat' 'puts on Shining Silver Breastplate' | Where-Object { $_.At -ge $waits.From -and $_.At -le $waits.To })) ''
         if (!$allowed) { return }
         $line = & $told 'Rucksack puts on Shining Silver Breastplate.' $allowed
         Check 'After my leave it wears the breastplate' ([bool] $line) $(if ($line) { $line.Text } else { 'the chat said nothing of it' })

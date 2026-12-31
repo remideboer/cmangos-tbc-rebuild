@@ -7,7 +7,7 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
 @{
     Account = 'tester33'; Character = 'Penitent'; NeedsCommit = 'cd2238fb'
     Place = @{ map = 189; x = 1165.5; y = 1409.5; radius = 4; fix = 'Only a new start of the world puts the character back.' }
-    Seconds = 470
+    Seconds = 530
     Patience = 5 # Scarlets can be left: no logout, the client is closed
     Casts = $false
     Chase = $true
@@ -39,7 +39,7 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @(); Observe = @{ name = 'taken'; cond = 'control'; on = $false; seconds = 4 } }
         @{ Keys = @(); Observe = @{ name = 'free'; cond = 'control'; on = $true; seconds = 20 } }
         # In round 30 only the warrior struck her, and she healed herself faster than that.
-        @{ Toward = @($she, 'Verger'); Keys = @('F5', 'F8', '2'); Every = 900; Observe = @{ name = 'her end'; cond = 'death'; unit = $she; seconds = 90; setup = 'Whitemane lived on' } }
+        @{ Toward = @($she, 'Verger'); Keys = @('F5', 'F8', '2'); Every = 900; Observe = @{ name = 'her end'; cond = 'death'; unit = $she; seconds = 150; setup = 'Whitemane lived on' } }
         @{ Toward = @($enemy, 'Verger'); Keys = @('F6', 'F8', '2'); Every = 900; Observe = @{ name = 'his end'; cond = 'death'; unit = $enemy; seconds = 90; setup = 'Mograine lived on' } }
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'stay'; cond = 'wait'; wait = 10; seconds = 12 } }
     )

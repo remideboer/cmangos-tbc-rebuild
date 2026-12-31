@@ -6,7 +6,7 @@ $enemy = 'Starving Mountain Lion'
     Seconds = 270
     Patience = 5 # the lion stays in the fight: no logout, the client is closed
     Helpers = @{ F9 = "/target $enemy" }
-    Watch = @{ auras = $true; debuffs = $true; combat = $true; cast = $true; log = $true; own = $true; deaths = $true; enemy = $enemy; plates = $true }
+    Watch = @{ auras = $true; combat = $true; cast = $true; log = $true; own = $true; deaths = $true; enemy = $enemy; plates = $true }
     Steps = @(
         @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }
         # The lion is straight ahead at 18 yards.

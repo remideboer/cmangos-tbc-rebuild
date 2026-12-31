@@ -3270,4 +3270,4 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: Ik word zelf Well Fed
       Gegeven personage "Provider" op tester37 heeft Spicy Crawdad
       Als ik die eet en tien seconden blijf zitten
-      Dan heb ik Well Fed, met 30 stamina en 20 spirit
+      Dan heb ik Well Fed, met 30 stamina en 20 spirit, voor een mens 22

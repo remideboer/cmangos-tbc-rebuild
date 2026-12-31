@@ -425,7 +425,7 @@ New for round 31:
 | `6.501` | A companion in need drinks a potion | 330 | |
 | `6.502`, `6.503`, `6.505` | An elixir and food; better gear, also row 6.504; the junk of a companion | 90, 110, 90 | in this order, once after a start |
 | `6.507` | The player gets Well Fed, with stamina and spirit (D-98, D-102) | 70 | once an hour |
-| `6.510`, `6.511`, `6.509` | A companion with full bags refuses; the trade window; giving on the portrait | 90, 130, 90 | in this order, once after a start |
+| `6.510`, `6.511`, `6.509` | A companion with full bags refuses; the trade window; giving on the portrait | 90, 130, 90 | once after a start; `6.509` only without `6.511` before it, for both give the same food away |
 
 Round 31 has these and the five that round 30 did not decide: `6.472`, `7.7`, `9.7` with row 9.10, `3.8` and `6.377 -Runs 5`. It begins with `6.491` (D-93), and after a second start of the
 world come `6.494` and `6.498`; those two have no place in the column `round`, because the check of the round does not know a second start.
@@ -526,6 +526,25 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
+
+### After round thirty-one, 31 December on 0229c982, with a second start
+
+Of the 20 scripts 19 pass in the end, five of them after one or more other runs. `9.7` does not end: its rows 9.7, 9.8, 9.9 and 9.11 pass, and 9.10 is not decided. No new fault of
+the server. What went wrong was in the scripts and the checks:
+
+| Test | What went wrong | Now |
+|---|---|---|
+| `6.472` | The fight began after the last look of that step, so nobody was "after the player" at its end | The first look with somebody in it counts; the same record passes |
+| `6.503` | The check took half a second of the next step along, and in that time my leave was given | It stops at the end of the step; the same record passes |
+| `6.510`, `6.511` | The check looked for `by=` where the observer writes `from=` | The cases have the line as the observer writes it; the same records pass |
+| `6.507` | It watched `buffs`, which the observer does not know. And a human gets a tenth more spirit: 22 | `auras`. The check of the checks refuses a test that watches something unknown |
+| `6.501` | One companion is the pet of the client and no member of a party, so its health stayed unknown | It reads the line `pet` |
+| `6.496` | Periodic damage is only written on request. And a dummy goes back to rest ten seconds after the last blow or debuff | Shadow Word: Pain runs on during the test, and the check calculates with its damage, also with what comes after Fade |
+| `6.509` | After `6.511` the food joined five pieces in one stack, and the world counts stacks | Only after a start without `6.511` |
+| `7.7` | A voidwalker on the stairs is in no fight, so nobody walked to it | Exorcism brings it; passes |
+| `9.7` (row 9.10) | The altar stood between the paladin and Whitemane: not one blow on her in ninety seconds | On the way to an enemy the runner steps aside like on a route (`TowardAside`). Not tried in the client yet |
+
+`6.494` and `9.7` play the same character, so each needs its own start of the world. In this round `9.7` could not run again after `6.494`.
 
 ### After round twenty-nine, 30 December on c8fed605
 

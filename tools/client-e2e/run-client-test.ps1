@@ -213,7 +213,7 @@ SecondClient $Source $Client
 # Presses the keys of a step until the observer takes the picture (jpg) of that step. A tga picture ends the test.
 function PressSteps([IntPtr] $window, $process, [datetime] $began) {
     $current = -1; $next = 0; $due = $null; $deadline = $null; $asked = Get-Date
-    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $try = $null; $sought = [datetime]::MinValue
+    $back = 0; $heard = Get-Date; $facing = $null; $point = 0; $try = $null; $after = $null; $sought = [datetime]::MinValue
     while ($true) {
         if ($process.HasExited) { throw 'The client stopped during the test.' }
         $files = NewFiles $shots $began
@@ -253,6 +253,10 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         if ($turn -eq 'go' -and $current -lt $Steps.Count -and $Steps[$current].Toward -and ($now - $sought).TotalMilliseconds -ge 1000) {
             $sought = $now; $me = Place; $move = TowardMove $me $Steps[$current].Toward
             if ($move.Turn) { Key $window (KeyCode $move.Turn) ([int] ($move.Turn -split ':')[1]) }
+            if ($move.Walk) {
+                $after = RouteTry $after $current $move.Far; $aside = TowardAside $after
+                if ($aside) { Key $window (KeyCode $aside) (HoldFor $aside ([int] ($aside -split ':')[1]) $me.runSpeed) }
+            }
             if ($move.Walk) { Key $window 0x57 (HoldFor $move.Walk ([int] ($move.Walk -split ':')[1]) $me.runSpeed) }
         }
         $keys = @(if ($turn -eq 'go' -and $current -lt $Steps.Count) { $Steps[$current].Keys }) # @() outside: a list of one key must stay a list

@@ -1,6 +1,6 @@
 # 6.509 A part of a stack dropped on the portrait of a companion, and a whole stack on the frame of the target, are in its bags at once.
 # At a practice dummy, where nobody strikes. The add-on CompanionPartyBar must be the one that gives a dropped item.
-# Order of the logins after a start of the world: 6.510, 6.511, 6.509. Only the last one gives away the rest of the food.
+# After a start of the world without 6.511, which gives away five pieces of the food: the last check needs a whole stack.
 . (Join-Path $PSScriptRoot '..\talk.ps1')
 @{
     Account = 'tester38'; Character = 'Almsgiver'; NeedsCommit = '32fd8bab'
@@ -35,7 +35,8 @@
         if (!$whole) { return }
         $end = Held 'items' $whole.To; $c = & $goods 'whole'
         Check 'On the target frame: all the food goes' ([int] $now.F.used -gt 0 -and [int] $end.F.used -eq 0) "$($now.F.used) -> $($end.F.used)"
-        Check 'and Haversack has it' $(if ($null -ne $b -and $null -ne $c) { $c -gt $b }) "$b -> $c stacks"
+        # Less than twenty: 6.511 gave the first five away, and the rest joins those in their stack. The world only counts stacks.
+        Check 'and Haversack has it' $(if ($null -ne $b -and $null -ne $c -and ($c -gt $b -or $now.F.used -eq 20)) { $c -gt $b }) "$b -> $c stacks"
         Check 'Nothing is left on the cursor' ((Held 'cursor' $whole.To).F.on -eq 0) (Held 'cursor' $whole.To).Text
     }
 }

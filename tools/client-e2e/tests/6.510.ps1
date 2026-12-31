@@ -1,6 +1,6 @@
 # 6.510 A companion with full bags says so, on the portrait and on the frame of the target, and the food stays.
 # At a practice dummy, where nobody strikes. The add-on CompanionPartyBar must be the one that gives a dropped item.
-# Order of the logins after a start of the world: 6.510, 6.511, 6.509. Only the last one gives away the rest of the food.
+# After a start of the world: 6.510, then 6.511 or 6.509. Both give food away, and 6.509 needs the whole stack.
 . (Join-Path $PSScriptRoot '..\talk.ps1')
 @{
     Account = 'tester38'; Character = 'Almsgiver'; NeedsCommit = '32fd8bab'
@@ -26,7 +26,7 @@
     Judge = {
         foreach ($name in 'portrait', 'body') {
             $s = Step $name; if (!$s) { return }
-            $said = @(Lines 'talk' @('by=Packmule', 'No room in my bags for that.') | Where-Object { $_.At -ge $s.From -and $_.At -le $s.To + 0.5 })
+            $said = @(Lines 'talk' @('kind=party', 'from=Packmule', 'No room in my bags for that.') | Where-Object { $_.At -ge $s.From -and $_.At -le $s.To + 0.5 })
             Check "$(@{ portrait = 'On the portrait'; body = 'On the target frame' }[$name]): Packmule says that there is no room" ($said.Count -eq 1) "$($said.Count) times"
         }
         $all = @(Lines 'items' | ForEach-Object { [int] $_.F.used } | Select-Object -Unique)

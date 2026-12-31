@@ -6,7 +6,7 @@ $enemy = 'Hulking Mountain Lion'
     Casts = $false # the companion fights
     Patience = 5 # the lion can still be fighting: no logout, the client is closed
     Helpers = @{ F2 = '/say .companion summon Swiller'; F8 = '/petattack'; F9 = "/target $enemy" }
-    Watch = @{ chat = $true; ally = 'Swiller'; enemy = $enemy; own = $true; member = $true }
+    Watch = @{ chat = $true; ally = 'Swiller'; enemy = $enemy; own = $true; pet = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 30; setup = 'companion was not summoned' } }
@@ -19,12 +19,12 @@ $enemy = 'Hulking Mountain Lion'
     Judge = {
         if (!(Step 'drink')) { return }
         $heal = First @(Lines 'ally' 'SPELL_HEAL', 'by=Swiller', 'to=Swiller')
-        $least = (@(Lines 'member' 'name=Swiller') | ForEach-Object { 100 * $_.F.health / $_.F.max } | Measure-Object -Minimum).Minimum
+        $least = (@(Lines 'pet' 'name=Swiller') | ForEach-Object { [int] $_.F.health } | Measure-Object -Minimum).Minimum
         # Without a drink it only counts when Swiller was in need: below 35 percent (CompanionConsumables).
         Check 'In need Swiller drinks a Healing Potion' $(if ($heal) { $heal.F.spell -eq 'Healing Potion' } elseif ($least -lt 33) { $false }) $(if ($heal) { "$($heal.F.spell), $($heal.F.amount) health" } else { 'least health {0:0} percent' -f $least })
         if (!$heal) { return }
-        $before = Last @(Lines 'member' 'name=Swiller' | Where-Object { $_.At -lt $heal.At -and [int] $_.F.health -lt [int] $_.F.max })
-        $percent = if ($before) { 100 * $before.F.health / $before.F.max }
+        $before = Last @(Lines 'pet' 'name=Swiller' | Where-Object { $_.At -lt $heal.At })
+        $percent = if ($before) { [int] $before.F.health }
         Check 'and only in need: below 35 percent of its health' $(if ($before) { $percent -le 40 }) ('{0:0} percent, the last that the client knew' -f $percent)
     }
 }

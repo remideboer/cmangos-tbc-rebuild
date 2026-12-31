@@ -1,7 +1,7 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-30.
+Laatste resultaat: 2026-12-31.
 
 ## Samenvatting
 
@@ -16,13 +16,13 @@ Laatste resultaat: 2026-12-30.
 | Dreiging (threat) | 8 | 7 | 0 | 0 | 0 | 1 |
 | Gedrag van vijanden en NPC's | 24 | 13 | 0 | 0 | 1 | 10 |
 | Quests, gesprekken, reizen en het spreukenboek | 14 | 7 | 0 | 0 | 0 | 7 |
-| De Deadmines als eigen dungeon | 14 | 3 | 0 | 0 | 0 | 11 |
-| Shadowfang Keep als eigen dungeon | 15 | 6 | 0 | 0 | 1 | 8 |
+| De Deadmines als eigen dungeon | 14 | 4 | 0 | 0 | 0 | 10 |
+| Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 414 | 270 | 0 | 1 | 2 | 141 |
+| Overig werk zonder eigen testpersonage | 414 | 287 | 0 | 0 | 1 | 126 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 612 | 403 | 0 | 1 | 6 | 202 |
+| **Totaal** | 612 | 422 | 0 | 0 | 4 | 186 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -468,7 +468,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-3.8 | De fasen van Mr. Smite | automatisch | ✅ pass | 98cf7b6 | Stomp op 65% en 32% health, beide keren 10 s gestund zonder eigen klappen | Met beide Defias Blackguards erbij |
+| TC-3.8 | De fasen van Mr. Smite | automatisch | ✅ pass | 0229c98 | Mr. Smite spreekt bij 65 en 29 procent, stampt twee keer 10,0 s en loopt weg; speler en companion slaan in die tijd niet en gaan na 2,6 s door |  |
 | TC-6.512 | Een vijand op een vloer boven je slaat niet door die vloer heen | handmatig | ⬜ niet uitgevoerd |  |  | D-101: hersteld in `4aedf951` |
 | TC-3.9 | Mr. Smite met een companion | automatisch | ✅ pass | dfefc3c | Hij loopt na 3,3 en 2,7 s weg en spreekt bij 61% en 32% |  |
 
@@ -490,7 +490,7 @@ Scenario's: [`10-deadmines.feature`](features/10-deadmines.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.512b | De bemanning op de loopplank raakt mij niet op de richel eronder | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.512b | De bemanning op de loopplank raakt mij niet op de richel eronder | automatisch | ✅ pass | 0229c98 | Mr. Smite, Defias Pirates en Blackguards zitten achter de speler aan en slaan niet door de vloer; na ongeveer 25 s geven zij op |  |
 
 ### Shadowfang Keep als eigen dungeon
 
@@ -517,7 +517,7 @@ Scenario's: [`11-shadowfang-keep.feature`](features/11-shadowfang-keep.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-7.7 | De dood van Fenrus | automatisch | ❔ onbeslist | 964eeab | Arugal roept na 0,1 s en na 13,5 s zijn er voidwalkers; 3 gedood en de vierde leeft | De vierde bleef buiten bereik. De runner meldde fail, omdat de controle een levend doelwit van voor de laatste stap niet meetelde; dezelfde opname opnieuw beoordeeld |
+| TC-7.7 | De dood van Fenrus | automatisch | ✅ pass | 0229c98 | Arugal roept na 0,1 s, na 13,5 s staan er voidwalkers en alle vier sterven | De eerste keer bleef er een buiten bereik |
 | TC-7.8 | De vier voidwalkers | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-7.9 | Wolf Master Nandos | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1123,7 +1123,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.472 | VanCleef merkt je achter zijn hut niet op | automatisch | ❔ onbeslist | 964eeab | Achter de hut 14 s rust, aan de open kant valt VanCleef aan met twee Defias Blackguards | Het personage werd op de terugweg vertraagd door Dazed en stierf. De opzet is te zwak voor dit stuk. D-84: hersteld in `781e3c10` |
+| TC-6.472 | VanCleef merkt je achter zijn hut niet op | automatisch | ✅ pass | 0229c98 | Achter de hut 14 s rust; aan de open kant vallen VanCleef en twee Defias Blackguards aan, en zij komen mee tot 2,5 yard zonder te blijven hangen | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. Het gevecht begon na de laatste blik van de runner op die stap |
 | TC-6.473 | Spells en schoten gaan niet door een muur | automatisch | ✅ pass | c8fed60 | Fireball en wand worden door de muur geweigerd zonder castbalk en komen vanaf de open kant aan; VanCleef merkt door de muur niets |  |
 | TC-6.474 | Vijanden in een grot lopen over de grond | automatisch | ✅ pass | 7b4b15d | Twee Vile Familiars lopen 40 yards mee, de hoek om en de helling op, en staan aan het eind op 2,5 yards | Dezelfde opname opnieuw beoordeeld: de controle wilde een blik van voor de eerste aanval, en die kwam al na 2 s |
 | TC-6.476 | Een companion verschijnt niet achter een muur | automatisch | ✅ pass | 964eeab | Een companion staat bij de muur en op het plein vrij, op 1 yard |  |
@@ -1180,17 +1180,17 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.488 | Frenzied Regeneration zet rage om in health | automatisch | ✅ pass | c8fed60 | 10 keer 250 health, elke seconde, voor 10 rage per keer | Bevestigt de reparatie van D-89. De eerste keer deed het script de rusting niet uit. De tweede keer kwamen de heals 2,9 s te laat en daarna drie tegelijk in de client aan (20261230-080300), terwijl de server vlak doorliep (hoogste tick 16,5 ms) en er een zoekopdracht op de schijf liep; met dezelfde controle slaagde de derde keer |
 | TC-6.490 | Healers blijven achter als ik de aanval open | handmatig | ✅ pass | c8fed60 | De healers blijven achter, helen, en rennen weg als ze zelf worden aangevallen | Gespeeld en gemeld door Rémi. Bevestigt de reparatie van D-92. De knop Attack op Almoner is niet genoemd en staat nu apart in TC-6.490b |
 | TC-6.490b | Een healer die ik zelf op een vijand stuur, gaat wel | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.495 | Een tankende companion haalt een vijand van de healer af | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.496 | Na Fade komt mijn dreiging terug | automatisch | ⬜ niet uitgevoerd |  |  | D-96: hersteld in `3f64785a` |
+| TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | automatisch | ✅ pass | 0229c98 | Deacon gebruikt Fade 0,6 s na de eerste klap en staat op 8,1 yard van de tank | Na de tweede start |
+| TC-6.495 | Een tankende companion haalt een vijand van de healer af | automatisch | ✅ pass | 0229c98 | Beadle gebruikt Taunt op Scarlet Commander Mograine en krijgt 2,0 s later zijn klap | In de opname van 6.494 |
+| TC-6.496 | Na Fade komt mijn dreiging terug | automatisch | ✅ pass | 0229c98 | Fade neemt alle 206 dreiging weg, minder dan 1500, en na tien seconden is die terug: 1030, precies de schade tot dan | Drie keer onbeslist: het script vroeg niet naar de schade van Shadow Word: Pain, en de dummy ging tien seconden na de laatste klap in rust. De vierde keer eerst fail: de controle vergat de klap na Fade; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
-| TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 1de728d | Vijf keer uitgelogd: geen trage tick door het opslaan en geen verloren opslag; vier keer dezelfde plek, hetzelfde geld en dezelfde voorwerpen | FreeEquipment aan. Defender heeft geen geld, dus over het geld zegt dit weinig. De plek en de voorwerpen komen uit het geheugen van de server; over de database bewijst dit niets |
-| TC-6.491 | De wereld staat niet stil als iemand ergens voor het eerst komt | automatisch | 🔁 fail, hersteld, hertest nodig | 964eeab | Horizon wacht 50 ms op de bestanden, rijdt 857 yard en staat nergens stil; Defender slaat 56 keer door met hooguit 3,1 s ertussen | Er was nog een tick van 194 ms, vooral creatures, toen Defender zelf binnenkwam. Om 19:34:51 gebeurde dat ook bij een andere login (206 ms). Er werd toen niet op een gebouwbestand gewacht en in ronde 29 duurden zulke ticks 519 tot 2762 ms. De eerste run (20261230-182153) reed maar 437 yard: fout van het script. D-93: hersteld in `5e480f15` |
+| TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 0229c98 | Vijf keer uitloggen zonder trage tick of verloren opslag, en vier keer terug met dezelfde plek, geld en voorwerpen |  |
+| TC-6.491 | De wereld staat niet stil als iemand ergens voor het eerst komt | automatisch | ✅ pass | 0229c98 | Horizon wacht 817 ms op de bestanden, rijdt 861 yard en staat nergens langer dan 0,2 s stil; Defender slaat 55 keer door met hooguit 2,9 s ertussen; geen trage tick |  |
 
 **Voorkeuren van de speler blijven bewaard**
 
@@ -1259,8 +1259,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.498 | Het vinkje in het spel | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ✅ pass | 0229c98 | 4,6 yards per seconde lopend, 7,2 in het gevecht en daarna weer 4,6 |  |
+| TC-6.498 | Het vinkje in het spel | automatisch | ✅ pass | 0229c98 | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde | Na de tweede start |
 | TC-6.499 | Het vinkje in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
@@ -1288,28 +1288,28 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.492 | Een personage komt na een herstart compleet terug | handmatig | ⬜ niet uitgevoerd |  |  | D-94: hersteld in `198ac38e` |
 | TC-6.493 | Een nieuw personage erft niets van een verwijderd personage | handmatig | ⬜ niet uitgevoerd |  |  | D-95: hersteld in `198ac38e` |
 | TC-6.493b | Een nieuw gemaakt testpersonage krijgt de post van zijn voorganger niet | automatisch | ✅ pass | 964eeab | Bidder had voor de herstart post, en is na de herstart opnieuw gemaakt zonder post; geen regel met "is not loaded" in world.log | Met 6.493b-before ervoor (20261230-193037) |
-| TC-6.500 | De imp van een trainer is vriendelijk en van het level van de trainer | automatisch | ⬜ niet uitgevoerd |  |  | D-97: hersteld in `b428dbe8` |
+| TC-6.500 | De imp van een trainer is vriendelijk en van het level van de trainer | automatisch | ✅ pass | 0229c98 | De imp van de trainer is een vriend, level 8, en laat een personage van level 1 35 seconden met rust |  |
 
 **Een companion neemt aan wat ik op hem laat vallen**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.510 | Een companion met volle tassen weigert | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | automatisch | ⬜ niet uitgevoerd |  |  | D-99: hersteld in `32fd8bab`. D-100: hersteld in `32fd8bab` |
+| TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ✅ pass | 0229c98 | Twee van de vijf potions en daarna de hele stapel van 20 gaan weg en zitten in de tassen van Haversack | De eerste keer onbeslist: na 6.511 kwam het eten bij de vijf stuks die daar al lagen, en de wereld telt alleen stapels |
+| TC-6.510 | Een companion met volle tassen weigert | automatisch | ✅ pass | 0229c98 | Packmule zegt op het portret en op het doelframe een keer "No room in my bags for that." en ik houd het eten | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
+| TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | automatisch | ✅ pass | 0229c98 | In het ruilvenster zegt Packmule dat er geen ruimte is en houd ik het eten; uit de extra tas komen de vijf stuks in het venster en bij Haversack | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
 
 **Companions gebruiken wat in hun tassen zit**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.501 | Een companion drinkt een potion in nood | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.501 | Een companion drinkt een potion in nood | automatisch | ✅ pass | 0229c98 | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet |
+| TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ✅ pass | 0229c98 | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  |
+| TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 0229c98 | Rucksack trekt de Polished Scale Vest aan | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle nam een halve seconde van de volgende stap mee |
+| TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
+| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 0229c98 | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.507 | Ik word zelf Well Fed | automatisch | ⬜ niet uitgevoerd |  |  | D-98: hersteld in `87bb6840`. D-102: hersteld in `d84833ea` |
+| TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1341,11 +1341,11 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.7 | Mograine roept de kapel op | automatisch | ✅ pass | 964eeab | De companion slaat eerst, Mograine roept, zes soorten Scarlets helpen hem; Crusader Strike na 7,9 s en Hammer of Justice duurt 5,0 s |  |
-| TC-9.8 | Mograine valt | automatisch | ✅ pass | 964eeab | Niemand slaat hem terwijl hij ligt, het gevecht gaat door en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 |
-| TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 964eeab | Bij 42 procent slaapt iedereen 9,9 s, Mograine antwoordt na 4,9 s met 89 procent health, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7. Eerst fail: de controle telde alleen klappen op de speler, en Whitemane vocht tegen Verger. Dezelfde opname opnieuw beoordeeld |
-| TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 964eeab | Whitemane kwam tot 13 procent en genas zichzelf weer | Alleen Verger raakte haar; het script bracht de paladin niet bij haar. In de opname van 9.7 |
-| TC-9.11 | Dominate Mind | automatisch | ✅ pass | 964eeab | Dominate Mind neemt de speler 11,3 s na de opstanding over; de toetsen doen niets en na 14,9 s is de besturing terug | In de opname van 9.7 |
+| TC-9.7 | Mograine roept de kapel op | automatisch | ✅ pass | 0229c98 | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 8,0 s en Hammer of Justice duurt 5,0 s | De tweede keer niet begonnen: 6.494 had hetzelfde personage gebruikt |
+| TC-9.8 | Mograine valt | automatisch | ✅ pass | 0229c98 | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 |
+| TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 0229c98 | Bij 46 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 |
+| TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 0229c98 | Whitemane kwam tot 15 procent en genas zichzelf weer | Alleen Verger raakte haar: het altaar stond tussen de paladin en haar. Het script loopt er nu omheen, wat nog niet in de client is geprobeerd. In de opname van 9.7 |
+| TC-9.11 | Dominate Mind | automatisch | ✅ pass | 0229c98 | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 |
 | TC-9.12 | Een verloren gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **De Corrupted Ashbringer**
@@ -1442,7 +1442,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-81 | TC-6.471 | Een companion krijgt na Shadow Word: Death geen schade terug: CompanionBehavior.finishOne riep ShadowWordDeath.landed niet aan, zoals SpellCastFinish dat voor een speler doet. Bij een speler klopte het al. Gevonden bij het naspelen, niet in het spel gezien | ccb15e8b | d8b06ba6 | bevestigd in de client |
 | D-82 | TC-6.475 | Prioriteit minor: de vensters van een NPC vroegen alleen de afstand. Een dode, vijandige of vechtende NPC, een speler tijdens een vlucht, zonder controle of dood: gesprek, trainer, winkel, bank, stal, veiling, vluchten en quests werkten toch. CMSG_SPIRIT_HEALER_ACTIVATE wekte zelfs iedereen op zonder spirit healer. CMaNGOS vraagt altijd Player::GetNPCIfCanInteractWith (Player.cpp:2463). Hersteld met NpcAccess in de commit die deze regel toevoegt | a3c6597a |  | open |
 | D-83 | TC-9.7 | Begint een companion het gevecht in een dungeon waarvan nog een andere kopie openstaat, dan kan het begin van dat gevecht in de andere kopie terechtkomen: de baas roept daar en haalt daar zijn helpers. World.mapContaining (World.java:444-454) neemt de eerste kopie met een wezen met dezelfde guid, en elke kopie gebruikt dezelfde guids (CreatureSpawner.java:60). EngageService.creatureVsCreature (EngageService.java:111), MeleeHitService.applyCreatureVsCreature (MeleeHitService.java:291) en alles met World.mapOf voor een wezen (World.java:217) gebruiken die functie. Slaat de speler zelf als eerste, dan gaat het goed. Bewezen met een servertest met twee kopieën | a3c6597 | cd2238fb | bevestigd in de client |
-| D-84 | TC-6.472 | Vijanden zien door muren en zakken door vloeren, met drie oorzaken in org.tbc.world.vmap. GroupModel.read sloeg bij water 4 bytes te weinig over, dus 77 van de 4951 gebouwen waren onleesbaar (Stormwind, Ironforge, Undercity, Orgrimmar, de Deadmines). Een objectnaam met een NUL aan het eind brak het lezen van het kaartvak af: op de twee continenten viel zo 44 procent van de objecten weg. En bij vloeren boven elkaar telde de eerste treffer, niet de dichtstbijzijnde. Hangt samen met D-59 en D-60. Nagerekend op de echte kaarten, niet in het spel gezien | 52a9ed75 | 781e3c10 | hersteld, nog niet bevestigd |
+| D-84 | TC-6.472 | Vijanden zien door muren en zakken door vloeren, met drie oorzaken in org.tbc.world.vmap. GroupModel.read sloeg bij water 4 bytes te weinig over, dus 77 van de 4951 gebouwen waren onleesbaar (Stormwind, Ironforge, Undercity, Orgrimmar, de Deadmines). Een objectnaam met een NUL aan het eind brak het lezen van het kaartvak af: op de twee continenten viel zo 44 procent van de objecten weg. En bij vloeren boven elkaar telde de eerste treffer, niet de dichtstbijzijnde. Hangt samen met D-59 en D-60. Nagerekend op de echte kaarten, niet in het spel gezien | 52a9ed75 | 781e3c10 | bevestigd in de client |
 | D-85 | TC-9.7 | Slaat een companion als eerste, dan starten de vaardigheden van een baas met een Java-script niet: EngageService.creatureVsCreature riep script.aggro() niet aan, EngageService.start (de speler) wel. Bewezen met een servertest: Gruul kreeg na een halve minuut geen Growth. Mograine (Lua) had er geen last van | a3c6597 | cd2238fb | bevestigd in de client |
 | D-86 | TC-6.476 | Een companion die naast een muur wordt opgeroepen, kan achter die muur verschijnen en komt daar tijdens een gevecht niet vandaan. CompanionService.spawnWorldBody (CompanionService.java:969) zet de companion op de volgplek zonder naar muren te kijken; CompanionTravel.spot doet dat na een teleport wel. CompanionBehavior.unstickToOwner haalt de companion niet terug zolang een van beiden vecht. Gezien in een servertest met de kapel van de Scarlet Monastery: een healer stond het hele gevecht achter de muur met volle mana | 7b4b15d1 | b72b40b3 | bevestigd in de client |
 | D-87 | TC-6.478 | Een getemd dier krijgt de naam van het wezen, "Young Stranglethorn Tiger", en niet die van zijn familie, "Cat". HunterTame.java:227 neemt beast.name over; CMaNGOS neemt de naam uit CreatureFamily.dbc en alleen zonder familie die van het wezen (Pet::CreateBaseAtCreature, Pet.cpp:1212-1215). Een macro met de naam van een wild dier selecteert daardoor de eigen pet (6.421) | 7b4b15d1 | bf84de33 | bevestigd in de client |
@@ -1451,16 +1451,16 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-90 | TC-6.489 | Een getemd dier komt niet meer terug in het wild. HunterTame.despawnBeast (HunterTame.java:376-380) haalt het van de map zonder respawn; CMaNGOS roept ForcedDespawn aan (SpellEffects.cpp:4894) en laat het na zijn respawntijd terugkomen, voor deze tijger een uur. In de client stond er na 74 minuten geen tijger op die plek. SpawnCommands.forcedDespawn doet dit voor scripts al goed | c225acd | 9fef2ee4 | bevestigd in de client |
 | D-91 | TC-6.369 | War Caster (60001) staat niet in het venster van de classtrainer, hoewel FreeEquipment.offers (FreeEquipment.java:251) hem aanbiedt. De client laat elke spell weg die geen rij heeft in SkillLineAbility.dbc (004e2690 en 004e0d70), en content/spells/war-caster.yaml geeft alleen een rij in Spell.dbc. Mages, warlocks, priests en druids kunnen hem dus niet leren | c225acd | b0e5821d | bevestigd in de client |
 | D-92 | TC-6.490 | Na een aanval van de speler met toets 1 lopen healers met alleen heals mee naar de vijand, slaan mee en vallen een voor een. Het doelwit van de speler werd dat van elke companion (CompanionBehavior.assistTarget) en alleen een aanvalsspell met bereik hield afstand; de rol telde niet mee. Gemeld door de speler en gemeten in de kapel: drie priests op 1,4 tot 1,9 yard van Mograine, 65 klappen. Ook sloeg een healer een heal zonder zicht op de gewonde stil over. Waarom de healers in ronde 28 twaalf seconden niet heelden, is nog open | c225acdf | bcfa877c | bevestigd in de client |
-| D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 | 5e480f15 | hersteld, nog niet bevestigd |
+| D-93 | TC-6.491 | De hele wereld staat tot 2,8 seconden stil als iemand voor het eerst ergens komt. De tick las dan zelf de bestanden van de gebouwen van de schijf (StaticMapTree.ensureTile, via zicht en hoogte van monsters en companions). Gemeten in ronde 29: zeven ticks van 519 tot 2762 ms, normaal 2 tot 6 ms. CMaNGOS leest ook in de update van de map (TerrainInfo::LoadMapAndVMap); de reparatie wijkt daar bewust van af | c8fed605 | 5e480f15 | bevestigd in de client |
 | D-94 | TC-6.492 | Mislukte het lezen van items, quests of een ander deel bij het inloggen, dan kwam de speler toch binnen en wiste de volgende save die rijen. Gevonden bij de evaluatie van de databasecode en nagespeeld in een test; niet in het spel gezien | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
 | D-95 | TC-6.493 | Personage verwijderen haalde alleen de rij in characters weg. Post, spells, vrienden en meer bleven staan, en na een herstart kon een nieuw personage hetzelfde nummer en dus die rijen krijgen | 06338d27 | 198ac38e | hersteld, nog niet bevestigd |
-| D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 3f64785a | hersteld, nog niet bevestigd |
-| D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded | b428dbe8 | hersteld, nog niet bevestigd |
-| D-98 | TC-6.507 | Well Fed kwam bij niemand, ook niet bij de speler. AuraPulseService.pulseUnit telde bij eten alleen de health en sloeg het tweede effect (aura 23, na tien seconden) over. Het gaat om 89 soorten voedsel in TBC-DB 1.11.0. Gevonden bij het bouwen van W-26 en nagespeeld in een test; niet in het spel gezien | 55b8bded | 87bb6840 | hersteld, nog niet bevestigd |
-| D-99 | TC-6.511 | Heeft een companion geen ruimte voor wat ik in het ruilvenster aanbied, dan gebeurt er niets en zegt niemand waarom. Gemeld door Rémi | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
-| D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded | 32fd8bab | hersteld, nog niet bevestigd |
+| D-96 | TC-6.496 | Fade doet niets voor een companion: de aura telde alleen bij een speler. En bij een speler kwam de dreiging na afloop niet terug, omdat AuraEngine.modTotalThreat zonder caster stopte; in CMaNGOS komt zij wel terug (HandleModTotalThreat). Gevonden bij het bouwen van de healers met aggro, niet in een testronde | 456e9cee | 3f64785a | bevestigd in de client |
+| D-97 | TC-6.500 | De imp van de demon trainer in Northshire was vijandig, level 46 en doodde een personage van level 1 in één keer. Gold voor elke NPC met een pet van soort 67 (Summon Imp en verwante); pets via effect 56 (Voidwalker, Succubus) hadden wel de goede kant maar ook het level van hun template | 55b8bded | b428dbe8 | bevestigd in de client |
+| D-98 | TC-6.507 | Well Fed kwam bij niemand, ook niet bij de speler. AuraPulseService.pulseUnit telde bij eten alleen de health en sloeg het tweede effect (aura 23, na tien seconden) over. Het gaat om 89 soorten voedsel in TBC-DB 1.11.0. Gevonden bij het bouwen van W-26 en nagespeeld in een test; niet in het spel gezien | 55b8bded | 87bb6840 | bevestigd in de client |
+| D-99 | TC-6.511 | Heeft een companion geen ruimte voor wat ik in het ruilvenster aanbied, dan gebeurt er niets en zegt niemand waarom. Gemeld door Rémi | 55b8bded | 32fd8bab | bevestigd in de client |
+| D-100 | TC-6.511 | Een item uit een extra tas komt niet in het ruilvenster met een companion: de add-on stuurt de plek van de tas zelf. Gevonden in de code en nagespeeld in een test; niet in het spel gezien | 55b8bded | 32fd8bab | bevestigd in de client |
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
-| D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | hersteld, nog niet bevestigd |
+| D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | bevestigd in de client |
 
 ## Uitvoeringen
 
@@ -2262,3 +2262,29 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.433 | 2026-12-30 | 964eeab | automatisch | 1 | ✅ pass | Porter en Pathmate staan na de Hearthstone binnen tien yard; Porter blijft staan en Pathmate volgt |  | 20261230-192457-6.433-1 |
 | TC-6.409 | 2026-12-30 | 964eeab | automatisch | 1 | ✅ pass | Na het uitzetten en een herstart van de server komt er geen tutorialtip meer | Met 6.409-on en 6.409-off ervoor | 20261230-193410-6.409-1 |
 | TC-6.493b | 2026-12-30 | 964eeab | automatisch | 1 | ✅ pass | Bidder had voor de herstart post, en is na de herstart opnieuw gemaakt zonder post; geen regel met "is not loaded" in world.log | Met 6.493b-before ervoor (20261230-193037) | 20261230-193621-6.493b-1 |
+| TC-6.491 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Horizon wacht 817 ms op de bestanden, rijdt 861 yard en staat nergens langer dan 0,2 s stil; Defender slaat 55 keer door met hooguit 2,9 s ertussen; geen trage tick |  | 20261231-104212-6.491-meeting |
+| TC-6.472 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Achter de hut 14 s rust; aan de open kant vallen VanCleef en twee Defias Blackguards aan, en zij komen mee tot 2,5 yard zonder te blijven hangen | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. Het gevecht begon na de laatste blik van de runner op die stap | 20261231-104706-6.472-1 |
+| TC-3.8 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Mr. Smite spreekt bij 65 en 29 procent, stampt twee keer 10,0 s en loopt weg; speler en companion slaan in die tijd niet en gaan na 2,6 s door |  | 20261231-105827-3.8-1 |
+| TC-6.500 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | De imp van de trainer is een vriend, level 8, en laat een personage van level 1 35 seconden met rust |  | 20261231-110041-6.500-1 |
+| TC-6.512b | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Mr. Smite, Defias Pirates en Blackguards zitten achter de speler aan en slaan niet door de vloer; na ongeveer 25 s geven zij op |  | 20261231-110223-6.512b-1 |
+| TC-6.502 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  | 20261231-110423-6.502-1 |
+| TC-6.503 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Rucksack trekt de Polished Scale Vest aan | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle nam een halve seconde van de volgende stap mee | 20261231-110622-6.503-1 |
+| TC-6.504 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien | 20261231-110622-6.503-1 |
+| TC-6.505 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  | 20261231-110829-6.505-1 |
+| TC-6.497 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | 4,6 yards per seconde lopend, 7,2 in het gevecht en daarna weer 4,6 |  | 20261231-111630-6.497-1 |
+| TC-6.510 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Packmule zegt op het portret en op het doelframe een keer "No room in my bags for that." en ik houd het eten | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat | 20261231-111905-6.510-1 |
+| TC-6.511 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | In het ruilvenster zegt Packmule dat er geen ruimte is en houd ik het eten; uit de extra tas komen de vijf stuks in het venster en bij Haversack | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat | 20261231-112056-6.511-1 |
+| TC-6.377 | 2026-12-31 | 0229c98 | automatisch | 5 | ✅ pass | Vijf keer uitloggen zonder trage tick of verloren opslag, en vier keer terug met dezelfde plek, geld en voorwerpen |  | 20261231-112642-6.377-5 |
+| TC-6.494 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Deacon gebruikt Fade 0,6 s na de eerste klap en staat op 8,1 yard van de tank | Na de tweede start | 20261231-113802-6.494-1 |
+| TC-6.495 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Beadle gebruikt Taunt op Scarlet Commander Mograine en krijgt 2,0 s later zijn klap | In de opname van 6.494 | 20261231-113802-6.494-1 |
+| TC-6.498 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde | Na de tweede start | 20261231-114017-6.498-1 |
+| TC-6.509 | 2026-12-31 | 0229c98 | automatisch | 2 | ✅ pass | Twee van de vijf potions en daarna de hele stapel van 20 gaan weg en zitten in de tassen van Haversack | De eerste keer onbeslist: na 6.511 kwam het eten bij de vijf stuks die daar al lagen, en de wereld telt alleen stapels | 20261231-114255-6.509-1 |
+| TC-6.507 | 2026-12-31 | 0229c98 | automatisch | 2 | ✅ pass | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs | 20261231-114449-6.507-1 |
+| TC-7.7 | 2026-12-31 | 0229c98 | automatisch | 2 | ✅ pass | Arugal roept na 0,1 s, na 13,5 s staan er voidwalkers en alle vier sterven | De eerste keer bleef er een buiten bereik | 20261231-114926-7.7-1 |
+| TC-9.7 | 2026-12-31 | 0229c98 | automatisch | 2 | ✅ pass | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 8,0 s en Hammer of Justice duurt 5,0 s | De tweede keer niet begonnen: 6.494 had hetzelfde personage gebruikt | 20261231-105231-9.7-1 |
+| TC-9.8 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 | 20261231-105231-9.7-1 |
+| TC-9.9 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Bij 46 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 | 20261231-105231-9.7-1 |
+| TC-9.11 | 2026-12-31 | 0229c98 | automatisch | 1 | ✅ pass | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 | 20261231-105231-9.7-1 |
+| TC-9.10 | 2026-12-31 | 0229c98 | automatisch | 1 | ❔ onbeslist | Whitemane kwam tot 15 procent en genas zichzelf weer | Alleen Verger raakte haar: het altaar stond tussen de paladin en haar. Het script loopt er nu omheen, wat nog niet in de client is geprobeerd. In de opname van 9.7 | 20261231-105231-9.7-1 |
+| TC-6.501 | 2026-12-31 | 0229c98 | automatisch | 2 | ✅ pass | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet | 20261231-115325-6.501-1 |
+| TC-6.496 | 2026-12-31 | 0229c98 | automatisch | 4 | ✅ pass | Fade neemt alle 206 dreiging weg, minder dan 1500, en na tien seconden is die terug: 1030, precies de schade tot dan | Drie keer onbeslist: het script vroeg niet naar de schade van Shadow Word: Pain, en de dummy ging tien seconden na de laatste klap in rust. De vierde keer eerst fail: de controle vergat de klap na Fade; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft | 20261231-115716-6.496-1 |

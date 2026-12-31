@@ -328,7 +328,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.54;;Gatekeeper;;Scarshield Sentry/Scarshield Grunt;30;12;none;45;90;;;;;;Four of them attack at the login;
 9.2;;Inquest;189 1786.5 1132;Interrogator Vishas/Scarlet Torturer/Scarlet Scryer;20;12;strike;60;160;;;;yes;yes;Only after a new start of the world;
 7.5;;Jailbreaker;33 -248 2134;Rethilgore/Bleak Worg/Shadowfang Whitescalp;20;12;strike;60;140;;;;yes;yes;Only after a new start of the world;
-7.7;3;Wolfslayer;33 -145 2171.4;Fenrus the Devourer/Arugal's Voidwalker/Son of Arugal/Lupine Horror/Lupine Delusion/Shadowfang Ragetooth/Bleak Worg/Slavering Worg/Wolfguard Worg;20;12;strike;60;320;27139*3;;;yes;yes;Only after a new start of the world. Which worgs stand in the hall is a throw of the world;
+7.7;3;Wolfslayer;33 -145 2171.4;Fenrus the Devourer/Arugal's Voidwalker/Son of Arugal/Lupine Horror/Lupine Delusion/Shadowfang Ragetooth/Bleak Worg/Slavering Worg/Wolfguard Worg/Haunted Servitor/Shadowfang Whitescalp/Shadowfang Moonwalker/Tormented Officer;20;12;strike;60;320;27139*3;;;yes;yes;Only after a new start of the world. Wolves from the stairs come to help, and now and then bring some from below;
 5.7;;Bearslayer;;Young Forest Bear;45;30;strike;60;200;;;;yes;yes;Needs WorldSim.Enable = 1;
 6.468;;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
 6.469;;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag

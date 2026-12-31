@@ -1,6 +1,6 @@
 # 6.511 In the trade window a companion with full bags says so too, and an item from an extra bag can be given without the bag.
 # At a practice dummy, where nobody strikes. The add-on CompanionPartyBar must be the one that gives a dropped item.
-# Order of the logins after a start of the world: 6.510, 6.511, 6.509. Only the last one gives away the rest of the food.
+# After a start of the world: 6.510, then 6.511 or 6.509. Both give food away, and 6.509 needs the whole stack.
 . (Join-Path $PSScriptRoot '..\talk.ps1')
 $trade = { param($place) "/run SendAddonMessage('CompanionBar','Trade;$place','WHISPER',UnitName('player'))" }
 @{
@@ -35,7 +35,7 @@ $trade = { param($place) "/run SendAddonMessage('CompanionBar','Trade;$place','W
     Judge = {
         $refused = Step 'refused'
         if (!$refused) { return }
-        $said = @(Lines 'talk' @('by=Packmule', 'No room in my bags for that.') | Where-Object { $_.At -ge $refused.From -and $_.At -le $refused.To + 0.5 })
+        $said = @(Lines 'talk' @('kind=party', 'from=Packmule', 'No room in my bags for that.') | Where-Object { $_.At -ge $refused.From -and $_.At -le $refused.To + 0.5 })
         Check 'Packmule says that there is no room' ([bool] $said.Count) "$($said.Count) times"
         $kept = Held 'items' $refused.To; $first = First (Lines 'items')
         Check 'and I keep the food' ($kept.F.used -eq $first.F.used) "$($first.F.used) -> $($kept.F.used)"
