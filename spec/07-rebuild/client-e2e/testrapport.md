@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 432 | 291 | 1 | 1 | 1 | 138 |
+| Overig werk zonder eigen testpersonage | 433 | 291 | 1 | 1 | 1 | 139 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 0 | 1 | 1 | 3 |
-| **Totaal** | 631 | 426 | 1 | 2 | 4 | 198 |
+| **Totaal** | 632 | 426 | 1 | 2 | 4 | 199 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1327,6 +1327,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.536 | Ik vil een beest dat vanzelf is geloot | handmatig | ⬜ niet uitgevoerd |  |  | D-115: open |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
 **Binnen een gebouw rijdt niemand**
@@ -1361,7 +1362,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.533 | Het questlog toont het totaal van de groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.534 | De groep levert de voorwerpen samen in | handmatig | ⬜ niet uitgevoerd |  |  | D-114: hersteld in `bc540b17` |
+| TC-6.534 | De groep levert de voorwerpen samen in | handmatig | ⬜ niet uitgevoerd |  |  | D-114: hersteld in `bc540b17`. D-114: open |
 | TC-6.535 | Een weggestuurde companion neemt zijn deel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 ### Scarlet Monastery als eigen dungeon
@@ -1525,6 +1526,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-113 | TC-6.531 | Companions gingen onder water zitten eten en drinken. Gezien en gemeld door Rémi. Oorzaak: CompanionEatDrink en CompanionConsumables keken nergens naar water. Nu begint een companion niet waar hij zwemt of op de bodem loopt, en stopt hij als hij daar tijdens een maaltijd terechtkomt; in ondiep water mag het nog | 53aa4af5 | 770499c5 | hersteld, nog niet bevestigd |
 | D-116 | TC-6.537 | Een quest die om zelfgemaakte voorwerpen vraagt is niet in te leveren: vraagteken en Continue blijven grijs, hoewel het questlog 4/4 toont. De popup toont na elk gerecht 1/4. Gezien en gemeld door Rémi. Oorzaak: alleen looten en kopen meldden zich bij het questlog van de server; maken, post, ruilen, terugkopen, de guild bank en questbeloningen niet. De popup kreeg in SMSG_ITEM_PUSH_RESULT het gemaakte aantal in plaats van het totaal. De server vergelijkt nu elke stap de tassen met het questlog (QuestItemWatch), dus een vastgelopen quest komt vanzelf goed | 53aa4af5 | bee2beaa | hersteld, nog niet bevestigd |
 | D-114 | TC-6.534 | De groep heeft samen genoeg voorwerpen voor een quest, maar inleveren kan niet: Continue blijft grijs en het questlog toont alleen de eigen voorwerpen. Gemeld door Rémi. De server telde de groep wel mee. Oorzaak, gelezen in Wow.exe (0x4dd020, 0x51f5f0, 0x520b30): de client telt alleen de eigen tassen. De NPC opent nu meteen het venster met de beloning, en CompanionPartyBar toont het totaal van de groep. Ook ging een voltooide quest niet meer open als de voorwerpen of een companion weg waren | 53aa4af5 | bc540b17 | hersteld, nog niet bevestigd |
+| D-114 | TC-6.534 | De groep heeft samen genoeg voorwerpen voor een quest, maar inleveren kan niet: Continue blijft grijs en het questlog toont alleen de eigen voorwerpen. Gemeld door Rémi. De server telde de groep wel mee. Oorzaak, gelezen in Wow.exe (0x4dd020, 0x51f5f0, 0x520b30): de client telt alleen de eigen tassen. De NPC opent nu meteen het venster met de beloning, en CompanionPartyBar toont het totaal van de groep. Ook ging een voltooide quest niet meer open als de voorwerpen of een companion weg waren | 53aa4af5 |  | open |
+| D-115 | TC-6.536 | Een beest dat met een companion erbij vanzelf wordt geloot, is daarna niet te villen. Gemeld door Rémi. Oorzaak: AreaLoot leegde het lijk zonder het vilbaar te maken, en liet het snel verdwijnen. Nu is een geloot beest door iedereen te villen | 593d99f5 |  | open |
 
 ## Uitvoeringen
 

@@ -3336,6 +3336,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan lees ik bij elk lijk "Gleaner loots", ook voor het geld
       En nooit "Hauler loots"
 
+    @TC-6.536 @handmatig @companion
+    Scenario: Ik vil een beest dat vanzelf is geloot
+      Gegeven personage "Flenser" op tester41 staat bij de wolven in Northshire, met Skinning
+      Als ik companion "Hauler" oproep, een wolf dood en wacht tot die is geloot
+      En ik Skinning op de wolf gebruik
+      Dan opent het lootvenster en krijg ik het leer
+
     @TC-6.507 @auto
     Scenario: Ik word zelf Well Fed
       Gegeven personage "Provider" op tester37 heeft Spicy Crawdad

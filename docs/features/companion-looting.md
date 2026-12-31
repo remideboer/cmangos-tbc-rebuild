@@ -11,10 +11,12 @@ Rémi, (C) one of Claude.
   together counts for the quest of each of them.
 - Gear that binds on pickup still goes to whom it helps most ([upgrades](companion-consumables-and-upgrades.md)). Other gear is the
   player's, who can give it to a companion.
+- A looted beast can be skinned by anyone, whoever killed or looted it (R, D-115). First come, first served, as in 2.4.3.
 - Nothing changes between players: a corpse that several players share follows [the rules of the group](group-loot.md).
 
 Known gap, as before: a quest item only drops when the player has the quest too.
 
 ## Code
 
-`loot/AreaLoot`, `CompanionLoot.Enable`. Tests: `AreaLootTest`, `TP-SL34-1334` to `1337`; client test 6.532.
+`loot/AreaLoot`, `CompanionLoot.Enable`. Tests: `AreaLootTest`, `TP-SL34-1334` to `1337`; `SkinAfterLootTest`, `TP-SL34-1344` and `1345`;
+client tests 6.532 and 6.536.

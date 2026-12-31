@@ -19,3 +19,16 @@ characters:
     near: {npc: 6, distance: 4}
     zone: 12
     bar: [6603]                                           # Attack
+
+  # Among the young wolves of Northshire. Summons Hauler.
+  - name: Flenser
+    tests: "6.536"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 299, distance: 4}                         # Young Wolf
+    zone: 12
+    skills: {393: 75}                                     # Skinning
+    items:
+      - 7005                                              # Skinning Knife
+    bar: [8613, 6603]                                     # Skinning, Attack

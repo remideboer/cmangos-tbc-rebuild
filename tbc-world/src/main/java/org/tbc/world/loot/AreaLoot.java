@@ -15,6 +15,7 @@ import org.tbc.world.Deviation;
 import org.tbc.world.companion.Companion;
 import org.tbc.world.companion.CompanionUpgrades;
 import org.tbc.world.content.Content;
+import org.tbc.world.content.CorpseSkin;
 import org.tbc.world.content.ItemBinding;
 import org.tbc.world.content.ItemStore;
 import org.tbc.world.content.StoredItemAnnounce;
@@ -185,7 +186,7 @@ public final class AreaLoot {
             if (c.lootItems.isEmpty() && c.lootGold == 0) {
                 c.lootable = false;
                 CreatureSight.lootable(world, c, owner.instanceId);
-                world.combat.reduceCorpseDecayTimer(c, world.nowMs());
+                CorpseSkin.looted(world, c, owner.instanceId);
             }
         }
     }

@@ -2513,6 +2513,8 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1335` — custom: what the full bags of the player cannot hold goes to a companion; the money stays with the player. (**p0_junit** `AreaLootTest`; not client-tested)
 - [x] `TP-SL34-1336` — quest items that the player and a companion both need go to them by turns, and count for both. (**p0_junit** `AreaLootTest`; not client-tested)
 - [x] `TP-SL34-1337` — a quest item that only a companion needs goes to that companion, without waiting for a turn. (**p0_junit** `AreaLootTest`; not client-tested)
+- [x] `TP-SL34-1344` — D-115: a beast that was looted without a click, by the player or a companion, can be skinned. (**p0_junit** `SkinAfterLootTest`; not client-tested)
+- [x] `TP-SL34-1345` — D-115: anyone may skin a looted beast, also who has no part in the kill. (**p0_junit** `SkinAfterLootTest`; not client-tested)
 - [x] `TP-SL34-1232` — custom: when the window of a vendor opens, companions sell the gray items in their backpack and bags, each for its own money; what is worn, not gray or worth nothing stays. (**p0_junit** `CompanionJunkTest`; not client-tested)
 - [x] `TP-SL34-1233` — nothing is sold while a trade with it is open. (**p0_junit** `CompanionJunkTest`; not client-tested)
 - [x] `TP-SL34-1234` — `CompanionSellJunk.Enable = 0`: they keep them. (**p0_junit** `CompanionJunkTest`; not client-tested)
