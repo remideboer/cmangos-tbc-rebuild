@@ -2,6 +2,8 @@
 $enemy = 'Defias Cutpurse'
 @{
     Account = 'tester31'; Character = 'Stroller'; NeedsCommit = '8ae18cd3'
+    # Who stands where an earlier run ended has the thief, back after 72 minutes, at its side.
+    Place = @{ map = 0; x = -9196.9; y = 223.2; radius = 12; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 200
     Patience = 30
     Casts = $false
@@ -18,6 +20,9 @@ $enemy = 'Defias Cutpurse'
         @{ Keys = @('F7', 'W:150'); Every = 1200; Observe = @{ name = 'kill'; cond = 'death'; unit = $enemy; seconds = 45; setup = 'the thief lived on' } }
         @{ Keys = @(); Observe = @{ name = 'calm'; cond = 'quiet'; seconds = 20; setup = 'the fight did not end' } }
         @{ Keys = @('E:1500'); Every = 60000; Observe = @{ name = 'after'; cond = 'wait'; moving = $true; wait = 2.8; seconds = 5 } }
+        # Back to where it came from, running, so that a next run on the same start begins away from the thief.
+        @{ Keys = @('DIVIDE'); Every = 60000; Observe = @{ name = 'run'; cond = 'wait'; wait = 1; seconds = 4 } }
+        @{ Keys = @('S:4000'); Every = 60000; Observe = @{ name = 'away'; cond = 'wait'; wait = 5; seconds = 8 } }
     )
     NotProven = 'How it looks: see the pictures', 'The change with the key down, unless the fight began during a step'
     Problem = {

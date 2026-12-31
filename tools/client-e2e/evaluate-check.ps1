@@ -4388,7 +4388,7 @@ $test = '6.497'
 function Amble([double] $walk = 4.5, [double] $fight = 7, [double] $after = 4.5) {
     @('0.00|ready|Stroller', '0.10|combat|on=0') + (Met 'load' 0.1 14.1) + (Met 'key' 14.2 15.2) + (Along 15.5 $walk 2.1) + (Met 'walk' 15.3 18.1) + (Along 18.4 (-$walk) 2.1 10) + (Met 'back' 18.2 21) + (Met 'select' 21.1 22) +
         '40.00|combat|on=1' + ($by -f '40.00', 'Defias Cutpurse', 'Stroller') + (Met 'pull' 22.1 40) + (Along 40.3 $fight 0.9) + (Met 'fight' 40.1 41.7) + '60.00|death|Defias Cutpurse' + (Met 'kill' 41.8 60) +
-        '66.00|combat|on=0' + (Met 'calm' 60.1 66) + (Along 66.3 $after 2.1) + (Met 'after' 66.1 68.9) + '69.00|done|hits=0'
+        '66.00|combat|on=0' + (Met 'calm' 60.1 66) + (Along 66.3 $after 2.1) + (Met 'after' 66.1 68.9) + (Met 'run' 69 70) + (Met 'away' 70.1 75.1) + '75.20|done|hits=0'
 }
 Expect 'PASS' (Verdict (Amble)) 'good record'
 Expect 'PASS' (Verdict (Amble 2.5 7 2.5)) 'the walk of 2.4.3'

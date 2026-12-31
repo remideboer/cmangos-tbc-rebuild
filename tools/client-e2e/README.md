@@ -538,7 +538,7 @@ Two faults of the server, both older than this build:
 
 | Fault | What happens | Row |
 |---|---|---|
-| D-110 | After a Dominate Mind the paladin does not strike again. Read in the record of `9.7` and in the code; no packet proves it yet | 6.528 |
+| D-110 | After a Dominate Mind the paladin does not strike again. The server never told the client that the attack was over. Repaired after the round, not tried in the client yet | 6.528 |
 | D-111 | With `FreeEquipment.Enable` the client refuses every use of a trinket: `ALL_ARMOR` lacks kind 0, which every character has from the spell Generic (9125) | 6.529, found by `6.320` |
 
 | Test | What went wrong | Now |
@@ -546,8 +546,8 @@ Two faults of the server, both older than this build:
 | `6.462`, `6.497` | The new picture for `moving` was owed until the end of the step, and the runner waited for it before it pressed the next key | A step that ends without that picture counts for two (`StepsOver`) |
 | `6.522` | After Play `UnitName("player")` still gives the character of the login | The observer reads the name on the portrait, and the step waits for `playing` |
 | `6.522`, `6.526` | The watch `bars` had the name of the lines of the cast bar | It is called `buttons` |
-| `6.497`, second run | The thief had come back beside the character and struck at the login, so the walk was chosen in the fight | That is a fault of the setup now; the next start of the world |
-| `9.7` (row 9.10) | The paladin reached Whitemane and struck her, until the second Dominate Mind | Waits for the repair of D-110 |
+| `6.497`, second run | The thief had come back beside the character and struck at the login, so the walk was chosen in the fight | That is a fault of the setup now, and the script walks back at its end. Not tried in the client yet |
+| `9.7` (row 9.10) | The paladin reached Whitemane and struck her, until the second Dominate Mind | Repaired (D-110). The script gives her 240 seconds now, because she takes the paladin every half minute and heals herself |
 
 A step with `moving` takes an extra picture 0.3 seconds, or that many, after the character leaves its place. The pictures for row 6.521 are judged by eye
 and do not count as an automatic pass. `9.7` and `6.494` play the same character, so each needs its own start of the world.

@@ -380,7 +380,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.500;;Newling;;;;;none;1;100;;;;;;Two seconds after the start of the world the trainer has called his imp
 6.512b;;Bilgerat;;Mr. Smite/Defias Pirate/Defias Squallshaper/Defias Blackguard;;;none;1;60;;;;;;Falls from the gangway at every login, where the crew sees it
 6.494;;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;meet;45;140;;;;;yes;Row for 6.494 and 6.495. Not after 9.7 in the same start of the world;Beadle tank/Deacon healer/Almoner healer/Sexton healer;;;
-6.497;2;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
+6.497;2;Stroller;0 -9196.9 223.2;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
 6.498;25;Ambler;;Defias Cutpurse;34;12;leave;60;180;;;;yes;yes;Needs the add-on RunInCombat
 6.501;;Barkeep;;Hulking Mountain Lion;34;12;none;60;330;;;;;;With Swiller as companion;Swiller
 6.502;;Provider;;;;;none;1;90;;;;;;Before 6.503 and 6.505;Rucksack
