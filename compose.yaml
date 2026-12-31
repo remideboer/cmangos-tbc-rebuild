@@ -73,7 +73,7 @@ services:
       Mangosd_DataDir: /data
       Mangosd_LoginDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbcrealmd
       Mangosd_WorldDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbcmangos
-      Mangosd_CharacterDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbccharacters
+      Mangosd_CharacterDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbcgame
       Mangosd_LogsDatabaseInfo: db;3306;mangos;${MYSQL_PASSWORD:?};tbclogs
       Mangosd_WorldServerPort: "8085"
       Mangosd_BindIP: 0.0.0.0

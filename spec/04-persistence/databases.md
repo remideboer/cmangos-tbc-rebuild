@@ -6,7 +6,7 @@ Four MySQL databases. Connection string: `host;port;user;password;database`.
 |-----------|------------|---------|------------|
 | Login | `tbcrealmd` | auth + world | accounts, realm flags, sessionkey |
 | World | `tbcmangos` | world | templates/spawns; treat as read-mostly at runtime |
-| Characters | `tbccharacters` | world | all player-owned state |
+| Characters | `tbcgame` (CMaNGOS: `tbccharacters`) | world | all player-owned state; tables of our own, see [game-database.md](../../docs/game-database.md) |
 | Logs | `tbclogs` | world | optional writes |
 
 Globals in CMaNGOS: `LoginDatabase`, `WorldDatabase`, `CharacterDatabase`, `LogsDatabase`.

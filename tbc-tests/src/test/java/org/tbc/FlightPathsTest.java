@@ -19,6 +19,7 @@ import org.tbc.world.content.TaxiRoutes;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
@@ -26,7 +27,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -55,9 +55,7 @@ class FlightPathsTest {
 
     @BeforeEach
     void open() throws Exception {
-        chars = new DbPool("jdbc:h2:mem:flight_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "flight-test");
-        CharacterDb.create(chars);
+        chars = GameDb.h2("flight");
         start();
         guid = world.characters.create(1, "Flyer", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid;
         enter();

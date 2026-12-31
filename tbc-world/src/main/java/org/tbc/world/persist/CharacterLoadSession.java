@@ -7,6 +7,7 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.ProfessionSpells;
 import org.tbc.world.content.SkillRanks;
 import org.tbc.world.entity.Player;
+import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.training.TrainerLessons;
 
 import java.sql.Connection;
@@ -76,8 +77,7 @@ final class CharacterLoadSession {
     }
 
     static Player fill(CharacterStore store, Connection c, int accountId, int g, ObjectMgr mgr) throws Exception {
-        Player row = CharacterLoadPersist.loadRow(c, accountId, g, mgr, true);
-        Player p = row != null ? row : CharacterLoadPersist.loadRow(c, accountId, g, mgr, false);
+        Player p = CharacterLoadPersist.loadRow(c, accountId, g, mgr);
         if (p == null) {
             return null;
         }
@@ -95,7 +95,7 @@ final class CharacterLoadSession {
         });
         boolean outfitted = store.attachStartItems(p, mgr);
         optional("social", () -> store.socialMail().loadSocialSql(c, p));
-        optional("mail", () -> store.socialMail().loadMailSql(c, p, store::nextItemGuid));
+        optional("mail", () -> store.socialMail().loadMailSql(c, p));
         optional("declined", () -> store.socialMail().loadDeclinedSql(c, p));
         part(p, "spell cooldowns", () -> SpellPersist.loadSpellCooldowns(c, p));
         part(p, "auras", () -> AuraPersist.load(c, p));
@@ -115,7 +115,7 @@ final class CharacterLoadSession {
         if (!skills && mgr != null) {
             mgr.applyCreateSkills(p);
         }
-        // Player::_LoadSkills: MONO -> 1/1, LEVEL max = GetSkillMaxForLevel(); stale character_skills.max is ignored.
+        // Player::_LoadSkills: MONO -> 1/1, LEVEL max = GetSkillMaxForLevel(); a stale maximum is ignored.
         p.skills.applySkillRangesOnLoad();
         if (mgr != null) {
             TrainerLessons.catchUp(p, mgr);
@@ -134,11 +134,10 @@ final class CharacterLoadSession {
         part(p, "homebind", () -> HomebindPersist.load(c, p));
         part(p, "hero stats", () -> HeroStatsPersist.load(c, p, mgr));
         part(p, "hero trainer tiers", () -> HeroTrainerTierPersist.load(c, p));
-        part(p, "honor", () -> HonorPersist.load(c, p));
+        p.setInt(UpdateFields.PLAYER_FIELD_HONOR_CURRENCY, p.honorPoints);
         part(p, "explored areas", () -> ExploredPersist.load(c, p));
         part(p, "flight paths", () -> TaxiPersist.load(c, p));
         part(p, "daily quests", () -> DailyQuestPersist.load(c, p));
-        part(p, "talent reset", () -> TalentResetPersist.load(c, p));
         part(p, "pet", () -> PetPersist.load(c, p));
         if (mgr != null) {
             mgr.grantCreateSecondaries(p);

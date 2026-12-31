@@ -26,8 +26,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class SavedRows {
     /**
-     * A table with a {@code guid} column of the character. {@code keys} of the columns, the first ones, tell its rows
-     * apart; with 0 a character has one row.
+     * A table with a {@code character_id}. {@code keys} of the columns, the first ones, tell its rows apart; with 0 a
+     * character has one row, or none.
      */
     record Table(String name, int keys, List<String> columns) {
         static Table of(String name, int keys, String... columns) {
@@ -35,13 +35,13 @@ final class SavedRows {
         }
 
         Upsert upsert() {
-            List<String> all = new ArrayList<>(List.of("guid"));
+            List<String> all = new ArrayList<>(List.of("character_id"));
             all.addAll(columns);
             return new Upsert(name, all);
         }
 
         String delete() {
-            StringBuilder sql = new StringBuilder("DELETE FROM " + name + " WHERE guid = ?");
+            StringBuilder sql = new StringBuilder("DELETE FROM " + name + " WHERE character_id = ?");
             for (String key : columns.subList(0, keys)) {
                 sql.append(" AND ").append(key).append(" = ?");
             }
@@ -49,8 +49,11 @@ final class SavedRows {
         }
     }
 
-    /** The rows of an item in a bag: {@code instance} for item_instance, {@code place} for character_inventory. */
-    record ItemRow(int owner, List<Object> instance, List<Object> place) {}
+    /** All rows of a table that a character should have. */
+    record Rows(Table table, List<List<Object>> rows) {}
+
+    /** The rows of an item that a character has: what it is, and in which bag and slot. */
+    record ItemRow(int owner, ItemPersist.Rows item, int bag, int slot) {}
 
     private final Map<Integer, Map<String, Object>> parts = new HashMap<>();
     /** By item, not by character: an item changes hands, and then only the last writer is right. */
@@ -94,33 +97,48 @@ final class SavedRows {
 
     /** Makes the rows of this character in {@code table} equal to {@code rows} (values in the order of the columns). */
     void write(Connection c, Table table, int guid, List<List<Object>> rows) throws SQLException {
-        Object before = take(guid, table.name());
-        Map<List<Object>, List<Object>> now = new LinkedHashMap<>();
-        for (List<Object> row : rows) {
-            now.put(row.subList(0, table.keys()), row);
+        write(c, guid, new Rows(table, rows));
+    }
+
+    /**
+     * The same for a table and those that hang from it by a foreign key, the parent first. They are known or unknown
+     * together, for a row of the parent that goes takes its children along.
+     */
+    void write(Connection c, int guid, Rows... family) throws SQLException {
+        List<Map<?, ?>> before = new ArrayList<>();
+        for (Rows of : family) {
+            before.add((Map<?, ?>) take(guid, of.table().name()));
         }
-        if (before == null) {
-            if (table.keys() > 0) {
-                delete(c, table.name(), guid);
+        boolean known = !before.contains(null);
+        List<Map<List<Object>, List<Object>>> now = new ArrayList<>();
+        for (Rows of : family) {
+            Map<List<Object>, List<Object>> byKey = new LinkedHashMap<>();
+            for (List<Object> row : of.rows()) {
+                byKey.put(row.subList(0, of.table().keys()), row);
             }
-            put(c, table, guid, now.values());
-        } else {
-            Map<?, ?> old = (Map<?, ?>) before;
-            List<List<Object>> gone = new ArrayList<>();
-            for (Map.Entry<?, ?> e : old.entrySet()) {
-                if (!now.containsKey(e.getKey())) {
-                    gone.add(List.copyOf((List<?>) e.getKey()));
-                }
-            }
-            remove(c, table, guid, gone);
-            put(c, table, guid, now.values().stream()
-                    .filter(row -> !row.equals(old.get(row.subList(0, table.keys())))).toList());
+            now.add(byKey);
         }
-        remember(guid, table.name(), now);
+        for (int i = family.length - 1; i >= 0; i--) {
+            if (known) {
+                Set<?> stay = now.get(i).keySet();
+                remove(c, family[i].table(), guid, before.get(i).keySet().stream().filter(key -> !stay.contains(key))
+                        .<List<Object>>map(key -> List.copyOf((List<?>) key)).toList());
+            } else {
+                delete(c, family[i].table().name(), guid);
+            }
+        }
+        for (int i = 0; i < family.length; i++) {
+            Map<?, ?> old = known ? before.get(i) : Map.of();
+            put(c, family[i].table(), guid, now.get(i).entrySet().stream()
+                    .filter(e -> !e.getValue().equals(old.get(e.getKey()))).map(Map.Entry::getValue).toList());
+        }
+        for (int i = 0; i < family.length; i++) {
+            remember(guid, family[i].table().name(), now.get(i));
+        }
     }
 
     private static void delete(Connection c, String table, int guid) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("DELETE FROM " + table + " WHERE guid = ?")) {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM " + table + " WHERE character_id = ?")) {
             ps.setInt(1, guid);
             ps.executeUpdate();
         }

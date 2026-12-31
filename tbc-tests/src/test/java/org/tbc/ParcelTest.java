@@ -9,15 +9,13 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.session.AuctionHandler;
 import org.tbc.world.session.MailHandler;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -127,14 +125,11 @@ class ParcelTest {
     /** TP-SL34-278: a letter can go to someone who was not online since the server started. */
     @Test
     void letterShouldReachSomeoneWhoWasNotOnlineYet() throws Exception {
-        try (DbPool chars = new DbPool("jdbc:h2:mem:parcel_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "parcel-test")) {
-            try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, account INT, name VARCHAR(12), race INT, "
-                        + "class INT, gender INT, level INT, deleteDate BIGINT)");
-                st.execute("INSERT INTO characters VALUES (40, 8, 'Sleeper', 2, 1, 0, 12, NULL), "
-                        + "(41, 8, 'Gone', 2, 1, 0, 12, 5)");
-            }
+        try (DbPool chars = database()) {
+            GameDb.character(chars, 40, 8, "Sleeper");
+            GameDb.character(chars, 41, 8, "Gone");
+            GameDb.run(chars, "DELETE FROM character_name WHERE character_id = 41",
+                    "INSERT INTO archived_character VALUES (41, 'Gone', 5)");
             world = new World(null, null, null, chars);
             sender = enter(1, "Sender");
             sender.sendMail(world, 1, "Sleeper", "wake up", "text", 0);
@@ -142,6 +137,55 @@ class ParcelTest {
             assertEquals("wake up", world.characters.inbox(40, world.nowMs() / 1000).get(0).subject);
             sender.sendMail(world, 1, "Gone", "hello", "text", 0);
             assertEquals(MailHandler.MAIL_ERR_NOT_FOUND, result(sender));
+        }
+    }
+
+    DbPool database() throws Exception {
+        return GameDb.h2("parcel");
+    }
+
+    private void restart(DbPool chars) {
+        world.characters.flushSaves();
+        world = new World(null, null, null, chars);
+    }
+
+    private Player stored(DbPool chars, String name) throws Exception {
+        restart(chars);
+        Player p = world.characters.storedByName(name);
+        return world.characters.load(p.accountId, p.guid, world.objectMgr);
+    }
+
+    /** TP-SL34-1256: a parcel that has to be paid for changes hands when it is paid, also after a restart. */
+    @Test
+    void cashOnDeliveryShouldSurviveARestartAtEveryStep() throws Exception {
+        try (DbPool chars = database()) {
+            world = new World(null, null, null, chars);
+            sender = enter(1, "Sender");
+            world.characters.create(2, "Receiver", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+            Item sword = give(sender);
+            sword.enchant = 241;
+            sender.sendMail(world, 1, "Receiver", "sword", "text", sword.guid, 0, 700);
+            sender.session().logout(world, true);
+
+            Player buyer = stored(chars, "Receiver");
+            world.advanceMs(HOUR_MS);
+            Mail parcel = world.characters.inbox(Guid.low(buyer.guid), world.nowMs() / 1000).get(0);
+            assertEquals(700, parcel.cod);
+            assertEquals("text", parcel.body);
+            receiver = new WowClientDouble();
+            receiver.connect(new Account(2, "ACCOUNT2", new byte[40], 0, 1, "Win", "x86"));
+            receiver.login(world, buyer.guid);
+            receiver.session().player().setMoney(PURSE);
+            receiver.takeMailItem(world, 1, parcel.id, Guid.low(sword.guid));
+            assertEquals(MailHandler.MAIL_OK, result(receiver));
+            receiver.session().logout(world, true);
+
+            Player owner = stored(chars, "Receiver");
+            assertEquals(241, owner.items.get(Guid.low(sword.guid)).enchant);
+            assertEquals(PURSE - 700, owner.money);
+            Player paid = stored(chars, "Sender");
+            assertFalse(paid.items.containsKey(Guid.low(sword.guid)));
+            assertEquals(700, world.characters.inbox(Guid.low(paid.guid), world.nowMs() / 1000 + HOUR_MS).get(0).money);
         }
     }
 }

@@ -11,9 +11,6 @@ import org.tbc.world.entity.Player;
 
 /** SQL pass for {@link CharacterStore#enumAccount} (shared by first attempt and retry). */
 final class CharacterEnumPersist {
-    static final String ENUM_ACCOUNT_SQL =
-            "SELECT guid,name,race,class,gender,level,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,at_login,cinematic,orientation,money,health,power1,power4,playerFlags FROM characters WHERE account = ? AND deleteDate IS NULL";
-
     private CharacterEnumPersist() {}
 
     /**
@@ -50,11 +47,11 @@ final class CharacterEnumPersist {
     static void fill(CharacterStore store, DbPool chars, List<Player> out, int accountId, ObjectMgr mgr,
                      java.util.Set<Integer> skip) throws Exception {
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(ENUM_ACCOUNT_SQL);
+            PreparedStatement ps = c.prepareStatement(CharacterRowMapper.SELECT + "p.account_id = ?");
             ps.setInt(1, accountId);
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
-                if (skip.contains(rs.getInt("guid"))) {
+                if (skip.contains(rs.getInt("id"))) {
                     continue; // a row older than its snapshot must not reach attachStartItems / save
                 }
                 Player p = store.fromRow(rs, accountId, mgr);

@@ -25,7 +25,7 @@ final class CharacterSavePersist {
 
     private static void writeAllNow(Connection c, Player p, SavedRows saved) throws Exception {
         saved.begin(Guid.low(p.guid));
-        CharacterWritePersist.writeCharactersRow(c, p);
+        CharacterWritePersist.writeCharacter(c, p, saved);
         try {
             CharacterWritePersist.writeActions(c, p, saved);
         } catch (Exception e) {
@@ -72,6 +72,16 @@ final class CharacterSavePersist {
             ReputationPersist.write(c, p, saved);
         } catch (Exception e) {
             log.warn("save reputation {}", e.getMessage());
+        }
+        try {
+            ExploredPersist.write(c, p, saved);
+        } catch (Exception e) {
+            log.warn("save explored areas {}", e.getMessage());
+        }
+        try {
+            TaxiPersist.write(c, p, saved);
+        } catch (Exception e) {
+            log.warn("save flight paths {}", e.getMessage());
         }
         try {
             HomebindPersist.write(c, p, saved);

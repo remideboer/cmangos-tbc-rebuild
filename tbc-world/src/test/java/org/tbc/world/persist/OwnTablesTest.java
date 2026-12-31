@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The tables of this server are there before the first save, in a new database and in one that already had them. */
-class OwnTablesTest {
+/** The tables of this server are there before the first save, and no file is left out. */
+public class OwnTablesTest {
     private static DbPool database() {
         return new DbPool("jdbc:h2:mem:own_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL;DB_CLOSE_DELAY=-1",
                 "sa", "", "own-tables");
@@ -45,28 +45,20 @@ class OwnTablesTest {
     @Test
     void updateWhenTheDatabaseIsNewShouldMakeEveryTableOnce() throws SQLException {
         try (DbPool pool = database()) {
-            OwnTables.CHARACTERS.update(pool);
-            OwnTables.CHARACTERS.update(pool);
-            for (String table : List.of("character_tutorial", "character_hero_stats", "character_hero_trainer_tier",
-                    "character_daily_quest", "account_companion_party", "worldsim_habitat")) {
-                assertEquals(List.of("0"), column(pool, "SELECT COUNT(*) FROM " + table), table);
-            }
-            assertEquals(List.of("1"), column(pool, "SELECT version FROM own_tables_version"));
+            GameDb.create(pool);
+            OwnTables.GAME.update(pool);
+            assertEquals(List.of("0"), column(pool, "SELECT COUNT(*) FROM player_character"));
+            assertEquals(List.of("auction_house", "post_office"), column(pool, "SELECT kind FROM owner ORDER BY kind"));
         }
     }
 
+    /** docs/adr/0011-no-null-columns.md */
     @Test
-    void updateWhenAnOldServerMadeTheTablesShouldKeepTheRowsAndAddTheMissingColumns() throws SQLException {
+    void noColumnMayBeNull() throws SQLException {
         try (DbPool pool = database()) {
-            run(pool, "CREATE TABLE character_hero_stats (guid INT PRIMARY KEY, unspent INT NOT NULL, str INT NOT NULL, "
-                            + "agi INT NOT NULL, sta INT NOT NULL, inte INT NOT NULL, spi INT NOT NULL)",
-                    "INSERT INTO character_hero_stats VALUES (12, 3, 1, 2, 3, 4, 5)",
-                    "CREATE TABLE account_companion_party (account INT NOT NULL, slot INT NOT NULL, "
-                            + "name VARCHAR(12) NOT NULL, PRIMARY KEY (account, slot))",
-                    "INSERT INTO account_companion_party VALUES (7, 0, 'Left')");
-            OwnTables.CHARACTERS.update(pool);
-            assertEquals(List.of("0"), column(pool, "SELECT reset_count FROM character_hero_stats WHERE unspent = 3"));
-            assertEquals(List.of("DPS"), column(pool, "SELECT role FROM account_companion_party WHERE name = 'Left'"));
+            GameDb.create(pool);
+            assertEquals(List.of(), column(pool, "SELECT CONCAT(table_name, '.', column_name) FROM "
+                    + "information_schema.columns WHERE table_schema = 'PUBLIC' AND is_nullable = 'YES'"));
         }
     }
 
@@ -83,6 +75,25 @@ class OwnTablesTest {
         }
     }
 
+    /** What MySQL answers to CREATE TRIGGER when it keeps a binary log and the user is not root. */
+    public static void noTriggers() throws SQLException {
+        throw new SQLException("You do not have the SUPER privilege and binary logging is enabled", "HY000", 1419);
+    }
+
+    /** TP-SL34-1263 */
+    @Test
+    void updateWhenMySqlAllowsNoTriggersShouldStartWithoutAndTryAgainNextTime() throws SQLException {
+        OwnTables guarded = new OwnTables("test", List.of("0001_good.sql", "0003_guards.sql"));
+        try (DbPool pool = database()) {
+            run(pool, "CREATE ALIAS MAKE_TRIGGER FOR '" + OwnTablesTest.class.getName() + ".noTriggers'");
+            guarded.update(pool);
+            assertEquals(List.of("1"), column(pool, "SELECT version FROM own_tables_version"));
+            run(pool, "DROP ALIAS MAKE_TRIGGER", "CREATE ALIAS MAKE_TRIGGER FOR 'java.lang.System.gc'");
+            guarded.update(pool);
+            assertEquals(List.of("1", "3"), column(pool, "SELECT version FROM own_tables_version ORDER BY version"));
+        }
+    }
+
     @Test
     void updateWhenAFileIsNotInTheServerShouldSaySo() {
         try (DbPool pool = database()) {
@@ -95,12 +106,12 @@ class OwnTablesTest {
     /** A file that nobody lists would never run, and two files with one number would lose one of them. */
     @Test
     void filesShouldBeListedAndNumberedWithoutGaps() throws Exception {
-        Path dir = Path.of(OwnTables.class.getResource("/db/characters").toURI());
+        Path dir = Path.of(OwnTables.class.getResource("/db/game").toURI());
         List<String> files;
         try (var found = Files.list(dir)) {
             files = found.map(f -> f.getFileName().toString()).sorted().toList();
         }
-        assertEquals(files, OwnTables.CHARACTERS.files());
+        assertEquals(files, OwnTables.GAME.files());
         for (int i = 0; i < files.size(); i++) {
             assertEquals(i + 1, OwnTables.number(files.get(i)));
         }

@@ -6,8 +6,6 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
 
-import java.util.UUID;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -43,10 +41,8 @@ class CharacterStoreRenameTest {
     }
 
     @Test
-    void renameAtLoginWhenSqlMissingTableAndNoSnapshotShouldReturnFalse() {
-        String url = "jdbc:h2:mem:rename_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        try (DbPool chars = new DbPool(url, "sa", "", "rename-test")) {
+    void renameAtLoginWhenNobodyHasTheNumberShouldReturnFalse() throws Exception {
+        try (DbPool chars = GameDb.h2("rename")) {
             CharacterStore store = new CharacterStore(chars);
             assertFalse(store.renameAtLogin(1, Guid.player(1), "Newname"));
         }
@@ -62,10 +58,8 @@ class CharacterStoreRenameTest {
     }
 
     @Test
-    void nameByGuidWhenSqlMissingTableShouldReturnNull() {
-        String url = "jdbc:h2:mem:nameguid_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        try (DbPool chars = new DbPool(url, "sa", "", "name-guid-test")) {
+    void nameByGuidWhenNobodyHasTheNumberShouldReturnNull() throws Exception {
+        try (DbPool chars = GameDb.h2("nameguid")) {
             CharacterStore store = new CharacterStore(chars);
             assertNull(store.nameByGuid(Guid.player(1)));
         }

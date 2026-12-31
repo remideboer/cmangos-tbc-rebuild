@@ -9,10 +9,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-/** The inn of the Hearthstone (`character_homebind`, CMaNGOS Player::_LoadHomeBind and SetHomebindToLocation). */
+/** The inn of the Hearthstone ({@code character_home}). */
 final class HomebindPersist {
     private static final SavedRows.Table HOMEBIND =
-            SavedRows.Table.of("character_homebind", 0, "map", "zone", "position_x", "position_y", "position_z");
+            SavedRows.Table.of("character_home", 0, "map_id", "area_id", "x", "y", "z");
 
     private HomebindPersist() {}
 
@@ -26,7 +26,7 @@ final class HomebindPersist {
     /** Without a row the start place of the race stays. */
     static void load(Connection c, Player p) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT map, zone, position_x, position_y, position_z FROM character_homebind WHERE guid = ?")) {
+                "SELECT map_id, area_id, x, y, z FROM character_home WHERE character_id = ?")) {
             ps.setInt(1, Guid.low(p.guid));
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {

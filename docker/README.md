@@ -41,7 +41,7 @@ password. Change or delete them before you set `BIND_ADDRESS` to anything but `1
 | Own change to the world database: add it to `content/`, then | `docker compose up -d --build` |
 | Log of the world | `docker compose logs -f world` |
 | Other settings: change the `WORLD_CONF` file, then | `docker compose restart world` |
-| Copy of the characters | `docker compose exec db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --single-transaction --no-tablespaces -umangos -r /tmp/tbccharacters.sql tbccharacters'` then `docker compose cp db:/tmp/tbccharacters.sql .` |
+| Copy of the characters | `docker compose exec db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysqldump --single-transaction --no-tablespaces -umangos -r /tmp/tbcgame.sql tbcgame'` then `docker compose cp db:/tmp/tbcgame.sql .` |
 
 `docker compose down` removes the containers and keeps the databases. `docker compose down -v` also deletes the
 databases, with every account and character.
@@ -70,7 +70,7 @@ Works on the first start only, with an empty volume.
 
    ```
    mysqldump -u root -p --single-transaction --result-file=docker/import/tbcrealmd.sql tbcrealmd
-   mysqldump -u root -p --single-transaction --result-file=docker/import/tbccharacters.sql tbccharacters
+   mysqldump -u root -p --single-transaction --result-file=docker/import/tbcgame.sql tbcgame
    mysqldump -u root -p --single-transaction --result-file=docker/import/tbcmangos.sql tbcmangos
    mysqldump -u root -p --single-transaction --result-file=docker/import/tbclogs.sql tbclogs
    ```
@@ -79,6 +79,29 @@ Works on the first start only, with an empty volume.
    The 189 AI rules that were added by hand to a TBC-DB 1.10.0 world are not such a change: the standard world has them
    all, from `tbc-db/ACID/acid_tbc.sql`.
 3. Start as above. The old databases stay as they are; from here on the two sets go their own way.
+
+### Characters in the tables of CMaNGOS
+
+Until December 2026 the characters were in `tbccharacters`. Put an export of it in `docker/import` in place of
+`tbcgame`, start as above, and convert it:
+
+```
+docker compose stop world
+docker compose run --rm --no-deps --entrypoint java world -cp tbc-world.jar org.tbc.world.persist.CmangosConverter conf/mangosd.conf tbccharacters
+docker compose start world
+```
+
+It prints what it copied and what it did not. Do this before you make a new character.
+
+A volume of before that date has the characters, but no `tbcgame`. Make it once, with the root password of `.env`,
+then convert as above:
+
+```
+docker compose up -d db
+docker compose exec db mysql -uroot -p -e "CREATE DATABASE tbcgame DEFAULT CHARACTER SET utf8mb4; GRANT ALL PRIVILEGES ON tbcgame.* TO 'mangos'@'%'"
+```
+
+What is converted, and the way back: [docs/game-database.md](../docs/game-database.md).
 
 ## Tools
 

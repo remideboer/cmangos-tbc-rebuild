@@ -1,5 +1,7 @@
 package org.tbc.world.persist;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.tbc.common.DbPool;
 
 import java.sql.Connection;
@@ -11,160 +13,83 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Every row that belongs to one character, in all tables: what has to go when the character is deleted, and which
- * number is still free for a new one. The database has no foreign keys that could do this.
+ * Deletes characters, and knows which numbers are free. All that is only of the character goes with its row in
+ * {@code owner}, by the foreign keys. docs/adr/0013-delete-a-character-by-cascade.md
  *
- * <p>Changes when: a table is added that keeps something per character.
- * <p>Works with: {@link CharacterStore} (asks for both), {@link MissingTable} (a smaller database is fine).
+ * <p>Works with: {@link CharacterStore} (its only caller).
  */
 final class CharacterRows {
-    private record Column(String table, String name) {
-    }
-
-    /**
-     * Children go before the rows that lead to them. A parcel that still has to be paid for is not of its receiver
-     * yet: CMaNGOS sends it back, here it stays, and {@link #firstFree} keeps its number from being used again.
-     * A wrapped gift that was given away stays with whoever has it.
-     */
-    private static final List<String> LINKED = List.of(
-            "DELETE FROM pet_aura WHERE guid IN (SELECT id FROM character_pet WHERE owner = ?)",
-            "DELETE FROM pet_spell WHERE guid IN (SELECT id FROM character_pet WHERE owner = ?)",
-            "DELETE FROM pet_spell_cooldown WHERE guid IN (SELECT id FROM character_pet WHERE owner = ?)",
-            "DELETE FROM item_instance WHERE guid IN (SELECT mi.item_guid FROM mail_items mi JOIN mail m "
-                    + "ON m.id = mi.mail_id WHERE m.receiver = ? AND m.cod = 0)",
-            "DELETE FROM mail_items WHERE mail_id IN (SELECT id FROM mail WHERE receiver = ? AND cod = 0)",
-            "DELETE FROM mail WHERE receiver = ? AND cod = 0",
-            "DELETE FROM character_gifts WHERE item_guid IN (SELECT guid FROM item_instance WHERE owner_guid = ?)",
-            "UPDATE character_gifts SET guid = 0 WHERE guid = ?");
-
-    private static final List<Column> OWNED = List.of(
-            new Column("character_pet", "owner"), new Column("character_pet_declinedname", "owner"),
-            new Column("item_loot", "owner_guid"), new Column("item_instance", "owner_guid"),
-            new Column("character_social", "guid"), new Column("character_social", "friend"),
-            new Column("corpse", "player"), new Column("petition", "ownerguid"),
-            new Column("petition_sign", "playerguid"), new Column("group_member", "memberGuid"),
-            new Column("group_instance", "leaderGuid"), new Column("guild_member", "guid"),
-            new Column("arena_team_member", "guid"), new Column("character_account_data", "guid"),
-            new Column("character_action", "guid"), new Column("character_aura", "guid"),
-            new Column("character_battleground_data", "guid"), new Column("character_daily_quest", "guid"),
-            new Column("character_declinedname", "guid"), new Column("character_hero_stats", "guid"),
-            new Column("character_hero_trainer_tier", "guid"), new Column("character_homebind", "guid"),
-            new Column("character_instance", "guid"), new Column("character_inventory", "guid"),
-            new Column("character_queststatus", "guid"), new Column("character_queststatus_daily", "guid"),
-            new Column("character_queststatus_weekly", "guid"), new Column("character_queststatus_monthly", "guid"),
-            new Column("character_reputation", "guid"), new Column("character_skills", "guid"),
-            new Column("character_spell", "guid"), new Column("character_spell_cooldown", "guid"),
-            new Column("character_stats", "guid"), new Column("characters", "guid"));
-
-    /** Not deleted, but whoever gets the number would get this too. */
-    private static final List<Column> REFERRING = List.of(
-            new Column("mail", "receiver"), new Column("auction", "itemowner"), new Column("auction", "buyguid"));
+    private static final Logger log = LoggerFactory.getLogger(CharacterRows.class);
+    private static final String DELETE = "DELETE FROM owner WHERE kind = 'character' AND id = ?";
 
     private CharacterRows() {}
 
-    /** Everything goes, or nothing. A table that this database does not have is skipped. */
-    private static void deleteAll(DbPool chars, int guid) throws SQLException {
-        try (Connection c = chars.get()) {
-            boolean auto = c.getAutoCommit();
-            c.setAutoCommit(false);
-            try {
-                delete(c, guid);
-                c.commit();
-            } catch (SQLException e) {
-                c.rollback();
-                throw e;
-            } finally {
-                c.setAutoCommit(auto);
+    static int firstFree(Connection c) throws SQLException {
+        return (int) next(c, "owner");
+    }
+
+    static long firstFreeItem(Connection c) throws SQLException {
+        return next(c, "item");
+    }
+
+    private static long next(Connection c, String table) throws SQLException {
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT MAX(id) FROM " + table)) {
+            return rs.next() ? Math.max(1, rs.getLong(1) + 1) : 1;
+        }
+    }
+
+    /** The database cannot refuse an item that is nowhere. Nobody sees it any more, so say it. */
+    static List<Integer> itemsWithoutPlace(Connection c) throws SQLException {
+        List<Integer> lost = new ArrayList<>();
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT i.id FROM item i "
+                + "LEFT JOIN item_carried a ON a.item_id = i.id LEFT JOIN item_in_bag b ON b.item_id = i.id "
+                + "LEFT JOIN mail_item m ON m.item_id = i.id LEFT JOIN auction s ON s.item_id = i.id "
+                + "WHERE COALESCE(a.item_id, b.item_id, m.item_id, s.item_id) IS NULL ORDER BY i.id")) {
+            while (rs.next()) {
+                lost.add(rs.getInt(1));
             }
+        }
+        if (!lost.isEmpty()) {
+            log.error("{} items are nowhere, neither with their owner nor in the post nor for sale: {}", lost.size(),
+                    lost);
+        }
+        return lost;
+    }
+
+    /** Refused for a character of another account: the number comes from the client. */
+    static CharacterStore.Deletion deleteOf(DbPool chars, int accountId, int guid) throws SQLException {
+        try (Connection c = chars.get()) {
+            if (!CharacterLoadPersist.exists(c, accountId, guid)) {
+                return CharacterStore.Deletion.FAILED;
+            }
+            delete(c, guid);
+            return CharacterStore.Deletion.DONE;
         }
     }
 
     private static void delete(Connection c, int guid) throws SQLException {
-        for (String sql : LINKED) {
-            run(c, sql, guid);
-        }
-        for (Column column : OWNED) {
-            run(c, "DELETE FROM " + column.table() + " WHERE " + column.name() + " = ?", guid);
-        }
-    }
-
-    private static void run(Connection c, String sql, int guid) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
+        try (PreparedStatement ps = c.prepareStatement(DELETE)) {
             ps.setInt(1, guid);
             ps.executeUpdate();
-        } catch (SQLException e) {
-            if (!MissingTable.is(e)) {
-                throw e;
-            }
         }
     }
 
-    /** Above every number that a row still mentions, so that a new character never gets what another left behind. */
-    static int firstFree(Connection c) throws SQLException {
-        long highest = 0;
-        for (List<Column> columns : List.of(OWNED, REFERRING)) {
-            for (Column column : columns) {
-                highest = Math.max(highest, highest(c, column));
-            }
-        }
-        return (int) (highest + 1);
-    }
-
-    private static long highest(Connection c, Column column) throws SQLException {
-        try (Statement st = c.createStatement();
-             ResultSet rs = st.executeQuery("SELECT MAX(" + column.name() + ") FROM " + column.table())) {
-            return rs.next() ? rs.getLong(1) : 0;
-        } catch (SQLException e) {
-            if (MissingTable.is(e)) {
-                return 0;
-            }
-            throw e;
-        }
-    }
-
-    /** Refused for a guild leader, and for a character of another account: the number comes from the client. */
-    static CharacterStore.Deletion deleteOf(DbPool chars, int accountId, int guid) throws SQLException {
+    /** Characters that were archived before {@code cutoffMs}. */
+    static void deleteExpired(DbPool chars, long cutoffMs) throws SQLException {
         try (Connection c = chars.get()) {
-            if (leadsGuild(c, guid)) {
-                return CharacterStore.Deletion.GUILD_LEADER;
-            }
-            if (!CharacterLoadPersist.exists(c, accountId, guid)) {
-                return CharacterStore.Deletion.FAILED;
-            }
-        }
-        deleteAll(chars, guid);
-        return CharacterStore.Deletion.DONE;
-    }
-
-    /** Characters that were marked as deleted before {@code cutoffSec}. */
-    static void deleteExpired(DbPool chars, long cutoffSec) throws SQLException {
-        List<Integer> expired = new ArrayList<>();
-        try (Connection c = chars.get();
-             PreparedStatement ps = c.prepareStatement(
-                     "SELECT guid FROM characters WHERE deleteDate IS NOT NULL AND deleteDate < ?")) {
-            ps.setLong(1, cutoffSec);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    expired.add(rs.getInt(1));
+            List<Integer> expired = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT character_id FROM archived_character WHERE deleted_at < ?")) {
+                ps.setLong(1, cutoffMs);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        expired.add(rs.getInt(1));
+                    }
                 }
             }
-        }
-        for (int guid : expired) {
-            deleteAll(chars, guid);
-        }
-    }
-
-    private static boolean leadsGuild(Connection c, int guid) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM guild WHERE leaderGuid = ?")) {
-            ps.setInt(1, guid);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
+            for (int guid : expired) {
+                delete(c, guid);
             }
-        } catch (SQLException e) {
-            if (MissingTable.is(e)) {
-                return false;
-            }
-            throw e;
         }
     }
 }

@@ -5,29 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.Statement;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.tbc.common.DbPool;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 
-/** character_inventory / item_instance rows owned by InventoryPersist, split out of CharacterStore (plan cycle 5.3). */
+/** What an item keeps, and what happens when items change places. */
 class InventoryPersistTest {
 
     @Test
     void writeThenLoadShouldRestoreBagSlotCountAndDurability() throws Exception {
-        String url = "jdbc:h2:mem:ip_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
-        try (Connection c = DriverManager.getConnection(url, "sa", "")) {
-            try (Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE character_inventory (guid INT, bag INT, slot INT, item INT, item_template INT)");
-                st.execute("""
-                        CREATE TABLE item_instance (
-                          guid INT PRIMARY KEY, owner_guid INT, itemEntry INT, creatorGuid INT, giftCreatorGuid INT,
-                          count INT, duration INT, charges VARCHAR(32), flags INT, enchantments LONGTEXT,
-                          randomPropertyId INT, durability INT, itemTextId INT)
-                        """);
-            }
+        try (DbPool db = GameDb.h2("items"); Connection c = db.get()) {
+            GameDb.character(db, 11, 1, "Owner");
             Player p = new Player();
             p.guid = 11;
             Item it = new Item(501, 2362);
@@ -69,44 +58,5 @@ class InventoryPersistTest {
             assertTrue(back.tempEnchantUntilMs > System.currentTimeMillis() + 590_000);
             assertEquals(11, back.ownerGuid);
         }
-    }
-
-    @Test
-    void parseItemDataWhenLegacyBlobShouldSetEntryAndCount() {
-        Item it = new Item(1, 0);
-
-        InventoryPersist.parseItemData(it, "2362:4");
-
-        assertEquals(2362, it.entry);
-        assertEquals(4, it.count);
-    }
-
-    /** 33 numbers, as CMaNGOS wants them: id, time left and charges per enchantment slot. */
-    @Test
-    void enchantsShouldFillElevenSlotsAndDropWhatRanOut() {
-        Item it = new Item(1, 2);
-        it.enchant = 1900;
-        it.tempEnchant = 323;
-        it.tempEnchantUntilMs = 5_000;
-        assertEquals("1900 0 0 323 2000 0" + " 0".repeat(27), InventoryPersist.enchants(it, 3_000));
-        assertEquals("1900 0 0 0 0 0" + " 0".repeat(27), InventoryPersist.enchants(it, 5_000));
-        it.tempEnchantUntilMs = 0;
-        assertEquals("1900 0 0 323 0 0" + " 0".repeat(27), InventoryPersist.enchants(it, 5_000), "without a clock");
-        InventoryPersist.readEnchants("0", it, 5_000);
-        assertEquals(0, it.enchant + it.tempEnchant + it.tempEnchantUntilMs);
-    }
-
-    @Test
-    void chargesWhenColumnIsEmptyOrBrokenShouldBeZero() {
-        assertArrayEquals(new int[5], charges(null));
-        assertArrayEquals(new int[5], charges(" "));
-        assertArrayEquals(new int[] {0, -1, 0, 0, 0}, charges("x -1"));
-        assertArrayEquals(new int[] {-3, 0, 0, 0, 7}, charges("-3 0 0 0 7 9 "));
-    }
-
-    private static int[] charges(String stored) {
-        int[] charges = new int[5];
-        InventoryPersist.readCharges(stored, charges);
-        return charges;
     }
 }

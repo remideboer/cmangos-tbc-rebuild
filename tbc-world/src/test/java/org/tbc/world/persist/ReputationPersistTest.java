@@ -5,10 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.Statement;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.tbc.common.DbPool;
 import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.content.QuestExtras;
 import org.tbc.world.entity.Player;
@@ -19,21 +18,14 @@ class ReputationPersistTest {
 
     @Test
     void writeThenLoadShouldKeepSilvermoonAboveTheNeutralBaseline() throws Exception {
-        String url = "jdbc:h2:mem:rep_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
-        try (Connection c = DriverManager.getConnection(url, "sa", "")) {
-            try (Statement st = c.createStatement()) {
-                st.execute("""
-                        CREATE TABLE character_reputation (
-                          guid INT, faction INT, standing INT, flags INT,
-                          PRIMARY KEY (guid, faction))
-                        """);
-            }
+        try (DbPool db = GameDb.h2("rep"); Connection c = db.get()) {
+            GameDb.character(db, 9083, 1, "Owner");
             Player p = alliance();
             p.reputations.applyCrossFactionNeutral(p.team);
             p.modifyReputation(ReputationMgr.FACTION_SILVERMOON, 250);
             ReputationPersist.write(c, p, new SavedRows());
             try (Statement st = c.createStatement()) {
-                st.execute("INSERT INTO character_reputation (guid, faction, standing, flags) VALUES (9083, 9999, 10, 1)");
+                st.execute("INSERT INTO character_reputation (character_id, faction_id, standing, flags) VALUES (9083, 9999, 10, 1)");
             }
 
             Player loaded = alliance();
@@ -74,15 +66,8 @@ class ReputationPersistTest {
 
     @Test
     void writeWhenACityWasNeverSeededShouldSkipThatFaction() throws Exception {
-        String url = "jdbc:h2:mem:reppart_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
-        try (Connection c = DriverManager.getConnection(url, "sa", "")) {
-            try (Statement st = c.createStatement()) {
-                st.execute("""
-                        CREATE TABLE character_reputation (
-                          guid INT, faction INT, standing INT, flags INT,
-                          PRIMARY KEY (guid, faction))
-                        """);
-            }
+        try (DbPool db = GameDb.h2("rep"); Connection c = db.get()) {
+            GameDb.character(db, 9083, 1, "Owner");
             Player p = alliance();
             p.reputations.seedCreateDefaults(p.team);
             ReputationPersist.write(c, p, new SavedRows());
@@ -108,15 +93,8 @@ class ReputationPersistTest {
 
     @Test
     void loadWhenTableIsEmptyShouldReportNoRows() throws Exception {
-        String url = "jdbc:h2:mem:repempty_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
-        try (Connection c = DriverManager.getConnection(url, "sa", "")) {
-            try (Statement st = c.createStatement()) {
-                st.execute("""
-                        CREATE TABLE character_reputation (
-                          guid INT, faction INT, standing INT, flags INT,
-                          PRIMARY KEY (guid, faction))
-                        """);
-            }
+        try (DbPool db = GameDb.h2("rep"); Connection c = db.get()) {
+            GameDb.character(db, 9083, 1, "Owner");
             Player p = alliance();
             assertFalse(ReputationPersist.load(c, p));
         }

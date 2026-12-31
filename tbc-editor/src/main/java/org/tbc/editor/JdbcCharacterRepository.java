@@ -9,23 +9,10 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** tbccharacters.characters list/search. Create/load/save/delete stay on CharacterStore. */
+/** Lists the characters of the game database. Create, load, save and delete stay on CharacterStore. */
 public final class JdbcCharacterRepository implements CharacterRepository {
-    private static final String[] ALL = {
-            "SELECT guid, account, name, race, `class`, gender, level, map, online FROM characters WHERE deleteDate IS NULL ORDER BY name",
-            "SELECT guid, account, name, race, `class`, gender, level, map FROM characters WHERE deleteDate IS NULL ORDER BY name",
-            "SELECT guid, account, name, race, `class`, gender, level, map FROM characters ORDER BY name"
-    };
-    private static final String[] BY_ACCOUNT = {
-            "SELECT guid, account, name, race, `class`, gender, level, map, online FROM characters WHERE deleteDate IS NULL AND account = ? ORDER BY name",
-            "SELECT guid, account, name, race, `class`, gender, level, map FROM characters WHERE deleteDate IS NULL AND account = ? ORDER BY name",
-            "SELECT guid, account, name, race, `class`, gender, level, map FROM characters WHERE account = ? ORDER BY name"
-    };
-    private static final String[] BY_GUID = {
-            "SELECT guid, account, name, race, `class`, gender, level, map, online FROM characters WHERE deleteDate IS NULL AND guid = ?",
-            "SELECT guid, account, name, race, `class`, gender, level, map FROM characters WHERE deleteDate IS NULL AND guid = ?",
-            "SELECT guid, account, name, race, `class`, gender, level, map FROM characters WHERE guid = ?"
-    };
+    private static final String IN_PLAY = "SELECT p.id, p.account_id, n.name, p.race_id, p.class_id, p.gender, "
+            + "p.level, p.map_id, p.online FROM player_character p JOIN character_name n ON n.character_id = p.id ";
 
     private final DbPool db;
 
@@ -35,23 +22,23 @@ public final class JdbcCharacterRepository implements CharacterRepository {
 
     @Override
     public List<CharacterSummary> listAll() {
-        return query(ALL, null);
+        return query(IN_PLAY + "ORDER BY n.name", null);
     }
 
     @Override
     public List<CharacterSummary> listByAccount(int accountId) {
-        return query(BY_ACCOUNT, accountId);
+        return query(IN_PLAY + "WHERE p.account_id = ? ORDER BY n.name", accountId);
     }
 
     @Override
     public CharacterSummary find(long guid) {
-        List<CharacterSummary> rows = query(BY_GUID, guid);
+        List<CharacterSummary> rows = query(IN_PLAY + "WHERE p.id = ?", guid);
         return rows.isEmpty() ? null : rows.get(0);
     }
 
     @Override
     public void put(CharacterSummary row) {
-        // CharacterStore owns INSERT/UPDATE of characters + children.
+        // CharacterStore writes characters.
     }
 
     @Override
@@ -59,49 +46,21 @@ public final class JdbcCharacterRepository implements CharacterRepository {
         // CharacterStore.delete owns the row.
     }
 
-    private List<CharacterSummary> query(String[] sqls, Number bind) {
-        SQLException last = null;
-        for (int i = 0; i < sqls.length; i++) {
-            boolean hasOnline = sqls[i].contains("online");
-            try (Connection c = db.get();
-                 PreparedStatement ps = c.prepareStatement(sqls[i])) {
-                if (bind != null) {
-                    if (bind instanceof Long l) {
-                        ps.setLong(1, l);
-                    } else {
-                        ps.setInt(1, bind.intValue());
-                    }
-                }
-                try (ResultSet rs = ps.executeQuery()) {
-                    List<CharacterSummary> out = new ArrayList<>();
-                    while (rs.next()) {
-                        out.add(row(rs, hasOnline));
-                    }
-                    return out;
-                }
-            } catch (SQLException e) {
-                last = e;
+    private List<CharacterSummary> query(String sql, Number bind) {
+        try (Connection c = db.get(); PreparedStatement ps = c.prepareStatement(sql)) {
+            if (bind != null) {
+                ps.setLong(1, bind.longValue());
             }
+            try (ResultSet rs = ps.executeQuery()) {
+                List<CharacterSummary> out = new ArrayList<>();
+                while (rs.next()) {
+                    out.add(new CharacterSummary(rs.getLong(1), rs.getInt(2), "", rs.getString(3), rs.getInt(4),
+                            rs.getInt(5), rs.getInt(6), rs.getInt(7), rs.getInt(8), rs.getInt(9) != 0));
+                }
+                return out;
+            }
+        } catch (SQLException e) {
+            throw new EditorException("Database error: " + e.getMessage(), e);
         }
-        throw wrap(last == null ? new SQLException("character list failed") : last);
-    }
-
-    private static CharacterSummary row(ResultSet rs, boolean hasOnline) throws SQLException {
-        boolean online = hasOnline && rs.getInt(9) != 0;
-        return new CharacterSummary(
-                rs.getLong(1),
-                rs.getInt(2),
-                "",
-                rs.getString(3),
-                rs.getInt(4),
-                rs.getInt(5),
-                rs.getInt(6),
-                rs.getInt(7),
-                rs.getInt(8),
-                online);
-    }
-
-    private static EditorException wrap(SQLException e) {
-        return new EditorException("Database error: " + e.getMessage(), e);
     }
 }

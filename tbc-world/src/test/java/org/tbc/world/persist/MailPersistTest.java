@@ -9,12 +9,11 @@ import org.tbc.world.entity.Player;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** Characterization before moving storeMail SQL into {@link MailPersist}. */
+/** Letters, in memory and after a restart. */
 class MailPersistTest {
     @Test
     void storeMailWhenInMemoryShouldIndexInboxAndReturnById() {
@@ -35,16 +34,9 @@ class MailPersistTest {
     /** TP-SL34-051: a mail that is on its way for a day survives a restart, with the stack that is in it. */
     @Test
     void mailShouldComeBackAfterARestart() throws Exception {
-        DbPool pool = new DbPool("jdbc:h2:mem:mail_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "mail-test");
+        DbPool pool = GameDb.h2("mail");
+        GameDb.character(pool, 42, 1, "Reader");
         try (Connection c = pool.get(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE mail (id INT PRIMARY KEY, messageType INT, stationery INT, mailTemplateId INT, "
-                    + "sender INT, receiver INT, subject TEXT, itemTextId INT, has_items INT, expire_time BIGINT, "
-                    + "deliver_time BIGINT, money INT, cod INT, checked INT)");
-            st.execute("CREATE TABLE mail_items (mail_id INT, item_guid INT, item_template INT, receiver INT)");
-            st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY, owner_guid INT, itemEntry INT, "
-                    + "creatorGuid INT, giftCreatorGuid INT, count INT, duration INT, charges TEXT, flags INT, "
-                    + "enchantments TEXT, randomPropertyId INT, durability INT, itemTextId INT)");
             CharacterSocialMail store = new CharacterSocialMail(pool);
             Mail m = new Mail();
             m.id = store.nextMailId();
@@ -63,8 +55,8 @@ class MailPersistTest {
             Player p = new Player();
             p.guid = 42;
             CharacterSocialMail restarted = new CharacterSocialMail(pool);
-            restarted.loadMailSql(c, p, () -> 99);
-            restarted.loadMailSql(c, p, () -> 99);
+            restarted.loadMailSql(c, p);
+            restarted.loadMailSql(c, p);
             assertEquals(0, restarted.inbox(42, 499).size());
             assertEquals(1, restarted.inbox(42, 500).size());
             Mail back = restarted.inbox(42, 500).get(0);
@@ -78,14 +70,14 @@ class MailPersistTest {
             back.items.clear();
             restarted.storeMail(back);
             CharacterSaveWriter.forPool(pool).flush();
-            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM item_instance")) {
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM item")) {
                 rs.next();
                 assertEquals(0, rs.getInt(1), "the taken item is saved with its owner, not twice");
             }
             back.state = Mail.MAIL_STATE_DELETED;
             restarted.storeMail(back);
             CharacterSocialMail third = new CharacterSocialMail(pool);
-            third.loadMailSql(c, p, () -> 99);
+            third.loadMailSql(c, p);
             assertEquals(0, third.inbox(42, 500).size());
         } finally {
             pool.close();

@@ -34,7 +34,7 @@ Env override prefix: `Realmd_` e.g. `Realmd_RealmServerPort=3333`.
 | `DataDir` | `"."` | Quoted path |
 | `LoginDatabaseInfo` | `...;tbcrealmd` | Same login DB as auth |
 | `WorldDatabaseInfo` | `...;tbcmangos` | |
-| `CharacterDatabaseInfo` | `...;tbccharacters` | |
+| `CharacterDatabaseInfo` | `...;tbcgame` | Tables of our own: [game-database.md](../../docs/game-database.md) |
 | `LogsDatabaseInfo` | `...;tbclogs` | |
 | `WorldServerPort` | 8085 | Advertised in `realmlist.port` |
 | `BindIP` | 0.0.0.0 | |

@@ -91,7 +91,7 @@ package is in its `package-info.java`. Full rule: `.cursor/rules/class-docs.mdc`
 | a spell effect | `spell/effects/<Family>Effects` | `EffectTable.standard()`; JaCoCo gated |
 | NPC dialog / vendor / quest behavior | `content/Gossip`, `Vendor`, `QuestGiver` (`QuestObjectives`, `QuestTurnIn`, ...), `Banker` | keep `Content` a facade (`CONTENT_MAX_LINES`) |
 | a table or column of our own | the next numbered file in `tbc-world/src/main/resources/db/<database>`, listed in `persist/OwnTables` | never edit a file that was released; one `ADD COLUMN` per statement (ADR-0005) |
-| a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterSavePersist`/`CharacterLoadSession`; add it to `CharacterRows`, or a deleted character leaves its rows behind; H2 round-trip test |
+| a persisted table | `persist/<Table>Persist` static `write`/`load(Connection, Player)` | call from `CharacterSavePersist`/`CharacterLoadSession`; a key to `player_character` with `ON DELETE CASCADE`, no `NULL` ([game-database.md](game-database.md)); H2 round-trip test |
 | something about a spell from the world database | `gamedata/SpellTemplate`, filled by `SpellTemplateReader` | a rule takes it in `load(SpellTemplates)`; compare all spells on a full TBC-DB |
 | a column or table that a world database may lack | `gamedata/ChosenAbsence`, with what the server does instead | any other failed query stops the start (ADR-0006) |
 | a template catalog read | a `content/catalog` interface method on `ObjectMgr` | never `mgr.items.get(...)` from a handler |

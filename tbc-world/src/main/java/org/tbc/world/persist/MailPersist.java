@@ -1,141 +1,185 @@
 package org.tbc.world.persist;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.LongSupplier;
-import java.util.stream.Collectors;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 /**
- * mail / mail_items rows for {@link CharacterStore#storeMail}, and their way back after a restart.
+ * The letters of {@link CharacterStore#storeMail}, and their way back after a restart. A letter and what is in it are
+ * owned by the receiver; a parcel that still has to be paid for is owned by the post office.
  *
- * <p>Changes when: a letter or what is in it has to remember something else.
+ * <p>Changes when: a letter has to remember something else.
  * <p>Works with: {@link CharacterSocialMail} (its only caller), {@link Mail} (what is stored),
- * {@link InventoryPersist} (the items in a letter).
+ * {@link ItemPersist} (the items in a letter).
  */
 final class MailPersist {
-    /** An item in the post belongs to nobody, so that saving the receiver leaves its row alone. */
-    private static final int IN_THE_POST = 0;
+    private static final long SECOND_MS = 1000;
+    /** By {@code MailMessageType}; 1 does not exist. */
+    private static final List<String> SENDER_KINDS =
+            List.of("character", "", "auction_house", "creature", "object", "item");
 
-    private static final Upsert TEXT = Upsert.of("item_text", "id", "text");
-    private static final Upsert LETTER = Upsert.of("mail", "id", "messageType", "stationery", "mailTemplateId",
-            "sender", "receiver", "subject", "itemTextId", "has_items", "expire_time", "deliver_time", "money", "cod",
-            "checked");
-    private static final Upsert CONTENT = Upsert.of("mail_items", "mail_id", "item_guid", "item_template", "receiver");
+    private static final Upsert LETTER = Upsert.of("mail", "id", "owner_id", "sender_kind", "subject", "body", "money",
+            "stationery_id", "flags", "deliver_at", "expires_at");
+    private static final Upsert PRICE = Upsert.of("parcel", "mail_id", "price");
+    private static final Upsert RECEIVER = Upsert.of("parcel_receiver", "mail_id", "character_id");
+    private static final Upsert SENDER = Upsert.of("mail_from_character", "mail_id", "character_id");
+    private static final Upsert WORLD_SENDER = Upsert.of("mail_from_world", "mail_id", "sender_id");
+    private static final Upsert TEMPLATE = Upsert.of("mail_from_template", "mail_id", "template_id");
+    private static final Upsert CONTENT = Upsert.of("mail_item", "item_id", "owner_id", "mail_id");
 
     private MailPersist() {}
 
-    static void write(Connection c, Mail m, SavedRows saved) throws Exception {
-        if (m.state == Mail.MAIL_STATE_DELETED) {
-            empty(c, m, List.of());
-            update(c, "DELETE FROM mail WHERE id = ?", m.id);
-            if (m.textId != 0) {
-                update(c, "DELETE FROM item_text WHERE id = ?", m.textId);
-            }
+    static void write(Connection c, Mail m, SavedRows saved) throws SQLException {
+        Set<Integer> before = inside(c, m.id);
+        before.forEach(saved::forgetItem);
+        ItemPersist.release(c, before);
+        // What is sent to somebody who does not exist any more lapses.
+        if (m.state == Mail.MAIL_STATE_DELETED || !exists(c, m.receiver)) {
+            drop(c, before);
+            ItemPersist.update(c, "DELETE FROM mail WHERE id = " + m.id);
             return;
         }
-        if (m.textId != 0) {
-            TEXT.write(c, List.of(m.textId, m.body));
+        int owner = m.cod == 0 ? m.receiver : ItemPersist.POST_OFFICE;
+        LETTER.write(c, List.of(m.id, owner, SENDER_KINDS.get(m.messageType), m.subject == null ? "" : m.subject,
+                m.body == null ? "" : m.body, Math.max(0, m.money), m.stationery, m.checked,
+                m.deliverTime * SECOND_MS, m.expireTime * SECOND_MS));
+        price(c, m);
+        sender(c, m);
+        if (m.templateId != 0) {
+            TEMPLATE.write(c, List.of(m.id, m.templateId));
         }
-        LETTER.write(c, List.of(m.id, m.messageType, m.stationery, m.templateId, m.sender, m.receiver,
-                m.subject == null ? "" : m.subject, m.textId, m.items.isEmpty() ? 0 : 1, m.expireTime, m.deliverTime,
-                m.money, m.cod, m.checked));
-        empty(c, m, m.items);
         for (Item it : m.items) {
             saved.forgetItem(Guid.low(it.guid));
-            InventoryPersist.writeItemInstance(c, IN_THE_POST, it);
-            CONTENT.write(c, List.of(m.id, Guid.low(it.guid), it.entry, m.receiver));
+            before.remove(Guid.low(it.guid));
+        }
+        long nowMs = System.currentTimeMillis();
+        ItemPersist.move(c, m.items.stream()
+                .map(it -> ItemPersist.rows(it, owner, ItemPersist.MAIL, nowMs)).toList());
+        CONTENT.write(c, m.items.stream().map(it -> List.<Object>of(Guid.low(it.guid), owner, m.id)).toList());
+        drop(c, before);
+    }
+
+    private static void price(Connection c, Mail m) throws SQLException {
+        if (m.cod == 0) {
+            ItemPersist.update(c, "DELETE FROM parcel WHERE mail_id = " + m.id);
+        } else {
+            PRICE.write(c, List.of(m.id, m.cod > 0 ? m.cod : Integer.MAX_VALUE));
+            RECEIVER.write(c, List.of(m.id, m.receiver));
         }
     }
 
-    /** What was taken out; an item that somebody has by now keeps its row. */
-    private static void empty(Connection c, Mail m, List<Item> kept) throws Exception {
-        String others = kept.isEmpty() ? "" : " AND item_guid NOT IN (" + kept.stream()
-                .map(it -> String.valueOf(Guid.low(it.guid))).collect(Collectors.joining(",")) + ")";
-        update(c, "DELETE FROM item_instance WHERE owner_guid = 0 AND guid IN "
-                + "(SELECT item_guid FROM mail_items WHERE mail_id = ?" + others + ")", m.id);
-        update(c, "DELETE FROM mail_items WHERE mail_id = ?" + others, m.id);
-    }
-
-    private static void update(Connection c, String sql, int id) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, id);
-            ps.executeUpdate();
+    private static void sender(Connection c, Mail m) throws SQLException {
+        if (m.messageType != Mail.MAIL_NORMAL) {
+            WORLD_SENDER.write(c, List.of(m.id, m.sender));
+        } else if (exists(c, m.sender)) {
+            SENDER.write(c, List.of(m.id, m.sender));
         }
     }
 
-    static int nextId(Connection c, String table) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement("SELECT IFNULL(MAX(id),0)+1 FROM " + table);
+    private static Set<Integer> inside(Connection c, int mail) throws SQLException {
+        Set<Integer> out = new LinkedHashSet<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT item_id FROM mail_item WHERE mail_id = ?")) {
+            ps.setInt(1, mail);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    out.add(rs.getInt(1));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Taken out of the letter, and not with anybody yet: whoever took them is saved next. */
+    private static void drop(Connection c, Set<Integer> items) throws SQLException {
+        if (!items.isEmpty()) {
+            ItemPersist.update(c, "DELETE FROM item WHERE place = 'mail' AND id IN (" + ItemPersist.list(items) + ")");
+        }
+    }
+
+    static boolean exists(Connection c, int character) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM player_character WHERE id = ?")) {
+            ps.setInt(1, character);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    static int nextId(Connection c) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("SELECT COALESCE(MAX(id), 0) + 1 FROM mail");
              ResultSet rs = ps.executeQuery()) {
             return rs.next() ? rs.getInt(1) : 1;
         }
     }
 
-    /** Every mail of one receiver, also those still on their way. */
-    static List<Mail> load(Connection c, int receiver, LongSupplier newItemGuid) throws Exception {
-        List<Mail> out = new ArrayList<>();
-        try (PreparedStatement ps = c.prepareStatement("SELECT id, messageType, stationery, mailTemplateId, sender, "
-                + "subject, expire_time, deliver_time, money, cod, checked, itemTextId FROM mail WHERE receiver = ? ORDER BY id")) {
+    /** Every letter for one receiver, also those still on their way. */
+    static List<Mail> load(Connection c, int receiver) throws SQLException {
+        Map<Integer, Mail> out = new LinkedHashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT m.id, m.sender_kind, m.subject, m.body, m.money, "
+                + "m.stationery_id, m.flags, m.deliver_at, m.expires_at, COALESCE(p.character_id, w.sender_id, 0), "
+                + "t.template_id, cod.price FROM (SELECT id FROM mail WHERE owner_id = ? "
+                + "UNION ALL SELECT mail_id FROM parcel_receiver WHERE character_id = ?) mine JOIN mail m ON m.id = mine.id "
+                + "LEFT JOIN mail_from_character p ON p.mail_id = m.id "
+                + "LEFT JOIN mail_from_world w ON w.mail_id = m.id LEFT JOIN mail_from_template t ON t.mail_id = m.id "
+                + "LEFT JOIN parcel cod ON cod.mail_id = m.id ORDER BY m.id")) {
             ps.setInt(1, receiver);
-            ResultSet rs = ps.executeQuery();
-            while (rs.next()) {
-                Mail m = new Mail();
-                m.id = rs.getInt(1);
-                m.messageType = rs.getInt(2);
-                m.stationery = rs.getInt(3);
-                m.templateId = rs.getInt(4);
-                m.sender = rs.getInt(5);
-                m.receiver = receiver;
-                m.subject = rs.getString(6) == null ? "" : rs.getString(6);
-                m.expireTime = rs.getLong(7);
-                m.deliverTime = rs.getLong(8);
-                m.money = rs.getInt(9);
-                m.cod = rs.getInt(10);
-                m.checked = rs.getInt(11);
-                m.textId = rs.getInt(12);
-                out.add(m);
+            ps.setInt(2, receiver);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Mail m = read(rs);
+                    m.receiver = receiver;
+                    out.put(m.id, m);
+                }
             }
         }
-        for (Mail m : out) {
-            loadItems(c, m, newItemGuid);
-            loadBody(c, m);
-        }
-        return out;
+        loadItems(c, out);
+        return List.copyOf(out.values());
     }
 
-    private static void loadBody(Connection c, Mail m) throws Exception {
-        if (m.textId == 0) {
+    private static Mail read(ResultSet rs) throws SQLException {
+        Mail m = new Mail();
+        m.id = rs.getInt(1);
+        m.messageType = SENDER_KINDS.indexOf(rs.getString(2));
+        m.subject = rs.getString(3);
+        m.body = rs.getString(4);
+        m.textId = m.body.isEmpty() ? 0 : m.id;
+        m.money = rs.getInt(5);
+        m.stationery = rs.getInt(6);
+        m.checked = rs.getInt(7);
+        m.deliverTime = rs.getLong(8) / SECOND_MS;
+        m.expireTime = rs.getLong(9) / SECOND_MS;
+        m.sender = rs.getInt(10);
+        m.templateId = rs.getInt(11);
+        m.cod = rs.getInt(12);
+        return m;
+    }
+
+    private static void loadItems(Connection c, Map<Integer, Mail> letters) throws SQLException {
+        if (letters.isEmpty()) {
             return;
         }
-        try (PreparedStatement ps = c.prepareStatement("SELECT text FROM item_text WHERE id = ?")) {
-            ps.setInt(1, m.textId);
-            ResultSet rs = ps.executeQuery();
-            m.body = rs.next() && rs.getString(1) != null ? rs.getString(1) : "";
-        }
-    }
-
-    private static void loadItems(Connection c, Mail m, LongSupplier newItemGuid) throws Exception {
-        try (PreparedStatement ps = c.prepareStatement("SELECT mi.item_guid, mi.item_template, ii.guid, ii.count, "
-                + "ii.durability, ii.enchantments, ii.randomPropertyId, ii.charges FROM mail_items mi LEFT JOIN item_instance ii ON ii.guid = mi.item_guid "
-                + "WHERE mi.mail_id = ? ORDER BY mi.item_guid")) {
-            ps.setInt(1, m.id);
-            ResultSet rs = ps.executeQuery();
+        Map<Integer, Item> items = new HashMap<>();
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT " + ItemPersist.COLUMNS
+                + ", mi.mail_id FROM mail_item mi JOIN item i ON i.id = mi.item_id WHERE mi.mail_id IN ("
+                + ItemPersist.list(letters.keySet()) + ") ORDER BY i.id")) {
             while (rs.next()) {
-                // Mail from before items in the post had their own row: its guid may be in use by now.
-                boolean kept = rs.getObject(3) != null;
-                Item it = new Item(kept ? rs.getInt(1) : newItemGuid.getAsLong(), rs.getInt(2));
-                it.count = Math.max(1, rs.getInt(4));
-                it.durability = rs.getInt(5);
-                InventoryPersist.readEnchants(rs.getString(6), it, System.currentTimeMillis());
-                it.randomProperty = rs.getInt(7);
-                InventoryPersist.readCharges(rs.getString(8), it.charges);
-                m.items.add(it);
+                Item it = ItemPersist.read(rs);
+                letters.get(rs.getInt("mail_id")).items.add(it);
+                items.put(Guid.low(it.guid), it);
             }
         }
+        ItemPersist.loadDetails(c, items);
     }
 }

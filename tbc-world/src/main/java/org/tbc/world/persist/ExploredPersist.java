@@ -8,32 +8,34 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
-/** The areas that a character has discovered: {@code characters.exploredZones}, 128 numbers with a space after each. */
+/** The areas that a character has discovered ({@code character_explored_area}). */
 final class ExploredPersist {
     private static final int BASE = UpdateFields.PLAYER_EXPLORED_ZONES_1;
+    private static final SavedRows.Table AREAS = SavedRows.Table.of("character_explored_area", 1, "area_bit");
 
     private ExploredPersist() {}
 
-    /** Empty without a discovery. */
-    static String text(Player p) {
-        StringBuilder zones = new StringBuilder();
-        boolean any = false;
-        for (int i = 0; i < Player.PLAYER_EXPLORED_ZONES_SIZE; i++) {
-            any |= p.getInt(BASE + i) != 0;
-            zones.append(Integer.toUnsignedLong(p.getInt(BASE + i))).append(' ');
+    static void write(Connection c, Player p, SavedRows saved) throws SQLException {
+        List<List<Object>> rows = new ArrayList<>();
+        for (int bit = 0; bit < Player.PLAYER_EXPLORED_ZONES_SIZE * Integer.SIZE; bit++) {
+            if ((p.getInt(BASE + bit / Integer.SIZE) >>> bit % Integer.SIZE & 1) != 0) {
+                rows.add(List.of(bit));
+            }
         }
-        return any ? zones.toString() : "";
+        saved.write(c, AREAS, Guid.low(p.guid), rows);
     }
 
     static void load(Connection c, Player p) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT exploredZones FROM characters WHERE guid = ?")) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT area_bit FROM character_explored_area WHERE character_id = ?")) {
             ps.setInt(1, Guid.low(p.guid));
             try (ResultSet rs = ps.executeQuery()) {
-                String zones = rs.next() ? rs.getString(1) : null;
-                String[] numbers = zones == null || zones.isBlank() ? new String[0] : zones.trim().split("\\s+");
-                for (int i = 0; i < Math.min(numbers.length, Player.PLAYER_EXPLORED_ZONES_SIZE); i++) {
-                    p.setInt(BASE + i, (int) Long.parseLong(numbers[i]));
+                while (rs.next()) {
+                    int field = BASE + rs.getInt(1) / Integer.SIZE;
+                    p.setInt(field, p.getInt(field) | 1 << rs.getInt(1) % Integer.SIZE);
                 }
             }
         }

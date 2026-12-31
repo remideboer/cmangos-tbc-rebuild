@@ -13,10 +13,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Trainer tiers a Hero bought (`character_hero_trainer_tier`, custom). */
+/** Trainer tiers a Hero bought ({@code hero_trainer_tier}). */
 final class HeroTrainerTierPersist {
     private static final SavedRows.Table TIERS =
-            SavedRows.Table.of("character_hero_trainer_tier", 1, "class", "tier");
+            SavedRows.Table.of("hero_trainer_tier", 1, "class_id", "tier");
 
     private HeroTrainerTierPersist() {}
 
@@ -37,11 +37,11 @@ final class HeroTrainerTierPersist {
         }
         Map<Integer, Integer> tiers = new HashMap<>();
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT class, tier FROM character_hero_trainer_tier WHERE guid = ?")) {
+                "SELECT class_id, tier FROM hero_trainer_tier WHERE character_id = ?")) {
             ps.setInt(1, Guid.low(p.guid));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    tiers.put(rs.getInt("class"), rs.getInt("tier"));
+                    tiers.put(rs.getInt("class_id"), rs.getInt("tier"));
                 }
             }
         }

@@ -4,23 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.tbc.common.DbPool;
 import org.tbc.world.persist.CompanionPartyPersist.PartySeat;
 
-/** account_companion_party rows, one saved party per account. */
+/** One saved party per account. */
 class CompanionPartyPersistTest {
 
     @Test
     void writeThenLoadShouldReplaceTheAccountParty() throws Exception {
-        String url = "jdbc:h2:mem:party_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        try (DbPool chars = new DbPool(url, "sa", "", "party-test")) {
-            OwnTables.CHARACTERS.update(chars);
+        try (DbPool chars = party()) {
             CompanionPartyPersist.write(chars, 7, List.of(
                     new PartySeat(-1, "Alder", "TANK"),
                     new PartySeat(0, "Left", "HEALER"),
@@ -54,28 +48,25 @@ class CompanionPartyPersistTest {
         CompanionPartyPersist.write(null, 1, List.of(new PartySeat(-1, "Alder")));
     }
 
+    /** TP-SL34-1249: the seat is of the character, not of the name. */
     @Test
-    void loadWhenTableHasNoRoleColumnShouldDefaultToDps() throws Exception {
-        String url = "jdbc:h2:mem:party_legacy_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        try (DbPool chars = new DbPool(url, "sa", "", "party-legacy")) {
-            try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("""
-                        CREATE TABLE account_companion_party (
-                          account INT NOT NULL,
-                          slot INT NOT NULL,
-                          name VARCHAR(12) NOT NULL,
-                          PRIMARY KEY (account, slot))
-                        """);
-                st.execute("INSERT INTO account_companion_party (account, slot, name) VALUES (7, 0, 'Left')");
-            }
-            OwnTables.CHARACTERS.update(chars);
-
-            List<PartySeat> loaded = CompanionPartyPersist.load(chars, 7);
-
-            assertEquals(1, loaded.size());
-            assertEquals("Left", loaded.get(0).name());
-            assertEquals("DPS", loaded.get(0).role());
+    void aSeatShouldFollowItsCharacter() throws Exception {
+        try (DbPool chars = party()) {
+            CompanionPartyPersist.write(chars, 7, List.of(new PartySeat(-1, "Alder", "TANK"),
+                    new PartySeat(0, "Left", "HEALER"), new PartySeat(1, "Nobody", "DPS")));
+            assertEquals(2, CompanionPartyPersist.load(chars, 7).size(), "a seat needs a character");
+            GameDb.run(chars, "UPDATE character_name SET name = 'Renamed' WHERE name = 'Left'");
+            assertEquals("Renamed", CompanionPartyPersist.load(chars, 7).get(1).name());
+            GameDb.run(chars, "DELETE FROM owner WHERE id = 2");
+            assertEquals(1, CompanionPartyPersist.load(chars, 7).size());
         }
+    }
+
+    private static DbPool party() throws Exception {
+        DbPool chars = GameDb.h2("party");
+        GameDb.character(chars, 1, 7, "Alder");
+        GameDb.character(chars, 2, 7, "Left");
+        GameDb.character(chars, 3, 7, "Right");
+        return chars;
     }
 }

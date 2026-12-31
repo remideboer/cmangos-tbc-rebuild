@@ -8,20 +8,25 @@ import java.util.List;
 
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
+import org.tbc.world.spell.SpellCooldowns;
 
 /**
- * The spells, skills and cooldowns of a character ({@code character_spell}, {@code character_skills},
- * {@code character_spell_cooldown}; CMaNGOS Player::_SaveSpells, _SaveSkills, _SaveSpellCooldowns and their loaders).
+ * The spells, skills and cooldowns of a character.
+ *
+ * <p>Changes when: a character has to remember something else about one of these.
+ * <p>Works with: {@link SpellCooldowns} (what is still waiting), {@link SavedRows} (skips what did not change).
  */
 final class SpellPersist {
 
-    private static final SavedRows.Table SPELLS =
-            SavedRows.Table.of("character_spell", 1, "spell", "active", "disabled");
+    private static final SavedRows.Table SPELLS = SavedRows.Table.of("character_spell", 1, "spell_id");
     private static final SavedRows.Table SKILLS =
-            SavedRows.Table.of("character_skills", 1, "skill", "`value`", "`max`");
+            SavedRows.Table.of("character_skill", 1, "skill_id", "points", "maximum");
     private static final SavedRows.Table COOLDOWNS =
-            SavedRows.Table.of("character_spell_cooldown", 1, "SpellId", "SpellExpireTime", "Category",
-                    "CategoryExpireTime", "ItemId");
+            SavedRows.Table.of("character_spell_cooldown", 1, "spell_id", "ready_at");
+    private static final SavedRows.Table CATEGORIES =
+            SavedRows.Table.of("character_category_cooldown", 1, "category_id", "spell_id", "ready_at");
+    private static final SavedRows.Table CATEGORY_ITEMS =
+            SavedRows.Table.of("character_category_cooldown_item", 1, "category_id", "item_kind_id");
 
     private SpellPersist() {
     }
@@ -30,7 +35,7 @@ final class SpellPersist {
         List<List<Object>> rows = new ArrayList<>();
         for (int spell : p.spells) {
             if (spell > 0) {
-                rows.add(List.of(spell, 1, 0));
+                rows.add(List.of(spell));
             }
         }
         saved.write(c, SPELLS, Guid.low(p.guid), rows);
@@ -53,7 +58,7 @@ final class SpellPersist {
     /** @return true if at least one spell row was loaded (replaces create defaults). */
     static boolean loadSpells(Connection c, Player p) throws Exception {
         PreparedStatement ps = c.prepareStatement(
-                "SELECT spell FROM character_spell WHERE guid = ? AND disabled = 0");
+                "SELECT spell_id FROM character_spell WHERE character_id = ?");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
         List<Integer> loaded = new ArrayList<>();
@@ -71,7 +76,7 @@ final class SpellPersist {
     /** @return true if at least one skill row was loaded. */
     static boolean loadSkills(Connection c, Player p) throws Exception {
         PreparedStatement ps = c.prepareStatement(
-                "SELECT skill, `value`, `max` FROM character_skills WHERE guid = ?");
+                "SELECT skill_id, points, maximum FROM character_skill WHERE character_id = ?");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
         boolean any = false;
@@ -85,29 +90,44 @@ final class SpellPersist {
         return any;
     }
 
-    /** Player::_LoadSpellCooldowns — SpellExpireTime is unix seconds. */
     static void loadSpellCooldowns(Connection c, Player p) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT SpellId, SpellExpireTime, Category, CategoryExpireTime, ItemId FROM character_spell_cooldown WHERE guid = ?");
-        ps.setInt(1, Guid.low(p.guid));
-        ResultSet rs = ps.executeQuery();
         long nowMs = System.currentTimeMillis();
-        while (rs.next()) {
-            int spellId = rs.getInt("SpellId");
-            long expireMs = rs.getLong("SpellExpireTime") * 1000L;
-            p.cooldowns.restoreSpell(spellId, expireMs, nowMs);
-            p.cooldowns.restoreCategory(rs.getInt("Category"), rs.getLong("CategoryExpireTime") * 1000L,
-                    spellId, rs.getInt("ItemId"), nowMs);
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT spell_id, ready_at FROM character_spell_cooldown WHERE character_id = ?")) {
+            ps.setInt(1, Guid.low(p.guid));
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                p.cooldowns.restoreSpell(rs.getInt(1), rs.getLong(2), nowMs);
+            }
+        }
+        try (PreparedStatement ps = c.prepareStatement("SELECT w.category_id, w.ready_at, w.spell_id, i.item_kind_id "
+                + "FROM character_category_cooldown w LEFT JOIN character_category_cooldown_item i "
+                + "ON i.character_id = w.character_id AND i.category_id = w.category_id WHERE w.character_id = ?")) {
+            ps.setInt(1, Guid.low(p.guid));
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                p.cooldowns.restoreCategory(rs.getInt(1), rs.getLong(2), rs.getInt(3), rs.getInt(4), nowMs);
+            }
         }
     }
 
-    /** Player::_SaveSpellCooldowns; expire as unix seconds. */
     static void writeSpellCooldowns(Connection c, Player p, SavedRows saved) throws Exception {
-        List<List<Object>> rows = new ArrayList<>();
+        List<List<Object>> spells = new ArrayList<>();
+        List<List<Object>> categories = new ArrayList<>();
+        List<List<Object>> items = new ArrayList<>();
         for (var row : p.cooldowns.unexpiredRows(System.currentTimeMillis())) {
-            rows.add(List.of(row.spellId(), row.spellExpireMs() / 1000L, row.category(),
-                    row.categoryExpireMs() / 1000L, row.itemId()));
+            if (row.spellExpireMs() != 0) {
+                spells.add(List.of(row.spellId(), row.spellExpireMs()));
+            }
+            if (row.category() != 0) {
+                categories.add(List.of(row.category(), row.spellId(), row.categoryExpireMs()));
+                if (row.itemId() != 0) {
+                    items.add(List.of(row.category(), row.itemId()));
+                }
+            }
         }
-        saved.write(c, COOLDOWNS, Guid.low(p.guid), rows);
+        saved.write(c, COOLDOWNS, Guid.low(p.guid), spells);
+        saved.write(c, Guid.low(p.guid), new SavedRows.Rows(CATEGORIES, categories),
+                new SavedRows.Rows(CATEGORY_ITEMS, items));
     }
 }

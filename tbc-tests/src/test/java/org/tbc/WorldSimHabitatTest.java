@@ -12,6 +12,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Player;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.EvadeService;
 import org.tbc.world.world.KillRewardService;
@@ -20,7 +21,6 @@ import org.tbc.world.world.World;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -40,6 +40,7 @@ class WorldSimHabitatTest {
     @TempDir
     Path dir;
     private DbPool chars;
+    private int logins;
     private World world;
     private WowClientDouble client;
     private Player p;
@@ -48,8 +49,7 @@ class WorldSimHabitatTest {
     void habitat() throws Exception {
         Files.writeString(dir.resolve("wolves.yaml"), "id: wolves\nname: Test wolves\nmap: 0\nnpc: " + WOLF
                 + "\nrecoveryMinutes: 10\nspawns: [900001, 900002, 900003, 900004]\n");
-        chars = new DbPool("jdbc:h2:mem:habitat_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "habitat-test");
+        chars = GameDb.h2("habitat");
         world = world("WorldSim.Enable = 1\n");
         client = login();
         p = client.session().player();
@@ -128,7 +128,7 @@ class WorldSimHabitatTest {
         pass(1000);
         world.stop();
         try (var c = chars.get(); var st = c.createStatement()) {
-            st.executeUpdate("UPDATE worldsim_habitat SET saved_at_ms = saved_at_ms - " + RECOVERY_MS * 2L);
+            st.executeUpdate("UPDATE habitat SET saved_at = saved_at - " + RECOVERY_MS * 2L);
         }
         world = world("WorldSim.Enable = 1\nWorldSim.OfflineRecovery = 1\n");
         assertEquals(2, alive());
@@ -250,7 +250,7 @@ class WorldSimHabitatTest {
     private WowClientDouble login() {
         WowClientDouble c = new WowClientDouble();
         c.connect(new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86"));
-        Player created = world.characters.create(1, "Hunter" + (char) ('a' + (int) (System.nanoTime() % 26)), 1, 1, 0,
+        Player created = world.characters.create(1, "Hunter" + (char) ('a' + logins++), 1, 1, 0,
                 1, 1, 1, 1, 0, world.objectMgr);
         c.login(world, created.guid);
         p = c.session().player();

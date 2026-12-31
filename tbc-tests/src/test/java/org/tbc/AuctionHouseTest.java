@@ -3,6 +3,7 @@ package org.tbc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.tbc.bdd.WowClientDouble;
+import org.tbc.common.Codes;
 import org.tbc.common.DbPool;
 import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
@@ -13,6 +14,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.session.AuctionHandler;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
@@ -22,7 +24,6 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -364,14 +365,13 @@ class AuctionHouseTest {
     /** TP-SL34-274: a listing, its item and its bid are still there after a restart, and the auction goes on. */
     @Test
     void listingShouldSurviveARestart() throws Exception {
-        try (DbPool chars = new DbPool("jdbc:h2:mem:auction_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "auction-test")) {
-            CharacterDb.create(chars);
+        try (DbPool chars = database()) {
             open(new World(null, null, null, chars));
             world.objectMgr.auctions.remove(world.objectMgr.auctions.iterator().next());
             Item stack = seller.give(SWORD, 3);
             stack.randomProperty = 5;
             stack.enchant = 241;
+            stack.charges[0] = 3;
             int id = seller.sell(stack, 1000, 5000);
             buyer.bid(id, 1500);
             long oldSeller = seller.p.guid;
@@ -392,10 +392,69 @@ class AuctionHouseTest {
             Item won = world.characters.mail(prize.id).items.get(0);
             assertEquals(stack.guid, won.guid);
             assertEquals(241, won.enchant);
+            assertEquals(3, won.charges[0]);
             world.characters.flushSaves();
             assertEquals(1, count(chars, "auction"), "only the listing of the rival");
             assertEquals(List.of(1500, 0, 5000 + 3 - 250, 0), money(chars), "outbid, pending, paid and won");
-            assertEquals(3, count(chars, "item_text"), "the invoices");
+            assertEquals(3, count(chars, "mail WHERE body <> ''"), "the invoices");
+        }
+    }
+
+    DbPool database() throws Exception {
+        return GameDb.h2("auction");
+    }
+
+    private void delete(Client gone) throws Exception {
+        world.characters.flushSaves();
+        gone.wire.session().logout(world, true);
+        WowBuffer packet = new WowBuffer(8);
+        packet.putU64(gone.p.guid);
+        gone.wire.session().handle(world, Opcodes.CMSG_CHAR_DELETE, packet.array());
+        assertEquals(Codes.CHAR_DELETE_SUCCESS, gone.last(Opcodes.SMSG_CHAR_DELETE)[0] & 0xFF);
+        world.characters.flushSaves();
+    }
+
+    /** TP-SL34-1253: whoever buys from a deleted seller gets the item; the money is for nobody. */
+    @Test
+    void whatADeletedSellerListedCanStillBeBought() throws Exception {
+        try (DbPool chars = database()) {
+            open(new World(null, null, null, chars));
+            Item stack = seller.give(SWORD, 2);
+            int id = seller.sell(stack, 1000, 5000);
+            delete(seller);
+
+            open(new World(null, null, null, chars));
+            buyer.bid(id, 5000);
+            assertEquals(PURSE - 5000, buyer.p.money);
+            world.characters.flushSaves();
+
+            open(new World(null, null, null, chars));
+            Item won = world.characters.mail(buyer.letter(1).id).items.get(0);
+            assertEquals(stack.guid, won.guid);
+            assertEquals(2, won.count);
+            assertEquals(0, count(chars, "auction WHERE id = " + id));
+            assertEquals(1, count(chars, "mail"), "nothing for the seller");
+        }
+    }
+
+    /** TP-SL34-1254: the bid of a deleted character still has to be beaten, and nobody gets it back. */
+    @Test
+    void theBidOfADeletedCharacterCanBeBeaten() throws Exception {
+        try (DbPool chars = database()) {
+            open(new World(null, null, null, chars));
+            Item sword = seller.give(SWORD, 1);
+            int id = seller.sell(sword, 1000, 5000);
+            buyer.bid(id, 1500);
+            delete(buyer);
+
+            open(new World(null, null, null, chars));
+            Row row = buyer.search(named("worn")).rows.stream().filter(r -> r.id == id).findFirst().orElseThrow();
+            assertEquals(1500, row.bid);
+            assertEquals(0, row.bidder);
+            rival.bid(id, 5000);
+            assertEquals(List.of(SWORD), rival.letter(1).items);
+            world.characters.flushSaves();
+            assertEquals(0, count(chars, "mail WHERE money = 1500"));
         }
     }
 

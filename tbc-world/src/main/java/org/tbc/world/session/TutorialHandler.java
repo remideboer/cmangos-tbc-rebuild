@@ -6,7 +6,7 @@ import org.tbc.world.world.World;
 
 /**
  * The tips for beginners: which ones an account has seen, and switching them off or on again
- * ({@code character_tutorial}).
+ * ({@code account_tutorial}).
  */
 final class TutorialHandler {
     private TutorialHandler() {}

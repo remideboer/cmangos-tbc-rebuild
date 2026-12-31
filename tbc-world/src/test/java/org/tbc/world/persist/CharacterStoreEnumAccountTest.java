@@ -6,8 +6,6 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
 
@@ -34,7 +32,7 @@ class CharacterStoreEnumAccountTest {
         String url = "jdbc:h2:mem:enum_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "enum-test")) {
-            createSchema(chars);
+            GameDb.create(chars);
             CharacterStore store = new CharacterStore(chars);
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(null, null);
@@ -53,14 +51,9 @@ class CharacterStoreEnumAccountTest {
         String url = "jdbc:h2:mem:order_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "enum-test")) {
-            createSchema(chars);
-            // No key, so that the rows come back as they were written: the last one first.
-            try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("ALTER TABLE characters DROP PRIMARY KEY");
-                for (int guid : new int[]{300, 100, 40, 17, 9}) {
-                    st.execute("INSERT INTO characters (guid, account, name, race, class, gender, level) VALUES ("
-                            + guid + ", 3, 'C" + guid + "', 1, 1, 0, 1)");
-                }
+            GameDb.create(chars);
+            for (int id : new int[]{300, 100, 40, 17, 9}) {
+                GameDb.character(chars, id, 3, "C" + id);
             }
             CharacterStore store = new CharacterStore(chars);
             ObjectMgr mgr = new ObjectMgr();
@@ -102,25 +95,5 @@ class CharacterStoreEnumAccountTest {
 
     private static List<String> names(CharacterStore store, ObjectMgr mgr) {
         return store.enumAccount(3, mgr).stream().map(p -> p.name).toList();
-    }
-
-    private static void createSchema(DbPool chars) throws Exception {
-        try (Connection c = chars.get(); Statement st = c.createStatement()) {
-            st.execute("""
-                    CREATE TABLE characters (
-                      guid INT PRIMARY KEY, account INT, name VARCHAR(12), race INT, class INT, gender INT,
-                      level INT, xp INT, money INT, playerBytes INT, playerBytes2 INT, playerFlags INT,
-                      position_x FLOAT, position_y FLOAT, position_z FLOAT, map INT, dungeon_difficulty INT,
-                      orientation FLOAT, online INT, cinematic INT, totaltime INT, leveltime INT,
-                      logout_time BIGINT, is_logout_resting INT, rest_bonus FLOAT, zone INT, at_login INT,
-                      health INT, power1 INT, power2 INT, power3 INT, power4 INT, power5 INT,
-                      watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT, stable_slots INT DEFAULT 0, resettalents_time BIGINT DEFAULT 0, resettalents_cost INT DEFAULT 0, exploredZones TEXT, totalHonorPoints INT DEFAULT 0)
-                    """);
-            st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY)");
-            st.execute("""
-                    CREATE TABLE character_inventory (
-                      guid INT, bag INT, slot INT, item INT, PRIMARY KEY (guid, bag, slot))
-                    """);
-        }
     }
 }

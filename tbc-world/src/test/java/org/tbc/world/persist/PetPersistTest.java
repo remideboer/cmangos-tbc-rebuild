@@ -3,16 +3,15 @@ package org.tbc.world.persist;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.tbc.common.DbPool;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.UpdateFields;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-SL34-374: character_pet keeps the pet of a hunter and a warlock over a restart. */
+/** TP-SL34-374: the database keeps the pet of a hunter and a warlock over a restart. */
 class PetPersistTest {
     private static final int IMP = 416;
     private static final int VOIDWALKER = 1860;
@@ -28,27 +27,21 @@ class PetPersistTest {
     private static final int TIGER = 681;
     private static final int FIREBOLT = 3110;
     private static final int FIRE_SHIELD = 2947;
+    private DbPool pool;
     private Connection db;
 
     @BeforeEach
     void table() throws Exception {
-        db = DriverManager.getConnection("jdbc:h2:mem:pet_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL", "sa", "");
-        try (Statement st = db.createStatement()) {
-            st.execute("CREATE TABLE character_pet (id INT PRIMARY KEY, entry INT, owner INT, modelid INT, "
-                    + "CreatedBySpell INT, PetType INT, level INT, exp INT, Reactstate INT, loyaltypoints INT, "
-                    + "loyalty INT, xpForNextLoyalty INT, trainpoint INT, name VARCHAR(100), renamed INT, slot INT, "
-                    + "curhealth INT, curmana INT, curhappiness INT, savetime BIGINT, resettalents_cost INT, "
-                    + "resettalents_time BIGINT, abdata VARCHAR(1000), teachspelldata VARCHAR(1000))");
-            st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, stable_slots INT DEFAULT 0)");
-            st.execute("INSERT INTO characters (guid) VALUES (7), (8)");
-            st.execute("CREATE TABLE pet_spell (guid INT, spell INT, active INT, PRIMARY KEY (guid, spell))");
-        }
+        pool = GameDb.h2("pet");
+        GameDb.character(pool, 7, 1, "Seven");
+        GameDb.character(pool, 8, 1, "Eight");
+        db = pool.get();
     }
 
     @AfterEach
     void close() throws Exception {
         db.close();
+        pool.close();
     }
 
     private static Player owner(int guid, int clazz) {
@@ -152,7 +145,7 @@ class PetPersistTest {
         assertEquals(TIGER + 1, saveAndLoad(b).entry);
         a.pet = null;
         assertNull(saveAndLoad(a));
-        try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SELECT owner FROM character_pet")) {
+        try (Statement st = db.createStatement(); ResultSet rs = st.executeQuery("SELECT character_id FROM character_pet")) {
             assertTrue(rs.next());
             assertEquals(8, rs.getInt(1));
             assertFalse(rs.next());
@@ -175,27 +168,15 @@ class PetPersistTest {
         p.stabled[1].learnSpell(FIREBOLT);
         PetPersist.write(db, p, new SavedRows());
         PetPersist.write(db, p, new SavedRows());
-        try (Statement st = db.createStatement()) {
-            st.execute("UPDATE characters SET stable_slots = 2 WHERE guid = 7"); // CharacterWritePersist does this
-        }
         Player again = owner(7, Player.CLASS_HUNTER);
         PetPersist.load(db, again);
         assertEquals(TIGER, again.pet.entry);
         assertEquals(List.of(3, 7_123, 456, -12, 5_000, 400_000), List.of(again.pet.loyalty, again.pet.loyaltyPoints,
                 again.pet.loyaltyXp, again.pet.trainingPoints, again.pet.unlearnCost, again.pet.happiness));
         assertEquals(1_700_000_000L, again.pet.unlearnSec);
-        assertEquals(2, again.stableSlots);
         assertNull(again.stabled[0]);
         assertEquals(TIGER + 1, again.stabled[1].entry);
         assertEquals(List.of(FIREBOLT), again.stabled[1].spells);
-    }
-
-    /** A row from before loyalty was counted: the beast does not run away at once. */
-    @Test
-    void anOldBeastShouldStartWithTheTrustOfANewOne() throws Exception {
-        Player p = owner(7, Player.CLASS_HUNTER);
-        pet(p, TIGER, Pet.HUNTER_PET).loyaltyPoints = 0;
-        assertEquals(Pet.START_LOYALTY_POINTS, saveAndLoad(p).loyaltyPoints);
     }
 
     @Test

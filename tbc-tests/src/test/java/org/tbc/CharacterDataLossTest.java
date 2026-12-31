@@ -15,6 +15,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
@@ -23,7 +24,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -41,11 +41,12 @@ class CharacterDataLossTest {
 
     @BeforeEach
     void open() throws Exception {
-        chars = new DbPool("jdbc:h2:mem:loss_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "loss-test");
-        CharacterDb.create(chars);
-        run("CREATE TABLE character_social (guid INT, friend INT, flags INT, note VARCHAR(48))");
+        chars = database();
         restart();
+    }
+
+    DbPool database() throws Exception {
+        return GameDb.h2("loss");
     }
 
     @AfterEach
@@ -60,9 +61,11 @@ class CharacterDataLossTest {
         world = new World(null, null, null, chars);
     }
 
-    private void run(String sql) throws SQLException {
+    private void run(String... sql) throws SQLException {
         try (Connection c = chars.get(); Statement st = c.createStatement()) {
-            st.execute(sql);
+            for (String one : sql) {
+                st.execute(one);
+            }
         }
     }
 
@@ -93,10 +96,11 @@ class CharacterDataLossTest {
         return c.payload(reply)[0] & 0xFF;
     }
 
-    private void parcel(Player receiver, int cod) {
+    private void parcel(Player receiver, int cod, Player sender) {
         Mail m = new Mail();
         m.id = world.characters.nextMailId();
         m.receiver = Guid.low(receiver.guid);
+        m.sender = Guid.low(sender.guid);
         m.subject = "parcel";
         m.cod = cod;
         m.expireTime = System.currentTimeMillis() / 1000 + 86_400;
@@ -106,8 +110,8 @@ class CharacterDataLossTest {
 
     /** TP-SL34-1164: refused while the table cannot be read, and complete again after that. */
     @ParameterizedTest
-    @CsvSource({"character_inventory, bag", "character_queststatus, explored", "character_spell, disabled",
-            "character_skills, skill", "character_action, button", "character_reputation, standing"})
+    @CsvSource({"item_carried, slot", "character_finished_quest, quest_id", "character_spell, spell_id",
+            "character_skill, maximum", "character_action_button, button", "character_reputation, standing"})
     void loginWhenAPartCannotBeReadShouldBeRefusedAndLoseNothing(String table, String column) throws Exception {
         Player p = create("Owner");
         Item sword = new Item(world.nextItemGuid(), Content.ITEM_WORN_SHORTSWORD);
@@ -121,12 +125,12 @@ class CharacterDataLossTest {
         int before = count(table);
         assertTrue(before > 0, table);
 
-        run("ALTER TABLE " + table + " ALTER COLUMN " + column + " RENAME TO gone_");
+        run("ALTER TABLE " + table + " RENAME COLUMN " + column + " TO gone_");
         WowClientDouble client = atCharacterList();
         assertEquals(LOGIN_FAILED,
                 answer(client, Opcodes.CMSG_PLAYER_LOGIN, Opcodes.SMSG_CHARACTER_LOGIN_FAILED, p.guid));
         world.characters.flushSaves();
-        run("ALTER TABLE " + table + " ALTER COLUMN gone_ RENAME TO " + column);
+        run("ALTER TABLE " + table + " RENAME COLUMN gone_ TO " + column);
 
         assertEquals(before, count(table), "after the refusal");
         Player back = world.characters.load(ACCOUNT, p.guid, world.objectMgr);
@@ -135,60 +139,52 @@ class CharacterDataLossTest {
         assertEquals(before, count(table));
     }
 
-    /** TP-SL34-1165: a database without the table has nothing to lose. */
-    @Test
-    void loginWhenATableDoesNotExistShouldSucceed() throws Exception {
-        Player p = create("Owner");
-        restart();
-        run("DROP TABLE character_reputation");
-        assertEquals("Owner", world.characters.load(ACCOUNT, p.guid, world.objectMgr).name);
-    }
-
     /** TP-SL34-1166: only the rows of the deleted character go. */
     @Test
     void deleteShouldRemoveEveryRowOfThatCharacterAndNoOther() throws Exception {
         Player kept = create("Kept");
         Player gone = create("Gone");
-        parcel(kept, 0);
-        parcel(gone, 0);
-        run("INSERT INTO character_social VALUES (" + Guid.low(gone.guid) + ", 77, 1, ''), (77, "
-                + Guid.low(gone.guid) + ", 1, ''), (77, " + Guid.low(kept.guid) + ", 1, '')");
+        parcel(kept, 0, gone);
+        parcel(gone, 0, kept);
         world.characters.flushSaves();
-        int spells = count("character_spell WHERE guid = " + Guid.low(kept.guid));
+        int g = Guid.low(gone.guid);
+        int k = Guid.low(kept.guid);
+        run("INSERT INTO character_contact VALUES (" + g + ", " + k + ", 1, ''), (" + k + ", " + g + ", 1, '')");
+        int spells = count("character_spell WHERE character_id = " + k);
 
         assertEquals(Codes.CHAR_DELETE_SUCCESS,
                 answer(atCharacterList(), Opcodes.CMSG_CHAR_DELETE, Opcodes.SMSG_CHAR_DELETE, gone.guid));
 
-        int g = Guid.low(gone.guid);
-        for (String rows : List.of("characters WHERE guid", "character_spell WHERE guid", "character_skills WHERE guid",
-                "character_action WHERE guid", "character_inventory WHERE guid", "item_instance WHERE owner_guid",
-                "mail WHERE receiver", "mail_items WHERE receiver", "character_social WHERE guid",
-                "character_social WHERE friend")) {
+        for (String rows : List.of("owner WHERE id", "player_character WHERE id", "character_name WHERE character_id",
+                "character_spell WHERE character_id", "character_skill WHERE character_id",
+                "character_action_button WHERE character_id", "item_carried WHERE owner_id", "item WHERE owner_id",
+                "mail WHERE owner_id", "mail_item WHERE owner_id", "character_contact WHERE character_id",
+                "character_contact WHERE contact_id")) {
             assertEquals(0, count(rows + " = " + g), rows);
         }
-        assertEquals(spells, count("character_spell WHERE guid = " + Guid.low(kept.guid)));
+        assertEquals(spells, count("character_spell WHERE character_id = " + k));
         assertEquals(1, count("mail"));
-        assertEquals(1, count("item_instance WHERE owner_guid = 0"), "the item in the other parcel");
-        assertEquals(1, count("character_social"));
+        assertEquals(0, count("mail_from_character"), "the one who sent it is gone");
+        assertEquals(1, count("mail_item WHERE owner_id = " + k), "but what it sent stays");
     }
 
-    /** TP-SL34-1167: what was left behind earlier, or still waits for payment, goes to nobody. */
+    /** TP-SL34-1167: a parcel that waits for payment stays, for its sender; it is of nobody who comes later. */
     @Test
-    void newCharacterWhenRowsOfAnOldOneRemainShouldGetAnotherNumber() throws Exception {
-        create("Kept");
+    void aNewCharacterShouldGetNothingOfAnOldOne() throws Exception {
+        Player kept = create("Kept");
         Player gone = create("Gone");
-        parcel(gone, 50);
+        parcel(gone, 50, kept);
         world.characters.flushSaves();
         assertEquals(Codes.CHAR_DELETE_SUCCESS,
                 answer(atCharacterList(), Opcodes.CMSG_CHAR_DELETE, Opcodes.SMSG_CHAR_DELETE, gone.guid));
-        assertEquals(1, count("mail_items"), "whoever sent it still owns it");
+        assertEquals(1, count("mail_item"), "whoever sent it still owns it");
 
         restart();
         Player fresh = create("Fresh");
-        assertNotEquals(gone.guid, fresh.guid);
         restart();
         world.characters.load(ACCOUNT, fresh.guid, world.objectMgr);
         assertTrue(world.characters.inbox(Guid.low(fresh.guid), System.currentTimeMillis() / 1000).isEmpty());
+        assertEquals(1, count("mail_item"));
     }
 
     /** TP-SL34-1168: half deleted is worse than not deleted. */
@@ -197,12 +193,13 @@ class CharacterDataLossTest {
         Player p = create("Owner");
         restart();
         int spells = count("character_spell");
-        run("ALTER TABLE character_spell_cooldown ALTER COLUMN guid RENAME TO gone_");
+        run("CREATE TABLE refuses (character_id INT PRIMARY KEY, FOREIGN KEY (character_id) "
+                + "REFERENCES player_character(id))", "INSERT INTO refuses VALUES (" + Guid.low(p.guid) + ")");
 
         assertEquals(Codes.CHAR_DELETE_FAILED,
                 answer(atCharacterList(), Opcodes.CMSG_CHAR_DELETE, Opcodes.SMSG_CHAR_DELETE, p.guid));
 
-        assertEquals(1, count("characters"));
+        assertEquals(1, count("player_character"));
         assertEquals(spells, count("character_spell"));
     }
 
@@ -219,6 +216,6 @@ class CharacterDataLossTest {
 
         assertFalse(spells == 0);
         assertEquals(spells, count("character_spell"));
-        assertEquals(1, count("characters"));
+        assertEquals(1, count("player_character"));
     }
 }

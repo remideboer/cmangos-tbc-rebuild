@@ -5,7 +5,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +19,7 @@ import org.tbc.world.spell.SpellEngine;
 
 /**
  * The buffs and debuffs that a character still has at logout, and what is left of them at login
- * ({@code character_aura}, CMaNGOS Player::_SaveAuras and _LoadAuras). docs/aura-persist-on-login.md
+ * ({@code character_aura} and what hangs from it). docs/aura-persist-on-login.md
  *
  * <p>Changes when: another part of an aura has to survive a logout, or an aura may not.
  * <p>Works with: {@link AppliedAuras} (what the character wears), {@link SavedRows} (skips what did not change).
@@ -26,105 +28,91 @@ final class AuraPersist {
     private static final Logger log = LoggerFactory.getLogger(AuraPersist.class);
 
     private static final int EFFECTS = 3;
-    /** Bit of effIndexMask above those of the three effects: basepoints0-2 hold what the aura was worth. */
-    private static final int AMOUNTS_KEPT = 0x80;
 
     private static final SavedRows.Table AURAS =
-            SavedRows.Table.of("character_aura", 3, "caster_guid", "item_guid", "spell", "stackcount", "remaincharges",
-                    "basepoints0", "basepoints1", "basepoints2", "periodictime0", "periodictime1", "periodictime2",
-                    "maxduration", "remaintime", "effIndexMask");
+            SavedRows.Table.of("character_aura", 2, "spell_id", "caster_guid", "stacks", "duration_ms", "tick_ms");
+    private static final SavedRows.Table TIMERS =
+            SavedRows.Table.of("character_aura_timer", 2, "spell_id", "caster_guid", "remaining_ms");
+    private static final SavedRows.Table CHARGES =
+            SavedRows.Table.of("character_aura_charge", 2, "spell_id", "caster_guid", "charges");
+    private static final SavedRows.Table AMOUNTS =
+            SavedRows.Table.of("character_aura_amount", 3, "spell_id", "caster_guid", "effect", "amount");
 
     private AuraPersist() {
     }
-    /**
-     * Player::_SaveAuras. Skip passive Battle Stance 2457 and expired
-     * timed holders. remaintime/maxduration are milliseconds; permanent uses remaintime −1.
-     */
+
+    /** Not the passive Battle Stance, and not what has run out. Without a timer an aura lasts until it is taken away. */
     static void write(Connection c, Player p, SavedRows saved) throws Exception {
-        List<List<Object>> rows = new ArrayList<>();
+        List<List<Object>> auras = new ArrayList<>();
+        List<List<Object>> timers = new ArrayList<>();
+        List<List<Object>> charges = new ArrayList<>();
+        List<List<Object>> amounts = new ArrayList<>();
         long nowMs = System.currentTimeMillis();
         for (Unit.Aura a : p.auras) {
-            if (a.spellId() <= 0 || a.spellId() == SpellEngine.SPELL_BATTLE_STANCE) {
+            // One without an end but with a duration has not started to count yet.
+            long left = a.expireAtMs() > 0 ? a.expireAtMs() - nowMs : a.durationMs();
+            if (a.spellId() <= 0 || a.spellId() == SpellEngine.SPELL_BATTLE_STANCE || a.expireAtMs() > 0 && left <= 0) {
                 continue;
             }
-            int remaintime;
-            if (a.expireAtMs() <= 0) {
-                // Timed holders must not be written as permanent (−1) — client shows 0s forever.
-                remaintime = a.durationMs() > 0 ? a.durationMs() : -1;
-            } else {
-                long left = a.expireAtMs() - nowMs;
-                if (left <= 0) {
-                    continue;
-                }
-                remaintime = (int) Math.min(Integer.MAX_VALUE, left);
-            }
+            int spell = a.spellId();
             long caster = a.casterGuid() != 0 ? a.casterGuid() : p.guid;
-            Unit.Charges left = p.charges.get(a.spellId());
-            int charges = left != null && left.expireAtMs() == a.expireAtMs() ? left.count() : 0;
+            auras.add(List.of(spell, caster, Math.max(1, a.stacks()), a.durationMs(), a.amplitudeMs()));
+            if (left > 0) {
+                timers.add(List.of(spell, caster, (int) Math.min(Integer.MAX_VALUE, left)));
+            }
+            Unit.Charges of = p.charges.get(spell);
+            if (of != null && of.expireAtMs() == a.expireAtMs() && of.count() > 0) {
+                charges.add(List.of(spell, caster, of.count()));
+            }
             AppliedAuras.Saved worth = p.shields.worthOf(a);
-            int[] amounts = worth == null ? new int[EFFECTS] : worth.values();
-            // character_aura.caster_guid is BIGINT UNSIGNED. A creature/pet guid has the high bit set.
-            // Rows from before the amounts were kept have mask 1 and no amounts.
-            rows.add(List.of(Long.toUnsignedString(caster), 0, a.spellId(), Math.max(1, a.stacks()), charges,
-                    amounts[0], amounts[1], amounts[2], a.amplitudeMs(), 0, 0, a.durationMs(), remaintime,
-                    worth == null ? 1 : worth.mask() | AMOUNTS_KEPT));
-        }
-        saved.write(c, AURAS, Guid.low(p.guid), rows);
-    }
-
-    /**
-     * Player::_LoadAuras — restore holders; positive buffs keep full remaintime (no offline tick).
-     * expireAtMs = now + remaintime when remaintime ≥ 0; permanent when remaintime &lt; 0.
-     */
-    static void load(Connection c, Player p) throws Exception {
-        PreparedStatement ps = c.prepareStatement(
-                "SELECT caster_guid, item_guid, spell, stackcount, remaincharges, "
-                        + "basepoints0, basepoints1, basepoints2, periodictime0, periodictime1, periodictime2, "
-                        + "maxduration, remaintime, effIndexMask FROM character_aura WHERE guid = ?");
-        ps.setInt(1, Guid.low(p.guid));
-        ResultSet rs = ps.executeQuery();
-        long nowMs = System.currentTimeMillis();
-        while (rs.next()) {
-            int spellId = 0;
-            try {
-                spellId = rs.getInt("spell");
-                if (spellId <= 0 || spellId == SpellEngine.SPELL_BATTLE_STANCE) {
-                    continue;
+            for (int effect = 0; worth != null && effect < EFFECTS; effect++) {
+                if ((worth.mask() & 1 << effect) != 0) {
+                    amounts.add(List.of(spell, caster, effect, worth.values()[effect]));
                 }
-                int stacks = Math.max(1, rs.getInt("stackcount"));
-                int maxduration = rs.getInt("maxduration");
-                int remaintime = rs.getInt("remaintime");
-                int amplitude = rs.getInt("periodictime0");
-                long caster = unsignedCaster(rs.getString("caster_guid"));
-                long expireAt;
-                if (remaintime < 0) {
-                    // Heal bad rows: timed maxduration saved as permanent remaintime −1.
-                    expireAt = maxduration > 0 ? nowMs + maxduration : 0;
-                } else {
-                    expireAt = nowMs + remaintime;
-                }
-                long nextTick = amplitude > 0 && expireAt > 0 ? nowMs + amplitude : 0;
-                p.auras.add(new Unit.Aura(spellId, maxduration, stacks, 0, expireAt, amplitude, nextTick, caster));
-                int mask = rs.getInt("effIndexMask");
-                if ((mask & AMOUNTS_KEPT) != 0) {
-                    p.applied.remember(spellId, new AppliedAuras.Saved(stacks, mask & ~AMOUNTS_KEPT,
-                            rs.getInt("basepoints0"), rs.getInt("basepoints1"), rs.getInt("basepoints2")));
-                }
-                int charges = rs.getInt("remaincharges");
-                if (charges > 0) {
-                    p.charges.put(spellId, new Unit.Charges(expireAt, charges));
-                }
-            } catch (RuntimeException | SQLException e) {
-                log.warn("skip aura spell {}: {}", spellId, e.getMessage());
             }
         }
+        saved.write(c, Guid.low(p.guid), new SavedRows.Rows(AURAS, auras), new SavedRows.Rows(TIMERS, timers),
+                new SavedRows.Rows(CHARGES, charges), new SavedRows.Rows(AMOUNTS, amounts));
     }
 
-    /** character_aura.caster_guid is BIGINT UNSIGNED. Pet guids do not fit in a signed long. */
-    private static long unsignedCaster(String text) {
-        if (text == null || text.isEmpty()) {
-            return 0;
+    /** The clock of an aura stands still while the character is away. */
+    static void load(Connection c, Player p) throws SQLException {
+        Map<Integer, int[]> worth = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT spell_id, effect, amount FROM character_aura_amount WHERE character_id = ?")) {
+            ps.setInt(1, Guid.low(p.guid));
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int[] of = worth.computeIfAbsent(rs.getInt(1), spell -> new int[EFFECTS + 1]);
+                of[rs.getInt(2)] = rs.getInt(3);
+                of[EFFECTS] |= 1 << rs.getInt(2);
+            }
         }
-        return Long.parseUnsignedLong(text);
+        long nowMs = System.currentTimeMillis();
+        try (PreparedStatement ps = c.prepareStatement("SELECT a.spell_id, a.caster_guid, a.stacks, a.duration_ms, "
+                + "a.tick_ms, t.remaining_ms, n.charges FROM character_aura a "
+                + "LEFT JOIN character_aura_timer t ON t.character_id = a.character_id AND t.spell_id = a.spell_id "
+                + "AND t.caster_guid = a.caster_guid "
+                + "LEFT JOIN character_aura_charge n ON n.character_id = a.character_id AND n.spell_id = a.spell_id "
+                + "AND n.caster_guid = a.caster_guid WHERE a.character_id = ?")) {
+            ps.setInt(1, Guid.low(p.guid));
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                int spell = rs.getInt(1);
+                int stacks = rs.getInt(3);
+                int tick = rs.getInt(5);
+                int left = rs.getInt(6);
+                long until = left == 0 ? 0 : nowMs + left;
+                p.auras.add(new Unit.Aura(spell, rs.getInt(4), stacks, 0, until, tick,
+                        tick > 0 && until > 0 ? nowMs + tick : 0, rs.getLong(2)));
+                int[] of = worth.get(spell);
+                if (of != null) {
+                    p.applied.remember(spell, new AppliedAuras.Saved(stacks, of[EFFECTS], of[0], of[1], of[2]));
+                }
+                if (rs.getInt(7) > 0) {
+                    p.charges.put(spell, new Unit.Charges(until, rs.getInt(7)));
+                }
+            }
+        }
     }
 }

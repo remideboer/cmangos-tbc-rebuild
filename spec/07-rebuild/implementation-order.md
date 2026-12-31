@@ -24,7 +24,7 @@ Read [what-to-reuse.md](what-to-reuse.md) first (MySQL + tbc-db + DataDir).
 
 **Docs:** [packets/character.md](../03-protocol/packets/character.md), [enums.md](../03-protocol/enums.md), [dbc-files.md](../03-protocol/dbc-files.md), [session-and-player.md](../05-domain/session-and-player.md), [tables/characters.md](../04-persistence/tables/characters.md)
 
-**Build:** enum/create/delete against `tbccharacters`. `playercreateinfo*`.
+**Build:** enum/create/delete against the character database. `playercreateinfo*`.
 
 **Milestone:** Create a human warrior, see it after restart. US-010–012.
 

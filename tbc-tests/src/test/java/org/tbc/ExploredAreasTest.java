@@ -10,10 +10,9 @@ import org.tbc.world.entity.Experience;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
-
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -34,9 +33,7 @@ class ExploredAreasTest {
 
     @BeforeEach
     void open() throws Exception {
-        chars = new DbPool("jdbc:h2:mem:explored_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "explored-test");
-        CharacterDb.create(chars);
+        chars = GameDb.h2("explored");
         start();
         guid = world.characters.create(1, "Scout", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr).guid;
     }

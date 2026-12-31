@@ -1,5 +1,10 @@
 # Player persistence
 
+> CMaNGOS reference. Since 2026-12-31 the rebuild keeps its characters in tables of its own, in `tbcgame`:
+> [game-database.md](../../docs/game-database.md).
+> The moments of saving and what must be kept still hold; the names of tables and columns below are those of CMaNGOS,
+> and a save changes rows instead of deleting and inserting them.
+
 ## Purpose
 
 Keep one character’s owned state in `tbccharacters` across logout, periodic save, graceful shutdown, and crash restart.

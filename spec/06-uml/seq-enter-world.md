@@ -6,7 +6,7 @@ sequenceDiagram
     participant C as Client 8606
     participant W as World process
     participant Login as tbcrealmd
-    participant Char as tbccharacters
+    participant Char as tbcgame
     participant WorldDB as tbcmangos
     participant Tick as World tick
 

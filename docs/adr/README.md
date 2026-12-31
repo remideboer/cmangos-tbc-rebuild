@@ -12,6 +12,14 @@ behavior family, collaborator injection shape, or JaCoCo / ratchet policy for
 | [ADR-0004](0004-one-reader-for-spell-template.md) | One class reads `spell_template` | Accepted |
 | [ADR-0005](0005-own-tables-in-numbered-sql-files.md) | Tables of our own come from numbered SQL files | Accepted |
 | [ADR-0006](0006-failed-query-stops-the-server.md) | A failed query for game content stops the server | Accepted |
+| [ADR-0007](0007-own-data-model.md) | A data model of our own instead of the CMaNGOS schema | Accepted, game data built |
+| [ADR-0008](0008-keep-mysql.md) | Keep MySQL | Accepted |
+| [ADR-0009](0009-separate-content-from-game-data.md) | Separate the game content from the game data | Accepted, game data built |
+| [ADR-0010](0010-build-content-in-layers.md) | Build the content in layers | Accepted, not built |
+| [ADR-0011](0011-no-null-columns.md) | No NULL columns, a table for what can be absent | Accepted |
+| [ADR-0012](0012-one-owner-and-one-place-per-item.md) | An item has one owner and one place | Accepted |
+| [ADR-0013](0013-delete-a-character-by-cascade.md) | Delete a character by cascade | Accepted |
+| [ADR-0014](0014-money-without-a-receiver-lapses.md) | Money without a receiver leaves the game | Accepted |
 | [ADR-0015](0015-spell-model-of-our-own.md) | The spell model is ours, not a copy of the table | Accepted |
 
 ## When to write an ADR

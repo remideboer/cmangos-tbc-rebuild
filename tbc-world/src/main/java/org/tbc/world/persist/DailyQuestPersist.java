@@ -18,7 +18,7 @@ import org.tbc.world.entity.Player;
  */
 final class DailyQuestPersist {
     private static final SavedRows.Table DONE =
-            SavedRows.Table.of("character_daily_quest", 1, "quest", "quest_day");
+            SavedRows.Table.of("character_daily_quest", 1, "quest_id", "quest_day");
 
     private DailyQuestPersist() {}
 
@@ -34,7 +34,7 @@ final class DailyQuestPersist {
 
     static void load(Connection c, Player p) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT quest FROM character_daily_quest WHERE guid = ? AND quest_day = ?")) {
+                "SELECT quest_id FROM character_daily_quest WHERE character_id = ? AND quest_day = ?")) {
             ps.setInt(1, Guid.low(p.guid));
             ps.setLong(2, today());
             try (ResultSet rs = ps.executeQuery()) {

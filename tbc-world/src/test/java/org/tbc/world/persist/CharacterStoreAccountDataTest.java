@@ -6,8 +6,6 @@ import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Player;
 import org.junit.jupiter.api.Test;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,29 +33,7 @@ class CharacterStoreAccountDataTest {
         String url = "jdbc:h2:mem:acctdata_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "account-data-test")) {
-            try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("""
-                        CREATE TABLE account_data (
-                          account INT, type INT, time BIGINT, data BLOB,
-                          PRIMARY KEY (account, type))
-                        """);
-                st.execute("""
-                        CREATE TABLE character_account_data (
-                          guid INT, type INT, time BIGINT, data BLOB,
-                          PRIMARY KEY (guid, type))
-                        """);
-                st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY)");
-                st.execute("""
-                        CREATE TABLE characters (
-                          guid INT PRIMARY KEY, account INT, name VARCHAR(12), race INT, class INT, gender INT,
-                          level INT, xp INT, money INT, playerBytes INT, playerBytes2 INT, playerFlags INT,
-                          position_x FLOAT, position_y FLOAT, position_z FLOAT, map INT, dungeon_difficulty INT,
-                          orientation FLOAT, online INT, cinematic INT, totaltime INT, leveltime INT,
-                          logout_time BIGINT, is_logout_resting INT, rest_bonus FLOAT, zone INT, at_login INT,
-                          health INT, power1 INT, power2 INT, power3 INT, power4 INT, power5 INT,
-                          watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT, stable_slots INT DEFAULT 0, resettalents_time BIGINT DEFAULT 0, resettalents_cost INT DEFAULT 0, exploredZones TEXT, totalHonorPoints INT DEFAULT 0)
-                        """);
-            }
+            GameDb.create(chars);
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(null, null);
             CharacterStore store = new CharacterStore(chars);

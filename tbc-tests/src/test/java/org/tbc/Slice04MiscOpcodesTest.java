@@ -267,7 +267,7 @@ class Slice04MiscOpcodesTest {
     }
 
     /**
-     * TP-SL04-022 — CMaNGOS character_tutorial is account-scoped: CLEAR on one character
+     * TP-SL04-022 — the tips are account-scoped: CLEAR on one character
      * survives login on another character of the same account.
      */
     @Test

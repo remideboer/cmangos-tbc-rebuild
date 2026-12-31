@@ -45,32 +45,22 @@ class JdbcEditorRepositoryTest {
     }
 
     @Test
-    void characterRepositoryShouldListSearchFallbacksAndIgnorePutRemove() throws Exception {
+    void characterRepositoryShouldListWhoIsInPlayAndIgnorePutRemove() throws Exception {
         chars = memPool("chars");
         try (Connection c = chars.get(); Statement s = c.createStatement()) {
-            s.execute("""
-                    CREATE TABLE characters (
-                      guid INT PRIMARY KEY,
-                      account INT,
-                      name VARCHAR(12),
-                      race INT,
-                      `class` INT,
-                      gender INT,
-                      level INT,
-                      map INT,
-                      online INT,
-                      deleteDate INT
-                    )
-                    """);
-            s.execute("INSERT INTO characters VALUES (1, 1, 'Piep', 7, 1, 0, 6, 0, 0, NULL)");
-            s.execute("INSERT INTO characters VALUES (2, 1, 'Gone', 1, 1, 0, 1, 0, 0, 1)");
-            s.execute("INSERT INTO characters VALUES (3, 2, 'OrcOne', 2, 1, 0, 1, 1, 1, NULL)");
+            s.execute("RUNSCRIPT FROM 'classpath:/db/game/0001_tables.sql'");
+            character(s, 1, 1, "Piep", 0);
+            character(s, 2, 1, "Gone", 0);
+            character(s, 3, 2, "OrcOne", 1);
+            s.execute("DELETE FROM character_name WHERE character_id = 2");
+            s.execute("INSERT INTO archived_character VALUES (2, 'Gone', 1)");
         }
         JdbcCharacterRepository repo = new JdbcCharacterRepository(chars);
         List<CharacterSummary> all = repo.listAll();
         assertEquals(2, all.size());
         assertEquals("OrcOne", all.get(0).name());
         assertTrue(all.get(0).online());
+        assertEquals(6, all.get(0).level());
         assertFalse(repo.find(1L).online());
         assertEquals(1, repo.listByAccount(1).size());
         assertNull(repo.find(2L));
@@ -80,52 +70,11 @@ class JdbcEditorRepositoryTest {
         assertEquals("Piep", repo.find(1L).name());
     }
 
-    @Test
-    void characterRepositoryWhenOnlineColumnMissingShouldFallBack() throws Exception {
-        chars = memPool("chars2");
-        try (Connection c = chars.get(); Statement s = c.createStatement()) {
-            s.execute("""
-                    CREATE TABLE characters (
-                      guid INT PRIMARY KEY,
-                      account INT,
-                      name VARCHAR(12),
-                      race INT,
-                      `class` INT,
-                      gender INT,
-                      level INT,
-                      map INT,
-                      deleteDate INT
-                    )
-                    """);
-            s.execute("INSERT INTO characters VALUES (4, 1, 'NoOn', 1, 1, 0, 1, 0, NULL)");
-        }
-        JdbcCharacterRepository repo = new JdbcCharacterRepository(chars);
-        CharacterSummary row = repo.find(4L);
-        assertEquals("NoOn", row.name());
-        assertFalse(row.online());
-    }
-
-    @Test
-    void characterRepositoryWhenDeleteDateMissingShouldFallBack() throws Exception {
-        chars = memPool("chars3");
-        try (Connection c = chars.get(); Statement s = c.createStatement()) {
-            s.execute("""
-                    CREATE TABLE characters (
-                      guid INT PRIMARY KEY,
-                      account INT,
-                      name VARCHAR(12),
-                      race INT,
-                      `class` INT,
-                      gender INT,
-                      level INT,
-                      map INT
-                    )
-                    """);
-            s.execute("INSERT INTO characters VALUES (5, 1, 'Bare', 1, 1, 0, 1, 0)");
-        }
-        JdbcCharacterRepository repo = new JdbcCharacterRepository(chars);
-        assertEquals("Bare", repo.find(5L).name());
-        assertEquals(1, repo.listByAccount(1).size());
+    private static void character(Statement s, int id, int account, String name, int online) throws Exception {
+        s.execute("INSERT INTO owner VALUES (" + id + ", 'character')");
+        s.execute("INSERT INTO player_character VALUES (" + id + ", " + account + ", 7, 1, 0, 0, 0, 0, 0, 0, 6, 0, 0, "
+                + "0, 0, 12, 0, 0, 0, 0, 60, 0, 0, 0, 0, 1, 0, 0, 0, " + online + ", 0, 0, 0)");
+        s.execute("INSERT INTO character_name VALUES (" + id + ", '" + name + "')");
     }
 
     @Test

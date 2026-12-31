@@ -61,7 +61,7 @@ Auth process and world process **must not** require a private RPC channel. Sessi
 |------|------------|
 | Engine (v1) | MySQL (CMaNGOS also has PG/SQLite flags; spec assumes MySQL) |
 | Databases | Four: login, world, characters, logs |
-| Default names | `tbcrealmd`, `tbcmangos`, `tbccharacters`, `tbclogs` |
+| Default names | `tbcrealmd`, `tbcmangos`, `tbcgame`, `tbclogs` |
 | World content | Load **tbc-db** + core updates; do not invent parallel content tables |
 | Connection string | `host;port;user;password;database` |
 

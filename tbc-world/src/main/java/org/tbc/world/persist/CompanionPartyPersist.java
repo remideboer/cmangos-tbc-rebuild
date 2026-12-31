@@ -9,13 +9,15 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * The companion party that an account saved, one row per seat ({@code account_companion_party}, custom). Slot -1 is
+ * The companion party that an account saved, one row per seat ({@code companion_seat}). Slot -1 is
  * the center.
  *
  * <p>Changes when: a seat remembers something else about its companion.
- * <p>Works with: {@code CompanionService} (saves and restores the party), {@link DbPool} (the connection).
+ * <p>Works with: {@code CompanionService} (saves and restores the party), {@link CharacterSaveWriter} (writes
+ * it after the characters that are still waiting).
  */
 public final class CompanionPartyPersist {
     private static final Logger log = LoggerFactory.getLogger(CompanionPartyPersist.class);
@@ -48,28 +50,21 @@ public final class CompanionPartyPersist {
         if (chars == null || seats == null) {
             return;
         }
-        try (Connection c = chars.get()) {
-            try (PreparedStatement del = c.prepareStatement(
-                    "DELETE FROM account_companion_party WHERE account=?")) {
-                del.setInt(1, accountId);
-                del.executeUpdate();
-            }
-            try (PreparedStatement ins = c.prepareStatement(
-                    "INSERT INTO account_companion_party (account, slot, name, role) VALUES (?,?,?,?)")) {
-                for (PartySeat seat : seats) {
-                    if (seat == null || seat.name() == null || seat.name().isBlank()) {
-                        continue;
-                    }
+        List<PartySeat> copy = List.copyOf(seats);
+        CharacterSaveWriter.forPool(chars).submit((c, saved) -> {
+            ItemPersist.update(c, "DELETE FROM companion_seat WHERE account_id = " + accountId);
+            // A name without a character gives no row.
+            try (PreparedStatement ins = c.prepareStatement("INSERT INTO companion_seat (account_id, slot, "
+                    + "character_id, role) SELECT ?, ?, character_id, ? FROM character_name WHERE name = ?")) {
+                for (PartySeat seat : copy) {
                     ins.setInt(1, accountId);
                     ins.setInt(2, seat.slot());
-                    ins.setString(3, seat.name());
-                    ins.setString(4, seat.role());
+                    ins.setString(3, seat.role().toLowerCase(Locale.ROOT));
+                    ins.setString(4, seat.name());
                     ins.executeUpdate();
                 }
             }
-        } catch (Exception e) {
-            log.warn("save companion party {}", e.getMessage());
-        }
+        }, 0);
     }
 
     /** Null when there is no character database. Empty when the account has no saved party. */
@@ -77,17 +72,16 @@ public final class CompanionPartyPersist {
         if (chars == null) {
             return null;
         }
+        CharacterSaveWriter.forPool(chars).flush();
         List<PartySeat> seats = new ArrayList<>();
         try (Connection c = chars.get()) {
             try (PreparedStatement ps = c.prepareStatement(
-                    "SELECT slot, name, role FROM account_companion_party WHERE account=? ORDER BY slot")) {
+                    "SELECT s.slot, n.name, s.role FROM companion_seat s JOIN character_name n "
+                            + "ON n.character_id = s.character_id WHERE s.account_id = ? ORDER BY s.slot")) {
                 ps.setInt(1, accountId);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
-                        String name = rs.getString(2);
-                        if (name != null && !name.isBlank()) {
-                            seats.add(new PartySeat(rs.getInt(1), name, rs.getString(3)));
-                        }
+                        seats.add(new PartySeat(rs.getInt(1), rs.getString(2), rs.getString(3)));
                     }
                 }
             }

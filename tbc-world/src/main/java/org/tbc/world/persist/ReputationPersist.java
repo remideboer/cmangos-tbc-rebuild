@@ -17,7 +17,7 @@ import org.tbc.world.entity.Player;
  */
 public final class ReputationPersist {
     private static final SavedRows.Table REPUTATION =
-            SavedRows.Table.of("character_reputation", 1, "faction", "standing", "flags");
+            SavedRows.Table.of("character_reputation", 1, "faction_id", "standing", "flags");
 
     private ReputationPersist() {
     }
@@ -33,12 +33,12 @@ public final class ReputationPersist {
     /** @return true when at least one faction row was loaded */
     public static boolean load(Connection c, Player p) throws Exception {
         PreparedStatement ps = c.prepareStatement(
-                "SELECT faction, standing, flags FROM character_reputation WHERE guid = ?");
+                "SELECT faction_id, standing, flags FROM character_reputation WHERE character_id = ?");
         ps.setInt(1, Guid.low(p.guid));
         ResultSet rs = ps.executeQuery();
         boolean any = false;
         while (rs.next()) {
-            p.reputations.restore(rs.getInt("faction"), rs.getInt("standing"), rs.getInt("flags"), p.team);
+            p.reputations.restore(rs.getInt("faction_id"), rs.getInt("standing"), rs.getInt("flags"), p.team);
             any = true;
         }
         return any;

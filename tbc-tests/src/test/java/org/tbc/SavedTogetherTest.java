@@ -18,6 +18,7 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
@@ -55,7 +56,7 @@ class SavedTogetherTest {
         CompanionConfig.reset();
         chars = new DbPool("jdbc:h2:mem:together_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=" + LOCK_WAIT_MS, "sa", "", "together-test");
-        CharacterDb.create(chars);
+        GameDb.create(chars);
         start();
     }
 
@@ -262,7 +263,7 @@ class SavedTogetherTest {
         c.session().player().setMoney(4321);
         try (Connection busy = chars.get(); Statement st = busy.createStatement()) {
             busy.setAutoCommit(false);
-            st.execute("UPDATE characters SET xp = xp");
+            st.execute("UPDATE player_character SET xp = xp");
             assertTimeoutPreemptively(AT_ONCE, () -> c.session().logout(world, true));
             assertTrue(c.opcodes.contains(Opcodes.SMSG_LOGOUT_COMPLETE));
             busy.rollback();
@@ -272,7 +273,7 @@ class SavedTogetherTest {
 
         assertEquals(4321, load(1, guid).money);
         try (Connection db = chars.get(); Statement st = db.createStatement();
-             var rs = st.executeQuery("SELECT online FROM characters WHERE guid = " + Guid.low(guid))) {
+             var rs = st.executeQuery("SELECT online FROM player_character WHERE id = " + Guid.low(guid))) {
             assertTrue(rs.next());
             assertEquals(0, rs.getInt(1), "offline is written after the save, not before it");
         }
@@ -288,8 +289,8 @@ class SavedTogetherTest {
         world.characters.flushSaves();
         try (Connection busy = chars.get(); Statement st = busy.createStatement()) {
             busy.setAutoCommit(false);
-            st.execute("UPDATE characters SET xp = xp");
-            st.execute("INSERT INTO mail (id) VALUES (1)"); // the number that the parcel gets
+            st.execute("UPDATE player_character SET xp = xp");
+            st.execute("INSERT INTO mail VALUES (1, -2, 'character', '', '', 0, 41, 0, 0, 0)"); // the number it gets
             assertTimeoutPreemptively(AT_ONCE, () -> c.sendMail(world, 1, "Bank", "sword", "", sword.guid));
             busy.rollback();
         }
@@ -310,10 +311,10 @@ class SavedTogetherTest {
         WowClientDouble c = enter(1, guid);
         Item sword = give(c.session().player());
         world.characters.flushSaves();
-        run("ALTER TABLE mail_items RENAME TO mail_items_away");
+        run("ALTER TABLE mail_item RENAME TO mail_item_away");
         c.sendMail(world, 1, "Bank", "sword", "", sword.guid);
         world.characters.flushSaves();
-        run("ALTER TABLE mail_items_away RENAME TO mail_items");
+        run("ALTER TABLE mail_item_away RENAME TO mail_item");
 
         start();
 
@@ -357,7 +358,7 @@ class SavedTogetherTest {
         world.map(0, 0).add(chilton);
         try (Connection busy = chars.get(); Statement st = busy.createStatement()) {
             busy.setAutoCommit(false);
-            st.execute("UPDATE item_instance SET count = count");
+            st.execute("UPDATE item SET stack = stack");
             assertTimeoutPreemptively(AT_ONCE, () -> c.auctionSell(world, chilton.guid, sword.guid, 100, 500, HALF_DAY));
             assertFalse(has(seller, sword));
             busy.rollback();

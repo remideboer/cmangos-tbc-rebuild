@@ -46,11 +46,6 @@ install_realmd() {
   core_updates tbcrealmd realmd realmd_db_version
 }
 
-install_characters() {
-  load tbccharacters "$CORE/base/characters.sql"
-  core_updates tbccharacters characters character_db_version
-}
-
 install_logs() {
   load tbclogs "$CORE/base/logs.sql"
   core_updates tbclogs logs logs_db_version
@@ -67,7 +62,7 @@ install_mangos() {
       "$CORE"/scriptdev2/*.sql "$CONTENT/ACID/acid_tbc.sql" "$CONTENT/utilities/cmangos_custom.sql"
 }
 
-for name in realmd characters logs mangos; do
+for name in realmd logs mangos; do
   db=tbc$name
   sql -e "CREATE DATABASE $db DEFAULT CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci;
           GRANT ALL PRIVILEGES ON $db.* TO '$MYSQL_USER'@'%'"
@@ -79,6 +74,22 @@ for name in realmd characters logs mangos; do
   else
     "install_$name"
   fi
+done
+
+# The characters. The world makes its own tables here (docs/game-database.md).
+sql -e "CREATE DATABASE tbcgame DEFAULT CHARACTER SET utf8mb4;
+        GRANT ALL PRIVILEGES ON tbcgame.* TO '$MYSQL_USER'@'%'"
+for file in /import/tbcgame.sql /import/tbcgame.sql.gz; do
+  [ -f "$file" ] || continue
+  load tbcgame "$file"
+done
+
+# Characters from before that: loaded as they are, for the converter (docker/README.md).
+for file in /import/tbccharacters.sql /import/tbccharacters.sql.gz; do
+  [ -f "$file" ] || continue
+  sql -e "CREATE DATABASE IF NOT EXISTS tbccharacters DEFAULT CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci;
+          GRANT SELECT ON tbccharacters.* TO '$MYSQL_USER'@'%'"
+  load tbccharacters "$file"
 done
 
 touch /var/lib/mysql/tbc-installed

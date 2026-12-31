@@ -45,7 +45,7 @@ Terms used throughout the spec. Prefer these names in rebuild code.
 | **vmap** | Collision/LOS geometry extracted from the client. |
 | **World process** | `mangosd`. Game simulation + world protocol. Default TCP 8085. |
 | **World database** | `tbcmangos`. Static templates and spawns. |
-| **Character database** | `tbccharacters`. Runtime player data. |
+| **Character database** | `tbcgame` (CMaNGOS: `tbccharacters`). Runtime player data. |
 
 ## Process names in this spec vs CMaNGOS
 

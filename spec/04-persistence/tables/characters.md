@@ -1,5 +1,8 @@
 # Table `characters` (tbccharacters)
 
+> CMaNGOS reference. Since 2026-12-31 the rebuild keeps its characters in tables of its own, in `tbcgame`:
+> [game-database.md](../../../docs/game-database.md).
+
 One row per character. PK `guid` (player low GUID). `account` → `account.id`.
 
 Critical columns: `name`, `race`, `class`, `gender`, `level`, `xp`, `money`, appearance `playerBytes`/`playerBytes2`/`playerFlags`, position `map,position_*,orientation,zone`, `dungeon_difficulty`, `online`, `cinematic`, times (`totaltime`, `leveltime`, `logout_time`), `rest_bonus`, `is_logout_resting`, taxi, honor/arena, `health`/`power1-5`, `exploredZones`, `equipmentCache`, `at_login`, `deleteDate` (soft delete).

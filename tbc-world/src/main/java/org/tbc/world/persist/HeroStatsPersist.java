@@ -11,7 +11,7 @@ import java.sql.ResultSet;
 import java.util.List;
 
 /**
- * The points that a Hero put into stats ({@code character_hero_stats}, custom).
+ * The points that a Hero put into stats ({@code hero}).
  *
  * <p>Changes when: a Hero can put points into something else.
  * <p>Works with: {@link HeroStatAllocation} (the points), {@code ClasslessCharacterPolicy} (what a Hero starts with),
@@ -19,7 +19,7 @@ import java.util.List;
  */
 final class HeroStatsPersist {
     private static final SavedRows.Table STATS =
-            SavedRows.Table.of("character_hero_stats", 0, "unspent", "str", "agi", "sta", "inte", "spi", "reset_count");
+            SavedRows.Table.of("hero", 0, "unspent", "strength", "agility", "stamina", "intellect", "spirit", "resets");
 
     private HeroStatsPersist() {}
 
@@ -41,12 +41,12 @@ final class HeroStatsPersist {
         org.tbc.world.content.LevelStats ls = mgr != null && mgr.levelStats != null
                 ? mgr.levelStats : org.tbc.world.content.LevelStats.defaults();
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT unspent, str, agi, sta, inte, spi, reset_count FROM character_hero_stats WHERE guid = ?")) {
+                "SELECT unspent, strength, agility, stamina, intellect, spirit, resets FROM hero WHERE character_id = ?")) {
             ps.setInt(1, Guid.low(p.guid));
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    p.hero.heroStats.load(rs.getInt("unspent"), rs.getInt("str"), rs.getInt("agi"),
-                            rs.getInt("sta"), rs.getInt("inte"), rs.getInt("spi"), rs.getInt("reset_count"));
+                    p.hero.heroStats.load(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4), rs.getInt(5),
+                            rs.getInt(6), rs.getInt(7));
                 } else {
                     p.hero.heroStats.backfillUnspent(ls, p.race, p.level);
                 }

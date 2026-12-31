@@ -33,7 +33,7 @@ final class CharacterNameLookup {
             return null;
         }
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT name FROM characters WHERE guid = ?");
+            PreparedStatement ps = c.prepareStatement("SELECT name FROM character_name WHERE character_id = ?");
             ps.setInt(1, g);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
@@ -63,7 +63,8 @@ final class CharacterNameLookup {
             return null;
         }
         try (Connection c = chars.get(); PreparedStatement ps = c.prepareStatement(
-                "SELECT guid, account, name, race, class, level, gender FROM characters WHERE name = ? AND deleteDate IS NULL")) {
+                "SELECT p.id, p.account_id, n.name, p.race_id, p.class_id, p.level, p.gender FROM character_name n "
+                        + "JOIN player_character p ON p.id = n.character_id WHERE n.name = ?")) {
             ps.setString(1, name);
             ResultSet rs = ps.executeQuery();
             if (!rs.next()) {
@@ -85,31 +86,21 @@ final class CharacterNameLookup {
         }
     }
 
+    /** In memory too: a new character can still be waiting for the database. */
     static boolean nameInUse(Map<Integer, Player> memory, DbPool chars, String name) {
-        if (chars == null) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
+        if (memory.values().stream().anyMatch(p -> p.deleteDateMs == 0 && p.name.equalsIgnoreCase(name))) {
+            return true;
         }
-        try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "SELECT 1 FROM characters WHERE name = ? AND deleteDate IS NULL");
+        if (chars == null) {
+            return false;
+        }
+        try (Connection c = chars.get();
+             PreparedStatement ps = c.prepareStatement("SELECT 1 FROM character_name WHERE name = ?")) {
             ps.setString(1, name);
             return ps.executeQuery().next();
         } catch (Exception e) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
-        }
-    }
-
-    /** Rename availability ignores deleteDate, matching the previous CharacterStore query. */
-    static boolean nameExists(Map<Integer, Player> memory, DbPool chars, String name) {
-        if (chars == null) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
-        }
-        try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement("SELECT 1 FROM characters WHERE name = ?");
-            ps.setString(1, name);
-            return ps.executeQuery().next();
-        } catch (Exception e) {
-            return memory.values().stream().anyMatch(p -> p.name.equalsIgnoreCase(name));
+            log.warn("nameInUse {}", e.getMessage());
+            return false;
         }
     }
 }

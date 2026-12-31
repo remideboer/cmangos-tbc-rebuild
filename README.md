@@ -188,7 +188,7 @@ Swing apps for this machine. They talk to the same MySQL catalogs as auth and wo
 
 ## Lab
 
-1. MySQL with `tbcrealmd`, `tbcmangos`, `tbccharacters`, `tbclogs` (mangos-tbc SQL + `tbc-db/InstallFullDB.sh`).
+1. MySQL with `tbcrealmd`, `tbcmangos`, `tbclogs` (mangos-tbc SQL + `tbc-db/InstallFullDB.sh`), and an empty database `tbcgame` for the characters: `CREATE DATABASE tbcgame DEFAULT CHARACTER SET utf8mb4;`. The world makes the tables. Characters of before: [docs/game-database.md](docs/game-database.md).
 2. Extract `DataDir` (`dbc/`, `maps/`) from a legal 2.4.3 client. Do not commit it.
 3. Stop CMaNGOS if it holds the same ports.
 4. Copy `conf/realmd.conf.dist` → `conf/realmd.conf` and `conf/mangosd.conf.dist` → `conf/mangosd.conf`. Connection string: `host;port;user;password;database`.

@@ -5,7 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.tbc.CharacterDb;
 import org.tbc.common.DbPool;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
@@ -19,25 +18,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** TP-SL34-908 to 910: a save that only writes what changed leaves the same rows as one that writes everything. */
 class SavedRowsTest {
-    /** Everything a save writes, without the times at which it did. */
-    private static final List<String> DUMPS = List.of(
-            "SELECT guid, name, xp, money, level, stable_slots FROM characters ORDER BY 1",
-            "SELECT * FROM item_instance ORDER BY 1", "SELECT * FROM character_inventory ORDER BY item",
-            "SELECT * FROM character_action ORDER BY 1, 2", "SELECT * FROM character_spell ORDER BY 1, 2",
-            "SELECT * FROM character_skills ORDER BY 1, 2", "SELECT * FROM character_spell_cooldown ORDER BY 1, 2",
-            "SELECT * FROM character_queststatus ORDER BY 1, 2", "SELECT * FROM character_reputation ORDER BY 1, 2",
-            "SELECT * FROM character_homebind ORDER BY 1",
-            "SELECT guid, spell, stackcount, maxduration FROM character_aura ORDER BY 1, 2",
-            "SELECT id, entry, level, name, slot, curhealth, abdata FROM character_pet ORDER BY 1",
-            "SELECT * FROM pet_spell ORDER BY 1, 2", "SELECT * FROM mail_items ORDER BY 1, 2");
+    /** When the row was written, or how much is left of something. */
+    private static final String TIME = ".*_at|remaining_ms";
     private static final int STEPS = 150;
     private static final long HOUR_MS = 3_600_000;
 
@@ -49,6 +40,9 @@ class SavedRowsTest {
     void open() throws Exception {
         lean = database("lean");
         full = database("full");
+        for (DbPool pool : List.of(lean, full)) {
+            GameDb.character(pool, 2, 1, "Receiver");
+        }
         saved = new SavedRows();
     }
 
@@ -59,16 +53,7 @@ class SavedRowsTest {
     }
 
     DbPool database(String name) throws Exception {
-        DbPool pool = new DbPool("jdbc:h2:mem:" + name + "_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", name);
-        CharacterDb.create(pool);
-        OwnTables.CHARACTERS.update(pool);
-        return pool;
-    }
-
-    /** Of a column that refers to a character or an item. */
-    String numberType() {
-        return "INT";
+        return GameDb.h2(name);
     }
 
     private static Player hunter(int guid) {
@@ -106,20 +91,30 @@ class SavedRowsTest {
         }
     }
 
+    /** Every row of every table, without the times. */
     private static List<String> dump(DbPool pool) throws SQLException {
         List<String> out = new ArrayList<>();
         try (Connection c = pool.get(); Statement st = c.createStatement()) {
-            for (String sql : DUMPS) {
-                ResultSet rs = st.executeQuery(sql);
+            List<String> tables = new ArrayList<>();
+            ResultSet names = st.executeQuery("SELECT table_name FROM information_schema.tables WHERE table_schema "
+                    + "IN (DATABASE(), 'PUBLIC') AND table_type LIKE 'BASE%'");
+            while (names.next()) {
+                tables.add(names.getString(1));
+            }
+            for (String table : tables) {
+                ResultSet rs = st.executeQuery("SELECT * FROM " + table);
                 while (rs.next()) {
-                    StringBuilder row = new StringBuilder(sql.split(" FROM ")[1]).append(':');
+                    StringBuilder row = new StringBuilder(table).append(':');
                     for (int i = 1; i <= rs.getMetaData().getColumnCount(); i++) {
-                        row.append(' ').append(rs.getString(i));
+                        if (!rs.getMetaData().getColumnName(i).toLowerCase(Locale.ROOT).matches(TIME)) {
+                            row.append(' ').append(rs.getString(i));
+                        }
                     }
                     out.add(row.toString());
                 }
             }
         }
+        Collections.sort(out);
         return out;
     }
 
@@ -236,6 +231,7 @@ class SavedRowsTest {
             p.items.put(i, it);
             p.spells.add(100 + i);
         }
+        p.skills.learnSkill(40, 1, 5, 0);
         return p;
     }
 
@@ -244,22 +240,19 @@ class SavedRowsTest {
     void saveWhenOneItemChangedShouldNotTouchTheOtherRows() throws Exception {
         Player p = withTwoItems();
         save(p);
-        tamper("UPDATE item_instance SET durability = 77");
-        tamper("UPDATE character_inventory SET item_template = 77");
-        tamper("UPDATE character_spell SET active = 7");
-        tamper("UPDATE pet_spell SET active = 7");
-        tamper("UPDATE character_pet SET savetime = 7");
+        tamper("UPDATE item SET durability = 77");
+        tamper("UPDATE character_skill SET maximum = 77");
+        tamper("UPDATE character_pet SET happiness = 77");
         p.items.get(1).count = 5;
-        p.spells.add(103);
+        p.skills.learnSkill(41, 2, 5, 0);
 
         save(p);
 
-        assertEquals(0, number("SELECT durability FROM item_instance WHERE guid = 1"));
-        assertEquals(77, number("SELECT durability FROM item_instance WHERE guid = 2"));
-        assertEquals(77, number("SELECT item_template FROM character_inventory WHERE item = 2"));
-        assertEquals(2, number("SELECT COUNT(*) FROM character_spell WHERE active = 7"));
-        assertEquals(3, number("SELECT COUNT(*) FROM character_spell"));
-        assertEquals(7, number("SELECT savetime FROM character_pet"));
+        assertEquals(0, number("SELECT durability FROM item WHERE id = 1"));
+        assertEquals(77, number("SELECT durability FROM item WHERE id = 2"));
+        assertEquals(77, number("SELECT maximum FROM character_skill WHERE skill_id = 40"));
+        assertEquals(2, number("SELECT COUNT(*) FROM character_skill"));
+        assertEquals(77, number("SELECT happiness FROM character_pet"));
     }
 
     /** TP-SL34-909: after logging in everything is written once, for someone may have edited the database. */
@@ -267,7 +260,7 @@ class SavedRowsTest {
     void saveWhenCharacterWasLoadedShouldWriteEverything() throws Exception {
         Player p = withTwoItems();
         save(p);
-        tamper("UPDATE item_instance SET durability = 77");
+        tamper("UPDATE item SET durability = 77");
         tamper("DELETE FROM character_spell");
         saved.distrust(1);
 
@@ -291,14 +284,14 @@ class SavedRowsTest {
             store.storeMail(parcel(new Item(3, 25)));
         });
         store.flushSaves();
-        assertEquals(2, number("SELECT COUNT(*) FROM item_instance"), "nothing of the failed one");
+        assertEquals(2, number("SELECT COUNT(*) FROM item"), "nothing of the failed one");
         tamper("ALTER TABLE mail_away RENAME TO mail");
 
         store.save(p);
         store.flushSaves();
 
-        assertEquals(1, number("SELECT COUNT(*) FROM item_instance"));
-        assertEquals(1, number("SELECT COUNT(*) FROM character_spell WHERE spell = 103"));
+        assertEquals(1, number("SELECT COUNT(*) FROM item"));
+        assertEquals(1, number("SELECT COUNT(*) FROM character_spell WHERE spell_id = 103"));
     }
 
     /** TP-SL34-910: the same when only the bags could not be written. */
@@ -309,16 +302,16 @@ class SavedRowsTest {
         store.save(p);
         store.flushSaves();
         p.items.get(1).slot = 30;
-        tamper("ALTER TABLE character_inventory RENAME TO inventory_away");
+        tamper("ALTER TABLE item_carried RENAME TO carried_away");
         store.save(p);
         store.flushSaves();
-        tamper("ALTER TABLE inventory_away RENAME TO character_inventory");
+        tamper("ALTER TABLE carried_away RENAME TO item_carried");
 
         store.save(p);
         store.flushSaves();
 
-        assertEquals(30, number("SELECT slot FROM character_inventory WHERE item = 1"));
-        assertEquals(24, number("SELECT slot FROM character_inventory WHERE item = 2"));
+        assertEquals(30, number("SELECT slot FROM item_carried WHERE item_id = 1"));
+        assertEquals(24, number("SELECT slot FROM item_carried WHERE item_id = 2"));
     }
 
     /** TP-SL34-910: what the post did to the row of an item is not mistaken for what the last save left. */
@@ -330,7 +323,7 @@ class SavedRowsTest {
 
         save(p);
 
-        assertEquals(1, number("SELECT owner_guid FROM item_instance WHERE guid = 1"));
+        assertEquals(1, number("SELECT owner_id FROM item WHERE id = 1"));
         assertEquals(dump(full), dump(lean));
     }
 
@@ -347,11 +340,11 @@ class SavedRowsTest {
             MailPersist.write(c, letter, rows);
         };
         write(everything);
-        for (String parent : List.of("characters(guid)", "item_instance(guid)", "mail(id)", "character_pet(id)")) {
-            String child = "of_" + parent.substring(0, parent.indexOf('('));
-            tamper("CREATE TABLE " + child + " (id " + numberType() + " PRIMARY KEY, FOREIGN KEY (id) REFERENCES " + parent
-                    + " ON DELETE CASCADE)");
-            tamper("INSERT INTO " + child + " VALUES (1)");
+        List<String> parents = List.of("player_character", "item", "mail");
+        for (String parent : parents) {
+            tamper("CREATE TABLE of_" + parent + " (id INT PRIMARY KEY, FOREIGN KEY (id) REFERENCES " + parent
+                    + "(id) ON DELETE CASCADE)");
+            tamper("INSERT INTO of_" + parent + " VALUES (1)");
         }
         p.money = 5;
         p.pet.level = 11;
@@ -360,12 +353,13 @@ class SavedRowsTest {
 
         write(everything);
 
-        assertEquals(5, number("SELECT money FROM characters"));
-        assertEquals(3, number("SELECT count FROM item_instance WHERE guid = 1"));
+        assertEquals(5, number("SELECT money FROM player_character WHERE id = 1"));
+        assertEquals(3, number("SELECT stack FROM item WHERE id = 1"));
         assertEquals(9, number("SELECT money FROM mail"));
         assertEquals(11, number("SELECT level FROM character_pet"));
-        for (String child : List.of("of_characters", "of_item_instance", "of_mail", "of_character_pet")) {
-            assertEquals(1, number("SELECT COUNT(*) FROM " + child), child);
+        for (String parent : parents) {
+            assertEquals(1, number("SELECT COUNT(*) FROM of_" + parent), parent);
+            tamper("DROP TABLE of_" + parent);
         }
         assertEquals(dump(full), dump(lean));
     }
@@ -378,14 +372,15 @@ class SavedRowsTest {
         p.talentResetCost = 10_000;
         p.stableSlots = 2;
         save(p);
-        assertEquals(340, number("SELECT totalHonorPoints FROM characters"));
+        assertEquals(340, number("SELECT honor FROM player_character WHERE id = 1"));
         p.honorPoints = 0;
         p.talentResetCost = 0;
         p.stableSlots = 0;
 
         save(p);
 
-        assertEquals(0, number("SELECT totalHonorPoints + resettalents_cost + stable_slots FROM characters"));
+        assertEquals(0, number("SELECT honor + stable_stalls + (SELECT COUNT(*) FROM character_talent_reset) "
+                + "FROM player_character WHERE id = 1"));
     }
 
     /** TP-SL34-1247: two items that change places, a stack that is added to another, and one that is used up. */
@@ -399,16 +394,16 @@ class SavedRowsTest {
         p.items.get(1).slot = 24;
         p.items.get(2).slot = 23;
         save(p);
-        assertEquals(24, number("SELECT slot FROM character_inventory WHERE item = 1"));
-        assertEquals(23, number("SELECT slot FROM character_inventory WHERE item = 2"));
+        assertEquals(24, number("SELECT slot FROM item_carried WHERE item_id = 1"));
+        assertEquals(23, number("SELECT slot FROM item_carried WHERE item_id = 2"));
         assertEquals(dump(full), dump(lean));
 
         p.items.remove(3);
         p.items.get(1).count = 4;
         save(p);
 
-        assertEquals(4, number("SELECT count FROM item_instance WHERE guid = 1"));
-        assertEquals(2, number("SELECT COUNT(*) FROM item_instance"));
+        assertEquals(4, number("SELECT stack FROM item WHERE id = 1"));
+        assertEquals(2, number("SELECT COUNT(*) FROM item"));
         assertEquals(dump(full), dump(lean));
     }
 

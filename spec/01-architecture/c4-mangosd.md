@@ -18,7 +18,7 @@ flowchart TB
     Files[DataDir]
     Login[(tbcrealmd)]
     WDB[(tbcmangos)]
-    CDB[(tbccharacters)]
+    CDB[(tbcgame)]
 
     Client --> Net --> SockCrypt --> Sess
     Tick --> World

@@ -3,11 +3,8 @@ package org.tbc.world.persist;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Set;
-import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.common.DbPool;
@@ -17,14 +14,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 /** TP-SL34-826: a daily quest stays done after logging in again, until the next day. Honor stays too. */
 class DailyQuestPersistTest {
     private static final int DAILY = 11_000;
-
-    private static Connection database() throws SQLException {
-        return DriverManager.getConnection(url(), "sa", "");
-    }
-
-    private static String url() {
-        return "jdbc:h2:mem:daily_" + UUID.randomUUID().toString().replace("-", "") + ";MODE=MySQL";
-    }
 
     private final SavedRows saved = new SavedRows();
 
@@ -36,9 +25,9 @@ class DailyQuestPersistTest {
 
     @Test
     void doneTodayStaysDoneAndYesterdayDoesNotCount() throws Exception {
-        try (DbPool chars = new DbPool(url(), "sa", "", "daily-test"); Connection c = chars.get();
+        try (DbPool chars = GameDb.h2("daily"); Connection c = chars.get();
              Statement st = c.createStatement()) {
-            OwnTables.CHARACTERS.update(chars);
+            GameDb.character(chars, 12, 1, "Daily");
             Player p = player();
             DailyQuestPersist.write(c, p, saved);
             Player fresh = player();
@@ -61,12 +50,10 @@ class DailyQuestPersistTest {
 
     @Test
     void honorComesBackAtLogin() throws Exception {
-        try (Connection c = database(); Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, totalHonorPoints INT DEFAULT 0 NOT NULL)");
-            st.execute("INSERT INTO characters (guid) VALUES (12)");
-            st.execute("UPDATE characters SET totalHonorPoints = 340");
-            Player again = player();
-            HonorPersist.load(c, again);
+        try (DbPool chars = GameDb.h2("honor")) {
+            GameDb.character(chars, 12, 1, "Honored");
+            GameDb.run(chars, "UPDATE player_character SET honor = 340");
+            Player again = new CharacterStore(chars).load(1, 12, null);
             assertEquals(340, again.honorPoints);
             assertEquals(340, again.getInt(UpdateFields.PLAYER_FIELD_HONOR_CURRENCY));
         }

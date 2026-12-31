@@ -15,6 +15,7 @@ import org.tbc.world.entity.Rest;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,41 +55,16 @@ public final class CharacterStore {
         this.saveWriter = CharacterSaveWriter.forPool(chars);
         this.socialMail = new CharacterSocialMail(chars);
         if (chars != null) {
-            OwnTables.CHARACTERS.update(chars);
+            OwnTables.GAME.update(chars);
             saveWriter.flush();
             try (Connection c = chars.get()) {
                 nextGuid.set(CharacterRows.firstFree(c));
-            } catch (Exception e) {
-                log.warn("guid max: {}", e.getMessage());
+                nextItem.set(CharacterRows.firstFreeItem(c));
+                CharacterRows.itemsWithoutPlace(c);
+            } catch (SQLException e) {
+                // With numbers that are taken a new character or item would overwrite another.
+                throw new IllegalStateException("the game database cannot be read: " + e.getMessage(), e);
             }
-            saveWriter.flush();
-            try (Connection c = chars.get(); Statement s = c.createStatement()) {
-                ResultSet rs = s.executeQuery("SELECT IFNULL(MAX(guid),0)+1 FROM item_instance");
-                if (rs.next()) {
-                    nextItem.set(Math.max(1L, rs.getLong(1)));
-                    deleteDanglingItemRefs(nextItem.get());
-                }
-            } catch (Exception e) {
-                log.warn("item guid max: {}", e.getMessage());
-            }
-        }
-    }
-
-    /** ObjectMgr::SetHighestGuids — drop refs at or above the next item guid. */
-    private void deleteDanglingItemRefs(long next) {
-        deleteDangling("DELETE FROM character_inventory WHERE item >= ?", next);
-        deleteDangling("DELETE FROM mail_items WHERE item_guid >= ?", next);
-        deleteDangling("DELETE FROM auction WHERE itemguid >= ?", next);
-        deleteDangling("DELETE FROM guild_bank_item WHERE item_guid >= ?", next);
-    }
-
-    private void deleteDangling(String sql, long next) {
-        saveWriter.flush();
-        try (Connection c = chars.get(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setLong(1, next);
-            ps.executeUpdate();
-        } catch (Exception e) {
-            log.warn("dangling item cleanup: {}", e.getMessage());
         }
     }
 
@@ -101,7 +77,7 @@ public final class CharacterStore {
         }
         saveWriter.flush();
         try (Connection c = chars.get(); Statement s = c.createStatement()) {
-            s.executeUpdate("UPDATE characters SET online = 0 WHERE online <> 0");
+            s.executeUpdate("UPDATE player_character SET online = 0 WHERE online <> 0");
         } catch (Exception e) {
             log.warn("clearOnline {}", e.getMessage());
         }
@@ -144,7 +120,7 @@ public final class CharacterStore {
         }
         saveWriter.flush();
         try {
-            CharacterRows.deleteExpired(chars, cutoff / 1000);
+            CharacterRows.deleteExpired(chars, cutoff);
         } catch (Exception e) {
             log.warn("deleteOldCharacters {}", e.getMessage());
         }
@@ -280,7 +256,7 @@ public final class CharacterStore {
      * C++ empty query → CHAR_CREATE_ERROR (not CHAR_CREATE_NAME_IN_USE).
      */
     public boolean renameAtLogin(int accountId, long guid, String newName) {
-        if (newName == null || nameExistsForRename(newName)) {
+        if (newName == null || nameInUse(newName)) {
             return false;
         }
         int g = Guid.low(guid);
@@ -296,31 +272,13 @@ public final class CharacterStore {
             return false;
         }
         saveWriter.flush(g);
+        saveWriter.distrust(g);
         try (Connection c = chars.get()) {
-            PreparedStatement ps = c.prepareStatement(
-                    "SELECT guid FROM characters WHERE guid = ? AND account = ? AND (at_login & ?) = ?");
-            ps.setInt(1, g);
-            ps.setInt(2, accountId);
-            ps.setInt(3, Player.AT_LOGIN_RENAME);
-            ps.setInt(4, Player.AT_LOGIN_RENAME);
-            if (!ps.executeQuery().next()) {
-                return false;
-            }
-            PreparedStatement up = c.prepareStatement(
-                    "UPDATE characters SET name = ?, at_login = at_login & ~ ? WHERE guid = ?");
-            up.setString(1, newName);
-            up.setInt(2, Player.AT_LOGIN_RENAME);
-            up.setInt(3, g);
-            up.executeUpdate();
-            return true;
-        } catch (Exception e) {
+            return CharacterWritePersist.renameAtLogin(c, accountId, g, newName);
+        } catch (SQLException e) {
             log.warn("renameAtLogin {}", e.getMessage());
             return false;
         }
-    }
-
-    private boolean nameExistsForRename(String name) {
-        return CharacterNameLookup.nameExists(memory, chars, name);
     }
 
     private void applyRename(Player snap, String newName) {
@@ -570,8 +528,7 @@ public final class CharacterStore {
     }
 
     /**
-     * WorldSession::SetAccountData — DELETE+INSERT into account_data (global)
-     * or character_account_data (per-character). ownerId is account id or guid-low.
+     * WorldSession::SetAccountData, for the account (global) or for one character. ownerId is account id or guid-low.
      */
     public void saveAccountData(boolean global, int ownerId, int type, long time, String data) {
         accountData.save(chars, global, ownerId, type, time, data);
@@ -582,12 +539,11 @@ public final class CharacterStore {
         return accountData.load(chars, global, ownerId);
     }
 
-    /** CMaNGOS LoadTutorialsData — account-scoped tut0..tut7 (zeros if missing). */
+    /** The seen tips of an account, one bit each. */
     public int[] loadTutorials(int accountId) {
         return tutorials.load(chars, accountId);
     }
 
-    /** CMaNGOS SaveTutorialsData — INSERT or UPDATE character_tutorial. */
     public void saveTutorials(int accountId, int[] tut) {
         tutorials.save(chars, accountId, tut);
     }

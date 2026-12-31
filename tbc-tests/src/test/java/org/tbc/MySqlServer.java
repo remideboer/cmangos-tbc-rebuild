@@ -102,7 +102,8 @@ public final class MySqlServer {
             port = free.getLocalPort();
         }
         Process server = run(base, log, "--port=" + port, "--bind-address=127.0.0.1", "--mysqlx=OFF",
-                "--skip-log-bin", "--innodb-flush-log-at-trx-commit=0", "--socket=" + home.resolve("s"));
+                "--skip-log-bin", "--innodb-flush-log-at-trx-commit=0", "--innodb-doublewrite=0",
+                "--innodb-file-per-table=0", "--socket=" + home.resolve("s"));
         Runtime.getRuntime().addShutdownHook(new Thread(() -> stop(server, home)));
         String started = "jdbc:mysql://127.0.0.1:" + port + "/";
         long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(START_SECONDS);

@@ -7,71 +7,56 @@ import org.tbc.common.DbPool;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * CMaNGOS {@code character_tutorial} — account-scoped tut0..tut7 (WorldSession::Load/SaveTutorialsData).
- * The columns are unsigned: with the highest bit set, the int in memory is negative and MySQL would refuse it.
- */
+/** The tips of the client that an account has seen ({@code account_tutorial}); the client has a bit for each. */
 final class TutorialPersist {
     private static final Logger log = LoggerFactory.getLogger(TutorialPersist.class);
+    private static final int WORDS = 8;
+    private static final Upsert SEEN = Upsert.of("account_tutorial", "account_id", "tutorial_id");
     private final Map<Integer, int[]> memory = new ConcurrentHashMap<>();
 
     int[] load(DbPool chars, int accountId) {
         if (chars != null) {
+            CharacterSaveWriter.forPool(chars).flush(0);
             try (Connection c = chars.get();
                  PreparedStatement ps = c.prepareStatement(
-                         "SELECT tut0,tut1,tut2,tut3,tut4,tut5,tut6,tut7 FROM character_tutorial WHERE account=?")) {
+                         "SELECT tutorial_id FROM account_tutorial WHERE account_id = ?")) {
                 ps.setInt(1, accountId);
                 ResultSet rs = ps.executeQuery();
-                if (rs.next()) {
-                    int[] tut = new int[8];
-                    for (int i = 0; i < 8; i++) {
-                        tut[i] = (int) rs.getLong(i + 1);
-                    }
-                    memory.put(accountId, tut.clone());
-                    return tut;
+                int[] tut = new int[WORDS];
+                while (rs.next()) {
+                    tut[rs.getInt(1) / Integer.SIZE] |= 1 << rs.getInt(1) % Integer.SIZE;
                 }
+                memory.put(accountId, tut.clone());
+                return tut;
             } catch (Exception e) {
                 log.warn("loadTutorials {}", e.getMessage());
             }
         }
         int[] mem = memory.get(accountId);
-        return mem == null ? new int[8] : mem.clone();
+        return mem == null ? new int[WORDS] : mem.clone();
     }
 
     void save(DbPool chars, int accountId, int[] tut) {
-        if (accountId == 0 || tut == null || tut.length < 8) {
+        if (accountId == 0 || tut == null || tut.length < WORDS) {
             return;
         }
-        int[] copy = Arrays.copyOf(tut, 8);
-        memory.put(accountId, copy.clone());
-        if (chars == null) {
-            return;
-        }
-        try (Connection c = chars.get()) {
-            try (PreparedStatement upd = c.prepareStatement(
-                    "UPDATE character_tutorial SET tut0=?,tut1=?,tut2=?,tut3=?,tut4=?,tut5=?,tut6=?,tut7=? WHERE account=?")) {
-                for (int i = 0; i < 8; i++) {
-                    upd.setLong(i + 1, Integer.toUnsignedLong(copy[i]));
-                }
-                upd.setInt(9, accountId);
-                if (upd.executeUpdate() > 0) {
-                    return;
-                }
+        int[] copy = Arrays.copyOf(tut, WORDS);
+        memory.put(accountId, copy);
+        List<List<Object>> seen = new ArrayList<>();
+        for (int id = 0; id < WORDS * Integer.SIZE; id++) {
+            if ((copy[id / Integer.SIZE] >>> id % Integer.SIZE & 1) != 0) {
+                seen.add(List.of(accountId, id));
             }
-            try (PreparedStatement ins = c.prepareStatement(
-                    "INSERT INTO character_tutorial (account,tut0,tut1,tut2,tut3,tut4,tut5,tut6,tut7) VALUES (?,?,?,?,?,?,?,?,?)")) {
-                ins.setInt(1, accountId);
-                for (int i = 0; i < 8; i++) {
-                    ins.setLong(i + 2, Integer.toUnsignedLong(copy[i]));
-                }
-                ins.executeUpdate();
-            }
-        } catch (Exception e) {
-            log.warn("saveTutorials {}", e.getMessage());
         }
+        CharacterSaveWriter.forPool(chars).submit((c, saved) -> {
+            ItemPersist.update(c, "DELETE FROM account_tutorial WHERE account_id = " + accountId);
+            SEEN.write(c, seen);
+        }, 0);
     }
 }

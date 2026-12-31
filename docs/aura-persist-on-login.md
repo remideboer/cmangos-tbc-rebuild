@@ -6,22 +6,22 @@ Lab bug (fixed): buffs survived relog as icons/modifiers but the client showed *
 
 | Layer | Required |
 |-------|----------|
-| SQL / memory | `character_aura.remaintime` = remaining ms (`−1` only for permanent) |
-| Server holder | `expireAtMs = now + remaintime` after load |
+| SQL / memory | `character_aura_timer.remaining_ms`; no row only for permanent |
+| Server holder | `expireAtMs = now + remaining_ms` after load |
 | Client | `SMSG_UPDATE_AURA_DURATION` (slot + remain ms) after create-self |
 
 Cast already sends duration via `AuraSlots.sendApply`. Login must call `PersistedAuraRestore.sendDurations` **after** create-self in `LoginBurst` (CMaNGOS `SpellAuraHolder::SendAuraDuration`).
 
 ## Do not
 
-- Save timed auras (`durationMs > 0`) as `remaintime = −1` just because `expireAtMs <= 0`.
+- Save timed auras (`durationMs > 0`) without a timer just because `expireAtMs <= 0`.
 - Treat `UNIT_FIELD_AURA` on create-self as sufficient for TP-SL07-017 — assert the duration opcode too.
 
 ## Code map
 
 | Step | Type |
 |------|------|
-| Save / load | `CharacterStore.writeAuras` / `loadAuras` |
+| Save / load | `AuraPersist.write` / `load` |
 | Re-apply mods + slots | `PersistedAuraRestore.restore` |
 | Wire duration | `PersistedAuraRestore.sendDurations` ← `LoginBurst` |
 | Expire pulse | `AuraSlots.expireTimed` (needs `durationMs > 0` **and** `expireAtMs > 0`) |

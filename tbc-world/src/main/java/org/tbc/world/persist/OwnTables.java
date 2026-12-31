@@ -16,7 +16,7 @@ import java.sql.Statement;
 import java.util.List;
 
 /**
- * Brings the tables that this server adds to a database up to date, before anything else uses them. Every database has
+ * Brings the tables of this server up to date, before anything else uses them. Every database has
  * its own numbered files under {@code resources/db}, and remembers in {@code own_tables_version} which it has had.
  * docs/adr/0005-own-tables-in-numbered-sql-files.md
  *
@@ -26,7 +26,10 @@ import java.util.List;
 public final class OwnTables {
     private static final Logger log = LoggerFactory.getLogger(OwnTables.class);
     private static final String COLUMN_EXISTS = "42S21";
-    public static final OwnTables CHARACTERS = new OwnTables("characters", List.of("0001_tables_of_this_server.sql"));
+    /** ER_BINLOG_CREATE_ROUTINE_NEED_SUPER: with a binary log only root may make a trigger. */
+    private static final int NO_TRIGGERS = 1419;
+    /** What happened in the game: the characters and what is theirs. */
+    public static final OwnTables GAME = new OwnTables("game", List.of("0001_tables.sql", "0002_guards.sql"));
 
     private final String database;
     private final List<String> files;
@@ -43,17 +46,40 @@ public final class OwnTables {
     /** Without these tables every save would fail, so a file that goes wrong stops the server. */
     public void update(DbPool pool) {
         try (Connection c = pool.get()) {
+            refuseCmangos(c);
             int done = version(c);
             for (String file : files) {
                 int number = number(file);
                 if (number > done) {
-                    run(c, file);
+                    try {
+                        run(c, file);
+                    } catch (SQLException e) {
+                        if (e.getErrorCode() != NO_TRIGGERS) {
+                            throw e;
+                        }
+                        log.warn("{} database: {} waits, nothing guards against a slip in a DELETE by hand. MySQL "
+                                + "wants SET PERSIST log_bin_trust_function_creators = 1 from its root user first",
+                                database, file);
+                        return;
+                    }
                     remember(c, number, file);
                     log.info("{} database: applied {}", database, file);
                 }
             }
         } catch (SQLException e) {
             throw new IllegalStateException("the " + database + " database cannot be brought up to date: " + e.getMessage(), e);
+        }
+    }
+
+    /** Making our tables beside the old ones would look as if all characters are gone. */
+    private void refuseCmangos(Connection c) throws SQLException {
+        try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT 1 FROM characters LIMIT 1")) {
+            throw new SQLException("it still has the tables of CMaNGOS. Convert it into a new database, see "
+                    + "docs/game-database.md");
+        } catch (SQLException e) {
+            if (!MissingTable.is(e)) {
+                throw e;
+            }
         }
     }
 
@@ -79,7 +105,7 @@ public final class OwnTables {
                 } catch (SQLException e) {
                     // MySQL has no ADD COLUMN IF NOT EXISTS.
                     if (!COLUMN_EXISTS.equals(e.getSQLState())) {
-                        throw new SQLException(file + ": " + e.getMessage(), e.getSQLState(), e);
+                        throw new SQLException(file + ": " + e.getMessage(), e.getSQLState(), e.getErrorCode(), e);
                     }
                 }
             }

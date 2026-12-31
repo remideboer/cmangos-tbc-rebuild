@@ -14,7 +14,7 @@ flowchart TB
 
     loginDb[(tbcrealmd)]
     worldDb[(tbcmangos)]
-    charDb[(tbccharacters)]
+    charDb[(tbcgame)]
     logsDb[(tbclogs)]
     datadir[DataDir]
 
@@ -37,7 +37,7 @@ flowchart TB
 | World process | port 8085 | Verify `K`, simulate world, persist characters |
 | tbcrealmd | MySQL | Shared auth state |
 | tbcmangos | MySQL | Immutable-at-runtime content (reloaded on restart) |
-| tbccharacters | MySQL | Mutable player state |
+| tbcgame | MySQL | Mutable player state |
 | tbclogs | MySQL | Optional; world process still opens it |
 | DataDir | files | Client-derived binary data |
 

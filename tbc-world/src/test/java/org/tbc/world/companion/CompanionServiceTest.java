@@ -16,6 +16,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.persist.CompanionPartyPersist;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.persist.CompanionPartyPersist.PartySeat;
 import org.tbc.world.session.PacketSink;
 import org.tbc.world.session.PetHandler;
@@ -36,7 +37,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -1768,10 +1768,10 @@ class CompanionServiceTest {
 
     @Test
     void summonPartyWhenMemoryMissesShouldLoadTheSavedParty() throws Exception {
-        String url = "jdbc:h2:mem:party_svc_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
-        try (DbPool chars = new DbPool(url, "sa", "", "party-svc")) {
-            org.tbc.world.persist.OwnTables.CHARACTERS.update(chars);
+        try (DbPool chars = GameDb.h2("party-svc")) {
+            GameDb.character(chars, 1, ACC.id(), "Alder");
+            GameDb.character(chars, 2, ACC.id(), "Left");
+            GameDb.character(chars, 3, ACC.id(), "Right");
             CompanionPartyPersist.write(chars, ACC.id(), List.of(
                     new PartySeat(-1, "Alder"),
                     new PartySeat(0, "Left"),
@@ -1781,7 +1781,7 @@ class CompanionServiceTest {
             playing.accountId = ACC.id();
             playing.name = "Alder";
 
-            assertEquals(CompanionService.ERR_PARTY_OUT, fresh.companions.summonParty(fresh, playing));
+            assertEquals("Summoned Left, Right.", fresh.companions.summonParty(fresh, playing));
         }
     }
 

@@ -113,7 +113,7 @@ public final class Player extends Unit {
 
     public WorldSession session;
     public int accountId;
-    /** character_declinedname five cases; null if unset. */
+    /** {@code character_declined_name}, five cases; null if unset. */
     public String[] declinedNames;
     public long selection;
     /** The NPC whose window it opened last, and until when that one waits. */
@@ -410,7 +410,7 @@ public final class Player extends Unit {
     public final boolean[] questLogEvent = new boolean[25];
     /** QuestStatusData.m_itemcount[0..3] — not packed into PLAYER_QUEST_LOG counters. */
     public final int[][] questLogItemCount = new int[25][4];
-    /** character_queststatus.rewarded — quests turned in, no longer in the log. */
+    /** {@code character_finished_quest}: quests turned in, no longer in the log. */
     public final Set<Integer> rewardedQuests = new HashSet<>();
     public final Set<Integer> dailyQuestDone = new HashSet<>();
     public final long[] questExpiry = new long[25];

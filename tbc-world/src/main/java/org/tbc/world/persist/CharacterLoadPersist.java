@@ -13,24 +13,20 @@ final class CharacterLoadPersist {
     private CharacterLoadPersist() {}
 
     static boolean exists(Connection c, int accountId, int g) throws SQLException {
-        try (PreparedStatement ps = c.prepareStatement("SELECT 1 FROM characters WHERE guid = ? AND account = ?")) {
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT 1 FROM player_character WHERE id = ? AND account_id = ?")) {
             ps.setInt(1, g);
             ps.setInt(2, accountId);
             return ps.executeQuery().next();
         }
     }
 
-    static Player loadRow(Connection c, int accountId, int g, ObjectMgr mgr, boolean withRest) throws Exception {
-        String sql = withRest
-                ? "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,is_logout_resting,rest_bonus,logout_time,ammoId,actionBars,watchedFaction,dungeon_difficulty FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL"
-                : "SELECT guid,name,race,class,gender,level,xp,zone,map,position_x,position_y,position_z,playerBytes,playerBytes2,playerFlags,at_login,cinematic,orientation,money,health,power1,power4,ammoId,actionBars FROM characters WHERE guid = ? AND account = ? AND deleteDate IS NULL";
-        PreparedStatement ps = c.prepareStatement(sql);
-        ps.setInt(1, g);
-        ps.setInt(2, accountId);
-        ResultSet rs = ps.executeQuery();
-        if (!rs.next()) {
-            return null;
+    static Player loadRow(Connection c, int accountId, int g, ObjectMgr mgr) throws Exception {
+        try (PreparedStatement ps = c.prepareStatement(CharacterRowMapper.SELECT + "p.id = ? AND p.account_id = ?")) {
+            ps.setInt(1, g);
+            ps.setInt(2, accountId);
+            ResultSet rs = ps.executeQuery();
+            return rs.next() ? CharacterRowMapper.from(rs, accountId, mgr) : null;
         }
-        return CharacterRowMapper.from(rs, accountId, mgr);
     }
 }

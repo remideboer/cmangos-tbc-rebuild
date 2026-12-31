@@ -9,14 +9,12 @@ import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
+import org.tbc.world.persist.GameDb;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.world.StockPets;
 import org.tbc.world.world.World;
 
-import java.sql.Connection;
-import java.sql.Statement;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -95,13 +93,9 @@ class PetWindowTest extends NpcScriptFixture {
     /** TP-SL34-637: a name in the friends list or in old mail is known, with its race. */
     @Test
     void theNameOfSomeoneWhoIsNotOnlineComesFromTheDatabase() throws Exception {
-        try (DbPool chars = new DbPool("jdbc:h2:mem:names_" + UUID.randomUUID().toString().replace("-", "")
-                + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", "name-test")) {
-            try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, account INT, name VARCHAR(12), race INT, "
-                        + "class INT, gender INT, level INT, deleteDate BIGINT)");
-                st.execute("INSERT INTO characters VALUES (40, 8, 'Sleeper', 2, 9, 1, 12, NULL)");
-            }
+        try (DbPool chars = GameDb.h2("names")) {
+            GameDb.character(chars, 40, 8, "Sleeper");
+            GameDb.run(chars, "UPDATE player_character SET race_id = 2, class_id = 9, gender = 1");
             world = new World(null, null, null, chars);
             client = enter(ACC, "Asker", 1);
             client.clear();

@@ -51,15 +51,15 @@ class CharacterStorePositionTest {
         String url = "jdbc:h2:mem:void_pos_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "void-pos-test")) {
-            createSchema(chars);
+            GameDb.create(chars);
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(null, null);
             CharacterStore store = new CharacterStore(chars);
             Player p = store.create(1, "Dude", 10, 8, 0, 1, 1, 1, 1, 0, mgr);
             store.save(p);
             try (Connection c = chars.get(); Statement st = c.createStatement()) {
-                st.execute("UPDATE characters SET map = 1, position_x = " + VOID_X + ", position_y = " + VOID_Y
-                        + ", position_z = " + VOID_Z);
+                st.execute("UPDATE player_character SET map_id = 1, x = " + VOID_X + ", y = " + VOID_Y
+                        + ", z = " + VOID_Z);
             }
             Player loaded = new CharacterStore(chars).load(1, p.guid, mgr);
             assertAtHomebind(p, loaded);
@@ -72,7 +72,7 @@ class CharacterStorePositionTest {
         String url = "jdbc:h2:mem:inn_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "inn-test")) {
-            createSchema(chars);
+            GameDb.create(chars);
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(null, null);
             CharacterStore store = new CharacterStore(chars);
@@ -95,7 +95,7 @@ class CharacterStorePositionTest {
         String url = "jdbc:h2:mem:ghost_flag_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool chars = new DbPool(url, "sa", "", "ghost-flag-test")) {
-            createSchema(chars);
+            GameDb.create(chars);
             ObjectMgr mgr = new ObjectMgr();
             mgr.load(null, null);
             CharacterStore store = new CharacterStore(chars);
@@ -107,8 +107,7 @@ class CharacterStorePositionTest {
             assertEquals(Player.PLAYER_FLAGS_GHOST,
                     loaded.getInt(UpdateFields.PLAYER_FLAGS) & Player.PLAYER_FLAGS_GHOST);
 
-            // CMaNGOS HandleCharEnum reads playerFlags → CHARACTER_FLAG_GHOST. Lab tbccharacters
-            // has no characters.guildId, so enum must not SELECT that column (fallback dropped flags).
+            // The character list shows a ghost too.
             CharacterStore enumStore = new CharacterStore(chars);
             Player listed = enumStore.enumAccount(1, mgr).stream()
                     .filter(c -> c.guid == p.guid)
@@ -123,37 +122,5 @@ class CharacterStorePositionTest {
         assertEquals(saved.bindX, loaded.x, 0.01f);
         assertEquals(saved.bindY, loaded.y, 0.01f);
         assertEquals(saved.bindZ, loaded.z, 0.01f);
-    }
-
-    private static void createSchema(DbPool chars) throws Exception {
-        try (Connection c = chars.get(); Statement st = c.createStatement()) {
-            st.execute("""
-                    CREATE TABLE characters (
-                      guid INT PRIMARY KEY, account INT, name VARCHAR(12), race INT, class INT, gender INT,
-                      level INT, xp INT, money INT, playerBytes INT, playerBytes2 INT, playerFlags INT,
-                      position_x FLOAT, position_y FLOAT, position_z FLOAT, map INT, dungeon_difficulty INT,
-                      orientation FLOAT, online INT, cinematic INT, totaltime INT, leveltime INT,
-                      logout_time BIGINT, is_logout_resting INT, rest_bonus FLOAT, zone INT, at_login INT,
-                      health INT, power1 INT, power2 INT, power3 INT, power4 INT, power5 INT,
-                      watchedFaction BIGINT, ammoId INT, actionBars TINYINT, taximask TEXT, deleteDate BIGINT, stable_slots INT DEFAULT 0, resettalents_time BIGINT DEFAULT 0, resettalents_cost INT DEFAULT 0, exploredZones TEXT, totalHonorPoints INT DEFAULT 0)
-                    """);
-            st.execute("""
-                    CREATE TABLE character_spell (
-                      guid INT, spell INT, active TINYINT, disabled TINYINT, PRIMARY KEY (guid, spell))
-                    """);
-            st.execute("""
-                    CREATE TABLE character_skills (
-                      guid INT, skill INT, `value` INT, `max` INT, PRIMARY KEY (guid, skill))
-                    """);
-            st.execute("CREATE TABLE item_instance (guid INT PRIMARY KEY)");
-            st.execute("""
-                    CREATE TABLE character_homebind (
-                      guid INT PRIMARY KEY, map INT, zone INT, position_x FLOAT, position_y FLOAT, position_z FLOAT)
-                    """);
-            st.execute("""
-                    CREATE TABLE character_action (
-                      guid INT, button INT, action INT, type INT, PRIMARY KEY (guid, button))
-                    """);
-        }
     }
 }
