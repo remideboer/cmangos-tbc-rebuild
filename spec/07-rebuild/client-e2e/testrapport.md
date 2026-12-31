@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 427 | 290 | 1 | 1 | 2 | 133 |
+| Overig werk zonder eigen testpersonage | 427 | 291 | 1 | 1 | 1 | 133 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 0 | 1 | 1 | 3 |
-| **Totaal** | 626 | 425 | 1 | 2 | 5 | 193 |
+| **Totaal** | 626 | 426 | 1 | 2 | 4 | 193 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1269,7 +1269,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.529 | Een trinket werkt ook als iedereen alles mag dragen | handmatig | ⬜ niet uitgevoerd |  |  | D-111: hersteld in `2bef85ab` |
-| TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ❔ onbeslist | 53aa4af | Op de foto rent de speler met de gewone renanimatie en loopt hij met de loopanimatie; de companion lijkt te rennen, voorover en met gebogen knieën | Op stilstaande beelden beoordeeld (ook 20261231-175946-6.498-1). De overgang in het gevecht en de companion in beweging moet iemand zelf zien |
+| TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ✅ pass | 53aa4af | Het rennen ziet er goed uit, bij het eigen personage en bij de companions | In het spel bekeken en gemeld door Rémi. De loopanimatie en de overgang in een gevecht zijn daarbij niet apart genoemd |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 
@@ -2368,3 +2368,4 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.497 | 2026-12-31 | 53aa4af | automatisch | 2 | ❔ onbeslist | Na het gevecht 4,6 yards per seconde, zoals ervoor; het rennen in het gevecht is niet beoordeeld | De eerste keer wachtte mijn script op zijn eigen foto. De tweede keer sloeg de dief al bij het inloggen, dus de speler koos het lopen midden in het gevecht. In ronde 31 slaagde deze test | 20261231-182944-6.497-1 |
 | TC-6.521 | 2026-12-31 | 53aa4af | handmatig | 1 | ❔ onbeslist | Op de foto rent de speler met de gewone renanimatie en loopt hij met de loopanimatie; de companion lijkt te rennen, voorover en met gebogen knieën | Op stilstaande beelden beoordeeld (ook 20261231-175946-6.498-1). De overgang in het gevecht en de companion in beweging moet iemand zelf zien | 20261231-181112-6.462-1 |
 | TC-6.530 | 2026-12-31 | 53aa4af | handmatig | 1 | ❌ fail | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112 |  |
+| TC-6.521 | 2026-12-31 | 53aa4af | handmatig | 1 | ✅ pass | Het rennen ziet er goed uit, bij het eigen personage en bij de companions | In het spel bekeken en gemeld door Rémi. De loopanimatie en de overgang in een gevecht zijn daarbij niet apart genoemd |  |
