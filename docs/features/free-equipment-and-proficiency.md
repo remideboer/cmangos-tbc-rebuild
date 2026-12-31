@@ -81,6 +81,13 @@ Training heavier armor than the class standard is not part of the first version 
   has a row for it, for the class and race of the player, with a skill line that `SkillRaceClassInfo.dbc` opens for them. The
   patch has that row for priest, mage, warlock and druid. A new spell for a class trainer needs `client.SkillLineAbility` too.
 - The server tells the client that every kind of weapon and armor is fine, so nothing is red for its kind.
+- That goes for the kinds without a skill too (D-111). The client looks up the kind before it lets anybody *use* an item
+  (Wow.exe `005e49b0`), and trinkets, rings, necklaces and what is held in the off hand are kind 0 of armor. Relics are 7 to
+  9, a torch is 14 of the weapons and a fishing pole 20. Without that bit it says "You do not have the required proficiency
+  for that item." and sends nothing. A character of 2.4.3 has kind 0 and 14 from two spells named "Generic"; a Hero has not, so
+  it hears of these kinds as well, whether the setting is on or off.
+- The same function also refuses the use of an item for another class or race or a higher level, and no packet changes that. Such
+  a trinket can be worn for its stats, but its "Use:" does not work. Read in the code, not seen in the game.
 - Not known: whether the client refuses an item for level or class before it asks the server. Before `db5d8afb` the server
   asked nothing and everyone could wear everything, which suggests that it does not. TC-6.358 decides.
 

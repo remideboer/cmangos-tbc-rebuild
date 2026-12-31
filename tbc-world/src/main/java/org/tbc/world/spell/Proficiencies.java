@@ -38,10 +38,9 @@ public final class Proficiencies {
     /** At login the client knows nothing yet. */
     public void login(Player p) {
         follow(p);
-        boolean free = FreeEquipment.applies(p);
-        tell(p, Player.ITEM_CLASS_WEAPON, free ? FreeEquipment.ALL_WEAPONS : p.weaponProficiency());
-        tell(p, Player.ITEM_CLASS_ARMOR, free ? FreeEquipment.ALL_ARMOR : p.armorProficiency());
-        if (free) {
+        tell(p, Player.ITEM_CLASS_WEAPON);
+        tell(p, Player.ITEM_CLASS_ARMOR);
+        if (FreeEquipment.applies(p)) {
             p.skills.updateSkillsForLevel();
         }
     }
@@ -58,10 +57,10 @@ public final class Proficiencies {
             return;
         }
         if (weapons != p.weaponProficiency()) {
-            tell(p, Player.ITEM_CLASS_WEAPON, p.weaponProficiency());
+            tell(p, Player.ITEM_CLASS_WEAPON);
         }
         if (armor != p.armorProficiency()) {
-            tell(p, Player.ITEM_CLASS_ARMOR, p.armorProficiency());
+            tell(p, Player.ITEM_CLASS_ARMOR);
         }
     }
 
@@ -116,7 +115,9 @@ public final class Proficiencies {
         p.setOffHandIdle(!dualWield && taught.values().stream().anyMatch(Taught::dualWield));
     }
 
-    private static void tell(Player p, int itemClass, int kinds) {
+    /** The client refuses the use of an item, a trinket for one, when the bit of its kind is missing (Wow.exe 005e49b0). */
+    private static void tell(Player p, int itemClass) {
+        int kinds = FreeEquipment.shown(p, itemClass);
         if (p.session != null && kinds != 0) {
             p.session.send(Opcodes.SMSG_SET_PROFICIENCY, SpellMiscPackets.encodeSetProficiency(itemClass, kinds));
         }

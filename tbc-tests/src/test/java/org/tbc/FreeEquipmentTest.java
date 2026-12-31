@@ -8,6 +8,8 @@ import org.tbc.world.Deviation;
 import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.combat.AbilityTable;
 import org.tbc.world.combat.MeleeTable;
+import org.tbc.world.classless.ClasslessCharacterPolicy;
+import org.tbc.world.classless.ClasslessConfig;
 import org.tbc.world.content.EquipRules;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.TrainerSpell;
@@ -70,6 +72,9 @@ class FreeEquipmentTest extends NpcScriptFixture {
             227, 264, 266, 1180, 2567, 5009, 5011, 15590, 9116));
     private static final int CLOTH_SPELL = 9078;
     private static final int LEATHER_SPELL = 9077;
+    /** Every character of 2.4.3 has it: trinkets, rings and necklaces. */
+    private static final int GENERIC = 9125;
+    private static final int TRINKET = 12;
     private static final int FIREBALL = 71_001;
     private static final int HEAL = 71_002;
     private static final int FIRE = 4;
@@ -205,16 +210,67 @@ class FreeEquipmentTest extends NpcScriptFixture {
         assertEquals(EquipRules.LEVEL, EquipRules.click(p, potion));
     }
 
-    /** TP-SL34-783: the client shows nothing in red. */
-    @Test
-    void theClientHearsThatEveryKindIsFine() {
+    /** What the client heard last about this class of item. */
+    private int told(int itemClass) {
         client.clear();
         world.spells.rules.proficiencies.login(p);
-        List<Integer> masks = packets(Opcodes.SMSG_SET_PROFICIENCY).stream().map(WowBuffer::new).map(b -> {
-            b.getU8();
-            return b.getU32();
-        }).toList();
-        assertEquals(List.of(FreeEquipment.ALL_WEAPONS, FreeEquipment.ALL_ARMOR), masks);
+        int kinds = 0;
+        for (byte[] packet : packets(Opcodes.SMSG_SET_PROFICIENCY)) {
+            WowBuffer b = new WowBuffer(packet);
+            kinds = b.getU8() == itemClass ? b.getU32() : kinds;
+        }
+        return kinds;
+    }
+
+    /** Wow.exe 005e49b0: who has no bit for the kind of an item cannot use it. Without any bit the client asks nothing. */
+    private boolean clientLetsUse(int itemClass, int kind) {
+        int kinds = told(itemClass);
+        return kinds == 0 || (kinds & 1 << kind) != 0;
+    }
+
+    /** TP-SL34-783 and 1326: the client shows nothing in red, and lets a trinket (0), an idol (8) and a torch (14) be used. */
+    @Test
+    void theClientHearsThatEveryKindIsFine() {
+        for (int kind = 0; kind <= 9; kind++) {
+            assertTrue(clientLetsUse(ARMOR, kind), "armor " + kind);
+        }
+        for (int kind = 0; kind <= 20; kind++) {
+            assertTrue(clientLetsUse(WEAPON, kind), "weapon " + kind);
+        }
+    }
+
+    /** TP-SL34-1327: a Hero, who has rules of its own, can use a trinket too; what it cannot use stays refused. */
+    @Test
+    void aHeroCanUseATrinket() {
+        p.clazz = ClasslessConfig.CLASS_CLASSLESS;
+        ClasslessCharacterPolicy.ensureStartingProficiencies(p);
+        assertTrue(clientLetsUse(ARMOR, 0));
+        assertTrue(clientLetsUse(WEAPON, 14));
+        assertTrue(clientLetsUse(ARMOR, PLATE));
+        assertFalse(clientLetsUse(WEAPON, 20), "a fishing pole asks for the skill");
+    }
+
+    /** TP-SL34-1328: with the setting off the client hears only what the spells of the character give. */
+    @Test
+    void withTheSettingOffTheSpellbookDecides() {
+        FreeEquipment.setEnabled(false);
+        assertEquals(1 << CLOTH, told(ARMOR));
+        assertEquals(1 << STAFF, told(WEAPON));
+        teaches(GENERIC, ARMOR, 0);
+        p.spells.add(GENERIC);
+        assertEquals(1 << CLOTH | 1, told(ARMOR));
+        assertTrue(clientLetsUse(ARMOR, 0));
+        assertFalse(clientLetsUse(ARMOR, PLATE));
+    }
+
+    /** TP-SL34-1328: a trinket and a torch count as no untrained gear. */
+    @Test
+    void whatAsksForNoSkillHasNoPenalty() {
+        wear(TRINKET, 12, ARMOR, 0, t -> { });
+        assertEquals(0f, FreeEquipment.hitPenalty(p));
+        assertFalse(FreeEquipment.untrainedKind(p, 14));
+        assertFalse(FreeEquipment.untrainedKind(p, 20));
+        assertTrue(FreeEquipment.untrainedKind(p, MACE));
     }
 
     /** TP-SL34-784 */

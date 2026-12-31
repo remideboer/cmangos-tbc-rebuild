@@ -38,9 +38,14 @@ public final class FreeEquipment {
     private static final int POLEARM_PRICE = 10;
     private static final int POLEARM_LEVEL = 20;
 
-    /** Every kind that has a skill: the client then shows no item in red. */
+    /** Every kind that has a skill. */
     public static final int ALL_WEAPONS = 0x1FF | 1 << 10 | 1 << 13 | 0x1F << 15;
     public static final int ALL_ARMOR = 0b1011110;
+    /** Kinds that ask for no skill: exotic weapons, and tools such as a torch. */
+    private static final int OTHER_WEAPONS = 1 << 9 | 1 << 11 | 1 << 12 | 1 << 14;
+    /** Trinkets, rings, necklaces, cloaks of no kind and what is held in the off hand (0); bucklers; librams, idols, totems. */
+    private static final int OTHER_ARMOR = 1 | 1 << 5 | 1 << 7 | 1 << 8 | 1 << 9;
+    private static final int FISHING_POLE = 1 << 20;
     private static final int KIND_SHIELD = 1 << 6;
     private static final int CLOTH = 1;
     private static final int PLATE = 4;
@@ -95,6 +100,20 @@ public final class FreeEquipment {
 
     public static boolean applies(Player p) {
         return rules.on && p != null && !ClasslessCharacterPolicy.isClassless(p);
+    }
+
+    /**
+     * The kinds of item that the client hears are fine for {@code p}. Characters of 2.4.3 learn the kinds without a skill from
+     * the spells "Generic"; a Hero does not have those. 0: nobody told what the class can use, and the client asks nothing.
+     */
+    public static int shown(Player p, int itemClass) {
+        boolean weapon = itemClass == Player.ITEM_CLASS_WEAPON;
+        int own = weapon ? p.weaponProficiency() : p.armorProficiency();
+        int others = weapon ? OTHER_WEAPONS : OTHER_ARMOR;
+        if (applies(p)) {
+            return own | others | (weapon ? ALL_WEAPONS | FISHING_POLE : ALL_ARMOR);
+        }
+        return own != 0 && ClasslessCharacterPolicy.isClassless(p) ? own | others : own;
     }
 
     // Weapons
