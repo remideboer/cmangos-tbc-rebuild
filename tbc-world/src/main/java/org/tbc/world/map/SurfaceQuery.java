@@ -32,6 +32,7 @@ public final class SurfaceQuery {
     /** Missing vmaps stay clear. {@link #combine} replaces this when a manager is loaded. */
     private LineOfSight sight = new LineOfSight(VMapManager.fromDataDir(null));
 
+    private Outdoors outdoors = Outdoors.EVERYWHERE;
     private SurroundingTiles tiles = new SurroundingTiles((mapId, x, y) -> { });
     private Terrain.Height adt = Terrain.NONE;
     private VmapHeight vmap = (mapId, x, y, z, search) -> INVALID_HEIGHT;
@@ -98,6 +99,7 @@ public final class SurfaceQuery {
         query.sight = new LineOfSight(vmap);
         query.adt = adt == null ? Terrain.NONE : adt;
         query.vmap = vmap::getHeight;
+        query.outdoors = new Outdoors(query.adt, vmap::roomAt);
         return query;
     }
 
@@ -177,6 +179,10 @@ public final class SurfaceQuery {
 
     public LineOfSight lineOfSight() {
         return sight;
+    }
+
+    public Outdoors outdoors() {
+        return outdoors;
     }
 
     public SurfaceResult query(int mapId, float x, float y, float hintZ, int inhabitType) {

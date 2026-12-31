@@ -13,6 +13,7 @@ Choices marked (C) are Claude's, because the wish left them open.
 - It asks no level and no riding skill. Running becomes 30% faster (7 to 9.1 yards a second); the first horse gives 60%.
 - Everything else is as for a horse: a cast of 3 seconds that a step ends; not in a fight, in the water, in a form, indoors
   or in a dungeon. `/dismount` or a click on the icon ends the ride.
+- Riding into a building ends the ride, as for every mount. Streets, bridges and cities such as Ironforge are outdoors.
 - The animal is the gray pack mule of the client without its load. The load hid the rider almost completely in the client
   test of 2026-12-27. It has the seat and gaits of the riding horse, and nearly its shape: the client has no other donkey.
 - The ride has no end of its own: only an action or an event that ends every mount does. Until 2026-12-27 it ended after 30 seconds,

@@ -41,7 +41,12 @@ Cameras: CMaNGOS `Camera` follows the player (or farsight) and is what grids act
 
 ## Terrain
 
-`maps/*.map` height/liquid. `vmaps/` LOS (`IsInLineOfSight`). Indoor check. `mmaps/` navmesh for creatures.
+`maps/*.map` height/liquid. `vmaps/` LOS (`IsInLineOfSight`). Indoor check: a place is outdoors unless it is in a part (group) of a building (WMO) whose flags
+lack 0x8000 (on map 530: lack 0x8000 and 0x8), and no terrain lies between the place and the floor of that part. Streets, bridges, docks
+and rideable cities have 0x8000; rooms, caves and porches do not. A tile that is not read yet counts as outdoors, so no tick waits for
+the disk (`map/Outdoors`). Indoors a player cannot cast a spell with attribute 0x8000 (mounts, Travel Form, Ghost Wolf, Entangling
+Roots), and moving indoors ends such auras; game masters are exempt (`spell/OutdoorSpells`). Not built: CMaNGOS also ends the passive
+ones, such as Feline Swiftness, and gives them back outdoors. `mmaps/` navmesh for creatures.
 
 ## Persistence
 

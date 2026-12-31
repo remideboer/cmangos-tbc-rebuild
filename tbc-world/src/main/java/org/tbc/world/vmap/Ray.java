@@ -6,6 +6,11 @@ record Ray(float[] org, float[] dir, boolean nearest) {
         return new Ray(new float[]{ox, oy, oz}, new float[]{dx, dy, dz}, false);
     }
 
+    /** A point, as a line too short to leave it: a {@link Bih} then tries every part that may have the point in its box. */
+    static Ray at(float[] point, float[] down) {
+        return new Ray(point, down, true);
+    }
+
     Ray toNearest() {
         return new Ray(org, dir, true);
     }

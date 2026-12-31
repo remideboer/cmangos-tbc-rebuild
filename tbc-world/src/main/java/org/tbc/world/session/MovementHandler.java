@@ -297,6 +297,7 @@ public final class MovementHandler {
         world.map(player.mapId, player.instanceId).reindex(player, ox, oy);
         player.movement = m;
         world.spells.rules.endings.moved(world.spells, player, ox, oy, oz, oo, before, m);
+        world.spells.rules.outdoors.moved(world.spells, player);
         // CheckAreaExploreAndOutdoor leave-inn (outdoor + outside leave radius).
         player.rest.leaveTavernIfOutside(true);
         Falling.moved(world, player, new Falling.Step(ox, oy, oz, m, opcode == Opcodes.MSG_MOVE_FALL_LAND));

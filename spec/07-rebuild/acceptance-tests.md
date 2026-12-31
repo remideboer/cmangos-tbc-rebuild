@@ -2587,4 +2587,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 
 
 If no GUI client in CI: record a binary session (or use a small 8606 packet fuzzer) for slices 1â€“2. Slices 4+ need the real client or a replay tool. This spec does not require writing a fake client. Details: [test-plan.md](test-plan.md).
-
+- [x] `TP-SL34-1310` — who rides into an inn gets off at the door, and the companions too; outdoors again nobody mounts by itself (D-108). (**p0_junit** `RidingIndoorsTest`, as all to 1313; not client-tested)
+- [x] `TP-SL34-1311` — custom: a companion that is still indoors goes on foot while its owner rides outside, and rides again out there.
+- [x] `TP-SL34-1312` — indoors a mount is refused with "only outdoors" (0x58); on a street that is part of a building it works.
+- [x] `TP-SL34-1313` — other spells for outdoors end indoors as well; passive ones stay, and so do those of a game master.
+- [x] `TP-SL34-1314` — the flags of the part of the building decide, and ground above a cave is outdoors. (**p0_junit** `OutdoorsTest`, as 1315)
+- [x] `TP-SL34-1315` — the room comes from the vmap files, also of a scaled building; a doodad has none, and an unread map never waits for the disk.

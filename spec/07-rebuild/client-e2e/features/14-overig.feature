@@ -3319,6 +3319,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik die eet en tien seconden blijf zitten
       Dan heb ik Well Fed, met 30 stamina en 20 spirit, voor een mens 22
 
+    @TC-6.523 @handmatig
+    Scenario: Binnen stijgt iedereen af
+      Gegeven "Donkeyrider" op tester23 zit op de ezel voor de Inn van Goldshire, met "Outrider" als companion
+      Als ik de Inn binnenrijd
+      Dan staan de companion en ik allebei op de grond
+      Als ik weer naar buiten loop
+      Dan blijf ik te voet tot ik zelf opstijg
+
+    @TC-6.524 @handmatig
+    Scenario: Binnen kan ik niet opstijgen
+      Gegeven "Donkeyrider" op tester23 staat in de Inn van Goldshire
+      Als ik op Travel Donkey klik
+      Dan meldt het spel dat dit alleen buiten kan
+
+    @TC-6.525 @handmatig
+    Scenario: In een stad onder een dak blijf ik zitten
+      Gegeven "Ringrider" op tester23 staat in Ironforge bij de bank
+      Als ik op de ezel stijg en een stuk door de stad rijd
+      Dan blijf ik op de ezel
+      Als ik de bank binnenrijd
+      Dan sta ik op de grond
+
   Regel: Wisselen van personage met Play laat alles van het nieuwe personage zien
 
     @TC-6.522 @auto @companion

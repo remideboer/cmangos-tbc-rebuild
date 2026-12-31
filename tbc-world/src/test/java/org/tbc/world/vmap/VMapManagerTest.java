@@ -211,7 +211,7 @@ class VMapManagerTest {
 
     @Test
     void intersectTriangleWhenRayFacesTriangleShouldReportDistance() {
-        GroupModel g = new GroupModel(new float[]{0, 0, 0, 10, 0, 0, 0, 10, 0}, new int[]{0, 1, 2}, Bih.empty());
+        GroupModel g = new GroupModel(new float[3], new float[3], 0, new float[]{0, 0, 0, 10, 0, 0, 0, 10, 0}, new int[]{0, 1, 2}, Bih.empty());
         float[] dist = {100f};
         assertTrue(g.intersectTriangle(0, Ray.of(2f, 2f, 4f, 0f, 0f, -1f), dist));
         assertEquals(4f, dist[0], 1e-5f);

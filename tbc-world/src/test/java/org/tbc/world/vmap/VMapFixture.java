@@ -99,10 +99,13 @@ public final class VMapFixture {
 
     /** The same with water of {@code tilesX} by {@code tilesY} (WmoLiquid::writeToFile). */
     public static byte[] model(float[] verts, int[] tris, int tilesX, int tilesY) {
-        float[] lo = {-1e6f, -1e6f, -1e6f};
-        float[] hi = {1e6f, 1e6f, 1e6f};
+        return model(0, new float[]{-1e6f, -1e6f, -1e6f}, new float[]{1e6f, 1e6f, 1e6f}, verts, tris, tilesX, tilesY);
+    }
+
+    /** One group with its own box and flags. */
+    public static byte[] model(int flags, float[] lo, float[] hi, float[] verts, int[] tris, int tilesX, int tilesY) {
         VMapFixture f = create().raw("VMAP_7.0").raw("WMOD").u32(8).u32(1).raw("GMOD").u32(1)
-                .f32(lo).f32(hi).u32(0).u32(1).raw("VERT").u32(4 + verts.length * 4).u32(verts.length / 3).f32(verts)
+                .f32(lo).f32(hi).u32(flags).u32(1).raw("VERT").u32(4 + verts.length * 4).u32(verts.length / 3).f32(verts)
                 .raw("TRIM").u32(4 + tris.length * 4).u32(tris.length / 3);
         for (int t : tris) {
             f.u32(t);

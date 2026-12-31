@@ -7,8 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.tbc.world.map.Terrain;
 
 /**
- * What the server knows of buildings, trees and rocks: whether they block the sight, and the height of a floor in
- * them. The files in {@code vmaps} are read when they are first needed; one that is missing or damaged gives
+ * What the server knows of buildings, trees and rocks: whether they block the sight, the height of a floor in them, and
+ * the room at a point. The files in {@code vmaps} are read when they are first needed; one that is missing or damaged gives
  * {@link Terrain#INVALID}. CMaNGOS VMapManager2.
  */
 public final class VMapManager {
@@ -63,6 +63,19 @@ public final class VMapManager {
         float[] pos = convertPosition(x, y, z);
         float height = tree.getHeight(pos[0], pos[1], pos[2], maxSearchDist);
         return height < Float.POSITIVE_INFINITY ? height : Terrain.INVALID;
+    }
+
+    /**
+     * VMapManager2::getAreaInfo: the room of a building at a point, or null in the open. It never waits for the disk: a
+     * tile that nobody read yet has no rooms.
+     */
+    public Room roomAt(int mapId, float x, float y, float z) {
+        Optional<StaticMapTree> tree = trees.get(mapId);
+        if (tree == null || tree.isEmpty()) {
+            return null;
+        }
+        float[] pos = convertPosition(x, y, z);
+        return tree.get().roomAt(pos[0], pos[1], pos[2]);
     }
 
     private StaticMapTree mapTree(int mapId) {

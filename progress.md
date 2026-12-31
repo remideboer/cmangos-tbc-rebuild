@@ -231,6 +231,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **Holidays setting (W-14):** `Holidays.Enable` and a checkbox in the launcher switch the yearly holidays off. Not tested in the client yet.
 - **Travel donkey:** every character rides from level 1 without training, 30% faster (`TravelDonkey.Enable`, on by default, checkbox in the launcher; `docs/features/travel-donkey.md`). Needs the client patch with spell 60002 and display 60002, the pack mule without the load that hid its rider. Speeds passed in the client; the model without load is not tested in the client yet.
 - **Travel donkey stays:** the ride ended after 30 seconds, because the server knew no duration for spell 60002. It now lasts until something ends it. Not tested in the client yet.
+- **Nobody rides indoors (D-108):** `map/Outdoors` reads the rooms of buildings from the vmaps, `spell/OutdoorSpells` ends and refuses spells for outdoors there; companions too. Checked against the real map files of eleven map tiles. Not tested in the client yet.
 - **Companions ride along:** they mount and dismount with their owner and keep up; `docs/features/companions-riding.md`. Not tested in the client yet.
 - **Companions and flight paths:** they stand beside their owner at the landing; `docs/features/companions-flight-paths.md`. Not tested in the client yet.
 - **Companions and the Hearthstone:** living companions arrive at the inn with their owner, on any map; `docs/features/companions-hearthstone.md`. Not client-tested.

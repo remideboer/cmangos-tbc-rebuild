@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 421 | 290 | 1 | 0 | 2 | 128 |
+| Overig werk zonder eigen testpersonage | 424 | 290 | 1 | 0 | 2 | 131 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 1 | 0 | 1 | 3 |
-| **Totaal** | 620 | 425 | 2 | 0 | 5 | 188 |
+| **Totaal** | 623 | 425 | 2 | 0 | 5 | 191 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1325,6 +1325,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
+| TC-6.523 | Binnen stijgt iedereen af | handmatig | ⬜ niet uitgevoerd |  |  | D-108: open |
+| TC-6.524 | Binnen kan ik niet opstijgen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.525 | In een stad onder een dak blijf ik zitten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Wisselen van personage met Play laat alles van het nieuwe personage zien**
 
@@ -1486,6 +1489,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | bevestigd in de client |
 | D-103 | TC-6.513 | Op een nieuwe wereld (core-update s2485 of later, zoals een nieuwe Docker-wereld) leest de server geen enkele rij van gameobject_template: de kolom castBarCaption heet daar OpeningText. Kisten, ertsaders, deuren en brievenbussen hebben dan geen naam en doen niets. Gevonden bij het nalopen van mislukte queries, zonder client; de wereld van de laptop (s2477) heeft er geen last van | fd6a9662 | 02d25f48 | hersteld, nog niet bevestigd |
 | D-107 | TC-6.522 | Na het wisselen van de main naar een companion met Play blijven de spells van het vorige personage op de action bar staan, en bij het terugwisselen ook. Gezien en gemeld door Rémi. Oorzaak, gelezen in Wow.exe (005ef060): in SMSG_ACTION_BUTTONS slaat de client een 0 en een onbekende spell over en houdt zijn eigen knop. Alleen het karakterscherm maakt de balk leeg, en dat zit niet tussen Play en de nieuwe wereld. De server stuurt daar nu voor elke lege knop een macro die niet bestaat (LoginBurst) | 0229c982 | 73dde14c | bevestigd in de client |
+| D-108 | TC-6.523 | Main en companions blijven op hun rijdier zitten binnen een gebouw. Gemeld door Rémi op 2026-12-31 met een schermafbeelding uit de Inn van Goldshire. De server keek nergens of een plek binnen is: spells die alleen buiten mogen (attribuut 0x8000) eindigden binnen niet en waren er ook te starten. CMaNGOS doet beide (Player::CheckAreaExploreAndOutdoor, Spell::CheckCast) | 0229c98 |  | open |
 | D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | bevestigd in de client |
 | D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak, gelezen in de code en nog niet met een pakket bewezen: CreatureCharm.take zet het doel op 0 zonder SMSG_ATTACKSTOP te sturen, dus de client denkt dat hij nog aanvalt. CMaNGOS roept in Unit::TakeCharmOf AttackStop(true, true) aan | 53aa4af5 |  | open |
 | D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. Waar de client dit nagaat is niet gelezen | 53aa4af5 |  | open |

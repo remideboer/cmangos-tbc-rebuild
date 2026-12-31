@@ -67,6 +67,7 @@ public final class WorldBootstrap {
         Terrain terrain = Terrain.fromDataDir(dataDir);
         VMapManager buildings = VMapManager.fromDataDir(dataDir);
         SurfaceQuery surfaces = SurfaceQuery.combine(terrain.asHeight(), buildings);
+        spells.rules.outdoors.places(surfaces.outdoors());
         MMapManager routes = conf == null ? null : routes(conf, dataDir);
         PathFinder pathFinder = routes == null ? PathFinder.straightLine()
                 : new PathFinder(routes, routes.enabled() && routes.nativeReady());

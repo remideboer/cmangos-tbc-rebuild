@@ -81,6 +81,7 @@ public final class SpellRules {
     public final Reflection reflection = new Reflection();
     public final AuraBreaks breaks = new AuraBreaks();
     public final Mounts mounts = new Mounts();
+    public final OutdoorSpells outdoors = new OutdoorSpells();
     public final AuraEndings endings = new AuraEndings();
     public final SpellInterrupts interrupts = new SpellInterrupts();
     public final SpellThreats threats = new SpellThreats();
@@ -436,10 +437,11 @@ public final class SpellRules {
 
     public static final int SPELL_FAILED_EQUIPPED_ITEM = 0x1A;
 
-    /** Sight, form, stealth and side of the target, and what is in the off hand. An item casts whatever its owner holds. */
+    /** The roof, sight, form, stealth and side of the target, and what is in the off hand. An item casts whatever its owner holds. */
     int stanceError(Player p, Unit target, SpellInfo sp, SpellCastTargets targets, boolean fromItem,
             BiConsumer<Integer, byte[]> send) {
-        int error = sight.castError(p, target, sp, targets);
+        int error = outdoors.castError(traits, p, sp);
+        error = error != 0 ? error : sight.castError(p, target, sp, targets);
         error = error != 0 ? error : posture.castError(p, target, sp.id());
         return error != 0 || fromItem ? error : shieldError(p, sp, send);
     }

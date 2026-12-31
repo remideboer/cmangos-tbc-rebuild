@@ -20,10 +20,11 @@ final class CompanionRiding {
         return owner.mounted && owner.taxiRide == null;
     }
 
-    /** Gets {@code body} on or off its mount. {@code free} when nothing keeps it from riding. True while it rides. */
+    /** Gets {@code body} on or off its mount. {@code free} when nothing keeps it from riding. Nobody rides indoors. True while it rides. */
     static boolean update(World world, Player owner, Companion companion, Creature body, boolean free) {
         int animal = free && rides(owner) && body.alive() && Mounts.ridesIn(companion.snapshot().shapeshiftForm())
-                && Mounts.ridesIn(body.shapeshiftForm()) ? owner.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID) : 0;
+                && Mounts.ridesIn(body.shapeshiftForm())
+                && world.surfaces().outdoors().at(body) ? owner.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID) : 0;
         int now = body.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID);
         if (animal != now) {
             if (animal != 0) {

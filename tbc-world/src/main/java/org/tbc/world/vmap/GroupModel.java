@@ -1,20 +1,29 @@
 package org.tbc.world.vmap;
 
 /**
- * One room or part of a building: its triangles, and where a ray hits them. Water in buildings is skipped. CMaNGOS
- * GroupModel.
+ * One room or part of a building: its triangles, where a ray hits them, and whether it has a floor under a point. Water
+ * in buildings is skipped. CMaNGOS GroupModel.
  *
  * <p>Changes when: the format of a part in the .vmo files changes.
  * <p>Works with: {@link Bih} (which triangles to try), {@link WorldModel} (the whole building).
  */
 final class GroupModel {
     private static final float EPS = 1e-5f;
+    /** GroupModel::IsInsideObject looks from this much higher, for who stands on the floor itself. */
+    private static final float ABOVE_FLOOR = 0.1f;
 
+    private final float[] lo;
+    private final float[] hi;
+    /** The flags of the group in the WMO file: outdoors or not, among others. */
+    private final int flags;
     private final float[] vertices;
     private final int[] triangles;
     private final Bih meshTree;
 
-    GroupModel(float[] vertices, int[] triangles, Bih meshTree) {
+    GroupModel(float[] lo, float[] hi, int flags, float[] vertices, int[] triangles, Bih meshTree) {
+        this.lo = lo;
+        this.hi = hi;
+        this.flags = flags;
         this.vertices = vertices;
         this.triangles = triangles;
         this.meshTree = meshTree;
@@ -22,16 +31,17 @@ final class GroupModel {
 
     /** Null on malformed chunk order. */
     static GroupModel read(VMapReader r) {
-        r.skip(24);
-        r.u32();
-        r.u32();
+        float[] lo = r.floats(3);
+        float[] hi = r.floats(3);
+        int flags = r.u32();
+        r.u32(); // number of the group
         if (!r.chunk("VERT")) {
             return null;
         }
         r.u32();
         int vertCount = r.count(12);
         if (vertCount == 0) {
-            return new GroupModel(new float[0], new int[0], Bih.empty());
+            return new GroupModel(lo, hi, flags, new float[0], new int[0], Bih.empty());
         }
         float[] vertices = r.floats(vertCount * 3);
         if (!r.chunk("TRIM")) {
@@ -55,7 +65,7 @@ final class GroupModel {
         if (r.u32() != 0) {
             skipLiquid(r);
         }
-        return new GroupModel(vertices, triangles, meshTree);
+        return new GroupModel(lo, hi, flags, vertices, triangles, meshTree);
     }
 
     /**
@@ -68,6 +78,22 @@ final class GroupModel {
         r.skip(16);
         r.skip(Math.multiplyExact(4, Math.multiplyExact(tilesX + 1, tilesY + 1)));
         r.skip(Math.multiplyExact(tilesX, tilesY));
+    }
+
+    int flags() {
+        return flags;
+    }
+
+    /** GroupModel::IsInsideObject: how far under the point its floor is, or infinite when the point is not in here. */
+    float floorUnder(float[] point, float[] down) {
+        for (int i = 0; i < 3; i++) {
+            if (point[i] < lo[i] || point[i] > hi[i]) {
+                return Float.POSITIVE_INFINITY;
+            }
+        }
+        float[] from = {point[0] - ABOVE_FLOOR * down[0], point[1] - ABOVE_FLOOR * down[1], point[2] - ABOVE_FLOOR * down[2]};
+        float[] distance = {Float.POSITIVE_INFINITY};
+        return intersectRay(new Ray(from, down, true), distance) ? distance[0] - ABOVE_FLOOR : Float.POSITIVE_INFINITY;
     }
 
     boolean intersectRay(Ray ray, float[] distance) {

@@ -150,6 +150,20 @@ final class StaticMapTree {
         return maxSearchDist >= 0f ? z - maxDist[0] : z + maxDist[0];
     }
 
+    /** StaticMapTree::getAreaInfo: the room with the highest floor under a point, or null. Never reads a tile. */
+    synchronized Room roomAt(float x, float y, float z) {
+        Room[] highest = {null};
+        tree.intersectRay(Ray.at(new float[]{x, y, z}, new float[]{0f, 0f, -1f}), (ray, entry, d) -> {
+            ModelInstance instance = values[entry];
+            Room room = instance == null ? null : instance.roomAt(x, y, z);
+            if (room != null && (highest[0] == null || room.floor() > highest[0].floor())) {
+                highest[0] = room;
+            }
+            return false;
+        }, new float[]{Room.POINT});
+        return highest[0];
+    }
+
     /**
      * StaticMapTree::isInLineOfSight. Position is vmap-internal. True when nothing is hit.
      * A segment without a length, or with NaN in it, is clear: the walk through the tree would not end.

@@ -80,6 +80,19 @@ final class ModelInstance {
         return true;
     }
 
+    /** ModelInstance::intersectPoint: the room at a point, with the height of its floor in the world. Doodads have none. */
+    Room roomAt(float x, float y, float z) {
+        float[] lo = spawn.lo();
+        float[] hi = spawn.hi();
+        if (model == null || (spawn.flags() & MOD_M2) != 0 || x < lo[0] || y < lo[1] || z < lo[2] || x > hi[0] || y > hi[1]
+                || z > hi[2]) {
+            return null;
+        }
+        float[] p = rotate(invRot, x - spawn.pos()[0], y - spawn.pos()[1], z - spawn.pos()[2]);
+        Room room = model.roomAt(new float[]{p[0] * invScale, p[1] * invScale, p[2] * invScale}, rotate(invRot, 0f, 0f, -1f));
+        return room == null ? null : new Room(room.flags(), z - room.floor() * spawn.scale());
+    }
+
     /** G3D Matrix3::fromEulerAnglesZYX, row-major. */
     static float[] eulerZyx(float yaw, float pitch, float roll) {
         float c = (float) Math.cos(yaw);

@@ -82,4 +82,17 @@ final class WorldModel {
         }, distance);
         return hit[0];
     }
+
+    /** WorldModel::IntersectPoint: the room whose floor is closest under the point, or null. */
+    Room roomAt(float[] point, float[] down) {
+        Room[] nearest = {null};
+        groupTree.intersectRay(Ray.at(point, down), (rr, entry, d) -> {
+            float under = groups.get(entry).floorUnder(point, down);
+            if (under < (nearest[0] == null ? Float.POSITIVE_INFINITY : nearest[0].floor())) {
+                nearest[0] = new Room(groups.get(entry).flags(), under);
+            }
+            return false;
+        }, new float[]{Room.POINT});
+        return nearest[0];
+    }
 }

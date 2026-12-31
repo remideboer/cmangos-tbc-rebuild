@@ -16,6 +16,8 @@ A companion followed at 7 yards a second, whatever its owner did, so a rider lef
 - It follows as fast as the owner rides. It gets off when the owner gets off, for whatever reason.
 - A companion fights on foot. When the party is attacked, or the owner orders an attack, it gets off, and gets on again
   when the fight is over and the owner still rides. The owner stays on the mount (C).
+- Nobody rides indoors. The owner gets off at the door, and so do the companions. One that is still inside while its owner rides
+  outside goes on foot until it is out.
 - For a spell the owner orders it gets off as well. By itself it does not heal, buff, eat or drink while it rides (C).
 - On Stay it waits on foot. The dead stay where they are.
 - A druid in an animal form keeps that form and runs along as fast as the mount (C).
