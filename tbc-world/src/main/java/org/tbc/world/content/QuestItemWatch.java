@@ -11,8 +11,8 @@ import java.util.function.BiConsumer;
  * can be forgotten. Looting and buying tell the log themselves and leave nothing to do here.
  *
  * <p>Changes when: other items than those in the bags count for a quest.
- * <p>Works with: {@link QuestObjectives} (counts, and finishes the quest), {@link QuestItems} and {@link ItemStore} (what
- * the player and the companions have).
+ * <p>Works with: {@link QuestObjectives} (counts, and finishes the quest), {@link QuestItems} (what the player and the
+ * companions have).
  */
 public final class QuestItemWatch {
     private QuestItemWatch() {
@@ -36,8 +36,7 @@ public final class QuestItemWatch {
         if (item <= 0 || counted >= q.reqItemCount(i)) {
             return 0;
         }
-        int held = QuestItems.hasCompanion(p) ? QuestItems.groupItemCount(p, item) : ItemStore.inBags(p, item);
-        return held - counted;
+        return QuestItems.groupItemCount(p, item) - counted;
     }
 
     private static void count(QuestObjectives objectives, Player p, GameMap map, int slot, QuestTemplate q, int i,

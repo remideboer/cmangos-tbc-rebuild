@@ -2611,3 +2611,9 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1314` — the flags of the part of the building decide, and ground above a cave is outdoors. (**p0_junit** `OutdoorsTest`, as 1315)
 - [x] `TP-SL34-1315` — the room comes from the vmap files, also of a scaled building; a doodad has none, and an unread map never waits for the disk.
 - [x] `TP-SL34-1316` — custom: display 60002 in the client patch is the Brown Horse at 80 percent with a lower saddle, without a model file of its own; the Brown Horse keeps its size. (**p0_junit** `CreatureModelDeltaTest`; not client-tested)
+- [x] `TP-SL34-1338` — custom: the player carries five, the companions two and one of the eight items a quest asks for: the quest is complete for all three, the giver opens the reward window at once, all eight are taken and everyone is rewarded (D-114). (**p0_junit** `GroupObjectivesTest`, as all to 1343; not client-tested)
+- [x] `TP-SL34-1339` — custom: no more is taken than the quest asks, from the player first; a player who carries everything gets the usual windows.
+- [x] `TP-SL34-1340` — custom: a companion that is sent away takes its part along: the quest is open again and is refused.
+- [x] `TP-SL34-1341` — custom: items in the bank or sold no longer count, and neither do those that another quest took.
+- [x] `TP-SL34-1342` — custom: a companion without the quest pays its part and is saved with the others.
+- [x] `TP-SL34-1343` — custom: the add-on hears the totals once for every change, and shows them in the quest log and the tracker. (**p0_junit** also `CompanionPartyBarQuestTest`)

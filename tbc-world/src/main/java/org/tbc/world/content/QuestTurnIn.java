@@ -85,7 +85,7 @@ class QuestTurnIn {
 
     /**
      * Owner turn-in also finishes the quest on each companion who accepted it.
-     * Companion objectives are not required.
+     * Companion objectives are not required. One without the quest may have paid with its items: that is saved as well.
      */
     private void rewardSharedCompanions(Player owner, QuestTemplate q, LongSupplier nextItemGuid,
                                         BiConsumer<Integer, byte[]> ownerSend, Consumer<Player> persist) {
@@ -97,6 +97,9 @@ class QuestTurnIn {
             Player snap = c.snapshot();
             int slot = slotOf(snap, q.id());
             if (slot < 0) {
+                if (snap.dirty) {
+                    persist.accept(snap);
+                }
                 continue;
             }
             rewardTurnIn(snap, slot, q, quests.rewards.bestChoice(snap, q), nextItemGuid, quiet, false);

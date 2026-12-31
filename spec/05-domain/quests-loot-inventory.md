@@ -38,6 +38,7 @@ Accept → status incomplete. Kill/cast/item/explore/timed. Complete → reward.
 - `content/QuestTerms` decides alone whether a quest may be taken: race, class (a Hero has none), skill, `RequiredCondition`, game event, exclusive group, the quests before, reputation, 25 dailies. Mark, menu and click all ask it. Levels never refuse (deliberate).
 - `content/QuestItemWatch` compares the bags with the quest log every step of the world, so an item counts however it came: made, mailed, traded, bought back. Looting and buying tell the log at once.
 - A companion that does the quest with its owner only needs the quest before, the reputation and a day without this daily.
+- Custom: quest items count for the player and the own companions together, bags only, and are handed in together (`docs/features/group-quest-objectives.md`). The client counts only its own bags, so the giver then opens the reward window at once.
 - `Method` 0: handed in at once, never in the log. Asked items must be carried (backpack and bags, not the bank); asked money must be there. A reward that cannot be stored refuses the quest.
 - Objects and items give and end quests as creatures do. The start item goes, unless the quest asks for it.
 - A day starts at 06:00. Dailies of the day are in `character_daily_quest (guid, quest, quest_day)`, which the server creates itself; honor is in `characters.totalHonorPoints`.

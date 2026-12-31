@@ -32,20 +32,15 @@ class QuestItems {
     }
 
     static boolean hasCompanion(Player p) {
-        for (Companion c : p.companions) {
-            if (c != null) {
-                return true;
-            }
-        }
-        return false;
+        return p.hasCompanions();
     }
 
-    /** Owner bags plus every summoned companion. Item objectives use this sum. */
+    /** What the owner and every summoned companion carry; the bank is left out, as nothing is handed over from there. */
     static int groupItemCount(Player owner, int entry) {
-        int has = itemCount(owner, entry);
+        int has = ItemStore.inBags(owner, entry);
         for (Companion c : owner.companions) {
             if (c != null) {
-                has += itemCount(c.snapshot(), entry);
+                has += ItemStore.inBags(c.snapshot(), entry);
             }
         }
         return has;

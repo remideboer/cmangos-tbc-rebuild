@@ -16,6 +16,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.entity.ReputationMgr;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.CreatureTemplate;
+import org.tbc.world.content.GroupQuest;
 import org.tbc.world.content.ItemTemplate;
 import org.tbc.world.content.QuestExtras;
 import org.tbc.world.content.QuestTemplate;
@@ -1017,6 +1018,76 @@ class CompanionQuestShareTest {
         assertTrue(alt.rewardedQuests.contains(QUEST));
         assertEquals(0, carried(owner, item));
         assertEquals(3, carried(alt, item));
+    }
+
+    /** TP-SL34-1340 and 1341; the quest without items in the same log is left alone. */
+    @Test
+    void recountWhenItemsLeaveTheGroupShouldOpenTheQuestAgain() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        int item = 2589;
+        world.objectMgr.quests.put(QUEST, collectQuest(item, 8));
+        world.objectMgr.quests.put(PREV, quest(PREV, 1, 0, 0, 0, 0, 0));
+        owner.questLogId[0] = QUEST;
+        owner.questLogId[1] = PREV;
+        owner.questLogState[1] = Content.QUEST_STATE_COMPLETE;
+        giveStack(owner, item, 5, 1);
+        giveStack(owner.companion.snapshot(), item, 3, 2);
+        recount(world, owner, sink);
+        assertEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+
+        owner.companion.snapshot().items.clear();
+        recount(world, owner, sink);
+        assertEquals(0, owner.questLogState[0]);
+        assertEquals(5, owner.questLogItemCount[0][0]);
+
+        giveStack(owner.companion.snapshot(), item, 3, 2);
+        recount(world, owner, sink);
+        assertEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[0]);
+        world.companions.dismiss(world, owner);
+        recount(world, owner, sink);
+        assertEquals(0, owner.questLogState[0]);
+        assertEquals(5, owner.questLogItemCount[0][0]);
+        assertEquals(Content.QUEST_STATE_COMPLETE, owner.questLogState[1]);
+    }
+
+    /** TP-SL34-1342 */
+    @Test
+    void turnInWhenACompanionWithoutTheQuestPaysShouldSaveOnlyThatOne() {
+        World world = World.inMemory();
+        Sink sink = login(world, "Alder");
+        Player owner = sink.session.player();
+        summon(world, owner);
+        world.characters.create(ACC.id(), "Cade", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr);
+        assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, owner, "Cade", 1));
+        int item = 2589;
+        world.objectMgr.quests.put(QUEST, collectQuest(item, 8));
+        owner.questLogId[0] = QUEST;
+        Player payer = owner.companions[0].snapshot();
+        Player idle = owner.companions[1].snapshot();
+        giveStack(owner, item, 5, 1);
+        giveStack(payer, item, 3, 2);
+        for (Player snap : List.of(payer, idle)) {
+            snap.rewardedQuests.add(QUEST);
+            snap.dirty = false;
+        }
+        recount(world, owner, sink);
+        List<Player> saved = new ArrayList<>();
+        WowBuffer in = new WowBuffer(16);
+        in.putU64(turnInNpc(world, owner).guid);
+        in.putU32(QUEST);
+        in.putU32(0);
+        assertTrue(world.content.completeQuest(owner, world.map(owner.mapId, owner.instanceId), in,
+                world::nextItemGuid, sink::send, saved::add));
+        assertEquals(0, carried(payer, item));
+        assertTrue(saved.contains(payer));
+        assertFalse(saved.contains(idle));
+    }
+
+    private static void recount(World world, Player owner, Sink sink) {
+        GroupQuest.recount(owner, world.map(owner.mapId, owner.instanceId), world.objectMgr, sink::send);
     }
 
     @Test

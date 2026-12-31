@@ -49,6 +49,9 @@ public final class CompanionPartyAddon {
         String body = message.substring(tab + 1);
         if ("enable".equals(body)) {
             session.setCompanionPartyAddonEnabled(true);
+            if (session.player() != null) {
+                session.player().groupQuestLog.forget();
+            }
             pushState(session);
             pushRoster(session, world);
         } else if ("Roster".equals(body)) {
@@ -755,6 +758,14 @@ public final class CompanionPartyAddon {
         }
         session.send(Opcodes.SMSG_MESSAGECHAT,
                 ChatHandler.chatPacket(CHAT_MSG_SYSTEM, 0, 0, 0, msg, 0));
+    }
+
+    /**
+     * Outbound: {@code GroupQuest;<quest>;<done 0 or 1>;<have>;<item name>...}, or {@code GroupQuest;<quest>;} when only the
+     * bags of the player count again. The name comes last, as it is the only field with text.
+     */
+    static void pushGroupQuest(WorldSession session, int questId, String line) {
+        send(session, "GroupQuest;" + questId + ";" + line);
     }
 
     private static void send(WorldSession session, String body) {

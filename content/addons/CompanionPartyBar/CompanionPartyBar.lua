@@ -1334,9 +1334,62 @@ hooksecurefunc("UnitFrame_Update", holdNameOnPlayerFrame)
 -- UNIT_NAME_UPDATE writes UnitName("player") straight onto the frame, past UnitFrame_Update.
 hooksecurefunc("UnitFrame_OnEvent", holdNameOnPlayerFrame)
 
+-- Items for a quest count for the player and the companions together. The client counts only the own bags, so the quest log
+-- and the tracker ask here first. "GroupQuest;<quest>;<done>;<have>;<item>..." from the server; without fields it is over.
+local groupQuests = {}
+
+local function handleGroupQuest(message)
+    local fields = splitState(message)
+    local quest = { done = fields[3] == "1", have = {} }
+    for i = 4, table.getn(fields) - 1, 2 do
+        quest.have[fields[i + 1]] = tonumber(fields[i])
+    end
+    groupQuests[tonumber(fields[2]) or 0] = next(quest.have) and quest or nil
+    if QuestLogFrame and QuestLogFrame:IsShown() and QuestLog_Update then
+        QuestLog_Update()
+        QuestLog_UpdateQuestDetails(1)
+    end
+    if QuestWatch_Update then
+        QuestWatch_Update()
+    end
+end
+
+local function groupQuestAt(index)
+    if not index or not next(groupQuests) then
+        return nil
+    end
+    local _, _, id = string.find(GetQuestLink(index) or "", "quest:(%d+)")
+    return id and groupQuests[tonumber(id)]
+end
+
+local clientLeaderBoard = GetQuestLogLeaderBoard
+function GetQuestLogLeaderBoard(objective, index)
+    local text, kind, finished = clientLeaderBoard(objective, index)
+    local quest = kind == "item" and text and groupQuestAt(index or GetQuestLogSelection())
+    if quest then
+        local _, _, name, need = string.find(text, "^(.*): %d+/(%d+)$")
+        local have = name and quest.have[name]
+        if have then
+            return name .. ": " .. have .. "/" .. need, kind, have >= tonumber(need) and 1 or nil
+        end
+    end
+    return text, kind, finished
+end
+
+local clientQuestTitle = GetQuestLogTitle
+function GetQuestLogTitle(index)
+    local title, level, tag, group, header, collapsed, complete, daily = clientQuestTitle(index)
+    if title and not header and not complete then
+        local quest = groupQuestAt(index)
+        complete = quest and quest.done and 1 or nil
+    end
+    return title, level, tag, group, header, collapsed, complete, daily
+end
+
 local function handleAddonMessage(message)
     if string.sub(message, 1, 7) == "Played;" then
         playedName = string.sub(message, 8)
+        groupQuests = {}
         holdPlayedName()
         refreshActionBars()
     elseif string.sub(message, 1, 6) == "State;" then
@@ -1362,6 +1415,8 @@ local function handleAddonMessage(message)
         handleTradeUi(message)
     elseif string.sub(message, 1, 10) == "TradeSlot;" then
         handleTradeSlot(message)
+    elseif string.sub(message, 1, 11) == "GroupQuest;" then
+        handleGroupQuest(message)
     elseif string.sub(message, 1, 6) == "Given;" then
         reportGift(message)
     elseif string.sub(message, 1, 10) == "TradeDone;" then

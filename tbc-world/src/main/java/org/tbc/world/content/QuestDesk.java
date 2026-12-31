@@ -50,7 +50,8 @@ final class QuestDesk {
 
     /**
      * A click on a quest at the end of it: what the giver waits for, or at once the reward when there is nothing to hand
-     * over or to say.
+     * over or to say. Also at once when companions carry a part of the items: the client counts only the bags of the
+     * player and would keep the button Continue of the first window grey (Wow.exe 0x4dc7c0).
      */
     void ask(Player p, long guid, QuestTemplate q, BiConsumer<Integer, byte[]> send) {
         if (slotOf(p, q.id()) < 0 && !terms.atOnce(p, q)) {
@@ -58,7 +59,7 @@ final class QuestDesk {
         }
         boolean ready = done(p, q) && QuestRewards.payable(p, q);
         boolean silent = mgr.questBook.page(q).words().request().isEmpty();
-        if (ready && (silent || QuestRewards.asked(q).isEmpty())) {
+        if (ready && (silent || QuestRewards.asked(q).isEmpty() || QuestRewards.needsCompanions(p, q))) {
             offer(p, guid, q, send);
         } else {
             send.accept(Opcodes.SMSG_QUESTGIVER_REQUEST_ITEMS, windows.request(guid, q, ready));

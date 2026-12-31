@@ -1,0 +1,36 @@
+# Quest items of the group together: docs/features/group-quest-objectives.md. Login tester42, same password as tester.
+account: tester42
+characters:
+  # William Pestle in the inn of Goldshire. Kobold Candles asks for eight Large Candles: 5, 2 and 1.
+  - name: Chandler
+    tests: "6.533 - 6.535"
+    race: human
+    class: paladin
+    level: 10
+    near: {npc: 253, distance: 3}                         # William Pestle
+    zone: 12
+    questsActive: [60]                                    # Kobold Candles
+    items: [{id: 772, count: 5, carried: true}]           # Large Candle
+    bar: [6603]                                           # Attack
+
+  - name: Candlemaid
+    tests: "companion of 6.533 - 6.535, with 2 candles"
+    race: human
+    class: priest
+    level: 10
+    near: {npc: 253, distance: 4}
+    zone: 12
+    questsActive: [60]
+    items: [{id: 772, count: 2, carried: true}]
+    bar: [585]                                            # Smite, rank 1
+
+  - name: Waxwright
+    tests: "companion of 6.533 - 6.535, with 1 candle"
+    race: human
+    class: mage
+    level: 10
+    near: {npc: 253, distance: 5}
+    zone: 12
+    questsActive: [60]
+    items: [{id: 772, count: 1, carried: true}]
+    bar: [133]                                            # Fireball, rank 1

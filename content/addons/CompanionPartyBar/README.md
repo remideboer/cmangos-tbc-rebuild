@@ -28,6 +28,10 @@ flowchart LR
 
 The server sends `PlayAs`, then `SMSG_TRANSFER_PENDING` and `SMSG_NEW_WORLD`. After `MSG_MOVE_WORLDPORT_ACK` you are the companion, and the previous player is summoned where the line says they stand. The addon then sets the player-frame name and redraws the action bars. The stock client would otherwise keep the name and icons from the character screen.
 
+## Quest items of the group
+
+While companions are out, the quest log and the tracker show what the group carries together ("Large Candle: 8/8") and mark the quest complete, because the client itself counts only your own bags. Handing in works without the AddOn too.
+
 ## Install
 
 From `tbc-server` run:

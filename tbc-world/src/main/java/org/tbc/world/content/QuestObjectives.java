@@ -9,6 +9,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.net.wow8606.Opcodes;
 
+import java.util.Arrays;
 import java.util.function.BiConsumer;
 
 import static org.tbc.world.content.Content.*;
@@ -62,13 +63,9 @@ class QuestObjectives {
                     }
                 }
             }
-            if (q.reqItemCount(i) > 0) {
-                if (q.reqItemId(i) > 0) {
-                    if (p.questLogItemCount[slot][i] < q.reqItemCount(i)) {
-                        return false;
-                    }
-                }
-            }
+        }
+        if (!itemsMet(p, slot, q)) {
+            return false;
         }
         CreatureHitObjective hits = mgr.questCreatureHits.get(q.id());
         if (hits != null && p.questLogCounts[slot][1] < hits.count()) {
@@ -87,6 +84,15 @@ class QuestObjectives {
         }
         boolean event = extra.reqSpell1() > 0 && q.reqCreatureOrGOId(0) == 0 || extra.exploreOrEvent();
         return !event || happened(p, slot, q);
+    }
+
+    private static boolean itemsMet(Player p, int slot, QuestTemplate q) {
+        for (int i = 0; i < 4; i++) {
+            if (q.reqItemId(i) > 0 && p.questLogItemCount[slot][i] < q.reqItemCount(i)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** The place was found, the escort arrived or the script is over. */
@@ -128,52 +134,61 @@ class QuestObjectives {
             if (reqId <= 0 || reqCount <= 0) {
                 continue;
             }
-            int held = QuestItems.hasCompanion(p) ? QuestItems.groupItemCount(p, reqId) : QuestItems.itemCount(p, reqId);
-            int has = Math.min(held, reqCount);
-            if (QuestItems.hasCompanion(p)) {
-                if (p.questLogItemCount[slot][i] != has) {
-                    p.questLogItemCount[slot][i] = has;
-                }
-            } else if (has > p.questLogItemCount[slot][i]) {
+            boolean group = QuestItems.hasCompanion(p);
+            int has = Math.min(group ? QuestItems.groupItemCount(p, reqId) : QuestItems.itemCount(p, reqId), reqCount);
+            if (group || has > p.questLogItemCount[slot][i]) {
                 p.questLogItemCount[slot][i] = has;
             }
         }
     }
 
-    private void refreshSharedItemObjectives(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
+    /**
+     * Counts the items of the group again. A quest is done when the player and the companions have everything together,
+     * and open again when something left their bags or a companion went home with it. Call it once more after the last
+     * companion left: then only what the player has counts.
+     */
+    void recountGroupItems(Player p, GameMap map, BiConsumer<Integer, byte[]> send) {
         for (int slot = 0; slot < p.questLogId.length; slot++) {
-            int questId = p.questLogId[slot];
-            if (questId == 0) {
-                continue;
-            }
-            QuestTemplate q = mgr.quest(questId);
-            if (q == null) {
+            QuestTemplate q = p.questLogId[slot] == 0 ? null : mgr.quest(p.questLogId[slot]);
+            if (q == null || QuestRewards.asked(q).isEmpty()) {
                 continue;
             }
             int[] before = p.questLogItemCount[slot].clone();
+            if (!QuestItems.hasCompanion(p)) {
+                Arrays.fill(p.questLogItemCount[slot], 0);
+            }
             adjustQuestReqItemCount(p, slot, q);
-            if (p.questLogState[slot] == QUEST_STATE_FAIL) {
-                continue;
+            if (p.questLogState[slot] != QUEST_STATE_FAIL) {
+                sendAdded(p, slot, q, before, send);
+                settle(p, map, slot, q, !Arrays.equals(before, p.questLogItemCount[slot]), send);
             }
-            for (int i = 0; i < 4; i++) {
-                int delta = p.questLogItemCount[slot][i] - before[i];
-                if (delta > 0) {
-                    WowBuffer pkt = new WowBuffer(8);
-                    pkt.putU32(q.reqItemId(i));
-                    pkt.putU32(delta);
-                    send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
-                }
+        }
+    }
+
+    private static void sendAdded(Player p, int slot, QuestTemplate q, int[] before, BiConsumer<Integer, byte[]> send) {
+        for (int i = 0; i < before.length; i++) {
+            int delta = p.questLogItemCount[slot][i] - before[i];
+            if (delta > 0) {
+                WowBuffer pkt = new WowBuffer(8);
+                pkt.putU32(q.reqItemId(i));
+                pkt.putU32(delta);
+                send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
             }
-            boolean wasComplete = p.questLogState[slot] == QUEST_STATE_COMPLETE;
-            if (objectivesMet(p, slot, q)) {
-                p.questLogState[slot] = QUEST_STATE_COMPLETE;
-            }
+        }
+    }
+
+    /** The state in the log after a count. Only a missing item opens a quest again: a script may have finished the rest. */
+    private void settle(Player p, GameMap map, int slot, QuestTemplate q, boolean counted,
+                        BiConsumer<Integer, byte[]> send) {
+        boolean wasDone = p.questLogState[slot] == QUEST_STATE_COMPLETE;
+        if (!wasDone && objectivesMet(p, slot, q)) {
+            markQuestObjectivesComplete(p, map, slot, q.id(), send);
+        } else if (wasDone && !itemsMet(p, slot, q)) {
+            p.questLogState[slot] = 0;
+            QuestLogFields.sendLogSlot(p, slot, send);
+            quests.marks.questGiverStatusMultiple(p, map, send);
+        } else if (counted) {
             writeLogField(p, slot);
-            if (!wasComplete && p.questLogState[slot] == QUEST_STATE_COMPLETE) {
-                send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
-                QuestLogFields.sendLogUpdate(p, slot, send);
-                quests.marks.questGiverStatusMultiple(p, map, send);
-            }
         }
     }
 
@@ -408,7 +423,7 @@ class QuestObjectives {
      */
     public void itemAddedQuestCheck(Player p, GameMap map, int entry, int count, BiConsumer<Integer, byte[]> send) {
         if (QuestItems.hasCompanion(p)) {
-            refreshSharedItemObjectives(p, map, send);
+            recountGroupItems(p, map, send);
             return;
         }
         for (int slot = 0; slot < p.questLogId.length; slot++) {

@@ -3,7 +3,6 @@ package org.tbc.world.content;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.tbc.world.companion.Companion;
 import org.tbc.world.entity.Player;
 
 /** What a quest asks at the end and what it gives. CMaNGOS Player::CanRewardQuest. */
@@ -23,15 +22,13 @@ final class QuestRewards {
 
     /** The items are carried, by the player or a companion and not in the bank, and the money is there. */
     static boolean payable(Player p, QuestTemplate q) {
-        return p.money >= -q.rewMoney() && asked(q).stream().allMatch(s -> held(p, s.item()) >= s.count());
+        return p.money >= -q.rewMoney() && asked(q).stream()
+                .allMatch(s -> QuestItems.groupItemCount(p, s.item()) >= s.count());
     }
 
-    private static int held(Player p, int item) {
-        int held = ItemStore.inBags(p, item);
-        for (Companion c : p.companions) {
-            held += c == null ? 0 : ItemStore.inBags(c.snapshot(), item);
-        }
-        return held;
+    /** The player does not carry everything alone: companions pay a part. */
+    static boolean needsCompanions(Player p, QuestTemplate q) {
+        return asked(q).stream().anyMatch(s -> ItemStore.inBags(p, s.item()) < s.count());
     }
 
     /** What the player gets with this choice. */

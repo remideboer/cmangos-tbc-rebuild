@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 428 | 291 | 1 | 1 | 1 | 134 |
+| Overig werk zonder eigen testpersonage | 431 | 291 | 1 | 1 | 1 | 137 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 0 | 1 | 1 | 3 |
-| **Totaal** | 627 | 426 | 1 | 2 | 4 | 194 |
+| **Totaal** | 630 | 426 | 1 | 2 | 4 | 197 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1355,6 +1355,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.537 | Vier keer Roasted Boar Meat maakt The Boar Hunter compleet | handmatig | ⬜ niet uitgevoerd |  |  | D-116: open |
 
+**Questvoorwerpen tellen voor de hele groep**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.533 | Het questlog toont het totaal van de groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.534 | De groep levert de voorwerpen samen in | handmatig | ⬜ niet uitgevoerd |  |  | D-114: open |
+| TC-6.535 | Een weggestuurde companion neemt zijn deel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
 ### Scarlet Monastery als eigen dungeon
 
 Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.feature)
@@ -1515,6 +1523,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 | a6e0f61d | hersteld, nog niet bevestigd |
 | D-113 | TC-6.531 | Companions gingen onder water zitten eten en drinken. Gezien en gemeld door Rémi. Oorzaak: CompanionEatDrink en CompanionConsumables keken nergens naar water. Nu begint een companion niet waar hij zwemt of op de bodem loopt, en stopt hij als hij daar tijdens een maaltijd terechtkomt; in ondiep water mag het nog | 53aa4af5 | 770499c5 | hersteld, nog niet bevestigd |
 | D-116 | TC-6.537 | Een quest die om zelfgemaakte voorwerpen vraagt is niet in te leveren: vraagteken en Continue blijven grijs, hoewel het questlog 4/4 toont. De popup toont na elk gerecht 1/4. Gezien en gemeld door Rémi. Oorzaak: alleen looten en kopen meldden zich bij het questlog van de server; maken, post, ruilen, terugkopen, de guild bank en questbeloningen niet. De popup kreeg in SMSG_ITEM_PUSH_RESULT het gemaakte aantal in plaats van het totaal. De server vergelijkt nu elke stap de tassen met het questlog (QuestItemWatch), dus een vastgelopen quest komt vanzelf goed | 53aa4af5 |  | open |
+| D-114 | TC-6.534 | De groep heeft samen genoeg voorwerpen voor een quest, maar inleveren kan niet: Continue blijft grijs en het questlog toont alleen de eigen voorwerpen. Gemeld door Rémi. De server telde de groep wel mee. Oorzaak, gelezen in Wow.exe (0x4dd020, 0x51f5f0, 0x520b30): de client telt alleen de eigen tassen. De NPC opent nu meteen het venster met de beloning, en CompanionPartyBar toont het totaal van de groep. Ook ging een voltooide quest niet meer open als de voorwerpen of een companion weg waren | 53aa4af5 |  | open |
 
 ## Uitvoeringen
 

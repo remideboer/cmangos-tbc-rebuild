@@ -3397,3 +3397,28 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan toont het scherm na elk gerecht "Roasted Boar Meat", met 1/4, 2/4, 3/4 en 4/4
       En krijgt Talin Keeneye een geel vraagteken
       En kan ik The Boar Hunter bij Talin Keeneye inleveren
+
+  Regel: Questvoorwerpen tellen voor de hele groep
+
+    @TC-6.533 @handmatig @companion
+    Scenario: Het questlog toont het totaal van de groep
+      Gegeven "Chandler" op tester42 heeft de quest Kobold Candles en 5 van de 8 Large Candles
+      En companion "Candlemaid" heeft er 2 en companion "Waxwright" heeft er 1
+      Als ik beide companions oproep en het questlog open
+      Dan staat bij de quest "Large Candle: 8/8" en "(Complete)"
+
+    @TC-6.534 @handmatig @companion
+    Scenario: De groep levert de voorwerpen samen in
+      Gegeven Chandler staat met Candlemaid en Waxwright bij William Pestle in Goldshire
+      Als ik William Pestle aanspreek en de quest Kobold Candles kies
+      Dan opent meteen het venster met de beloning
+      Als ik op Complete Quest klik
+      Dan is de quest uit het questlog verdwenen
+      En heeft niemand van de drie nog een Large Candle
+
+    @TC-6.535 @handmatig @companion
+    Scenario: Een weggestuurde companion neemt zijn deel mee
+      Gegeven Chandler heeft de quest nog en beide companions zijn opgeroepen
+      Als ik Waxwright wegstuur
+      Dan staat in het questlog "Large Candle: 7/8" en niet meer "(Complete)"
+      En William Pestle neemt de quest niet aan

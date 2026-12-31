@@ -77,5 +77,9 @@ final class SessionTicks {
             CompanionBehavior.tick(world, owner, diff);
             TickMetrics.end("sessions.companionAi", t);
         }
+        // Also without companions: the last one may just have left with a part of the items.
+        if (owner != null && owner.session != null && !owner.teleportPending) {
+            owner.groupQuestLog.tick(world, owner, diff);
+        }
     }
 }

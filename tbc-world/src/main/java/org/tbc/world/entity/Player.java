@@ -350,6 +350,12 @@ public final class Player extends Unit {
      */
     /** The first four are the party of the player; the others only come along in a {@link #companionRaid}. */
     public final org.tbc.world.companion.Companion[] companions = new org.tbc.world.companion.Companion[9];
+
+    public final org.tbc.world.companion.GroupQuestLog groupQuestLog = new org.tbc.world.companion.GroupQuestLog();
+
+    public boolean hasCompanions() {
+        return java.util.Arrays.stream(companions).anyMatch(java.util.Objects::nonNull);
+    }
     /** Custom: a raid of ten for one player. Off after a login. See docs/features/companion-raid.md. */
     public boolean companionRaid;
     /** Place in the left-to-right companion V. Set with {@link #lineupSet}. */
