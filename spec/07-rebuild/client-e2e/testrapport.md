@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 433 | 291 | 1 | 1 | 1 | 139 |
+| Overig werk zonder eigen testpersonage | 434 | 291 | 1 | 1 | 1 | 140 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 0 | 1 | 1 | 3 |
-| **Totaal** | 632 | 426 | 1 | 2 | 4 | 199 |
+| **Totaal** | 633 | 426 | 1 | 2 | 4 | 200 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1268,7 +1268,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.529 | Een trinket werkt ook als iedereen alles mag dragen | handmatig | ⬜ niet uitgevoerd |  |  | D-111: hersteld in `2bef85ab` |
+| TC-6.529 | Een trinket werkt ook als iedereen alles mag dragen | automatisch | ⬜ niet uitgevoerd |  |  | D-111: hersteld in `2bef85ab` |
 | TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ✅ pass | 53aa4af | Het rennen ziet er goed uit, bij het eigen personage en bij de companions | In het spel bekeken en gemeld door Rémi. De loopanimatie en de overgang in een gevecht zijn daarbij niet apart genoemd |
 
 **Companions reizen mee met de Hearthstone van hun baas**
@@ -1320,23 +1320,23 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.501 | Een companion drinkt een potion in nood | automatisch | ✅ pass | 0229c98 | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet |
 | TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ✅ pass | 0229c98 | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  |
-| TC-6.531 | Een companion eet niet in het water | handmatig | ⬜ niet uitgevoerd |  |  | D-113: hersteld in `770499c5` |
+| TC-6.531 | Een companion eet niet in het water | automatisch | ⬜ niet uitgevoerd |  |  | D-113: hersteld in `770499c5` |
 | TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 53aa4af | Rucksack trekt de Polished Scale Vest aan, vraagt toestemming voor het Shining Silver Breastplate en trekt dat daarna aan |  |
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 53aa4af | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.536 | Ik vil een beest dat vanzelf is geloot | handmatig | ⬜ niet uitgevoerd |  |  | D-115: hersteld in `be1d28bd` |
+| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.536 | Ik vil een beest dat vanzelf is geloot | automatisch | ⬜ niet uitgevoerd |  |  | D-115: hersteld in `be1d28bd` |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
 **Binnen een gebouw rijdt niemand**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.523 | Binnen stijgt iedereen af | handmatig | ⬜ niet uitgevoerd |  |  | D-108: hersteld in `c79f2f57` |
-| TC-6.524 | Binnen kan ik niet opstijgen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.525 | In een stad onder een dak blijf ik zitten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.523 | Binnen stijgt iedereen af | automatisch | ⬜ niet uitgevoerd |  |  | D-108: hersteld in `c79f2f57` |
+| TC-6.524 | Binnen kan ik niet opstijgen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.525 | In een stad onder een dak blijf ik zitten | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 **Wisselen van personage met Play laat alles van het nieuwe personage zien**
 
@@ -1349,21 +1349,27 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.530 | Drie oranje gerechten geven Cooking 4 | handmatig | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112. D-112: hersteld in `a6e0f61d` |
+| TC-6.530 | Drie oranje gerechten geven Cooking 4 | automatisch | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112. D-112: hersteld in `a6e0f61d` |
 
 **Zelfgemaakte voorwerpen tellen voor een quest**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.537 | Vier keer Roasted Boar Meat maakt The Boar Hunter compleet | handmatig | ⬜ niet uitgevoerd |  |  | D-116: hersteld in `bee2beaa` |
+| TC-6.537 | Vier keer Roasted Boar Meat maakt The Boar Hunter compleet | automatisch | ⬜ niet uitgevoerd |  |  | D-116: hersteld in `bee2beaa` |
 
 **Questvoorwerpen tellen voor de hele groep**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.533 | Het questlog toont het totaal van de groep | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.534 | De groep levert de voorwerpen samen in | handmatig | ⬜ niet uitgevoerd |  |  | D-114: hersteld in `bc540b17` |
-| TC-6.535 | Een weggestuurde companion neemt zijn deel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.533 | Het questlog toont het totaal van de groep | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.534 | De groep levert de voorwerpen samen in | automatisch | ⬜ niet uitgevoerd |  |  | D-114: hersteld in `bc540b17` |
+| TC-6.535 | Een weggestuurde companion neemt zijn deel mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
+
+**Na een logout is alles er nog**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.538 | Speler en companion houden na opnieuw inloggen wat ze hadden | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1400,7 +1406,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 53aa4af | Bij 40 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 |
 | TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 53aa4af | Whitemane en Mograine leefden nog toen het script stopte | Na de tweede Dominate Mind sloeg de paladin niet meer, ook niet na /startattack: D-110. In de opname van 9.7 |
 | TC-9.11 | Dominate Mind | automatisch | ✅ pass | 53aa4af | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 |
-| TC-6.528 | Na Dominate Mind kan ik weer aanvallen | handmatig | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na de tweede Dominate Mind (besturing terug na 15 s) komt er geen klap van de paladin meer, zonder melding over afstand of richting | D-110. Met de hand gelezen in de opname van 9.7; er is nog geen eigen script. D-110: hersteld in `ca59f428` |
+| TC-6.528 | Na Dominate Mind kan ik weer aanvallen | automatisch | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na de tweede Dominate Mind (besturing terug na 15 s) komt er geen klap van de paladin meer, zonder melding over afstand of richting | D-110. Met de hand gelezen in de opname van 9.7; er is nog geen eigen script. D-110: hersteld in `ca59f428` |
 | TC-9.12 | Een verloren gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **De Corrupted Ashbringer**

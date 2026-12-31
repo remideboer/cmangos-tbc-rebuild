@@ -39,7 +39,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.2;;Shiv;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;100;;22054*1;;;;Also judges 6.76
 6.20;;Sheepish;0 -9862.2 703.2;Young Forest Bear;30;12;leave;40;110;133*4/118*1;;;yes;;
 6.21;;Sapper;0 -9210.5 -1029;Defias Rogue Wizard;30;12;leave;90;190;;;;yes;yes;
-6.22;18;Golemite;0 -10206.3 1255.6;Harvest Golem;26;12;strike;60;90;;;647;yes;yes;
+6.22;;Golemite;0 -10206.3 1255.6;Harvest Golem;26;12;strike;60;90;;;647;yes;yes;
 6.25;;Kicker;;Defias Rogue Wizard;20;12;strike;40;140;;;;yes;yes;
 6.26;;Kicked;;Defias Knuckleduster;28;12;leave;60;120;133*4/116*1;;;yes;;Alone with one Knuckleduster
 6.27;;Defensive;1 6824 -2308;Winterfall Runner;10;48;meet 50;60;200;992*2;;;;yes;The Runners help each other: struck at 50 the test is over within seconds
@@ -48,7 +48,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.3;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;200;;;;;;
 6.30;;Execute;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;216;;;;;;
 6.33;;Mender;1 1270.4 -190.3;Venture Co. Logger;16;12;meet;90;160;25235*3;;25235;yes;yes;
-6.36;20;Bulwark;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;;;;;;
+6.36;;Bulwark;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;170;;;;;;
 6.37;;Zealous;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;120;33072*3/25780*1;;;;;
 6.39;;Bulwark;;;;;none;60;130;;;;;;
 6.39-relog;;Bulwark;;;;;none;30;60;;;;;;Right after 6.39
@@ -88,7 +88,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 3.8;;Shipmate;36 -29 -798;Mr. Smite/Defias Blackguard/Defias Pirate/Defias Squallshaper;8;12;leave;60;165;;;;yes;;His two Blackguards always fight along with Mr. Smite: creature_linking ties them to him
 3.10;;Mutineer;36 -80 -819.9;Edwin VanCleef/Defias Blackguard;10;12;strike;50;130;;;;yes;yes;
 7.11;;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
-6.189;19;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
+6.189;;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
 6.135;;Locksmith;0 -4861 743.5;;;;none;60;95;1804*2;16884*1/4638*1/5060*1;;;;
 6.136;;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
 6.140;;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
@@ -132,8 +132,8 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.90;;Mending;;Servant of Allistarj/Shadowsworn Cultist/Shadowsworn Thug/Shadowsworn Adept;30;12;leave;45;120;33076*1;;;;;With Traveller as companion
 6.177-preparation;;Spellpower;;;;;none;1;50;;;;;;
 6.177;;Spellpower;;;;;none;1;50;;;;;;
-6.151-preparation;26;Respec;;;;;none;1;65;;;;;;
-6.151;27;Respec;;;;;none;1;50;;;;;;
+6.151-preparation;;Respec;;;;;none;1;65;;;;;;
+6.151;;Respec;;;;;none;1;50;;;;;;
 6.211;;Revenge;0 -9663 -9.6;Defias Bandit;30;12;meet;90;170;;;;yes;yes;
 6.212;;Outfitter;;;;;none;1;60;;8157*1/5240*1/1194*1;;;;
 6.213;;Outfitter;;Young Stranglethorn Tiger;45;12;meet;45;90;;1194*1;;;yes;
@@ -142,11 +142,11 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.208-preparation;;Demonist;any;;;;none;1;70;;;;;;
 6.208;;Demonist;any;;;;none;1;60;;;;;;Right after 6.208-preparation
 6.208-gone;;Demonist;any;;;;none;1;55;;;;;;Right after 6.208
-6.206;17;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
+6.206;;Tamer;;Young Stranglethorn Tiger;45;12;meet;45;110;1515*1;;;yes;yes;
 6.214;;Stormshield;;Razormane Defender;20;12;meet;45;140;403*1/325*1/974*1;;;;yes;Also judges 6.215
 6.44b;;Reaper;;Defias Bandit;30;12;leave;30;65;32996*1;;;yes;;
 6.133;;Regrown;;Theramore Combat Dummy;8;12;none;60;95;;;;;;
-6.35;21;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;32996*5/25368*5;;;;;With Mender as companion
+6.35;;Backlash;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;130;32996*5/25368*5;;;;;With Mender as companion
 O.7-preparation;;Shifter;1 -3689.1 -4506.1;;;;none;1;50;26990*1;;;;;
 O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-preparation
 6.23b;;Hallowed;;;;;none;1;50;;;;;;
@@ -185,8 +185,8 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.309;;Gassed;;;;;none;1;70;;;;;;Dies in the gas. Only once after a start of the world
 6.310;;Shackle;;Servant of Allistarj/Shadowsworn Thug/Shadowsworn Cultist/Shadowsworn Adept;20;12;meet;60;130;;;;yes;yes;Whoever joins strikes the warrior as well
 6.311;;Chainbolt;;Theramore Combat Dummy;8;12;none;60;130;25442*4/30823*1;;;;;
-6.312;15;Demonist;any;;;;none;1;210;688*1/697*1;;;;;Life Tap pays for the second imp
-6.312-relog;16;Demonist;any;;;;none;1;40;;;;;;Right after 6.312
+6.312;;Demonist;any;;;;none;1;210;688*1/697*1;;;;;Life Tap pays for the second imp
+6.312-relog;;Demonist;any;;;;none;1;40;;;;;;Right after 6.312
 6.313;;Commander;;Theramore Combat Dummy;8;12;none;60;170;31892*2/31801*2/20375*1/27166*1/27160*1;;;;;Also judges 6.319
 6.329;;Defender;;Theramore Combat Dummy;8;12;none;60;210;;;;;;
 6.331;;Shiv;;Theramore Combat Dummy;8;12;none;60;80;26864*1;;;;;
@@ -210,7 +210,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.236;;Embracer;any;Young Stranglethorn Tiger;45;12;leave;60;230;17*1/10893*1;;;;yes;
 6.246;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;220;697*1/3700*1;6265*1;;;;The voidwalker fights
 6.250;;Demonist;any;Young Stranglethorn Tiger;45;12;none;60;130;688*1;;;;;The imp shoots at the tiger
-6.249;23;Drainer;;Hulking Mountain Lion;30;12;leave;60;290;6217*1/7641*6/8288*1;;;yes;yes;
+6.249;;Drainer;;Hulking Mountain Lion;30;12;leave;60;290;6217*1/7641*6/8288*1;;;yes;yes;
 6.253;;Outfitter;any;Young Stranglethorn Tiger;45;12;meet;60;250;;;;;yes;
 6.259;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2894*1;;;;;Once in 20 minutes
 6.259-earth;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;120;2062*1;;;;;Two minutes or more after 6.259, once in 20 minutes
@@ -226,7 +226,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.355;;Mindbender;;Defias Rogue Wizard;30;12;none;60;230;605*4;;;;yes;Another wizard may join
 6.222;;Totemic;;;;;none;1;130;8155*1;;;;yes;Before 6.226
 6.224;;Chainbolt;;Theramore Combat Dummy;30;12;none;60;190;25587*1;;;;;
-6.320;24;Igniter;;Theramore Combat Dummy;20;12;none;60;230;8446*6;;;;;
+6.320;8;Igniter;;Theramore Combat Dummy;20;12;none;60;230;8446*6;;;;;
 6.358;;Novice;;;;;none;1;60;;2024*1/2131*1/2362*1;;;;Only after a new start of the world
 6.360;;Dabbler;;Theramore Combat Dummy;8;12;none;60;380;;2131*1/2504*1;;;;Only after a new start of the world
 6.361;;Shieldmage;;;;;none;1;80;168*2;2362*1;;;;
@@ -256,7 +256,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.420;;Tamer;;Young Stranglethorn Tiger;34;12;none;60;210;;;;;yes;With Outfitter as companion
 6.422;;Demonist;any;;;;none;1;200;;6265*2;;;;With Outfitter as companion
 6.424;;Tamer;any;;;;none;1;130;;;;;;After 6.420
-6.430;;Donkeyrider;;;;;none;1;120;;;;;yes;Needs the client patch with spell and display 60002
+6.430;15;Donkeyrider;;;;;none;1;120;;;;;yes;Needs the client patch with spell and display 60002
 6.431;;Horserider;;;;;none;1;120;;5656*1;;;yes;Needs the client patch with spell and display 60002
 6.390;;Brewscholar;;;;;none;1;60;;2553*1;;;;Uses up the recipe
 6.426;;Tamer;;;;;none;1;70;;;;;;Before 6.420
@@ -305,13 +305,13 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.348;;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
 9.3;;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
 9.5;;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
-9.7;1;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;520;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer passive/Chaplain healer passive/Sexton healer passive;;;2-60
+9.7;9;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;520;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer passive/Chaplain healer passive/Sexton healer passive;;;2-60
 9.13;;Ashbearer;189 864.6 1321.6;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;400;;;;;yes;The area trigger at the entrance makes them all friendly;;;874.7 1344/874 1385/874 1400/900 1401/949.6 1404.8/967.2 1415.5/983.2 1421.6/990.5 1428/1064 1399/1140 1399
 6.451;;Donkeyrider;;;;;none;60;310;60002*1;;;;;
-6.452;;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
+6.452;16;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
 6.453;;Wayfarer;;Defias Cutpurse;34;12;none;60;170;60002*1;;;yes;yes;With Outrider as companion
 6.461;;Strider;;;;;none;60;110;5118*1/60002*1;;;;;
-6.462;3;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
+6.462;;Rambler;;;;;none;60;140;688*1;;;;;With Outrider as companion
 6.460;;Stroller;;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
 6.415;;Raidlead;;Theramore Combat Dummy;20;12;none;60;190;;;;;yes;With nine companions
 6.416;;Raidlead;any;;;;none;60;190;27149*1;;;;;With nine companions
@@ -333,10 +333,10 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.468;;Bystander;;Hulking Mountain Lion;34;12;none;60;120;;;;yes;;With Tardy as companion;Tardy
 6.469;;Minder;;Hulking Mountain Lion;34;12;none;60;130;;;;;;With Punchbag as companion;Punchbag
 2.10;;Gossip;;;;;none;1;100;;;;;;Once per start of the world;;Archmage Malin SMSG_GOSSIP_MESSAGE
-4.6;4;Herotrain;;;;;none;1;70;;;;;;Before 4.7;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-4.7;5;Herotrain;;;;;none;1;80;;;;;;Right after 4.6. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-4.8;6;Herotrain;;;;;none;1;80;;;;;;Right after 4.7. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
-4.8-relog;7;Herotrain;;;;;none;1;70;;;;;;Right after 4.8;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.6;;Herotrain;;;;;none;1;70;;;;;;Before 4.7;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.7;;Herotrain;;;;;none;1;80;;;;;;Right after 4.6. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.8;;Herotrain;;;;;none;1;80;;;;;;Right after 4.7. Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
+4.8-relog;;Herotrain;;;;;none;1;70;;;;;;Right after 4.8;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
 4.9;;Heropoor;;;;;none;1;80;;;;;;;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
 4.10;;Herocap;;;;;none;1;90;;;;;;Once per start of the world;;Ilsa Corbin SMSG_GOSSIP_MESSAGE
 6.326;;Stranger;;;;;none;1;70;;;;;;;;Quartermaster Endarin SMSG_LIST_INVENTORY
@@ -351,7 +351,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.459;;Goblinfare;;;;;none;1;60;;;;;;Flies to Shattrath. Once per start of the world;;Krexcil SMSG_GOSSIP_MESSAGE
 6.464;;Haircut;;;;;none;1;100;;;;;;Needs Scripts.Enable = 1;;Shav Cutiss SMSG_GOSSIP_MESSAGE
 6.465;;Haircut;;;;;none;1;150;;;;;;After 6.464. Once per start of the world;;Shav Cutiss SMSG_GOSSIP_MESSAGE
-6.466;14;Unschooled;;;;;none;1;110;;;;;;Once per start of the world;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
+6.466;;Unschooled;;;;;none;1;110;;;;;;Once per start of the world;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
 6.466-relog;;Unschooled;;;;;none;1;80;;;;;;Right after 6.466;;Lord Grayson Shadowbreaker SMSG_GOSSIP_MESSAGE
 6.467;;Pitworker;;;;;none;1;70;;;;;;Once per start of the world;;Gelman Stonehand SMSG_GOSSIP_MESSAGE
 6.467-relog;;Pitworker;;;;;none;1;30;;;;;;Right after 6.467;;
@@ -376,20 +376,31 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.10;;Netherdrake;530 4271.6 2127.7;;;;none;1;170;;;;;;Flies a round of a minute;;Protectorate Nether Drake SMSG_GOSSIP_MESSAGE
 6.491-a;;Defender;;Theramore Combat Dummy;8;12;none;60;430;;;;;;Two clients: run-two-clients.ps1 -Test 6.491
 6.491-b;;Horizon;1 -6640 -3760;;;;none;60;190;;;;;yes;Two clients. Once per start of the world, before anybody else comes to the Shimmering Flats
-6.496;22;Fadeaway;;Theramore Combat Dummy;30;12;none;60;150;;;;;;Fade lowers the threat for ten seconds
+6.496;;Fadeaway;;Theramore Combat Dummy;30;12;none;60;150;;;;;;Fade lowers the threat for ten seconds
+6.523;5;Donkeyrider;0 -9458.8 62;;;;none;1;130;;;;;;Also judges 6.524. Before 6.430 and 6.451, which leave the spot;Outrider
+6.525;6;Ringrider;0 -4910.5 -969;;;;none;1;110;;;;;yes;Once after a start of the world
+6.530;7;Skillet;;;;;none;1;110;;;;;;Three times at most: ten pieces of meat
+6.531;14;Bather;0 -9530 -262;;;;none;1;130;;;;;;Once after a start of the world;Picnicker
 6.500;;Newling;;;;;none;1;100;;;;;;Two seconds after the start of the world the trainer has called his imp
 6.512b;;Bilgerat;;Mr. Smite/Defias Pirate/Defias Squallshaper/Defias Blackguard;;;none;1;60;;;;;;Falls from the gangway at every login, where the crew sees it
 6.494;;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;meet;45;140;;;;;yes;Row for 6.494 and 6.495. Not after 9.7 in the same start of the world;Beadle tank/Deacon healer/Almoner healer/Sexton healer;;;
-6.497;2;Stroller;0 -9196.9 223.2;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
-6.498;25;Ambler;;Defias Cutpurse;34;12;leave;60;180;;;;yes;yes;Needs the add-on RunInCombat
+6.497;10;Stroller;0 -9196.9 223.2;Defias Cutpurse;34;12;leave;60;200;;;;yes;yes;
+6.498;;Ambler;;Defias Cutpurse;34;12;leave;60;180;;;;yes;yes;Needs the add-on RunInCombat
 6.501;;Barkeep;;Hulking Mountain Lion;34;12;none;60;330;;;;;;With Swiller as companion;Swiller
 6.502;;Provider;;;;;none;1;90;;;;;;Before 6.503 and 6.505;Rucksack
-6.503;9;Provider;;;;;none;1;110;;;;;;Covers 6.504 too. Needs the new add-on CompanionPartyBar;Rucksack
-6.505;8;Provider;;;;;none;1;90;;;;;;Once after a start of the world, before 6.503 when 6.514 follows;Rucksack;Brother Danil SMSG_LIST_INVENTORY
-6.514;10;Provider;;;;;none;1;70;;;;;;Right after 6.505 and then 6.503;Rucksack
-6.522;12;Playactor;;;;;none;1;130;;;;;;Plays Understudy and goes back twice;Understudy
-6.526;13;Rearranger;;;;;none;1;120;;6948*1;;;yes;Goes to Northshire with the stone
+6.503;;Provider;;;;;none;1;110;;;;;;Covers 6.504 too. Needs the new add-on CompanionPartyBar;Rucksack
+6.505;;Provider;;;;;none;1;90;;;;;;Once after a start of the world, before 6.503 when 6.514 follows;Rucksack;Brother Danil SMSG_LIST_INVENTORY
+6.514;;Provider;;;;;none;1;70;;;;;;Right after 6.505 and then 6.503;Rucksack
+6.522;;Playactor;;;;;none;1;130;;;;;;Plays Understudy and goes back twice;Understudy
+6.526;;Rearranger;;;;;none;1;120;;6948*1;;;yes;Goes to Northshire with the stone
 6.507;;Provider;;;;;none;1;70;;;;;;
 6.510;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;Before 6.511 and 6.509. Needs the new add-on CompanionPartyBar;Packmule
 6.511;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;130;;;;;;After 6.510. Needs the new add-on CompanionPartyBar;Packmule/Haversack
-6.509;11;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;After 6.511. Needs the new add-on CompanionPartyBar;Haversack
+6.509;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;After 6.511. Needs the new add-on CompanionPartyBar;Haversack
+6.532;3;Gleaner;;Kobold Vermin/Kobold Worker;12;12;none;60;170;;;;;;The companion kills four within 15 yards;Hauler
+6.533;1;Chandler;;;;;none;1;170;;;;;;Also judges 6.535 and 6.534. Once after a start of the world. Needs the new add-on CompanionPartyBar;Candlemaid/Waxwright;William Pestle SMSG_GOSSIP_MESSAGE
+6.536;4;Flenser;0 -9607 530;Mangy Wolf;25;12;none;60;210;;;;;yes;;Hauler
+6.537;2;Roaster;;;;;none;1;150;;;;;;Once after a start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
+6.538;11;Hoarder;;;;;none;1;150;;;;;;Before 6.538-relog. Once after a start of the world;Satchel;Auctioneer Chilton MSG_AUCTION_HELLO
+6.538-relog;12;Hoarder;;;;;none;1;75;;;;;;Right after 6.538;Satchel
+6.538-companion;13;Satchel;;;;;none;1;50;;;;;;Right after 6.538-relog

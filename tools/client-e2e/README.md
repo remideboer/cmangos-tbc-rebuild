@@ -527,6 +527,39 @@ made anew at that restart, so it also asks for a character of one's own. `6.411`
 `6.223`, `6.249` and `6.423` have left the tigers, which walk about: each has a Hulking Mountain Lion of its own that stands still, 24 yards
 straight ahead. Before a place is chosen, look whether the enemy can walk to it: one lion on a ledge stayed there and gave up the fight.
 
+### Round thirty-three, prepared on 31 December
+
+One start of the world, 16 scripts in the order of the column `round`, some 45 minutes after the start. It needs the new add-on `CompanionPartyBar`
+and the client patch with Travel Pony. None of the new scripts has run in the client yet.
+
+| Test | What it looks at |
+|---|---|
+| `6.533`, with rows 6.535 and 6.534 | The quest log shows what the group has together, one who is sent away takes its share along, and they hand in together |
+| `6.537` | Four cooked meals count on the screen, and the quest can be handed in |
+| `6.532` | Four corpses beside a companion: all for the player |
+| `6.536` | A wolf that was looted without a click can be skinned |
+| `6.523`, with row 6.524 | Donkeyrider rides onto the porch of the inn of Goldshire: off the pony, the companion too, and no pony indoors |
+| `6.525` | Ringrider stays on the pony in the street of Ironforge and gets off in the bank |
+| `6.530` | Three dishes give three points of Cooking, each told once in the chat |
+| `6.320`, with row 6.529 | The trinkets work with `FreeEquipment.Enable = 1` |
+| `9.7`, with rows 6.528 and 9.10 | After a Dominate Mind the paladin strikes again. The record of round 32 fails this check |
+| `6.497` | Its character begins further from the thief now |
+| `6.538`, `6.538-relog`, `6.538-companion` | Gear, bags, money, buttons, quests and mail after a new login, for a player and for its companion. In this order, with nothing on that account in between |
+| `6.531` | A companion called in deep water takes its elixir and eats only on land |
+| `6.430`, `6.452` | The pony under the player and under a companion (row 6.527 by the pictures) |
+
+The new watches: `place` is what the client itself says of indoors, swimming and riding; `gains` are the lines of the chat about a skill; `quests` is
+the quest log as the player reads it, also what `CompanionPartyBar` makes of it; `news` are the yellow words in the middle of the screen. The record keeps
+the quest log and the buttons for the next login. A helper key can take an own auction back (`ClientE2E_CancelAuction`): the item comes by mail.
+
+Places that changed: `Donkeyrider` stands nine yards further, right before the porch. `Bather` stood beside water of less than a yard deep, where nobody
+swims, and now stands at Crystal Lake. `Flenser` stood beside a Young Wolf, which has no skin in this database, and now stands among Mangy Wolves.
+
+A new start of the world makes the test characters anew, so no script can show that they outlive one. Look at the own characters for that.
+
+The observer had one fault since round 32: a variable took the name `place` of a function, so a helper with `item:` broke it (`6.135`, `6.140`, `6.218`,
+`6.219`, `6.250` and `6.261`). None of these ran in round 32. `check.lua` found it.
+
 ### After round thirty-two, 31 December on 53aa4af5
 
 One start of the world, 27 scripts. In the first pass 21 passed, `6.320` failed and five were not decided. `6.526` passes on the same record with a

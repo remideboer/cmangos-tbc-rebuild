@@ -1028,6 +1028,52 @@ do
     assert(has("action|name=Heroic Strike;rank=Rank 1") and has("mail|waiting=0")); mail = 1; tick(2); assert(has("mail|waiting=1"))
 end
 
+-- 6.523, 6.530 and 6.531: indoors, in the water, in the saddle, and a point of a profession.
+do
+    local inside, swims, rides
+    run(plan({ { name = "open", cond = "wait", wait = 9, seconds = 60 } }, { place = true, gains = true })); tick(3)
+    assert(not has("place|"))
+    function IsIndoors() return inside end
+    function IsSwimming() return swims end
+    function IsMounted() return rides end
+    tick(2); assert(has("place|inside=0;swims=0;rides=0"))
+    rides = 1; tick(2); assert(has("place|inside=0;swims=0;rides=1"))
+    inside, rides = 1, nil; tick(2); assert(has("place|inside=1;swims=0;rides=0"))
+    inside, swims = nil, 1; tick(2); assert(has("place|inside=0;swims=1;rides=0"))
+    onEvent(nil, "CHAT_MSG_SKILL", "Your skill in Cooking has increased to 2."); tick(1)
+    assert(has("gain|Your skill in Cooking has increased to 2."))
+end
+
+-- 6.533 and 6.537: the quest log as the player reads it, and the yellow words. 6.538: both and the buttons for the next login.
+do
+    local quests = { { "Elwynn Forest", header = 1 }, { "[7] Kobold Candles", lines = { "Large Candle: 5/8" } }, { "Delivery", lines = {} } }
+    function GetNumQuestLogEntries() return #quests, #quests - 1 end
+    function GetQuestLogTitle(i) local q = quests[i]; return q[1], 5, nil, nil, q.header, nil, q.complete end
+    function GetNumQuestLeaderBoards(i) return #quests[i].lines end
+    function GetQuestLogLeaderBoard(n, i) return quests[i].lines[n], "item", nil end
+    function HasAction(slot) return slot == 1 end
+    function GetActionInfo() return "spell", 1, "spell" end
+    function GetActionTexture() return "icon" end
+    PlayerName = { GetText = function() return "Execute" end }
+    run(plan({ { name = "open", cond = "wait", wait = 9, seconds = 60 } }, { quests = true, news = true, buttons = true })); book = { { "Attack", 0 } }; tick(3)
+    assert(has("quests|log=Delivery [open]  & Kobold Candles [open] Large Candle: 5/8"))
+    quests[2].lines[1], quests[2].complete, quests[3].complete = "Large Candle: 8/8", 1, -1; tick(3)
+    assert(has("quests|log=Delivery [failed]  & Kobold Candles [done] Large Candle: 8/8"))
+    assert(ClientE2EResult.quests == "Delivery [failed]  & Kobold Candles [done] Large Candle: 8/8" and ClientE2EResult.buttons == "1:Attack")
+    onEvent(nil, "UI_INFO_MESSAGE", "Roasted Boar Meat: 1/4"); tick(1); assert(has("news|Roasted Boar Meat: 1/4"))
+    run(plan({ { name = "open", cond = "wait", wait = 9, seconds = 60 } }, { previous = true, windows = true }), ClientE2EResult); tick(3)
+    assert(has("buttons=1:Attack;quests=Delivery [failed]"))
+    onEvent(nil, "UI_INFO_MESSAGE", "Roasted Boar Meat: 2/4"); tick(1); assert(not has("news|") and not has("quests|"))
+    -- An own auction out of the house again.
+    local out
+    function GetNumAuctionItems(kind) assert(kind == "owner"); return 2 end
+    function GetAuctionItemInfo(_, i) return ({ "Linen Cloth", "Moss Agate" })[i] end
+    function CancelAuction(i) out = i end
+    assert(not ClientE2E_CancelAuction("Moss Agate") and has("pressed|what=cancel Moss Agate;done=0;why=not there"))
+    frames.AuctionFrame = { IsVisible = function() return true end }
+    assert(ClientE2E_CancelAuction("Moss Agate") and out == 2 and not ClientE2E_CancelAuction("Silk"))
+end
+
 -- The generated plans load, bind their keys and end by themselves when nothing happens.
 local plans = 0
 for _, file in ipairs(arg or {}) do

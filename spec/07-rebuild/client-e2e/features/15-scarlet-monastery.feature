@@ -99,7 +99,7 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
       Dan neemt zij mij een keer over met Dominate Mind en krijg ik daarna de besturing terug
       Maar doet zij dat niet als ik alleen ben
 
-    @TC-6.528 @handmatig
+    @TC-6.528 @auto
     Scenario: Na Dominate Mind kan ik weer aanvallen
       Gegeven "Penitent" slaat Whitemane met zijn wapen
       Als zij mij met Dominate Mind overneemt en ik daarna de besturing terugkrijg

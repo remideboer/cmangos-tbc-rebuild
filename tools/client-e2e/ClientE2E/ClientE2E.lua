@@ -13,7 +13,7 @@ local LOGOUT = 12    -- seconds after the end; meanwhile the server may refuse b
 local lines, history, seen, facts = {}, {}, {}, {}
 local started, ending, index, step, since
 local owed, pictured, closed = 0, 0, false
-local place, moved, shown -- in a step with "moving": where it began, since when the character is on the way, and whether the picture of that is asked for
+local origin, moved, shown -- in a step with "moving": where it began, since when the character is on the way, and whether the picture of that is asked for
 local shut = false
 local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
@@ -573,6 +573,22 @@ local conditions = {
 ClientE2E = { event = event, conditions = conditions }
 
 -- What stands on the action bars, page after page: "1:Fireball". A button that is there but draws nothing is "?".
+-- The quest log as the player reads it, also what CompanionPartyBar makes of it: "Kobold Candles [open] Large Candle: 5/8 & ...".
+local function questLog()
+    local list = {}
+    for i = 1, (GetNumQuestLogEntries()) do
+        local title, _, _, _, header, _, complete = GetQuestLogTitle(i)
+        if title and not header then
+            local lines = {}
+            for n = 1, GetNumQuestLeaderBoards(i) do lines[n] = tostring((GetQuestLogLeaderBoard(n, i))) end
+            local state = complete and (complete < 0 and "failed" or "done") or "open"
+            local line = string.format("%s [%s] %s", string.gsub(title, "^%[%d+%] ", ""), state, table.concat(lines, ", "))
+            list[#list + 1] = (string.gsub(line, "[;|]", ","))
+        end
+    end
+    table.sort(list)
+    return table.concat(list, " & ")
+end
 local function bars()
     local list = {}
     for slot = 1, 120 do
@@ -589,7 +605,7 @@ local function begin(now)
     index = index + 1
     step, since, seen, kicked, avoided, calm = plan.steps[index], now, {}, false, false, nil
     lowest = percent("target") > 0 and percent("target") or 100
-    place, moved, shown = nil, nil, false
+    origin, moved, shown = nil, nil, false
     if step then note("step", step.name) end
 end
 
@@ -738,7 +754,14 @@ local function sample(now)
         fact("kept", "all=" .. ClientE2EResult.kept)
     end
     if watch.stats then fact("stats", string.format("stamina=%d;spirit=%d", (select(2, UnitStat("player", 3))), (select(2, UnitStat("player", 5))))) end
-    if watch.buttons then fact("buttons", string.format("who=%s;names=%s", tostring(PlayerName:GetText()), bars())) end
+    if watch.buttons then
+        ClientE2EResult.buttons = bars()
+        fact("buttons", string.format("who=%s;names=%s", tostring(PlayerName:GetText()), ClientE2EResult.buttons))
+    end
+    if watch.quests then
+        ClientE2EResult.quests = questLog()
+        fact("quests", "log=" .. ClientE2EResult.quests)
+    end
     if watch.money then fact("money", "copper=" .. GetMoney()) end
     -- What the window for a trade with a companion says of it. The add-on remembers the last one over a logout: only while it is open.
     if watch.pocket and CompanionPartyBarTradeFrame and CompanionPartyBarTradeFrame:IsVisible() then
@@ -884,6 +907,10 @@ local function sample(now)
     end
     if watch.armor then
         fact("armor", string.format("now=%d;stacks=%d", select(2, UnitArmor("player")), stacks("player", watch.armor)))
+    end
+    -- What the client itself has of the place. A function that is not there says nothing: then the line stays away.
+    if watch.place and IsIndoors and IsSwimming and IsMounted then
+        fact("place", string.format("inside=%d;swims=%d;rides=%d", flag(IsIndoors()), flag(IsSwimming()), flag(IsMounted())))
     end
     if watch.petBuffs then fact("petbuffs", "names=" .. select(2, auras(UnitBuff, "pet"))) end
     if watch.marks then fact("marks", "names=" .. select(2, auras(UnitDebuff, "target"))) end
@@ -1098,6 +1125,10 @@ events:RegisterEvent("UI_ERROR_MESSAGE")
 -- What the server says in the middle of the screen (SMSG_NOTIFICATION).
 events:RegisterEvent("SYSMSG")
 events:RegisterEvent("CHAT_MSG_SYSTEM")
+-- "Your skill in Cooking has increased to 2."
+events:RegisterEvent("CHAT_MSG_SKILL")
+-- The yellow words in the middle of the screen, such as "Roasted Boar Meat: 1/4".
+events:RegisterEvent("UI_INFO_MESSAGE")
 events:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
 events:RegisterEvent("ADDON_ACTION_BLOCKED")
 events:RegisterEvent("TUTORIAL_TRIGGER")
@@ -1130,9 +1161,9 @@ events:SetScript("OnEvent", function(_, name, ...)
         ClientE2EResult = { run = plan.run, lines = lines, character = plan.character, time = time() }
         started, index = GetTime(), 0
         if plan.watch.previous and previous then
-            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s;mail=%s;petfrom=%s", tostring(previous.character), tostring(previous.stance),
+            note("previous", string.format("character=%s;active=%s;killed=%s;said=%s;minutes=%d;talents=%s;enchanted=%s;pet=%s;factions=%s;kept=%s;health=%s;tutorials=%s;learned=%s;xp=%s;mail=%s;petfrom=%s;buttons=%s;quests=%s", tostring(previous.character), tostring(previous.stance),
                 tostring(previous.killed), tostring(previous.said), previous.time and math.floor((time() - previous.time) / 60) or 0, tostring(previous.talents), tostring(previous.enchanted), tostring(previous.pet),
-                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp), tostring(previous.mail), tostring(previous.petfrom)))
+                tostring(previous.factions), tostring(previous.kept), tostring(previous.health), tostring(previous.tutorials), tostring(previous.learned), tostring(previous.xp), tostring(previous.mail), tostring(previous.petfrom), tostring(previous.buttons), tostring(previous.quests)))
         end
         -- A line that an add-on writes in the chat comes without an event. A link would break the record: only its name, and that it is one.
         if plan.watch.traded then
@@ -1168,6 +1199,10 @@ events:SetScript("OnEvent", function(_, name, ...)
         if plan.watch.loot then shut = true; event("closed", "") end
     elseif name == "CHAT_MSG_COMBAT_FACTION_CHANGE" then
         if plan.watch.factions then event("reputation", tostring((...))) end
+    elseif name == "UI_INFO_MESSAGE" then
+        if plan.watch.news then event("news", tostring((...))) end
+    elseif name == "CHAT_MSG_SKILL" then
+        if plan.watch.gains then event("gain", tostring((...))) end
     elseif name == "CHAT_MSG_SYSTEM" then
         if plan.watch.chat then event("chat", tostring((...))) end
     elseif name == "CHAT_MSG_SAY" or name == "CHAT_MSG_YELL" or name == "CHAT_MSG_PARTY"
@@ -1226,8 +1261,8 @@ end)
 local function showMoving(now)
     if not step or not step.moving or shown then return end
     local x, y = GetPlayerMapPosition("player")
-    place = place or { x = x, y = y }
-    if not moved and (x ~= place.x or y ~= place.y) then moved = now end
+    origin = origin or { x = x, y = y }
+    if not moved and (x ~= origin.x or y ~= origin.y) then moved = now end
     if moved and now - moved >= (type(step.moving) == "number" and step.moving or 0.3) then
         shown = true
         owed = owed + 1

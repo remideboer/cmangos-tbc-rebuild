@@ -1,13 +1,13 @@
 # The travel pony of level 1 next to an ordinary horse. See docs/features/travel-pony.md and docs/test-account.md.
 account: tester23
 characters:
-  # Goldshire, on the square in front of the inn, outdoors.
+  # Goldshire, on the square in front of the inn, outdoors. Straight to the right is the covered porch of the inn, four yards wide.
   - name: Donkeyrider
     tests: "6.430, 6.432, 6.451, 6.523, 6.524"
     race: human
     class: warrior
     level: 1
-    at: {map: 0, x: -9468.0, y: 62.0, z: 56.8, o: 0.0}
+    at: {map: 0, x: -9458.8, y: 62.0, z: 55.9, o: 0.0}
     zone: 12
     bar: [60002]                                          # Travel Pony
 
@@ -68,6 +68,6 @@ characters:
     race: human
     class: warrior
     level: 10
-    at: {map: 0, x: -4910.5, y: -969.0, z: 501.5, o: 2.2}
+    at: {map: 0, x: -4910.5, y: -969.0, z: 501.5, o: 5.41}
     zone: 1537
     bar: [60002]                                          # Travel Pony

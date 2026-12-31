@@ -3039,7 +3039,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Rennen ziet eruit als rennen, ook met een hoge loopsnelheid
 
-    @TC-6.529 @handmatig
+    @TC-6.529 @auto
     Scenario: Een trinket werkt ook als iedereen alles mag dragen
       Gegeven FreeEquipment.Enable staat op 1 en ik draag een trinket met "Use:"
       Als ik het trinket gebruik
@@ -3284,13 +3284,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan heeft Rucksack de buff van Elixir of Ogre's Strength en gaat hij zitten eten
       En heeft hij na tien seconden Well Fed en staat hij op
 
-    @TC-6.531 @handmatig @companion
+    @TC-6.531 @auto @companion
     Scenario: Een companion eet niet in het water
-      Gegeven personage "Bather" op tester40 staat op het strand van Southshore
-      Als ik companion "Picnicker" oproep en meteen naar diep water zwem
-      En ik daar tien seconden stil lig
+      Gegeven personage "Bather" op tester40 staat ten westen van Crystal Lake in Elwynn
+      Als ik naar diep water zwem, daar companion "Picnicker" oproep en veertien seconden stil lig
       Dan drinkt Picnicker zijn elixer wel, maar gaat hij niet zitten eten
-      Als ik terugzwem en vijf seconden stilsta op het strand
+      Als ik terugzwem naar de oever
       Dan gaat Picnicker zitten eten
 
     @TC-6.503 @auto @companion
@@ -3329,16 +3328,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt de companion die er het meest aan heeft het voorwerp en trekt het na het gevecht aan
       En blijft het op het lijk liggen, met een melding, als ik er zelf het meest aan heb
 
-    @TC-6.532 @handmatig @companion
+    @TC-6.532 @auto @companion
     Scenario: Ik loot elk lijk zelf, niet om de beurt met mijn companion
       Gegeven personage "Gleaner" op tester41 staat bij de kobolds in Northshire
       Als ik companion "Hauler" oproep en vier kobolds dood
       Dan lees ik bij elk lijk "Gleaner loots", ook voor het geld
       En nooit "Hauler loots"
 
-    @TC-6.536 @handmatig @companion
+    @TC-6.536 @auto @companion
     Scenario: Ik vil een beest dat vanzelf is geloot
-      Gegeven personage "Flenser" op tester41 staat bij de wolven in Northshire, met Skinning
+      Gegeven personage "Flenser" op tester41 staat bij de Mangy Wolves in Elwynn, met Skinning
       Als ik companion "Hauler" oproep, een wolf dood en wacht tot die is geloot
       En ik Skinning op de wolf gebruik
       Dan opent het lootvenster en krijg ik het leer
@@ -3351,7 +3350,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Binnen een gebouw rijdt niemand
 
-    @TC-6.523 @handmatig
+    @TC-6.523 @auto @companion
     Scenario: Binnen stijgt iedereen af
       Gegeven "Donkeyrider" op tester23 zit op de pony voor de Inn van Goldshire, met "Outrider" als companion
       Als ik de Inn binnenrijd
@@ -3359,13 +3358,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik weer naar buiten loop
       Dan blijf ik te voet tot ik zelf opstijg
 
-    @TC-6.524 @handmatig
+    @TC-6.524 @auto
     Scenario: Binnen kan ik niet opstijgen
       Gegeven "Donkeyrider" op tester23 staat in de Inn van Goldshire
       Als ik op Travel Pony klik
       Dan meldt het spel dat dit alleen buiten kan
 
-    @TC-6.525 @handmatig
+    @TC-6.525 @auto
     Scenario: In een stad onder een dak blijf ik zitten
       Gegeven "Ringrider" op tester23 staat in Ironforge bij de bank
       Als ik op de pony stijg en een stuk door de stad rijd
@@ -3395,7 +3394,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Elk punt in een beroep is meteen te zien
 
-    @TC-6.530 @handmatig
+    @TC-6.530 @auto
     Scenario: Drie oranje gerechten geven Cooking 4
       Gegeven "Skillet" op tester38 heeft Cooking 1 en tien Stringy Wolf Meat, en vecht niet
       Als ik een kampvuur maak en drie keer Charred Wolf Meat bereid
@@ -3404,7 +3403,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Zelfgemaakte voorwerpen tellen voor een quest
 
-    @TC-6.537 @handmatig
+    @TC-6.537 @auto
     Scenario: Vier keer Roasted Boar Meat maakt The Boar Hunter compleet
       Gegeven "Roaster" op tester43 staat bij Talin Keeneye en heeft vijf Chunk of Boar Meat en vier Ruined Leather Scraps
       Als ik een kampvuur maak en vier keer Roasted Boar Meat bereid
@@ -3414,14 +3413,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Questvoorwerpen tellen voor de hele groep
 
-    @TC-6.533 @handmatig @companion
+    @TC-6.533 @auto @companion
     Scenario: Het questlog toont het totaal van de groep
       Gegeven "Chandler" op tester42 heeft de quest Kobold Candles en 5 van de 8 Large Candles
       En companion "Candlemaid" heeft er 2 en companion "Waxwright" heeft er 1
       Als ik beide companions oproep en het questlog open
       Dan staat bij de quest "Large Candle: 8/8" en "(Complete)"
 
-    @TC-6.534 @handmatig @companion
+    @TC-6.534 @auto @companion
     Scenario: De groep levert de voorwerpen samen in
       Gegeven Chandler staat met Candlemaid en Waxwright bij William Pestle in Goldshire
       Als ik William Pestle aanspreek en de quest Kobold Candles kies
@@ -3430,9 +3429,23 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is de quest uit het questlog verdwenen
       En heeft niemand van de drie nog een Large Candle
 
-    @TC-6.535 @handmatig @companion
+    @TC-6.535 @auto @companion
     Scenario: Een weggestuurde companion neemt zijn deel mee
       Gegeven Chandler heeft de quest nog en beide companions zijn opgeroepen
       Als ik Waxwright wegstuur
       Dan staat in het questlog "Large Candle: 7/8" en niet meer "(Complete)"
       En William Pestle neemt de quest niet aan
+
+  Regel: Na een logout is alles er nog
+
+    @TC-6.538 @auto @companion
+    Scenario: Speler en companion houden na opnieuw inloggen wat ze hadden
+      Gegeven "Hoarder" op tester44 staat bij Auctioneer Chilton en roept companion "Satchel" op
+      Als ik Satchel een borstharnas geef en hij het aantrekt
+      En ik een ander wapen pak, een knop verplaats en een quest opgeef
+      En ik een steen te koop zet en de veiling weer intrek
+      En ik uitlog en opnieuw inlog
+      Dan zijn mijn geld, uitrusting, tassen, knoppen, questlog en plaats nog dezelfde
+      En wacht er nog een brief
+      Als ik daarna met Satchel zelf inlog
+      Dan draagt die het borstharnas en heeft die zijn eigen geld, tassen, knoppen en questlog

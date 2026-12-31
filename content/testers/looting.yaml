@@ -12,7 +12,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Hauler
-    tests: "companion of 6.532"
+    tests: "companion of 6.532 and 6.536"
     race: human
     class: paladin
     level: 20
@@ -20,13 +20,13 @@ characters:
     zone: 12
     bar: [6603]                                           # Attack
 
-  # Among the young wolves of Northshire. Summons Hauler.
+  # Among the Mangy Wolves in the west of Elwynn. A Young Wolf has no skin in this database. Summons Hauler.
   - name: Flenser
     tests: "6.536"
     race: human
     class: warrior
     level: 20
-    near: {npc: 299, distance: 4}                         # Young Wolf
+    at: {map: 0, x: -9607.0, y: 530.0, z: 45.05, o: 3.14}   # Some of those wolves, and nothing else
     zone: 12
     skills: {393: 75}                                     # Skinning
     items:

@@ -2137,7 +2137,7 @@ $good = @('0.00|ready|Penitent', '0.10|debuffs|names=', '0.10|control|on=1', '0.
     '55.00|enemy|health=100;dead=0' + "56.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" + (Met 'smite' 50.2 56.1) + '71.00|enemy|health=46;dead=0' + '71.10|debuffs|names=Deep Sleep' +
     '75.00|enemycast|spell=Scarlet Resurrection;bar=1' + "76.90|said|by=$she;text=Arise, my champion!" + (Met 'arise' 56.2 77) + "80.10|said|by=$he;text=At your side, milady!" + (Met 'risen' 77.1 80.2) + '80.50|target|health=100' + (Met 'whole' 80.3 80.6) + '81.10|debuffs|names=' +
     "82.00|heal|spell=Lay on Hands;to=$she;amount=4000" + "84.00|log|SWING_DAMAGE;spell=Attack;by=$he;to=Penitent;amount=90;crit=0" + "85.00|log|SPELL_DAMAGE;spell=Holy Smite;by=$she;to=Penitent;amount=200;crit=0;school=2" +
-    '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) +
+    '100.00|debuffs|names=Dominate Mind' + '100.10|control|on=0' + (Met 'mind' 80.7 100.1) + (Met 'taken' 100.2 100.3) + '110.00|debuffs|names=' + '110.10|control|on=1' + (Met 'free' 100.4 110.2) + "113.00|log|SWING_DAMAGE;spell=Attack;by=Penitent;to=$she;amount=150;crit=0" +
     "125.00|death|$she" + (Met 'her end' 110.3 125.1) + "140.00|death|$he" + (Met 'his end' 125.2 140.1) + (Met 'stay' 140.2 150.3) + '150.40|done|hits=0'
 $inside = 'chase step=9 at=1 me=1158.0/1400.0 who=f1=High Inquisitor Whitemane/1163.1/1398.9/0.0'
 function Chapel([string[]] $lines, [string] $packets = $inside) { Verdict $lines 20 $packets }
@@ -2166,6 +2166,13 @@ ExpectFail 'takes the player over' (Chapel (Without ((Without ($good -replace 'n
 ExpectFail 'keys do nothing' (Chapel (Without (Without $good '100.10*') '110.10*')) 'the player keeps the control'
 ExpectFail 'control back' (Chapel ((Without $good '110.10*') -replace '^150.40', '150.50')) 'never free'
 Expect 'INCONCLUSIVE' (Chapel (Without $good '*Lay on Hands*')) 'no Lay on Hands in the combat log'
+# Run 20261231-170748 (D-110): after the second time the paladin only stood there. One charm later says as much as one long wait.
+$idle = Without $good '113.00*'
+Expect 'PASS' (Chapel $idle) 'taken once, before the paladin struck: that says nothing of D-110'
+$twice = @($good -replace '^125', '165' -replace '^140', '180' -replace '^150', '190') + '114.00|debuffs|names=Dominate Mind' + '118.00|debuffs|names='
+ExpectFail 'strikes again' (Chapel $twice) 'taken while striking, and 47 seconds without a blow'
+Expect 'PASS' (Chapel ($twice + "121.00|log|SWING_MISSED;spell=Attack;by=Penitent;to=$she;how=DODGE")) 'taken while striking, and strikes on'
+Expect 'INCONCLUSIVE' (Chapel ($good + '114.00|debuffs|names=Dominate Mind' + '118.00|debuffs|names=')) 'seven seconds are too short to tell'
 ExpectSetup 'did not fall' (Chapel ('0.00|ready|Penitent', '120.00|setup|Mograine did not fall', '120.00|done|hits=0')) 'he lives on'
 ExpectFail 'dies once' (Chapel ($good + "147.00|death|$he")) 'he dies twice'
 ExpectFail 'second scene' (Chapel ($good + "141.00|said|by=$she;text=Mograine has fallen? You shall pay for this treachery!")) 'she begins again'
@@ -4177,6 +4184,178 @@ ExpectFail 'standing still' (Verdict ((Without $good '259.00|buffs*') + '48.00|b
 ExpectFail 'of riding' (Verdict ((Without $good '259.00|buffs*') + '170.00|buffs|names=')) 'ends during the ride'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*|position|*')) 'it never moved'
 ExpectFail 'ends it' (Verdict ($start + $rest + (Late 'down' 258.3 268.3) + '268.40|done|hits=0')) 'the pony cannot be left'
+
+$test = '6.523'
+$summon = '16.50|chat|Companion summoned: Outrider (level 7). It will follow and fight.'
+$good = @('0.00|ready|Donkeyrider', '0.10|buffs|names=', '0.10|place|inside=0;swims=0;rides=0') + (Met 'load' 0.1 16.1) + $summon + (Met 'summon' 16.2 16.5) + '20.00|buffs|names=Travel Pony' + '20.00|place|inside=0;swims=0;rides=1' +
+    (Met 'mount' 16.6 20) + (Met 'sit' 20.1 22.6) + '24.80|place|inside=1;swims=0;rides=1' + '25.20|buffs|names=' + '25.20|place|inside=1;swims=0;rides=0' + (Met 'in' 22.7 28.7) + '29.00|error|Can only use outside' + (Met 'again' 28.8 33.3) +
+    '36.00|place|inside=0;swims=0;rides=0' + (Met 'out' 33.4 40.4) + '40.50|done|hits=0'
+$say = { param($sit = 60002, $in = 0) (Companions 3 4 9.1 60002 "Outrider=3.0/$sit/0") + (Companions 4 9 7 0 "Outrider=3.0/$in/0") }
+Expect 'PASS' (Verdict $good -packets (& $say)) 'good record'
+$stays = (Without $good '25.20*') + '41.00|done|hits=0'
+ExpectFail 'gets off the pony' (Verdict $stays -packets (& $say)) 'rides on in the inn (D-108)'
+ExpectFail 'gets off the pony' (Verdict ($good -replace '^25.20', '28.00') -packets (& $say)) 'three seconds late'
+ExpectFail 'nobody in the saddle' (Verdict (Without $good '25.20|place*') -packets (& $say)) 'the client still shows the pony'
+ExpectFail 'companion gets off' (Verdict $good -packets (& $say 60002 60002)) 'the companion stays in the saddle'
+Expect 'INCONCLUSIVE' (Verdict $good -packets (& $say 0 0)) 'the companion had no pony'
+Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
+ExpectFail '6.524' (Verdict ((Without $good '29.00*') + '31.90|buffs|names=Travel Pony' + '34.00|buffs|names=') -packets (& $say)) 'a pony indoors'
+ExpectFail '6.524' (Verdict (Without $good '29.00*') -packets (& $say)) 'nothing is said'
+ExpectFail '6.524' (Verdict ($good -replace 'Can only use outside', 'Another action is in progress') -packets (& $say)) 'another refusal'
+ExpectFail 'stays on foot' (Verdict ($good + '37.00|place|inside=0;swims=0;rides=1' + '37.00|buffs|names=Travel Pony') -packets (& $say)) 'on the pony again by itself'
+ExpectSetup 'indoors' (Verdict ((Without $good '*inside=1*')) -packets (& $say)) 'missed the porch'
+ExpectSetup 'no pony' (Verdict ('0.00|ready|Donkeyrider', '46.00|setup|no pony, see 6.430', '46.00|done|hits=0')) 'no patch'
+
+$test = '6.525'
+$road = { param([double] $from, [double] $start, [double] $speed) @(0..12 | ForEach-Object { ('{0:0.00}|position|x={1:0};y=500000' -f ($from + $_ / 10), (400000 + ($start + $_ / 10 * $speed) / 790.63 * 1e6)).Replace(',', '.') }) }
+$good = @('0.00|ready|Ringrider', '0.10|buffs|names=', '0.10|place|inside=0;swims=0;rides=0') + (Met 'load' 0.1 18.1) + '22.00|buffs|names=Travel Pony' + '22.00|place|inside=0;swims=0;rides=1' + (Met 'mount' 18.2 22) +
+    (& $road 22.2 0 9.1) + (Met 'street' 22.1 24.6) + (& $road 24.8 10.9 -9.1) + (Met 'back' 24.7 27.2) + '29.60|place|inside=1;swims=0;rides=1' + '30.00|buffs|names=' + '30.00|place|inside=1;swims=0;rides=0' + (Met 'bank' 27.3 33.3) + '33.40|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'stays on the pony' (Verdict ((Without $good '30.00*') + '23.00|buffs|names=' + '23.00|place|inside=0;swims=0;rides=0')) 'the city counts as indoors'
+ExpectFail 'gets off' (Verdict (Without $good '30.00*')) 'rides in the bank'
+ExpectFail 'nobody in the saddle' (Verdict (Without $good '30.00|place*')) 'the client still shows the pony'
+ExpectSetup 'along the street' (Verdict (Without $good '*|position|*')) 'stood still'
+ExpectSetup 'indoors' (Verdict (Without $good '*inside=1*')) 'missed the bank'
+
+$test = '6.530'
+$cook = { param([double] $at, [int] $n, [double] $late = 0.1) ('{0:0.00}|cast|succeeded;spell=Charred Wolf Meat' -f $at).Replace(',', '.'); ('{0:0.00}|skill|name=Cooking;rank={1};bonus=0;max=75' -f ($at + $late), $n).Replace(',', '.'); ('{0:0.00}|gain|Your skill in Cooking has increased to {1}.' -f ($at + $late), $n).Replace(',', '.') }
+$begin = @('0.00|ready|Skillet', '0.10|skill|name=Cooking;rank=1;bonus=0;max=75') + (Met 'load' 0.1 14.1) + '25.00|cast|succeeded;spell=Basic Campfire' + (Met 'fire' 14.2 25)
+$steps = (Met 'dish 1' 25.1 30) + (Met 'dish 2' 30.1 35) + (Met 'dish 3' 35.1 40) + (Met 'end' 40.1 43.1) + '43.20|done|hits=0'
+$good = $begin + (& $cook 30 2) + (& $cook 35 3) + (& $cook 40 4) + $steps
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace 'rank=4;', 'rank=7;' -replace 'rank=3;', 'rank=6;' -replace 'rank=2;', 'rank=5;' -replace 'rank=1;', 'rank=4;' -replace 'to 4\.', 'to 7.' -replace 'to 3\.', 'to 6.' -replace 'to 2\.', 'to 5.')) 'a second run goes on from 4'
+ExpectFail 'names each point once' (Verdict (Without (Without $good '*|gain|*') '*rank=[234]*')) 'nothing happens (D-112)'
+ExpectFail 'names each point once' (Verdict ($good + '35.40|gain|Your skill in Cooking has increased to 3.')) 'one point is told twice'
+ExpectFail 'names each point once' (Verdict (Without $good '35.10|gain*')) 'one point is not told'
+ExpectFail 'at once' (Verdict ($begin + (& $cook 30 2 4.5) + (& $cook 35 3) + (& $cook 40 4) + $steps)) 'only with the next dish'
+ExpectFail 'gone up' (Verdict (Without $good '40.10|skill*')) 'the number of the client stays behind'
+ExpectSetup 'orange' (Verdict ($good -replace 'rank=1;', 'rank=60;')) 'the recipe is easy by now'
+ExpectSetup 'no campfire' (Verdict ('0.00|ready|Skillet', '44.00|setup|no campfire', '44.00|done|hits=0')) 'no fire'
+
+$test = '6.531'
+$good = @('0.00|ready|Bather', '0.10|place|inside=0;swims=0;rides=0', '0.10|petbuffs|names=') + (Met 'load' 0.1 16.1) + '18.50|place|inside=0;swims=1;rides=0' + (Met 'swim' 16.2 22.7) + '23.50|chat|Companion summoned: Picnicker (level 60). It will follow and fight.' +
+    (Met 'summon' 22.8 23.5) + '26.00|petbuffs|names=Strength' + (Met 'float' 23.6 37.6) + '45.00|place|inside=0;swims=0;rides=0' + (Met 'back' 37.7 47.7) + '50.00|petbuffs|names=Strength/Food' + (Met 'meal' 47.8 50) + (Met 'end' 50.1 52.1) + '52.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict ($good -replace '^50.00\|petbuffs', '46.00|petbuffs')) 'it eats as soon as it stands'
+ExpectFail 'does not eat' (Verdict ($good + '27.00|petbuffs|names=Strength/Food')) 'a meal in the water (D-113)'
+ExpectFail 'does not eat' (Verdict ($good + '37.00|petbuffs|names=Strength/Well Fed')) 'it has eaten in the water'
+ExpectFail 'drinks its elixir' (Verdict ($good -replace 'names=Strength$', 'names=Devotion Aura')) 'it forgets the elixir too'
+ExpectFail 'On land it eats' (Verdict ((Without (Without (Without $good '50.*') '5?.*') '*|meal') + (Late 'meal' 47.8 67.8) + '67.90|done|hits=0')) 'it stays hungry'
+ExpectSetup 'did not swim' (Verdict (Without $good '*swims=1*')) 'the lake was not reached'
+ExpectSetup 'stay in deep water' (Verdict ($good + '30.00|place|inside=0;swims=0;rides=0')) 'stood up halfway'
+ExpectSetup 'back on land' (Verdict (Without $good '45.00*')) 'still in the lake'
+
+$test = '6.532'
+$kill = { param([int] $n, [int] $at, [string] $who = 'Gleaner', [int] $copper = 3, [int] $purse = 0)
+    (Met "select $n" $at ($at + 1)); (Met "kill $n" ($at + 1.1) ($at + 5)); "$($at + 7)|chat|$who loots $copper copper."; if ($purse) { "$($at + 7)|money|copper=$purse" }; (Met "looted $n" ($at + 5.1) ($at + 11.6)) }
+$begin = @('0.00|ready|Gleaner', '0.10|money|copper=100') + (Met 'load' 0.1 14.1) + '15.00|chat|Companion summoned: Hauler (level 20).' + (Met 'summon' 14.2 15)
+$good = $begin + (& $kill 1 20 'Gleaner' 3 103) + '27.10|chat|Gleaner loots Red Apple.' + (& $kill 2 40 'Gleaner' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Gleaner' 4 110) + '92.00|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'PASS' (Verdict (Without (Without $good '87|chat*') '87|money*')) 'one corpse lay too far away'
+ExpectFail 'companion loots nothing' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 103) + (& $kill 2 40 'Hauler' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Hauler' 4 110) + '92.00|done|hits=0')) 'by turns'
+ExpectFail 'money of every corpse' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 103) + (& $kill 2 40 'Hauler' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Hauler' 4 110) + '92.00|done|hits=0')) 'the money by turns'
+ExpectFail 'companion loots nothing' (Verdict ($good + '47.20|chat|Hauler loots Red Apple.')) 'an item for the companion'
+ExpectFail 'in the purse' (Verdict (Without $good '87|money*')) 'told, and not there'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without (Without $good '*|chat|Gleaner*') '?7|money*') '??|money*')) 'every corpse too far away'
+ExpectSetup 'kobold number 2' (Verdict ($begin + (& $kill 1 20) + '60.00|setup|no kobold number 2' + '60.00|done|hits=0')) 'no second one'
+
+$test = '6.533'
+$five = '0.10|quests|log=Kobold Candles [open] Large Candle: 5/8'; $seven = '32.00|quests|log=Kobold Candles [open] Large Candle: 7/8'; $eight = '26.50|quests|log=Kobold Candles [done] Large Candle: 8/8'
+$grey = '39.10|pressed|what=QuestFrameCompleteButton;done=0;why=grey'
+$one = @('0.00|ready|Chandler', $five, '0.10|bag|i772=5') + (Met 'load' 0.1 14.1) + '15.00|chat|Companion summoned: Candlemaid.' + (Met 'summon' 14.2 15) + '16.00|quests|log=Kobold Candles [open] Large Candle: 7/8' + (Met 'one' 15.1 18.1) +
+    '26.00|chat|Companion summoned: Waxwright.' + (Met 'second' 18.2 26) + $eight + (Met 'group' 26.1 30.1) + (Met 'shut' 30.2 31.2) + $seven + (Met 'away' 31.3 35.3)
+$two = (Met 'npc' 35.4 36) + '38.80|window|name=progress;by=William Pestle;text=Kobold Candles' + (Met 'talk' 36.1 38.9) + $grey + (Met 'refused' 39 42) + '42.50|windowgone|name=progress' + (Met 'closed' 42.1 44.1) +
+    '45.00|chat|Companion summoned: Waxwright.' + (Met 'back' 44.2 45) + '46.00|quests|log=Kobold Candles [done] Large Candle: 8/8' + (Met 'again' 45.1 49.1)
+$three = @('51.00|window|name=reward;by=William Pestle;text=Kobold Candles: Thanks.') + (Met 'reward' 49.2 51.1) + '51.30|pressed|what=QuestFrameCompleteQuestButton;done=1' + '52.00|windowgone|name=reward' + '52.00|quests|log=' + '52.00|bag|i772=0' +
+    '52.10|chat|Candlemaid completes Kobold Candles.' + '52.10|chat|Waxwright completes Kobold Candles.' + (Met 'done' 51.2 56.2) + '56.30|done|hits=0'
+$good = $one + $two + $three
+$say = { param([int] $a = 9, [int] $b = 7) "CMSG_CAST_SPELL`ngoods step=12 at=5 who=Candlemaid/9,Waxwright/7`ngoods step=14 at=7 who=Candlemaid/$a,Waxwright/$b" }
+$names = @((& (Join-Path $PSScriptRoot 'tests\6.533.ps1')).Steps | ForEach-Object { $_.Observe.name })
+if ($names[12] -ne 'again' -or $names[14] -ne 'done') { throw "6.533: the steps are $($names -join ', ')" }
+Expect 'PASS' (Verdict $good -packets (& $say)) 'good record'
+ExpectFail '6.533' (Verdict (Without $good '26.50*') -packets (& $say)) 'the log counts only the own bags'
+ExpectFail '6.533' (Verdict ($good -replace '^26.50\|quests\|log=Kobold Candles \[done\]', '26.50|quests|log=Kobold Candles [open]') -packets (& $say)) 'eight, and not complete'
+ExpectFail '6.535: without' (Verdict (Without $good '32.00*') -packets (& $say)) 'the share of who left still counts'
+ExpectFail '6.535: and William' (Verdict ($good -replace 'done=0;why=grey', 'done=1') -packets (& $say)) 'he takes it with one too few'
+ExpectFail '6.534: together' (Verdict ($good + '50.00|window|name=progress;by=William Pestle;text=Kobold Candles') -packets (& $say)) 'first the window with a grey button'
+ExpectFail '6.534: together' (Verdict ($one + $two + (Late 'reward' 49.2 69.2) + '69.30|done|hits=0') -packets (& $say)) 'no window at all'
+ExpectFail 'leaves the quest log' (Verdict (Without $good '52.00|quests*') -packets (& $say)) 'the button did nothing'
+ExpectFail 'no candle left' (Verdict (Without $good '52.00|bag*') -packets (& $say)) 'the candles stay'
+ExpectFail 'Waxwright hands in' (Verdict (Without $good '*Waxwright completes*') -packets (& $say)) 'one gets nothing'
+ExpectFail 'Candlemaid hands in' (Verdict $good -packets (& $say 10)) 'it keeps its candles beside the reward'
+Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
+ExpectSetup 'begin at 5/8' (Verdict ($good -replace '5/8', '0/8') -packets (& $say)) 'handed in before'
+
+$test = '6.536'
+$walk = foreach ($s in @('select', 14.1), @('look', 16), @('rest', 18), @('turn', 20), @('near', 22), @('face', 24)) { Met $s[0] $s[1] ($s[1] + 1.5) }
+$good = @('0.00|ready|Flenser', '0.10|bag|i2318=0;i2934=0') + (Met 'load' 0.1 12) + (Met 'summon' 12.1 14) + $walk + '30.00|death|Mangy Wolf' + (Met 'kill' 26 30) + '34.00|chat|Flenser loots Tough Wolf Meat.' + (Met 'looted' 30.1 37.1)
+$skin = @('40.00|loot|n=1;count=1;item=Light Leather') + (Met 'skin' 37.2 40) + '41.00|closed|' + '41.10|bag|i2318=1;i2934=0' + (Met 'taken' 40.1 41) + (Met 'end' 41.1 43.1) + '43.20|done|hits=0'
+Expect 'PASS' (Verdict ($good + $skin)) 'good record'
+ExpectFail 'opens the window' (Verdict ($good + '39.00|error|Creature is not skinnable' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the corpse cannot be skinned (D-115)'
+ExpectFail 'opens the window' (Verdict ($good + '39.00|error|You must loot the creature first.' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the client says to loot first'
+ExpectFail 'goes to the bags' (Verdict (Without ($good + $skin) '41.10*')) 'an empty hand'
+ExpectSetup 'nothing was looted' (Verdict (Without ($good + $skin) '34.00*')) 'an empty wolf'
+ExpectSetup 'another wolf' (Verdict ($good + '36.00|enemy|health=100;dead=0' + $skin)) 'the companion killed another one'
+ExpectSetup 'too far away to skin' (Verdict ($good + '39.00|error|Out of range.' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the wolf fell elsewhere'
+
+$test = '6.537'
+$log = { param([double] $at, [int] $n) $done = if ($n -ge 4) { 'done' } else { 'open' }; ('{0:0.00}|quests|log=The Boar Hunter [{1}] Ruined Leather Scraps: 4/4, Roasted Boar Meat: {2}/4' -f $at, $done, $n).Replace(',', '.').Replace('4/4. R', '4/4, R') }
+$dish = { param([int] $n) $at = 20 + 5 * $n; "$at|cast|succeeded;spell=Roasted Boar Meat"; "$at.1|news|Roasted Boar Meat: $n/4"; (& $log ($at + 0.1) $n); (Met "dish $n" ($at - 3.2) $at); (Met "seen $n" ($at + 0.1) ($at + 1.6)) }
+$begin = @('0.00|ready|Roaster', (& $log 0.1 0), '0.10|bag|i2681=0;i769=5;i2934=4') + (Met 'load' 0.1 14.1) + (Met 'fire' 14.2 21.7)
+$cook = (& $dish 1) + (& $dish 2) + (& $dish 3) + (& $dish 4) + '41.00|bag|i2681=4;i769=1;i2934=4'
+$end = (Met 'npc' 41.7 42) + '44.00|window|name=progress;by=Talin Keeneye;text=The Boar Hunter' + (Met 'talk' 42.1 44.1) + '45.00|window|name=reward;by=Talin Keeneye;text=The Boar Hunter: Well done.' + (Met 'reward' 44.2 45.1) +
+    '46.00|quests|log=' + '46.00|bag|i2681=0;i769=1;i2934=0' + (Met 'done' 45.2 49.2) + '49.30|done|hits=0'
+$good = $begin + $cook + $end
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'screen counts' (Verdict ($good -replace '(news\|Roasted Boar Meat:) \d', '$1 1')) 'always 1/4 (D-116)'
+ExpectFail 'screen counts' (Verdict (Without $good '*|news|*')) 'nothing on the screen'
+ExpectFail 'says 4/4' (Verdict (Without $good '40.10|quests*')) 'the log stays at 3/4'
+ExpectFail 'takes the quest' (Verdict ($begin + $cook + (Met 'npc' 41.7 42) + '44.00|window|name=progress;by=Talin Keeneye;text=The Boar Hunter' + (Met 'talk' 42.1 44.1) + '45.00|pressed|what=QuestFrameCompleteButton;done=0;why=grey' + (Late 'reward' 44.2 56.2) + '56.30|done|hits=0')) 'the button stays grey'
+ExpectFail 'leaves the quest log' (Verdict (Without $good '46.00|quests*')) 'nothing happens after the last button'
+ExpectFail 'four meals' (Verdict (Without $good '46.00|bag*')) 'he takes nothing'
+ExpectSetup 'begin at 0/4' (Verdict ($good -replace '0/4', '2/4')) 'cooked before'
+
+$test = '6.538'
+$gear = '2379x1'
+$good = @('0.00|ready|Hoarder', '0.10|items|used=1;made=1', '0.10|money|copper=54321', '0.10|hand|item=1194', '0.10|buttons|who=Hoarder;names=1:Attack/2:Heroic Strike', '0.10|mail|waiting=0',
+    '0.10|quests|log=Gold Dust Exchange [open] Gold Dust: 0/10 & Kobold Candles [open] Large Candle: 3/8') + (Met 'load' 0.1 14.1) + '30.00|chat|Satchel puts on Polished Scale Vest.' + '32.00|hand|item=7005' +
+    '34.00|buttons|who=Hoarder;names=2:Heroic Strike/9:Attack' + '34.00|quests|log=Kobold Candles [open] Large Candle: 5/8' + '45.00|money|copper=54201' + '50.00|pressed|what=cancel Moss Agate;done=1' + '50.50|mail|waiting=1' + (Met 'end' 55 57) + '57.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'puts on the vest' (Verdict (Without $good '30.00*')) 'it keeps the vest in its bags'
+ExpectFail 'knife' (Verdict (Without $good '32.00*')) 'the old weapon stays'
+ExpectFail 'first button' (Verdict (Without $good '34.00|buttons*')) 'the button stays'
+ExpectFail 'One quest' (Verdict (Without $good '34.00|quests*')) 'both quests stay'
+ExpectFail 'deposit' (Verdict (Without $good '45.00*')) 'an auction for nothing'
+ExpectFail 'in the mail' (Verdict (Without $good '50.50*')) 'no letter'
+ExpectSetup 'not in the bags' (Verdict ($good -replace 'used=1;made=1', 'used=0;made=1')) 'a second time'
+
+$test = '6.538-relog'
+$was = '0.05|previous|character=Hoarder;active=nil;kept=45678/61234/54201/2153,7005,772x3;mail=1;petfrom=nil;buttons=2:Heroic Strike/9:Attack;quests=Kobold Candles [open] Large Candle: 5/8'
+$good = @('0.00|ready|Hoarder', $was, '0.10|kept|all=45678/61234/54201/2153,7005,772x3', '0.10|buttons|who=Hoarder;names=2:Heroic Strike/9:Attack', '0.10|mail|waiting=1', '0.10|quests|log=Kobold Candles [open] Large Candle: 3/8') +
+    (Met 'look' 0.1 15.1) + '17.00|chat|Companion summoned: Satchel.' + (Met 'summon' 15.2 17) + '18.00|quests|log=Kobold Candles [open] Large Candle: 5/8' + (Met 'again' 17.1 22.1) + '22.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'money' (Verdict ($good -replace 'all=45678/61234/54201', 'all=45678/61234/54321')) 'the deposit is back'
+ExpectFail 'Gear and bags' (Verdict ($good -replace '(all=[^|]*),772x3', '$1,772x2')) 'a candle is gone'
+ExpectFail 'Gear and bags' (Verdict ($good -replace '(all=[^|]*),7005,', '$1,7005x1,')) 'the knife is in the bag again'
+ExpectFail 'place' (Verdict ($good -replace 'all=45678', 'all=45999')) 'somewhere else'
+ExpectFail 'buttons' (Verdict ($good -replace 'who=Hoarder;names=2:Heroic Strike/9:Attack', 'who=Hoarder;names=1:Attack/2:Heroic Strike')) 'the old bar'
+ExpectFail 'letter' (Verdict ($good -replace 'waiting=1', 'waiting=0')) 'the letter is lost'
+ExpectFail 'quest log' (Verdict ($good -replace '^18.00\|quests\|log=', '18.00|quests|log=Gold Dust Exchange [open] Gold Dust: 0/10 & ')) 'the quest is back'
+ExpectFail 'quest log' (Verdict (Without $good '18.00*')) 'the companion lost its candles'
+ExpectSetup 'not a whole 6.538' (Verdict ($good -replace ';mail=1;', ';mail=nil;')) 'another test before it'
+ExpectSetup 'not a whole 6.538' (Verdict (Without $good '*previous*')) 'nothing before it'
+
+$test = '6.538-companion'
+$good = @('0.00|ready|Satchel', '0.05|previous|character=Hoarder;kept=1/2/3/4', '0.10|kept|all=45670/61230/4321/2153,2379x1,772x2', '0.10|buttons|who=Satchel;names=1:Attack/2:Holy Light', '0.10|quests|log=Kobold Candles [open] Large Candle: 2/8') +
+    (Met 'look' 0.1 15.1) + '15.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'wears the Polished' (Verdict ($good -replace '2153,2379x1', '2153x1,2379')) 'the vest is in the bag'
+ExpectFail 'old vest' (Verdict ($good -replace '2379x1,', '')) 'the old vest is lost'
+ExpectFail 'two candles' (Verdict ($good -replace '772x2', '772x5')) 'it has the candles of the player'
+ExpectFail 'own money' (Verdict ($good -replace '/4321/', '/54201/')) 'it has the money of the player'
+ExpectFail 'quest log is its own' (Verdict ($good -replace '2/8', '5/8')) 'the sum of the group stays in its log'
+ExpectFail 'buttons' (Verdict ($good -replace '1:Attack/2:Holy Light', '2:Heroic Strike/9:Attack')) 'it has the bar of the player (D-107)'
+ExpectSetup 'not of Hoarder' (Verdict ($good -replace 'character=Hoarder', 'character=Satchel')) 'a second time'
 
 $test = '6.452'
 $summon = '3.00|chat|Companion summoned: Outrider (level 10). It will follow and fight.'

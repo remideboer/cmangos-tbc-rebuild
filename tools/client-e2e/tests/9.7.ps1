@@ -106,6 +106,20 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
             Check '9.11: the keys do nothing meanwhile' ([bool] $lost) $(if ($lost) { 'control lost' } else { 'control kept' })
             Check '9.11: and the player gets the control back' $(if ($free) { $true } elseif ($lost -and $finished.At - $lost.At -gt 20) { $false }) $(if ($free) { 'after {0:0.0} s' -f ($free.At - $lost.At) } else { 'not seen' })
         }
+        # 6.528, D-110: it only went wrong when the player was striking as she took over, and stayed wrong after that.
+        $taken = @(Spans 'debuffs' 'Dominate Mind' | Where-Object { $_.From -gt $side.At -and $_.To })
+        $stop = if ($hers) { $hers.At } else { $finished.At }
+        $swings = 0; $time = 0.0; $times = 0
+        for ($i = 0; $i -lt $taken.Count; $i++) {
+            $since = $taken[$i].From
+            if (!$times -and !@(Lines 'log' 'SWING_', 'by=Penitent' | Where-Object { $_.At -gt $since - 8 -and $_.At -lt $since }).Count) { continue }
+            $times++
+            $from = $taken[$i].To; $to = if ($i + 1 -lt $taken.Count) { $taken[$i + 1].From } else { $stop }
+            if ($to -le $from) { continue }
+            $time += $to - $from
+            $swings += @(Lines 'log' 'SWING_', 'by=Penitent' | Where-Object { $_.At -gt $from -and $_.At -le $to }).Count
+        }
+        if ($times) { Check '6.528: after Dominate Mind the player strikes again' $(if ($swings) { $true } elseif ($time -ge 30) { $false }) ('{0} blows in {1:0} s, after {2} times' -f $swings, $time, $times) }
         # 9.10
         $dead = @{ $he = @(Lines 'death' $he | Where-Object At -gt $side.At); $she = @(Lines 'death' $she) }
         foreach ($who in $he, $she) { Check "9.10: $who dies once" $(if ($dead[$who].Count) { $dead[$who].Count -eq 1 }) "$($dead[$who].Count) times" }

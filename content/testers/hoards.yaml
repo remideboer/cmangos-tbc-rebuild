@@ -1,0 +1,33 @@
+# What a logout has to keep, for a player and a companion. Login tester44, same password as tester.
+account: tester44
+characters:
+  # Beside Auctioneer Chilton in Stormwind. Gives Satchel a vest, and changes gear, a button, quests, money and mail.
+  - name: Hoarder
+    tests: "6.538"
+    race: human
+    class: warrior
+    level: 25
+    near: {npc: 8670, distance: 4}                        # Auctioneer Chilton
+    zone: 1519
+    money: 54321
+    questsActive: [60, 47]                                # Kobold Candles, Gold Dust Exchange
+    items:
+      - 1206                                              # Moss Agate, for the auction house
+      - {id: 2153, carried: true}                         # Polished Scale Vest, for Satchel
+      - {id: 7005, carried: true}                         # Skinning Knife
+      - {id: 772, count: 3, carried: true}                # Large Candle
+    bar: [6603, 78]                                       # Attack, Heroic Strike
+
+  - name: Satchel
+    tests: "companion of 6.538, and played in 6.538-companion"
+    race: human
+    class: paladin
+    level: 25
+    near: {npc: 8670, distance: 5}
+    zone: 1519
+    money: 4321
+    questsActive: [60]
+    items:
+      - 2379                                              # Tarnished Chain Vest, worn
+      - {id: 772, count: 2, carried: true}                # Large Candle
+    bar: [6603, 635]                                      # Attack, Holy Light

@@ -326,6 +326,18 @@ function ClientE2E_Sell(least, buyout)
     return press(AuctionsCreateAuctionButton, "sell")
 end
 
+-- An own auction out of the house again, as the button Cancel Auction and the question after it do. The item comes back by mail.
+function ClientE2E_CancelAuction(name)
+    for i = 1, visible("AuctionFrame") and (GetNumAuctionItems("owner")) or 0 do
+        if GetAuctionItemInfo("owner", i) == name then
+            told("cancel " .. name)
+            CancelAuction(i)
+            return true
+        end
+    end
+    return told("cancel " .. name, "not there")
+end
+
 -- The first page of what the auction house has with this name and of this kind; an empty name and no kind for everything.
 function ClientE2E_Search(name, class)
     if not visible("AuctionFrame") then return told("search", "not there") end
