@@ -16,6 +16,9 @@ import java.sql.SQLException;
  * <p>Works with: {@link FailedQueries} (the notes), {@code WorldMain} (makes the pool and ends the start).
  */
 public final class WorldDbPool extends DbPool {
+    /** The setting that names the content database. Without it all content comes from the world database. */
+    public static final String CONTENT = "ContentDatabaseInfo";
+
     private final FailedQueries failures = new FailedQueries();
     private volatile boolean starting = true;
 

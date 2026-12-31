@@ -67,7 +67,7 @@ public final class DbScriptData {
         templates.computeIfAbsent(templateKey(type, id), k -> new ArrayList<>()).add(new Choice(target, chance));
     }
 
-    /** mail_loot_template: what is in the mails of a MailTemplate.dbc row. */
+    /** What is in the mails of a MailTemplate.dbc row. */
     public void addMailLoot(int templateId, LootRow row) {
         mailLoot.computeIfAbsent(templateId, k -> new ArrayList<>()).add(row);
     }
@@ -154,9 +154,6 @@ public final class DbScriptData {
                         rs.getInt(6), rs.getInt(7))));
         read(conn, "dbscript_random_templates", "SELECT id, type, target_id, chance FROM dbscript_random_templates",
                 rs -> addTemplate(rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4)));
-        read(conn, "mail_loot_template", "SELECT entry, item, ChanceOrQuestChance, mincountOrRef, maxcount "
-                + "FROM mail_loot_template WHERE mincountOrRef > 0", rs -> addMailLoot(rs.getInt(1),
-                new LootRow(rs.getInt(2), rs.getFloat(3), rs.getInt(4), rs.getInt(5), false, 0)));
         read(conn, "quest_template scripts", "SELECT entry, StartScript, CompleteScript FROM quest_template "
                 + "WHERE StartScript <> 0 OR CompleteScript <> 0", rs -> {
                     questStartScript(rs.getInt(1), rs.getInt(2));

@@ -21,6 +21,7 @@ behavior family, collaborator injection shape, or JaCoCo / ratchet policy for
 | [ADR-0013](0013-delete-a-character-by-cascade.md) | Delete a character by cascade | Accepted |
 | [ADR-0014](0014-money-without-a-receiver-lapses.md) | Money without a receiver leaves the game | Accepted |
 | [ADR-0015](0015-spell-model-of-our-own.md) | The spell model is ours, not a copy of the table | Accepted |
+| [ADR-0016](0016-convert-the-content-by-subject.md) | Convert the content one subject at a time | Accepted, loot is built |
 
 ## When to write an ADR
 

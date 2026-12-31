@@ -1,6 +1,6 @@
 # ADR-0009: Separate the game content from the game data
 
-- Status: Accepted; the game data is built, the content is not
+- Status: Accepted; the game data is built, of the content the loot (ADR-0016)
 - Date: 2026-12-30
 
 ## Context

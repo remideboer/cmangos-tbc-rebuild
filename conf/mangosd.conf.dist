@@ -3,6 +3,8 @@ DataDir = "."
 LoginDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbcrealmd"
 WorldDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbcmangos"
 CharacterDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbcgame"
+# Loot from tables of our own; fill them first, see docs/content-database.md. Without it: from the world database.
+# ContentDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbccontent"
 LogsDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbclogs"
 WorldServerPort = 8085
 BindIP = "0.0.0.0"

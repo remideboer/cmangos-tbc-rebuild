@@ -13,6 +13,7 @@ import org.tbc.world.content.ObjectMgr;
 import org.tbc.world.classless.HeroTrainerXp;
 import org.tbc.world.entity.Creature;
 import org.tbc.world.gamedata.GameData;
+import org.tbc.world.gamedata.WorldDbPool;
 import org.tbc.world.gm.GmCommands;
 import org.tbc.world.map.AreaTable;
 import org.tbc.world.map.GraveyardManager;
@@ -62,6 +63,15 @@ public final class WorldBootstrap {
      * Load DataDir terrain/vmaps, ObjectMgr catalogs, spell templates, factions, graveyards, GM overlay config.
      * Ordering matches the former {@link World} constructor body.
      */
+    private static GameData gameData(Conf conf, DbPool worldDb) {
+        if (conf == null || conf.get(WorldDbPool.CONTENT, "").isBlank()) {
+            return GameData.read(worldDb);
+        }
+        try (WorldDbPool content = new WorldDbPool(conf.db(WorldDbPool.CONTENT), "world-content")) {
+            return GameData.read(worldDb, content);
+        }
+    }
+
     public static Assets loadCatalogs(Conf conf, DbPool worldDb, ObjectMgr objectMgr, SpellEngine spells) {
         Path dataDir = conf == null ? null : Path.of(conf.get("DataDir", "."));
         Terrain terrain = Terrain.fromDataDir(dataDir);
@@ -91,7 +101,7 @@ public final class WorldBootstrap {
             spells.rules.wear.chance(org.tbc.world.content.CreatureModels.rate(
                     conf.get(GearWear.KEY, GearWear.DEFAULT_PERCENT)));
         }
-        GameData data = GameData.read(worldDb);
+        GameData data = gameData(conf, worldDb);
         org.tbc.world.content.ObjectMgrLoad.load(objectMgr, worldDb, dataDir, data);
         SpellTemplateLoader.load(data, dataDir, spells);
         org.tbc.world.content.FlightPaths.leaveOutSpellFlights(objectMgr, spells.catalog.taxiPaths);

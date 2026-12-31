@@ -43,6 +43,7 @@ class CreatureLoaderTest {
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
                 CreatureLoader.load(m, c);
+                LootLoader.load(m, c, org.tbc.world.gamedata.CmangosLootReader.read(c));
             }
             assertEquals("Kobold Vermin", m.creatures.get(6).name());
             assertEquals(1, m.creatures.get(6).hp(), "MinLevelHealth 0 clamps to 1");

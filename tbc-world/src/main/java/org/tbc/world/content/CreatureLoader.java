@@ -14,7 +14,7 @@ import java.util.ArrayList;
  *
  * <p>Changes when: a creature needs another column.
  * <p>Works with: {@link ObjectMgrLoad} (calls it), {@link ObjectMgr} (keeps what it reads), {@link CreatureTemplate}
- * (one kind), {@link LootLoader} and {@link CreatureArmorLoader} (tables with a rule of their own).
+ * (one kind), {@link CreatureArmorLoader} (a table with a rule of its own).
  */
 final class CreatureLoader {
     private static final Logger log = LoggerFactory.getLogger(CreatureLoader.class);
@@ -40,7 +40,6 @@ final class CreatureLoader {
         m.models.addons.load(c);
         m.models.elements.load(c);
         m.models.petNames.load(c);
-        LootLoader.load(m, c);
         l.loadSkinningLootIds(c);
     }
     /** Side-load gear ids. A missing column must not fail the creature_template name/display load. */

@@ -186,7 +186,7 @@ public final class ObjectMgr implements CreatureCatalog, GameObjectCatalog, Item
 
 
     public void load(DbPool world, ScriptRegistry scripts) {
-        ObjectMgrLoad.load(this, world, null, GameData.NONE);
+        ObjectMgrLoad.load(this, world, null, GameData.onlyLoot(world));
     }
 
     public void loadPublishedQuestOverlays() {

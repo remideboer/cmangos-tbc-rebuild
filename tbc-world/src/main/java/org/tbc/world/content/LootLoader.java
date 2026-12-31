@@ -2,33 +2,35 @@ package org.tbc.world.content;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.tbc.world.gamedata.Loot;
+import org.tbc.world.gamedata.LootSource;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
-/** The *_loot_template tables, which share one layout. */
+/** Hands the loot tables to the rules, and reads which creature has which pockets and how hard an area is to fish in. */
 final class LootLoader {
     private static final Logger log = LoggerFactory.getLogger(ObjectMgr.class);
 
     private LootLoader() {
     }
 
-    static void load(ObjectMgr m, Connection c) {
-        table(c, "creature_loot_template", m.creatureLoot);
-        table(c, "gameobject_loot_template", m.gameObjectLoot);
-        table(c, "skinning_loot_template", m.skinning.rows);
-        table(c, "item_loot_template", m.loot.containers);
-        table(c, "disenchant_loot_template", m.loot.disenchanted);
-        table(c, "prospecting_loot_template", m.loot.prospected);
-        table(c, "pickpocketing_loot_template", m.loot.pockets);
+    static void load(ObjectMgr m, Connection c, Loot loot) {
+        m.creatureLoot.putAll(loot.from(LootSource.CREATURE));
+        m.gameObjectLoot.putAll(loot.from(LootSource.OBJECT));
+        m.skinning.rows.putAll(loot.from(LootSource.SKINNING));
+        m.loot.containers.putAll(loot.from(LootSource.ITEM));
+        m.loot.disenchanted.putAll(loot.from(LootSource.DISENCHANTING));
+        m.loot.prospected.putAll(loot.from(LootSource.PROSPECTING));
+        m.loot.pockets.putAll(loot.from(LootSource.PICKPOCKETING));
+        m.loot.fish.putAll(loot.from(LootSource.FISHING));
+        m.loot.references.putAll(loot.from(LootSource.SHARED));
+        loot.from(LootSource.MAIL).forEach((mail, rows) -> rows.stream().filter(row -> row.reference() == 0)
+                .forEach(row -> m.dbScriptData.addMailLoot(mail, row)));
         pairs(c, "SELECT Entry, PickpocketLootId FROM creature_template WHERE PickpocketLootId > 0", m.loot.pocketsOf);
-        table(c, "fishing_loot_template", m.loot.fish);
         pairs(c, "SELECT entry, skill FROM skill_fishing_base_level", m.loot.fishingSkill);
-        table(c, "reference_loot_template", m.loot.references);
     }
 
     private static void pairs(Connection c, String sql, Map<Integer, Integer> into) {
@@ -39,25 +41,6 @@ final class LootLoader {
             }
         } catch (Exception e) {
             log.warn("not loaded: {}: {}", sql, e.getMessage());
-        }
-    }
-
-    private static void table(Connection c, String name, Map<Integer, List<LootRow>> into) {
-        try (PreparedStatement ps = c.prepareStatement("SELECT entry, item, ChanceOrQuestChance, groupid, "
-                + "mincountOrRef, maxcount, condition_id FROM " + name);
-             ResultSet rs = ps.executeQuery()) {
-            int n = 0;
-            while (rs.next()) {
-                float chance = rs.getFloat(3);
-                int min = rs.getInt(5);
-                into.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>()).add(new LootRow(rs.getInt(2),
-                        Math.abs(chance), Math.max(0, min), Math.max(min, rs.getInt(6)), chance < 0f, rs.getInt(4),
-                        Math.max(0, -min), rs.getInt(7)));
-                n++;
-            }
-            log.info("loaded {} {} rows", n, name);
-        } catch (Exception e) {
-            log.debug("{} load skipped: {}", name, e.getMessage());
         }
     }
 }

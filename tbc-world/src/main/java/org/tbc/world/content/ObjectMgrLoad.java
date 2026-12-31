@@ -39,6 +39,7 @@ public final class ObjectMgrLoad {
             }
             mgr.levelStats.load(c);
             CreatureLoader.load(mgr, c);
+            LootLoader.load(mgr, c, data.loot());
             mgr.eventAiStore.load(c);
             mgr.dbScriptStore.load(c);
             mgr.dbScriptData.load(c, dataDir);

@@ -21,7 +21,8 @@ import java.util.List;
  * docs/adr/0005-own-tables-in-numbered-sql-files.md
  *
  * <p>Changes when: a file is added. A file that was in a release never changes.
- * <p>Works with: {@link SqlScript} (the statements of a file), {@link CharacterStore} (starts it).
+ * <p>Works with: {@link SqlScript} (the statements of a file), {@link CharacterStore} and {@link ContentBuilder}
+ * (start it).
  */
 public final class OwnTables {
     private static final Logger log = LoggerFactory.getLogger(OwnTables.class);
@@ -30,6 +31,8 @@ public final class OwnTables {
     private static final int NO_TRIGGERS = 1419;
     /** What happened in the game: the characters and what is theirs. */
     public static final OwnTables GAME = new OwnTables("game", List.of("0001_tables.sql", "0002_guards.sql"));
+    /** What the world is; built again at any moment by {@link ContentBuilder}. */
+    static final OwnTables CONTENT = new OwnTables("content", List.of("0001_loot.sql"));
 
     private final String database;
     private final List<String> files;
