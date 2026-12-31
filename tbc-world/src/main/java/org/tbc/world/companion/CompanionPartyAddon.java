@@ -334,6 +334,11 @@ public final class CompanionPartyAddon {
         send(session, "TradeDone;" + (ok ? "1" : "0"));
     }
 
+    /** Outbound: {@code Given;<bag>;<slot>;<count>}, the item of a {@code Give} has gone to the companion. */
+    public static void pushGiven(WorldSession session, int bag, int slot, int count) {
+        send(session, "Given;" + bag + ";" + slot + ";" + count);
+    }
+
     /** Outbound: {@code TradeSlot;<tradeSlot>;<entry>;<count>} — entry 0 clears the UI slot. */
     public static void pushTradeSlot(WorldSession session, int tradeSlot, int entry, int count) {
         if (session == null) {

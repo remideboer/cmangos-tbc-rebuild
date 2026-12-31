@@ -3196,6 +3196,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik Super Healing Potion oppak met een klik en daarna op Haversack klik
       Dan heeft Haversack ook de drankjes
 
+    @TC-6.508b @handmatig
+    Scenario: De chat meldt wat een companion heeft gekregen
+      Gegeven "Almsgiver" op tester38 heeft Haversack en Packmule opgeroepen
+      Als ik Runecloth Bag op Haversack laat vallen
+      Dan staat er in de chat "Traded [Runecloth Bag] with Haversack." met een item waarop ik kan klikken
+      Als ik Roasted Quail op Haversack laat vallen
+      Dan staat er "Traded [Roasted Quail]x20 with Haversack."
+      Als ik Super Healing Potion op Packmule laat vallen
+      Dan zegt Packmule dat er geen ruimte is en staat er geen regel met "Traded"
+
     @TC-6.509 @auto
     Scenario: Een item of een deel van een stapel op het portret laten vallen
       Gegeven "Almsgiver" op tester38 heeft Haversack opgeroepen

@@ -122,6 +122,27 @@ class CompanionPartyBarDropTest {
         assertSent("GiveItem;20;2;4");
     }
 
+    /** TP-COMP-033 */
+    @Test
+    void giftThatArrivedShouldBeInTheChatOnce() {
+        lua.eval("chat = {} PickupContainerItem(0, 1) fire(CompanionPartyBarPortrait1, 'OnReceiveDrag')");
+        assertChat("");
+        lua.eval("receive('Given;0;23;1') receive('Given;0;23;1')");
+        assertChat("Traded sword with Alt.");
+    }
+
+    /** TP-COMP-033 */
+    @Test
+    void giftOfAStackShouldTellHowMany() {
+        lua.eval("chat = {} SplitContainerItem(2, 3, 5) fire(CompanionPartyBarPortrait2, 'OnReceiveDrag')");
+        lua.eval("receive('Given;20;2;5')");
+        assertChat("Traded clothx5 with Bruin.");
+    }
+
+    private void assertChat(String lines) {
+        assertEquals(lines, lua.eval("return table.concat(chat, ' ')").toLuaString());
+    }
+
     private void assertSent(String gives) {
         assertEquals(gives, lua.eval("return gives()").toLuaString());
     }

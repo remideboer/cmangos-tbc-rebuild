@@ -33,6 +33,8 @@ function CreateFrame(_, name)
 end
 UIParent, PlayerPortrait, WorldFrame, GameTooltip = newWidget(), newWidget(), newWidget(), newWidget()
 DEFAULT_CHAT_FRAME = newWidget()
+chat = {}
+function DEFAULT_CHAT_FRAME:AddMessage(text) table.insert(chat, text) end
 SlashCmdList = {}
 table.getn = table.getn or function(t) return #t end
 function getglobal(name) return _G[name] end

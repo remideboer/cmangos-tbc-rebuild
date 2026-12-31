@@ -15,6 +15,7 @@ import org.tbc.world.session.WorldSession;
 import org.tbc.world.world.Account;
 import org.tbc.world.world.World;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** TP-COMP-030 / TP-COMP-031: docs/features/give-to-companion.md. */
+/** TP-COMP-030, TP-COMP-031 and TP-COMP-033: docs/features/give-to-companion.md. */
 class CompanionGiftTest {
     private static final Account ACC = new Account(1, "PLAYER", new byte[40], 3, 1, "Win", "x86");
     private static final int SWORD = 25;
@@ -118,6 +119,7 @@ class CompanionGiftTest {
         assertSame(sword, owner.itemAt(0, PACK));
         assertEquals(List.of(NO_ROOM), said());
         assertTrue(!destroyed(sword));
+        assertEquals(List.of(), arrived());
     }
 
     @Test
@@ -143,6 +145,7 @@ class CompanionGiftTest {
 
         assertEquals(20, theirs.count);
         assertNull(owner.itemAt(0, PACK));
+        assertEquals(List.of("Given;0;" + PACK + ";8"), arrived());
         assertEquals(List.of(), said());
     }
 
@@ -170,6 +173,7 @@ class CompanionGiftTest {
         assertSame(mine, owner.itemAt(0, PACK));
         assertEquals(5, alt.itemAt(0, PACK).count);
         assertEquals(CLOTH, alt.itemAt(0, PACK).entry);
+        assertEquals(List.of("Given;0;" + PACK + ";5"), arrived());
     }
 
     @Test
@@ -264,6 +268,20 @@ class CompanionGiftTest {
             packet.getU32();
             if (type == CompanionSpeech.CHAT_MSG_PARTY && sender == alt.guid) {
                 out.add(packet.getCString());
+            }
+        }
+        return out;
+    }
+
+    /** TP-COMP-033: what the add-on hears of gifts that arrived. */
+    private List<String> arrived() {
+        List<String> out = new ArrayList<>();
+        for (int i = 0; i < ops.size(); i++) {
+            String body = new String(payloads.get(i), StandardCharsets.UTF_8);
+            int at = body.indexOf(CompanionPartyAddon.PREFIX + "\tGiven;");
+            if (ops.get(i) == Opcodes.SMSG_MESSAGECHAT && at >= 0) {
+                int from = at + CompanionPartyAddon.PREFIX.length() + 1;
+                out.add(body.substring(from, body.indexOf('\0', from)));
             }
         }
         return out;

@@ -1,9 +1,9 @@
 # Feature: give an item to a companion by dropping it
 
-**Status:** built on 2026-12-30, green in `mvn test`, not yet tested in the client. Wish of Rémi of the same day: drop an item on a
+**Status:** built on 2026-12-30, green in `mvn test`, works in the client (2026-12-31, 6.508 by hand); the line in the chat (6.508b) is not tested there. Wish of Rémi of the same day: drop an item on a
 companion as food is dropped on a pet, and hear it when the companion has no room, also in the trade window. (C) marks a choice of Claude.
 **Code:** `session/CompanionGift`, `session/TradeHandler`, `companion/CompanionSpeech`, `companion/CompanionPartyAddon` (`Give`), add-on
-`CompanionPartyBar`. **Tests:** `TP-COMP-030` to `TP-COMP-032`, client 6.508 to 6.511 with `Almsgiver`, `Haversack` and `Packmule` on `tester38`.
+`CompanionPartyBar`. **Tests:** `TP-COMP-030` to `TP-COMP-033`, client 6.508 to 6.511 with `Almsgiver`, `Haversack` and `Packmule` on `tester38`.
 
 ## Rules
 
@@ -11,6 +11,7 @@ companion as food is dropped on a pet, and hear it when the companion has no roo
 |---|---|
 | Item from the backpack or a carried bag dropped on the body or the portrait | It lies in the bags of the companion at once, without a trade window |
 | Part of a stack, split with shift | That part passes, the rest stays (C) |
+| It has arrived | The chat of the player shows "Traded [item] with Haversack.", with x5 behind the item for five of them (wish of Rémi, 2026-12-31) |
 | No room for all of it | Nothing moves. The companion says "No room in my bags for that." in party chat |
 | Further away than a trade allows | Nothing moves. The companion says "I'm too far away for that." (C) |
 | Worn item, bag in use, item offered in a trade window | Nothing moves (C) |

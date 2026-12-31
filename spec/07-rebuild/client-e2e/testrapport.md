@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 415 | 287 | 0 | 0 | 1 | 127 |
+| Overig werk zonder eigen testpersonage | 416 | 287 | 0 | 0 | 1 | 128 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 613 | 422 | 0 | 0 | 4 | 187 |
+| **Totaal** | 614 | 422 | 0 | 0 | 4 | 188 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1295,6 +1295,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.508b | De chat meldt wat een companion heeft gekregen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ✅ pass | 0229c98 | Twee van de vijf potions en daarna de hele stapel van 20 gaan weg en zitten in de tassen van Haversack | De eerste keer onbeslist: na 6.511 kwam het eten bij de vijf stuks die daar al lagen, en de wereld telt alleen stapels |
 | TC-6.510 | Een companion met volle tassen weigert | automatisch | ✅ pass | 0229c98 | Packmule zegt op het portret en op het doelframe een keer "No room in my bags for that." en ik houd het eten | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
 | TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | automatisch | ✅ pass | 0229c98 | In het ruilvenster zegt Packmule dat er geen ruimte is en houd ik het eten; uit de extra tas komen de vijf stuks in het venster en bij Haversack | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |

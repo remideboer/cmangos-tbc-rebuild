@@ -11055,6 +11055,20 @@ cases:
       - "stacks that merge or are split keep their total number"
     automation: "SavedTogetherTest"
 
+  - id: TP-COMP-033
+    slice: 35
+    severity: P1
+    method: [junit]
+    fr: []
+    us: []
+    spec: [docs/features/give-to-companion.md]
+    preconditions: ["companion summoned", "CompanionPartyBar enabled"]
+    steps: ["Give", "Given;<bag>;<slot>;<count> from the server"]
+    expect:
+      - "the chat shows 'Traded [item] with <name>.' once, with x<count> for more than one"
+      - "nothing is shown when the companion refused"
+    automation: "CompanionGiftTest; CompanionPartyBarDropTest"
+
   - id: TP-COMP-UI-007
     slice: 35
     severity: P0

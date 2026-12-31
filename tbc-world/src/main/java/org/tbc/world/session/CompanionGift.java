@@ -1,6 +1,7 @@
 package org.tbc.world.session;
 
 import org.tbc.world.companion.Companion;
+import org.tbc.world.companion.CompanionPartyAddon;
 import org.tbc.world.companion.CompanionSpeech;
 import org.tbc.world.companion.CompanionUpgrades;
 import org.tbc.world.content.ItemStore;
@@ -43,13 +44,16 @@ public final class CompanionGift {
             return;
         }
         Player snap = companion.snapshot();
-        boolean taken = count > 0 && count < it.count
+        // Its own count goes down when it melts into the stacks of the companion.
+        int given = count > 0 && count < it.count ? count : it.count;
+        boolean taken = given < it.count
                 ? passPart(s, world, snap, it, count) : pass(world, owner, snap, it);
         if (!taken) {
             CompanionSpeech.say(owner, companion, NO_ROOM);
             return;
         }
         TradeHandler.saveTraders(world, owner, snap);
+        CompanionPartyAddon.pushGiven(s, bag, slot, given);
     }
 
     /** The whole stack. False, and nothing changed, when the companion has no room for all of it. */

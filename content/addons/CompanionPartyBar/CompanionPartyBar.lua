@@ -227,7 +227,26 @@ hooksecurefunc("PickupContainerItem", function()
     splitCount = nil
 end)
 
--- The item on the cursor goes to this companion at once. The server answers when it cannot take it.
+-- What was dropped, by its place as the server counts, until the server says that it has gone.
+local gifts = {}
+
+local function giftKey(bag, slot)
+    return bag .. ";" .. slot
+end
+
+-- "Given;<bag>;<slot>;<count>". The link of the client has the full name and the color, also "of the Bear".
+local function reportGift(message)
+    local _, _, bag, slot, count = string.find(message, "^Given;(%d+);(%d+);(%d+)$")
+    local gift = bag and gifts[giftKey(bag, slot)]
+    if not gift then
+        return
+    end
+    gifts[giftKey(bag, slot)] = nil
+    local amount = tonumber(count) > 1 and "x" .. count or ""
+    DEFAULT_CHAT_FRAME:AddMessage("Traded " .. gift.link .. amount .. " with " .. gift.name .. ".", 1, 1, 0)
+end
+
+-- The item on the cursor goes to this companion at once. The server answers, also when it cannot take it.
 local function giveCursorItem(row)
     local bag, slot = findCursorItem()
     if not bag or not row or not row.active then
@@ -238,6 +257,8 @@ local function giveCursorItem(row)
         count = splitCount
     end
     local serverBag, serverSlot = serverPlace(bag, slot)
+    local link = GetContainerItemLink(bag, slot)
+    gifts[giftKey(serverBag, serverSlot)] = link and { link = link, name = row.baseName or "your companion" } or nil
     send("Give;" .. row.index .. ";" .. serverBag .. ";" .. serverSlot .. ";" .. count)
     ClearCursor()
     return true
@@ -1341,6 +1362,8 @@ local function handleAddonMessage(message)
         handleTradeUi(message)
     elseif string.sub(message, 1, 10) == "TradeSlot;" then
         handleTradeSlot(message)
+    elseif string.sub(message, 1, 6) == "Given;" then
+        reportGift(message)
     elseif string.sub(message, 1, 10) == "TradeDone;" then
         -- "TradeDone;" is 10 chars — sub(1,9) never matched, so slots stayed filled after Accept.
         handleTradeDone(message)
