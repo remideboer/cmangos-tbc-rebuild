@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** docs/features/travel-pony.md: a mount for everyone from level 1, as the player sees it. */
 class TravelPonyTest extends NpcScriptFixture {
-    private static final int DONKEY = 60_002;
+    private static final int PONY = 60_002;
     private static final int MULE_WITHOUT_LOAD = 60_002;
     private static final int HORSE = 458;
     private static final int RIDING = 762;
@@ -39,25 +39,25 @@ class TravelPonyTest extends NpcScriptFixture {
     @Test
     void levelOneRidesWithoutTraining() {
         assertEquals(1, p.level);
-        assertTrue(book().contains(DONKEY));
+        assertTrue(book().contains(PONY));
         p.skills.learnSkill(RIDING, 75, 75, 0, true);
         p.skills.unlearnSkill(RIDING);
         assertEquals(0, p.skills.skillValue(RIDING));
         client.clear();
-        client.castSpell(world, DONKEY, 1, 0);
+        client.castSpell(world, PONY, 1, 0);
         run(2_800);
         assertFalse(p.mounted, "the cast bar is not full");
         run(400);
         assertEquals(MULE_WITHOUT_LOAD, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
         assertEquals(9.1f, lastFloat(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE), 0.01f);
-        assertTrue(p.hasAura(DONKEY), "an icon to click away");
+        assertTrue(p.hasAura(PONY), "an icon to click away");
 
         client.clear();
         client.handle(world, Opcodes.CMSG_CANCEL_MOUNT_AURA, new byte[0]);
         run(100);
         assertEquals(7f, lastFloat(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE), 0.01f);
         assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
-        assertFalse(p.hasAura(DONKEY));
+        assertFalse(p.hasAura(PONY));
     }
 
     /** TP-SL34-941: a trained horse stays the better mount, and takes the place of the pony. */
@@ -76,7 +76,7 @@ class TravelPonyTest extends NpcScriptFixture {
     /** TP-SL34-942: not in a fight, not in the water, not in a dungeon, and a step ends the cast. */
     @Test
     void theRulesOfEveryMountHold() {
-        client.castSpell(world, DONKEY, 1, 0);
+        client.castSpell(world, PONY, 1, 0);
         run(1_000);
         client.heartbeat(world, p.x + 1, p.y, p.z, p.o);
         run(4_000);
@@ -99,35 +99,35 @@ class TravelPonyTest extends NpcScriptFixture {
     /** TP-SL34-943: a character that has the pony loses it with the setting: book, bar and the ride itself. */
     @Test
     void withoutTheSettingItIsGone() {
-        p.actionButtons[BAR_SLOT] = DONKEY;
-        client.castSpell(world, DONKEY, 1, 0);
+        p.actionButtons[BAR_SLOT] = PONY;
+        client.castSpell(world, PONY, 1, 0);
         run(3_200);
         assertTrue(p.mounted);
         TravelPony.setEnabled(false);
         relog();
-        assertFalse(book().contains(DONKEY));
+        assertFalse(book().contains(PONY));
         assertEquals(0, p.actionButtons[BAR_SLOT]);
-        assertFalse(p.hasAura(DONKEY));
+        assertFalse(p.hasAura(PONY));
         assertFalse(p.mounted);
         client.clear();
-        client.castSpell(world, DONKEY, 1, 0);
+        client.castSpell(world, PONY, 1, 0);
         run(3_200);
         assertFalse(p.mounted, "also for a client that asks for it");
         assertTrue(p.skills.skillValue(RIDING) > 0, "ordinary riding stays as it was");
 
         TravelPony.setEnabled(true);
         relog();
-        assertTrue(book().contains(DONKEY));
-        assertEquals(1, p.spells.stream().filter(id -> id == DONKEY).count());
+        assertTrue(book().contains(PONY));
+        assertEquals(1, p.spells.stream().filter(id -> id == PONY).count());
     }
 
     /** TP-SL34-944: who logs out on the pony sits on it after the login, at the same speed. */
     @Test
     void theRideSurvivesALogin() {
-        client.castSpell(world, DONKEY, 1, 0);
+        client.castSpell(world, PONY, 1, 0);
         run(3_200);
         relog();
-        assertTrue(p.hasAura(DONKEY));
+        assertTrue(p.hasAura(PONY));
         assertTrue(p.mounted);
         assertEquals(MULE_WITHOUT_LOAD, p.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
         assertEquals(9.1f, p.runSpeed(), 0.01f);
@@ -136,12 +136,12 @@ class TravelPonyTest extends NpcScriptFixture {
     /** TP-SL34-945: standing or riding, no clock ends the ride, also not after a login. */
     @Test
     void timeAloneDoesNotEndTheRide() {
-        client.castSpell(world, DONKEY, 1, 0);
+        client.castSpell(world, PONY, 1, 0);
         run(3_200);
         client.clear();
         run(TEN_MINUTES);
         assertTrue(p.mounted);
-        assertTrue(p.hasAura(DONKEY));
+        assertTrue(p.hasAura(PONY));
         assertEquals(0, packets(Opcodes.SMSG_FORCE_RUN_SPEED_CHANGE).size(), "at the same speed");
         relog();
         run(TEN_MINUTES);
@@ -177,9 +177,9 @@ class TravelPonyTest extends NpcScriptFixture {
     private int refusal() {
         client.clear();
         p.cooldowns.clearIf(id -> true);
-        client.castSpell(world, DONKEY, 1, 0);
+        client.castSpell(world, PONY, 1, 0);
         WowBuffer b = new WowBuffer(client.payload(SpellEngine.opcodeCastResult()));
-        assertEquals(DONKEY, b.getU32());
+        assertEquals(PONY, b.getU32());
         return b.getU8();
     }
 
