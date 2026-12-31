@@ -13,16 +13,12 @@ import java.sql.SQLException;
 final class TaxiPersist {
     private TaxiPersist() {}
 
-    static void write(Connection c, Player p) throws SQLException {
+    static String text(Player p) {
         StringBuilder mask = new StringBuilder();
         for (int word : p.taxiMask) {
             mask.append(Integer.toUnsignedLong(word)).append(' ');
         }
-        try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET taximask = ? WHERE guid = ?")) {
-            ps.setString(1, mask.toString());
-            ps.setInt(2, Guid.low(p.guid));
-            ps.executeUpdate();
-        }
+        return mask.toString();
     }
 
     static void load(Connection c, Player p) throws SQLException {

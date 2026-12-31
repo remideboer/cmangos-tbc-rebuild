@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongSupplier;
+import java.util.stream.Collectors;
 import org.tbc.world.entity.Guid;
 import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Mail;
@@ -21,55 +22,44 @@ final class MailPersist {
     /** An item in the post belongs to nobody, so that saving the receiver leaves its row alone. */
     private static final int IN_THE_POST = 0;
 
+    private static final Upsert TEXT = Upsert.of("item_text", "id", "text");
+    private static final Upsert LETTER = Upsert.of("mail", "id", "messageType", "stationery", "mailTemplateId",
+            "sender", "receiver", "subject", "itemTextId", "has_items", "expire_time", "deliver_time", "money", "cod",
+            "checked");
+    private static final Upsert CONTENT = Upsert.of("mail_items", "mail_id", "item_guid", "item_template", "receiver");
+
     private MailPersist() {}
 
     static void write(Connection c, Mail m, SavedRows saved) throws Exception {
-        update(c, "DELETE FROM mail WHERE id = ?", m.id);
-        update(c, "DELETE FROM item_instance WHERE owner_guid = 0 AND guid IN "
-                + "(SELECT item_guid FROM mail_items WHERE mail_id = ?)", m.id);
-        update(c, "DELETE FROM mail_items WHERE mail_id = ?", m.id);
-        if (m.textId != 0) {
-            update(c, "DELETE FROM item_text WHERE id = ?", m.textId);
-        }
         if (m.state == Mail.MAIL_STATE_DELETED) {
+            empty(c, m, List.of());
+            update(c, "DELETE FROM mail WHERE id = ?", m.id);
+            if (m.textId != 0) {
+                update(c, "DELETE FROM item_text WHERE id = ?", m.textId);
+            }
             return;
         }
         if (m.textId != 0) {
-            try (PreparedStatement text = c.prepareStatement("INSERT INTO item_text (id, text) VALUES (?,?)")) {
-                text.setInt(1, m.textId);
-                text.setString(2, m.body);
-                text.executeUpdate();
-            }
+            TEXT.write(c, List.of(m.textId, m.body));
         }
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO mail (id,messageType,stationery,mailTemplateId,sender,receiver,subject,itemTextId,has_items,expire_time,deliver_time,money,cod,checked) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-        ins.setInt(1, m.id);
-        ins.setInt(2, m.messageType);
-        ins.setInt(3, m.stationery);
-        ins.setInt(4, m.templateId);
-        ins.setInt(5, m.sender);
-        ins.setInt(6, m.receiver);
-        ins.setString(7, m.subject);
-        ins.setInt(8, m.textId);
-        ins.setInt(9, m.items.isEmpty() ? 0 : 1);
-        ins.setLong(10, m.expireTime);
-        ins.setLong(11, m.deliverTime);
-        ins.setInt(12, m.money);
-        ins.setInt(13, m.cod);
-        ins.setInt(14, m.checked);
-        ins.executeUpdate();
+        LETTER.write(c, List.of(m.id, m.messageType, m.stationery, m.templateId, m.sender, m.receiver,
+                m.subject == null ? "" : m.subject, m.textId, m.items.isEmpty() ? 0 : 1, m.expireTime, m.deliverTime,
+                m.money, m.cod, m.checked));
+        empty(c, m, m.items);
         for (Item it : m.items) {
             saved.forgetItem(Guid.low(it.guid));
-            update(c, "DELETE FROM item_instance WHERE guid = ?", Guid.low(it.guid));
             InventoryPersist.writeItemInstance(c, IN_THE_POST, it);
-            PreparedStatement mi = c.prepareStatement(
-                    "INSERT INTO mail_items (mail_id, item_guid, item_template, receiver) VALUES (?,?,?,?)");
-            mi.setInt(1, m.id);
-            mi.setInt(2, Guid.low(it.guid));
-            mi.setInt(3, it.entry);
-            mi.setInt(4, m.receiver);
-            mi.executeUpdate();
+            CONTENT.write(c, List.of(m.id, Guid.low(it.guid), it.entry, m.receiver));
         }
+    }
+
+    /** What was taken out; an item that somebody has by now keeps its row. */
+    private static void empty(Connection c, Mail m, List<Item> kept) throws Exception {
+        String others = kept.isEmpty() ? "" : " AND item_guid NOT IN (" + kept.stream()
+                .map(it -> String.valueOf(Guid.low(it.guid))).collect(Collectors.joining(",")) + ")";
+        update(c, "DELETE FROM item_instance WHERE owner_guid = 0 AND guid IN "
+                + "(SELECT item_guid FROM mail_items WHERE mail_id = ?" + others + ")", m.id);
+        update(c, "DELETE FROM mail_items WHERE mail_id = ?" + others, m.id);
     }
 
     private static void update(Connection c, String sql, int id) throws Exception {

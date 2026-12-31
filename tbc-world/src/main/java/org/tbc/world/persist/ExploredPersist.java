@@ -15,22 +15,15 @@ final class ExploredPersist {
 
     private ExploredPersist() {}
 
-    /** After the characters row was written anew; without a discovery the default (NULL) is right. */
-    static void write(Connection c, Player p) throws SQLException {
+    /** Empty without a discovery. */
+    static String text(Player p) {
         StringBuilder zones = new StringBuilder();
         boolean any = false;
         for (int i = 0; i < Player.PLAYER_EXPLORED_ZONES_SIZE; i++) {
             any |= p.getInt(BASE + i) != 0;
             zones.append(Integer.toUnsignedLong(p.getInt(BASE + i))).append(' ');
         }
-        if (!any) {
-            return;
-        }
-        try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET exploredZones = ? WHERE guid = ?")) {
-            ps.setString(1, zones.toString());
-            ps.setInt(2, Guid.low(p.guid));
-            ps.executeUpdate();
-        }
+        return any ? zones.toString() : "";
     }
 
     static void load(Connection c, Player p) throws SQLException {

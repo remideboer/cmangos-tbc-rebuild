@@ -9,6 +9,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * character_pet: the pet of a hunter or a warlock. CMaNGOS Pet::SavePetToDB / LoadPetFromDB.
@@ -24,6 +25,11 @@ final class PetPersist {
     private static final int ACT_DISABLED = 0x81;
     /** Character numbers stay below this bit. */
     private static final int DEMON_SHIFT = 24;
+
+    private static final Upsert PETS = Upsert.of("character_pet", "id", "entry", "owner", "modelid", "CreatedBySpell",
+            "PetType", "level", "exp", "Reactstate", "loyaltypoints", "loyalty", "xpForNextLoyalty", "trainpoint",
+            "name", "renamed", "slot", "curhealth", "curmana", "curhappiness", "resettalents_cost",
+            "resettalents_time", "abdata", "teachspelldata", "savetime");
 
     /** What {@link SavedRows} remembers it by: both tables together. */
     private static final String PART = "character_pet";
@@ -64,7 +70,6 @@ final class PetPersist {
             return;
         }
         int owner = Guid.low(p.guid);
-        places(c, p);
         List<List<Object>> pets = new ArrayList<>();
         List<List<Object>> spells = new ArrayList<>();
         rows(p, owner, pets, spells);
@@ -73,12 +78,15 @@ final class PetPersist {
             saved.remember(owner, PART, now);
             return;
         }
+        // The spells are only of the pet, so they are written anew; the pets themselves stay the same rows.
         PreparedStatement forget = c.prepareStatement(
                 "DELETE FROM pet_spell WHERE guid = ? OR guid IN (SELECT id FROM character_pet WHERE owner = ?)");
         forget.setInt(1, owner);
         forget.setInt(2, owner);
         forget.executeUpdate();
-        PreparedStatement del = c.prepareStatement("DELETE FROM character_pet WHERE owner = ?");
+        String kept = pets.isEmpty() ? "" : " AND id NOT IN ("
+                + pets.stream().map(pet -> pet.get(0).toString()).collect(Collectors.joining(",")) + ")";
+        PreparedStatement del = c.prepareStatement("DELETE FROM character_pet WHERE owner = ?" + kept);
         del.setInt(1, owner);
         del.executeUpdate();
         insert(c, pets, spells);
@@ -106,18 +114,6 @@ final class PetPersist {
         }
     }
 
-    /** After the characters row was written anew; without a place in the stable the default (0) is right. */
-    private static void places(Connection c, Player p) throws Exception {
-        if (p.clazz != Player.CLASS_HUNTER || p.stableSlots == 0) {
-            return;
-        }
-        try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET stable_slots = ? WHERE guid = ?")) {
-            ps.setInt(1, p.stableSlots);
-            ps.setInt(2, Guid.low(p.guid));
-            ps.executeUpdate();
-        }
-    }
-
     /** Without the time of saving, which alone is no reason to write. */
     private static void add(List<List<Object>> pets, List<List<Object>> spells, int id, int owner, Pet pet, int slot) {
         pets.add(List.of(id, pet.entry, owner, 0, 0, pet.petType, Math.max(1, pet.level), pet.experience,
@@ -131,16 +127,12 @@ final class PetPersist {
     }
 
     private static void insert(Connection c, List<List<Object>> pets, List<List<Object>> spells) throws Exception {
-        PreparedStatement ins = c.prepareStatement(
-                "INSERT INTO character_pet (id, entry, owner, modelid, CreatedBySpell, PetType, level, exp, "
-                        + "Reactstate, loyaltypoints, loyalty, xpForNextLoyalty, trainpoint, name, renamed, slot, "
-                        + "curhealth, curmana, curhappiness, resettalents_cost, resettalents_time, "
-                        + "abdata, teachspelldata, savetime) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-        for (List<Object> pet : pets) {
-            fill(ins, pet);
-            ins.setLong(pet.size() + 1, System.currentTimeMillis() / 1000L);
-            ins.executeUpdate();
-        }
+        long now = System.currentTimeMillis() / 1000L;
+        PETS.write(c, pets.stream().map(pet -> {
+            List<Object> row = new ArrayList<>(pet);
+            row.add(now);
+            return row;
+        }).toList());
         if (spells.isEmpty()) {
             return;
         }

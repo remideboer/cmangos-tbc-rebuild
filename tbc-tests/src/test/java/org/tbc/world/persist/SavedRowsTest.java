@@ -58,11 +58,17 @@ class SavedRowsTest {
         full.close();
     }
 
-    private static DbPool database(String name) throws SQLException {
+    DbPool database(String name) throws Exception {
         DbPool pool = new DbPool("jdbc:h2:mem:" + name + "_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1", "sa", "", name);
         CharacterDb.create(pool);
+        OwnTables.CHARACTERS.update(pool);
         return pool;
+    }
+
+    /** Of a column that refers to a character or an item. */
+    String numberType() {
+        return "INT";
     }
 
     private static Player hunter(int guid) {
@@ -326,6 +332,109 @@ class SavedRowsTest {
 
         assertEquals(1, number("SELECT owner_guid FROM item_instance WHERE guid = 1"));
         assertEquals(dump(full), dump(lean));
+    }
+
+    /**
+     * TP-SL34-1244: a save changes the row of a character, an item or a letter and never replaces it. A row that
+     * belongs to it by a foreign key would go with the old one.
+     */
+    @Test
+    void saveShouldKeepTheRowsThatBelongToWhatIsSaved() throws Exception {
+        Player p = withTwoItems();
+        Mail letter = parcel(new Item(3, 25));
+        CharacterSaveWriter.Write everything = (c, rows) -> {
+            CharacterSavePersist.writeAll(c, p, new SavedRows());
+            MailPersist.write(c, letter, rows);
+        };
+        write(everything);
+        for (String parent : List.of("characters(guid)", "item_instance(guid)", "mail(id)", "character_pet(id)")) {
+            String child = "of_" + parent.substring(0, parent.indexOf('('));
+            tamper("CREATE TABLE " + child + " (id " + numberType() + " PRIMARY KEY, FOREIGN KEY (id) REFERENCES " + parent
+                    + " ON DELETE CASCADE)");
+            tamper("INSERT INTO " + child + " VALUES (1)");
+        }
+        p.money = 5;
+        p.pet.level = 11;
+        p.items.get(1).count = 3;
+        letter.money = 9;
+
+        write(everything);
+
+        assertEquals(5, number("SELECT money FROM characters"));
+        assertEquals(3, number("SELECT count FROM item_instance WHERE guid = 1"));
+        assertEquals(9, number("SELECT money FROM mail"));
+        assertEquals(11, number("SELECT level FROM character_pet"));
+        for (String child : List.of("of_characters", "of_item_instance", "of_mail", "of_character_pet")) {
+            assertEquals(1, number("SELECT COUNT(*) FROM " + child), child);
+        }
+        assertEquals(dump(full), dump(lean));
+    }
+
+    /** TP-SL34-1245: the last honor that is spent is gone after a restart too, now that the old row stays. */
+    @Test
+    void saveWhenSomethingBecomesZeroShouldWriteTheZero() throws Exception {
+        Player p = hunter(1);
+        p.honorPoints = 340;
+        p.talentResetCost = 10_000;
+        p.stableSlots = 2;
+        save(p);
+        assertEquals(340, number("SELECT totalHonorPoints FROM characters"));
+        p.honorPoints = 0;
+        p.talentResetCost = 0;
+        p.stableSlots = 0;
+
+        save(p);
+
+        assertEquals(0, number("SELECT totalHonorPoints + resettalents_cost + stable_slots FROM characters"));
+    }
+
+    /** TP-SL34-1247: two items that change places, a stack that is added to another, and one that is used up. */
+    @Test
+    void itemsWhenSwappedMergedOrUsedShouldBeSavedInTheirNewPlace() throws Exception {
+        Player p = withTwoItems();
+        Item arrows = new Item(3, 2512);
+        arrows.slot = 25;
+        p.items.put(3, arrows);
+        save(p);
+        p.items.get(1).slot = 24;
+        p.items.get(2).slot = 23;
+        save(p);
+        assertEquals(24, number("SELECT slot FROM character_inventory WHERE item = 1"));
+        assertEquals(23, number("SELECT slot FROM character_inventory WHERE item = 2"));
+        assertEquals(dump(full), dump(lean));
+
+        p.items.remove(3);
+        p.items.get(1).count = 4;
+        save(p);
+
+        assertEquals(4, number("SELECT count FROM item_instance WHERE guid = 1"));
+        assertEquals(2, number("SELECT COUNT(*) FROM item_instance"));
+        assertEquals(dump(full), dump(lean));
+    }
+
+    /** TP-SL34-1248: a save that breaks off halfway leaves everything of before, in all tables. */
+    @Test
+    void saveWhenItBreaksOffShouldLeaveEverythingOfBefore() throws Exception {
+        Player p = withTwoItems();
+        p.money = 100;
+        save(p);
+        CharacterStore store = new CharacterStore(lean);
+        List<String> before = dump(lean);
+        p.money = 5;
+        p.level = 11;
+        p.pet.level = 11;
+        p.items.get(1).slot = 30;
+        p.items.remove(2);
+        p.spells.clear();
+        tamper("ALTER TABLE mail RENAME TO mail_away");
+
+        store.together(() -> {
+            store.save(p);
+            store.storeMail(parcel(new Item(3, 25)));
+        });
+        store.flushSaves();
+
+        assertEquals(before, dump(lean));
     }
 
     private static Mail parcel(Item it) {

@@ -27,16 +27,17 @@ import java.util.concurrent.ConcurrentHashMap;
 final class SavedRows {
     /**
      * A table with a {@code guid} column of the character. {@code keys} of the columns, the first ones, tell its rows
-     * apart; with 0 the rows of a character are always replaced together.
+     * apart; with 0 a character has one row.
      */
     record Table(String name, int keys, List<String> columns) {
         static Table of(String name, int keys, String... columns) {
             return new Table(name, keys, List.of(columns));
         }
 
-        String insert() {
-            return "INSERT INTO " + name + " (guid," + String.join(",", columns) + ") VALUES (?"
-                    + ",?".repeat(columns.size()) + ")";
+        Upsert upsert() {
+            List<String> all = new ArrayList<>(List.of("guid"));
+            all.addAll(columns);
+            return new Upsert(name, all);
         }
 
         String delete() {
@@ -94,31 +95,25 @@ final class SavedRows {
     /** Makes the rows of this character in {@code table} equal to {@code rows} (values in the order of the columns). */
     void write(Connection c, Table table, int guid, List<List<Object>> rows) throws SQLException {
         Object before = take(guid, table.name());
-        if (table.keys() == 0) {
-            if (!rows.equals(before)) {
-                delete(c, table.name(), guid);
-                insert(c, table, guid, rows);
-            }
-            remember(guid, table.name(), rows);
-            return;
-        }
         Map<List<Object>, List<Object>> now = new LinkedHashMap<>();
         for (List<Object> row : rows) {
             now.put(row.subList(0, table.keys()), row);
         }
         if (before == null) {
-            delete(c, table.name(), guid);
-            insert(c, table, guid, now.values());
+            if (table.keys() > 0) {
+                delete(c, table.name(), guid);
+            }
+            put(c, table, guid, now.values());
         } else {
             Map<?, ?> old = (Map<?, ?>) before;
             List<List<Object>> gone = new ArrayList<>();
             for (Map.Entry<?, ?> e : old.entrySet()) {
-                if (!e.getValue().equals(now.get(e.getKey()))) {
+                if (!now.containsKey(e.getKey())) {
                     gone.add(List.copyOf((List<?>) e.getKey()));
                 }
             }
-            batch(c, table.delete(), guid, gone);
-            insert(c, table, guid, now.values().stream()
+            remove(c, table, guid, gone);
+            put(c, table, guid, now.values().stream()
                     .filter(row -> !row.equals(old.get(row.subList(0, table.keys())))).toList());
         }
         remember(guid, table.name(), now);
@@ -131,20 +126,24 @@ final class SavedRows {
         }
     }
 
-    private static void insert(Connection c, Table table, int guid, Collection<List<Object>> rows) throws SQLException {
-        batch(c, table.insert(), guid, rows);
+    private static void put(Connection c, Table table, int guid, Collection<List<Object>> rows) throws SQLException {
+        table.upsert().write(c, rows.stream().map(row -> {
+            List<Object> whole = new ArrayList<>(row.size() + 1);
+            whole.add(guid);
+            whole.addAll(row);
+            return whole;
+        }).toList());
     }
 
-    /** {@code guid} is the first parameter of every row. */
-    private static void batch(Connection c, String sql, int guid, Collection<List<Object>> rows) throws SQLException {
-        if (rows.isEmpty()) {
+    private static void remove(Connection c, Table table, int guid, List<List<Object>> keys) throws SQLException {
+        if (keys.isEmpty()) {
             return;
         }
-        try (PreparedStatement ps = c.prepareStatement(sql)) {
-            for (List<Object> row : rows) {
+        try (PreparedStatement ps = c.prepareStatement(table.delete())) {
+            for (List<Object> key : keys) {
                 ps.setInt(1, guid);
-                for (int i = 0; i < row.size(); i++) {
-                    ps.setObject(i + 2, row.get(i));
+                for (int i = 0; i < key.size(); i++) {
+                    ps.setObject(i + 2, key.get(i));
                 }
                 ps.addBatch();
             }

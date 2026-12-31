@@ -30,6 +30,9 @@ public final class AuctionPersist implements AuctionRegistry.Store {
     private static final Logger log = LoggerFactory.getLogger(AuctionPersist.class);
     private static final int FOR_SALE = 0;
     private static final long SECOND_MS = 1000;
+    private static final Upsert LISTING = Upsert.of("auction", "id", "houseid", "itemguid", "item_template",
+            "item_count", "item_randompropertyid", "itemowner", "buyoutprice", "time", "buyguid", "lastbid", "startbid",
+            "deposit");
 
     private final CharacterSaveWriter writer;
 
@@ -104,28 +107,11 @@ public final class AuctionPersist implements AuctionRegistry.Store {
 
     private static void write(Connection c, Auction a, Item copy, SavedRows saved) throws Exception {
         int item = Guid.low(a.itemGuid());
-        update(c, "DELETE FROM auction WHERE id = ?", a.id());
         saved.forgetItem(item);
-        update(c, "DELETE FROM item_instance WHERE guid = ?", item);
         InventoryPersist.writeItemInstance(c, FOR_SALE, copy);
-        try (PreparedStatement ps = c.prepareStatement("INSERT INTO auction (id, houseid, itemguid, item_template, "
-                + "item_count, item_randompropertyid, itemowner, buyoutprice, time, buyguid, lastbid, startbid, "
-                + "deposit) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
-            ps.setInt(1, a.id());
-            ps.setInt(2, a.house());
-            ps.setInt(3, item);
-            ps.setInt(4, a.itemEntry());
-            ps.setInt(5, copy.count);
-            ps.setInt(6, copy.randomProperty);
-            ps.setInt(7, Guid.low(a.owner()));
-            ps.setInt(8, a.buyout());
-            ps.setLong(9, a.expiresMs() / SECOND_MS);
-            ps.setInt(10, Guid.low(a.bidder()));
-            ps.setInt(11, a.currentBid());
-            ps.setInt(12, a.startBid());
-            ps.setInt(13, a.deposit());
-            ps.executeUpdate();
-        }
+        LISTING.write(c, List.of(a.id(), a.house(), item, a.itemEntry(), copy.count, copy.randomProperty,
+                Guid.low(a.owner()), a.buyout(), a.expiresMs() / SECOND_MS, Guid.low(a.bidder()), a.currentBid(),
+                a.startBid(), a.deposit()));
     }
 
     /** Only the listing: its item is in the post by now. */

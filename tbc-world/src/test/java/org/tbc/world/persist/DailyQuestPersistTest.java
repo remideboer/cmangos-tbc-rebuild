@@ -60,14 +60,11 @@ class DailyQuestPersistTest {
     }
 
     @Test
-    void honorStays() throws Exception {
+    void honorComesBackAtLogin() throws Exception {
         try (Connection c = database(); Statement st = c.createStatement()) {
             st.execute("CREATE TABLE characters (guid INT PRIMARY KEY, totalHonorPoints INT DEFAULT 0 NOT NULL)");
             st.execute("INSERT INTO characters (guid) VALUES (12)");
-            Player p = player();
-            HonorPersist.write(c, p);
-            p.honorPoints = 340;
-            HonorPersist.write(c, p);
+            st.execute("UPDATE characters SET totalHonorPoints = 340");
             Player again = player();
             HonorPersist.load(c, again);
             assertEquals(340, again.honorPoints);

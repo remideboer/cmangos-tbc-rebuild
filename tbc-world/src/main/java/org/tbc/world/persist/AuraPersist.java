@@ -30,14 +30,14 @@ final class AuraPersist {
     private static final int AMOUNTS_KEPT = 0x80;
 
     private static final SavedRows.Table AURAS =
-            SavedRows.Table.of("character_aura", 0, "caster_guid", "item_guid", "spell", "stackcount", "remaincharges",
+            SavedRows.Table.of("character_aura", 3, "caster_guid", "item_guid", "spell", "stackcount", "remaincharges",
                     "basepoints0", "basepoints1", "basepoints2", "periodictime0", "periodictime1", "periodictime2",
                     "maxduration", "remaintime", "effIndexMask");
 
     private AuraPersist() {
     }
     /**
-     * Player::_SaveAuras — DELETE-all then INSERT, also here: the time left differs every save. Skip passive Battle Stance 2457 and expired
+     * Player::_SaveAuras. Skip passive Battle Stance 2457 and expired
      * timed holders. remaintime/maxduration are milliseconds; permanent uses remaintime −1.
      */
     static void write(Connection c, Player p, SavedRows saved) throws Exception {

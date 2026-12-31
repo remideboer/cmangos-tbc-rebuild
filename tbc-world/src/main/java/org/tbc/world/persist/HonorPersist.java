@@ -13,18 +13,6 @@ import org.tbc.world.net.wow8606.UpdateFields;
 final class HonorPersist {
     private HonorPersist() {}
 
-    /** After the characters row was written anew; without honor the default (0) is right. */
-    static void write(Connection c, Player p) throws SQLException {
-        if (p.honorPoints == 0) {
-            return;
-        }
-        try (PreparedStatement ps = c.prepareStatement("UPDATE characters SET totalHonorPoints = ? WHERE guid = ?")) {
-            ps.setInt(1, p.honorPoints);
-            ps.setInt(2, Guid.low(p.guid));
-            ps.executeUpdate();
-        }
-    }
-
     static void load(Connection c, Player p) throws SQLException {
         try (PreparedStatement ps = c.prepareStatement("SELECT totalHonorPoints FROM characters WHERE guid = ?")) {
             ps.setInt(1, Guid.low(p.guid));

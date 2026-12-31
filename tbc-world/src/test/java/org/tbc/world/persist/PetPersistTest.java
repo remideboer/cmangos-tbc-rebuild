@@ -171,11 +171,13 @@ class PetPersistTest {
         out.unlearnCost = 5_000;
         out.unlearnSec = 1_700_000_000L;
         out.happiness = 400_000;
-        p.stableSlots = 2;
         p.stabled[1] = pet(owner(9, Player.CLASS_HUNTER), TIGER + 1, Pet.HUNTER_PET);
         p.stabled[1].learnSpell(FIREBOLT);
         PetPersist.write(db, p, new SavedRows());
         PetPersist.write(db, p, new SavedRows());
+        try (Statement st = db.createStatement()) {
+            st.execute("UPDATE characters SET stable_slots = 2 WHERE guid = 7"); // CharacterWritePersist does this
+        }
         Player again = owner(7, Player.CLASS_HUNTER);
         PetPersist.load(db, again);
         assertEquals(TIGER, again.pet.entry);
