@@ -44,7 +44,7 @@ $friend = 'Outrider'
         $inside = (Held 'place' $again.From).F.inside -eq 1 -and (Held 'place' $again.To).F.inside -eq 1
         $new = @(Spans 'buffs' 'Travel Pony' | Where-Object { $_.From -gt $again.From -and $_.From -le $again.To })
         $said = First @(Lines 'error' | Where-Object { $_.At -ge $again.From -and $_.At -le $again.To })
-        Check '6.524: indoors Travel Pony is refused' $(if ($inside) { [bool] ($said -and $said.Text -match 'outside|outdoors' -and !$new.Count) }) $(if ($new.Count) { 'on the pony' } elseif ($said) { $said.Text } else { 'no message' })
+        Check '6.524: indoors Travel Pony is refused' $(if ($inside) { [bool] ($said -and $said.Text -match "outside|outdoors|can't mount here" -and !$new.Count) }) $(if ($new.Count) { 'on the pony' } elseif ($said) { $said.Text } else { 'no message' })
         if (!$out) { return }
         $open = (Held 'place' $out.To).F.inside -eq 0
         Check '6.523: outside the player stays on foot' $(if ($open -and $rode -and !$new.Count) { (Held 'place' $out.To).F.rides -eq 0 -and !@(Spans 'buffs' 'Travel Pony' | Where-Object From -gt $out.From).Count }) (Held 'place' $out.To).Text

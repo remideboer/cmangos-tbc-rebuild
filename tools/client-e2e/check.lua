@@ -912,6 +912,16 @@ do
     assert(not ClientE2E_Quest() and has("pressed|what=QuestFrameCompleteButton;done=0;why=grey") and #pressed == 1)
     frames.QuestFrameCompleteButton.grey = false
     assert(ClientE2E_Quest() and pressed[2] == "QuestFrameCompleteButton")
+    -- With more than one reward the client asks for a choice first.
+    local choices, before = 1, #pressed
+    function GetNumQuestChoices() return choices end
+    frames.QuestFrameCompleteButton.shown = false
+    widget("QuestFrameCompleteQuestButton", "Complete Quest"); widget("QuestRewardItem1", "Boar Belt")
+    assert(ClientE2E_Quest() and #pressed == before + 1 and pressed[before + 1] == "QuestFrameCompleteQuestButton")
+    choices = 2
+    assert(ClientE2E_Quest() and pressed[before + 2] == "QuestRewardItem1" and pressed[before + 3] == "QuestFrameCompleteQuestButton")
+    while #pressed > before do table.remove(pressed) end
+    frames.QuestFrameCompleteQuestButton.shown = false; frames.QuestRewardItem1.shown = false; frames.QuestFrameCompleteButton.shown = true
     -- The level that the server puts before a title is no part of it; other brackets are.
     frames.GossipTitleButton1.text = "|cff000000[5] The Barber's Riddle|r"
     assert(ClientE2E_Choose("The Barber") and not ClientE2E_Choose("Barber") and #pressed == 3)

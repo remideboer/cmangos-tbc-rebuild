@@ -22,6 +22,7 @@ $quest = 'The Boar Hunter'
     Problem = {
         $load = Step 'load'
         if ($load -and (Held 'quests' $load.To).F.log -notmatch 'The Boar Hunter \[open\][^&]*Roasted Boar Meat: 0/4') { "the quest does not begin at 0/4: $((Held 'quests' $load.To).F.log)" }
+        elseif (Lines 'error' 'choose a reward') { 'the script chose no reward' }
     }
     Judge = {
         $last = Step 'seen 4'

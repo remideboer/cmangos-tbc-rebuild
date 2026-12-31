@@ -3362,7 +3362,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     Scenario: Binnen kan ik niet opstijgen
       Gegeven "Donkeyrider" op tester23 staat in de Inn van Goldshire
       Als ik op Travel Pony klik
-      Dan meldt het spel dat dit alleen buiten kan
+      Dan meldt het spel "You can't mount here."
 
     @TC-6.525 @auto
     Scenario: In een stad onder een dak blijf ik zitten
@@ -3449,3 +3449,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En wacht er nog een brief
       Als ik daarna met Satchel zelf inlog
       Dan draagt die het borstharnas en heeft die zijn eigen geld, tassen, knoppen en questlog
+
+  Regel: Een companion helpt en is op te roepen tijdens een gevecht
+
+    @TC-6.539 @handmatig @companion
+    Scenario: Een companion helpt tegen iedere aanvaller die hij kan bereiken
+      Gegeven ik zwem met een companion en twee vijanden vallen mij aan
+      En de companion kan de ene vijand niet bereiken en de andere wel
+      Dan slaat de companion de vijand die hij kan bereiken
+
+    @TC-6.540 @handmatig @companion
+    Scenario: Een companion oproepen in een gevecht geeft geen foutmelding
+      Gegeven ik vecht en er is geen companion opgeroepen
+      Als ik een companion oproep
+      Dan staat "Interface action failed because of an AddOn" niet in de chat
+      En is na het gevecht het gewone venster van een pet verborgen

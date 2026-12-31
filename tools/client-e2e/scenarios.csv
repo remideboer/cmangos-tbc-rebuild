@@ -397,10 +397,11 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.510;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;Before 6.511 and 6.509. Needs the new add-on CompanionPartyBar;Packmule
 6.511;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;130;;;;;;After 6.510. Needs the new add-on CompanionPartyBar;Packmule/Haversack
 6.509;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;After 6.511. Needs the new add-on CompanionPartyBar;Haversack
-6.532;3;Gleaner;;Kobold Vermin/Kobold Worker;12;12;none;60;170;;;;;;The companion kills four within 15 yards;Hauler
+6.532;3;Gleaner;;Kobold Vermin/Kobold Worker;12;12;none;60;170;;;;;;They come by themselves and fall beside the player;Hauler
 6.533;1;Chandler;;;;;none;1;170;;;;;;Also judges 6.535 and 6.534. Once after a start of the world. Needs the new add-on CompanionPartyBar;Candlemaid/Waxwright;William Pestle SMSG_GOSSIP_MESSAGE
 6.536;4;Flenser;0 -9607 530;Mangy Wolf;25;12;none;60;210;;;;;yes;;Hauler
 6.537;2;Roaster;;;;;none;1;150;;;;;;Once after a start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
+6.537-reward;;Roaster;;;;;none;1;60;;;;;;After a 6.537 that stopped before the reward, in the same start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
 6.538;11;Hoarder;;;;;none;1;150;;;;;;Before 6.538-relog. Once after a start of the world;Satchel;Auctioneer Chilton MSG_AUCTION_HELLO
 6.538-relog;12;Hoarder;;;;;none;1;75;;;;;;Right after 6.538;Satchel
 6.538-companion;13;Satchel;;;;;none;1;50;;;;;;Right after 6.538-relog

@@ -217,8 +217,10 @@ function ClientE2E_Press(...)
     return told((...), "not there")
 end
 
--- Accept, Continue or Complete Quest, whichever the quest window has.
+-- Accept, Continue or Complete Quest, whichever the quest window has. Of several rewards it takes the first.
 function ClientE2E_Quest()
+    local reward = visible("QuestFrameCompleteQuestButton") and GetNumQuestChoices() > 1 and visible("QuestRewardItem1")
+    if reward then press(reward, "QuestRewardItem1") end
     return ClientE2E_Press("QuestFrameAcceptButton", "QuestFrameCompleteButton", "QuestFrameCompleteQuestButton")
 end
 

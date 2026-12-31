@@ -4201,6 +4201,7 @@ Expect 'INCONCLUSIVE' (Verdict $good -packets (& $say 0 0)) 'the companion had n
 Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
 ExpectFail '6.524' (Verdict ((Without $good '29.00*') + '31.90|buffs|names=Travel Pony' + '34.00|buffs|names=') -packets (& $say)) 'a pony indoors'
 ExpectFail '6.524' (Verdict (Without $good '29.00*') -packets (& $say)) 'nothing is said'
+Expect 'PASS' (Verdict ($good -replace 'Can only use outside', "You can't mount here.") -packets (& $say)) 'the words of the client for a mount'
 ExpectFail '6.524' (Verdict ($good -replace 'Can only use outside', 'Another action is in progress') -packets (& $say)) 'another refusal'
 ExpectFail 'stays on foot' (Verdict ($good + '37.00|place|inside=0;swims=0;rides=1' + '37.00|buffs|names=Travel Pony') -packets (& $say)) 'on the pony again by itself'
 ExpectSetup 'indoors' (Verdict ((Without $good '*inside=1*')) -packets (& $say)) 'missed the porch'
@@ -4241,23 +4242,26 @@ ExpectFail 'does not eat' (Verdict ($good + '27.00|petbuffs|names=Strength/Food'
 ExpectFail 'does not eat' (Verdict ($good + '37.00|petbuffs|names=Strength/Well Fed')) 'it has eaten in the water'
 ExpectFail 'drinks its elixir' (Verdict ($good -replace 'names=Strength$', 'names=Devotion Aura')) 'it forgets the elixir too'
 ExpectFail 'On land it eats' (Verdict ((Without (Without (Without $good '50.*') '5?.*') '*|meal') + (Late 'meal' 47.8 67.8) + '67.90|done|hits=0')) 'it stays hungry'
+ExpectSetup 'a murloc attacked' (Verdict ($good + '5.00|combat|on=1')) 'a fight all the time'
+Expect 'PASS' (Verdict ($good + '5.00|combat|on=1' + '12.00|combat|on=0')) 'a fight that was over in time'
 ExpectSetup 'did not swim' (Verdict (Without $good '*swims=1*')) 'the lake was not reached'
 ExpectSetup 'stay in deep water' (Verdict ($good + '30.00|place|inside=0;swims=0;rides=0')) 'stood up halfway'
 ExpectSetup 'back on land' (Verdict (Without $good '45.00*')) 'still in the lake'
 
 $test = '6.532'
 $kill = { param([int] $n, [int] $at, [string] $who = 'Gleaner', [int] $copper = 3, [int] $purse = 0)
-    (Met "select $n" $at ($at + 1)); (Met "kill $n" ($at + 1.1) ($at + 5)); "$($at + 7)|chat|$who loots $copper copper."; if ($purse) { "$($at + 7)|money|copper=$purse" }; (Met "looted $n" ($at + 5.1) ($at + 11.6)) }
+    "$($at + 5)|death|Kobold Vermin"; "$($at + 7)|chat|$who loots $copper copper."; if ($purse) { "$($at + 7)|money|copper=$purse" } }
 $begin = @('0.00|ready|Gleaner', '0.10|money|copper=100') + (Met 'load' 0.1 14.1) + '15.00|chat|Companion summoned: Hauler (level 20).' + (Met 'summon' 14.2 15)
-$good = $begin + (& $kill 1 20 'Gleaner' 3 103) + '27.10|chat|Gleaner loots Red Apple.' + (& $kill 2 40 'Gleaner' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Gleaner' 4 110) + '92.00|done|hits=0'
+$end = (Met 'kills' 15.1 85) + (Met 'looted' 85.1 91.9) + '92.00|done|hits=0'
+$good = $begin + (& $kill 1 20 'Gleaner' 3 103) + '27.10|chat|Gleaner loots Red Apple.' + (& $kill 2 40 'Gleaner' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Gleaner' 4 110) + $end
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict (Without (Without $good '87|chat*') '87|money*')) 'one corpse lay too far away'
-ExpectFail 'companion loots nothing' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 103) + (& $kill 2 40 'Hauler' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Hauler' 4 110) + '92.00|done|hits=0')) 'by turns'
-ExpectFail 'money of every corpse' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 103) + (& $kill 2 40 'Hauler' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Hauler' 4 110) + '92.00|done|hits=0')) 'the money by turns'
+ExpectFail 'companion loots nothing' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 103) + (& $kill 2 40 'Hauler' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Hauler' 4 110) + $end)) 'by turns'
+ExpectFail 'money of every corpse' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 103) + (& $kill 2 40 'Hauler' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Hauler' 4 110) + $end)) 'the money by turns'
 ExpectFail 'companion loots nothing' (Verdict ($good + '47.20|chat|Hauler loots Red Apple.')) 'an item for the companion'
 ExpectFail 'in the purse' (Verdict (Without $good '87|money*')) 'told, and not there'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without (Without $good '*|chat|Gleaner*') '?7|money*') '??|money*')) 'every corpse too far away'
-ExpectSetup 'kobold number 2' (Verdict ($begin + (& $kill 1 20) + '60.00|setup|no kobold number 2' + '60.00|done|hits=0')) 'no second one'
+ExpectSetup 'fewer than four' (Verdict ($begin + (& $kill 1 20) + '90.00|setup|fewer than four kobolds died' + '90.00|done|hits=0')) 'no second one'
 
 $test = '6.533'
 $five = '0.10|quests|log=Kobold Candles [open] Large Candle: 5/8'; $seven = '32.00|quests|log=Kobold Candles [open] Large Candle: 7/8'; $eight = '26.50|quests|log=Kobold Candles [done] Large Candle: 8/8'
@@ -4295,6 +4299,7 @@ ExpectFail 'opens the window' (Verdict ($good + '39.00|error|Creature is not ski
 ExpectFail 'opens the window' (Verdict ($good + '39.00|error|You must loot the creature first.' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the client says to loot first'
 ExpectFail 'goes to the bags' (Verdict (Without ($good + $skin) '41.10*')) 'an empty hand'
 ExpectSetup 'nothing was looted' (Verdict (Without ($good + $skin) '34.00*')) 'an empty wolf'
+ExpectSetup 'asked for a target' (Verdict ($good + '37.50|choose|1' + '42.50|cast|failed;spell=Skinning' + '42.50|choose|0' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the client had let go of the corpse'
 ExpectSetup 'another wolf' (Verdict ($good + '36.00|enemy|health=100;dead=0' + $skin)) 'the companion killed another one'
 ExpectSetup 'too far away to skin' (Verdict ($good + '39.00|error|Out of range.' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the wolf fell elsewhere'
 
@@ -4313,7 +4318,16 @@ ExpectFail 'says 4/4' (Verdict (Without $good '40.10|quests*')) 'the log stays a
 ExpectFail 'takes the quest' (Verdict ($begin + $cook + (Met 'npc' 41.7 42) + '44.00|window|name=progress;by=Talin Keeneye;text=The Boar Hunter' + (Met 'talk' 42.1 44.1) + '45.00|pressed|what=QuestFrameCompleteButton;done=0;why=grey' + (Late 'reward' 44.2 56.2) + '56.30|done|hits=0')) 'the button stays grey'
 ExpectFail 'leaves the quest log' (Verdict (Without $good '46.00|quests*')) 'nothing happens after the last button'
 ExpectFail 'four meals' (Verdict (Without $good '46.00|bag*')) 'he takes nothing'
+ExpectSetup 'chose no reward' (Verdict ((Without $good '46.00*') + '45.30|error|You must choose a reward.')) 'two rewards'
 ExpectSetup 'begin at 0/4' (Verdict ($good -replace '0/4', '2/4')) 'cooked before'
+
+$test = '6.537-reward'
+$good = @('0.00|ready|Roaster', '0.10|quests|log=The Boar Hunter [done] Roasted Boar Meat: 4/4', '0.10|bag|i2681=4;i769=1;i2934=4') + (Met 'load' 0.1 14.1) + $(foreach ($s in 'npc', 'talk', 'reward') { Met $s 15 16 }) + '17.00|quests|log=' + '17.00|bag|i2681=0;i769=1;i2934=0' + (Met 'done' 16.1 20.1) + '20.20|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'leaves the quest log' (Verdict (Without $good '17.00|quests*')) 'nothing happens after the last button'
+ExpectFail 'four meals' (Verdict (Without $good '17.00|bag*')) 'he takes nothing'
+ExpectSetup 'not complete' (Verdict ($good -replace '\[done\] Roasted Boar Meat: 4', '[open] Roasted Boar Meat: 3')) 'cooked too little'
+ExpectSetup 'chose no reward' (Verdict ((Without $good '17.00*') + '16.50|error|You must choose a reward.')) 'two rewards'
 
 $test = '6.538'
 $gear = '2379x1'

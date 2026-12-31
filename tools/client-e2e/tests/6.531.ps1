@@ -8,7 +8,7 @@ $friend = 'Picnicker'
     Patience = 30
     Casts = $false
     Helpers = @{ F2 = "/say .companion summon $friend" }
-    Watch = @{ chat = $true; pet = $true; petBuffs = $true; place = $true; position = $true }
+    Watch = @{ chat = $true; log = $true; ally = 'pet'; pet = $true; petBuffs = $true; place = $true; position = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 16; seconds = 19 } }
         # The lake is deep from eight yards on.
@@ -23,7 +23,8 @@ $friend = 'Picnicker'
     NotProven = 'That it sits down to eat; see the pictures', 'A meal that is going on when it walks into the water'
     Problem = {
         $float = Step 'float'; $meal = Step 'meal'
-        if ($float -and @(Lines 'place' | Where-Object { $_.At -gt $float.From -and $_.At -lt $float.To }).Count) { 'the character did not stay in deep water' }
+        if ($float -and (Held 'combat' $float.To).F.on -eq 1 -or $meal -and (Held 'combat' $meal.To).F.on -eq 1) { 'a murloc attacked: in a fight nobody takes an elixir or eats' }
+        elseif ($float -and @(Lines 'place' | Where-Object { $_.At -gt $float.From -and $_.At -lt $float.To }).Count) { 'the character did not stay in deep water' }
         elseif ($float -and (Held 'place' $float.From).F.swims -ne 1) { 'the character did not swim' }
         elseif ($meal -and (Held 'place' $meal.From).F.swims -ne 0) { 'the character did not come back on land' }
     }

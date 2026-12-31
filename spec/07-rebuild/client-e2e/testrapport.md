@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 434 | 291 | 1 | 1 | 1 | 140 |
-| Scarlet Monastery als eigen dungeon | 16 | 11 | 0 | 1 | 1 | 3 |
-| **Totaal** | 633 | 426 | 1 | 2 | 4 | 200 |
+| Overig werk zonder eigen testpersonage | 436 | 302 | 2 | 0 | 4 | 128 |
+| Scarlet Monastery als eigen dungeon | 16 | 12 | 0 | 0 | 1 | 3 |
+| **Totaal** | 635 | 438 | 2 | 0 | 7 | 188 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -987,7 +987,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ✅ pass | c9e0407 | Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg |  |
 | TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ✅ pass | c9e0407 | Ferocious Bite doet 2736 en brengt de energie van 95 naar 0 |  |
 | TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | automatisch | ✅ pass | 45fbb0e | Flash of Light geneest gemiddeld 485 zonder en 563 met Blessing of Light | Ik verwachtte eerst 100 of meer; CMaNGOS telt 185 maal 1,5/3,5 = 79. Dezelfde opname opnieuw beoordeeld |
-| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | automatisch | ❌ fail | 53aa4af | Zandalarian Hero Charm geeft geen lading: negen keer "You do not have the required proficiency for that item." | D-111 |
+| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | automatisch | ✅ pass | 1a99e98b | Zandalarian Hero Charm geeft twaalf ladingen en elke Scorch kost er één; Six Demon Bag gooit een Frostbolt | D-111 bevestigd in de client |
 | TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ✅ pass | c9e0407 | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ✅ pass | 39c59e2 | De piraat sterft en het venster met reputatie toont de nieuwe standen |  |
@@ -1223,12 +1223,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.430 | Op level 1 op een pony rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
+| TC-6.430 | Op level 1 op een pony rijden | automatisch | ✅ pass | 1a99e98b | Travel Pony is 30 procent sneller: 7,1, 9,4 en weer 7,1 yards per seconde | Met de nieuwe clientpatch |
 | TC-6.527 | De pony is een klein bruin paard | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
 | TC-6.432 | De pony uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.451 | De pony blijft tot ik zelf afstijg | automatisch | ✅ pass | eb8a8af | 241 seconden op de ezel, stilstaand en rijdend, 9,3 yards per seconde; /dismount haalt hem weg |  |
-| TC-6.452 | Een companion rijdt mee | automatisch | ✅ pass | eb8a8af | De companion zit op dezelfde ezel en blijft binnen 6 yards bij 9,4 yards per seconde; na /dismount lopen beiden |  |
+| TC-6.452 | Een companion rijdt mee | automatisch | ✅ pass | 1a99e98b | De companion zit op dezelfde pony en blijft binnen 8,1 yards bij 9,3 yards per seconde | Met de nieuwe clientpatch |
 | TC-6.453 | Een companion vecht te voet | automatisch | ✅ pass | eb8a8af | De companion stapt af om te vechten, slaat tien keer en rijdt daarna weer; de eigenaar blijft op de ezel |  |
 | TC-6.454 | Companions zijn mee na een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.455 | Uitloggen tijdens een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1260,7 +1260,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ✅ pass | 0229c98 | 4,6 yards per seconde lopend, 7,2 in het gevecht en daarna weer 4,6 |  |
+| TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ✅ pass | 1a99e98b | In het gevecht 7,2 yards per seconde, daarna weer 4,6 | Met de verbeterde startplek |
 | TC-6.498 | Het vinkje in het spel | automatisch | ✅ pass | 53aa4af | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde |  |
 | TC-6.499 | Het vinkje in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1268,7 +1268,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.529 | Een trinket werkt ook als iedereen alles mag dragen | automatisch | ⬜ niet uitgevoerd |  |  | D-111: hersteld in `2bef85ab` |
+| TC-6.529 | Een trinket werkt ook als iedereen alles mag dragen | automatisch | ✅ pass | 1a99e98b | Een mage met FreeEquipment.Enable = 1 gebruikt beide trinkets |  |
 | TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ✅ pass | 53aa4af | Het rennen ziet er goed uit, bij het eigen personage en bij de companions | In het spel bekeken en gemeld door Rémi. De loopanimatie en de overgang in een gevecht zijn daarbij niet apart genoemd |
 
 **Companions reizen mee met de Hearthstone van hun baas**
@@ -1320,23 +1320,23 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.501 | Een companion drinkt een potion in nood | automatisch | ✅ pass | 0229c98 | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet |
 | TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ✅ pass | 0229c98 | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  |
-| TC-6.531 | Een companion eet niet in het water | automatisch | ⬜ niet uitgevoerd |  |  | D-113: hersteld in `770499c5` |
+| TC-6.531 | Een companion eet niet in het water | automatisch | ❔ onbeslist | 1a99e98b | De companion at en dronk niets, in het water en op het land | Een murloc viel aan, en in een gevecht mag dat niet. De companion hielp niet tegen die murloc: nog uit te zoeken. D-113: hersteld in `770499c5` |
 | TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 53aa4af | Rucksack trekt de Polished Scale Vest aan, vraagt toestemming voor het Shining Silver Breastplate en trekt dat daarna aan |  |
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 53aa4af | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.536 | Ik vil een beest dat vanzelf is geloot | automatisch | ⬜ niet uitgevoerd |  |  | D-115: hersteld in `be1d28bd` |
+| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | automatisch | ❔ onbeslist | 1a99e98b | Er stierven te weinig kobolds naast de speler om te kunnen oordelen | Fout in mijn script: de kobolds sterven te ver weg of zijn al dood. In geen van de drie opnames loot de companion iets |
+| TC-6.536 | Ik vil een beest dat vanzelf is geloot | automatisch | ❌ fail | 1a99e98b | De wolf is te villen en het venster met Ruined Leather Scraps opent, maar het sluit meteen weer; het leer komt niet in de tas | D-117. Dat een geloot beest te villen is (D-115) klopt nu wel. De eerste keer was er niets geselecteerd: de client laat een dode vijand los. D-115: hersteld in `be1d28bd`. D-117: open |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
 **Binnen een gebouw rijdt niemand**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.523 | Binnen stijgt iedereen af | automatisch | ⬜ niet uitgevoerd |  |  | D-108: hersteld in `c79f2f57` |
-| TC-6.524 | Binnen kan ik niet opstijgen | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.525 | In een stad onder een dak blijf ik zitten | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.523 | Binnen stijgt iedereen af | automatisch | ✅ pass | 1a99e98b | Na de deur 0,1 s nog op de pony, daarna staat iedereen op de grond, de companion ook; buiten blijf ik te voet | D-108 bevestigd in de client |
+| TC-6.524 | Binnen kan ik niet opstijgen | automatisch | ✅ pass | 1a99e98b | Binnen weigert Travel Pony met "You can't mount here." | Eerst fail: mijn controle verwachtte andere woorden. Dezelfde opname opnieuw beoordeeld met een controle die een eigen case heeft |
+| TC-6.525 | In een stad onder een dak blijf ik zitten | automatisch | ✅ pass | 1a99e98b | Op straat 9,3 yards per seconde op de pony; in de bank na 0,3 s op de grond |  |
 
 **Wisselen van personage met Play laat alles van het nieuwe personage zien**
 
@@ -1349,27 +1349,34 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.530 | Drie oranje gerechten geven Cooking 4 | automatisch | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112. D-112: hersteld in `a6e0f61d` |
+| TC-6.530 | Drie oranje gerechten geven Cooking 4 | automatisch | ✅ pass | 1a99e98b | Na drie gerechten staan 2, 3 en 4 elk één keer in de chat, binnen 0,1 s, en Cooking gaat van 1 naar 4 | D-112 bevestigd in de client |
 
 **Zelfgemaakte voorwerpen tellen voor een quest**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.537 | Vier keer Roasted Boar Meat maakt The Boar Hunter compleet | automatisch | ⬜ niet uitgevoerd |  |  | D-116: hersteld in `bee2beaa` |
+| TC-6.537 | Vier keer Roasted Boar Meat maakt The Boar Hunter compleet | automatisch | ✅ pass | 1a99e98b | De popup telt 1/4, 2/4, 3/4 en 4/4; het questlog is compleet; na het kiezen van een beloning is de quest weg, met de vier gerechten | D-116 bevestigd in de client. De eerste keer (20261231-225622) koos mijn script geen beloning; het inleveren is daarna in dezelfde start gedaan |
 
 **Questvoorwerpen tellen voor de hele groep**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.533 | Het questlog toont het totaal van de groep | automatisch | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.534 | De groep levert de voorwerpen samen in | automatisch | ⬜ niet uitgevoerd |  |  | D-114: hersteld in `bc540b17` |
-| TC-6.535 | Een weggestuurde companion neemt zijn deel mee | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.533 | Het questlog toont het totaal van de groep | automatisch | ✅ pass | 1a99e98b | Het questlog toont met beide companions "Large Candle: 8/8", en compleet | D-114 bevestigd in de client |
+| TC-6.534 | De groep levert de voorwerpen samen in | automatisch | ✅ pass | 1a99e98b | Het venster met de beloning opent meteen; de quest is weg, ik heb geen kaars meer, en beide companions leveren ook in | D-114 bevestigd in de client |
+| TC-6.535 | Een weggestuurde companion neemt zijn deel mee | automatisch | ✅ pass | 1a99e98b | Zonder Waxwright 7/8 en weer open; Continue bij William Pestle is grijs |  |
 
 **Na een logout is alles er nog**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.538 | Speler en companion houden na opnieuw inloggen wat ze hadden | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.538 | Speler en companion houden na opnieuw inloggen wat ze hadden | automatisch | ✅ pass | 1a99e98b | Na opnieuw inloggen zijn geld (54201 koper), uitrusting, tassen, knoppen, questlog, plaats en de brief dezelfde. De companion heeft het borstharnas aan en eigen geld, tassen, knoppen en questlog | Op de nieuwe database tbcgame. Drie scripts na elkaar; een eerste keer inloggen lukte niet en is herhaald |
+
+**Een companion helpt en is op te roepen tijdens een gevecht**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.539 | Een companion helpt tegen iedere aanvaller die hij kan bereiken | handmatig | ❔ onbeslist | 1a99e98b | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig. D-118: open |
+| TC-6.540 | Een companion oproepen in een gevecht geeft geen foutmelding | handmatig | ❌ fail | 1a99e98b | Drie keer opgeroepen in een gevecht, drie keer de melding dat een actie door een add-on is mislukt | D-119. Afgelezen uit de opnames van andere tests. D-119: open |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1404,9 +1411,9 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-9.7 | Mograine roept de kapel op | automatisch | ✅ pass | 53aa4af | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 7,9 s en Hammer of Justice duurt 5,0 s |  |
 | TC-9.8 | Mograine valt | automatisch | ✅ pass | 53aa4af | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 |
 | TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 53aa4af | Bij 40 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 |
-| TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 53aa4af | Whitemane en Mograine leefden nog toen het script stopte | Na de tweede Dominate Mind sloeg de paladin niet meer, ook niet na /startattack: D-110. In de opname van 9.7 |
+| TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 1a99e98b | Whitemane had na 240 seconden nog 72% health | De groep van de test is te zwak: zij geneest zich sneller dan de companions slaan. De rest van het gevecht (9.7 tot 9.9 en 9.11) slaagde weer |
 | TC-9.11 | Dominate Mind | automatisch | ✅ pass | 53aa4af | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 |
-| TC-6.528 | Na Dominate Mind kan ik weer aanvallen | automatisch | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na de tweede Dominate Mind (besturing terug na 15 s) komt er geen klap van de paladin meer, zonder melding over afstand of richting | D-110. Met de hand gelezen in de opname van 9.7; er is nog geen eigen script. D-110: hersteld in `ca59f428` |
+| TC-6.528 | Na Dominate Mind kan ik weer aanvallen | automatisch | ✅ pass | 1a99e98b | Na Dominate Mind slaat de paladin weer: 45 klappen in 132 s, na zes keer Dominate Mind | D-110 bevestigd in de client |
 | TC-9.12 | Een verloren gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **De Corrupted Ashbringer**
@@ -1524,15 +1531,18 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | bevestigd in de client |
 | D-103 | TC-6.513 | Op een nieuwe wereld (core-update s2485 of later, zoals een nieuwe Docker-wereld) leest de server geen enkele rij van gameobject_template: de kolom castBarCaption heet daar OpeningText. Kisten, ertsaders, deuren en brievenbussen hebben dan geen naam en doen niets. Gevonden bij het nalopen van mislukte queries, zonder client; de wereld van de laptop (s2477) heeft er geen last van | fd6a9662 | 02d25f48 | hersteld, nog niet bevestigd |
 | D-107 | TC-6.522 | Na het wisselen van de main naar een companion met Play blijven de spells van het vorige personage op de action bar staan, en bij het terugwisselen ook. Gezien en gemeld door Rémi. Oorzaak, gelezen in Wow.exe (005ef060): in SMSG_ACTION_BUTTONS slaat de client een 0 en een onbekende spell over en houdt zijn eigen knop. Alleen het karakterscherm maakt de balk leeg, en dat zit niet tussen Play en de nieuwe wereld. De server stuurt daar nu voor elke lege knop een macro die niet bestaat (LoginBurst) | 0229c982 | 73dde14c | bevestigd in de client |
-| D-108 | TC-6.523 | Main en companions blijven op hun rijdier zitten binnen een gebouw. Gemeld door Rémi op 2026-12-31 met een schermafbeelding uit de Inn van Goldshire. De server keek nergens of een plek binnen is: spells die alleen buiten mogen (attribuut 0x8000) eindigden binnen niet en waren er ook te starten. CMaNGOS doet beide (Player::CheckAreaExploreAndOutdoor, Spell::CheckCast) | 0229c98 | c79f2f57 | hersteld, nog niet bevestigd |
+| D-108 | TC-6.523 | Main en companions blijven op hun rijdier zitten binnen een gebouw. Gemeld door Rémi op 2026-12-31 met een schermafbeelding uit de Inn van Goldshire. De server keek nergens of een plek binnen is: spells die alleen buiten mogen (attribuut 0x8000) eindigden binnen niet en waren er ook te starten. CMaNGOS doet beide (Player::CheckAreaExploreAndOutdoor, Spell::CheckCast) | 0229c98 | c79f2f57 | bevestigd in de client |
 | D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | bevestigd in de client |
-| D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak: de server stopte de aanval zonder SMSG_ATTACKSTOP te sturen. De client denkt dan dat hij nog aanvalt en doet niets met /startattack (gelezen in Wow.exe, 004a3e00 en 0062fe10). Nu stuurt de server SMSG_CANCEL_COMBAT en SMSG_ATTACKSTOP, zoals CMaNGOS in Unit::TakeCharmOf. Een priester die met Mind Control zijn eigen doel overneemt had hetzelfde | 53aa4af5 | ca59f428 | hersteld, nog niet bevestigd |
-| D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. De client gaat dit na in Wow.exe 0x5e49b0, bij elk gebruik en voor elke soort; een Hero had hetzelfde gebrek, ook zonder de instelling | 53aa4af5 | 2bef85ab | hersteld, nog niet bevestigd |
-| D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 | a6e0f61d | hersteld, nog niet bevestigd |
+| D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak: de server stopte de aanval zonder SMSG_ATTACKSTOP te sturen. De client denkt dan dat hij nog aanvalt en doet niets met /startattack (gelezen in Wow.exe, 004a3e00 en 0062fe10). Nu stuurt de server SMSG_CANCEL_COMBAT en SMSG_ATTACKSTOP, zoals CMaNGOS in Unit::TakeCharmOf. Een priester die met Mind Control zijn eigen doel overneemt had hetzelfde | 53aa4af5 | ca59f428 | bevestigd in de client |
+| D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. De client gaat dit na in Wow.exe 0x5e49b0, bij elk gebruik en voor elke soort; een Hero had hetzelfde gebrek, ook zonder de instelling | 53aa4af5 | 2bef85ab | bevestigd in de client |
+| D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 | a6e0f61d | bevestigd in de client |
 | D-113 | TC-6.531 | Companions gingen onder water zitten eten en drinken. Gezien en gemeld door Rémi. Oorzaak: CompanionEatDrink en CompanionConsumables keken nergens naar water. Nu begint een companion niet waar hij zwemt of op de bodem loopt, en stopt hij als hij daar tijdens een maaltijd terechtkomt; in ondiep water mag het nog | 53aa4af5 | 770499c5 | hersteld, nog niet bevestigd |
-| D-116 | TC-6.537 | Een quest die om zelfgemaakte voorwerpen vraagt is niet in te leveren: vraagteken en Continue blijven grijs, hoewel het questlog 4/4 toont. De popup toont na elk gerecht 1/4. Gezien en gemeld door Rémi. Oorzaak: alleen looten en kopen meldden zich bij het questlog van de server; maken, post, ruilen, terugkopen, de guild bank en questbeloningen niet. De popup kreeg in SMSG_ITEM_PUSH_RESULT het gemaakte aantal in plaats van het totaal. De server vergelijkt nu elke stap de tassen met het questlog (QuestItemWatch), dus een vastgelopen quest komt vanzelf goed | 53aa4af5 | bee2beaa | hersteld, nog niet bevestigd |
-| D-114 | TC-6.534 | De groep heeft samen genoeg voorwerpen voor een quest, maar inleveren kan niet: Continue blijft grijs en het questlog toont alleen de eigen voorwerpen. Gemeld door Rémi. De server telde de groep wel mee. Oorzaak, gelezen in Wow.exe (0x4dd020, 0x51f5f0, 0x520b30): de client telt alleen de eigen tassen. De NPC opent nu meteen het venster met de beloning, en CompanionPartyBar toont het totaal van de groep. Ook ging een voltooide quest niet meer open als de voorwerpen of een companion weg waren | 53aa4af5 | bc540b17 | hersteld, nog niet bevestigd |
+| D-116 | TC-6.537 | Een quest die om zelfgemaakte voorwerpen vraagt is niet in te leveren: vraagteken en Continue blijven grijs, hoewel het questlog 4/4 toont. De popup toont na elk gerecht 1/4. Gezien en gemeld door Rémi. Oorzaak: alleen looten en kopen meldden zich bij het questlog van de server; maken, post, ruilen, terugkopen, de guild bank en questbeloningen niet. De popup kreeg in SMSG_ITEM_PUSH_RESULT het gemaakte aantal in plaats van het totaal. De server vergelijkt nu elke stap de tassen met het questlog (QuestItemWatch), dus een vastgelopen quest komt vanzelf goed | 53aa4af5 | bee2beaa | bevestigd in de client |
+| D-114 | TC-6.534 | De groep heeft samen genoeg voorwerpen voor een quest, maar inleveren kan niet: Continue blijft grijs en het questlog toont alleen de eigen voorwerpen. Gemeld door Rémi. De server telde de groep wel mee. Oorzaak, gelezen in Wow.exe (0x4dd020, 0x51f5f0, 0x520b30): de client telt alleen de eigen tassen. De NPC opent nu meteen het venster met de beloning, en CompanionPartyBar toont het totaal van de groep. Ook ging een voltooide quest niet meer open als de voorwerpen of een companion weg waren | 53aa4af5 | bc540b17 | bevestigd in de client |
 | D-115 | TC-6.536 | Een beest dat met een companion erbij vanzelf wordt geloot, is daarna niet te villen. Gemeld door Rémi. Oorzaak: AreaLoot leegde het lijk zonder het vilbaar te maken, en liet het snel verdwijnen. Nu is een geloot beest door iedereen te villen | 593d99f5 | be1d28bd | hersteld, nog niet bevestigd |
+| D-117 | TC-6.536 | Skinning opent het venster met het leer en sluit het meteen weer, zodat het leer op het lijk blijft. Tijden in opname 20261231-233737-6.536-1: 42,56 s cast begint; 44,05 s eerst het venster met Ruined Leather Scraps, dan "cast succeeded", dan "cast stop", dan het venster dicht, alles in hetzelfde beeld. Bij Pick Pocket, Pick Lock en Prospecting komt het venster na de cast en blijft het open. De tijden van de pakketten zelf zijn niet bewaard. Waarschijnlijke oorzaak, gelezen in de code: Skinning.open stuurt SMSG_LOOT_RESPONSE (0x160) tijdens het effect, vóór SMSG_SPELL_GO (0x132); CMaNGOS stuurt in Spell::cast eerst SendSpellGo en voert daarna de effecten uit | 1a99e98b |  | open |
+| D-118 | TC-6.539 | Een companion in het water helpt niet tegen een murloc die zijn speler slaat. Gezien op de foto's van 20261231-232850-6.531-1: om 23:29:56 slaat Picnicker (paladin, level 60) een Murloc Streamrunner voor 106, en de speler loot die; om 23:30:08 drijft hij twee yards van Bather, terwijl een andere Murloc (level 6, vol leven, doelwit Bather) Bather voor 6 slaat. In de laatste 64 pakketten staan alleen maar paren SMSG_ATTACKSTOP en SMSG_UPDATE_OBJECT: hij verlaat het gevecht steeds opnieuw. Exacte plaatsen en het doelwit van de companion zijn niet opgenomen. De speler zwom ongeveer 20 yards oostelijk van map 0 (-9530, -262); de murlocs komen van (-9533.9, -247.1), (-9547.1, -250.4), (-9492.4, -240.3) en (-9511.8, -302.9). Vermoeden, niet bewezen: CompanionTargets.attackerNear (regel 72) geeft de eerste aanvaller binnen 20 yards, en CompanionBehavior (rond regel 175 tot 195) zet het doelwit op 0 als die niet te bereiken of te zien is, zonder naar een tweede te kijken | 1a99e98b |  | open |
+| D-119 | TC-6.540 | Een companion oproepen in een gevecht geeft in de chat "Interface action failed because of an AddOn". De client meldt ADDON_ACTION_BLOCKED voor CompanionPartyBar met PetFrame:Hide(), twee keer: 14,31 s in 20261231-230059-6.536-1, 22,83 s in 20261231-232850-6.531-1 en 14,40 s in 20261231-233944-6.532-1, telkens vlak vóór "Companion summoned.". In 20261231-174400-6.206-1 en 20261230-184749-6.206-1 ook PetFrame:Show(). Waarschijnlijke plek, gelezen in de code: content/addons/CompanionPartyBar/CompanionPartyBar.lua regel 379. De eigen aanroepen van Hide (regels 375, 389 en 1556) wachten het gevecht af, maar de vervangen PetFrame_Update roept op regel 379 de gewone aan zolang de add-on nog niet weet dat er een companion is, en die verbergt of toont PetFrame dan namens de add-on | 53aa4af5 en eerder |  | open |
 
 ## Uitvoeringen
 
@@ -2394,3 +2404,24 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.521 | 2026-12-31 | 53aa4af | handmatig | 1 | ❔ onbeslist | Op de foto rent de speler met de gewone renanimatie en loopt hij met de loopanimatie; de companion lijkt te rennen, voorover en met gebogen knieën | Op stilstaande beelden beoordeeld (ook 20261231-175946-6.498-1). De overgang in het gevecht en de companion in beweging moet iemand zelf zien | 20261231-181112-6.462-1 |
 | TC-6.530 | 2026-12-31 | 53aa4af | handmatig | 1 | ❌ fail | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112 |  |
 | TC-6.521 | 2026-12-31 | 53aa4af | handmatig | 1 | ✅ pass | Het rennen ziet er goed uit, bij het eigen personage en bij de companions | In het spel bekeken en gemeld door Rémi. De loopanimatie en de overgang in een gevecht zijn daarbij niet apart genoemd |  |
+| TC-6.533 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Het questlog toont met beide companions "Large Candle: 8/8", en compleet | D-114 bevestigd in de client | 20261231-225432-6.533-1 |
+| TC-6.535 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Zonder Waxwright 7/8 en weer open; Continue bij William Pestle is grijs |  | 20261231-225432-6.533-1 |
+| TC-6.534 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Het venster met de beloning opent meteen; de quest is weg, ik heb geen kaars meer, en beide companions leveren ook in | D-114 bevestigd in de client | 20261231-225432-6.533-1 |
+| TC-6.537 | 2026-12-31 | 1a99e98b | automatisch | 2 | ✅ pass | De popup telt 1/4, 2/4, 3/4 en 4/4; het questlog is compleet; na het kiezen van een beloning is de quest weg, met de vier gerechten | D-116 bevestigd in de client. De eerste keer (20261231-225622) koos mijn script geen beloning; het inleveren is daarna in dezelfde start gedaan | 20261231-233552-6.537-reward-1 |
+| TC-6.532 | 2026-12-31 | 1a99e98b | automatisch | 3 | ❔ onbeslist | Er stierven te weinig kobolds naast de speler om te kunnen oordelen | Fout in mijn script: de kobolds sterven te ver weg of zijn al dood. In geen van de drie opnames loot de companion iets | 20261231-234453-6.532-1 |
+| TC-6.536 | 2026-12-31 | 1a99e98b | automatisch | 2 | ❌ fail | De wolf is te villen en het venster met Ruined Leather Scraps opent, maar het sluit meteen weer; het leer komt niet in de tas | D-117. Dat een geloot beest te villen is (D-115) klopt nu wel. De eerste keer was er niets geselecteerd: de client laat een dode vijand los | 20261231-233737-6.536-1 |
+| TC-6.523 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Na de deur 0,1 s nog op de pony, daarna staat iedereen op de grond, de companion ook; buiten blijf ik te voet | D-108 bevestigd in de client | 20261231-230308-6.523-1 |
+| TC-6.524 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Binnen weigert Travel Pony met "You can't mount here." | Eerst fail: mijn controle verwachtte andere woorden. Dezelfde opname opnieuw beoordeeld met een controle die een eigen case heeft | 20261231-230308-6.523-1 |
+| TC-6.525 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Op straat 9,3 yards per seconde op de pony; in de bank na 0,3 s op de grond |  | 20261231-230452-6.525-1 |
+| TC-6.530 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Na drie gerechten staan 2, 3 en 4 elk één keer in de chat, binnen 0,1 s, en Cooking gaat van 1 naar 4 | D-112 bevestigd in de client | 20261231-230628-6.530-1 |
+| TC-6.320 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Zandalarian Hero Charm geeft twaalf ladingen en elke Scorch kost er één; Six Demon Bag gooit een Frostbolt | D-111 bevestigd in de client | 20261231-230824-6.320-1 |
+| TC-6.529 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Een mage met FreeEquipment.Enable = 1 gebruikt beide trinkets |  | 20261231-230824-6.320-1 |
+| TC-6.528 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Na Dominate Mind slaat de paladin weer: 45 klappen in 132 s, na zes keer Dominate Mind | D-110 bevestigd in de client | 20261231-231017-9.7-1 |
+| TC-9.10 | 2026-12-31 | 1a99e98b | automatisch | 1 | ❔ onbeslist | Whitemane had na 240 seconden nog 72% health | De groep van de test is te zwak: zij geneest zich sneller dan de companions slaan. De rest van het gevecht (9.7 tot 9.9 en 9.11) slaagde weer | 20261231-231017-9.7-1 |
+| TC-6.497 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | In het gevecht 7,2 yards per seconde, daarna weer 4,6 | Met de verbeterde startplek | 20261231-231900-6.497-1 |
+| TC-6.538 | 2026-12-31 | 1a99e98b | automatisch | 3 | ✅ pass | Na opnieuw inloggen zijn geld (54201 koper), uitrusting, tassen, knoppen, questlog, plaats en de brief dezelfde. De companion heeft het borstharnas aan en eigen geld, tassen, knoppen en questlog | Op de nieuwe database tbcgame. Drie scripts na elkaar; een eerste keer inloggen lukte niet en is herhaald | 20261231-232715-6.538-companion-1 |
+| TC-6.531 | 2026-12-31 | 1a99e98b | automatisch | 1 | ❔ onbeslist | De companion at en dronk niets, in het water en op het land | Een murloc viel aan, en in een gevecht mag dat niet. De companion hielp niet tegen die murloc: nog uit te zoeken | 20261231-232850-6.531-1 |
+| TC-6.430 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | Travel Pony is 30 procent sneller: 7,1, 9,4 en weer 7,1 yards per seconde | Met de nieuwe clientpatch | 20261231-233117-6.430-1 |
+| TC-6.452 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | De companion zit op dezelfde pony en blijft binnen 8,1 yards bij 9,3 yards per seconde | Met de nieuwe clientpatch | 20261231-233313-6.452-1 |
+| TC-6.539 | 2026-12-31 | 1a99e98b | handmatig | 1 | ❔ onbeslist | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig | 20261231-232850-6.531-1 |
+| TC-6.540 | 2026-12-31 | 1a99e98b | handmatig | 3 | ❌ fail | Drie keer opgeroepen in een gevecht, drie keer de melding dat een actie door een add-on is mislukt | D-119. Afgelezen uit de opnames van andere tests | 20261231-233944-6.532-1 |

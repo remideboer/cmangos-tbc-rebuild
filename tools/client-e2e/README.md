@@ -530,7 +530,7 @@ straight ahead. Before a place is chosen, look whether the enemy can walk to it:
 ### Round thirty-three, prepared on 31 December
 
 One start of the world, 16 scripts in the order of the column `round`, some 45 minutes after the start. It needs the new add-on `CompanionPartyBar`
-and the client patch with Travel Pony. None of the new scripts has run in the client yet.
+and the client patch with Travel Pony. The results are below.
 
 | Test | What it looks at |
 |---|---|
@@ -559,6 +559,20 @@ A new start of the world makes the test characters anew, so no script can show t
 
 The observer had one fault since round 32: a variable took the name `place` of a function, so a helper with `item:` broke it (`6.135`, `6.140`, `6.218`,
 `6.219`, `6.250` and `6.261`). None of these ran in round 32. `check.lua` found it.
+
+### After round thirty-three, 31 December on 1a99e98b
+
+The first round on the database `tbcgame`. No save failed, and the log of the world has no error.
+
+| Test | What happened | What was done |
+|---|---|---|
+| `6.537` | The client wants a choice between two rewards first | `ClientE2E_Quest` takes the first one. `6.537-reward` hands in after a run that stopped there |
+| `6.536` | The client lets go of an enemy that dies, so Skinning had no target | `/targetlasttarget` before Skinning. The second run found D-117: the window shuts at once |
+| `6.523` (row 6.524) | "You can't mount here." is what the client says for a mount | Both texts count |
+| `6.531` | A murloc attacked, and in a fight nobody eats | That is a setup problem now. It needs a shore without murlocs, and the companion did not help against the murloc (D-118) |
+| `6.532` | Three runs without enough corpses beside the player | Not solved: it needs a place where four kobolds come to the player |
+| `9.7` (row 9.10) | Whitemane heals herself faster than the group strikes | Not solved: it needs a stronger group, or somebody who interrupts her |
+| `6.531`, `6.536` | "Interface action failed because of an AddOn" when a companion is summoned in a fight: `PetFrame:Hide()` by `CompanionPartyBar` | D-119. `6.206` had it on 30 December too |
 
 ### After round thirty-two, 31 December on 53aa4af5
 
