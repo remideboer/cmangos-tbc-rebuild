@@ -219,7 +219,7 @@ function PressSteps([IntPtr] $window, $process, [datetime] $began) {
         $files = NewFiles $shots $began
         if (@($files | Where-Object Extension -eq '.tga').Count) { return '' }
         if ((Test-Path -LiteralPath $record) -and (Get-Item -LiteralPath $record).LastWriteTime -gt $began) { return '' }
-        $reached = @($files | Where-Object Extension -eq '.jpg').Count
+        $reached = StepsOver @($files | Where-Object Extension -eq '.jpg').Count $Steps
         $now = Get-Date
         if ($reached -ne $current) {
             for ($i = [math]::Max(0, $current); $i -lt $reached -and $i -lt $Steps.Count; $i++) { Tell $Meet $Role $Steps[$i].Observe.name }

@@ -5,13 +5,14 @@ $friend = 'Outrider'
     Seconds = 140
     Patience = 30
     Company = 'pace'
-    Helpers = @{ F2 = "/say .companion summon $friend" }
+    Helpers = @{ F2 = "/say .companion summon $friend"; F3 = '/run FlipCameraYaw(180)' }
     Watch = @{ position = $true; cast = $true; chat = $true; petbar = $true; pet = $true }
     Steps = @(
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 35; setup = 'companion was not summoned' } }
         # The client calls a companion the pet as long as there is no own one.
         @{ Keys = @('1'); Every = 14000; Observe = @{ name = 'imp'; cond = 'petother'; unit = $friend; seconds = 40; setup = 'no imp' } }
-        @{ Keys = @(); Observe = @{ name = 'stand'; cond = 'wait'; wait = 3; seconds = 5 } }
+        # The companion runs behind the character: the camera looks back, for the pictures.
+        @{ Keys = @('F3'); Every = 60000; Observe = @{ name = 'stand'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('Q:10000'); Every = 60000; Observe = @{ name = 'there'; cond = 'wait'; moving = 4; wait = 16; seconds = 18 } }
         @{ Keys = @('E:10000'); Every = 60000; Observe = @{ name = 'back'; cond = 'wait'; moving = 4; wait = 16; seconds = 18 } }
     )

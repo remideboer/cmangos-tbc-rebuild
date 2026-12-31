@@ -28,6 +28,16 @@ function RouteAside([int] $times) {
     if ($times -gt 6) { return 'blocked' }
     '{0}:{1}' -f $(if ($times % 2) { 'E' } else { 'Q' }), (($times - 1) * 300)
 }
+# How many steps are over, from the number of pictures: one at the end of each, and one more in a step with "moving".
+function StepsOver([int] $pictures, [object[]] $steps) {
+    $over = 0
+    foreach ($step in $steps) {
+        $pictures -= $(if ($step.Observe.moving) { 2 } else { 1 })
+        if ($pictures -lt 0) { return $over }
+        $over++
+    }
+    $over
+}
 # The same on the way to a creature. It walks too, so this never gives up: it begins again with a short step.
 function TowardAside($try) { RouteAside ($try.Times % 7) }
 # A step with Toward = 'name', 'another name' goes after the nearest creature of the first name that is after the player, or else after a

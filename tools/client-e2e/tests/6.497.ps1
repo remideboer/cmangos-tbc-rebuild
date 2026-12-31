@@ -24,6 +24,8 @@ $enemy = 'Defias Cutpurse'
         $fight = Step 'fight'
         if ($fight -and (Held 'combat' $fight.To).F.on -ne 1) { 'the fight was over before the run in it' }
         $walk = Step 'walk'
+        # Whoever chooses to walk in a fight goes on walking in it.
+        if ($walk -and (Held 'combat' $walk.From).F.on -eq 1) { 'the fight began before the walk' }
         if ($walk -and (PeakSpeed ($walk.From - 0.1) ($walk.To + 0.1) 3470.83 2314.58) -gt 6) { 'the walk key did nothing' }
     }
     Judge = {

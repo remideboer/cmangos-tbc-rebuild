@@ -13,7 +13,7 @@ local LOGOUT = 12    -- seconds after the end; meanwhile the server may refuse b
 local lines, history, seen, facts = {}, {}, {}, {}
 local started, ending, index, step, since
 local owed, pictured, closed = 0, 0, false
-local place, moved -- in a step with "moving": where it began, and since when the character is on the way
+local place, moved, shown -- in a step with "moving": where it began, since when the character is on the way, and whether the picture of that is asked for
 local shut = false
 local pending, hits, blow = nil, 0, nil
 local first, lowest = 100, 100
@@ -449,6 +449,8 @@ local conditions = {
     -- The client writes some refusals in the chat window.
     error = function(s) return happened("error", s.text) or happened("chat", s.text) end,
     unit = function(s) return UnitName(s.who) == s.unit end,
+    -- After Play on a companion UnitName("player") still gives the character of the login; CompanionPartyBar writes the name on the portrait.
+    playing = function(s) return PlayerName:GetText() == s.unit end,
     -- A pet with this name on its bar; the name of the pet itself is chosen by the server.
     petspell = function(s) return string.find("/" .. petBar() .. "/", "/" .. s.spell .. "/", 1, true) ~= nil end,
     petauto = function(s) return string.find(petAuto(), s.spell, 1, true) == 1 end, -- the first spell
@@ -587,7 +589,7 @@ local function begin(now)
     index = index + 1
     step, since, seen, kicked, avoided, calm = plan.steps[index], now, {}, false, false, nil
     lowest = percent("target") > 0 and percent("target") or 100
-    place, moved = nil, nil
+    place, moved, shown = nil, nil, false
     if step then note("step", step.name) end
 end
 
@@ -604,7 +606,8 @@ end
 local function advance(now)
     if conditions[step.cond](step, now) then
         note("met", step.name)
-        owed = owed + 1
+        -- The runner counts on two pictures of a step with "moving", also when nothing moved.
+        owed = owed + (step.moving and not shown and 2 or 1)
         local clear = step.clear and helpers[step.clear]
         -- One more press of the runner must not select another enemy.
         if clear and not InCombatLockdown() then clear:SetAttribute("macrotext", "") end
@@ -735,7 +738,7 @@ local function sample(now)
         fact("kept", "all=" .. ClientE2EResult.kept)
     end
     if watch.stats then fact("stats", string.format("stamina=%d;spirit=%d", (select(2, UnitStat("player", 3))), (select(2, UnitStat("player", 5))))) end
-    if watch.bars then fact("bars", string.format("who=%s;names=%s", tostring(UnitName("player")), bars())) end
+    if watch.buttons then fact("buttons", string.format("who=%s;names=%s", tostring(PlayerName:GetText()), bars())) end
     if watch.money then fact("money", "copper=" .. GetMoney()) end
     -- What the window for a trade with a companion says of it. The add-on remembers the last one over a logout: only while it is open.
     if watch.pocket and CompanionPartyBarTradeFrame and CompanionPartyBarTradeFrame:IsVisible() then
@@ -1218,14 +1221,18 @@ events:SetScript("OnEvent", function(_, name, ...)
         combat(kind, source, sourceName, target, targetName, select(9, ...))
     end
 end)
--- A picture shows the way of walking only while the character moves: a step with "moving" takes it 0.3 seconds, or that many, after it leaves its
--- place, and keeps the picture of the step before it back for that.
-local function still(now)
-    if not step or not step.moving then return false end
+-- A picture shows the way of walking only while the character moves: a step with "moving" takes an extra one, 0.3 seconds, or that many, after it
+-- leaves its place. The picture of the step before it may not wait for that: the runner presses nothing until it is there.
+local function showMoving(now)
+    if not step or not step.moving or shown then return end
     local x, y = GetPlayerMapPosition("player")
     place = place or { x = x, y = y }
     if not moved and (x ~= place.x or y ~= place.y) then moved = now end
-    return not moved or now - moved < (type(step.moving) == "number" and step.moving or 0.3)
+    if moved and now - moved >= (type(step.moving) == "number" and step.moving or 0.3) then
+        shown = true
+        owed = owed + 1
+        note("pictured", step.name)
+    end
 end
 
 events:SetScript("OnUpdate", function(_, delta)
@@ -1233,10 +1240,9 @@ events:SetScript("OnUpdate", function(_, delta)
     if not started or elapsed < 0.05 then return end
     elapsed = 0
     local now = GetTime()
-    local early = still(now)
-    if owed > 0 and not early and now - pictured >= PICTURE then
+    showMoving(now)
+    if owed > 0 and now - pictured >= PICTURE then
         owed, pictured = owed - 1, now
-        if moved then note("pictured", step.name) end
         Screenshot()
     elseif ending and not closed and now - pictured >= PICTURE then
         -- Another kind of file, because an early end must not look like the next step. The runner puts Config.wtf back.

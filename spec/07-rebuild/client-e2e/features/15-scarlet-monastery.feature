@@ -99,6 +99,13 @@ Functionaliteit: Scarlet Monastery als eigen dungeon
       Dan neemt zij mij een keer over met Dominate Mind en krijg ik daarna de besturing terug
       Maar doet zij dat niet als ik alleen ben
 
+    @TC-6.528 @handmatig
+    Scenario: Na Dominate Mind kan ik weer aanvallen
+      Gegeven "Penitent" slaat Whitemane met zijn wapen
+      Als zij mij met Dominate Mind overneemt en ik daarna de besturing terugkrijg
+      En ik weer aanval
+      Dan slaat mijn personage weer met zijn wapen
+
     @TC-9.12 @handmatig
     Scenario: Een verloren gevecht
       Gegeven Mograine is gevallen en Whitemane vecht

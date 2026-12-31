@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 420 | 288 | 0 | 1 | 1 | 130 |
-| Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 618 | 423 | 0 | 1 | 4 | 190 |
+| Overig werk zonder eigen testpersonage | 421 | 290 | 1 | 0 | 2 | 128 |
+| Scarlet Monastery als eigen dungeon | 16 | 11 | 1 | 0 | 1 | 3 |
+| **Totaal** | 620 | 425 | 2 | 0 | 5 | 188 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -138,7 +138,7 @@ Scenario's: [`03-paladin.feature`](features/03-paladin.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.18 | Hammer of Justice op een beer | automatisch | ✅ pass | 39505fb | Stun 3,0 s, eerste klap 1,2 s later | Een eerdere run telt niet: verkeerd personage |
-| TC-6.22 | Hammer of Justice op een immune golem | automatisch | ✅ pass | 4b68f28 | Immuun, klap 1,5 s later |  |
+| TC-6.22 | Hammer of Justice op een immune golem | automatisch | ✅ pass | 53aa4af | Immuun, klap 1,6 s later |  |
 
 **Elke aura staat een keer op de houdingsbalk**
 
@@ -343,13 +343,13 @@ Scenario's: [`07-dreiging.feature`](features/07-dreiging.feature)
 |---|---|---|---|---|---|---|
 | TC-6.33 | Jezelf genezen | automatisch | ✅ pass | 4b68f28 | 102 dreiging bij 203 health, 0 bij een heal op volle health |  |
 | TC-6.34 | Een companion genezen | automatisch | ✅ pass | c225acd | 156 threat voor 312 health, 562 ontbrak | De eerste keer sloeg de priest zelf mee door /assist, en dat gaf ook threat |
-| TC-6.35 | Een genezende companion krijgt dreiging | automatisch | ✅ pass | f3b3ccd | 345 dreiging na 618 genezing en 36 eigen schade | De eerste keer telde het script de eigen schade van de companion niet; hersteld |
+| TC-6.35 | Een genezende companion krijgt dreiging | automatisch | ✅ pass | 53aa4af | 600 dreiging na 1200 genezing |  |
 
 **Houdingen en buffs vermenigvuldigen dreiging**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.36 | Sunder Armor per houding | automatisch | ✅ pass | f3b3ccd | Sunder Armor 240 dreiging in Battle Stance en 390 in Defensive Stance |  |
+| TC-6.36 | Sunder Armor per houding | automatisch | ✅ pass | 53aa4af | Sunder Armor 239,6 dreiging in Battle Stance en 389,8 in Defensive Stance |  |
 | TC-6.37 | Holy Shock en Righteous Fury | automatisch | ✅ pass | 923ff86 | 756 bij 756 schade, met Righteous Fury 1219 | Opname opnieuw beoordeeld na een scriptfout |
 | TC-6.38 | Een tankende companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -552,9 +552,9 @@ Scenario's: [`12-progressie.feature`](features/12-progressie.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-4.6 | De lijst van de trainer | automatisch | ✅ pass | 7b4b15d | 7 spells, geen van level 10 of hoger; de regel noemt 525 XP, de prijs en de volgende tier | Klik op de NPC zelf niet getest |
-| TC-4.7 | Een tier kopen | automatisch | ✅ pass | 7b4b15d | De client vraagt het eerst; 100 XP eraf, geen koper, en de lijst gaat open tot level 18 | Klik op de NPC zelf niet getest |
-| TC-4.8 | Een spell kopen | automatisch | ✅ pass | 7b4b15d | Battle Shout rang 2 kost 24 XP en geen koper; na opnieuw inloggen nog geleerd, 401 XP en de tier open | Klik op de NPC zelf niet getest |
+| TC-4.6 | De lijst van de trainer | automatisch | ✅ pass | 53aa4af | 7 spells, geen van level 10 of hoger; de regel noemt 525 XP, de prijs en de volgende tier | Klik op de NPC zelf niet getest |
+| TC-4.7 | Een tier kopen | automatisch | ✅ pass | 53aa4af | De client vraagt het eerst; 100 XP eraf, geen koper, en de lijst gaat open tot level 18 | Klik op de NPC zelf niet getest |
+| TC-4.8 | Een spell kopen | automatisch | ✅ pass | 53aa4af | Battle Shout rang 2 kost 24 XP en geen koper; na opnieuw inloggen nog geleerd, 401 XP en de tier open | Klik op de NPC zelf niet getest |
 | TC-4.9 | Te weinig XP | automatisch | ✅ pass | c225acd | "Levels 10-19 cost 100 XP; you have 85." en geen lijst | Klik op de NPC zelf niet getest |
 | TC-4.10 | Betalen op level 70 | automatisch | ✅ pass | c225acd | De tier kost 10 gold en Battle Shout rank 2 kost 10 silver | Klik op de NPC zelf niet getest |
 
@@ -777,7 +777,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ✅ pass | 9523c11 | 61 vrije punten, 5 in Ferocity; na een nieuwe login Ferocity 5 en 56 vrij |  |
+| TC-6.151 | Talentpunten blijven kloppen na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | 61 vrije punten, 4 in Ferocity; na een nieuwe login Ferocity 4 en 57 vrij | Met 6.151-preparation ervoor (20261231-180220) |
 | TC-6.152 | Mangle geeft de aanval voor beer en kat | automatisch | ✅ pass | 5d50b50 | Mangle (Bear) en Mangle (Cat) komen met het talent in het spreukenboek; 42 punten uit, 6 vrij |  |
 | TC-6.153 | De trainer zet de talenten terug | automatisch | ✅ pass | c225acd | 61 punten vrij voor 1 gold, de volgende keer 5 gold | Klik op de NPC zelf niet getest |
 
@@ -833,7 +833,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.189 | Divine Shield tegen een Defias Rogue Wizard | automatisch | ✅ pass | dfefc3c | Geen schade onder Divine Shield, Holy Light werkt |  |
+| TC-6.189 | Divine Shield tegen een Defias Rogue Wizard | automatisch | ✅ pass | 53aa4af | Geen schade onder Divine Shield, vijf keer Immune; Holy Light werkt; Forbearance duurt 60,0 s en weigert Blessing of Protection, die daarna wel werkt |  |
 | TC-6.190 | Geen tweede schild tijdens Forbearance | automatisch | ✅ pass | dfefc3c | Forbearance duurt 59,9 s, daarna houdt Blessing of Protection de klappen tegen |  |
 
 **De wereld zelf kan pijn doen**
@@ -870,7 +870,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.203 | Geld van een lijk en een quest | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.204 | De imp volgt, vecht mee en tovert zelf | automatisch | ✅ pass | 5d50b50 | De imp is er met level 36, loopt mee en gooit drie keer Firebolt met een castbalk; de tijger vecht met de imp | D-45 hersteld: de client blijft draaien |
 | TC-6.205 | De voidwalker loopt naar zijn vijand en komt terug | automatisch | ✅ pass | 5d50b50 | De voidwalker loopt weg, slaat de tijger 6,5 s na het bevel en is met Follow na 3,6 s terug | De eerste keer vocht de tijger al met de demon voor het bevel; script hersteld |
-| TC-6.206 | Een getemd dier vecht mee | automatisch | ✅ pass | 964eeab | De tijger is na 20,4 s de pet, met alle health, een eigen balk en level 30, en volgt |  |
+| TC-6.206 | Een getemd dier vecht mee | automatisch | ✅ pass | 53aa4af | De tijger is na 20,5 s de pet, met alle health, een eigen balk en level 30, en volgt |  |
 | TC-6.207 | Een dood dier komt pas terug na Revive Pet | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.211 | Shield Block houdt op na een geblokkeerde klap | automatisch | ✅ pass | 9523c11 | Twee keer meteen weg na de geblokkeerde klap |  |
 | TC-6.208 | De pet is terug na opnieuw inloggen | automatisch | ✅ pass | 5d50b50 | De voidwalker is na het inloggen terug met zijn balk, en is 0,3 s na Dismiss weg | Met 6.208-preparation ervoor en 6.208-gone erna |
@@ -915,7 +915,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.246 | Health Funnel kost elke seconde health | automatisch | ✅ pass | 39c59e2 | Zes keer 24 health van de warlock, en 64 per seconde voor de voidwalker | Dezelfde opname opnieuw beoordeeld: TC-6.250 heeft nu een eigen test |
 | TC-6.247 | Talenten van een hunter maken de pet sterker | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.248 | Conjure Water en Conjure Food maken voorwerpen | automatisch | ✅ pass | 5d50b50 | 2 Conjured Mineral Water en 18 Conjured Pumpernickel in de tas |  |
-| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ✅ pass | bf2d676 | Drain Soul gaf ervaring, een Soul Shard en in één keer 269 mana |  |
+| TC-6.249 | Een vijand die sterft aan Drain Soul geeft XP, een Soul Shard en mana | automatisch | ✅ pass | 53aa4af | Drain Soul gaf ervaring, een Soul Shard en in één keer 269 mana |  |
 | TC-6.250 | Mana Feed geeft de demon mana | automatisch | ✅ pass | 4914923 | Life Tap geeft de warlock en de imp allebei 231 mana |  |
 | TC-6.251 | Spirit of Redemption na een dodelijke klap | automatisch | ✅ pass | 7b4b15d | Een geest met 542 health en 1322 mana die niet kan lopen, gratis heelt en na 15,1 s dood is |  |
 | TC-6.252 | Improved Weapon Totems versterkt Windfury Totem | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -980,14 +980,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.309 | Giftig gas zonder vijand doet schade | automatisch | ✅ pass | c9e0407 | Het gas doet twaalf keer 227 tot 278 schade, zonder gevecht |  |
 | TC-6.310 | Klappen incasseren geeft rage | automatisch | ✅ pass | 45fbb0e | 12 rage uit 19 klappen voor samen 1481 schade; ongeveer 13,5 te verwachten |  |
 | TC-6.311 | Shamanistic Rage geeft mana terug | automatisch | ✅ pass | 45fbb0e | Shamanistic Rage blijft 15,0 s; een van de acht klappen gaf 97 mana |  |
-| TC-6.312 | Een demon heeft een eigen naam | automatisch | ✅ pass | 45fbb0e | De imp heet Bizham, de voidwalker Kragjuk, de imp daarna weer Bizham, ook na opnieuw inloggen | D-48 bevestigd in de client. De eerste keer bewaarde mijn add-on de naam te laat |
+| TC-6.312 | Een demon heeft een eigen naam | automatisch | ✅ pass | 53aa4af | De imp heet Ruljub, de voidwalker Kragthak, de imp daarna weer Ruljub, ook na opnieuw inloggen |  |
 | TC-6.313 | Een nieuw zegel neemt de plaats in van het vorige | automatisch | ✅ pass | 45fbb0e | Zes keer een nieuw zegel, en steeds staat alleen het laatste aan; Judgement is die van Seal of Blood | D-49 bevestigd in de client |
 | TC-6.315 | Finishing moves van een rogue groeien met combopunten | automatisch | ✅ pass | 926e1d1 | Rupture duurt 8,0 s met een punt en 16,0 s met vijf (85 en 137 per tik). Envenom licht op met Deadly Poison, doet 1920 en haalt het gif weg | Het script zocht Deadly Poison, maar de debuff heet Deadly Poison VII. Dezelfde opname opnieuw beoordeeld |
 | TC-6.316 | Immolate geeft Conflagrate vrij | automatisch | ✅ pass | c9e0407 | Conflagrate is donker zonder Immolate, licht ermee op, doet 627 schade en haalt Immolate weg |  |
 | TC-6.317 | Swiftmend gebruikt een Rejuvenation op | automatisch | ✅ pass | c9e0407 | Swiftmend werkt alleen met Rejuvenation, geneest 1060 en haalt Rejuvenation weg |  |
 | TC-6.318 | Ferocious Bite gebruikt alle energie | automatisch | ✅ pass | c9e0407 | Ferocious Bite doet 2736 en brengt de energie van 95 naar 0 |  |
 | TC-6.319 | Blessing of Light maakt Holy Light en Flash of Light sterker | automatisch | ✅ pass | 45fbb0e | Flash of Light geneest gemiddeld 485 zonder en 563 met Blessing of Light | Ik verwachtte eerst 100 of meer; CMaNGOS telt 185 maal 1,5/3,5 = 79. Dezelfde opname opnieuw beoordeeld |
-| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | automatisch | ✅ pass | 4914923 | De charm geeft 12 ladingen, elke Scorch kost er een, en Six Demon Bag gooit een Frostbolt van 53 |  |
+| TC-6.320 | Six Demon Bag en Zandalarian Hero Charm doen iets | automatisch | ❌ fail | 53aa4af | Zandalarian Hero Charm geeft geen lading: negen keer "You do not have the required proficiency for that item." | D-111 |
 | TC-6.321 | Ashtongue Talisman of Zeal antwoordt op Judgement | automatisch | ✅ pass | c9e0407 | Enduring Judgement komt na een Judgement en tikt vier keer 120 |  |
 | TC-6.322 | Dezelfde spell doet niet telkens dezelfde schade | automatisch | ✅ pass | 45fbb0e | 180, 162, 190, 177, 190, 166, 177, 184, 166, 163, 165, 184, 162 | D-50 bevestigd in de client |
 | TC-6.323 | Piraten verslaan levert reputatie op bij Booty Bay | automatisch | ✅ pass | 39c59e2 | De piraat sterft en het venster met reputatie toont de nieuwe standen |  |
@@ -1163,7 +1163,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.466 | Een paladin leert Seal of Righteousness verder | automatisch | ✅ pass | 7b4b15d | Judgement en Seal of Righteousness 2 en 3 geleerd, één Seal in het boek, de knop op de balk werkt, ook na opnieuw inloggen | Klik op de NPC zelf niet getest |
+| TC-6.466 | Een paladin leert Seal of Righteousness verder | automatisch | ✅ pass | 53aa4af | Judgement en Seal of Righteousness van level 10 en 18 geleerd, één Seal in het boek, de knop op de balk werkt | Klik op de NPC zelf niet getest |
 | TC-6.467 | Een leerling wordt gezel in zijn beroep | automatisch | ✅ pass | 7b4b15d | Mining 60 van 150 en Journeyman Miner grijs, ook na opnieuw inloggen | Klik op de NPC zelf niet getest |
 | TC-6.467b | Een leerling wordt gezel in Herbalism en Leatherworking | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -1182,7 +1182,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.490b | Een healer die ik zelf op een vijand stuur, gaat wel | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.494 | Een healer die wordt aangevallen, zoekt de tank op | automatisch | ✅ pass | 0229c98 | Deacon gebruikt Fade 0,6 s na de eerste klap en staat op 8,1 yard van de tank | Na de tweede start |
 | TC-6.495 | Een tankende companion haalt een vijand van de healer af | automatisch | ✅ pass | 0229c98 | Beadle gebruikt Taunt op Scarlet Commander Mograine en krijgt 2,0 s later zijn klap | In de opname van 6.494 |
-| TC-6.496 | Na Fade komt mijn dreiging terug | automatisch | ✅ pass | 0229c98 | Fade neemt alle 206 dreiging weg, minder dan 1500, en na tien seconden is die terug: 1030, precies de schade tot dan | Drie keer onbeslist: het script vroeg niet naar de schade van Shadow Word: Pain, en de dummy ging tien seconden na de laatste klap in rust. De vierde keer eerst fail: de controle vergat de klap na Fade; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft |
+| TC-6.496 | Na Fade komt mijn dreiging terug | automatisch | ✅ pass | 53aa4af | Fade neemt alle 206 dreiging weg en na tien seconden is die terug: 1030, precies de schade tot dan |  |
 
 **Wat van eigenaar wisselt, blijft bij de nieuwe eigenaar**
 
@@ -1248,7 +1248,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.459 | Opstijgen in Area 52 als Horde | automatisch | ✅ pass | 7b4b15d | Van Area 52 naar Shattrath voor 3060 koper, zoals de kaart zegt | Klik op de NPC zelf niet getest |
 | TC-6.460 | Rennen op de normale snelheid, in en buiten gevecht | automatisch | ✅ pass | 964eeab | 7,2 yards per seconde heen en terug, 7,1 in het gevecht en erna, zonder sprong terug | Met de normale rensnelheid van 7 |
 | TC-6.461 | Wat voor reizen bedoeld is, houdt zijn snelheid | automatisch | ✅ pass | 964eeab | Te voet 7,2 yards per seconde, met Aspect of the Cheetah en op de ezel 9,3 | Met de normale rensnelheid van 7 |
-| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | 964eeab | Bij 7,2 yards per seconde blijft de companion binnen 5,2 yards en de imp binnen 10; beiden lopen door zonder stops | Met de normale rensnelheid van 7 |
+| TC-6.462 | Companions en de eigen pet houden de pas erin | automatisch | ✅ pass | 53aa4af | Bij 7,2 yards per seconde blijft de companion binnen 5,1 yards en de imp binnen 10; beiden lopen door zonder stops | De eerste keer onbeslist: mijn script wachtte op zijn eigen foto. De derde keer keek de camera achterom, voor TC-6.521 |
 | TC-6.470 | Companions en de eigen pet zwemmen even snel mee | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.463 | Het vinkje voor rustiger rennen uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.481 | Loop- en rensnelheid instellen in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1260,14 +1260,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ✅ pass | 0229c98 | 4,6 yards per seconde lopend, 7,2 in het gevecht en daarna weer 4,6 |  |
-| TC-6.498 | Het vinkje in het spel | automatisch | ✅ pass | 0229c98 | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde | Na de tweede start |
+| TC-6.498 | Het vinkje in het spel | automatisch | ✅ pass | 53aa4af | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde |  |
 | TC-6.499 | Het vinkje in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Rennen ziet eruit als rennen, ook met een hoge loopsnelheid**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.529 | Een trinket werkt ook als iedereen alles mag dragen | handmatig | ⬜ niet uitgevoerd |  |  | D-111: open |
+| TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ❔ onbeslist | 53aa4af | Op de foto rent de speler met de gewone renanimatie en loopt hij met de loopanimatie; de companion lijkt te rennen, voorover en met gebogen knieën | Op stilstaande beelden beoordeeld (ook 20261231-175946-6.498-1). De overgang in het gevecht en de companion in beweging moet iemand zelf zien |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 
@@ -1302,7 +1303,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.508 | Een item op het lichaam van een companion laten vallen | handmatig | ✅ pass | 0229c98 | Slepen met de muis naar een companion werkt | Met de hand gedaan en gemeld door Rémi. Welke stappen precies is niet doorgegeven |
 | TC-6.508b | De chat meldt wat een companion heeft gekregen | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ✅ pass | 0229c98 | Twee van de vijf potions en daarna de hele stapel van 20 gaan weg en zitten in de tassen van Haversack | De eerste keer onbeslist: na 6.511 kwam het eten bij de vijf stuks die daar al lagen, en de wereld telt alleen stapels |
+| TC-6.509 | Een item of een deel van een stapel op het portret laten vallen | automatisch | ✅ pass | 53aa4af | Twee van de vijf potions en alle 20 Roasted Quail gaan naar Haversack; de chat zegt twee keer "Traded [item] with Haversack.", met een link | Met de nieuwe add-on CompanionPartyBar |
 | TC-6.510 | Een companion met volle tassen weigert | automatisch | ✅ pass | 0229c98 | Packmule zegt op het portret en op het doelframe een keer "No room in my bags for that." en ik houd het eten | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
 | TC-6.511 | Het ruilvenster zegt het ook, en ruilt uit een extra tas | automatisch | ✅ pass | 0229c98 | In het ruilvenster zegt Packmule dat er geen ruimte is en houd ik het eten; uit de extra tas komen de vijf stuks in het venster en bij Haversack | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle zocht een ander woord in de regel van de chat |
 
@@ -1318,10 +1319,10 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.501 | Een companion drinkt een potion in nood | automatisch | ✅ pass | 0229c98 | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet |
 | TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ✅ pass | 0229c98 | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  |
-| TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 0229c98 | Rucksack trekt de Polished Scale Vest aan | Eerst onbeslist of fail door mijn controle; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft. De controle nam een halve seconde van de volgende stap mee |
+| TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 53aa4af | Rucksack trekt de Polished Scale Vest aan, vraagt toestemming voor het Shining Silver Breastplate en trekt dat daarna aan |  |
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
-| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 0229c98 | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
-| TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 53aa4af | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
+| TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
@@ -1329,8 +1330,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.522 | De action bar wisselt mee met het personage | automatisch | 🔁 fail, hersteld, hertest nodig | 0229c98 | Na wisselen naar een companion en ook terug blijven de spells van het vorige personage op de action bar staan | Gezien en gemeld door Rémi. D-107. D-107: hersteld in `73dde14c` |
-| TC-6.526 | Een verplaatste knop blijft staan na een reis naar een andere map | automatisch | ⬜ niet uitgevoerd |  |  | D-109: hersteld in `763a1094` |
+| TC-6.522 | De action bar wisselt mee met het personage | automatisch | ✅ pass | 53aa4af | Na Play alleen Fireball en Frostbolt, na terugwisselen de zes eigen spells; de twee zelf gevulde knoppen staan er bij de tweede wissel nog | D-107 bevestigd in de client. De eerste keer onbeslist: mijn add-on las de naam van het inlogpersonage |
+| TC-6.526 | Een verplaatste knop blijft staan na een reis naar een andere map | automatisch | ✅ pass | 53aa4af | Na de Hearthstone van Theramore naar Northshire staat de verplaatste knop op zijn nieuwe plaats, de weggehaalde blijft weg en de andere staan goed | D-109 bevestigd in de client. Eerst onbeslist: twee soorten regels in de opname hadden dezelfde naam; dezelfde opname opnieuw beoordeeld met een controle die een eigen case heeft |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1362,11 +1363,12 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-9.7 | Mograine roept de kapel op | automatisch | ✅ pass | 0229c98 | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 8,0 s en Hammer of Justice duurt 5,0 s | De tweede keer niet begonnen: 6.494 had hetzelfde personage gebruikt |
-| TC-9.8 | Mograine valt | automatisch | ✅ pass | 0229c98 | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 |
-| TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 0229c98 | Bij 46 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 |
-| TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 0229c98 | Whitemane kwam tot 15 procent en genas zichzelf weer | Alleen Verger raakte haar: het altaar stond tussen de paladin en haar. Het script loopt er nu omheen, wat nog niet in de client is geprobeerd. In de opname van 9.7 |
-| TC-9.11 | Dominate Mind | automatisch | ✅ pass | 0229c98 | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 |
+| TC-9.7 | Mograine roept de kapel op | automatisch | ✅ pass | 53aa4af | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 7,9 s en Hammer of Justice duurt 5,0 s |  |
+| TC-9.8 | Mograine valt | automatisch | ✅ pass | 53aa4af | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 |
+| TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 53aa4af | Bij 40 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 |
+| TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 53aa4af | Whitemane en Mograine leefden nog toen het script stopte | Na de tweede Dominate Mind sloeg de paladin niet meer, ook niet na /startattack: D-110. In de opname van 9.7 |
+| TC-9.11 | Dominate Mind | automatisch | ✅ pass | 53aa4af | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 |
+| TC-6.528 | Na Dominate Mind kan ik weer aanvallen | handmatig | ❌ fail | 53aa4af | Na de tweede Dominate Mind (besturing terug na 15 s) komt er geen klap van de paladin meer, zonder melding over afstand of richting | D-110. Met de hand gelezen in de opname van 9.7; er is nog geen eigen script. D-110: open |
 | TC-9.12 | Een verloren gevecht | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **De Corrupted Ashbringer**
@@ -1483,8 +1485,10 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-101 | TC-6.512 | Een vijand die op een vloer boven de speler staat, slaat door die vloer heen; de speler krijgt alleen dat hij te ver weg is. Gezien bij Mr. Smite (TC-3.8), 7 yard hoger, en nagespeeld zonder client. PathFinder.calculate noemt elke gevonden route volledig, ook als die ver boven het doel eindigt, en MotionMaster.endsWithin vergelijkt alleen x en y. CMaNGOS noemt een route onvolledig als het doel meer dan 7 yard van de mesh ligt (PathFinder.cpp, BuildPolyPath) | 964eeab | 4aedf951 | hersteld, nog niet bevestigd |
 | D-102 | TC-6.507 | Well Fed gaf alleen de eerste stat. Provider at Spicy Crawdad en kreeg 30 stamina, maar geen 20 spirit; bij een companion ook zo. EatDrink.feed paste de overige effecten van de buff niet toe. Gemeten bij het voorbereiden van ronde 31 en nagespeeld in een test | fd6a9662 | d84833ea | bevestigd in de client |
 | D-103 | TC-6.513 | Op een nieuwe wereld (core-update s2485 of later, zoals een nieuwe Docker-wereld) leest de server geen enkele rij van gameobject_template: de kolom castBarCaption heet daar OpeningText. Kisten, ertsaders, deuren en brievenbussen hebben dan geen naam en doen niets. Gevonden bij het nalopen van mislukte queries, zonder client; de wereld van de laptop (s2477) heeft er geen last van | fd6a9662 | 02d25f48 | hersteld, nog niet bevestigd |
-| D-107 | TC-6.522 | Na het wisselen van de main naar een companion met Play blijven de spells van het vorige personage op de action bar staan, en bij het terugwisselen ook. Gezien en gemeld door Rémi. Oorzaak, gelezen in Wow.exe (005ef060): in SMSG_ACTION_BUTTONS slaat de client een 0 en een onbekende spell over en houdt zijn eigen knop. Alleen het karakterscherm maakt de balk leeg, en dat zit niet tussen Play en de nieuwe wereld. De server stuurt daar nu voor elke lege knop een macro die niet bestaat (LoginBurst) | 0229c982 | 73dde14c | hersteld, nog niet bevestigd |
-| D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | hersteld, nog niet bevestigd |
+| D-107 | TC-6.522 | Na het wisselen van de main naar een companion met Play blijven de spells van het vorige personage op de action bar staan, en bij het terugwisselen ook. Gezien en gemeld door Rémi. Oorzaak, gelezen in Wow.exe (005ef060): in SMSG_ACTION_BUTTONS slaat de client een 0 en een onbekende spell over en houdt zijn eigen knop. Alleen het karakterscherm maakt de balk leeg, en dat zit niet tussen Play en de nieuwe wereld. De server stuurt daar nu voor elke lege knop een macro die niet bestaat (LoginBurst) | 0229c982 | 73dde14c | bevestigd in de client |
+| D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | bevestigd in de client |
+| D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak, gelezen in de code en nog niet met een pakket bewezen: CreatureCharm.take zet het doel op 0 zonder SMSG_ATTACKSTOP te sturen, dus de client denkt dat hij nog aanvalt. CMaNGOS roept in Unit::TakeCharmOf AttackStop(true, true) aan | 53aa4af5 |  | open |
+| D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. Waar de client dit nagaat is niet gelezen | 53aa4af5 |  | open |
 
 ## Uitvoeringen
 
@@ -2314,3 +2318,33 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.496 | 2026-12-31 | 0229c98 | automatisch | 4 | ✅ pass | Fade neemt alle 206 dreiging weg, minder dan 1500, en na tien seconden is die terug: 1030, precies de schade tot dan | Drie keer onbeslist: het script vroeg niet naar de schade van Shadow Word: Pain, en de dummy ging tien seconden na de laatste klap in rust. De vierde keer eerst fail: de controle vergat de klap na Fade; dezelfde opname opnieuw beoordeeld met een controle die nu een eigen case heeft | 20261231-115716-6.496-1 |
 | TC-6.508 | 2026-12-31 | 0229c98 | handmatig | 1 | ✅ pass | Slepen met de muis naar een companion werkt | Met de hand gedaan en gemeld door Rémi. Welke stappen precies is niet doorgegeven |  |
 | TC-6.522 | 2026-12-31 | 0229c98 | handmatig | 1 | ❌ fail | Na wisselen naar een companion en ook terug blijven de spells van het vorige personage op de action bar staan | Gezien en gemeld door Rémi. D-107 |  |
+| TC-9.7 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 7,9 s en Hammer of Justice duurt 5,0 s |  | 20261231-170748-9.7-1 |
+| TC-9.8 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 | 20261231-170748-9.7-1 |
+| TC-9.9 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Bij 40 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 | 20261231-170748-9.7-1 |
+| TC-9.11 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 | 20261231-170748-9.7-1 |
+| TC-9.10 | 2026-12-31 | 53aa4af | automatisch | 1 | ❔ onbeslist | Whitemane en Mograine leefden nog toen het script stopte | Na de tweede Dominate Mind sloeg de paladin niet meer, ook niet na /startattack: D-110. In de opname van 9.7 | 20261231-170748-9.7-1 |
+| TC-6.528 | 2026-12-31 | 53aa4af | handmatig | 1 | ❌ fail | Na de tweede Dominate Mind (besturing terug na 15 s) komt er geen klap van de paladin meer, zonder melding over afstand of richting | D-110. Met de hand gelezen in de opname van 9.7; er is nog geen eigen script | 20261231-170748-9.7-1 |
+| TC-4.6 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | 7 spells, geen van level 10 of hoger; de regel noemt 525 XP, de prijs en de volgende tier |  | 20261231-171901-4.6-1 |
+| TC-4.7 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | De client vraagt het eerst; 100 XP eraf, geen koper, en de lijst gaat open tot level 18 |  | 20261231-172043-4.7-1 |
+| TC-4.8 | 2026-12-31 | 53aa4af | automatisch | 2 | ✅ pass | Battle Shout rang 2 kost 24 XP en geen koper; na opnieuw inloggen nog geleerd, 401 XP en de tier open |  | 20261231-172404-4.8-relog-1 |
+| TC-6.505 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  | 20261231-172543-6.505-1 |
+| TC-6.503 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Rucksack trekt de Polished Scale Vest aan, vraagt toestemming voor het Shining Silver Breastplate en trekt dat daarna aan |  | 20261231-172727-6.503-1 |
+| TC-6.514 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  | 20261231-172937-6.514-1 |
+| TC-6.509 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Twee van de vijf potions en alle 20 Roasted Quail gaan naar Haversack; de chat zegt twee keer "Traded [item] with Haversack.", met een link | Met de nieuwe add-on CompanionPartyBar | 20261231-173122-6.509-1 |
+| TC-6.522 | 2026-12-31 | 53aa4af | automatisch | 2 | ✅ pass | Na Play alleen Fireball en Frostbolt, na terugwisselen de zes eigen spells; de twee zelf gevulde knoppen staan er bij de tweede wissel nog | D-107 bevestigd in de client. De eerste keer onbeslist: mijn add-on las de naam van het inlogpersonage | 20261231-180817-6.522-1 |
+| TC-6.526 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Na de Hearthstone van Theramore naar Northshire staat de verplaatste knop op zijn nieuwe plaats, de weggehaalde blijft weg en de andere staan goed | D-109 bevestigd in de client. Eerst onbeslist: twee soorten regels in de opname hadden dezelfde naam; dezelfde opname opnieuw beoordeeld met een controle die een eigen case heeft | 20261231-173532-6.526-1 |
+| TC-6.466 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Judgement en Seal of Righteousness van level 10 en 18 geleerd, één Seal in het boek, de knop op de balk werkt |  | 20261231-173739-6.466-1 |
+| TC-6.312 | 2026-12-31 | 53aa4af | automatisch | 2 | ✅ pass | De imp heet Ruljub, de voidwalker Kragthak, de imp daarna weer Ruljub, ook na opnieuw inloggen |  | 20261231-174223-6.312-relog-1 |
+| TC-6.206 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | De tijger is na 20,5 s de pet, met alle health, een eigen balk en level 30, en volgt |  | 20261231-174400-6.206-1 |
+| TC-6.22 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Immuun, klap 1,6 s later |  | 20261231-174609-6.22-1 |
+| TC-6.189 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Geen schade onder Divine Shield, vijf keer Immune; Holy Light werkt; Forbearance duurt 60,0 s en weigert Blessing of Protection, die daarna wel werkt |  | 20261231-174801-6.189-1 |
+| TC-6.36 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Sunder Armor 239,6 dreiging in Battle Stance en 389,8 in Defensive Stance |  | 20261231-175046-6.36-1 |
+| TC-6.35 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | 600 dreiging na 1200 genezing |  | 20261231-175217-6.35-1 |
+| TC-6.496 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Fade neemt alle 206 dreiging weg en na tien seconden is die terug: 1030, precies de schade tot dan |  | 20261231-175448-6.496-1 |
+| TC-6.249 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Drain Soul gaf ervaring, een Soul Shard en in één keer 269 mana |  | 20261231-175618-6.249-1 |
+| TC-6.320 | 2026-12-31 | 53aa4af | automatisch | 1 | ❌ fail | Zandalarian Hero Charm geeft geen lading: negen keer "You do not have the required proficiency for that item." | D-111 | 20261231-175823-6.320-1 |
+| TC-6.498 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde |  | 20261231-175946-6.498-1 |
+| TC-6.151 | 2026-12-31 | 53aa4af | automatisch | 1 | ✅ pass | 61 vrije punten, 4 in Ferocity; na een nieuwe login Ferocity 4 en 57 vrij | Met 6.151-preparation ervoor (20261231-180220) | 20261231-180411-6.151-1 |
+| TC-6.462 | 2026-12-31 | 53aa4af | automatisch | 3 | ✅ pass | Bij 7,2 yards per seconde blijft de companion binnen 5,1 yards en de imp binnen 10; beiden lopen door zonder stops | De eerste keer onbeslist: mijn script wachtte op zijn eigen foto. De derde keer keek de camera achterom, voor TC-6.521 | 20261231-181112-6.462-1 |
+| TC-6.497 | 2026-12-31 | 53aa4af | automatisch | 2 | ❔ onbeslist | Na het gevecht 4,6 yards per seconde, zoals ervoor; het rennen in het gevecht is niet beoordeeld | De eerste keer wachtte mijn script op zijn eigen foto. De tweede keer sloeg de dief al bij het inloggen, dus de speler koos het lopen midden in het gevecht. In ronde 31 slaagde deze test | 20261231-182944-6.497-1 |
+| TC-6.521 | 2026-12-31 | 53aa4af | handmatig | 1 | ❔ onbeslist | Op de foto rent de speler met de gewone renanimatie en loopt hij met de loopanimatie; de companion lijkt te rennen, voorover en met gebogen knieën | Op stilstaande beelden beoordeeld (ook 20261231-175946-6.498-1). De overgang in het gevecht en de companion in beweging moet iemand zelf zien | 20261231-181112-6.462-1 |

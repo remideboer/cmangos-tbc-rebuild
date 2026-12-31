@@ -3032,6 +3032,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Rennen ziet eruit als rennen, ook met een hoge loopsnelheid
 
+    @TC-6.529 @handmatig
+    Scenario: Een trinket werkt ook als iedereen alles mag dragen
+      Gegeven FreeEquipment.Enable staat op 1 en ik draag een trinket met "Use:"
+      Als ik het trinket gebruik
+      Dan werkt het, zonder "You do not have the required proficiency for that item."
+
     @TC-6.521 @handmatig
     Scenario: De renanimatie bij rennen en de loopanimatie bij lopen
       Gegeven in de launcher staat lopen op 4.50 en rennen op 7.00 en de worldserver is opnieuw gestart
