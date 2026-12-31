@@ -34,7 +34,7 @@ characters:
 
   # The companion of 6.452, 6.453 and 6.462: weak enough for a Defias Cutpurse of level 5 to strike first.
   - name: Outrider
-    tests: "companion of 6.452, 6.453, 6.462"
+    tests: "companion of 6.452, 6.453, 6.462, 6.521"
     race: human
     class: warrior
     level: 7
@@ -54,7 +54,7 @@ characters:
 
   # The same ground as Wayfarer, with a pet of its own.
   - name: Rambler
-    tests: "6.462 6.483"
+    tests: "6.462 6.483 6.521"
     race: human
     class: warlock
     level: 10

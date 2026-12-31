@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.common.Conf;
 import org.tbc.world.Deviation;
+import org.tbc.world.entity.KeepingStep;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Speeds;
 import org.tbc.world.map.GameMap;
@@ -55,7 +56,8 @@ public final class CalmPace {
     static void step(GameMap map, Player p) {
         boolean calm = Deviation.CALM_PACE.on() && p.alive() && p.bgTypeId == 0 && !map.escorts.hurry(p);
         p.speeds.footPace(calm ? speed / Speeds.BASE_RUN_SPEED : 1f);
-        // Nobody gets away from a slow by walking.
-        p.speeds.walkSpeed(Math.min(walk, Math.max(Speeds.BASE_WALK_SPEED, p.runSpeed())));
+        // Nobody gets away from a slow by walking. Who does not walk has a walking speed that lets the client show a run.
+        p.speeds.walkSpeed(KeepingStep.walks(p) ? Math.min(walk, Math.max(Speeds.BASE_WALK_SPEED, p.runSpeed()))
+                : p.speeds.walkSpeedOfARunner());
     }
 }

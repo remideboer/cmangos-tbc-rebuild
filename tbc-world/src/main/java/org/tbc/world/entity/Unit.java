@@ -540,8 +540,15 @@ public class Unit extends Entity {
         messageToSet.accept(Opcodes.SMSG_SPLINE_SET_RUN_SPEED, b.array());
     }
 
-    /** Only a player's client has to be told: a creature's path names its own pace. */
+    /** A creature's path names its own pace; the walking speed decides whether the client shows a walk or a run. */
     protected void sendWalkSpeedChange() {
+        if (messageToSet == null) {
+            return;
+        }
+        WowBuffer b = new WowBuffer(13);
+        b.putPackedGuid(guid);
+        b.putFloat(speeds.shownWalkSpeed());
+        messageToSet.accept(Opcodes.SMSG_SPLINE_SET_WALK_SPEED, b.array());
     }
 
     /** Non-player: SMSG_SPLINE_SET_SWIM_SPEED packed guid + float speed. */

@@ -237,6 +237,19 @@ public final class Speeds {
         }
     }
 
+    /**
+     * Custom: the client shows a run only above twice the walking speed, and a fast walk below it (Wow.exe 006068c0).
+     * So who runs keeps the proportion of 2.4.3, whatever speeds were chosen.
+     */
+    public float walkSpeedOfARunner() {
+        return takesItEasy() ? BASE_WALK_SPEED * footPace : BASE_WALK_SPEED;
+    }
+
+    /** What clients are told of a creature that walks along: at up to 5 they show a walk, and a run when it catches up. */
+    public float shownWalkSpeed() {
+        return Math.min(walkSpeed, BASE_WALK_SPEED);
+    }
+
     public float swimSpeed() {
         return swimSpeedRate * BASE_SWIM_SPEED;
     }

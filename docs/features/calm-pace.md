@@ -6,7 +6,7 @@ go calmly walks, at a higher walking speed. The run in combat has no speed of it
 **Code:** `world/CalmPace`, `Speeds.footPace`, `Speeds.walkSpeed`, launcher `SpeedPanel`. **Settings:** `CalmPace.Enable` (default 1, a checkbox in the launcher, see
 [deviation settings](deviation-settings.md)) and `CalmPace.Speed` (default 7), and `CalmPace.WalkSpeed`
 (default 2.5), read at world start. Both speeds have a field in the launcher (wish of Rémi, 2026-12-28).
-**Tests:** `TP-SL34-1036` to `1041`, `1076` to `1080`, `1120` to `1127`, `1186` and `1187`, client 6.460 to 6.463, 6.470 and 6.481 to 6.483, account `tester31`, 6.462 with `Rambler` and `Outrider` on `tester23`.
+**Tests:** `TP-SL34-1036` to `1041`, `1076` to `1080`, `1120` to `1127`, `1186`, `1187` and `1300` to `1302`, client 6.460 to 6.463, 6.470, 6.481 to 6.483 and 6.521, account `tester31`, 6.462 with `Rambler` and `Outrider` on `tester23`.
 
 Choices marked (C) are Claude's.
 
@@ -36,6 +36,19 @@ For who walks with the walk key. The default of 2.5 is that of 2.4.3, and then t
   the way out of a slow.
 - Followers walk along at the same speed and are seen to walk. One that is more than 6 yards behind runs to catch up (C).
 - NPCs walk at 2.5.
+
+## Walk or run: what the client shows
+
+The client looks at the speed only (Wow.exe `006068c0`, `client-re/notes/p5-spline-speed.md`): faster than twice the walking
+speed of the unit is the running animation, anything else a walk that is played faster. So with a walk of 3.5 or more a run
+at 7 looked like a hasty walk, and so did a run of up to 5 with the walk of 2.5.
+
+- A character hears of the chosen walking speed only while it is in walk mode. Otherwise it has 2.5, or with a chosen slower
+  run as much less in proportion (4.5 gives 1.6), so that a run always looks like a run.
+- After the walk key, or when [a fight starts or ends](run-in-combat.md), the same or the next step of the world tells the
+  new walking speed, and the client then chooses the animation again. Until then a walker still goes at 2.5.
+- Clients never hear more than 2.5 of a follower. So one that walks along at 4.5 is seen to walk and one that catches up to run.
+- A slow of 30% or more makes a walk of the run at 7, as in 2.4.3.
 
 ## The launcher
 

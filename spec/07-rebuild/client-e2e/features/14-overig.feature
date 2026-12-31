@@ -3030,6 +3030,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan blijf ik lopen
       En is het vinkje bij Interface Options, AddOns, "Run in Combat" grijs
 
+  Regel: Rennen ziet eruit als rennen, ook met een hoge loopsnelheid
+
+    @TC-6.521 @handmatig
+    Scenario: De renanimatie bij rennen en de loopanimatie bij lopen
+      Gegeven in de launcher staat lopen op 4.50 en rennen op 7.00 en de worldserver is opnieuw gestart
+      Als ik met "Rambler" op tester23 en "Outrider" als companion ren
+      Dan zie ik bij beiden de gewone renanimatie
+      Als ik op lopen overschakel
+      Dan zie ik bij beiden de loopanimatie
+      Als ik lopend een vijand aanval
+      Dan ga ik over op de renanimatie
+
   Regel: Companions reizen mee met de Hearthstone van hun baas
 
     @TC-6.433 @auto

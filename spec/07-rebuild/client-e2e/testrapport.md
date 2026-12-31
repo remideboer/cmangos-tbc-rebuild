@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 416 | 287 | 0 | 0 | 1 | 128 |
+| Overig werk zonder eigen testpersonage | 417 | 287 | 0 | 0 | 1 | 129 |
 | Scarlet Monastery als eigen dungeon | 15 | 11 | 0 | 0 | 1 | 3 |
-| **Totaal** | 614 | 422 | 0 | 0 | 4 | 188 |
+| **Totaal** | 615 | 422 | 0 | 0 | 4 | 189 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1262,6 +1262,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.497 | Lopen, rennen in het gevecht en weer lopen | automatisch | ✅ pass | 0229c98 | 4,6 yards per seconde lopend, 7,2 in het gevecht en daarna weer 4,6 |  |
 | TC-6.498 | Het vinkje in het spel | automatisch | ✅ pass | 0229c98 | Met het vakje uit loopt het personage in het gevecht door met 4,6 yards per seconde | Na de tweede start |
 | TC-6.499 | Het vinkje in de launcher | handmatig | ⬜ niet uitgevoerd |  |  |  |
+
+**Rennen ziet eruit als rennen, ook met een hoge loopsnelheid**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.521 | De renanimatie bij rennen en de loopanimatie bij lopen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Companions reizen mee met de Hearthstone van hun baas**
 

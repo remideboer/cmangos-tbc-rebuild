@@ -9,6 +9,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Speeds;
 import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
+import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.AuraRemoval;
 import org.tbc.world.spell.PetStats;
@@ -117,6 +118,33 @@ class FollowPaceTest extends NpcScriptFixture {
         assertEquals(pace, seen.slowest, pace * 0.15f, "its slowest move: " + seen);
         assertEquals(pace, seen.fastest, pace * 0.15f, "its fastest move: " + seen);
         assertTrue(seen.farthest < pace / 2 + 5, "it falls behind: " + seen);
+    }
+
+    /** The walking speed in the block that creates the companion; above twice this the client shows a run (Wow.exe 006068c0). */
+    private float shownWalk() {
+        WowBuffer b = new WowBuffer(UpdateBuilder.createUnit(body, false, 0));
+        b.getU32();
+        b.getU8();
+        b.getU8();
+        b.getPackedGuid();
+        b.skip(2);
+        MovementInfo.readC2s(b);
+        return b.getFloat();
+    }
+
+    /** TP-SL34-1302: a companion is seen to run with a runner, to walk with a fast walker, and to run when it catches up. */
+    @Test
+    void aCompanionLooksLikeItsPlayer() {
+        CalmPace.walk(4.5f);
+        runAhead(body.guid, body, 0);
+        assertTrue(7f * 0.85f > 2 * shownWalk());
+        runAhead(body.guid, body, MovementInfo.MOVEFLAG_WALK_MODE);
+        assertTrue(4.5f <= 2 * shownWalk() && 7f > 2 * shownWalk());
+        CalmPace.speed(4.75f);
+        client.clear();
+        runAhead(body.guid, body, 0);
+        assertTrue(4.75f * 0.85f > 2 * shownWalk());
+        assertTrue(client.saw(Opcodes.SMSG_SPLINE_SET_WALK_SPEED), "who sees the companion already hears of it");
     }
 
     /** TP-SL34-1076: at the normal speed, and at a slower one that was chosen. */
