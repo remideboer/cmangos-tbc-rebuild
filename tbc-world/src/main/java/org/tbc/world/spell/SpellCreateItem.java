@@ -130,7 +130,7 @@ public final class SpellCreateItem {
         b.putU32(it.propertySeed);
         b.putU32(it.randomProperty);
         b.putU32(count);
-        b.putU32(count);
+        b.putU32(ItemStore.inBags(p, it.entry)); // the client shows this one: "Roasted Boar Meat: 2/4"
         return b.array();
     }
 }

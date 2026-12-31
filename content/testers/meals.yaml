@@ -1,0 +1,15 @@
+# Cooked food for a quest (D-116). Login tester43, same password as tester.
+account: tester43
+characters:
+  # Talin Keeneye in Coldridge Valley. In the database of this server The Boar Hunter asks for four Roasted Boar Meat and
+  # four Ruined Leather Scraps; in a new Docker world it asks for twelve boars.
+  - name: Roaster
+    tests: "6.537"
+    race: dwarf
+    class: paladin
+    level: 5
+    near: {npc: 714, distance: 4}                         # Talin Keeneye
+    zone: 1
+    questsActive: [183]                                   # The Boar Hunter
+    items: [{id: 769, count: 5}, {id: 2934, count: 4}]    # Chunk of Boar Meat, Ruined Leather Scraps
+    bar: [818, 2540]                                      # Basic Campfire, Roasted Boar Meat

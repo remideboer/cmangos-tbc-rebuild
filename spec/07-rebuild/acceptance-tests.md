@@ -2521,6 +2521,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1307` — an ordinary login still sends an empty button as 0. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
 - [x] `TP-SL34-1308` — D-109: a button placed after the login stays in its place after a teleport to another map. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
 - [x] `TP-SL34-1309` — a button dragged off the bars stays away after such a teleport. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1346` — D-116: four cooked Roasted Boar Meat finish the quest that asks for them, alone and with a companion, and it can be handed in; `SMSG_ITEM_PUSH_RESULT` of something made ends with what the player has now, so the client shows 1/4, 2/4 and on. (**p0_junit** `CraftedQuestItemsTest`, as all to 1348; not client-tested)
+- [x] `TP-SL34-1347` — D-116: items from the mail, a trade, a buyback and from before the quest was accepted count as well.
+- [x] `TP-SL34-1348` — D-116: a quest that got stuck is done at the next step of the world; nothing counts twice, and the bank and a failed quest stay out.
 - [x] `TP-SL34-1320` — D-112: three orange meals show Cooking 2, 3 and 4 to the client, each at once and without a fight. (**p0_junit** `SkillUpMessageTest`; not client-tested)
 - [x] `TP-SL34-1321` — a meal that teaches nothing sends no skill. (**p0_junit** `SkillUpMessageTest`; not client-tested)
 - [x] `TP-SL34-1322` — skinning shows its new skill in the same way; `FishingTest` checks it for a catch. (**p0_junit** `SkillUpMessageTest`, `FishingTest`; not client-tested)

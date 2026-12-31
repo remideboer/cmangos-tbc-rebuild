@@ -2,6 +2,7 @@ package org.tbc.world.world;
 
 import org.tbc.world.companion.CompanionBehavior;
 import org.tbc.world.companion.CompanionService;
+import org.tbc.world.content.QuestItemWatch;
 import org.tbc.world.dbscript.AreaSpells;
 import org.tbc.world.entity.Player;
 import org.tbc.world.session.WorldSession;
@@ -31,6 +32,7 @@ final class SessionTicks {
             each.run(() -> CompanionService.settle(s.player()));
             each.run(() -> talents(world, s.player()));
             each.run(() -> skills(s.player()));
+            each.run(() -> questItems(world, s.player()));
         }
         each.rethrow();
     }
@@ -59,6 +61,13 @@ final class SessionTicks {
     private static void skills(Player p) {
         if (p != null && !p.teleportPending) {
             MeleeHitService.sendDirtySkillValues(p);
+        }
+    }
+
+    /** What was cooked, sent by mail or traded counts for a quest as well as what was looted. */
+    private static void questItems(World world, Player p) {
+        if (p != null && !p.teleportPending) {
+            QuestItemWatch.attend(world.objectMgr, p, world.map(p.mapId, p.instanceId), p.session::send);
         }
     }
 

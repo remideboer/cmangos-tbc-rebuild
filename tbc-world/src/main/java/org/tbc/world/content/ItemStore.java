@@ -168,7 +168,7 @@ public final class ItemStore {
     }
 
     /** Player::GetItemCount without the bank. */
-    static int inBags(Player p, int itemId) {
+    public static int inBags(Player p, int itemId) {
         int n = 0;
         for (Item it : p.items.values()) {
             if (carried(it, itemId)) {

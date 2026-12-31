@@ -36,6 +36,7 @@ Swap/split/destroy/bank/vendor buy/sell/repair/sockets: [inventory.md](../03-pro
 Accept → status incomplete. Kill/cast/item/explore/timed. Complete → reward. Repeatable/dailies reset. ExclusiveGroup: only one of a set.
 
 - `content/QuestTerms` decides alone whether a quest may be taken: race, class (a Hero has none), skill, `RequiredCondition`, game event, exclusive group, the quests before, reputation, 25 dailies. Mark, menu and click all ask it. Levels never refuse (deliberate).
+- `content/QuestItemWatch` compares the bags with the quest log every step of the world, so an item counts however it came: made, mailed, traded, bought back. Looting and buying tell the log at once.
 - A companion that does the quest with its owner only needs the quest before, the reputation and a day without this daily.
 - `Method` 0: handed in at once, never in the log. Asked items must be carried (backpack and bags, not the bank); asked money must be there. A reward that cannot be stored refuses the quest.
 - Objects and items give and end quests as creatures do. The start item goes, unless the quest asks for it.

@@ -460,7 +460,7 @@ public final class Content {
     }
 
     static byte[] encodePush(Player p, Item it, int count) {
-        return encodePush(p, it, count, 1, count, it.slot);
+        return encodePush(p, it, count, 1, ItemStore.inBags(p, it.entry), it.slot);
     }
 
     public static byte[] encodeLootPush(Player p, Item it, int inventoryTotal) {

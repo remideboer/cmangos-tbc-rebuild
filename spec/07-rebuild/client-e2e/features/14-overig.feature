@@ -3387,3 +3387,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik een kampvuur maak en drie keer Charred Wolf Meat bereid
       Dan staat na elk gerecht in de chat "Your skill in Cooking has increased to", met 2, 3 en 4
       En staat de balk in het venster van Cooking op 4/75, zonder opnieuw in te loggen
+
+  Regel: Zelfgemaakte voorwerpen tellen voor een quest
+
+    @TC-6.537 @handmatig
+    Scenario: Vier keer Roasted Boar Meat maakt The Boar Hunter compleet
+      Gegeven "Roaster" op tester43 staat bij Talin Keeneye en heeft vijf Chunk of Boar Meat en vier Ruined Leather Scraps
+      Als ik een kampvuur maak en vier keer Roasted Boar Meat bereid
+      Dan toont het scherm na elk gerecht "Roasted Boar Meat", met 1/4, 2/4, 3/4 en 4/4
+      En krijgt Talin Keeneye een geel vraagteken
+      En kan ik The Boar Hunter bij Talin Keeneye inleveren

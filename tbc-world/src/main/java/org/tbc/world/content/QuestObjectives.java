@@ -420,22 +420,28 @@ class QuestObjectives {
             if (q == null) {
                 continue;
             }
-            int[] added = new int[1];
-            int objective = creditItem(p, slot, q, entry, count, added);
-            if (objective < 0) {
-                continue;
-            }
-            WowBuffer pkt = new WowBuffer(8);
-            pkt.putU32(q.reqItemId(objective));
-            pkt.putU32(added[0]);
-            send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
-            if (objectivesMet(p, slot, q)) {
-                p.questLogState[slot] = QUEST_STATE_COMPLETE;
-                writeLogField(p, slot);
-                send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(questId));
-                QuestLogFields.sendLogUpdate(p, slot, send);
-                quests.marks.questGiverStatusMultiple(p, map, send);
-            }
+            credit(p, map, slot, q, entry, count, send);
+        }
+    }
+
+    /** Counts these for one quest, which is done when nothing else is missing. */
+    void credit(Player p, GameMap map, int slot, QuestTemplate q, int entry, int count,
+                BiConsumer<Integer, byte[]> send) {
+        int[] added = new int[1];
+        int objective = creditItem(p, slot, q, entry, count, added);
+        if (objective < 0) {
+            return;
+        }
+        WowBuffer pkt = new WowBuffer(8);
+        pkt.putU32(q.reqItemId(objective));
+        pkt.putU32(added[0]);
+        send.accept(Opcodes.SMSG_QUESTUPDATE_ADD_ITEM, pkt.array());
+        if (objectivesMet(p, slot, q)) {
+            p.questLogState[slot] = QUEST_STATE_COMPLETE;
+            writeLogField(p, slot);
+            send.accept(Opcodes.SMSG_QUESTUPDATE_COMPLETE, u32(q.id()));
+            QuestLogFields.sendLogUpdate(p, slot, send);
+            quests.marks.questGiverStatusMultiple(p, map, send);
         }
     }
 
