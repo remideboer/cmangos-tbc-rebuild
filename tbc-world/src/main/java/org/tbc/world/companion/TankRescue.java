@@ -43,7 +43,7 @@ final class TankRescue {
         float within = owner.pet.commandState == PetHandlerBar.COMMAND_STAY ? Math.max(5f, taunt.maxRange()) : FETCHES;
         Set<Long> healers = healers(owner).stream().map(h -> h.guid).collect(Collectors.toSet());
         return GroupTank.enemies(world.mapOf(body), body).stream()
-                .filter(c -> healers.contains(c.victim) && body.distance2d(c) <= within)
+                .filter(c -> healers.contains(c.victim) && body.distance2d(c) <= within && !companion.outOfReach.holds(world, body, c))
                 .min(Comparator.comparingDouble(body::distance2d)).map(c -> c.guid).orElse(target);
     }
 

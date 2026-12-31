@@ -1423,6 +1423,7 @@ class CompanionServiceTest {
         Creature body = owner.companion.worldBody();
         Creature mob = spawnPrey(world, owner, body, 1);
         owner.engagedGuid = mob.guid; // in the fight without swinging, so the only stop is the companion's
+        mob.inCombat = true;
         sink.last.clear();
         CompanionBehavior.tick(world, owner, 50);
         assertFalse(mob.alive());

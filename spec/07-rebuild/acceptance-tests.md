@@ -2655,3 +2655,6 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1341` — custom: items in the bank or sold no longer count, and neither do those that another quest took.
 - [x] `TP-SL34-1342` — custom: a companion without the quest pays its part and is saved with the others.
 - [x] `TP-SL34-1343` — custom: the add-on hears the totals once for every change, and shows them in the quest log and the tracker. (**p0_junit** also `CompanionPartyBarQuestTest`)
+- [x] `TP-SL34-1352` — D-118: a companion that killed the first of two attackers goes for the second at once, and one that went home is forgotten; the client gets no row of attack stops. (**p0_junit** `CompanionSecondAttackerTest`, as all to 1354; also replayed on the real map of Crystal Lake; not client-tested)
+- [x] `TP-SL34-1353` — custom, D-118: an enemy without a way to it is passed over while another one attacks, also by a tank; no going to and fro, and once there is a way it is next.
+- [x] `TP-SL34-1354` — D-118: Stay and Passive hold with two attackers, and a healer goes on healing.

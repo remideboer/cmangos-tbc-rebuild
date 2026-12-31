@@ -120,6 +120,9 @@ public final class CompanionBehavior {
             owner.pet.retreating = false;
             return;
         }
+        if (!owner.inCombat) {
+            companion.outOfReach.clear();
+        }
         CompanionConsumables.inNeed(world, owner, companion);
         HealerUnderAttack.look(world, owner, companion, body);
         if (CompanionRetreat.shouldFlee(body) && !HealerUnderAttack.staysNearTank(world, owner, companion, body)) {
@@ -182,6 +185,7 @@ public final class CompanionBehavior {
                     && !CompanionSpellChoice.sameFloorIgnoreLosCast(los, world, owner, body, sight)) {
                 detour = CompanionApproach.walksTo(world, companion, body, sight, los);
                 if (!detour) {
+                    companion.outOfReach.add(target, world.nowMs());
                     owner.pet.victim = 0;
                     if (body.motion.type() == MotionMaster.CHASE && body.motion.target() == sight) {
                         body.chaseUnreachable = true;
@@ -417,6 +421,7 @@ public final class CompanionBehavior {
 
     static void advanceChase(World world, Player owner, Creature body, int diff) {
         byte[] spline = world.advanceCompanionMotion(owner, body, diff);
+        OutOfReach.look(world, owner, body);
         if (spline != null) {
             CompanionViewers.broadcastMove(world, owner, body, spline);
         }

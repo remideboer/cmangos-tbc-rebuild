@@ -7,7 +7,10 @@ import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
 import org.tbc.world.map.LineOfSight;
 import org.tbc.world.spell.PetSpells;
+import org.tbc.world.world.EngageService;
 import org.tbc.world.world.World;
+
+import java.util.function.Predicate;
 
 /**
  * Finds the enemy that a companion fights: the one its owner fights, or one that attacks the party. Also says whether
@@ -15,21 +18,25 @@ import org.tbc.world.world.World;
  *
  * <p>Changes when: the rule for who becomes an enemy of a companion changes. An order of the owner goes first, see
  * {@link CompanionOrders}.
+ * <p>Works with: {@link EngageService} (whom the owner fights), {@link OutOfReach} (whom it cannot get to),
+ * {@link CompanionBehavior} (asks whom to fight).
  */
 public final class CompanionTargets {
     /**
      * Default prey is whoever the played character is attacking. A victim that was not copied from
      * that character is an attack or spell order and stays until Follow, Stay, or Passive.
      * Stay does not chase the owner victim. Defensive and aggressive answer a nearby creature
-     * that is hitting the owner, a party member, or a companion body (PetAI AttackedBy).
+     * that is hitting the owner, a party member, or a companion body (PetAI AttackedBy). An enemy without a way to it
+     * is passed over while another one attacks (D-118).
      */
     static long assistTarget(World world, Player owner) {
         Pet pet = owner.pet;
         if (pet.reactState == PetHandlerBar.REACT_PASSIVE) {
             return 0;
         }
+        Creature foe = world == null ? null : EngageService.foe(world, owner);
         if (pet.holdAssistGuid != 0) {
-            if (owner.foeGuid() == pet.holdAssistGuid) {
+            if (foe != null && foe.guid == pet.holdAssistGuid) {
                 return 0;
             }
             pet.holdAssistGuid = 0;
@@ -37,19 +44,34 @@ public final class CompanionTargets {
         if (pet.victim != 0 && pet.victim != pet.assistVictim) {
             return pet.victim;
         }
-        if (pet.commandState != PetHandlerBar.COMMAND_STAY && owner.foeGuid() != 0) {
-            return owner.foeGuid();
+        Creature assisted = pet.commandState == PetHandlerBar.COMMAND_STAY ? null : foe;
+        Creature body = owner.companion == null ? null : owner.companion.worldBody();
+        if (world == null || body == null) {
+            return assisted == null ? 0 : assisted.guid;
         }
-        return attackerOfParty(world, owner);
+        OutOfReach far = owner.companion.outOfReach;
+        if (assisted != null && !far.gaveUp(assisted.guid)) {
+            return assisted.guid;
+        }
+        // It finishes the fight it is in, or it would run to and fro.
+        Creature current = world.map(owner.mapId, owner.instanceId).creatures.get(pet.victim);
+        if (current != null && current.alive() && attacks(owner, current) && !far.gaveUp(current.guid)) {
+            return current.guid;
+        }
+        if (assisted != null && !far.holds(world, body, assisted)) {
+            return assisted.guid;
+        }
+        long other = attackerOfParty(world, owner, c -> !far.holds(world, body, c));
+        if (other != 0) {
+            return other;
+        }
+        return assisted != null ? assisted.guid : attackerOfParty(world, owner, c -> true);
     }
 
     /** First nearby hostile whose current swing target is the owner, a group member, or a companion. */
-    private static long attackerOfParty(World world, Player owner) {
-        if (world == null || owner == null) {
-            return 0;
-        }
+    private static long attackerOfParty(World world, Player owner, Predicate<Creature> which) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
-        long hit = attackerNear(map, owner, owner);
+        long hit = attackerNear(map, owner, owner, which);
         if (hit != 0) {
             return hit;
         }
@@ -60,26 +82,26 @@ public final class CompanionTargets {
             if (companion == null || companion.worldBody() == null || !companion.worldBody().alive()) {
                 continue;
             }
-            hit = attackerNear(map, companion.worldBody(), owner);
+            hit = attackerNear(map, companion.worldBody(), owner, which);
             if (hit != 0) {
                 return hit;
             }
         }
         Creature pet = PetSpells.bodyOf(owner);
-        return pet == null || !pet.alive() ? 0 : attackerNear(map, pet, owner);
+        return pet == null || !pet.alive() ? 0 : attackerNear(map, pet, owner, which);
     }
 
-    private static long attackerNear(GameMap map, Unit around, Player owner) {
+    private static long attackerNear(GameMap map, Unit around, Player owner, Predicate<Creature> which) {
         for (Creature creature : map.nearbyCreatures(around, CompanionHealPolicy.HOSTILE_SCAN_YARDS)) {
-            if (creature == null || creature.evading || creature.playsDead || creature.pet
-                    || creature.playerControlledPet) {
-                continue;
-            }
-            if (creature.victim != 0 && defends(owner, creature.victim)) {
+            if (creature != null && attacks(owner, creature) && which.test(creature)) {
                 return creature.guid;
             }
         }
         return 0;
+    }
+
+    private static boolean attacks(Player owner, Creature c) {
+        return !c.evading && !c.playsDead && !c.pet && !c.playerControlledPet && c.victim != 0 && defends(owner, c.victim);
     }
 
     static boolean defends(Player owner, long victimGuid) {

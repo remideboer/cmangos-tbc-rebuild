@@ -266,6 +266,7 @@ This table was not updated between 2026-12-01 and 2026-12-23. What landed in bet
 - **No hiccup where nobody was before (D-93):** a thread of its own reads the files of the ground, buildings and routes; a login or teleport waits for them at the loading screen, and the world does not (`docs/features/building-files.md`, `TP-SL34-1160` to `1163`); the routes ahead come one tile per tick (`TP-SL34-1240`, `1241`). Not client-tested.
 - **A database of our own for the characters:** 59 tables with keys that guard them, no `NULL`, in `tbcgame` instead of the CMaNGOS tables. An old database is converted once and stays as it is (`docs/game-database.md`, ADR-0007 to 0014, `TP-SL34-1244` to `1263`). Not client-tested.
 - **No blows through a floor (D-101):** an enemy, pet or companion a storey higher or lower does not strike; it takes the stairs, or gives up after ten seconds (`TP-SL34-1236` to `1239`). A deliberate difference from CMaNGOS. Not client-tested.
+- **A companion helps against every attacker (D-118):** after a kill of its own it goes for the next enemy that attacks the player, and an enemy without a way to it no longer keeps it from helping against another. Not client-tested yet
 
 ## Loop B — official 8606 two-client lab
 

@@ -45,6 +45,8 @@ public final class Companion {
     public int castCooldownMs;
     /** World ms until which no way around an obstacle to the enemy is searched again. */
     public long noWayUntilMs;
+    /** Enemies of this fight that it cannot get to. */
+    final OutOfReach outOfReach = new OutOfReach();
     /** World ms until which a healer does not look for a place out of the blows again. */
     long noPlaceUntilMs;
     /** The enemy that the player sent it to with Attack, 0 for none. A healer fights only this one by hand. */

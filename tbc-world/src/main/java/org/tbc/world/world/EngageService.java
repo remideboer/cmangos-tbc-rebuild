@@ -27,9 +27,19 @@ public final class EngageService {
         if (c.react == Creature.REACT_PASSIVE) {
             return;
         }
-        Creature current = p == null ? null : world.map(p.mapId, p.instanceId).creatures.get(p.foeGuid());
-        boolean busy = current != null && current != c && current.alive();
+        Creature current = p == null ? null : foe(world, p);
+        boolean busy = current != null && current != c;
         start(world, c, p, false, !busy);
+    }
+
+    /**
+     * Whom companions help {@code p} against, while there is a fight with it. Null once it is dead or went home: then
+     * another enemy counts (D-118).
+     */
+    public static Creature foe(World world, Player p) {
+        Creature c = world.map(p.mapId, p.instanceId).creatures.get(p.foeGuid());
+        boolean fights = c != null && c.alive() && !c.evading && !c.playsDead && (p.victim != 0 || c.inCombat);
+        return fights ? c : null;
     }
 
     /** CMaNGOS AttackStart + SMSG_ATTACKSTART to nearby (combat-log.md). The player does not start to swing. */

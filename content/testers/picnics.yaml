@@ -3,7 +3,7 @@ account: tester40
 characters:
   # West of Crystal Lake in Elwynn, which is deep from eight yards on. Summons Picnicker. Near Southshore, where Angler fishes, the water is less than a yard deep.
   - name: Bather
-    tests: "6.531"
+    tests: "6.531, 6.539"
     race: human
     class: warrior
     level: 70
@@ -12,7 +12,7 @@ characters:
     bar: [6603]                                           # Attack
 
   - name: Picnicker
-    tests: "companion of 6.531"
+    tests: "companion of 6.531 and 6.539"
     race: human
     class: paladin
     level: 60

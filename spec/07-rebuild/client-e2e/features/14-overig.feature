@@ -3462,10 +3462,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
   Regel: Een companion helpt en is op te roepen tijdens een gevecht
 
     @TC-6.539 @handmatig @companion
-    Scenario: Een companion helpt tegen iedere aanvaller die hij kan bereiken
-      Gegeven ik zwem met een companion en twee vijanden vallen mij aan
-      En de companion kan de ene vijand niet bereiken en de andere wel
-      Dan slaat de companion de vijand die hij kan bereiken
+    Scenario: Een companion helpt ook tegen de tweede vijand
+      Gegeven personage "Bather" op tester40 staat ten westen van Crystal Lake in Elwynn en slaat zelf niet
+      En twee murlocs vallen Bather aan
+      Als ik companion "Picnicker" oproep
+      Dan doodt Picnicker de eerste murloc
+      En valt hij meteen daarna de tweede aan, zonder dat ik iets doe
 
     @TC-6.540 @handmatig @companion
     Scenario: Een companion oproepen in een gevecht geeft geen foutmelding

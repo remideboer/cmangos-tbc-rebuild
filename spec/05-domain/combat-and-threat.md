@@ -163,6 +163,15 @@ A companion is a character, so its blows follow the rules of a player, and its b
 
 As a player, a companion is pushed back while casting (`docs/features/companion-under-blows.md`).
 
+### Whom a companion fights (custom)
+
+| What | Rule |
+|------|------|
+| First | an order of the player, then the enemy that the player fights, then whoever attacks the party |
+| Dead, or gone home | does not count any more: the next attacker is its enemy at once, also when the companion made the kill itself (D-118) |
+| No way to it | passed over while another enemy attacks; the companion looks for a way again every three seconds, and finishes the fight it is in first. Without another enemy it keeps trying |
+| Stay, Passive | go first: on Stay it only answers attackers, passive it fights nobody |
+
 ## What a companion casts (custom)
 
 | What | Rule |
