@@ -25,6 +25,7 @@ Swap/split/destroy/bank/vendor buy/sell/repair/sockets: [inventory.md](../03-pro
 - A recipe casts 483 and names its lesson in the second spell column. A known recipe is refused with SPELL_FAILED_SPELL_LEARNED and kept; CMaNGOS uses it up.
 - A spell with effect 118 is a rank: skill, step, cap 75 per step (`content/SkillRanks`). Practice stays, Riding is known at once, a lower rank takes nothing away. The first rank also teaches the SkillLineAbility rows with learnOnGet 1.
 - Unlearning a primary profession removes every spell of its skill line.
+- A point gained by crafting, gathering or fishing goes to the client within the same world step (`SessionTicks`). There is no packet for the chat line: the 8606 client writes "Your skill in ... has increased to ..." (`ERR_SKILL_UP_SI`) when the `PLAYER_SKILL_INFO` field changes.
 
 ## Loot
 

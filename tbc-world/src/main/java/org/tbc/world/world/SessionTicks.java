@@ -30,6 +30,7 @@ final class SessionTicks {
             each.run(() -> PlayerGuardians.attend(world, s.player()));
             each.run(() -> CompanionService.settle(s.player()));
             each.run(() -> talents(world, s.player()));
+            each.run(() -> skills(s.player()));
         }
         each.rethrow();
     }
@@ -51,6 +52,13 @@ final class SessionTicks {
             Rebirth.foresee(world.spells, p, world.nowMs());
             world.spells.rules.talentAuras.tick(world.spells, world.map(p.mapId, p.instanceId), p, world.nowMs());
             AreaSpells.step(world, world.map(p.mapId, p.instanceId), p);
+        }
+    }
+
+    /** Points of cooking, fishing, gathering and the like; the client writes the line in the chat by itself. */
+    private static void skills(Player p) {
+        if (p != null && !p.teleportPending) {
+            MeleeHitService.sendDirtySkillValues(p);
         }
     }
 

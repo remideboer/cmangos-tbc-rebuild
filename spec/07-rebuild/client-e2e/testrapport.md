@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 425 | 290 | 1 | 0 | 2 | 132 |
+| Overig werk zonder eigen testpersonage | 426 | 290 | 2 | 0 | 2 | 132 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 1 | 0 | 1 | 3 |
-| **Totaal** | 624 | 425 | 2 | 0 | 5 | 192 |
+| **Totaal** | 625 | 425 | 3 | 0 | 5 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1342,6 +1342,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.522 | De action bar wisselt mee met het personage | automatisch | ✅ pass | 53aa4af | Na Play alleen Fireball en Frostbolt, na terugwisselen de zes eigen spells; de twee zelf gevulde knoppen staan er bij de tweede wissel nog | D-107 bevestigd in de client. De eerste keer onbeslist: mijn add-on las de naam van het inlogpersonage |
 | TC-6.526 | Een verplaatste knop blijft staan na een reis naar een andere map | automatisch | ✅ pass | 53aa4af | Na de Hearthstone van Theramore naar Northshire staat de verplaatste knop op zijn nieuwe plaats, de weggehaalde blijft weg en de andere staan goed | D-109 bevestigd in de client. Eerst onbeslist: twee soorten regels in de opname hadden dezelfde naam; dezelfde opname opnieuw beoordeeld met een controle die een eigen case heeft |
 
+**Elk punt in een beroep is meteen te zien**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.530 | Drie oranje gerechten geven Cooking 4 | handmatig | ❌ fail | 53aa4af | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112. D-112: open |
+
 ### Scarlet Monastery als eigen dungeon
 
 Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.feature)
@@ -1499,6 +1505,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | bevestigd in de client |
 | D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak, gelezen in de code en nog niet met een pakket bewezen: CreatureCharm.take zet het doel op 0 zonder SMSG_ATTACKSTOP te sturen, dus de client denkt dat hij nog aanvalt. CMaNGOS roept in Unit::TakeCharmOf AttackStop(true, true) aan | 53aa4af5 |  | open |
 | D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. Waar de client dit nagaat is niet gelezen | 53aa4af5 |  | open |
+| D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 |  | open |
 
 ## Uitvoeringen
 
@@ -2358,3 +2365,4 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.462 | 2026-12-31 | 53aa4af | automatisch | 3 | ✅ pass | Bij 7,2 yards per seconde blijft de companion binnen 5,1 yards en de imp binnen 10; beiden lopen door zonder stops | De eerste keer onbeslist: mijn script wachtte op zijn eigen foto. De derde keer keek de camera achterom, voor TC-6.521 | 20261231-181112-6.462-1 |
 | TC-6.497 | 2026-12-31 | 53aa4af | automatisch | 2 | ❔ onbeslist | Na het gevecht 4,6 yards per seconde, zoals ervoor; het rennen in het gevecht is niet beoordeeld | De eerste keer wachtte mijn script op zijn eigen foto. De tweede keer sloeg de dief al bij het inloggen, dus de speler koos het lopen midden in het gevecht. In ronde 31 slaagde deze test | 20261231-182944-6.497-1 |
 | TC-6.521 | 2026-12-31 | 53aa4af | handmatig | 1 | ❔ onbeslist | Op de foto rent de speler met de gewone renanimatie en loopt hij met de loopanimatie; de companion lijkt te rennen, voorover en met gebogen knieën | Op stilstaande beelden beoordeeld (ook 20261231-175946-6.498-1). De overgang in het gevecht en de companion in beweging moet iemand zelf zien | 20261231-181112-6.462-1 |
+| TC-6.530 | 2026-12-31 | 53aa4af | handmatig | 1 | ❌ fail | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112 |  |

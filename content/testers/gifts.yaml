@@ -61,3 +61,14 @@ characters:
     zone: 15
     items: [6948]                                         # Hearthstone
     bar: [686, 687, 348, 172, 702, 1454]                  # as Playactor
+
+  # Cooks on a fire of its own: Cooking starts at 1.
+  - name: Skillet
+    tests: "6.530"
+    race: human
+    class: warrior
+    level: 1
+    near: {npc: 4952, distance: 6}
+    zone: 15
+    items: [{id: 2672, count: 10}]                        # Stringy Wolf Meat
+    bar: [818, 2538]                                      # Basic Campfire, Charred Wolf Meat

@@ -3369,3 +3369,12 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En ik met de Hearthstone naar Northshire ga
       Dan staat Demon Skin nog op knop 8 en niet op knop 2
       En knop 3 is nog leeg
+
+  Regel: Elk punt in een beroep is meteen te zien
+
+    @TC-6.530 @handmatig
+    Scenario: Drie oranje gerechten geven Cooking 4
+      Gegeven "Skillet" op tester38 heeft Cooking 1 en tien Stringy Wolf Meat, en vecht niet
+      Als ik een kampvuur maak en drie keer Charred Wolf Meat bereid
+      Dan staat na elk gerecht in de chat "Your skill in Cooking has increased to", met 2, 3 en 4
+      En staat de balk in het venster van Cooking op 4/75, zonder opnieuw in te loggen

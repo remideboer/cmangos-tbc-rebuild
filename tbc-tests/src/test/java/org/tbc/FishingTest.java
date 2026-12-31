@@ -211,6 +211,10 @@ class FishingTest extends NpcScriptFixture {
         assertEquals(1, carried(COMMON));
         assertNull(bobber());
         assertEquals(61, p.skills.skillValue(Content.SKILL_FISHING));
+        world.addSession(client.session());
+        run(100);
+        assertEquals(75 << 16 | 61, client.valuesField(p.guid, p.skills.skillFields(Content.SKILL_FISHING).get(1)),
+                "the client shows the new skill");
     }
 
     @Test

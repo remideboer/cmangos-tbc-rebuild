@@ -2510,6 +2510,9 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1307` — an ordinary login still sends an empty button as 0. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
 - [x] `TP-SL34-1308` — D-109: a button placed after the login stays in its place after a teleport to another map. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
 - [x] `TP-SL34-1309` — a button dragged off the bars stays away after such a teleport. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1320` — D-112: three orange meals show Cooking 2, 3 and 4 to the client, each at once and without a fight. (**p0_junit** `SkillUpMessageTest`; not client-tested)
+- [x] `TP-SL34-1321` — a meal that teaches nothing sends no skill. (**p0_junit** `SkillUpMessageTest`; not client-tested)
+- [x] `TP-SL34-1322` — skinning shows its new skill in the same way; `FishingTest` checks it for a catch. (**p0_junit** `SkillUpMessageTest`, `FishingTest`; not client-tested)
 
 ## Slice 35
 
