@@ -24,8 +24,6 @@ import java.util.List;
 public final class MailHandler {
     /** For a letter, and for every item in a parcel. */
     public static final int MAIL_POSTAGE = 30;
-    /** MailDeliveryDelay: a parcel for another account is an hour on its way. */
-    private static final int PARCEL_DELAY_SEC = 3600;
     public static final int MAX_MAIL_ITEMS = 12;
     public static final int MAIL_SEND = 0;
     public static final int MAIL_MONEY_TAKEN = 1;
@@ -135,7 +133,7 @@ public final class MailHandler {
         m.cod = cod;
         m.checked = body.isEmpty() ? 0 : 0x10;
         long now = world.nowMs() / 1000;
-        m.deliverTime = attached.isEmpty() || dest.accountId == p.accountId ? now : now + PARCEL_DELAY_SEC;
+        m.deliverTime = attached.isEmpty() || dest.accountId == p.accountId ? now : now + Mail.PARCEL_DELAY_SEC;
         m.expireTime = m.deliverTime + 30L * 24 * 3600;
         for (Item it : attached) {
             ItemHandover.leave(p, it);

@@ -85,6 +85,8 @@ final class MailPersist {
             WORLD_SENDER.write(c, List.of(m.id, m.sender));
         } else if (exists(c, m.sender)) {
             SENDER.write(c, List.of(m.id, m.sender));
+        } else {
+            ItemPersist.update(c, "DELETE FROM mail_from_character WHERE mail_id = " + m.id);
         }
     }
 
@@ -126,22 +128,30 @@ final class MailPersist {
 
     /** Every letter for one receiver, also those still on their way. */
     static List<Mail> load(Connection c, int receiver) throws SQLException {
+        List<Mail> out = select(c, "SELECT id FROM mail WHERE owner_id = " + receiver
+                + " UNION ALL SELECT mail_id FROM parcel_receiver WHERE character_id = " + receiver);
+        out.forEach(m -> m.receiver = receiver);
+        return out;
+    }
+
+    /** Parcels that still have to be paid for, but whose receiver does not exist any more. */
+    static List<Mail> unclaimed(Connection c) throws SQLException {
+        return select(c, "SELECT p.mail_id AS id FROM parcel p LEFT JOIN parcel_receiver r ON r.mail_id = p.mail_id "
+                + "WHERE r.mail_id IS NULL");
+    }
+
+    private static List<Mail> select(Connection c, String ids) throws SQLException {
         Map<Integer, Mail> out = new LinkedHashMap<>();
         try (PreparedStatement ps = c.prepareStatement("SELECT m.id, m.sender_kind, m.subject, m.body, m.money, "
                 + "m.stationery_id, m.flags, m.deliver_at, m.expires_at, COALESCE(p.character_id, w.sender_id, 0), "
-                + "t.template_id, cod.price FROM (SELECT id FROM mail WHERE owner_id = ? "
-                + "UNION ALL SELECT mail_id FROM parcel_receiver WHERE character_id = ?) mine JOIN mail m ON m.id = mine.id "
+                + "t.template_id, cod.price FROM (" + ids + ") mine JOIN mail m ON m.id = mine.id "
                 + "LEFT JOIN mail_from_character p ON p.mail_id = m.id "
                 + "LEFT JOIN mail_from_world w ON w.mail_id = m.id LEFT JOIN mail_from_template t ON t.mail_id = m.id "
-                + "LEFT JOIN parcel cod ON cod.mail_id = m.id ORDER BY m.id")) {
-            ps.setInt(1, receiver);
-            ps.setInt(2, receiver);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Mail m = read(rs);
-                    m.receiver = receiver;
-                    out.put(m.id, m);
-                }
+                + "LEFT JOIN parcel cod ON cod.mail_id = m.id ORDER BY m.id");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Mail m = read(rs);
+                out.put(m.id, m);
             }
         }
         loadItems(c, out);

@@ -153,6 +153,46 @@ final class CharacterSocialMail {
         writer.submit((c, saved) -> MailPersist.write(c, copy, saved), m.receiver);
     }
 
+    /** The mail of a character that is deleted: its letters go, its unpaid parcels go back. */
+    void characterGone(int guid, long nowMs) {
+        List<Mail> parcels = new ArrayList<>();
+        for (int id : inbox.getOrDefault(guid, List.of())) {
+            Mail m = mails.get(id);
+            if (m != null && m.receiver == guid) {
+                mails.remove(id);
+                if (chars == null && m.cod != 0 && m.state != Mail.MAIL_STATE_DELETED) {
+                    parcels.add(m);
+                }
+            }
+        }
+        inbox.remove(guid);
+        if (chars == null) {
+            sendBack(parcels, nowMs);
+        } else {
+            returnUnclaimed(nowMs);
+        }
+    }
+
+    /** Also what an earlier run of the server did not come to. */
+    void returnUnclaimed(long nowMs) {
+        if (chars == null) {
+            return;
+        }
+        writer.flush();
+        try (Connection c = chars.get()) {
+            sendBack(MailPersist.unclaimed(c), nowMs);
+        } catch (Exception e) {
+            log.error("parcels without a receiver stay at the post office for now: {}", e.getMessage());
+        }
+    }
+
+    private void sendBack(List<Mail> parcels, long nowMs) {
+        for (Mail m : parcels) {
+            m.returnUnclaimed(nowMs / 1000);
+            storeMail(m);
+        }
+    }
+
     Mail mail(int id) {
         return mails.get(id);
     }

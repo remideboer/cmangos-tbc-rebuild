@@ -2724,6 +2724,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan hebben het voorwerp en de silver de companion als eigenaar
       En heeft het eerste personage ze niet meer
 
+    @TC-6.515 @handmatig
+    Scenario: Een rembourspakket komt terug als de ontvanger is verwijderd
+      Gegeven twee eigen personages van hetzelfde account, waarvan het tweede weg mag
+      En het eerste heeft het tweede een voorwerp onder rembours gestuurd, voor 1 silver
+      Als ik het tweede personage verwijder en na een uur met het eerste de brievenbus open
+      Dan ligt het pakket daar, zonder rembours en als teruggestuurd
+      En toont de client een afzender of een lege naam, zonder fout of crash
+      En kost het voorwerp eruit halen niets
+
     @TC-6.377 @auto
     Scenario: Uitloggen houdt de wereld niet op
       Gegeven TickMetrics = 1 en ik ben ingelogd met "Defender" op tester9, met veel spells en voorwerpen

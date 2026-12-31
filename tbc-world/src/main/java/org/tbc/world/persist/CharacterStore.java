@@ -124,6 +124,7 @@ public final class CharacterStore {
         } catch (Exception e) {
             log.warn("deleteOldCharacters {}", e.getMessage());
         }
+        socialMail.returnUnclaimed(nowMs);
     }
 
     public void markDeleted(long guid, long deleteDateMs) {
@@ -330,6 +331,7 @@ public final class CharacterStore {
                 list.removeIf(x -> Guid.low(x.guid) == g);
             }
         }
+        socialMail.characterGone(g, System.currentTimeMillis());
         return Deletion.DONE;
     }
 

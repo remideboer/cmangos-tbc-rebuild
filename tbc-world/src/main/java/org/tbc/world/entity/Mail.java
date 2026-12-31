@@ -54,6 +54,23 @@ public final class Mail {
         return d;
     }
 
+    /**
+     * The same parcel on its way back, free of charge, from a receiver who does not exist any more. An hour on its way, as
+     * every parcel for another account. Without a sender it is deleted.
+     */
+    public void returnUnclaimed(long nowSec) {
+        receiver = sender;
+        sender = 0;
+        cod = 0;
+        checked = MAIL_CHECK_MASK_RETURNED;
+        state = receiver == 0 ? MAIL_STATE_DELETED : MAIL_STATE_CHANGED;
+        deliverTime = nowSec + PARCEL_DELAY_SEC;
+        expireTime = deliverTime + KEPT_SEC;
+    }
+
+    /** MailDeliveryDelay: a parcel for another account is an hour on its way. */
+    public static final int PARCEL_DELAY_SEC = 3600;
+    private static final int KEPT_SEC = 30 * 24 * 3600;
     public static final int MAIL_NORMAL = 0;
     public static final int MAIL_AUCTION = 2;
     public static final int MAIL_CREATURE = 3;
