@@ -12,7 +12,7 @@ A companion followed at 7 yards a second, whatever its owner did, so a rider lef
 ## Rules
 
 - When the owner sits on a mount, every companion that follows sits on the same animal at once, without a cast, a mount of its own or
-  a riding skill (C). This holds for every mount, also the Travel Donkey.
+  a riding skill (C). This holds for every mount, also the Travel Pony.
 - It follows as fast as the owner rides. It gets off when the owner gets off, for whatever reason.
 - A companion fights on foot. When the party is attacked, or the owner orders an attack, it gets off, and gets on again
   when the fight is over and the owner still rides. The owner stays on the mount (C).

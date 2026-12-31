@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 424 | 290 | 1 | 0 | 2 | 131 |
+| Overig werk zonder eigen testpersonage | 425 | 290 | 1 | 0 | 2 | 132 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 1 | 0 | 1 | 3 |
-| **Totaal** | 623 | 425 | 2 | 0 | 5 | 191 |
+| **Totaal** | 624 | 425 | 2 | 0 | 5 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1091,7 +1091,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.406 | Een vijand slaat een ruiter van de ezel | automatisch | ✅ pass | a3c6597 | 22 klappen van voren gaven geen Dazed en de rit ging door; een klap in de rug wel, en toen was de ezel weg | Bevestigt de reparatie van D-79 |
+| TC-6.406 | Een vijand slaat een ruiter van de pony | automatisch | ✅ pass | a3c6597 | 22 klappen van voren gaven geen Dazed en de rit ging door; een klap in de rug wel, en toen was de ezel weg | Bevestigt de reparatie van D-79 |
 | TC-6.406b | Dazed maakt langzaam | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
 **Een companion heeft wat aan zijn gear**
@@ -1219,14 +1219,15 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-8.1 | Alleen en op level 8 een raid in | automatisch | ✅ pass | dfefc3c | Heroic is gekozen en Ruins of Ahn'Qiraj opent zonder melding over level of raidgroep |  |
 | TC-8.2 | Heroic kiezen onder level 70 | automatisch | ✅ pass | dfefc3c | De chat meldt "Dungeon Difficulty set to Heroic" |  |
 
-**Iedereen rijdt vanaf level 1 op een ezel, zonder training**
+**Iedereen rijdt vanaf level 1 op een pony, zonder training**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.430 | Op level 1 op een ezel rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
+| TC-6.430 | Op level 1 op een pony rijden | automatisch | ✅ pass | 9a4c04b | 7,1 yard per seconde lopend, 9,2 op de muilezel en 7,2 erna | Met de clientpatch zonder lading. Op de foto's van achter, opzij en voren is de ruiter zichtbaar |
+| TC-6.527 | De pony is een klein bruin paard | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.431 | Een gewoon paard blijft sneller | automatisch | ✅ pass | d4e508f | Te voet 7,2, op de ezel 9,2 en op het paard 11,4 yard per seconde |  |
-| TC-6.432 | De ezel uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.451 | De ezel blijft tot ik zelf afstijg | automatisch | ✅ pass | eb8a8af | 241 seconden op de ezel, stilstaand en rijdend, 9,3 yards per seconde; /dismount haalt hem weg |  |
+| TC-6.432 | De pony uitzetten | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.451 | De pony blijft tot ik zelf afstijg | automatisch | ✅ pass | eb8a8af | 241 seconden op de ezel, stilstaand en rijdend, 9,3 yards per seconde; /dismount haalt hem weg |  |
 | TC-6.452 | Een companion rijdt mee | automatisch | ✅ pass | eb8a8af | De companion zit op dezelfde ezel en blijft binnen 6 yards bij 9,4 yards per seconde; na /dismount lopen beiden |  |
 | TC-6.453 | Een companion vecht te voet | automatisch | ✅ pass | eb8a8af | De companion stapt af om te vechten, slaat tien keer en rijdt daarna weer; de eigenaar blijft op de ezel |  |
 | TC-6.454 | Companions zijn mee na een flight path | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1325,6 +1326,11 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
+
+**Binnen een gebouw rijdt niemand**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
 | TC-6.523 | Binnen stijgt iedereen af | handmatig | ⬜ niet uitgevoerd |  |  | D-108: open |
 | TC-6.524 | Binnen kan ik niet opstijgen | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.525 | In een stad onder een dak blijf ik zitten | handmatig | ⬜ niet uitgevoerd |  |  |  |

@@ -9,7 +9,7 @@ import org.tbc.world.gamedata.SpellTemplate;
 import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.training.FreeEquipment;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -53,7 +53,7 @@ public final class SpellTraits {
     private static final Trait PLAIN = new Trait(MAGIC, 0, 0, 0);
 
     private final Map<Integer, Trait> traits = new HashMap<>(
-            Map.of(TravelDonkey.SPELL, new Trait(0, TravelDonkey.ATTRIBUTES, 0, 0)));
+            Map.of(TravelPony.SPELL, new Trait(0, TravelPony.ATTRIBUTES, 0, 0)));
     /** SPELL_ATTR_EX5_SPELL_HASTE_AFFECTS_PERIODIC: Arcane Missiles, Mind Flay, Drain Life. */
     private final Set<Integer> hasted = new HashSet<>();
     private boolean crit;

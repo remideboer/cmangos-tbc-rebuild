@@ -22,7 +22,7 @@ import org.tbc.world.spell.AuraSlots;
 import org.tbc.world.spell.GameObjectUse;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.training.FreeEquipment;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 import org.tbc.world.world.Account;
 
 import java.nio.file.Files;
@@ -217,7 +217,7 @@ class DeviationSettingsTest extends NpcScriptFixture {
             assertFalse(without.skills.hasSkill(skill), "skill " + skill);
         }
         assertFalse(without.spells.contains(CreateSecondaries.SPELL_BASIC_CAMPFIRE));
-        assertTrue(without.spells.contains(TravelDonkey.SPELL), "has a setting of its own");
+        assertTrue(without.spells.contains(TravelPony.SPELL), "has a setting of its own");
         CreateSecondaries.grant(with);
         assertTrue(with.skills.hasSkill(Content.SKILL_COOKING), "who has it keeps it");
     }

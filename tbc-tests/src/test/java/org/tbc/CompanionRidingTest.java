@@ -12,7 +12,7 @@ import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.session.PetHandler;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 import org.tbc.world.world.CalmPace;
 
 import java.util.Arrays;
@@ -48,8 +48,8 @@ class CompanionRidingTest extends NpcScriptFixture {
     }
 
     private void mount() {
-        client.castSpell(world, TravelDonkey.SPELL, 1, 0);
-        run(TravelDonkey.CAST_MS + 200);
+        client.castSpell(world, TravelPony.SPELL, 1, 0);
+        run(TravelPony.CAST_MS + 200);
         assertTrue(p.mounted);
     }
 
@@ -73,7 +73,7 @@ class CompanionRidingTest extends NpcScriptFixture {
         assertFalse(body.isMounted());
         client.clear();
         mount();
-        assertEquals(TravelDonkey.MODEL, shown());
+        assertEquals(TravelPony.MODEL, shown());
         assertTrue((body.getInt(UpdateFields.UNIT_FIELD_FLAGS) & Unit.UNIT_FLAG_MOUNT) != 0);
         client.clear();
         dismount();
@@ -179,7 +179,7 @@ class CompanionRidingTest extends NpcScriptFixture {
         List<Creature> bodies = Arrays.stream(p.companions).filter(Objects::nonNull).map(Companion::worldBody).toList();
         assertEquals(9, bodies.size());
         mount();
-        bodies.forEach(b -> assertEquals(TravelDonkey.MODEL, b.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID)));
+        bodies.forEach(b -> assertEquals(TravelPony.MODEL, b.getInt(UpdateFields.UNIT_FIELD_MOUNTDISPLAYID)));
         for (int i = 0; i < 100; i++) {
             p.movement.moveFlags = MovementInfo.MOVEFLAG_FORWARD;
             client.heartbeat(world, p.x + p.runSpeed() / 10, p.y, p.z, 0);

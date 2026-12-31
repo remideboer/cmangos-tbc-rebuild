@@ -1,5 +1,5 @@
 # 6.406 A fight does not end a ride, but a blow in the back can: it dazes, and Dazed throws the rider off.
-# The rider does not strike back: with its own attack the player is off the donkey at once (run 20261227-205426).
+# The rider does not strike back: with its own attack the player is off the pony at once (run 20261227-205426).
 $enemy = 'Starving Mountain Lion'
 @{
     Account = 'tester24'; Character = 'Bolter'; NeedsCommit = '4e8247f9'
@@ -8,7 +8,7 @@ $enemy = 'Starving Mountain Lion'
     Helpers = @{ F9 = "/target $enemy" }
     Watch = @{ auras = $true; combat = $true; cast = $true; log = $true; own = $true; deaths = $true; enemy = $enemy; plates = $true }
     Steps = @(
-        @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Donkey'; seconds = 40; setup = 'did not get on the donkey' } }
+        @{ Keys = @('1'); Every = 8000; Observe = @{ name = 'mount'; cond = 'buff'; who = 'player'; spell = 'Travel Pony'; seconds = 40; setup = 'did not get on the pony' } }
         # The lion is straight ahead at 18 yards.
         @{ Keys = @('F9'); Every = 600; Observe = @{ name = 'select'; cond = 'target'; unit = $enemy; full = 0; seconds = 50; clear = 'F9'; setup = "no $enemy" } }
         # A short step, and time for the lion to come by itself. Riding on until it strikes ends past it, and then every blow is one in the back (run 20261227-185548).
@@ -35,16 +35,16 @@ $enemy = 'Starving Mountain Lion'
         $enemy = $definition.Watch.enemy
         $front = Step 'front'; $back = Step 'back'; $end = Step 'end'
         if (!$front) { return }
-        $donkey = { param($at) "$((Held 'buffs' $at).F.names)" -match 'Travel Donkey' }
+        $pony = { param($at) "$((Held 'buffs' $at).F.names)" -match 'Travel Pony' }
         $landed = { param($from, $to) @(Lines 'log' 'SWING_DAMAGE', "by=$enemy" | Where-Object { $_.At -ge $from -and $_.At -le $to }).Count }
         $blows = & $landed $front.From $front.To
         $dazed = @(Lines 'log' 'SPELL_AURA_APPLIED;spell=Dazed' | Where-Object { $_.At -ge $front.From -and $_.At -le $front.To }).Count
         Check 'No blow from the front dazes' $(if ($dazed) { $false } elseif ($blows -ge 20) { $true }) "$blows blows, $dazed times dazed"
-        Check 'The ride goes on in the fight' $(if ($blows -ge 20) { & $donkey ($front.To - 0.1) }) "$((Held 'buffs' ($front.To - 0.1)).F.names)"
+        Check 'The ride goes on in the fight' $(if ($blows -ge 20) { & $pony ($front.To - 0.1) }) "$((Held 'buffs' ($front.To - 0.1)).F.names)"
         if (!$back) { return }
         $blows = & $landed ($back.From + 1) $back.To
         # At 15 percent a blow for this level, 15 without a daze happen once in eleven times: do it again before you believe it.
         Check 'A blow in the back dazes' $(if ($back.Met) { $true } elseif ($blows -ge 15) { $false }) "$blows blows in the back"
-        if ($back.Met -and $end) { Check 'and the donkey is gone' (!(& $donkey $end.To)) "$((Held 'buffs' $end.To).F.names)" }
+        if ($back.Met -and $end) { Check 'and the pony is gone' (!(& $pony $end.To)) "$((Held 'buffs' $end.To).F.names)" }
     }
 }

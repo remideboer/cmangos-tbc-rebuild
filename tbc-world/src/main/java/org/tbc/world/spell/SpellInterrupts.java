@@ -6,7 +6,7 @@ import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.gamedata.SpellTemplates;
 import org.tbc.world.net.wow8606.Opcodes;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,7 +32,7 @@ public final class SpellInterrupts {
     }
 
     /** As for every mount: a step or a blow stops the cast, silence does not. */
-    private final Map<Integer, Row> rows = new HashMap<>(Map.of(TravelDonkey.SPELL, new Row(0x1F, 0, false)));
+    private final Map<Integer, Row> rows = new HashMap<>(Map.of(TravelPony.SPELL, new Row(0x1F, 0, false)));
 
     public void put(int spell, Row row) {
         rows.put(spell, row);

@@ -2,7 +2,7 @@ package org.tbc.world.content;
 
 import org.tbc.world.Deviation;
 import org.tbc.world.entity.Player;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 
 /**
  * Create-time Cooking / First Aid / Fishing / Riding skills and apprentice spellbook entries.
@@ -47,7 +47,7 @@ public final class CreateSecondaries {
         if (Deviation.STARTING_PROFESSIONS.on()) {
             professions(p);
         }
-        TravelDonkey.grant(p);
+        TravelPony.grant(p);
     }
 
     /** What a new character does not get when {@link Deviation#STARTING_PROFESSIONS} is off, also not from the database. */
@@ -109,6 +109,6 @@ public final class CreateSecondaries {
                 || spellId == SPELL_ROASTED_BOAR_MEAT
                 || spellId == SPELL_HERB_BAKED_EGG
                 || spellId == SPELL_LINEN_BANDAGE
-                || spellId == TravelDonkey.SPELL;
+                || spellId == TravelPony.SPELL;
     }
 }

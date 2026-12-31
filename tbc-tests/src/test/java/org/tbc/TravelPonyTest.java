@@ -9,7 +9,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** docs/features/travel-donkey.md: a mount for everyone from level 1, as the player sees it. */
-class TravelDonkeyTest extends NpcScriptFixture {
+/** docs/features/travel-pony.md: a mount for everyone from level 1, as the player sees it. */
+class TravelPonyTest extends NpcScriptFixture {
     private static final int DONKEY = 60_002;
     private static final int MULE_WITHOUT_LOAD = 60_002;
     private static final int HORSE = 458;
@@ -32,10 +32,10 @@ class TravelDonkeyTest extends NpcScriptFixture {
 
     @AfterEach
     void settingBack() {
-        TravelDonkey.setEnabled(true);
+        TravelPony.setEnabled(true);
     }
 
-    /** TP-SL34-940: level 1 without the riding skill: in the book, 3 seconds of casting, the donkey, 30% faster. */
+    /** TP-SL34-940: level 1 without the riding skill: in the book, 3 seconds of casting, the pony, 30% faster. */
     @Test
     void levelOneRidesWithoutTraining() {
         assertEquals(1, p.level);
@@ -60,7 +60,7 @@ class TravelDonkeyTest extends NpcScriptFixture {
         assertFalse(p.hasAura(DONKEY));
     }
 
-    /** TP-SL34-941: a trained horse stays the better mount, and takes the place of the donkey. */
+    /** TP-SL34-941: a trained horse stays the better mount, and takes the place of the pony. */
     @Test
     void aHorseIsFaster() {
         world.spells.catalog.putTemplate(HORSE, SpellEngine.EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED, 1, 0, 2404, 2404, 0f, 0,
@@ -96,14 +96,14 @@ class TravelDonkeyTest extends NpcScriptFixture {
         assertFalse(p.mounted);
     }
 
-    /** TP-SL34-943: a character that has the donkey loses it with the setting: book, bar and the ride itself. */
+    /** TP-SL34-943: a character that has the pony loses it with the setting: book, bar and the ride itself. */
     @Test
     void withoutTheSettingItIsGone() {
         p.actionButtons[BAR_SLOT] = DONKEY;
         client.castSpell(world, DONKEY, 1, 0);
         run(3_200);
         assertTrue(p.mounted);
-        TravelDonkey.setEnabled(false);
+        TravelPony.setEnabled(false);
         relog();
         assertFalse(book().contains(DONKEY));
         assertEquals(0, p.actionButtons[BAR_SLOT]);
@@ -115,13 +115,13 @@ class TravelDonkeyTest extends NpcScriptFixture {
         assertFalse(p.mounted, "also for a client that asks for it");
         assertTrue(p.skills.skillValue(RIDING) > 0, "ordinary riding stays as it was");
 
-        TravelDonkey.setEnabled(true);
+        TravelPony.setEnabled(true);
         relog();
         assertTrue(book().contains(DONKEY));
         assertEquals(1, p.spells.stream().filter(id -> id == DONKEY).count());
     }
 
-    /** TP-SL34-944: who logs out on the donkey sits on it after the login, at the same speed. */
+    /** TP-SL34-944: who logs out on the pony sits on it after the login, at the same speed. */
     @Test
     void theRideSurvivesALogin() {
         client.castSpell(world, DONKEY, 1, 0);

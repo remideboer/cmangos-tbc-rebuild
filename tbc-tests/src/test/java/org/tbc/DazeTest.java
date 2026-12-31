@@ -11,7 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
 import org.tbc.world.spell.SpellEngine;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 import org.tbc.world.world.MeleeHitService;
 import org.tbc.world.world.World;
 
@@ -84,12 +84,12 @@ class DazeTest extends NpcScriptFixture {
 
     /** TP-SL34-860: blows alone do not end a ride; the first daze throws the rider off. */
     @Test
-    void aDazedRiderFallsOffTheDonkey() {
+    void aDazedRiderFallsOffThePony() {
         look(EAST);
-        p.spells.add(TravelDonkey.SPELL);
+        p.spells.add(TravelPony.SPELL);
         map.remove(foe);
-        client.castSpell(world, TravelDonkey.SPELL, 1, 0);
-        run(TravelDonkey.CAST_MS + 200);
+        client.castSpell(world, TravelPony.SPELL, 1, 0);
+        run(TravelPony.CAST_MS + 200);
         assertTrue(p.mounted);
         map.add(foe);
         assertEquals(BLOWS, blowsUntilDazed());
@@ -98,7 +98,7 @@ class DazeTest extends NpcScriptFixture {
         client.clear();
         assertTrue(blowsUntilDazed() < BLOWS);
         assertFalse(p.mounted);
-        assertFalse(p.hasAura(TravelDonkey.SPELL));
+        assertFalse(p.hasAura(TravelPony.SPELL));
         assertEquals(p.guid, new WowBuffer(client.payload(Opcodes.SMSG_DISMOUNT)).getPackedGuid());
         run(100);
         assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));

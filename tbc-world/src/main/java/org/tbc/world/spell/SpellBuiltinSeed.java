@@ -3,7 +3,7 @@ package org.tbc.world.spell;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.script.ClassScripts;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ import static org.tbc.world.spell.SpellEngine.*;
  *
  * <p>Changes when: a test or an own feature needs a spell that is not in {@code spell_template}. Rows from the
  * database take their place.
- * <p>Works with: {@link SpellCatalog} (starts with them), {@code HeroClassUnlock}, {@link TravelDonkey} and
+ * <p>Works with: {@link SpellCatalog} (starts with them), {@code HeroClassUnlock}, {@link TravelPony} and
  * {@code CasterArmorPolicy} (own features with a spell).
  */
 final class SpellBuiltinSeed {
@@ -293,10 +293,10 @@ final class SpellBuiltinSeed {
         spells.put(28880, new SpellInfo(28880, EFFECT_HEAL, 0, 2, 0, 50, 50, 40f)
                 .withGcd(SpellCooldowns.GCD_NORMAL_MS).withRecovery(180_000));
         // Custom, so spell_template does not have it. Without a creature the amount of the mount is the model.
-        spells.put(TravelDonkey.SPELL, new SpellInfo(TravelDonkey.SPELL, EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED,
-                1, 0, TravelDonkey.MODEL, TravelDonkey.MODEL, 0f).withCastTime(TravelDonkey.CAST_MS));
-        extraEffects.put(TravelDonkey.SPELL, List.of(new SpellInfo(TravelDonkey.SPELL, EFFECT_APPLY_AURA,
-                AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 1, 0, TravelDonkey.SPEED, TravelDonkey.SPEED, 0f)));
+        spells.put(TravelPony.SPELL, new SpellInfo(TravelPony.SPELL, EFFECT_APPLY_AURA, AuraEngine.SPELL_AURA_MOUNTED,
+                1, 0, TravelPony.MODEL, TravelPony.MODEL, 0f).withCastTime(TravelPony.CAST_MS));
+        extraEffects.put(TravelPony.SPELL, List.of(new SpellInfo(TravelPony.SPELL, EFFECT_APPLY_AURA,
+                AuraEngine.SPELL_AURA_MOD_INCREASE_MOUNTED_SPEED, 1, 0, TravelPony.SPEED, TravelPony.SPEED, 0f)));
         SpellProfessionSeed.catalog(spells, requiresSpellFocus, reagents);
         combo.seed(extraEffects);
     }

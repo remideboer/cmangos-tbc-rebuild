@@ -2959,12 +2959,12 @@ ExpectFail 'beside Outfitter' (Verdict ($good + '21.00|portrait|shown=0;name=Cat
 ExpectFail 'Outfitter is gone' (Verdict ($good + '26.00|portrait|shown=0;name=none;drawn=0;bar=0')) 'the pet goes too'
 Expect 'INCONCLUSIVE' (Verdict ($good -replace 'name=Cat', 'name=none')) 'no pet'
 
-# --- 6.430 and 6.431 the travel donkey and a horse
+# --- 6.430 and 6.431 the travel pony and a horse
 # A way aside in steps of a tenth of a second, at so many yards a second.
 function Way([double] $from, [double] $speed, [double] $seconds = 1.2) { @(0..[int]($seconds * 10) | ForEach-Object { ('{0:0.00}|position|x=424000;y={1:0}' -f ($from + $_ / 10), (656000 + $_ / 10 * $speed / 2314.58 * 1e6)).Replace(',', '.') }) }
 $test = '6.430'
-function Ride([double] $donkey, [double] $after = 7, [double] $before = 7) {
-    @('0.00|ready|Donkeyrider', '0.10|known|names=Travel Donkey', '0.10|buffs|names=') + (Met 'load' 0.1 16.1) + (Way 16.4 $before) + (Met 'walk' 16.2 18.7) + '22.00|buffs|names=Travel Donkey' + (Met 'mount' 18.8 22) + (Way 22.3 $donkey 1.1) + (Met 'ride' 22.1 24.6) +
+function Ride([double] $pony, [double] $after = 7, [double] $before = 7) {
+    @('0.00|ready|Donkeyrider', '0.10|known|names=Travel Pony', '0.10|buffs|names=') + (Met 'load' 0.1 16.1) + (Way 16.4 $before) + (Met 'walk' 16.2 18.7) + '22.00|buffs|names=Travel Pony' + (Met 'mount' 18.8 22) + (Way 22.3 $pony 1.1) + (Met 'ride' 22.1 24.6) +
         '25.00|buffs|names=' + (Met 'down' 24.7 25) + (Way 25.4 $after) + (Met 'walk again' 25.1 27.6) + '27.70|done|hits=0'
 }
 Expect 'PASS' (Verdict (Ride 9.1)) 'good record'
@@ -2973,16 +2973,16 @@ ExpectFail '30 percent' (Verdict (Ride 11.2)) 'as fast as a horse'
 Expect 'PASS' (Verdict (Ride 9.1 4.75 4.75)) 'calmly on foot'
 ExpectFail '30 percent' (Verdict (Ride 6.2 4.75 4.75)) 'the bonus counts from the calm pace'
 ExpectFail 'as before' (Verdict (Ride 9.1 9.1)) 'the speed stays'
-ExpectFail 'spellbook' (Verdict ((Ride 9.1) -replace 'known\|names=Travel Donkey', 'known|names=')) 'not in the book'
-ExpectFail 'gives the donkey' (Verdict (@('0.00|ready|Donkeyrider', '0.10|known|names=Travel Donkey') + (Met 'load' 0.1 16.1) + (Met 'walk' 16.2 18.7) + (Late 'mount' 18.8 38.8) + '38.90|done|hits=0')) 'no donkey'
+ExpectFail 'spellbook' (Verdict ((Ride 9.1) -replace 'known\|names=Travel Pony', 'known|names=')) 'not in the book'
+ExpectFail 'gives the pony' (Verdict (@('0.00|ready|Donkeyrider', '0.10|known|names=Travel Pony') + (Met 'load' 0.1 16.1) + (Met 'walk' 16.2 18.7) + (Late 'mount' 18.8 38.8) + '38.90|done|hits=0')) 'no pony'
 $test = '6.431'
-function Both([double] $donkey, [double] $horse, [double] $foot = 7) {
-    @('0.00|ready|Horserider', '0.10|buffs|names=') + (Met 'load' 0.1 16.1) + (Way 16.4 $foot) + (Met 'walk' 16.2 18.7) + '22.00|buffs|names=Travel Donkey' + (Met 'mount' 18.8 22) + (Way 22.3 $donkey 1.1) + (Met 'donkey' 22.1 24.6) +
+function Both([double] $pony, [double] $horse, [double] $foot = 7) {
+    @('0.00|ready|Horserider', '0.10|buffs|names=') + (Met 'load' 0.1 16.1) + (Way 16.4 $foot) + (Met 'walk' 16.2 18.7) + '22.00|buffs|names=Travel Pony' + (Met 'mount' 18.8 22) + (Way 22.3 $pony 1.1) + (Met 'pony' 22.1 24.6) +
         '25.00|buffs|names=' + (Met 'down' 24.7 25) + '29.00|buffs|names=Brown Horse' + (Met 'saddle' 25.1 29) + (Way 29.3 $horse 0.9) + (Met 'horse' 29.1 31.6) + '32.00|buffs|names=' + (Met 'end' 31.7 32) + '32.10|done|hits=0'
 }
 Expect 'PASS' (Verdict (Both 9.1 11.2)) 'good record'
-ExpectFail '60 percent' (Verdict (Both 9.1 9.1)) 'the horse as slow as the donkey'
-ExpectFail '30 percent' (Verdict (Both 11.2 11.2)) 'the donkey as fast as the horse'
+ExpectFail '60 percent' (Verdict (Both 9.1 9.1)) 'the horse as slow as the pony'
+ExpectFail '30 percent' (Verdict (Both 11.2 11.2)) 'the pony as fast as the horse'
 Expect 'PASS' (Verdict (Both 9.1 11.2 4.75)) 'calmly on foot'
 ExpectFail '60 percent' (Verdict (Both 9.1 7.6 4.75)) 'the horse counts from the calm pace'
 
@@ -3831,13 +3831,13 @@ ExpectSetup 'before the pull' (Verdict ($start + $more + $rest + (& $blow '16.00
 $test = '6.406'
 $blow = { param($at, $extra) "$at|log|SWING_DAMAGE;spell=Attack;by=Starving Mountain Lion;to=Bolter;amount=20;crit=0$extra" }
 $front = { param($count) @(0..($count - 1) | ForEach-Object { & $blow ('{0:0.00}' -f (33 + 1.3 * $_)).Replace(',', '.') }) }
-$start = @('0.00|ready|Bolter', '0.10|buffs|names=Battle Shout', '15.00|buffs|names=Travel Donkey') + (Met 'mount' 0.1 15) + (Met 'fight' 30 32) + (Met 'front' 32.1 62)
+$start = @('0.00|ready|Bolter', '0.10|buffs|names=Battle Shout', '15.00|buffs|names=Travel Pony') + (Met 'mount' 0.1 15) + (Met 'fight' 30 32) + (Met 'front' 32.1 62)
 $good = $start + (& $front 22) + (& $blow '64.00') + (& $blow '66.00') + '66.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter' + '66.10|buffs|names=' + (Met 'back' 62.1 66.1) + (Met 'end' 66.2 68.2) + '68.30|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'goes on in the fight' (Verdict ($good + '33.00|buffs|names=')) 'the fight itself ends the ride'
-ExpectFail 'donkey is gone' (Verdict (Without $good '66.10|buffs*')) 'dazed, and still in the saddle'
+ExpectFail 'pony is gone' (Verdict (Without $good '66.10|buffs*')) 'dazed, and still in the saddle'
 ExpectFail 'from the front dazes' (Verdict ($good + '45.00|log|SPELL_AURA_APPLIED;spell=Dazed;by=Starving Mountain Lion;to=Bolter')) 'dazed from the front'
-ExpectSetup 'fewer than 22' (Verdict (@('0.00|ready|Bolter', '15.00|buffs|names=Travel Donkey') + (Met 'mount' 0.1 15) + (Late 'front' 32.1 92.1) + (& $front 12) + '92.10|setup|fewer than 22 blows from the front' + '92.20|done|hits=0')) 'he parries too much'
+ExpectSetup 'fewer than 22' (Verdict (@('0.00|ready|Bolter', '15.00|buffs|names=Travel Pony') + (Met 'mount' 0.1 15) + (Late 'front' 32.1 92.1) + (& $front 12) + '92.10|setup|fewer than 22 blows from the front' + '92.20|done|hits=0')) 'he parries too much'
 $late = $start + (& $front 22) + (Late 'back' 62.1 96.1) + '96.20|done|hits=0'
 ExpectFail 'in the back dazes' (Verdict ($late + @(0..20 | ForEach-Object { & $blow "$(64 + $_).50" }))) 'never dazed in 21 blows'
 Expect 'INCONCLUSIVE' (Verdict ($late + @(0..9 | ForEach-Object { & $blow "$(64 + 2 * $_).00" }))) 'too few blows'
@@ -4160,7 +4160,7 @@ Expect 'INCONCLUSIVE' (Verdict ($good -replace 'Elwynn Forest', 'Dustwallow Mars
 ExpectFail 'stays there' (Verdict ($good + '58.00|inside|on=0;zone=Elwynn Forest')) 'back again'
 # --- end of round 24
 
-# --- 6.451 to 6.453 The donkey that stays, and companions that ride along
+# --- 6.451 to 6.453 The pony that stays, and companions that ride along
 # A way in one direction from a place (yards south) at a speed, ten times a second.
 function Along([double] $from, [double] $speed, [double] $seconds, [double] $start = 0) {
     @(0..[int] ($seconds * 10) | ForEach-Object { ('{0:0.00}|position|x=424000;y={1:0}' -f ($from + $_ / 10), (656000 + ($start + $_ / 10 * $speed) / 2314.58 * 1e6)).Replace(',', '.') })
@@ -4169,26 +4169,26 @@ function Along([double] $from, [double] $speed, [double] $seconds, [double] $sta
 function Companions([int] $step, [int] $count, [double] $speed, [int] $mount, [string] $who) { "CMSG_CAST_SPELL`n" + (@(1..$count | ForEach-Object { "company step=$step speed=$($speed.ToString('0.00', [cultureinfo]::InvariantCulture)) mount=$mount who=$who" }) -join "`n") + "`n" }
 
 $test = '6.451'
-$start = @('0.00|ready|Donkeyrider', '0.10|buffs|names=') + (Met 'load' 0.1 14.1) + '18.00|buffs|names=Travel Donkey' + (Met 'mount' 14.2 18)
+$start = @('0.00|ready|Donkeyrider', '0.10|buffs|names=') + (Met 'load' 0.1 14.1) + '18.00|buffs|names=Travel Pony' + (Met 'mount' 14.2 18)
 $rest = (Met 'still' 18.1 138.1) + (Along 139 9.1 1.1) + (Met 'ride' 138.2 258.2)
 $good = $start + $rest + '259.00|buffs|names=' + (Met 'down' 258.3 259) + (Met 'end' 259.1 260.6) + '260.70|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'standing still' (Verdict ((Without $good '259.00|buffs*') + '48.00|buffs|names=')) 'ends after 30 seconds, as before'
 ExpectFail 'of riding' (Verdict ((Without $good '259.00|buffs*') + '170.00|buffs|names=')) 'ends during the ride'
 Expect 'INCONCLUSIVE' (Verdict (Without $good '*|position|*')) 'it never moved'
-ExpectFail 'ends it' (Verdict ($start + $rest + (Late 'down' 258.3 268.3) + '268.40|done|hits=0')) 'the donkey cannot be left'
+ExpectFail 'ends it' (Verdict ($start + $rest + (Late 'down' 258.3 268.3) + '268.40|done|hits=0')) 'the pony cannot be left'
 
 $test = '6.452'
 $summon = '3.00|chat|Companion summoned: Outrider (level 10). It will follow and fight.'
 $begin = @('0.00|ready|Wayfarer', '0.10|buffs|names=', $summon) + (Met 'summon' 0.1 3) + (Met 'foot' 3.1 6.1)
-$good = $begin + '10.00|buffs|names=Travel Donkey' + (Met 'mount' 6.2 10) + (Met 'sit' 10.1 12.6) + (Along 13 9.1 10) + (Met 'there' 12.7 24.2) + (Along 24.5 -9.1 10 91) + (Met 'back' 24.3 35.8) +
+$good = $begin + '10.00|buffs|names=Travel Pony' + (Met 'mount' 6.2 10) + (Met 'sit' 10.1 12.6) + (Along 13 9.1 10) + (Met 'there' 12.7 24.2) + (Along 24.5 -9.1 10 91) + (Met 'back' 24.3 35.8) +
     '37.00|buffs|names=' + (Met 'down' 35.9 37) + (Met 'end' 37.1 40.1) + '40.20|done|hits=0'
 $say = { param($foot = 0, $sit = 60002, $away = '4.0', $end = 0)
     (Companions 1 5 4.75 0 "Outrider=3.0/$foot/0") + (Companions 3 4 9.1 60002 "Outrider=3.0/$sit/0") + (Companions 4 20 9.1 60002 "Outrider=$away/$sit/0") + (Companions 5 20 9.1 60002 "Outrider=$away/$sit/0") + (Companions 7 5 4.75 0 "Outrider=3.0/$end/0") }
 Expect 'PASS' (Verdict $good -packets (& $say)) 'good record'
 ExpectFail 'On foot' (Verdict $good -packets (& $say 60002)) 'mounted before its owner'
-ExpectFail 'same donkey' (Verdict $good -packets (& $say 0 0)) 'stays on foot'
-ExpectFail 'same donkey' (Verdict $good -packets (& $say 0 2404)) 'another mount'
+ExpectFail 'same pony' (Verdict $good -packets (& $say 0 0)) 'stays on foot'
+ExpectFail 'same pony' (Verdict $good -packets (& $say 0 2404)) 'another mount'
 ExpectFail 'keeps up' (Verdict $good -packets (& $say 0 60002 '21.0')) 'falls behind'
 ExpectFail 'and the companion' (Verdict $good -packets (& $say 0 60002 '4.0' 60002)) 'stays in the saddle'
 Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
@@ -4197,14 +4197,14 @@ Expect 'INCONCLUSIVE' (Verdict (Without $good '*|position|*') -packets (& $say))
 $test = '6.453'
 $blow = '{0}|ally|SWING_DAMAGE;spell=Attack;by=Outrider;to=Defias Cutpurse;amount=40;crit=0'
 $hurt = '30.00|log|SWING_DAMAGE;spell=Attack;by=Defias Cutpurse;to=Wayfarer;amount=6;crit=0'
-$good = @('0.00|ready|Wayfarer', '0.10|buffs|names=', $summon) + (Met 'summon' 0.1 3) + '7.00|buffs|names=Travel Donkey' + (Met 'mount' 3.1 7) + (Met 'sit' 7.1 9.6) + (Met 'select' 9.7 10.5) + $hurt + (Met 'near' 10.6 30) +
+$good = @('0.00|ready|Wayfarer', '0.10|buffs|names=', $summon) + (Met 'summon' 0.1 3) + '7.00|buffs|names=Travel Pony' + (Met 'mount' 3.1 7) + (Met 'sit' 7.1 9.6) + (Met 'select' 9.7 10.5) + $hurt + (Met 'near' 10.6 30) +
     ($blow -f '32.00') + ($blow -f '34.00') + '36.00|death|Defias Cutpurse' + (Met 'kill' 30.1 36) + (Met 'after' 36.1 45.1) + '45.20|done|hits=0'
 $say = { param($fight = 0, $after = 60002, $sit = 60002)
     (Companions 2 4 9.1 60002 "Outrider=3.0/$sit/0") + (Companions 5 10 9.1 60002 "Outrider=8.0/$fight/1") + (Companions 6 16 9.1 60002 "Outrider=3.0/$after/0") }
 Expect 'PASS' (Verdict $good -packets (& $say)) 'good record'
 ExpectFail 'gets off to fight' (Verdict $good -packets (& $say 60002)) 'fights from the saddle'
 ExpectFail 'strikes the enemy' (Verdict (Without $good '*by=Outrider*') -packets (& $say)) 'it only looks on'
-ExpectFail 'stays on the donkey' (Verdict ($good + '31.00|buffs|names=') -packets (& $say)) 'the owner is on foot too'
+ExpectFail 'stays on the pony' (Verdict ($good + '31.00|buffs|names=') -packets (& $say)) 'the owner is on foot too'
 Expect 'INCONCLUSIVE' (Verdict ($good + '31.00|buffs|names=' + '30.90|debuffs|names=Dazed') -packets (& $say)) 'thrown off by a blow in the back'
 ExpectFail 'rides again' (Verdict $good -packets (& $say 0 0)) 'stays on foot after the fight'
 ExpectSetup 'did not ride' (Verdict $good -packets (& $say 0 60002 0)) 'on foot from the start'
@@ -4411,15 +4411,15 @@ ExpectSetup 'grey' (Verdict (Toggled 4.5 'on=0' '0')) 'the server has it turned 
 ExpectSetup 'RunInCombat is not there' (Verdict (Without (Toggled) '*|checked|*')) 'no add-on'
 
 $test = '6.461'
-function Stride([double] $walk = 7, [double] $cheetah = 9.1, [double] $donkey = 9.1) {
+function Stride([double] $walk = 7, [double] $cheetah = 9.1, [double] $pony = 9.1) {
     @('0.00|ready|Strider', '0.10|buffs|names=') + (Met 'load' 0.1 14.1) + (Along 14.5 $walk 1.7) + (Met 'walk' 14.2 17) + '18.00|buffs|names=Aspect of the Cheetah' + (Met 'aspect' 17.1 18) + (Along 18.4 $cheetah 1.2) + (Met 'cheetah' 18.1 20.6) +
-        '24.00|buffs|names=Travel Donkey' + (Met 'mount' 20.7 24) + (Along 24.4 $donkey 1.2) + (Met 'donkey' 24.1 26.6) + '28.00|buffs|names=' + (Met 'end' 26.7 28) + '28.10|done|hits=0'
+        '24.00|buffs|names=Travel Pony' + (Met 'mount' 20.7 24) + (Along 24.4 $pony 1.2) + (Met 'pony' 24.1 26.6) + '28.00|buffs|names=' + (Met 'end' 26.7 28) + '28.10|done|hits=0'
 }
 Expect 'PASS' (Verdict (Stride)) 'good record'
 ExpectFail 'normal speed' (Verdict (Stride 4.75)) 'the slow run of before'
 ExpectFail 'The cheetah' (Verdict (Stride 7 6.2)) 'the aspect counts from a slow run'
-ExpectFail 'The donkey' (Verdict (Stride 7 9.1 6.2)) 'the donkey counts from a slow run'
-ExpectFail 'The donkey' (Verdict (Stride 7 9.1 11.8)) 'aspect and donkey together'
+ExpectFail 'The pony' (Verdict (Stride 7 9.1 6.2)) 'the pony counts from a slow run'
+ExpectFail 'The pony' (Verdict (Stride 7 9.1 11.8)) 'aspect and pony together'
 
 $test = '6.462'
 # Looks of the world every 150 ms during one way; $behind: how far the follower is, in yards, after so many seconds. Out of step with the clock by a tick now and then.

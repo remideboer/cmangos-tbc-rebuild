@@ -11,7 +11,7 @@ import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.SpellEngine;
 import org.tbc.world.spell.SpellTraits;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 import org.tbc.world.world.World;
 
 import java.io.ByteArrayOutputStream;
@@ -100,7 +100,7 @@ class RidingIndoorsTest extends NpcScriptFixture {
         client.clear();
         go(INN);
         assertFalse(p.mounted);
-        assertFalse(p.hasAura(TravelDonkey.SPELL));
+        assertFalse(p.hasAura(TravelPony.SPELL));
         assertEquals(onFoot, p.runSpeed(), 0.001f);
         run(200);
         assertEquals(0, client.valuesField(p.guid, UpdateFields.UNIT_FIELD_MOUNTDISPLAYID));
@@ -130,11 +130,11 @@ class RidingIndoorsTest extends NpcScriptFixture {
     void indoorsNobodyGetsOn() {
         go(INN);
         client.clear();
-        client.castSpell(world, TravelDonkey.SPELL, 1, 0);
-        run(TravelDonkey.CAST_MS + 200);
+        client.castSpell(world, TravelPony.SPELL, 1, 0);
+        run(TravelPony.CAST_MS + 200);
         assertFalse(p.mounted);
         WowBuffer refused = new WowBuffer(packets(SpellEngine.opcodeCastResult()).get(0));
-        assertEquals(TravelDonkey.SPELL, refused.getU32());
+        assertEquals(TravelPony.SPELL, refused.getU32());
         assertEquals(ONLY_OUTDOORS, refused.getU8());
         go(STREET);
         mount();
@@ -170,8 +170,8 @@ class RidingIndoorsTest extends NpcScriptFixture {
     }
 
     private void mount() {
-        client.castSpell(world, TravelDonkey.SPELL, 1, 0);
-        run(TravelDonkey.CAST_MS + 200);
+        client.castSpell(world, TravelPony.SPELL, 1, 0);
+        run(TravelPony.CAST_MS + 200);
         assertTrue(p.mounted);
     }
 

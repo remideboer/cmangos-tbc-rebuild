@@ -2173,7 +2173,7 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-857` — A pet or companion of a higher level than its attacker gains 0.04% per point of defense to avoid a blow, not the bonus of an enemy. (**p0_junit** `MeleeTableTest`)
 - [x] `TP-SL34-858` — A blow in the back by an enemy may daze the player: the client shows the debuff and runs at half speed for 4 seconds (D-66). (**p0_junit** `DazeTest`; not client-tested)
 - [x] `TP-SL34-859` — Whoever faces the enemy is not dazed, and a creature that a player controls dazes nobody. (**p0_junit** `DazeTest`; not client-tested)
-- [x] `TP-SL34-860` — Blows alone do not end a ride; a daze throws the rider off the mount, also off the travel donkey. (**p0_junit** `DazeTest`; not client-tested)
+- [x] `TP-SL34-860` — Blows alone do not end a ride; a daze throws the rider off the mount, also off the travel pony. (**p0_junit** `DazeTest`; not client-tested)
 - [x] `TP-SL34-861` — A companion is dazed like a player; other creatures are not. (**p0_junit** `DazeTest`; not client-tested)
 - [x] `TP-SL34-862` — The chance is 20% from level 30, less below it, 0.16% more or less for each point of skill, at most 40%. (**p0_junit** `MeleeTableTest`)
 - [x] `TP-SL34-863` — A companion strikes critically as often as its gear and stats say; the combat log shows it (S-15). (**p0_junit** `CompanionGearTest`; not client-tested)
@@ -2215,12 +2215,12 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1147` — However often a spawn is tamed, no more than one comes back; one that a script summoned does not come back at all.
 - [x] `TP-SL34-1148` — A creature that was despawned hates nobody when it comes back, and holds nobody in combat.
 - [x] `TP-SL34-1149` — A creature that kills itself with a spell of its own leaves a corpse that decays, and comes back.
-- [x] `TP-SL34-940` — Custom: a character of level 1 without the riding skill has Travel Donkey **60002** in `SMSG_INITIAL_SPELLS`; after 3 seconds it sits on display 60002 (the pack mule without its load, `CreatureModelDeltaTest`) and `SMSG_FORCE_RUN_SPEED_CHANGE` says 9.1; `CMSG_CANCEL_MOUNT_AURA` ends all of it. (**p0_junit** `TravelDonkeyTest`; not client-tested)
-- [x] `TP-SL34-941` — Brown Horse **458** still gives 11.2. (**p0_junit** `TravelDonkeyTest`; not client-tested)
-- [x] `TP-SL34-942` — The donkey is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelDonkeyTest`; not client-tested)
-- [x] `TP-SL34-943` — With `TravelDonkey.Enable = 0` spell, button and ride are gone after the next login and a cast does nothing; with 1 the spell is back once. (**p0_junit** `TravelDonkeyTest`; not client-tested)
-- [x] `TP-SL34-944` — Who logs out on the donkey rides on after the login. (**p0_junit** `TravelDonkeyTest`; not client-tested)
-- [x] `TP-SL34-945` — No clock ends a ride: ten minutes on Travel Donkey **60002**, again after a login, and on a mount with DurationIndex 21. (**p0_junit** `TravelDonkeyTest`, `MountTest`; not client-tested)
+- [x] `TP-SL34-940` — Custom: a character of level 1 without the riding skill has Travel Pony **60002** in `SMSG_INITIAL_SPELLS`; after 3 seconds it sits on display 60002 (a small brown horse, `TP-SL34-1316`) and `SMSG_FORCE_RUN_SPEED_CHANGE` says 9.1; `CMSG_CANCEL_MOUNT_AURA` ends all of it. (**p0_junit** `TravelPonyTest`; not client-tested)
+- [x] `TP-SL34-941` — Brown Horse **458** still gives 11.2. (**p0_junit** `TravelPonyTest`; not client-tested)
+- [x] `TP-SL34-942` — The pony is refused in combat, in the water and in a dungeon, and a step ends the cast. (**p0_junit** `TravelPonyTest`; not client-tested)
+- [x] `TP-SL34-943` — With `TravelDonkey.Enable = 0` spell, button and ride are gone after the next login and a cast does nothing; with 1 the spell is back once. (**p0_junit** `TravelPonyTest`; not client-tested)
+- [x] `TP-SL34-944` — Who logs out on the pony rides on after the login. (**p0_junit** `TravelPonyTest`; not client-tested)
+- [x] `TP-SL34-945` — No clock ends a ride: ten minutes on Travel Pony **60002**, again after a login, and on a mount with DurationIndex 21. (**p0_junit** `TravelPonyTest`, `MountTest`; not client-tested)
 - [x] `TP-SL34-946` — Custom: a companion gets on the mount display of its owner and off it with `SMSG_DISMOUNT`, together with the owner. (**p0_junit** `CompanionRidingTest`, as 947 to 949; not client-tested)
 - [x] `TP-SL34-947` — It is still beside its owner after a ride at 9.1 yards a second.
 - [x] `TP-SL34-948` — It fights on foot while the owner stays mounted, and rides again after the fight.
@@ -2593,3 +2593,4 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1313` — other spells for outdoors end indoors as well; passive ones stay, and so do those of a game master.
 - [x] `TP-SL34-1314` — the flags of the part of the building decide, and ground above a cave is outdoors. (**p0_junit** `OutdoorsTest`, as 1315)
 - [x] `TP-SL34-1315` — the room comes from the vmap files, also of a scaled building; a doodad has none, and an unread map never waits for the disk.
+- [x] `TP-SL34-1316` — custom: display 60002 in the client patch is the Brown Horse at 80 percent with a lower saddle, without a model file of its own; the Brown Horse keeps its size. (**p0_junit** `CreatureModelDeltaTest`; not client-tested)

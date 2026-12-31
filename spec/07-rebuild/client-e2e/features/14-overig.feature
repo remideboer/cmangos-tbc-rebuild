@@ -2343,16 +2343,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
   Regel: Een klap in de rug kan versuffen
 
     @TC-6.406 @auto
-    Scenario: Een vijand slaat een ruiter van de ezel
-      Gegeven "Bolter" op tester24 staat in Hillsbrad Foothills op 18 meter van een eenzame Starving Mountain Lion en is op Travel Donkey geklommen
+    Scenario: Een vijand slaat een ruiter van de pony
+      Gegeven "Bolter" op tester24 staat in Hillsbrad Foothills op 18 meter van een eenzame Starving Mountain Lion en is op Travel Pony geklommen
       Als ik de leeuw naar mij toe laat komen en hem minstens 20 keer van voren laat raken
-      Dan krijg ik Dazed geen enkele keer en blijf ik op de ezel zitten
+      Dan krijg ik Dazed geen enkele keer en blijf ik op de pony zitten
       Als ik langs de leeuw rijd en met mijn rug naar hem toe blijf staan
-      Dan val ik binnen ongeveer een halve minuut van de ezel, met het debuff-icoon Dazed
+      Dan val ik binnen ongeveer een halve minuut van de pony, met het debuff-icoon Dazed
 
     @TC-6.406b @handmatig
     Scenario: Dazed maakt langzaam
-      Gegeven een vijand heeft "Bolter" op tester24 van de ezel geslagen
+      Gegeven een vijand heeft "Bolter" op tester24 van de pony geslagen
       Dan loop ik 4 seconden half zo snel
 
   Regel: Een companion heeft wat aan zijn gear
@@ -2801,58 +2801,65 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik "/script SetDungeonDifficulty(2)" typ
       Dan meldt de chat dat de moeilijkheid Heroic is
 
-  Regel: Iedereen rijdt vanaf level 1 op een ezel, zonder training
+  Regel: Iedereen rijdt vanaf level 1 op een pony, zonder training
 
     @TC-6.430 @auto
-    Scenario: Op level 1 op een ezel rijden
+    Scenario: Op level 1 op een pony rijden
       Gegeven "Donkeyrider" op tester23 is level 1 en staat buiten in Goldshire
-      Als ik op Travel Donkey op de actiebalk klik en 3 seconden stilsta
-      Dan zit ik op een grijze ezel zonder lading en ben ik van top tot teen te zien
+      Als ik op Travel Pony op de actiebalk klik en 3 seconden stilsta
+      Dan zit ik op een pony en ben ik van top tot teen te zien
       En loop ik 30 procent sneller dan te voet
-      En staat Travel Donkey in het spreukenboek en als buff, beide met naam
+      En staat Travel Pony in het spreukenboek en als buff, beide met naam
       Als ik "/dismount" typ
       Dan sta ik weer op de grond en loop ik zo snel als eerst
+
+    @TC-6.527 @handmatig
+    Scenario: De pony is een klein bruin paard
+      Gegeven "Wayfarer" op tester23 staat ten noorden van Goldshire met "Outrider" als companion
+      Als ik op Travel Pony klik en 3 seconden stilsta
+      Dan zitten de companion en ik allebei op een bruine pony met een zadel, kleiner dan een gewoon paard
+      En zijn wij zelf even groot als te voet
 
     @TC-6.431 @auto
     Scenario: Een gewoon paard blijft sneller
       Gegeven "Horserider" op tester23 is level 30 en heeft een Brown Horse Bridle in de tas
-      Als ik eerst op de ezel rijd en daarna op het paard
-      Dan is de ezel 30 procent en het paard 60 procent sneller dan te voet
+      Als ik eerst op de pony rijd en daarna op het paard
+      Dan is de pony 30 procent en het paard 60 procent sneller dan te voet
 
     @TC-6.432 @handmatig
-    Scenario: De ezel uitzetten
-      Gegeven het vinkje voor de travel donkey op het tabblad Settings van de launcher staat uit
+    Scenario: De pony uitzetten
+      Gegeven het vinkje voor de travel pony op het tabblad Settings van de launcher staat uit
       En de worldserver is opnieuw gestart
       Als ik inlog met "Donkeyrider"
-      Dan staat Travel Donkey niet meer in het spreukenboek en niet op de actiebalk
+      Dan staat Travel Pony niet meer in het spreukenboek en niet op de actiebalk
       Als ik het vinkje weer aanzet en de worldserver opnieuw start
-      Dan staat Travel Donkey weer in het spreukenboek
+      Dan staat Travel Pony weer in het spreukenboek
 
     @TC-6.451 @auto
-    Scenario: De ezel blijft tot ik zelf afstijg
+    Scenario: De pony blijft tot ik zelf afstijg
       Gegeven "Donkeyrider" op tester23 staat buiten in Goldshire
-      Als ik op Travel Donkey klik en daarna 2 minuten niets doe
-      Dan zit ik nog op de ezel
+      Als ik op Travel Pony klik en daarna 2 minuten niets doe
+      Dan zit ik nog op de pony
       Als ik daarna 2 minuten rondrijd
-      Dan zit ik nog op de ezel
+      Dan zit ik nog op de pony
       Als ik "/dismount" typ
       Dan sta ik op de grond
 
     @TC-6.452 @auto
     Scenario: Een companion rijdt mee
       Gegeven "Wayfarer" op tester23 staat ten noorden van Goldshire met "Outrider" als companion
-      Als ik op Travel Donkey klik en 3 seconden stilsta
-      Dan zit ook de companion op een ezel
+      Als ik op Travel Pony klik en 3 seconden stilsta
+      Dan zit ook de companion op een pony
       En blijft hij bij me als ik 20 seconden rijd
       Als ik "/dismount" typ
       Dan staat ook de companion op de grond
 
     @TC-6.453 @auto
     Scenario: Een companion vecht te voet
-      Gegeven ik rijd als "Wayfarer" op de ezel met "Outrider" als companion
+      Gegeven ik rijd als "Wayfarer" op de pony met "Outrider" als companion
       Als een vijand ons aanvalt
       Dan stijgt de companion af en vecht hij, terwijl ik blijf zitten
-      En zit hij na het gevecht weer op een ezel
+      En zit hij na het gevecht weer op een pony
 
     @TC-6.454 @handmatig
     Scenario: Companions zijn mee na een flight path
@@ -2958,7 +2965,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Gegeven "Strider" op tester31, een hunter, staat ten noorden van Goldshire
       Als ik Aspect of the Cheetah aanzet
       Dan ren ik sneller dan een personage zonder deze instelling
-      Als ik de ezel oproep
+      Als ik de pony oproep
       Dan rijd ik op dezelfde snelheid als voorheen
 
     @TC-6.462 @auto
@@ -3319,9 +3326,11 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik die eet en tien seconden blijf zitten
       Dan heb ik Well Fed, met 30 stamina en 20 spirit, voor een mens 22
 
+  Regel: Binnen een gebouw rijdt niemand
+
     @TC-6.523 @handmatig
     Scenario: Binnen stijgt iedereen af
-      Gegeven "Donkeyrider" op tester23 zit op de ezel voor de Inn van Goldshire, met "Outrider" als companion
+      Gegeven "Donkeyrider" op tester23 zit op de pony voor de Inn van Goldshire, met "Outrider" als companion
       Als ik de Inn binnenrijd
       Dan staan de companion en ik allebei op de grond
       Als ik weer naar buiten loop
@@ -3330,14 +3339,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.524 @handmatig
     Scenario: Binnen kan ik niet opstijgen
       Gegeven "Donkeyrider" op tester23 staat in de Inn van Goldshire
-      Als ik op Travel Donkey klik
+      Als ik op Travel Pony klik
       Dan meldt het spel dat dit alleen buiten kan
 
     @TC-6.525 @handmatig
     Scenario: In een stad onder een dak blijf ik zitten
       Gegeven "Ringrider" op tester23 staat in Ironforge bij de bank
-      Als ik op de ezel stijg en een stuk door de stad rijd
-      Dan blijf ik op de ezel
+      Als ik op de pony stijg en een stuk door de stad rijd
+      Dan blijf ik op de pony
       Als ik de bank binnenrijd
       Dan sta ik op de grond
 

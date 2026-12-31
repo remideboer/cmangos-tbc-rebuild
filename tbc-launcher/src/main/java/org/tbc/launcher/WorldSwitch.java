@@ -14,7 +14,7 @@ import java.util.Map;
 /** A setting of the world that is on or off, in the world conf the launcher already prefers. Read at world start. */
 record WorldSwitch(String key, boolean byDefault) {
     static final WorldSwitch FREE_EQUIPMENT = new WorldSwitch("FreeEquipment.Enable", false);
-    static final WorldSwitch TRAVEL_DONKEY = new WorldSwitch("TravelDonkey.Enable", true);
+    static final WorldSwitch TRAVEL_PONY = new WorldSwitch("TravelDonkey.Enable", true);
     static final WorldSwitch HOLIDAYS = new WorldSwitch("Holidays.Enable", true);
 
     /** Where the server differs from 2.4.3 on purpose, by the text of the checkbox. docs/features/deviation-settings.md */

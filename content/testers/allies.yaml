@@ -23,7 +23,7 @@ characters:
     zone: 267
     # Battleforge mail, a Glimmering Mail Coif and four things with stamina, no shield (a blocked blow dazes nobody), to live through a minute and a half with the lion.
     items: [6592, 6596, 6590, 6595, 6591, 6594, 6597, 6389, 7731, 2039, 15689, 14763]
-    bar: [60002, 6603]                                    # Travel Donkey, Attack
+    bar: [60002, 6603]                                    # Travel Pony, Attack
 
   # Summons Sharpeye as companion, 10 yards from a dummy.
   - name: Duellist

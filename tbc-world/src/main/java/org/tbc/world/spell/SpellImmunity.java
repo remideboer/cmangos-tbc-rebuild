@@ -6,7 +6,7 @@ import org.tbc.world.entity.Creature;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.gamedata.GameData;
 import org.tbc.world.gamedata.SpellTemplate;
-import org.tbc.world.training.TravelDonkey;
+import org.tbc.world.training.TravelPony;
 
 import java.util.HashMap;
 import java.util.List;
@@ -43,8 +43,8 @@ public final class SpellImmunity {
     }
 
     private final Map<Integer, Template> creatures = new HashMap<>();
-    /** The travel donkey is custom, so spell_template does not say that it is a mount. */
-    private final Map<Integer, Row> spells = new HashMap<>(Map.of(TravelDonkey.SPELL, new Row(false, MECHANIC_MOUNT, List.of())));
+    /** The travel pony is custom, so spell_template does not say that it is a mount. */
+    private final Map<Integer, Row> spells = new HashMap<>(Map.of(TravelPony.SPELL, new Row(false, MECHANIC_MOUNT, List.of())));
     final ImmunityPurge purge = new ImmunityPurge();
     final AuraImmunity auras = new AuraImmunity(this);
 

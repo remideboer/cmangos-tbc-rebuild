@@ -63,7 +63,7 @@ public final class LauncherFrame extends JFrame {
     private final JCheckBox crossFaction = new JCheckBox("Neutral opposing factions");
     private final JCheckBox hunterBeastControl = new JCheckBox("Hunter beast-control spells");
     private final JCheckBox holidays = new JCheckBox("Holidays such as Winter Veil and Hallow's End (next world start)");
-    private final JCheckBox travelDonkey = new JCheckBox("Everyone rides a travel donkey from level 1 (next world start)");
+    private final JCheckBox travelPony = new JCheckBox("Everyone rides a travel pony from level 1 (next world start)");
     private final JCheckBox freeEquipment = new JCheckBox("Everyone wears everything, with proficiency (next world start)");
     private final Map<WorldSwitch, JCheckBox> deviations = new LinkedHashMap<>();
     private final JCheckBox debugMcp = new JCheckBox("Debug MCP (localhost inspect)");
@@ -153,8 +153,8 @@ public final class LauncherFrame extends JFrame {
         hunterBeastControl.addActionListener(e -> saveHunterBeastControl());
         freeEquipment.setSelected(WorldSwitch.FREE_EQUIPMENT.read(service.home()));
         freeEquipment.addActionListener(e -> save(WorldSwitch.FREE_EQUIPMENT, freeEquipment, "equipment"));
-        travelDonkey.setSelected(WorldSwitch.TRAVEL_DONKEY.read(service.home()));
-        travelDonkey.addActionListener(e -> save(WorldSwitch.TRAVEL_DONKEY, travelDonkey, "travel donkey"));
+        travelPony.setSelected(WorldSwitch.TRAVEL_PONY.read(service.home()));
+        travelPony.addActionListener(e -> save(WorldSwitch.TRAVEL_PONY, travelPony, "travel pony"));
         holidays.setSelected(WorldSwitch.HOLIDAYS.read(service.home()));
         holidays.addActionListener(e -> save(WorldSwitch.HOLIDAYS, holidays, "holiday"));
         debugMcp.setSelected(DebugMcpConf.read(service.home()));
@@ -163,7 +163,7 @@ public final class LauncherFrame extends JFrame {
         settings.add(hunterBeastControl);
         settings.add(freeEquipment);
         settings.add(holidays);
-        settings.add(travelDonkey);
+        settings.add(travelPony);
         settings.add(deviationPanel());
         JCheckBox calm = deviationBox("CalmPace.Enable");
         speed.calm(calm.isSelected());
@@ -270,8 +270,8 @@ public final class LauncherFrame extends JFrame {
         return hunterBeastControl;
     }
 
-    JCheckBox travelDonkeyBox() {
-        return travelDonkey;
+    JCheckBox travelPonyBox() {
+        return travelPony;
     }
 
     JCheckBox holidaysBox() {

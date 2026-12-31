@@ -1,4 +1,4 @@
-# The travel donkey of level 1 next to an ordinary horse. See docs/features/travel-donkey.md and docs/test-account.md.
+# The travel pony of level 1 next to an ordinary horse. See docs/features/travel-pony.md and docs/test-account.md.
 account: tester23
 characters:
   # Goldshire, on the square in front of the inn, outdoors.
@@ -9,7 +9,7 @@ characters:
     level: 1
     at: {map: 0, x: -9468.0, y: 62.0, z: 56.8, o: 0.0}
     zone: 12
-    bar: [60002]                                          # Travel Donkey
+    bar: [60002]                                          # Travel Pony
 
   # Level 30 is what the bridle asks for. The horse is an item: use it from the bag or with /use Brown Horse Bridle.
   - name: Horserider
@@ -20,17 +20,17 @@ characters:
     at: {map: 0, x: -9468.0, y: 62.0, z: 56.8, o: 0.0}
     zone: 12
     items: [5656]                                         # Brown Horse Bridle
-    bar: [60002]                                          # Travel Donkey
+    bar: [60002]                                          # Travel Pony
 
   # North of Goldshire: 94 yards of even ground to the left, and a Defias Cutpurse (level 5) 28 yards ahead, alone.
   - name: Wayfarer
-    tests: "6.452, 6.453"
+    tests: "6.452, 6.453, 6.527"
     race: human
     class: warrior
     level: 10
     at: {map: 0, x: -9257.5, y: 185.3, z: 69.3, o: 2.44}
     zone: 12
-    bar: [60002]                                          # Travel Donkey
+    bar: [60002]                                          # Travel Pony
 
   # The companion of 6.452, 6.453 and 6.462: weak enough for a Defias Cutpurse of level 5 to strike first.
   - name: Outrider
@@ -40,7 +40,7 @@ characters:
     level: 7
     at: {map: 0, x: -9257.5, y: 185.3, z: 69.3, o: 2.44}
     zone: 12
-    bar: [60002]                                          # Travel Donkey
+    bar: [60002]                                          # Travel Pony
 
   # The Shimmering Flats in Thousand Needles, where no other test comes near: a kilometre of salt to the north without a stone.
   - name: Horizon
@@ -70,4 +70,4 @@ characters:
     level: 10
     at: {map: 0, x: -4910.5, y: -969.0, z: 501.5, o: 2.2}
     zone: 1537
-    bar: [60002]                                          # Travel Donkey
+    bar: [60002]                                          # Travel Pony

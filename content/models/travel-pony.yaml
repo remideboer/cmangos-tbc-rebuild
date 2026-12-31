@@ -1,0 +1,13 @@
+# The Travel Pony: the client has no pony, so this is its Brown Horse at 80 percent (docs/features/travel-pony.md).
+# Display 60002 is what the server sends (TravelPony.MODEL). The horses of the world keep their own size.
+kind: creaturemodel
+id: 60002
+client:
+  CreatureModelData:
+    # The riding horse, whose saddle is 1.87 yards up.
+    CloneOf: 216
+    MountHeight: 1.5
+  CreatureDisplayInfo:
+    # Brown Horse, saddle included. The client scales the mount with this and leaves its rider alone.
+    CloneOf: 2404
+    CreatureModelScale: 0.8
