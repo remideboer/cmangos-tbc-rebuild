@@ -48,15 +48,22 @@ class CompanionPartyBarDropTest {
     }
 
     @Test
+    void draggedOntoTheButtonOverThePortrait() {
+        lua.eval("PickupContainerItem(0, 1) fire(CompanionPartyBarTarget2, 'OnReceiveDrag')");
+        assertSent("Give;2;0;23;0");
+    }
+
+    @Test
     void clickedOntoThePortraitShouldGiveAndNotTarget() {
-        lua.eval("PickupContainerItem(2, 3) fire(CompanionPartyBarPortrait2, 'OnClick', 'LeftButton')");
+        lua.eval("PickupContainerItem(2, 3) clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
         assertSent("Give;2;20;2;0");
         assertEquals("Give;2;20;2;0", lua.eval("return sent[#sent]").toLuaString());
     }
 
     @Test
     void clickOnThePortraitWithoutAnItemShouldStillTarget() {
-        lua.eval("fire(CompanionPartyBarPortrait2, 'OnClick', 'LeftButton')");
+        lua.eval("PickupContainerItem(2, 3) clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
+        lua.eval("clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
         assertEquals("target Bruin", lua.eval("return sent[#sent]").toLuaString());
     }
 

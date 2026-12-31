@@ -21,7 +21,13 @@ function widget:GetFrameLevel() return 1 end
 function widget:Show() self.shown = true end
 function widget:Hide() self.shown = false end
 function widget:IsShown() return self.shown end
-function newWidget() return setmetatable({ scripts = {}, shown = true }, widget) end
+function widget:SetAttribute(name, value) self.attributes[name] = value end
+function widget:GetAttribute(name) return self.attributes[name] end
+-- Of a frame with one anchor, from that anchor.
+function widget:SetPoint(_, _, _, x, y) self.x, self.y = x, y end
+function widget:GetLeft() return self.x or 0 end
+function widget:GetTop() return self.y or 0 end
+function newWidget() return setmetatable({ scripts = {}, attributes = {}, shown = true }, widget) end
 
 function CreateFrame(_, name)
     local frame = newWidget()
@@ -32,7 +38,7 @@ function CreateFrame(_, name)
     return frame
 end
 UIParent, PlayerPortrait, WorldFrame, GameTooltip = newWidget(), newWidget(), newWidget(), newWidget()
-DEFAULT_CHAT_FRAME = newWidget()
+DEFAULT_CHAT_FRAME, UIErrorsFrame = newWidget(), newWidget()
 chat = {}
 function DEFAULT_CHAT_FRAME:AddMessage(text) table.insert(chat, text) end
 SlashCmdList = {}
@@ -50,7 +56,6 @@ function UnitName(unit) return units[unit] and units[unit].name end
 function UnitExists(unit) return units[unit] and 1 end
 function UnitIsPlayer(unit) return units[unit] and units[unit].player and 1 end
 function SendAddonMessage(_, body) table.insert(sent, body) end
-function TargetByName(name) table.insert(sent, "target " .. name) end
 
 local function key(bag, slot) return bag .. ":" .. slot end
 function GetContainerNumSlots() return 16 end
@@ -81,6 +86,15 @@ PickupStack = PickupContainerItem
 function put(bag, slot, link) items[key(bag, slot)] = { count = 20, link = link } end
 function lock(bag, slot) items[key(bag, slot)].locked = 1 end
 function fire(frame, script, ...) frame.scripts[script](frame, ...) end
+-- A click on a button with SecureActionButtonTemplate.
+function clickSecure(button, mouse)
+    fire(button, "PreClick", mouse)
+    local n = mouse == "LeftButton" and 1 or 2
+    if button:GetAttribute("type" .. n) == "macro" then
+        table.insert(sent, (string.gsub(button:GetAttribute("macrotext" .. n), "^/targetexact ", "target ")))
+    end
+    fire(button, "PostClick", mouse)
+end
 function receive(body) frames.CompanionPartyBarEvents.scripts.OnEvent(nil, "CHAT_MSG_ADDON", "CompanionBar", body) end
 function gives()
     local out = {}

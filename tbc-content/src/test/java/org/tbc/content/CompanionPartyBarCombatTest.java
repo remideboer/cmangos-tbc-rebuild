@@ -13,7 +13,7 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * TP-SL34-1355 to 1357: in a fight the client refuses an add-on every change of a protected frame, with a line in the chat.
+ * TP-SL34-1355 to 1359: in a fight the client refuses an add-on every change of a protected frame, with a line in the chat.
  * The frames here refuse and count as the client does, and the pet frame asks PetFrame_Update as the stock one does.
  */
 class CompanionPartyBarCombatTest {
@@ -43,6 +43,13 @@ class CompanionPartyBarCombatTest {
                     frame:Hide()
                     return frame
                 end
+                local create = CreateFrame
+                function CreateFrame(kind, name, parent, template)
+                    local frame = create(kind, name)
+                    return template == "SecureActionButtonTemplate" and guard(frame, name) or frame
+                end
+                errors = {}
+                function UIErrorsFrame:AddMessage(text) table.insert(errors, text) end
                 PetFrame = guard(newWidget(), "PetFrame")
                 PetActionBarFrame = guard(newWidget(), "PetActionBarFrame")
                 ActionButton1 = guard(newWidget(), "ActionButton1")
@@ -158,5 +165,60 @@ class CompanionPartyBarCombatTest {
         assertLua("Fireball", "ActionButton1Icon.texture");
         lua.eval("endFight()");
         assertLua("true", "ActionButton1:IsShown()");
+    }
+
+    @Test
+    void aLeftClickSelectsTheCompanionAlsoInAFight() {
+        lua.eval("companion(1, 'Alt') companion(2, 'Bruin') sent = {} clickSecure(CompanionPartyBarTarget1, 'LeftButton')");
+        assertLua("target Alt", "table.concat(sent, ' ')");
+        lua.eval("fire(frames.CompanionPartyBarEvents, 'OnEvent', 'PLAYER_REGEN_DISABLED') fight = 1 sent = {}");
+        lua.eval("clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
+        assertLua("target Bruin", "table.concat(sent, ' ')");
+        assertLua("0", "#errors");
+        assertNothingRefused();
+    }
+
+    @Test
+    void aCompanionCalledInAFightCanBeSelectedAfterIt() {
+        lua.eval("fight = 1 companion(1, 'Alt') fire(CompanionPartyBarPortrait1, 'OnClick', 'LeftButton')");
+        assertLua("You can select Alt here after the fight.", "errors[1]");
+        assertLua("nil", "CompanionPartyBarTarget1");
+        lua.eval("endFight() sent = {} clickSecure(CompanionPartyBarTarget1, 'LeftButton')");
+        assertLua("target Alt", "table.concat(sent, ' ')");
+        assertNothingRefused();
+    }
+
+    @Test
+    void aClickInAFightIsForThePortraitThatThePlayerSees() {
+        lua.eval("""
+                companion(1, 'Alt') companion(2, 'Bruin') companion(3, 'Cole')
+                shownFor = nil
+                function UIDropDownMenu_Initialize(_, init) init(1) end
+                function UIDropDownMenu_AddButton(info) if info.text == 'Attack' then shownFor = info.func end end
+                function ToggleDropDownMenu() end
+                function UnitGUID() return "0x1" end
+                function GetSpellInfo() end
+                fight = 1 companion(1) companion(2) wait(1)
+                """);
+        // Alt and Bruin left: the empty place comes first and Cole moves up under the button of Bruin.
+        lua.eval("clickSecure(CompanionPartyBarTarget2, 'RightButton') sent = {} shownFor()");
+        assertLua("Action;3;1;0x1", "table.concat(sent, ' ')");
+        lua.eval("clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
+        assertLua("You can select Cole here after the fight.", "errors[1]");
+        assertNothingRefused();
+        lua.eval("endFight()");
+        assertLua("false", "CompanionPartyBarTarget2:IsShown()");
+        lua.eval("sent = {} clickSecure(CompanionPartyBarTarget3, 'LeftButton')");
+        assertLua("target Cole", "table.concat(sent, ' ')");
+    }
+
+    @Test
+    void theButtonsFollowThePortraitAndGoWithTheCompanion() {
+        lua.eval("companion(1, 'Alt') companion(2, 'Bruin') CompanionPartyBarPortrait2.x = 77 wait(1)");
+        assertLua("77", "CompanionPartyBarTarget2.x");
+        lua.eval("companion(2)");
+        assertLua("false", "CompanionPartyBarTarget2:IsShown()");
+        lua.eval("companion(2, 'Dora') sent = {} clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
+        assertLua("target Dora", "table.concat(sent, ' ')");
     }
 }

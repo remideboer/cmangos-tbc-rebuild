@@ -1,0 +1,36 @@
+# 6.541 A left click on the portrait of a companion selects it, outside a fight and in one (D-120).
+$enemy = 'Mangy Wolf'; $friend = 'Hauler'
+@{
+    Account = 'tester41'; Character = 'Flenser'; NeedsCommit = 'be1d28bd'
+    Seconds = 270
+    Patience = 30
+    Casts = $false
+    # The add-on puts this button over the portrait. /click does what the mouse does on it.
+    Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = '/startattack'; F5 = '/cleartarget'; F3 = '/click CompanionPartyBarTarget1 LeftButton' }
+    Watch = @{ chat = $true; combat = $true; who = $true; deaths = $true; plates = $true }
+    Steps = @(
+        @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
+        # Wolves may have come by themselves.
+        @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'calm'; cond = 'quiet'; seconds = 60; setup = 'the first fight did not end' } }
+        @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
+        @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'drop'; cond = 'gone'; seconds = 8; setup = 'the target could not be let go' } }
+        @{ Keys = @('F3'); Every = 1500; Observe = @{ name = 'click'; cond = 'unit'; who = 'target'; unit = $friend; seconds = 8 } }
+        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy
+        @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 30; setup = 'no fight began' } }
+        @{ Keys = @('F3'); Every = 1000; Observe = @{ name = 'click in the fight'; cond = 'unit'; who = 'target'; unit = $friend; seconds = 6 } }
+        @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1.5; seconds = 4 } }
+    )
+    NotProven = 'A left click with the mouse, and dropping an item on the portrait (6.508): the script uses /click', 'A companion that was called in the fight: it can be selected after it (CompanionPartyBarCombatTest)'
+    Problem = {
+        $click = Step 'click in the fight'
+        if ($click -and (Held 'combat' $click.From).F.on -ne 1) { 'the fight was over before the click' }
+        elseif ($click -and !$click.Met -and (Lines 'combat' 'on=0' | Where-Object { $_.At -gt $click.From -and $_.At -lt $click.From + 2 })) { 'the fight ended during the click' }
+    }
+    Judge = {
+        $click = Step 'click'; $fight = Step 'click in the fight'
+        if ($click) { Check 'A left click on the portrait selects the companion' $click.Met "target: $((Held 'who' $click.To).F.name)" }
+        if ($fight) { Check 'also in a fight' $fight.Met "target: $((Held 'who' $fight.To).F.name)" }
+        $refused = @(Lines 'blocked' 'by=CompanionPartyBar;')
+        if ($fight) { Check 'The client refuses the add-on nothing' (!$refused.Count) $(if ($refused.Count) { $refused[0].Text } else { 'none' }) }
+    }
+}

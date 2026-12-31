@@ -70,7 +70,7 @@ class CompanionPartyBarLuaTest {
         assertTrue(lua.contains("row.button:Show()"));
         assertTrue(lua.contains("openCommandMenu"));
         assertTrue(lua.contains("\"RightButton\""));
-        assertTrue(lua.contains("TargetByName"));
+        assertTrue(lua.contains("/targetexact "));
         assertTrue(lua.contains("Ability_Physical_Taunt")
                         && lua.contains("Spell_Nature_TimeStop")
                         && lua.contains("Ability_Racial_BloodRage"),

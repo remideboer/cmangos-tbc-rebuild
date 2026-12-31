@@ -4303,6 +4303,18 @@ ExpectSetup 'no wolf attacked' (Verdict ($good[0..3] + (Met 'load' 0.1 14.1) + '
 ExpectSetup 'over before' (Verdict ((Without $good '26.00*') + '14.40|combat|on=0')) 'the fight ended as the companion came'
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '26.00*') + '19.05|combat|on=0' -replace '19.20\|menu\|on=Stay', '19.20|menu|on=Follow')) 'the second look came after the fight'
 
+$test = '6.541'
+$walk = foreach ($s in @('select', 25), @('closer', 27), @('rest', 29), @('turn', 31), @('near', 33), @('face', 35)) { Met $s[0] $s[1] ($s[1] + 1.5) }
+$good = @('0.00|ready|Flenser', '0.05|combat|on=0', '0.05|who|name=none') + (Met 'load' 0.1 14.1) + (Met 'calm' 14.2 16) + '18.00|chat|Companion summoned.' + (Met 'summon' 16.1 18) + (Met 'drop' 18.1 20) + '21.00|who|name=Hauler' + (Met 'click' 20.1 21) + '25.50|who|name=Mangy Wolf' + $walk +
+    '38.00|combat|on=1' + (Met 'fight' 37 38.1) + '39.00|who|name=Hauler' + (Met 'click in the fight' 38.2 39.1) + (Met 'end' 39.2 40.8) + '40.90|done|hits=0'
+$late = @($good | Where-Object { $_ -notlike '39.00|who*' -and $_ -notlike '39.1|met*' -and $_ -notlike '*|end' -and $_ -notlike '*|done|*' })
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'portrait selects' (Verdict (($good -replace '^21\|met\|click$', '21|timeout|click') -replace '^21.00\|who.*', '21.00|who|name=none')) 'the list to summon opens (D-120)'
+ExpectFail 'also in a fight' (Verdict ($late + '44.20|timeout|click in the fight' + '44.30|done|hits=0')) 'the client refuses it in the fight'
+ExpectFail 'refuses the add-on nothing' (Verdict ($good + '38.50|blocked|by=CompanionPartyBar;call=CompanionPartyBarTarget1:Show()')) 'a protected call'
+ExpectSetup 'ended during' (Verdict ($late + '39.50|combat|on=0' + '44.20|timeout|click in the fight' + '44.30|done|hits=0')) 'the wolf died at once'
+ExpectSetup 'over before' (Verdict ($good + '38.15|combat|on=0')) 'no fight any more'
+
 $test = '6.536'
 $walk = foreach ($s in @('select', 14.1), @('look', 16), @('rest', 18), @('turn', 20), @('near', 22), @('face', 24)) { Met $s[0] $s[1] ($s[1] + 1.5) }
 $good = @('0.00|ready|Flenser', '0.10|bag|i2318=0;i2934=0') + (Met 'load' 0.1 12) + (Met 'summon' 12.1 14) + $walk + '30.00|death|Mangy Wolf' + (Met 'kill' 26 30) + '34.00|chat|Flenser loots Tough Wolf Meat.' + (Met 'looted' 30.1 37.1)

@@ -550,6 +550,7 @@ and the client patch with Travel Pony. The results are below.
 
 New after round thirty-three: `6.540`. Flenser calls Hauler while wolves attack. Hauler is in the row at once and takes an order from its menu, and the client
 refuses the add-on nothing. The new watch `menu` gives what has a check mark in the open menu. Before `6.536` in one round: that moves Flenser.
+`6.541`: a click on the portrait of Hauler selects him, outside a fight and in one. It moves Flenser as well, so not in one round with `6.536`.
 
 The new watches: `place` is what the client itself says of indoors, swimming and riding; `gains` are the lines of the chat about a skill; `quests` is
 the quest log as the player reads it, also what `CompanionPartyBar` makes of it; `news` are the yellow words in the middle of the screen. The record keeps

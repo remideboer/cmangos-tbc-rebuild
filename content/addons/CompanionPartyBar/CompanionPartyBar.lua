@@ -595,6 +595,102 @@ local function openCommandMenu(row)
     ToggleDropDownMenu(1, nil, menuFrame, "cursor", 0, 0)
 end
 
+-- A click on a portrait, apart from selecting the companion and giving it an item.
+local function clickPortrait(row, mouseButton)
+    if not row.active then
+        toggleRoster(row.index)
+    elseif mouseButton == "RightButton" then
+        openCommandMenu(row)
+    else
+        UIErrorsFrame:AddMessage("You can select " .. row.baseName .. " here after the fight.", 1, 0.1, 0.1)
+    end
+end
+
+-- Only a protected button may select, also in a fight, but it cannot be shown, moved or renamed then. So an invisible one
+-- lies over the portrait of every companion that was there when the fight began. It is no child of the bar and not
+-- anchored to it: that would protect the bar as well, and a companion called in a fight could not appear.
+local targetButtons = {}
+
+-- During a fight the portraits may shift under the buttons.
+local function rowUnder(button)
+    for i = 1, NUM_COMPANIONS do
+        local row = rows[i]
+        if row and row.place == button.place and row.button:IsShown() then
+            return row
+        end
+    end
+end
+
+local function createTargetButton(index)
+    local button = CreateFrame("Button", ADDON .. "Target" .. index, UIParent, "SecureActionButtonTemplate")
+    button:SetWidth(PORTRAIT_SIZE)
+    button:SetHeight(PORTRAIT_SIZE)
+    button:SetFrameStrata("HIGH")
+    button:SetFrameLevel(30)
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:SetAttribute("type1", "macro")
+    -- The template keeps OnClick for itself; around it comes what the portrait does.
+    button:SetScript("PreClick", function(self, mouseButton)
+        local row = rowUnder(self)
+        self.gave = mouseButton == "LeftButton" and row and giveCursorItem(row)
+        if self.gave and not fighting() then
+            self:SetAttribute("type1", nil)
+        end
+    end)
+    button:SetScript("PostClick", function(self, mouseButton)
+        if self.gave then
+            if not fighting() then
+                self:SetAttribute("type1", "macro")
+            end
+            return
+        end
+        local row = rowUnder(self)
+        if row and (mouseButton == "RightButton" or not row.active or row.baseName ~= self.companion) then
+            clickPortrait(row, mouseButton)
+        end
+    end)
+    button:SetScript("OnReceiveDrag", function(self)
+        giveCursorItem(rowUnder(self))
+    end)
+    button:SetScript("OnEnter", function(self)
+        portraitTooltip(rowUnder(self))
+    end)
+    button:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    targetButtons[index] = button
+    return button
+end
+
+local function placeTargetButtons()
+    if fighting() or not bar then
+        return
+    end
+    for i = 1, NUM_COMPANIONS do
+        local row, button = rows[i], targetButtons[i]
+        local left, top
+        if row and row.active and bar:IsShown() then
+            left, top = row.button:GetLeft(), row.button:GetTop()
+        end
+        if left and top then
+            button = button or createTargetButton(i)
+            button.place = row.place
+            if button.companion ~= row.baseName then
+                button.companion = row.baseName
+                button:SetAttribute("macrotext1", "/targetexact " .. row.baseName)
+            end
+            if button.left ~= left or button.top ~= top then
+                button.left, button.top = left, top
+                button:ClearAllPoints()
+                button:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+            end
+            button:Show()
+        elseif button then
+            button:Hide()
+        end
+    end
+end
+
 local function createPortrait(index)
     local row = {
         index = index,
@@ -625,20 +721,9 @@ local function createPortrait(index)
     button:SetScript("OnReceiveDrag", function()
         giveCursorItem(row)
     end)
-    button:SetScript("OnClick", function(self, mouseButton)
-        if mouseButton == "LeftButton" and giveCursorItem(row) then
-            return
-        end
-        if mouseButton == "RightButton" then
-            if row.active then
-                openCommandMenu(row)
-            else
-                toggleRoster(row.index)
-            end
-        elseif row.active and row.baseName and TargetByName then
-            TargetByName(row.baseName, true)
-        else
-            toggleRoster(row.index)
+    button:SetScript("OnClick", function(_, mouseButton)
+        if mouseButton ~= "LeftButton" or not giveCursorItem(row) then
+            clickPortrait(row, mouseButton)
         end
     end)
     button:SetScript("OnEnter", function()
@@ -848,6 +933,7 @@ layoutBar = function()
                 row.button:SetPoint("TOPLEFT", bar, "TOPLEFT", places[party] * step, -(party - 1) * step)
                 applyPortrait(row)
                 row.button:Show()
+                row.place = party .. ":" .. places[party]
                 places[party] = places[party] + 1
             else
                 row.button:Hide()
@@ -1066,6 +1152,7 @@ local function deactivateRow(companionSlot)
     layoutBar()
     bar:SetAlpha(1)
     bar:Show()
+    placeTargetButtons()
     applyStockPetBar()
 end
 
@@ -1165,6 +1252,7 @@ local function handleState(message)
     layoutBar()
     bar:SetAlpha(1)
     bar:Show()
+    placeTargetButtons()
     applyStockPetBar()
 end
 
@@ -1523,6 +1611,7 @@ end
 
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
+events:RegisterEvent("PLAYER_REGEN_DISABLED")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 events:RegisterEvent("UNIT_PET")
 events:RegisterEvent("PET_BAR_UPDATE")
@@ -1546,7 +1635,13 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "PLAYER_ENTERING_WORLD" and playedName then
         holdPlayedName()
     end
+    if event == "PLAYER_REGEN_DISABLED" then
+        -- The last moment at which the client still allows it.
+        placeTargetButtons()
+        return
+    end
     if event == "PLAYER_REGEN_ENABLED" then
+        placeTargetButtons()
         if stockUpdatePending then
             applyStockPetBar()
             catchUpPetFrame()
@@ -1574,6 +1669,8 @@ events:SetScript("OnUpdate", function(self, elapsed)
         return
     end
     self.elapsed = 0
+    -- The player frame can have moved, or the scale changed.
+    placeTargetButtons()
     -- Skip enable spam while the summon menu is open — it used to force State idle and drop the menu.
     if not anyCompanionActive() and syncElapsed >= 2 and not rosterIsOpen() then
         syncElapsed = 0
