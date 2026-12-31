@@ -1,0 +1,24 @@
+# A companion with food at the waterside: docs/features/companion-consumables-and-upgrades.md. Login tester40, same password as tester.
+account: tester40
+characters:
+  # On the shore of Southshore with the sea ahead, the spot of Angler (6.144). Summons Picnicker.
+  - name: Bather
+    tests: "6.531"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -806.9, y: -733.5, z: 7.3, o: 1.57}
+    zone: 267
+    bar: [6603]                                           # Attack
+
+  - name: Picnicker
+    tests: "companion of 6.531"
+    race: human
+    class: paladin
+    level: 60
+    at: {map: 0, x: -806.9, y: -733.5, z: 7.3, o: 1.57}
+    zone: 267
+    items:
+      - {id: 3391, count: 3}                              # Elixir of Ogre's Strength
+      - {id: 2683, count: 5}                              # Crab Cake, stamina and spirit after ten seconds
+    bar: [6603]                                           # Attack

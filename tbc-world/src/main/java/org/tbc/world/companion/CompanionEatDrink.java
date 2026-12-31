@@ -8,6 +8,8 @@ import org.tbc.world.entity.Item;
 import org.tbc.world.entity.Player;
 import org.tbc.world.entity.Unit;
 import org.tbc.world.map.GameMap;
+import org.tbc.world.map.Liquid;
+import org.tbc.world.net.wow8606.MovementInfo;
 import org.tbc.world.net.wow8606.UpdateBuilder;
 import org.tbc.world.net.wow8606.UpdateFields;
 import org.tbc.world.spell.AuraEngine;
@@ -24,14 +26,18 @@ import java.util.function.BiConsumer;
 /**
  * Out of combat, a companion sits and uses food or drink from its own bags.
  * Health under 40% starts food. Mana under 25% starts a drink when the body has a mana pool.
+ * Where it swims it does neither, as for a player: Spell.dbc lets water end food and drink.
  *
  * <p>Changes when: a companion has to eat or drink in another situation.
  * <p>Works with: {@link CompanionBehavior} (asks it out of combat), {@link CompanionRiding} (stands up for a fight),
- * {@link ItemTemplate} (what food and drink restore), {@link SpellEngine} (ends what standing up ends).
+ * {@link ItemTemplate} (what food and drink restore), {@link SpellEngine} (ends what standing up ends),
+ * {@link Liquid} (whether it can stand in the water).
  */
 public final class CompanionEatDrink {
     static final int HEALTH_PERCENT = 40;
     static final int MANA_PERCENT = 25;
+    /** This close to a player who swims, what is no higher is in the same water. */
+    private static final float SAME_WATER_YARDS = 20f;
 
     private CompanionEatDrink() {
     }
@@ -45,8 +51,12 @@ public final class CompanionEatDrink {
         if (companion.isCasting()) {
             return;
         }
+        if (swims(world, owner, body)) {
+            getUp(world, owner, body);
+            return;
+        }
         if (Deviation.COMPANION_CONSUMABLES.on() && full(world, body)) {
-            breakForCombat(world, owner, body);
+            getUp(world, owner, body);
         }
         if (!resting(world, body) && body.posture.isSitState()) {
             body.posture.stand();
@@ -77,11 +87,27 @@ public final class CompanionEatDrink {
                 && body.auras.stream().anyMatch(a -> EatDrink.wellFed(world.spells, a.spellId()) != null);
     }
 
+    /**
+     * In water too deep to stand in, on the bottom as well. The maps do not know the water inside buildings and caves;
+     * there the client of the player tells.
+     */
+    static boolean swims(World world, Player owner, Creature body) {
+        Liquid liquid = world.terrain.liquid(body.mapId, body.x, body.y);
+        if (liquid != null && liquid.reaches(body.z)) {
+            return liquid.swimmable(body.z);
+        }
+        return (owner.movement.moveFlags & MovementInfo.MOVEFLAG_SWIMMING) != 0 && body.z <= owner.z
+                && Math.hypot(body.x - owner.x, body.y - owner.y) <= SAME_WATER_YARDS;
+    }
+
     /** Combat ends the meal so the pet can fight. */
     public static void breakForCombat(World world, Player owner, Creature body) {
-        if (world == null || owner == null || body == null) {
-            return;
+        if (world != null && owner != null && body != null) {
+            getUp(world, owner, body);
         }
+    }
+
+    private static void getUp(World world, Player owner, Creature body) {
         if (!resting(world, body) && !body.posture.isSitState()) {
             return;
         }

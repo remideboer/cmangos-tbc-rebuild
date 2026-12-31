@@ -3284,6 +3284,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan heeft Rucksack de buff van Elixir of Ogre's Strength en gaat hij zitten eten
       En heeft hij na tien seconden Well Fed en staat hij op
 
+    @TC-6.531 @handmatig @companion
+    Scenario: Een companion eet niet in het water
+      Gegeven personage "Bather" op tester40 staat op het strand van Southshore
+      Als ik companion "Picnicker" oproep en meteen naar diep water zwem
+      En ik daar tien seconden stil lig
+      Dan drinkt Picnicker zijn elixer wel, maar gaat hij niet zitten eten
+      Als ik terugzwem en vijf seconden stilsta op het strand
+      Dan gaat Picnicker zitten eten
+
     @TC-6.503 @auto @companion
     Scenario: Een companion trekt betere gear aan en laat die zien
       Gegeven personage "Provider" op tester37 heeft companion "Rucksack", die een Tarnished Chain Vest draagt

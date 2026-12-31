@@ -35,7 +35,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
     /** The 8606 character screen shows ten characters. */
     public static final int MAX_CHARACTERS = 10;
     /** A refresh resets the password of the login, so a typing error must not name an ordinary account. */
-    private static final String LOGIN = TestAccountService.USERNAME + "([2-9]|[1-3][0-9])?";
+    private static final String LOGIN = TestAccountService.USERNAME + "([2-9]|[1-9][0-9])?";
     private static final Logger log = LoggerFactory.getLogger(TestRoster.class);
 
     private static final Map<String, Integer> RACES = Map.of("human", 1, "orc", 2, "dwarf", 3, "nightelf", 4,
@@ -97,7 +97,7 @@ public record TestRoster(List<TestCharacter> characters, List<String> retired,
     private static String login(Object raw) {
         String login = raw == null ? TestAccountService.USERNAME : String.valueOf(raw).toUpperCase(Locale.ROOT);
         if (!isTestLogin(login)) {
-            throw new IllegalArgumentException("account '" + raw + "' is not tester or tester2 to tester39");
+            throw new IllegalArgumentException("account '" + raw + "' is not tester or tester2 to tester99");
         }
         return login;
     }

@@ -7,6 +7,8 @@ public record Liquid(int kind, float surface, float ground) {
     /** Feet this far under the terrain are in a cave, not in the lake above it. */
     private static final float CAVE = 2f;
     private static final float ABOVE_LAVA = 1f;
+    /** Deeper than this, nobody stands in it any more. */
+    private static final float WADING = LineOfSight.DEFAULT_COLLISION_HEIGHT * 0.75f;
 
     /** GridMap::getLiquidStatus: false in a cave below. */
     public boolean reaches(float z) {
@@ -15,6 +17,11 @@ public record Liquid(int kind, float surface, float ground) {
 
     public boolean covers(float z) {
         return reaches(z) && surface - z > LineOfSight.DEFAULT_COLLISION_HEIGHT;
+    }
+
+    /** Player::UpdateTerrainEnvironmentFlags, HIGH_LIQUID: in it, where it is deep enough to swim. */
+    public boolean swimmable(float z) {
+        return reaches(z) && surface > z && surface - ground > WADING;
     }
 
     /** In lava, or close above it. */

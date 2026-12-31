@@ -34,6 +34,8 @@ Everywhere, also in the open world (R). Every two seconds it takes at most one t
 | stat food | the player has stood still for three seconds, and it is not Well Fed |
 
 - After the food it gets up as soon as it is Well Fed and whole. An ordinary meal takes food without a buff if there is any.
+- It neither eats nor drinks where it swims or walks on the bottom, and a meal ends there (D-113). `Spell.dbc` says the same
+  for players: food and drink carry the flag that deep water ends. Wading is fine, and so are potions, elixirs and scrolls.
 
 ## Well Fed (D-98)
 

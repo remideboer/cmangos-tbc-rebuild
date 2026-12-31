@@ -141,7 +141,8 @@ final class CompanionConsumables {
         Usable buff = buff(world, owner, companion, worth);
         if (buff != null) {
             CompanionItemUse.use(world, owner, companion, buff);
-        } else if (settled && !CompanionEatDrink.resting(world, body) && !world.spells.rules.stacking.fed(body)) {
+        } else if (settled && !CompanionEatDrink.resting(world, body)
+                && !CompanionEatDrink.swims(world, owner, body) && !world.spells.rules.stacking.fed(body)) {
             Usable food = best(CompanionItemUse.ready(world, companion.snapshot(), u -> EatDrink.is(world.spells, u.spell())),
                     u -> fed(world, worth, u), 0);
             if (food != null) {

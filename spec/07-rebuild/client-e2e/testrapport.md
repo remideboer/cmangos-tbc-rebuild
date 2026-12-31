@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 426 | 290 | 1 | 1 | 2 | 132 |
+| Overig werk zonder eigen testpersonage | 427 | 290 | 1 | 1 | 2 | 133 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 1 | 0 | 1 | 3 |
-| **Totaal** | 625 | 425 | 2 | 1 | 5 | 192 |
+| **Totaal** | 626 | 425 | 2 | 1 | 5 | 193 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1320,6 +1320,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.501 | Een companion drinkt een potion in nood | automatisch | ✅ pass | 0229c98 | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet |
 | TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ✅ pass | 0229c98 | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  |
+| TC-6.531 | Een companion eet niet in het water | handmatig | ⬜ niet uitgevoerd |  |  | D-113: open |
 | TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 53aa4af | Rucksack trekt de Polished Scale Vest aan, vraagt toestemming voor het Shining Silver Breastplate en trekt dat daarna aan |  |
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 53aa4af | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
@@ -1506,6 +1507,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak, gelezen in de code en nog niet met een pakket bewezen: CreatureCharm.take zet het doel op 0 zonder SMSG_ATTACKSTOP te sturen, dus de client denkt dat hij nog aanvalt. CMaNGOS roept in Unit::TakeCharmOf AttackStop(true, true) aan | 53aa4af5 |  | open |
 | D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. Waar de client dit nagaat is niet gelezen | 53aa4af5 |  | open |
 | D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 | a6e0f61d | hersteld, nog niet bevestigd |
+| D-113 | TC-6.531 | Companions gingen onder water zitten eten en drinken. Gezien en gemeld door Rémi. Oorzaak: CompanionEatDrink en CompanionConsumables keken nergens naar water. Nu begint een companion niet waar hij zwemt of op de bodem loopt, en stopt hij als hij daar tijdens een maaltijd terechtkomt; in ondiep water mag het nog | 53aa4af5 |  | open |
 
 ## Uitvoeringen
 
