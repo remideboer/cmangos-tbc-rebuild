@@ -20,7 +20,7 @@ handed out that same sword. It follows CMaNGOS (`Loot`, `GroupLootRoll`) now. (C
 
 ## Companions (custom)
 
-Companions do not roll, and their player gets no extra share (C). They pick up loot as before, but not from a corpse that several
+Companions do not roll, and their player gets no extra share (C). They pick up loot ([looting](companion-looting.md)), but not from a corpse that several
 players share, because that would pass by the turns (C). Alone, with a raid of companions too, nothing changes.
 
 ## Missing

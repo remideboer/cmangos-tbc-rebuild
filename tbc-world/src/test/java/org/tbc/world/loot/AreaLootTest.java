@@ -166,8 +166,80 @@ class AreaLootTest {
         assertEquals(1, owner.companion.snapshot().questLogItemCount[0][0]);
     }
 
+    /** TP-SL34-1334: no turns any more. */
     @Test
-    void tickWhenQuestItemIsNotTheOwnersShouldWaitForTheCompanionTurn() {
+    void tickWhenManyCorpsesShouldGiveThemAllToTheOwner() {
+        World world = World.inMemory();
+        Player owner = login(world, "Owner").session.player();
+        Player alt = companion(world, owner);
+        int purse = owner.money;
+        int altPurse = alt.money;
+        for (int i = 0; i < 4; i++) {
+            Creature c = corpse(owner, 2f + i, 4242 + i);
+            c.lootGold = 10;
+            world.map(owner.mapId, owner.instanceId).add(c);
+        }
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        for (int i = 0; i < 4; i++) {
+            assertEquals(1, carried(owner, 4242 + i));
+            assertEquals(0, carried(alt, 4242 + i));
+        }
+        assertEquals(purse + 40, owner.money);
+        assertEquals(altPurse, alt.money);
+    }
+
+    /** TP-SL34-1335 */
+    @Test
+    void tickWhenTheBagsOfTheOwnerAreFullShouldLetTheCompanionCarry() {
+        World world = World.inMemory();
+        Player owner = login(world, "Owner").session.player();
+        Player alt = companion(world, owner);
+        for (int slot = owner.firstFreeBagSlot(); slot >= 0; slot = owner.firstFreeBagSlot()) {
+            Item it = new Item(world.nextItemGuid(), 9_000 + slot);
+            it.slot = slot;
+            it.count = 1;
+            owner.items.put(org.tbc.world.entity.Guid.low(it.guid), it);
+            owner.setGuid(org.tbc.world.net.wow8606.UpdateFields.PLAYER_FIELD_INV_SLOT_HEAD + slot * 2, it.guid);
+        }
+        Creature near = corpse(owner, 2f, 4242);
+        near.lootGold = 10;
+        int purse = owner.money;
+        world.map(owner.mapId, owner.instanceId).add(near);
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(0, carried(owner, 4242));
+        assertEquals(1, carried(alt, 4242));
+        assertEquals(purse + 10, owner.money);
+        assertFalse(near.lootable);
+    }
+
+    /** TP-SL34-1336: the items of the whole group count for the quest; who needs them picks them up by turns. */
+    @Test
+    void tickWhenOwnerAndCompanionNeedAQuestItemShouldServeBoth() {
+        World world = World.inMemory();
+        Player owner = login(world, "Owner").session.player();
+        Player alt = companion(world, owner);
+        world.objectMgr.quests.put(88021, questNeeding(88021, 200, 2));
+        owner.questLogId[0] = 88021;
+        alt.questLogId[0] = 88021;
+        for (int i = 0; i < 2; i++) {
+            Creature c = corpse(owner, 2f + i, 200);
+            c.guid += 1_000 + i;
+            world.map(owner.mapId, owner.instanceId).add(c);
+        }
+        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
+        assertEquals(1, carried(owner, 200));
+        assertEquals(1, carried(alt, 200));
+    }
+
+    private static Player companion(World world, Player owner) {
+        world.characters.save(world.characters.create(ACC.id(), "Alt", 1, 1, 0, 1, 1, 1, 1, 0, world.objectMgr));
+        world.companions.summon(world, owner, "Alt");
+        return owner.companion.snapshot();
+    }
+
+    /** TP-SL34-1337 */
+    @Test
+    void tickWhenOnlyACompanionNeedsTheQuestItemShouldGiveItAtOnce() {
         World world = World.inMemory();
         Sink sink = login(world, "Owner");
         Player owner = sink.session.player();
@@ -178,10 +250,6 @@ class AreaLootTest {
         owner.companion.snapshot().questLogId[0] = 88021;
         Creature quest = corpse(owner, 2f, 200);
         world.map(owner.mapId, owner.instanceId).add(quest);
-        AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
-        assertEquals(0, carried(owner, 200));
-        assertEquals(0, carried(owner.companion.snapshot(), 200));
-        assertTrue(quest.lootable);
         AreaLoot.tick(world, owner, AreaLoot.INTERVAL_MS);
         assertEquals(0, carried(owner, 200));
         assertEquals(1, carried(owner.companion.snapshot(), 200));
@@ -212,8 +280,12 @@ class AreaLootTest {
     }
 
     private static QuestTemplate questNeeding(int questId, int itemId) {
+        return questNeeding(questId, itemId, 1);
+    }
+
+    private static QuestTemplate questNeeding(int questId, int itemId, int count) {
         return new QuestTemplate(questId, "Loot", 1, 0, 0, "", "",
-                0, 0, itemId, 1,
+                0, 0, itemId, count,
                 1, 0, 0, 0,
                 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0,

@@ -74,7 +74,7 @@ class PurseTest extends NpcScriptFixture {
         p.setMoney(5);
         client.clear();
         AreaLoot.tick(world, p, AreaLoot.INTERVAL_MS);
-        assertEquals(5 + COPPER, purse());
+        assertEquals(5 + 2 * COPPER, purse(), "both corpses are the player's");
     }
 
     @Test

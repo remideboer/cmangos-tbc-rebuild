@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 431 | 291 | 1 | 1 | 1 | 137 |
+| Overig werk zonder eigen testpersonage | 432 | 291 | 1 | 1 | 1 | 138 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 0 | 1 | 1 | 3 |
-| **Totaal** | 630 | 426 | 1 | 2 | 4 | 197 |
+| **Totaal** | 631 | 426 | 1 | 2 | 4 | 198 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1326,6 +1326,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 53aa4af | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
 **Binnen een gebouw rijdt niemand**

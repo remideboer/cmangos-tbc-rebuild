@@ -21,7 +21,7 @@ All are read when the world starts. A key that is not in the file is on, so noth
 | `CoinFromOre.Enable` | a smith turns ore and coal into copper at a forge | using ore does nothing |
 | `QuestsWithoutLevel.Enable` | no quest asks for a level | `MinLevel` counts; up to seven levels ahead the giver has a grey mark |
 | `LastingSeals.Enable` | a seal stays after Judgement | Judgement takes it, also from a companion |
-| `CompanionLoot.Enable` | with a companion out, corpses within 15 yards are looted without a click | the player loots by hand |
+| `CompanionLoot.Enable` | with a companion out, corpses within 15 yards are looted without a click, for the player first ([feature](companion-looting.md)) | the player loots by hand |
 | `CompanionConsumables.Enable` | a companion drinks potions in need, and takes elixirs, scrolls and food that suit its role ([feature](companion-consumables-and-upgrades.md)) | it only eats and drinks when it is hurt or out of mana |
 | `CompanionUpgrades.Enable` | a companion puts on better gear that it gets, and gear that binds on pickup goes to whom it helps most ([feature](companion-consumables-and-upgrades.md)) | gear stays in its bags; loot goes by turns |
 | `CompanionSellJunk.Enable` | companions sell their gray items when the player opens a vendor ([feature](companion-consumables-and-upgrades.md)) | they keep them |

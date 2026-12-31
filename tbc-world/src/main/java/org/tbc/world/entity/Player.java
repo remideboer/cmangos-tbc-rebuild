@@ -392,8 +392,8 @@ public final class Player extends Unit {
             selfSave.accept(this);
         }
     }
-    /** Area-loot round robin across the owner and summoned companions. Not persisted. */
-    public int companionLootTurn;
+    /** Who of the owner and the summoned companions is next for a quest item. Not persisted. */
+    public int questLootTurn;
     /** Slot-0 (left) companion; always equals {@code companions[0]}. */
     public org.tbc.world.companion.Companion companion;
     private Item spellItemTarget;

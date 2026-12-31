@@ -58,8 +58,8 @@ passed that by. It now lands once in a meal. This is a repair and has no setting
 
 ## Gear that binds on pickup
 
-From a corpse it goes to the member of the party whom it helps most, whoever's turn it is. Is that the player, then it stays on the
-corpse and the player reads so. What helps nobody goes by turns, as before. A quest item follows the rules of quest items.
+From a corpse it goes to the member of the party whom it helps most. Is that the player, then it stays on the
+corpse and the player reads so. What helps nobody goes to the player ([looting](companion-looting.md)). A quest item follows the rules of quest items.
 
 ## Points
 

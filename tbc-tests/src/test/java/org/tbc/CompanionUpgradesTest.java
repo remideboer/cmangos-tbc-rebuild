@@ -270,7 +270,7 @@ class CompanionUpgradesTest extends CompanionBagsFixture {
         assertEquals(0, worn(CHEST_SLOT));
     }
 
-    /** TP-SL34-1229: whoever's turn it is. */
+    /** TP-SL34-1229: before the player gets the rest. */
     @Test
     void boundGearOnACorpseGoesToWhomItHelpsMost() {
         summon(Player.CLASS_PRIEST);
@@ -303,9 +303,9 @@ class CompanionUpgradesTest extends CompanionBagsFixture {
         assertEquals(1, told("Vest of Force is an upgrade for you"));
     }
 
-    /** TP-SL34-1231: what helps nobody goes by turns, as before. */
+    /** TP-SL34-1231: as all other loot. */
     @Test
-    void boundGearThatHelpsNobodyGoesByTurns() {
+    void boundGearThatHelpsNobodyGoesToThePlayer() {
         summon(Player.CLASS_PRIEST);
         ItemTemplate vest = chest("Good Vest", STAMINA, 100);
         put(p, vest, 1, CHEST_SLOT);

@@ -3329,6 +3329,13 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan krijgt de companion die er het meest aan heeft het voorwerp en trekt het na het gevecht aan
       En blijft het op het lijk liggen, met een melding, als ik er zelf het meest aan heb
 
+    @TC-6.532 @handmatig @companion
+    Scenario: Ik loot elk lijk zelf, niet om de beurt met mijn companion
+      Gegeven personage "Gleaner" op tester41 staat bij de kobolds in Northshire
+      Als ik companion "Hauler" oproep en vier kobolds dood
+      Dan lees ik bij elk lijk "Gleaner loots", ook voor het geld
+      En nooit "Hauler loots"
+
     @TC-6.507 @auto
     Scenario: Ik word zelf Well Fed
       Gegeven personage "Provider" op tester37 heeft Spicy Crawdad

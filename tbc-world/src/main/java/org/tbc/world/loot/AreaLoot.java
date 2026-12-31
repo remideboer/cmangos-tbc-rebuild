@@ -34,8 +34,9 @@ import org.tbc.world.world.World;
 
 /**
  * Custom: while a companion is out, the loot of the player's own kills nearby is picked up at once. What a group
- * shares is left alone. Bags fill the player, then each companion in slot order. Higher rarity wins a slot; inside a
- * rarity the fitting stack worth the most copper wins.
+ * shares is left alone. Every corpse is the player's; what does not fit goes to the companions in slot order. Higher
+ * rarity wins a slot; inside a rarity the fitting stack worth the most copper wins. Quest items go to whoever needs
+ * them, by turns. docs/features/companion-looting.md
  *
  * <p>Changes when: what is picked up, from how far, or who gets it changes.
  * <p>Works with: {@code CompanionBehavior} (asks every so often), {@link LootSlot} (what lies on a corpse),
@@ -175,14 +176,11 @@ public final class AreaLoot {
         }
         corpses.sort(Comparator.comparingLong(c -> c.guid));
         List<Player> who = recipients(owner);
-        int turn = owner.companionLootTurn;
         for (Creature c : corpses) {
             Set<Integer> waiting = shareBound(world, owner, map, c, who);
-            Player dest = who.get(Math.floorMod(turn, who.size()));
-            turn++;
-            takeCorpse(world, owner, map, c, dest, who, waiting);
+            shareQuestItems(world, owner, map, c, who);
+            takeCorpse(world, owner, map, c, who, waiting);
         }
-        owner.companionLootTurn = turn;
         for (Creature c : corpses) {
             if (c.lootItems.isEmpty() && c.lootGold == 0) {
                 c.lootable = false;
@@ -193,7 +191,7 @@ public final class AreaLoot {
     }
 
     /**
-     * Gear that binds to whoever picks it up goes to the one that it helps most, whoever's turn it is. What helps the player
+     * Gear that binds to whoever picks it up goes to the one that it helps most, before the player gets the rest. What helps the player
      * most stays on the corpse, because that is a choice of the player.
      *
      * @return the slots that wait for the player
@@ -230,42 +228,56 @@ public final class AreaLoot {
         return waiting;
     }
 
-    /** One corpse, one recipient. Quest items they do not need stay for a later turn. */
-    private static void takeCorpse(World world, Player owner, GameMap map, Creature c, Player dest, List<Player> who,
+    /** Each to the next one in turn who still needs it. With full bags it stays on the corpse. */
+    private static void shareQuestItems(World world, Player owner, GameMap map, Creature c, List<Player> who) {
+        for (LootSlot line : List.copyOf(c.lootItems)) {
+            Offer offer = Offer.of(0, line, world.objectMgr.item(line.itemId()), true);
+            for (int i = 0; i < who.size(); i++) {
+                int at = Math.floorMod(owner.questLootTurn + i, who.size());
+                Player next = who.get(at);
+                if (!needsQuest(world, next, line.itemId())) {
+                    continue;
+                }
+                List<Pick> picks = choose(List.of(offer), List.of(Bag.of(next, world)));
+                if (!picks.isEmpty() && store(world, owner, map, c, next, picks.get(0))) {
+                    owner.questLootTurn = at + 1;
+                    save(world, owner, next);
+                    break;
+                }
+            }
+        }
+    }
+
+    /** The money and the rest: to the player, and to the companions what the player cannot carry. */
+    private static void takeCorpse(World world, Player owner, GameMap map, Creature c, List<Player> who,
                                    Set<Integer> waiting) {
         if (c.lootGold > 0) {
             int copper = c.lootGold;
             c.lootGold = 0;
-            dest.setMoney(dest.money + copper);
-            Broadcaster.ownValues(dest, UpdateFields.PLAYER_FIELD_COINAGE);
-            say(owner, dest.name + " loots " + copper + " copper.");
+            owner.setMoney(owner.money + copper);
+            Broadcaster.ownValues(owner, UpdateFields.PLAYER_FIELD_COINAGE);
+            say(owner, owner.name + " loots " + copper + " copper.");
         }
-        Bag bag = Bag.of(dest, world);
-        List<Offer> needed = new ArrayList<>();
-        List<Offer> plain = new ArrayList<>();
+        List<Offer> offers = new ArrayList<>();
         for (LootSlot line : c.lootItems) {
             ItemTemplate t = world.objectMgr.item(line.itemId());
-            if (waiting.contains(line.slot())) {
-                continue;
-            }
-            if (t != null && t.maxCount > 0 && ItemStore.carried(owner, line.itemId()) >= t.maxCount) {
-                continue;
-            }
-            boolean mine = needsQuest(world, dest, line.itemId());
-            if (mine) {
-                needed.add(Offer.of(0, line, t, true));
-            } else if (!anyoneNeeds(world, who, line.itemId())) {
-                plain.add(Offer.of(0, line, t, false));
+            boolean another = t != null && t.maxCount > 0 && ItemStore.carried(owner, line.itemId()) >= t.maxCount;
+            if (!another && !waiting.contains(line.slot()) && !anyoneNeeds(world, who, line.itemId())) {
+                offers.add(Offer.of(0, line, t, false));
             }
         }
-        List<Pick> picks = new ArrayList<>();
-        picks.addAll(choose(needed, List.of(bag)));
-        picks.addAll(choose(plain, List.of(bag)));
-        boolean stored = false;
-        for (Pick pick : picks) {
-            stored |= store(world, owner, map, c, dest, pick);
+        Set<Player> stored = new HashSet<>();
+        for (Pick pick : choose(offers, who.stream().map(p -> Bag.of(p, world)).toList())) {
+            Player dest = who.get(pick.bag);
+            if (store(world, owner, map, c, dest, pick)) {
+                stored.add(dest);
+            }
         }
-        if (stored && dest != owner) {
+        stored.forEach(p -> save(world, owner, p));
+    }
+
+    private static void save(World world, Player owner, Player dest) {
+        if (dest != owner) {
             world.characters.save(dest);
         }
     }

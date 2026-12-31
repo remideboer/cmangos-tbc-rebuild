@@ -1,0 +1,21 @@
+# Who loots with a companion out: docs/features/companion-looting.md. Login tester41, same password as tester.
+account: tester41
+characters:
+  # Among the Kobold Vermin of Northshire. Summons Hauler.
+  - name: Gleaner
+    tests: "6.532"
+    race: human
+    class: warrior
+    level: 20
+    near: {npc: 6, distance: 4}                           # Kobold Vermin
+    zone: 12
+    bar: [6603]                                           # Attack
+
+  - name: Hauler
+    tests: "companion of 6.532"
+    race: human
+    class: paladin
+    level: 20
+    near: {npc: 6, distance: 4}
+    zone: 12
+    bar: [6603]                                           # Attack
