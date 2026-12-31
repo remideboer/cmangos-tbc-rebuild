@@ -42,18 +42,31 @@ SET PERSIST log_bin_trust_function_creators = 1;
 The world refuses to start on a character database with the old tables. `CmangosConverter` reads such a database and
 fills a new, empty one on the same MySQL server. It only reads the old one, and it writes everything or nothing.
 
-1. Stop the world, so every character is saved.
-2. Make a backup: `mysqldump -u root -p --single-transaction --result-file=tbccharacters.sql tbccharacters`.
-3. Make the new database as above, on the same server, and set `CharacterDatabaseInfo` to it. Its user must also be
-   able to read the old one.
-4. Convert:
+On Windows a script does all of it. Stop the world and auth, so every character is saved, build the server, and run this
+from `tbc-server`:
 
-   ```
-   java -cp tbc-world/target/tbc-world-0.1.0-SNAPSHOT.jar org.tbc.world.persist.CmangosConverter conf/mangosd.conf tbccharacters
-   ```
+```
+powershell -ExecutionPolicy Bypass -File tools\convert-database.ps1
+```
 
-5. Read what it says. The first line counts what was copied, the others say what was not, with the numbers of the rows.
-6. Start the world.
+It asks for the password of the database user in `conf\local-mangosd.conf` (`-Conf` names another file), or
+takes it from that file with `-PasswordFromConf`. It never shows or stores it. Then it
+
+1. makes a backup of the old database in `..\database_backup`;
+2. fills the new database, and writes what was copied and what was not to a report beside the backup;
+3. compares money, level, items, letters, parcels and auctions of every character, with queries of its own;
+4. sets `CharacterDatabaseInfo` to the new database.
+
+With `-CheckOnly` it only looks whether all of this can be done, also while the server runs.
+
+It stops at the first thing that is wrong, and then the server still uses the old database. It does not start the server.
+
+By hand, or on another system: make a backup with `mysqldump`, make the new database as above on the same server, set
+`CharacterDatabaseInfo` to it with a user that can also read the old one, and run
+
+```
+java -cp tbc-world/target/tbc-world-0.1.0-SNAPSHOT.jar org.tbc.world.persist.CmangosConverter conf/mangosd.conf tbccharacters
+```
 
 Not copied, and in the report when there is any:
 
@@ -68,6 +81,8 @@ It refuses a new database that already has characters. To convert again, drop th
 
 ### The way back
 
+**What was played after the conversion is lost on the way back**: it is only in the new database, and there is no
+conversion back.
+
 The old database stays as it is. Stop the world, set `CharacterDatabaseInfo` back to `...;tbccharacters` and start a
-server of before the change. What was played on the new database is not in the old one: there is no conversion back.
-Keep the old database until you no longer want to go back.
+server of before the change. Keep the old database until you no longer want to go back.
