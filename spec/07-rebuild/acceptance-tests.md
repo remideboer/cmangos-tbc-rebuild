@@ -2503,11 +2503,13 @@ P1: `TP-SL33-002`â€“`TP-SL33-009` in YAML.
 - [x] `TP-SL34-1234` — `CompanionSellJunk.Enable = 0`: they keep them. (**p0_junit** `CompanionJunkTest`; not client-tested)
 - [x] `TP-SL34-1235` — an NPC without wares opens nothing and buys nothing. (**p0_junit** `CompanionJunkTest`; not client-tested)
 - [x] `TP-SL34-1236` — better gear that the player drops on a companion or its portrait goes on, as after a trade. (**p0_junit** `CompanionUpgradesTest`; not client-tested)
-- [x] `TP-SL34-1303` — D-107: after Play the action bars show only the buttons of the companion; none of the main stays in an empty place. (**p0_junit** `CompanionSwapActionBarTest`; not client-tested)
-- [x] `TP-SL34-1304` — after playing back they show only the buttons of the main. (**p0_junit** `CompanionSwapActionBarTest`; not client-tested)
-- [x] `TP-SL34-1305` — a button with a spell that the character no longer knows shows empty, not the button of the other character. (**p0_junit** `CompanionSwapActionBarTest`; not client-tested)
-- [x] `TP-SL34-1306` — a button placed after Play is saved for that character only. (**p0_junit** `CompanionSwapActionBarTest`; not client-tested)
-- [x] `TP-SL34-1307` — an ordinary login still sends an empty button as 0. (**p0_junit** `CompanionSwapActionBarTest`; not client-tested)
+- [x] `TP-SL34-1303` — D-107: after Play the action bars show only the buttons of the companion; none of the main stays in an empty place. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1304` — after playing back they show only the buttons of the main. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1305` — a button with a spell that the character no longer knows shows empty, not the button of the other character. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1306` — a button placed after Play is saved for that character only. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1307` — an ordinary login still sends an empty button as 0. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1308` — D-109: a button placed after the login stays in its place after a teleport to another map. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
+- [x] `TP-SL34-1309` — a button dragged off the bars stays away after such a teleport. (**p0_junit** `ActionBarLoadingScreenTest`; not client-tested)
 
 ## Slice 35
 

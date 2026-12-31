@@ -165,6 +165,8 @@ Packed: `action` in low 24 bits, `ActionButtonType` in high 8 bits (`0` spell, `
 
 The 8606 client copies these buttons to its bars when the own character appears (`005ef060`), and skips a `0` and a spell that is not in `SMSG_INITIAL_SPELLS`. After the character screen the bars are empty, so nothing shows. After **Play** on a companion (`SMSG_NEW_WORLD`, no character screen) the bars still hold the other character. For that entry only, the server sends `0x4FFFFFFF` for each button that the client would skip: a macro that does not exist, which the client draws as empty. The saved button stays as it is.
 
+The client does that copy again after every `SMSG_NEW_WORLD`, from the last list it got. So the server sends the buttons again after `MSG_MOVE_WORLDPORT_ACK`, before the own character (CMaNGOS `HandleMoveWorldportAckOpcode` → `SendInitialPacketsBeforeAddToMap`). Without it, buttons moved since the login go back to their old place on the screen.
+
 #### 10h. `SMSG_INITIALIZE_FACTIONS` (`0x122`)
 
 | Field | Type |

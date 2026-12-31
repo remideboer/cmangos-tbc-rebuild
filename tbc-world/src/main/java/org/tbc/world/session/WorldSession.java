@@ -355,7 +355,7 @@ public final class WorldSession {
         player.teleportPending = false;
         seen.clear();
         seen.add(player.guid);
-        LoginBurst.sendInventory(this, player, world);
+        LoginBurst.sendButtonsAndInventory(this, player, world);
         world.objectMgr.applyEquippedMelee(player);
         var self = UpdateBuilder.maybeCompress(UpdateBuilder.createUnit(player, true, (int) world.nowMs()));
         send(self.opcode(), self.payload());

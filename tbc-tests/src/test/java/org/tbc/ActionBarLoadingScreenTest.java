@@ -2,28 +2,29 @@ package org.tbc;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.tbc.bdd.ClientActionBars;
 import org.tbc.bdd.WowClientDouble;
 import org.tbc.world.companion.CompanionIdentityTransfer;
 import org.tbc.world.companion.CompanionService;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
 import org.tbc.world.world.Account;
+import org.tbc.world.world.Teleports;
 import org.tbc.world.world.World;
 
-import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * D-107: the action bars after Play, as the 8606 client draws them. The client keeps its bars through a loading
- * screen and skips a button that is 0 or a spell that the character does not know (client-re/notes/ui-glue.md,
- * {@code 005ef060}), so {@link #enterWorld} does the same.
+ * The action bars after a loading screen, as the 8606 client draws them: after Play on a companion (D-107) and after
+ * a teleport to another map (D-109).
  */
-class CompanionSwapActionBarTest {
+class ActionBarLoadingScreenTest {
     private static final Account ACC = new Account(1, "PLAYER", new byte[40], 0, 1, "Win", "x86");
-    private static final int BUTTONS = 132;
+    private static final int BUTTONS = ClientActionBars.BUTTONS;
     private static final int KIND = 0xF0000000;
     private static final int MACRO = 0x40000000;
     private static final int ITEM = 0x80000000;
@@ -34,20 +35,20 @@ class CompanionSwapActionBarTest {
     private World world;
     private WowClientDouble client;
     private Player main;
-    /** What the client holds per slot. It survives a loading screen, and only the character screen empties it. */
-    private int[] bars = new int[BUTTONS];
+    private ClientActionBars bars;
 
     @BeforeEach
     void warriorWithAMageBeside() {
         world = World.inMemory();
         client = new WowClientDouble();
         client.connect(ACC);
+        bars = new ClientActionBars(client, Set.of(MACRO | 5));
         main = create("Barwar", 1);
         Player mage = create("Barmage", 8);
         buttons(main, new int[][]{{0, HEROIC_STRIKE}, {1, 117 | ITEM}, {2, MACRO | 5}, {40, HEROIC_STRIKE}});
         buttons(mage, new int[][]{{0, FIREBALL}, {5, FROST_ARMOR}});
         client.login(world, main.guid);
-        enterWorld();
+        bars.enterWorld();
         main = client.session().player();
         assertEquals(CompanionService.OK_SUMMON, world.companions.summon(world, main, "Barmage", 0));
     }
@@ -57,7 +58,7 @@ class CompanionSwapActionBarTest {
     void afterPlayTheBarsShowOnlyTheButtonsOfTheCompanion() {
         play();
         assertEquals("Barmage", client.session().player().name);
-        assertArrayEquals(layout(new int[][]{{0, FIREBALL}, {5, FROST_ARMOR}}), shown());
+        assertArrayEquals(layout(new int[][]{{0, FIREBALL}, {5, FROST_ARMOR}}), bars.shown());
     }
 
     /** TP-SL34-1304. */
@@ -67,7 +68,7 @@ class CompanionSwapActionBarTest {
         play();
         assertEquals("Barwar", client.session().player().name);
         assertArrayEquals(
-                layout(new int[][]{{0, HEROIC_STRIKE}, {1, 117 | ITEM}, {2, MACRO | 5}, {40, HEROIC_STRIKE}}), shown());
+                layout(new int[][]{{0, HEROIC_STRIKE}, {1, 117 | ITEM}, {2, MACRO | 5}, {40, HEROIC_STRIKE}}), bars.shown());
     }
 
     /** TP-SL34-1305. */
@@ -79,18 +80,18 @@ class CompanionSwapActionBarTest {
         world.characters.save(mage);
         world.companions.summon(world, main, "Barmage", 0);
         play();
-        assertEquals(0, shown()[40]);
+        assertEquals(0, bars.shown()[40]);
     }
 
     /** TP-SL34-1306. */
     @Test
     void aChangeAfterPlayIsKeptForThatCharacterOnly() {
         play();
-        client.setActionButton(world, 7, FROST_ARMOR);
+        bars.place(world, 7, FROST_ARMOR);
         play();
-        assertEquals(0, shown()[7]);
+        assertEquals(0, bars.shown()[7]);
         play();
-        assertArrayEquals(layout(new int[][]{{0, FIREBALL}, {5, FROST_ARMOR}, {7, FROST_ARMOR}}), shown());
+        assertArrayEquals(layout(new int[][]{{0, FIREBALL}, {5, FROST_ARMOR}, {7, FROST_ARMOR}}), bars.shown());
         assertEquals(0, client.session().player().actionButtons[40], "an empty button is saved as empty");
     }
 
@@ -98,6 +99,33 @@ class CompanionSwapActionBarTest {
     @Test
     void anOrdinaryLoginSendsAnEmptyButtonAsZero() {
         assertEquals(0, WowClientDouble.u32le(client.payload(Opcodes.SMSG_ACTION_BUTTONS), 3 * 4));
+    }
+
+    /** TP-SL34-1308. */
+    @Test
+    void aButtonPlacedAfterLoginStaysAfterATeleportToAnotherMap() {
+        bars.place(world, 0, ITEM | 117);
+        bars.place(world, 7, HEROIC_STRIKE);
+        toAnotherMap();
+        assertEquals(ITEM | 117, bars.shown()[0]);
+        assertEquals(HEROIC_STRIKE, bars.shown()[7]);
+    }
+
+    /** TP-SL34-1309. */
+    @Test
+    void aButtonDraggedOffStaysAwayAfterATeleportToAnotherMap() {
+        bars.place(world, 40, 0);
+        toAnotherMap();
+        assertArrayEquals(layout(new int[][]{{0, HEROIC_STRIKE}, {1, 117 | ITEM}, {2, MACRO | 5}}), bars.shown());
+    }
+
+    private void toAnotherMap() {
+        client.clear();
+        Teleports.teleport(world, main, 1, 1f, 1f, 1f, 0f);
+        client.worldportAck(world);
+        assertEquals(1, main.mapId);
+        assertTrue(client.saw(Opcodes.SMSG_NEW_WORLD));
+        bars.enterWorld();
     }
 
     private Player create(String name, int clazz) {
@@ -131,39 +159,6 @@ class CompanionSwapActionBarTest {
         client.clear();
         assertEquals(CompanionIdentityTransfer.OK, CompanionIdentityTransfer.begin(world, client.session(), 0));
         client.worldportAck(world);
-        enterWorld();
-    }
-
-    /** The client takes the buttons over when its own character appears. */
-    private void enterWorld() {
-        byte[] sent = client.payload(Opcodes.SMSG_ACTION_BUTTONS);
-        Set<Integer> known = knownSpells();
-        for (int slot = 0; slot < BUTTONS; slot++) {
-            int button = WowClientDouble.u32le(sent, slot * 4);
-            if ((button & KIND) != 0 || known.contains(button)) {
-                bars[slot] = button;
-            }
-        }
-    }
-
-    /** What the player sees: a macro that the client does not have is an empty button. */
-    private int[] shown() {
-        int[] seen = bars.clone();
-        for (int slot = 0; slot < BUTTONS; slot++) {
-            if ((seen[slot] & KIND) == MACRO && seen[slot] != (MACRO | 5)) {
-                seen[slot] = 0;
-            }
-        }
-        return seen;
-    }
-
-    private Set<Integer> knownSpells() {
-        byte[] p = client.payload(Opcodes.SMSG_INITIAL_SPELLS);
-        int count = (p[1] & 0xFF) | (p[2] & 0xFF) << 8;
-        Set<Integer> known = new HashSet<>();
-        for (int i = 0; i < count; i++) {
-            known.add((p[3 + i * 4] & 0xFF) | (p[4 + i * 4] & 0xFF) << 8);
-        }
-        return known;
+        bars.enterWorld();
     }
 }

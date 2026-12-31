@@ -162,11 +162,7 @@ public final class LoginBurst {
         world.spells.rules.proficiencies.login(p);
         s.send(Opcodes.SMSG_SEND_UNLEARN_SPELLS, u32(0));
         sent.add(Opcodes.SMSG_SEND_UNLEARN_SPELLS);
-        WowBuffer ab = new WowBuffer(132 * 4);
-        for (int b : p.actionButtons) {
-            ab.putU32(s.identityTransferPending() && skippedByClient(b, book) ? EMPTIED_BUTTON : b);
-        }
-        s.send(Opcodes.SMSG_ACTION_BUTTONS, ab.array());
+        sendActionButtons(s, p, book);
         sent.add(Opcodes.SMSG_ACTION_BUTTONS);
         WowBuffer fac = new WowBuffer(4 + ReputationMgr.SLOTS * 5);
         p.reputations.writeInitial(fac);
@@ -222,6 +218,24 @@ public final class LoginBurst {
         sent.add(Opcodes.SMSG_LFG_DISABLED);
         p.setInt(UpdateFields.OBJECT_FIELD_GUID, (int) p.guid);
         return sent;
+    }
+
+    /**
+     * What goes before the player itself after a teleport to another map: the buttons again, and the items. The client
+     * then copies the last list of buttons to its bars, so without this it goes back to those of the login.
+     */
+    static void sendButtonsAndInventory(WorldSession s, Player p, World world) {
+        SpellBook.upgradeButtons(p, world.objectMgr.skillLineAbilities);
+        sendActionButtons(s, p, SpellBook.active(p, world.objectMgr.skillLineAbilities));
+        sendInventory(s, p, world);
+    }
+
+    private static void sendActionButtons(WorldSession s, Player p, Collection<Integer> known) {
+        WowBuffer ab = new WowBuffer(132 * 4);
+        for (int b : p.actionButtons) {
+            ab.putU32(s.identityTransferPending() && skippedByClient(b, known) ? EMPTIED_BUTTON : b);
+        }
+        s.send(Opcodes.SMSG_ACTION_BUTTONS, ab.array());
     }
 
     /**
