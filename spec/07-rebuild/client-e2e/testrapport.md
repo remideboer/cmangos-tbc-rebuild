@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 426 | 290 | 2 | 0 | 2 | 132 |
+| Overig werk zonder eigen testpersonage | 426 | 290 | 1 | 1 | 2 | 132 |
 | Scarlet Monastery als eigen dungeon | 16 | 11 | 1 | 0 | 1 | 3 |
-| **Totaal** | 625 | 425 | 3 | 0 | 5 | 192 |
+| **Totaal** | 625 | 425 | 2 | 1 | 5 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1346,7 +1346,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.530 | Drie oranje gerechten geven Cooking 4 | handmatig | ❌ fail | 53aa4af | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112. D-112: open |
+| TC-6.530 | Drie oranje gerechten geven Cooking 4 | handmatig | 🔁 fail, hersteld, hertest nodig | 53aa4af | Na drie keer Charred Wolf Meat (oranje) staat Cooking nog op 1/75, zonder melding in de chat | Gezien en gemeld door Rémi met een eigen personage, met een schermafbeelding. D-112. D-112: hersteld in `a6e0f61d` |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1505,7 +1505,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-109 | TC-6.526 | Na een reis naar een andere map springen verplaatste of weggehaalde knoppen op de action bar terug naar hun plaats van het inloggen. Gevonden in de code, niet in de client gezien. Oorzaak: de client zet bij elke nieuwe map de laatste SMSG_ACTION_BUTTONS opnieuw op de balk, en de server stuurde die alleen bij het inloggen. Nu ook na MSG_MOVE_WORLDPORT_ACK, zoals CMaNGOS | 0229c982 | 763a1094 | bevestigd in de client |
 | D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak, gelezen in de code en nog niet met een pakket bewezen: CreatureCharm.take zet het doel op 0 zonder SMSG_ATTACKSTOP te sturen, dus de client denkt dat hij nog aanvalt. CMaNGOS roept in Unit::TakeCharmOf AttackStop(true, true) aan | 53aa4af5 |  | open |
 | D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. Waar de client dit nagaat is niet gelezen | 53aa4af5 |  | open |
-| D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 |  | open |
+| D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 | a6e0f61d | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 
