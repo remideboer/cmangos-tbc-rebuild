@@ -278,6 +278,8 @@ A kill does not take the killer out of combat (`Unit::Kill` only stops the victi
 
 The dead creature loses its threat list (`Unit::Kill` ends with `CombatStop`), so a respawned one holds nobody in combat. Everyone who was swinging at it gets `SMSG_ATTACKSTOP`, whatever did the killing.
 
+The corpse lies where the creature fell; when it is gone the creature counts as at its spawn, and comes back there after its respawn time. This does not depend on a player near the corpse, only on one on the map: CMaNGOS brings the dead home when it unloads their grid (`ObjectGridRespawnMover`), this server has no grids to unload and goes on with every creature that died away from its spawn (D-123).
+
 ## Persistence
 
 Creature respawn timestamps. Player health/power on save. No threat persistence.

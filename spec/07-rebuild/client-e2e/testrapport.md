@@ -20,9 +20,9 @@ Laatste resultaat: 2027-01-01.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 440 | 306 | 0 | 1 | 3 | 130 |
+| Overig werk zonder eigen testpersonage | 441 | 306 | 0 | 1 | 3 | 131 |
 | Scarlet Monastery als eigen dungeon | 16 | 12 | 0 | 0 | 1 | 3 |
-| **Totaal** | 639 | 442 | 0 | 1 | 6 | 190 |
+| **Totaal** | 640 | 442 | 0 | 1 | 6 | 191 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1391,6 +1391,12 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.543 | Een leeg kamp is na de terugkeertijd weer vol | handmatig | ⬜ niet uitgevoerd |  |  | D-122: geen defect, bewuste afwijking |
 
+**Een gedode vijand komt terug op zijn eigen plek**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.544 | Een vijand die ver van zijn plek sterft, komt toch terug | handmatig | ⬜ niet uitgevoerd |  |  | D-123: open |
+
 **Vijanden dragen wat een quest vraagt**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -1565,6 +1571,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-120 | TC-6.541 | Links klikken op het portret van een companion selecteert hem niet, maar opent de lijst om op te roepen. Gelezen in de code, niet gemeld uit het spel. Oorzaak: CompanionPartyBar gebruikte TargetByName, en die functie bestaat niet in Wow.exe 8606. Nu ligt er een beveiligde knop over het portret, die ook in een gevecht mag selecteren | 1a99e98b | 4b8d2db1 | hersteld, nog niet bevestigd |
 | D-121 | TC-6.541 | De eerste linkerklik op het portret van een companion na het oproepen wordt door de client geweigerd, met een venster dat aanbiedt om CompanionPartyBar uit te zetten. De client meldt ADDON_ACTION_FORBIDDEN met RunMacroText(), op 19,58 s in 20270101-130823-6.541-1 en op 19,32 s in 20270101-132003-6.541-1. Latere klikken selecteren wel. De knop komt uit createTargetButton in content/addons/CompanionPartyBar/CompanionPartyBar.lua (regel 625); placeTargetButtons zet de macrotekst op regel 680. Geklikt met /click, niet met de muis. In Wow.exe lopen beide door dezelfde code voor PreClick, OnClick en PostClick (0x795800); alleen komt /click uit een macro die al loopt en kan zo een besmetting meebrengen. Oorzaak niet bewezen. Aangepast: er draait geen code van de add-on meer voordat de knop selecteert, en de add-on bewaart niets meer in de knop zelf. Of dit de melding wegneemt, moet 6.541 uitwijzen; die bewaart nu ook taint.log van de client | 53f312dd | 7e74763c | aangepast, oorzaak niet bewezen, hertest nodig |
 | D-122 | TC-6.543 | Gedode vijanden blijven langer weg dan in 2.4.3. Dit is geen fout in de server: de terugkeertijden staan zo in de database van het lab. In de dumps van 13 oktober en 4 november zijn 102.132 van de 109.196 rijen precies 12 keer zo lang als in tbc-db: kobolds in Northshire 36 minuten in plaats van 3, murlocs bij Tirisfal een uur in plaats van 5 minuten. De draaiende database is niet gelezen; de tijden in ronde 33 en 34 passen erbij. De eigen loottabellen spelen geen rol. Rémi besloot op 1 januari 2027 om het zo te laten: een bewuste afwijking | 53f312dd en eerder | geen defect | geen defect, bewuste afwijking |
+| D-123 | TC-6.544 | Een vijand die ver van zijn plek sterft, komt niet terug. Gevonden bij het naspelen van D-122, niet gemeld uit het spel. Twee oorzaken: Combat.removeCorpse zette de vijand op zijn plek zonder GameMap.reindex, dus de kaart zocht hem nog bij het lijk; en alleen vijanden binnen 90 yards van een speler tellen mee in de tick, dus een lijk waar niemand meer komt bleef voor altijd liggen. Nagespeeld op de echte kaart: een Young Wolf die 75 yards is meegelokt, was na 400 s nog weg en is met het herstel na 180 s terug. De respawntijden zelf zijn niet gewijzigd (zie D-122) | 29195ec8 |  | open |
 
 ## Uitvoeringen
 

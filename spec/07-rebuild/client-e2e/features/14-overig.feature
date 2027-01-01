@@ -3498,6 +3498,16 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan is het kamp na tien minuten nog leeg
       En staan de kobolds er na 37 minuten weer
 
+  Regel: Een gedode vijand komt terug op zijn eigen plek
+
+    @TC-6.544 @handmatig
+    Scenario: Een vijand die ver van zijn plek sterft, komt toch terug
+      Gegeven personage "Drover" op tester41 staat ten zuiden van Northshire Abbey, naast een Young Wolf
+      Als ik de wolf één klap geef, hem tachtig yards naar het westen lok tot bij (-8985, -268) en hem daar versla
+      En ik meteen terugloop, zijn plek voorbij, tot bij (-8850, -272)
+      Dan staat er binnen drie en een halve minuut na zijn dood weer een Young Wolf rond (-8903, -272)
+      En kan ik die wolf selecteren en aanvallen
+
   Regel: Vijanden dragen wat een quest vraagt
 
     @TC-6.542 @auto @companion

@@ -41,6 +41,8 @@ public final class GameMap {
     /** Creatures that were pets / player-controlled when added (PartyAreaAuraService, not a full scan). */
     private final Map<Long, Creature> controlledPets = new ConcurrentHashMap<>();
     private final Map<Long, Creature> activeCreatures = new ConcurrentHashMap<>();
+    /** Who moved and is not at its spawn. Only the dead among them matter: see {@link #creaturesNearPlayers(double)}. */
+    private final Map<Long, Creature> awayFromSpawn = new ConcurrentHashMap<>();
 
     /** Pet / player-controlled creatures on this map (a live view; check the flags when iterating). */
     public java.util.Collection<Creature> controlledPets() {
@@ -55,6 +57,7 @@ public final class GameMap {
     public final java.util.Set<Integer> closedSpawnGroups = ConcurrentHashMap.newKeySet();
     public final Map<Integer, org.tbc.world.dbscript.Formation> formations = new ConcurrentHashMap<>();
     public static final double VISIBILITY = 90.0;
+    private static final double AT_SPAWN = 5.0;
     private final CellIndex<Creature> creatureCells = new CellIndex<>();
     private final CellIndex<Player> playerCells = new CellIndex<>();
     private final CellIndex<GameObject> goCells = new CellIndex<>();
@@ -133,7 +136,15 @@ public final class GameMap {
 
     /** After every move. The index knows the old cell itself, so the old position is only for the reader. */
     public void reindex(Creature c, float oldX, float oldY) {
+        if (c == null) {
+            return;
+        }
         creatureCells.moved(c);
+        if (c.pet || c.spawnDistance2d(c.x, c.y) <= AT_SPAWN || creatures.get(c.guid) != c) {
+            awayFromSpawn.remove(c.guid);
+        } else {
+            awayFromSpawn.put(c.guid, c);
+        }
     }
 
     public void reindex(Player p, float oldX, float oldY) {
@@ -145,6 +156,7 @@ public final class GameMap {
         controlledPets.remove(c.guid);
         creatureCells.remove(c.guid);
         activeCreatures.remove(c.guid);
+        awayFromSpawn.remove(c.guid);
     }
 
     public List<Player> nearbyPlayers(Unit u, double range) {
@@ -161,9 +173,20 @@ public final class GameMap {
      * CMaNGOS Map::VisitNearbyCellsOf: creatures in cells around online players.
      * Includes corpses so a due respawn runs when a player is in range,
      * and on a map with players the active creatures at any distance.
+     * So are the dead that fell away from their spawn and are due to respawn: nobody may come near the corpse again, and
+     * a player at the spawn waits for them (D-123). CMaNGOS brings them home when it unloads the grid
+     * (ObjectGridRespawnMover).
      */
     public List<Creature> creaturesNearPlayers(double range) {
-        Map<Long, Creature> out = players.isEmpty() ? new HashMap<>() : new HashMap<>(activeCreatures);
+        if (players.isEmpty()) {
+            return new ArrayList<>();
+        }
+        Map<Long, Creature> out = new HashMap<>(activeCreatures);
+        for (Creature c : awayFromSpawn.values()) {
+            if (!c.alive() && c.respawnAtMs > 0) {
+                out.put(c.guid, c);
+            }
+        }
         for (Player p : players.values()) {
             creatureCells.around(p.x, p.y, range, c -> {
                 if (p.inSamePhase(c) && p.distance2d(c) <= range) {

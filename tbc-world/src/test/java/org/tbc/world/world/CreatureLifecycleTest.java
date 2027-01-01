@@ -22,7 +22,7 @@ class CreatureLifecycleTest {
         Creature c = new Creature();
         c.setHealth(100);
         List<String> steps = new ArrayList<>();
-        assertFalse(CreatureLifecycle.tickDead(null, c, 0, combat(), new ObjectMgr(),
+        assertFalse(CreatureLifecycle.tickDead(new org.tbc.world.map.GameMap(0, 0), c, 0, combat(), new ObjectMgr(),
                 record(steps, "destroy"), record(steps, "create"), record(steps, "hp")));
         assertTrue(steps.isEmpty());
     }
@@ -35,7 +35,7 @@ class CreatureLifecycleTest {
         c.corpseExpireAtMs = 10;
         c.respawnAtMs = 20;
         List<String> steps = new ArrayList<>();
-        assertTrue(CreatureLifecycle.tickDead(null, c, 20, combat(), new ObjectMgr(),
+        assertTrue(CreatureLifecycle.tickDead(new org.tbc.world.map.GameMap(0, 0), c, 20, combat(), new ObjectMgr(),
                 record(steps, "destroy"), record(steps, "create"), record(steps, "broadcastHp")));
         assertEquals(List.of("destroy", "create"), steps);
         assertTrue(c.alive());
@@ -49,7 +49,7 @@ class CreatureLifecycleTest {
         c.corpseRemoved = false;
         c.respawnAtMs = 5;
         List<String> steps = new ArrayList<>();
-        assertTrue(CreatureLifecycle.tickDead(null, c, 5, combat(), new ObjectMgr(),
+        assertTrue(CreatureLifecycle.tickDead(new org.tbc.world.map.GameMap(0, 0), c, 5, combat(), new ObjectMgr(),
                 record(steps, "destroy"), record(steps, "create"), record(steps, "broadcastHp")));
         assertEquals(List.of("broadcastHp"), steps);
         assertTrue(c.alive());

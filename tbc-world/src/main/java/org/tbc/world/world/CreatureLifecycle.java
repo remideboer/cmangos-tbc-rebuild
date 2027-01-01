@@ -12,6 +12,11 @@ import java.util.function.BiConsumer;
 /**
  * Dead-creature branch of CMaNGOS {@code Map::Update}: corpse expiry then respawn.
  * Alive simulation stays in {@link World}.
+ *
+ * <p>Changes when: the steps between the death of a creature and its return change.
+ * <p>Works with: {@link Combat} (takes the corpse away and heals the creature), {@link GameMap} (has to know that it is
+ * at its spawn again), {@link Allies} and {@code SpawnGroupRotation} (may hold it back or send another),
+ * {@code CreatureSight} (shows it).
  */
 public final class CreatureLifecycle {
     private CreatureLifecycle() {}
@@ -43,7 +48,10 @@ public final class CreatureLifecycle {
             if (c.shared != null) {
                 c.shared.gone();
             }
+            float x = c.x;
+            float y = c.y;
             combat.removeCorpse(c);
+            m.reindex(c, x, y);
             destroyObject.accept(m, c);
         }
         if (c.respawnAtMs > 0 && nowMs >= c.respawnAtMs && Allies.maySpawn(objectMgr.spawnGroups.links, m, c, nowMs)
@@ -56,7 +64,10 @@ public final class CreatureLifecycle {
                     return true;
                 }
             }
+            float x = c.x;
+            float y = c.y;
             combat.respawn(c);
+            m.reindex(c, x, y);
             objectMgr.changeEntry(c, c.spawnEntry, scripts);
             c.gossipMenu = 0;
             c.helpCall = null;

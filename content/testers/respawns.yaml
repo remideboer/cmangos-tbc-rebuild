@@ -1,0 +1,12 @@
+# An enemy that dies away from its spawn comes back (D-123). Login tester41, same password as tester.
+account: tester41
+characters:
+  # South of Northshire Abbey, beside the one Young Wolf that has no other within 120 yards. It is back after three minutes.
+  - name: Drover
+    tests: "6.544"
+    race: human
+    class: warrior
+    level: 5
+    at: {map: 0, x: -8890.0, y: -272.0, z: 79.0, o: 3.14}   # The wolf roams around -8903 -272
+    zone: 12
+    bar: [6603]                                           # Attack
