@@ -575,6 +575,17 @@ A new start of the world makes the test characters anew, so no script can show t
 The observer had one fault since round 32: a variable took the name `place` of a function, so a helper with `item:` broke it (`6.135`, `6.140`, `6.218`,
 `6.219`, `6.250` and `6.261`). None of these ran in round 32. `check.lua` found it.
 
+### For round thirty-five
+
+The first round with the item tables of our own. Fill `tbccontent` again before this build starts, see `docs/content-database.md`.
+
+| Test | What it does |
+|---|---|
+| `6.544` | Lures the one Young Wolf south of Northshire Abbey 82 yards away, kills it there, and waits on the other side of its place (D-123). It is back after three minutes: the lab database has 180 seconds for it |
+| `6.516` | Reads the tooltips of a sword, a helmet and a medallion, and nine pages of a book. The sword and the elixir count for row 6.545. Once per start of the world: the sword is in the hand afterwards |
+
+The observer has `texts` in `Watch` for the tooltips of items in the bags, and the window `book`.
+
 ### After round thirty-four, 1 January 2027 on 53f312dd
 
 The first round with the loot tables of our own (`tbccontent`). Eleven of fifteen scripts passed. The log of the world has no error.

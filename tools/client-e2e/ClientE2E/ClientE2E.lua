@@ -712,6 +712,12 @@ local function sample(now)
             local text = red(item)
             if text then fact("red" .. item, "text=" .. text) end
         end
+        -- The whole tooltip of an item in the bags, once the client knows the item.
+        for _, item in ipairs(watch.texts or {}) do
+            local bag, slot = string.match(place(item), "^(%d+) (%d+)$")
+            local texts = bag and tooltip(tonumber(slot), tonumber(bag)) or {}
+            if #texts > 1 then fact("text" .. item, "text=" .. table.concat(texts, "/")) end
+        end
         -- What the player reads over a button: the spell on it, and its rank at the right.
         if watch.action then
             local name, rank = tooltip(nil, nil, watch.action)[1], getglobal("ClientE2ETipTextRight1")

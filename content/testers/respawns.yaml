@@ -7,6 +7,6 @@ characters:
     race: human
     class: warrior
     level: 5
-    at: {map: 0, x: -8890.0, y: -272.0, z: 79.0, o: 3.14}   # The wolf roams around -8903 -272
+    at: {map: 0, x: -8890.0, y: -272.0, z: 80.2, o: 3.14}   # The wolf roams around -8903 -272
     zone: 12
     bar: [6603]                                           # Attack

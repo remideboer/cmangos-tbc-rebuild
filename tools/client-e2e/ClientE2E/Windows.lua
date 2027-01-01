@@ -80,6 +80,8 @@ local kinds = {
             end
         end
     end },
+    -- A book or a letter.
+    { name = "book", frame = "ItemTextFrame", text = function() return string.format("page %d of %s: %s", ItemTextGetPage() or 0, ItemTextGetItem() or "", ItemTextGetText() or "") end },
     { name = "bank", frame = "BankFrame", text = function() return textOf("BankFrameTitleText") end },
     -- Some questions name a price, in a line of its own.
     { name = "popup", frame = "StaticPopup1", text = function()

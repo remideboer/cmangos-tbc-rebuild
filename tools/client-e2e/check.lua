@@ -771,6 +771,13 @@ items[4632], sheet.kind = 1, 3; tick(8); assert(has("bag|i7005=0;i4632=1") and h
 
 run(plan({ { name = "cat", cond = "power", kind = 3, seconds = 9 } })); tick(3); assert(not has("met|cat")); sheet.kind = 3; tick(2); assert(has("met|cat"))
 
+-- 6.516: the tooltip of an item in the bags, and nothing while the client only knows its name or the item is not there.
+run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 12 } }, { texts = { 28429, 30972 } }))
+bags[1] = { 28429, 0, tip = { "Retrieving item information" } }; tick(8); assert(not has("text28429|"))
+bags[1].tip = { "Lionheart Champion", "+49 Strength" }; frames.ClientE2ETipTextLeft1 = { GetText = function() return frames.tip[1] end }
+frames.ClientE2ETipTextLeft2 = { GetText = function() return frames.tip[2] end }; tick(8)
+assert(has("text28429|text=Lionheart Champion/+49 Strength") and not has("text30972|"))
+
 -- The tips for new players, and what a second login knows of the first.
 local tips = 1
 function TutorialsEnabled() return tips end
@@ -970,6 +977,13 @@ do
     assert(has("met|closed") and not ClientE2E_Learn("Heroic Strike") and not ClientE2E_Buy("Bread") and not ClientE2E_Fly("Booty Bay"))
     wares = { { "Bread", 25 } }; widget("MerchantFrame"); widget("MerchantNameText", "Shav Cutiss"); tick(4)
     assert(has("window=merchant;kind=item;name=Bread;price=25;count=1") and ClientE2E_Buy("Bread") and pressed[#pressed] == "buy1" and not ClientE2E_Buy("Milk"))
+    -- A book: every page is a new text of the same window.
+    local leaf = 1
+    function ItemTextGetPage() return leaf end
+    function ItemTextGetItem() return "The Story" end
+    function ItemTextGetText() return leaf == 1 and "A great\n\nknight" or "The end" end
+    widget("ItemTextFrame"); tick(4); assert(has("window|name=book;") and has("text=page 1 of The Story: A great knight"))
+    leaf = 2; tick(4); assert(has("text=page 2 of The Story: The end")); frames.ItemTextFrame.shown = false; tick(4); assert(has("windowgone|name=book"))
     routes = { { "Stormwind, Elwynn", "CURRENT", 0 }, { "Nowhere", "NONE", 0 }, { "Booty Bay, Stranglethorn", "REACHABLE", 730 } }
     widget("TaxiFrame"); widget("TaxiMerchant", "Dungar"); widget("TaxiButton3"); tick(4)
     assert(has("window=taxi;kind=reachable;name=Booty Bay, Stranglethorn;cost=730") and has("kind=current;name=Stormwind") and not has("name=Nowhere"))

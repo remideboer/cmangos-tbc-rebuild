@@ -1,0 +1,17 @@
+# What the client reads and uses of an item. Login tester45, same password as tester.
+account: tester45
+characters:
+  - name: Appraiser
+    tests: "6.516 and 6.545"
+    race: human
+    class: warrior
+    level: 70
+    at: {map: 0, x: -4861.0, y: 743.5, z: 249.5, o: 4.71}   # Beside the Workshop Door, where Locksmith stands
+    zone: 1
+    items:
+      - {id: 28429, carried: true}                          # Lionheart Champion
+      - {id: 30972, carried: true}                          # Onslaught Battle-Helm: for warriors, with a meta and a red socket
+      - {id: 30350, carried: true}                          # Medallion of the Alliance: for warriors of five races
+      - 2154                                                # The Story of Morgan Ladimore, nine pages
+      - {id: 22824, count: 2}                               # Elixir of Major Strength
+    bar: [6603]                                             # Attack

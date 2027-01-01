@@ -4363,6 +4363,49 @@ ExpectSetup 'asked for a target' (Verdict ($good + '37.50|choose|1' + '42.50|cas
 ExpectSetup 'another wolf' (Verdict ($good + '36.00|enemy|health=100;dead=0' + $skin)) 'the companion killed another one'
 ExpectSetup 'too far away to skin' (Verdict ($good + '39.00|error|Out of range.' + (Late 'skin' 37.2 54.2) + '54.30|done|hits=0')) 'the wolf fell elsewhere'
 
+$test = '6.544'
+# Start, the blow, the wolf lured 82 yards, its death, the way back and the search for it.
+$walk = { param([string] $of, [double] $at) foreach ($s in 'select', 'look', 'rest', 'turn', 'near', 'face') { Met "$of$s" $at ($at + 1.5); $at += 2 } }
+$begin = @('0.00|ready|Drover', '0.10|position|x=480000;y=412000') + (Met 'load' 0.1 8) + (& $walk '' 8.1) + '20.00|position|x=480000;y=416000' + '21.00|log|SWING_DAMAGE;by=Drover;to=Young Wolf;amount=7' + (Met 'blow' 20.1 21) + (Met 'stop' 21.1 22.1) +
+    '40.00|position|x=480000;y=451500' + (Met 'lure' 22.2 40) + '45.00|death|Young Wolf' + (Met 'kill' 40.1 45)
+$back = (Met 'away' 45.1 68) + '68.00|position|x=480000;y=393000' + (Met 'nobody' 68.1 69)
+$again = (Met 'there' 226.1 234) + (& $walk 'again ' 234.1) + '248.00|log|SWING_DAMAGE;by=Drover;to=Young Wolf;amount=8' + (Met 'second blow' 246.2 248) + '256.00|death|Young Wolf' + (Met 'second death' 248.1 256) + '256.10|done|hits=0'
+$good = $begin + $back + (Met 'returned' 69.1 226) + $again
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'back at its place' (Verdict ($begin + $back + (Late 'returned' 69.1 284.2) + '284.30|done|hits=0')) 'it stays away (D-123)'
+ExpectFail 'back at its place' (Verdict ($begin + $back + (Met 'returned' 69.1 262) + '262.10|done|hits=0')) 'it comes too late'
+ExpectFail 'not before' (Verdict ($begin + $back + (Met 'returned' 69.1 72) + '72.10|done|hits=0')) 'it is back at once'
+ExpectFail 'attacked again' (Verdict ($begin + $back + (Met 'returned' 69.1 226) + (Met 'there' 226.1 234) + (& $walk 'again ' 234.1) + (Late 'second blow' 246.2 276.3) + '276.40|done|hits=0')) 'a wolf that is only a picture'
+ExpectSetup 'not far enough' (Verdict ($good -replace 'y=451500', 'y=430000')) 'it died near its place'
+Expect 'INCONCLUSIVE' (Verdict ($begin + (Met 'away' 45.1 68) + '68.20|done|hits=0')) 'nobody looked for it'
+
+$test = '6.516'
+$sheet = { param([double] $at, [int] $strength) ('{0}|sheet|armor=100;strength={1};stamina=100' -f $at.ToString([cultureinfo]::InvariantCulture), $strength) }
+$good = @('0.00|ready|Appraiser', (& $sheet 0.5 145), '0.50|hand|item=none', '0.50|bag|i22824=2;i28429=1;i2154=1',
+    '1.00|text28429|text=Lionheart Champion/Soulbound/Two-Hand/341 - 513 Damage/(118.6 damage per second)/+49 Strength/+44 Agility/Durability 120 / 120',
+    '1.00|text30972|text=Onslaught Battle-Helm/Soulbound/Head/1483 Armor/+54 Strength/+41 Agility/+54 Stamina/Meta Socket/Red Socket/Socket Bonus: +8 Strength/Durability 100 / 100/Classes: Warrior',
+    '1.00|text30350|text=Medallion of the Alliance/Soulbound/Trinket/Races: Human, Dwarf, Night Elf, Gnome, Draenei/Classes: Warrior') + (Met 'load' 0.1 14.1) +
+    '15.00|hand|item=28429' + (& $sheet 15 194) + '15.00|bag|i22824=2;i28429=1;i2154=1' + (Met 'armed' 14.2 17.2) + (& $sheet 18 229) + '18.00|bag|i22824=1;i28429=1;i2154=1' + (Met 'drunk' 17.3 20.3) +
+    '21.00|window|name=book;by=none;text=page 1 of The Story of Morgan Ladimore: Morgan Ladimore was a great and noble knight who fought' + (Met 'book' 20.4 21) +
+    '22.00|window|name=book;by=none;text=page 2 of The Story of Morgan Ladimore: Lordaeron. Morgan was called to the side of the legendary paladin Uther the Lightbringer to fight' +
+    (3..9 | ForEach-Object { "$($_ + 20).50|window|name=book;by=none;text=page $_ of The Story of Morgan Ladimore: More of it" }) + (Met 'pages' 21.1 29.5) + '30.00|windowgone|name=book' + (Met 'shut' 29.6 30) + '30.10|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'the weapon' (Verdict ($good -replace '341 - 513', '1 - 3')) 'another damage'
+ExpectFail 'the weapon' (Verdict (Without $good '*|text28429|*')) 'the client does not know the weapon'
+ExpectFail 'the helmet' (Verdict ($good -replace '1483 Armor/', '')) 'no armor'
+ExpectFail 'its class' (Verdict ($good -replace '100/Classes: Warrior', '100')) 'a helmet for everybody'
+ExpectFail 'the races' (Verdict ($good -replace '/Races: [^/]*', '')) 'a medallion for every race'
+ExpectFail 'weapon is for everybody' (Verdict ($good -replace 'Durability 120 / 120', 'Durability 120 / 120/Classes: Warrior, Paladin')) 'a class line on a weapon for everybody'
+ExpectFail 'its sockets' (Verdict ($good -replace '/Meta Socket/Red Socket', '')) 'no sockets'
+ExpectFail 'goes to the hand' (Verdict (Without $good '15.00|hand|*')) 'the weapon stays in the bag'
+ExpectFail '49 strength' (Verdict ($good -replace 'strength=194', 'strength=145')) 'worn and not counted'
+ExpectFail '35 strength' (Verdict ($good -replace 'strength=229', 'strength=194')) 'an elixir without effect'
+ExpectFail 'one of two' (Verdict (Without $good '18.00|bag|*')) 'the elixir stays'
+ExpectFail 'opens on its first page' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 20.4 }) + (Late 'book' 20.4 32.5) + '32.60|done|hits=0')) 'the book stays shut'
+ExpectFail 'all nine pages' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 21.1 }) + (Late 'pages' 21.1 47.2) + '47.30|done|hits=0')) 'the book has one page'
+ExpectFail 'all nine pages' (Verdict ($good -replace 'page 5 of ([^:]*): More of it', 'page 5 of $1: ')) 'an empty page'
+ExpectFail 'the right one' (Verdict ($good -replace 'Uther the Lightbringer', 'Somebody')) 'another page'
+
 $test = '6.537'
 $log = { param([double] $at, [int] $n) $done = if ($n -ge 4) { 'done' } else { 'open' }; ('{0:0.00}|quests|log=The Boar Hunter [{1}] Ruined Leather Scraps: 4/4, Roasted Boar Meat: {2}/4' -f $at, $done, $n).Replace(',', '.').Replace('4/4. R', '4/4, R') }
 $dish = { param([int] $n) $at = 20 + 5 * $n; "$at|cast|succeeded;spell=Roasted Boar Meat"; "$at.1|news|Roasted Boar Meat: $n/4"; (& $log ($at + 0.1) $n); (Met "dish $n" ($at - 3.2) $at); (Met "seen $n" ($at + 0.1) ($at + 1.6)) }

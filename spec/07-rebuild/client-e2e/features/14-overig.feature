@@ -2733,13 +2733,23 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En toont de client een afzender of een lege naam, zonder fout of crash
       En kost het voorwerp eruit halen niets
 
-    @TC-6.516 @handmatig
+    @TC-6.516 @auto
     Scenario: Voorwerpen uit de eigen tabellen zien er nog hetzelfde uit
       Gegeven een wereld die in world.log "items from the content database" meldt
-      Als ik de tooltip bekijk van een wapen met stats, een voorwerp voor één klasse en een voorwerp met sockets
-      Dan staan daar dezelfde regels als voorheen, ook bij "Classes:" en "Races:"
-      En staat bij een voorwerp voor iedereen geen regel "Classes:" of "Races:"
-      En lees ik in een boek of brief uit de wereld alle bladzijden
+      En personage "Appraiser" op tester45 met Lionheart Champion, Onslaught Battle-Helm, Medallion of the Alliance en The Story of Morgan Ladimore in zijn tassen
+      Als ik de tooltips van het zwaard, de helm en het medaillon bekijk
+      Dan staan schade, pantser, stats en duurzaamheid er zoals in de database
+      En noemt de helm "Classes: Warrior" en een meta en een red socket, en het medaillon "Races: Human" en de andere vier
+      En staat bij het zwaard, dat voor iedereen is, geen regel "Classes:" of "Races:"
+      En lees ik in het boek alle negen bladzijden
+
+    @TC-6.545 @auto
+    Scenario: Een wapen uit de eigen tabellen aantrekken en een elixer drinken
+      Gegeven personage "Appraiser" op tester45 met Lionheart Champion en twee keer Elixir of Major Strength
+      Als ik het zwaard aantrek
+      Dan heb ik het in de hand en 49 strength meer
+      Als ik een elixer drink
+      Dan heb ik nog 35 strength meer en is er één elixer over
 
     @TC-6.377 @auto
     Scenario: Uitloggen houdt de wereld niet op
@@ -3508,7 +3518,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een gedode vijand komt terug op zijn eigen plek
 
-    @TC-6.544 @handmatig
+    @TC-6.544 @auto
     Scenario: Een vijand die ver van zijn plek sterft, komt toch terug
       Gegeven personage "Drover" op tester41 staat ten zuiden van Northshire Abbey, naast een Young Wolf
       Als ik de wolf één klap geef, hem tachtig yards naar het westen lok tot bij (-8985, -268) en hem daar versla
