@@ -1186,6 +1186,8 @@ events:SetScript("OnEvent", function(_, name, ...)
         end
         if plan.watch.position then SetMapToCurrentZone() end
         if plan.watch.plates then ShowNameplates() end
+        -- The client then writes in Logs\taint.log what made it refuse an add-on something. The runner puts Config.wtf back.
+        if plan.watch.taint then SetCVar("taintLog", "1") end
         note("ready", UnitName("player"))
         begin(started)
     elseif not started then

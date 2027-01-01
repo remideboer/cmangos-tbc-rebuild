@@ -1,13 +1,14 @@
-# 6.541 A left click on the portrait of a companion selects it, outside a fight and in one (D-120).
+# 6.541 A left click on the portrait of a companion selects it, outside a fight and in one (D-120), also the first time (D-121).
 $enemy = 'Mangy Wolf'; $friend = 'Sitter'
 @{
     Account = 'tester45'; Character = 'Clicker'; NeedsCommit = 'be1d28bd'
     Seconds = 300
     Patience = 30
     Casts = $false
-    # The add-on puts this button over the portrait. /click does what the mouse does on it.
+    # The add-on puts this button over the portrait. /click runs the same scripts as the mouse, apart from the press. It comes from a macro,
+    # so it is not known whether the message of D-121 also came with the mouse. Logs\taint.log tells what the client found.
     Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = "/startattack`n/petattack"; F5 = '/cleartarget'; F3 = '/click CompanionPartyBarTarget1 LeftButton' }
-    Watch = @{ chat = $true; combat = $true; who = $true; deaths = $true; plates = $true }
+    Watch = @{ chat = $true; combat = $true; who = $true; deaths = $true; plates = $true; taint = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         # Wolves may have come by themselves.

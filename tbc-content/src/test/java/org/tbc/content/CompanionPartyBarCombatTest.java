@@ -179,6 +179,16 @@ class CompanionPartyBarCombatTest {
     }
 
     @Test
+    void noCodeOfTheAddOnComesBeforeTheFirstClickSelects() {
+        lua.eval("companion(1, 'Alt') fields = '' for k in pairs(CompanionPartyBarTarget1) do fields = fields .. k .. ' ' end");
+        lua.eval("sent = {} slashClick(CompanionPartyBarTarget1, 'LeftButton')");
+        assertLua("target Alt", "table.concat(sent, ' ')");
+        lua.eval("after = '' for k in pairs(CompanionPartyBarTarget1) do after = after .. k .. ' ' end");
+        assertLua("true", "fields == after and not string.find(fields, 'gave') and not string.find(fields, 'companion')");
+        assertNothingRefused();
+    }
+
+    @Test
     void aCompanionCalledInAFightCanBeSelectedAfterIt() {
         lua.eval("fight = 1 companion(1, 'Alt') fire(CompanionPartyBarPortrait1, 'OnClick', 'LeftButton')");
         assertLua("You can select Alt here after the fight.", "errors[1]");

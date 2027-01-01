@@ -68,6 +68,21 @@ class CompanionPartyBarDropTest {
     }
 
     @Test
+    void anItemGivenWithoutAWholeClickShouldNotStopTheNextOne() {
+        lua.eval("PickupContainerItem(2, 3) fire(CompanionPartyBarTarget2, 'OnMouseDown', 'LeftButton')");
+        assertSent("Give;2;20;2;0");
+        lua.eval("clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
+        assertEquals("target Bruin", lua.eval("return sent[#sent]").toLuaString());
+    }
+
+    @Test
+    void anItemGivenWithoutAWholeClickShouldNotStopTheSelectionInAFight() {
+        lua.eval("PickupContainerItem(2, 3) fire(CompanionPartyBarTarget2, 'OnMouseDown', 'LeftButton')");
+        lua.eval("fire(frames.CompanionPartyBarEvents, 'OnEvent', 'PLAYER_REGEN_DISABLED')");
+        assertEquals("macro", lua.eval("return CompanionPartyBarTarget2:GetAttribute('type1')").toLuaString());
+    }
+
+    @Test
     void draggedOntoTheCompanionInTheWorld() {
         lua.eval("PickupContainerItem(0, 1) units.mouseover = units.companion fire(WorldFrame, 'OnReceiveDrag')");
         assertSent("Give;2;0;23;0");

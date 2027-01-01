@@ -2663,3 +2663,4 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1357` — action bars that are redrawn in a fight get their pictures at once, and their buttons come or go after it.
 - [x] `TP-SL34-1358` — a left click on a portrait selects the companion, also in a fight; one that was called in the fight can be selected after it (D-120).
 - [x] `TP-SL34-1359` — the menu, the list to summon and an item that is dropped stay as they were, also when the portraits shift in a fight. (**p0_junit** also `CompanionPartyBarDropTest`)
+- [x] `TP-SL34-1360` — no code of the add-on runs in a click on a portrait before it selects, and an item that is given without a whole click does not stop the next one from selecting (D-121). (**p0_junit** `CompanionPartyBarCombatTest`, `CompanionPartyBarDropTest`; that the client then refuses nothing is for 6.541, not client-tested)

@@ -609,15 +609,26 @@ end
 -- Only a protected button may select, also in a fight, but it cannot be shown, moved or renamed then. So an invisible one
 -- lies over the portrait of every companion that was there when the fight began. It is no child of the bar and not
 -- anchored to it: that would protect the bar as well, and a companion called in a fight could not appear.
-local targetButtons = {}
+-- None of our code runs in a click before the button selects, and what we know of a button is not kept in the button
+-- itself: the client refused the macro of the first click because of this add-on (D-121).
+local targetButtons, buttonStates = {}, {}
 
 -- During a fight the portraits may shift under the buttons.
 local function rowUnder(button)
+    local place = buttonStates[button].place
     for i = 1, NUM_COMPANIONS do
         local row = rows[i]
-        if row and row.place == button.place and row.button:IsShown() then
+        if row and row.place == place and row.button:IsShown() then
             return row
         end
+    end
+end
+
+-- Lets a left click select again after an item was given. When the mouse is let go beside the portrait, no click comes,
+-- and then the next press or the start of a fight does this.
+local function armTargetButton(button)
+    if not fighting() and not button:GetAttribute("type1") then
+        button:SetAttribute("type1", "macro")
     end
 end
 
@@ -629,23 +640,26 @@ local function createTargetButton(index)
     button:SetFrameLevel(30)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button:SetAttribute("type1", "macro")
-    -- The template keeps OnClick for itself; around it comes what the portrait does.
-    button:SetScript("PreClick", function(self, mouseButton)
-        local row = rowUnder(self)
-        self.gave = mouseButton == "LeftButton" and row and giveCursorItem(row)
-        if self.gave and not fighting() then
+    local state = {}
+    buttonStates[button] = state
+    -- An item on the cursor goes at the press. The click that follows then selects nothing, which the client lets us
+    -- arrange only outside a fight.
+    button:SetScript("OnMouseDown", function(self, mouseButton)
+        armTargetButton(self)
+        state.gave = mouseButton == "LeftButton" and giveCursorItem(rowUnder(self))
+        if state.gave and not fighting() then
             self:SetAttribute("type1", nil)
         end
     end)
+    -- The template keeps OnClick for itself; after it comes what the portrait does.
     button:SetScript("PostClick", function(self, mouseButton)
-        if self.gave then
-            if not fighting() then
-                self:SetAttribute("type1", "macro")
-            end
+        if state.gave then
+            state.gave = nil
+            armTargetButton(self)
             return
         end
         local row = rowUnder(self)
-        if row and (mouseButton == "RightButton" or not row.active or row.baseName ~= self.companion) then
+        if row and (mouseButton == "RightButton" or not row.active or row.baseName ~= state.companion) then
             clickPortrait(row, mouseButton)
         end
     end)
@@ -674,13 +688,14 @@ local function placeTargetButtons()
         end
         if left and top then
             button = button or createTargetButton(i)
-            button.place = row.place
-            if button.companion ~= row.baseName then
-                button.companion = row.baseName
+            local state = buttonStates[button]
+            state.place = row.place
+            if state.companion ~= row.baseName then
+                state.companion = row.baseName
                 button:SetAttribute("macrotext1", "/targetexact " .. row.baseName)
             end
-            if button.left ~= left or button.top ~= top then
-                button.left, button.top = left, top
+            if state.left ~= left or state.top ~= top then
+                state.left, state.top = left, top
                 button:ClearAllPoints()
                 button:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
             end
@@ -1638,6 +1653,9 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "PLAYER_REGEN_DISABLED" then
         -- The last moment at which the client still allows it.
         placeTargetButtons()
+        for _, button in pairs(targetButtons) do
+            armTargetButton(button)
+        end
         return
     end
     if event == "PLAYER_REGEN_ENABLED" then

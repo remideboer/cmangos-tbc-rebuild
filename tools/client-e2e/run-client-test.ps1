@@ -387,6 +387,9 @@ function OneRun([string] $id, [string] $dir) {
     if ($script:company.Count) { $script:packets += "`n" + ($script:company -join "`n") }
     [IO.File]::WriteAllText((Join-Path $dir 'packets.json'), $script:packets)
     foreach ($f in @(NewFiles $shots $began) + @(NewFiles $errorsDir $began)) { Copy-Item -LiteralPath $f.FullName -Destination $dir }
+    if ($definition.Watch.taint) {
+        foreach ($f in @(NewFiles (Join-Path $Client 'Logs') $began) | Where-Object Name -eq 'taint.log') { Copy-Item -LiteralPath $f.FullName -Destination $dir }
+    }
     $crashed = @(NewFiles $errorsDir $began).Count -gt 0
     $kept = Join-Path $dir 'record.lua'
     $verdict = if ($setup) { 'INCONCLUSIVE' } else { 'NO RECORD' }; $checks = @(); $lua = @(); $result = $null

@@ -86,9 +86,17 @@ PickupStack = PickupContainerItem
 function put(bag, slot, link) items[key(bag, slot)] = { count = 20, link = link } end
 function lock(bag, slot) items[key(bag, slot)].locked = 1 end
 function fire(frame, script, ...) frame.scripts[script](frame, ...) end
--- A click on a button with SecureActionButtonTemplate.
+-- A click with the mouse on a button with SecureActionButtonTemplate.
 function clickSecure(button, mouse)
-    fire(button, "PreClick", mouse)
+    if button.scripts.OnMouseDown then fire(button, "OnMouseDown", mouse) end
+    slashClick(button, mouse)
+end
+-- What /click does: no press. When code of an add-on comes before the macro, the client may refuse it.
+function slashClick(button, mouse)
+    if button.scripts.PreClick then
+        if refused then table.insert(refused, "RunMacroText()") end
+        fire(button, "PreClick", mouse)
+    end
     local n = mouse == "LeftButton" and 1 or 2
     if button:GetAttribute("type" .. n) == "macro" then
         table.insert(sent, (string.gsub(button:GetAttribute("macrotext" .. n), "^/targetexact ", "target ")))

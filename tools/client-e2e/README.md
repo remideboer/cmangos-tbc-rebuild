@@ -560,6 +560,9 @@ New for round thirty-four, which also brings the loot tables of our own:
 
 `6.540`, `6.536` and `6.541` use the same wolves, so there are some minutes between them. A chest and a catch while fishing need the mouse: by hand.
 
+For D-121, `6.541` has the new watch `taint`: the client writes `Logs\taint.log`, and the runner keeps it with the record. It says which value made the client
+refuse an add-on something. Read it when the check "The client refuses the add-on nothing" fails.
+
 The new watches: `place` is what the client itself says of indoors, swimming and riding; `gains` are the lines of the chat about a skill; `quests` is
 the quest log as the player reads it, also what `CompanionPartyBar` makes of it; `news` are the yellow words in the middle of the screen. The record keeps
 the quest log and the buttons for the next login. A helper key can take an own auction back (`ClientE2E_CancelAuction`): the item comes by mail.
