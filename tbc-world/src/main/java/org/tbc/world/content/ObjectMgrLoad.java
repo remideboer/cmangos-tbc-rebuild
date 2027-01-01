@@ -47,8 +47,7 @@ public final class ObjectMgrLoad {
             SpawnLoader.load(mgr, c);
             QuestLoader.load(mgr, c);
             WorldTableLoader.areaTriggers(mgr, c);
-            ItemLoader.load(mgr, c);
-            RandomProperties.load(c, dataDir, mgr.items.values());
+            ItemLoader.load(mgr, data.items(), dataDir);
             VendorLoader.load(mgr, c);
             try {
                 GossipLoader.load(mgr, c);

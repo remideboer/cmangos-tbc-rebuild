@@ -3,13 +3,11 @@ package org.tbc.world.content;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.tbc.world.entity.Item;
+import org.tbc.world.gamedata.Items;
 import org.tbc.world.net.wow8606.DbcFile;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -18,7 +16,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * "of the Bear" and the like. item_enchantment_template says which ones an item can roll. A property (positive id) has
+ * "of the Bear" and the like. {@link Items} says which ones an item can roll. A property (positive id) has
  * fixed enchants. A suffix (negative id) has a share per enchant, taken from the points for the level, quality and
  * slot of the item. CMaNGOS Item::GenerateItemRandomPropertyId, GenerateEnchSuffixFactor, SetItemRandomProperties.
  *
@@ -54,17 +52,10 @@ public final class RandomProperties {
     /** Item level to epic, rare and uncommon points, five columns each. */
     private final Map<Integer, int[]> points = new HashMap<>();
 
-    static void load(Connection c, Path dataDir, Collection<ItemTemplate> items) {
+    static void load(Map<Integer, List<Items.Chance>> lists, Path dataDir, Collection<ItemTemplate> items) {
         RandomProperties all = new RandomProperties();
         all.read(dataDir);
-        try (PreparedStatement ps = c.prepareStatement("SELECT entry, ench, chance FROM item_enchantment_template");
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                all.putChance(rs.getInt(1), rs.getInt(2), rs.getFloat(3));
-            }
-        } catch (Exception e) {
-            log.warn("item_enchantment_template not loaded, no item is \"of the Bear\": {}", e.getMessage());
-        }
+        lists.forEach((list, chances) -> chances.forEach(one -> all.putChance(list, one.number(), one.percent())));
         for (ItemTemplate t : items) {
             if (t.randomProperty != 0 || t.randomSuffix != 0) {
                 t.rolls = all;

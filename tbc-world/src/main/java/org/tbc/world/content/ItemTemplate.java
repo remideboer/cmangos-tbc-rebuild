@@ -76,6 +76,8 @@ public final class ItemTemplate {
     public int requiredDisenchantSkill = -1;
     public float armorDamageModifier;
     public int duration;
+    /** What a pet must like to eat it, from 1 for meat; 0 is no food. */
+    public int foodType;
     /** item_template spellid_1..5 / spelltrigger_1..5 / spellcharges_1..5. */
     public final int[] spellId = new int[5];
     public final int[] spellTrigger = new int[5];

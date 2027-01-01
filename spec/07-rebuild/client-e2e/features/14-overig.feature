@@ -2733,6 +2733,14 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En toont de client een afzender of een lege naam, zonder fout of crash
       En kost het voorwerp eruit halen niets
 
+    @TC-6.516 @handmatig
+    Scenario: Voorwerpen uit de eigen tabellen zien er nog hetzelfde uit
+      Gegeven een wereld die in world.log "items from the content database" meldt
+      Als ik de tooltip bekijk van een wapen met stats, een voorwerp voor één klasse en een voorwerp met sockets
+      Dan staan daar dezelfde regels als voorheen, ook bij "Classes:" en "Races:"
+      En staat bij een voorwerp voor iedereen geen regel "Classes:" of "Races:"
+      En lees ik in een boek of brief uit de wereld alle bladzijden
+
     @TC-6.377 @auto
     Scenario: Uitloggen houdt de wereld niet op
       Gegeven TickMetrics = 1 en ik ben ingelogd met "Defender" op tester9, met veel spells en voorwerpen

@@ -2,6 +2,7 @@ package org.tbc.world.content;
 
 import org.junit.jupiter.api.Test;
 import org.tbc.common.DbPool;
+import org.tbc.world.gamedata.CmangosItemReader;
 import org.tbc.world.session.QueryHandler;
 
 import java.sql.Connection;
@@ -38,7 +39,7 @@ class ItemLoaderTest {
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
-                ItemLoader.load(m, c);
+                ItemLoader.load(m, CmangosItemReader.read(c), null);
             }
             ItemTemplate sword = m.items.get(25);
             assertEquals("Worn Shortsword", sword.name);
@@ -66,7 +67,7 @@ class ItemLoaderTest {
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
-                ItemLoader.load(m, c);
+                ItemLoader.load(m, CmangosItemReader.read(c), null);
             }
             ItemTemplate knife = m.items.get(Content.ITEM_SKINNING_KNIFE);
             assertEquals(1, knife.totemCategory);
@@ -92,7 +93,7 @@ class ItemLoaderTest {
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
-                ItemLoader.load(m, c);
+                ItemLoader.load(m, CmangosItemReader.read(c), null);
             }
             ItemTemplate bow = m.items.get(2504);
             assertEquals(100f, bow.rangedModRange);
@@ -116,7 +117,7 @@ class ItemLoaderTest {
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
-                ItemLoader.load(m, c);
+                ItemLoader.load(m, CmangosItemReader.read(c), null);
             }
             assertEquals(200, m.items.get(2512).buyCount);
             assertEquals(200, m.items.get(2512).stackable);
@@ -143,7 +144,7 @@ class ItemLoaderTest {
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
-                ItemLoader.load(m, c);
+                ItemLoader.load(m, CmangosItemReader.read(c), null);
             }
             ItemTemplate t = m.items.get(29021);
             assertArrayEquals(new int[] {1, 2, 4}, t.socketColor);
@@ -168,7 +169,7 @@ class ItemLoaderTest {
         try (DbPool worldDb = new DbPool(url, "sa", "", "item-loader-empty-test")) {
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
-                ItemLoader.load(m, c);
+                ItemLoader.load(m, CmangosItemReader.read(c), null);
             }
             assertTrue(m.items.isEmpty());
         }

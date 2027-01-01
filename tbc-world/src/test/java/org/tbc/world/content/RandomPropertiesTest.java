@@ -8,14 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.tbc.world.entity.Item;
+import org.tbc.world.gamedata.Items;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,12 +48,8 @@ class RandomPropertiesTest {
         System.arraycopy(new int[] {2805, 2803, 0, 5000, 10000, 0}, 0, suffix, 19, 6);
         dbc("ItemRandomSuffix.dbc", suffix);
         dbc("RandPropPoints.dbc", new int[] {100, 61, 62, 63, 64, 65, 41, 42, 43, 44, 45, 21, 22, 23, 24, 25});
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:;MODE=MySQL", "sa", "");
-             Statement st = c.createStatement()) {
-            st.execute("CREATE TABLE item_enchantment_template (entry INT, ench INT, chance FLOAT)");
-            st.execute("INSERT INTO item_enchantment_template VALUES (1, 7, 30), (1, 8, 30), (2, 5, 12)");
-            RandomProperties.load(c, data, List.of(items));
-        }
+        RandomProperties.load(Map.of(1, List.of(new Items.Chance(7, 30), new Items.Chance(8, 30)),
+                2, List.of(new Items.Chance(5, 12))), data, List.of(items));
     }
 
     private void dbc(String name, int[] row) throws Exception {
@@ -117,11 +111,9 @@ class RandomPropertiesTest {
     }
 
     @Test
-    void withoutTablesEveryItemIsPlain() throws Exception {
+    void withoutTablesEveryItemIsPlain() {
         ItemTemplate t = item(1, 0, HEAD, 2);
-        try (Connection c = DriverManager.getConnection("jdbc:h2:mem:;MODE=MySQL", "sa", "")) {
-            RandomProperties.load(c, null, List.of(t));
-        }
+        RandomProperties.load(Map.of(), null, List.of(t));
         assertEquals(0, RandomProperties.roll(t));
     }
 }

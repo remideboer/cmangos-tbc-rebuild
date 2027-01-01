@@ -1,6 +1,6 @@
 # ADR-0016: Convert the content one subject at a time
 
-- Status: Accepted, loot is built
+- Status: Accepted, loot and items are built
 - Date: 2026-12-31
 
 ## Context
@@ -21,6 +21,7 @@ The setting `ContentDatabaseInfo` turns it on. Without it the server reads every
 - A subject can go live, and back, without touching the characters.
 - Until all subjects are converted there are two readers for each one that is. The reader of CMaNGOS stays afterwards as
   the source of layer 1.
-- Who changes loot in the world database has to run `ContentBuilder` again.
-- References to a subject that is not converted yet have no foreign key: `item_kind_id` and `condition_id` in the loot.
+- Who changes loot or items in the world database has to run `ContentBuilder` again.
+- References to a subject that is not converted yet have no foreign key: `condition_id` in the loot, quests,
+  spells and factions in the items.
 - Layers 2 and 3 of ADR-0010 come later; the builder then reads a fresh TBC-DB instead of the running world.

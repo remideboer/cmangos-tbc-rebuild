@@ -12,6 +12,10 @@ public record CreatureTables(List<Kind> kinds, List<ClassLevel> classLevels, Lis
                              List<PetLevel> guardianLevels, List<Knows> petSpells, List<Knows> totemSpells,
                              List<Knows> charmedSpells, List<RacialModel> racialModels, List<Food> food,
                              List<Integer> mapsOnFoot) {
+    CreatureTables withFood(List<Food> other) {
+        return new CreatureTables(kinds, classLevels, petLevels, guardianLevels, petSpells, totemSpells, charmedSpells,
+                racialModels, other, mapsOnFoot);
+    }
 
     /** {@code outland} is the expansion: it has a column of its own for health and damage. */
     public record Kind(int entry, int minLevel, int maxLevel, int unitClass, int expansion, int attackMs, float health,

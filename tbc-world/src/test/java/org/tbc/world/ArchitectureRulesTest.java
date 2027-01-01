@@ -53,7 +53,7 @@ class ArchitectureRulesTest {
             "ai/DbScriptStore.java", "ai/EventAiStore.java", "ai/WaypointStore.java", "content/CreatureAddons.java",
             "content/CreatureElements.java", "content/CreatureLinks.java", "content/LevelStats.java",
             "content/ObjectMgr.java", "content/ObjectMgrLoad.java", "content/PetNames.java",
-            "content/RandomProperties.java", "dbscript/DbScriptData.java", "events/EventTables.java",
+            "dbscript/DbScriptData.java", "events/EventTables.java",
             "events/GameEventMgr.java", "map/GraveyardManager.java", "session/QueryHandler.java",
             "world/Accounts.java", "world/RealmStatus.java", "world/World.java");
 

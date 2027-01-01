@@ -20,9 +20,9 @@ Laatste resultaat: 2027-01-01.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 441 | 306 | 0 | 1 | 3 | 131 |
+| Overig werk zonder eigen testpersonage | 442 | 306 | 0 | 1 | 3 | 132 |
 | Scarlet Monastery als eigen dungeon | 16 | 12 | 0 | 0 | 1 | 3 |
-| **Totaal** | 640 | 442 | 0 | 1 | 6 | 191 |
+| **Totaal** | 641 | 442 | 0 | 1 | 6 | 192 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1190,6 +1190,7 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.376 | Een ruil met een companion overleeft een herstart | handmatig | ⬜ niet uitgevoerd |  |  | D-61: hersteld in `7184e4a` |
 | TC-6.515 | Een rembourspakket komt terug als de ontvanger is verwijderd | handmatig | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.516 | Voorwerpen uit de eigen tabellen zien er nog hetzelfde uit | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.377 | Uitloggen houdt de wereld niet op | automatisch | ✅ pass | 0229c98 | Vijf keer uitloggen zonder trage tick of verloren opslag, en vier keer terug met dezelfde plek, geld en voorwerpen |  |
 | TC-6.491 | De wereld staat niet stil als iemand ergens voor het eerst komt | automatisch | ✅ pass | 0229c98 | Horizon wacht 817 ms op de bestanden, rijdt 861 yard en staat nergens langer dan 0,2 s stil; Defender slaat 55 keer door met hooguit 2,9 s ertussen; geen trage tick |  |
 

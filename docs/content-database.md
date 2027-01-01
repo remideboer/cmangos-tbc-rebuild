@@ -1,6 +1,6 @@
 # The content database
 
-What the world is, in tables of our own: for now only the loot. The rest still comes from the world database of CMaNGOS
+What the world is, in tables of our own: for now the loot and the items. The rest still comes from the world database of CMaNGOS
 (`tbcmangos`). Why: [ADR-0009](adr/0009-separate-content-from-game-data.md) and
 [ADR-0016](adr/0016-convert-the-content-by-subject.md). The characters are elsewhere, see
 [game-database.md](game-database.md).
@@ -29,21 +29,57 @@ LEFT JOIN loot_table s ON s.id = n.nested_table_id
 WHERE t.source = 'creature' AND t.source_number = 6;
 ```
 
+## Items
+
+`item_template` (141 columns) became `item_kind` with what every item has, and a table for each thing that an item can
+have. No row means that it does not have it. Codes became words, and a list is a row for each.
+
+| Question | CMaNGOS | Here |
+|---|---|---|
+| How rare? | `Quality = 4` | `item_kind.quality = 'epic'` |
+| Agility or stamina? | `stat_type1` to `stat_type10` | `item_kind_stat`, one row for each line of the tooltip |
+| Gone after the last charge? | `spellcharges_1` below zero | `item_kind_spell_charges.gone_when_empty` |
+| Who may use it? | `AllowableClass`, a sum of bits | `item_kind_class`; no row at all means every class |
+| "of the Bear"? | `item_enchantment_template` | `random_list`, named by `item_kind_random` |
+| What does a book say? | `page_text` | `page` and `page_next`, named by `item_kind_page` |
+
+Every epic that gives stamina:
+
+```sql
+SELECT k.name, s.amount
+FROM item_kind k
+JOIN item_kind_stat s ON s.item_kind_id = k.id AND s.stat = 'stamina'
+WHERE k.quality = 'epic'
+ORDER BY s.amount DESC;
+```
+
+What does not come along, because it means nothing or the server never reads it:
+
+- The bits of classes and races that do not exist. Race mask 0 becomes "every race": it is on 18 items, mostly the
+  tokens of Tier 4. So the client gets another mask for some 4,000 items; the classes and races that exist are the same.
+- What belongs to something that the item does not have: a language without a page, charges without a spell.
+- `RequiredCityRank` (one item), `ExtraFlags`, `unk0`, `ScriptName` and `item_required_target`.
+
 ## Use it
+
+```
+powershell -ExecutionPolicy Bypass -File tools\fill-content.ps1
+```
+
+It makes the database, fills it, and puts `ContentDatabaseInfo` in `conf/local-mangosd.conf` when that is not there
+yet. Then restart the world. By hand, for another setup:
 
 ```
 CREATE DATABASE tbccontent DEFAULT CHARACTER SET utf8mb4;
 GRANT ALL PRIVILEGES ON tbccontent.* TO 'mangos'@'localhost';
-```
-
-Put `ContentDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbccontent"` in the settings, fill the database and restart the
-world:
-
-```
 java -cp tbc-world/target/tbc-world-0.1.0-SNAPSHOT.jar org.tbc.world.persist.ContentBuilder conf/mangosd.conf
 ```
 
-It only reads the world database, and it writes everything or nothing. Run it again after a change of the loot there. The
-world does not start on an empty content database.
+with `ContentDatabaseInfo = "127.0.0.1;3306;mangos;mangos;tbccontent"` in the settings.
+
+It only reads the world database, and it writes everything or nothing. Run it again after a change of the
+loot or the items there, and after an update of the server that adds tables here. The world does not start on a content
+database without loot or items. When the world names something that does not exist, such as loot with an unknown item,
+it says which and changes nothing.
 
 The way back: take `ContentDatabaseInfo` out of the settings and restart. Nothing is lost.

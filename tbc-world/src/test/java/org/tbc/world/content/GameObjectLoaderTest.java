@@ -10,10 +10,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** gameobject_template and page_text loaded outside ObjectMgr (refactoring plan cycle 4.2). */
+/** gameobject_template loaded outside ObjectMgr (refactoring plan cycle 4.2). */
 class GameObjectLoaderTest {
     @Test
-    void loadWhenTablesPresentShouldIndexTemplatesAndPages() throws Exception {
+    void loadWhenTablesPresentShouldIndexTemplates() throws Exception {
         String url = "jdbc:h2:mem:go_loader_" + UUID.randomUUID().toString().replace("-", "")
                 + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         try (DbPool worldDb = new DbPool(url, "sa", "", "go-loader-test")) {
@@ -37,9 +37,6 @@ class GameObjectLoaderTest {
                 st.execute(row.append(", 0)").toString());
                 st.execute(soil.append(", 0)").toString());
                 st.execute(fire.append(", 1)").toString());
-                st.execute("CREATE TABLE page_text (entry INT, text VARCHAR(255), next_page INT)");
-                st.execute("INSERT INTO page_text VALUES (1, 'Page one', 2)");
-                st.execute("INSERT INTO page_text VALUES (2, NULL, 0)");
             }
             ObjectMgr m = new ObjectMgr();
             try (Connection c = worldDb.get()) {
@@ -62,8 +59,6 @@ class GameObjectLoaderTest {
             assertEquals(GameObjectTemplate.TRIGGER_FRIENDS, fire.trigger);
             assertTrue(fire.animates);
             assertEquals(GameObjectTemplate.TRIGGER_FOES, soil.trigger);
-            assertEquals(2, m.pageTexts.get(1).nextPage());
-            assertEquals("", m.pageTexts.get(2).text(), "NULL text reads as empty");
         }
     }
 
@@ -110,7 +105,6 @@ class GameObjectLoaderTest {
                 GameObjectLoader.load(m, c);
             }
             assertTrue(m.gameObjects.isEmpty());
-            assertTrue(m.pageTexts.isEmpty());
         }
     }
 }

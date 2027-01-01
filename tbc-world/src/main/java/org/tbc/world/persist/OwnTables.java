@@ -32,7 +32,7 @@ public final class OwnTables {
     /** What happened in the game: the characters and what is theirs. */
     public static final OwnTables GAME = new OwnTables("game", List.of("0001_tables.sql", "0002_guards.sql"));
     /** What the world is; built again at any moment by {@link ContentBuilder}. */
-    static final OwnTables CONTENT = new OwnTables("content", List.of("0001_loot.sql"));
+    static final OwnTables CONTENT = new OwnTables("content", List.of("0001_loot.sql", "0002_items.sql"));
 
     private final String database;
     private final List<String> files;

@@ -12,13 +12,15 @@ import java.util.List;
 import java.util.TreeSet;
 
 /**
- * What the spell rules take from the world database, and the loot, read in one go.
+ * What the spell rules take from the world database, the loot and the items, read in one go.
  *
  * <p>Changes when: the rules need another group of tables.
- * <p>Works with: {@link LootReader} and {@link CmangosLootReader} (the loot), {@link SpellTemplateReader}, {@link SpellTablesReader} and {@link CreatureTablesReader} (they read),
+ * <p>Works with: {@link LootReader} and {@link ItemReader} (the content database), {@link CmangosLootReader} and
+ * {@link CmangosItemReader} (the same from the world database), {@link SpellTemplateReader} (the spells),
  * {@code SpellTemplateLoader} (hands it to the rules).
  */
-public record GameData(SpellTemplates spells, SpellTables tables, CreatureTables creatures, Loot loot) {
+public record GameData(SpellTemplates spells, SpellTables tables, CreatureTables creatures, Loot loot,
+                       Items items) {
     private static final Logger log = LoggerFactory.getLogger(GameData.class);
 
     /** For a world without a database, such as in a test: the built-in rows stay as they are. */
@@ -26,7 +28,7 @@ public record GameData(SpellTemplates spells, SpellTables tables, CreatureTables
             new SpellTables(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
                     List.of(), List.of(), List.of()),
             new CreatureTables(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                    List.of(), List.of()), Loot.NONE);
+                    List.of(), List.of()), Loot.NONE, Items.NONE);
 
     /**
      * {@link #NONE} for null. What has tables of our own already comes from the content database, when there is one.
@@ -37,28 +39,41 @@ public record GameData(SpellTemplates spells, SpellTables tables, CreatureTables
         if (world == null || content == null) {
             return read(world);
         }
-        Loot loot = ownLoot(content);
+        Own own = own(content);
         try (Connection c = world.get()) {
-            return read(c, loot);
+            return read(c, own);
         } catch (SQLException e) {
             log.warn("the world database cannot be reached, there are no spells: {}", e.getMessage());
             return NONE;
         }
     }
 
-    private static Loot ownLoot(WorldDbPool content) {
-        Loot loot = Loot.NONE;
+    private static final String FILL_IT =
+            "Fill it with tools/fill-content.ps1 and start again, see docs/content-database.md";
+
+    /** What has tables of our own. */
+    private record Own(Loot loot, Items items) {
+    }
+
+    private static Own own(WorldDbPool content) {
+        Own own = new Own(Loot.NONE, Items.NONE);
         try (Connection c = content.get()) {
-            loot = LootReader.read(c);
+            own = new Own(LootReader.read(c), ItemReader.read(c));
         } catch (SQLException e) {
             log.warn("the content database cannot be reached: {}", e.getMessage());
         }
-        content.startIsOver();
-        if (loot.rows() == 0) {
-            throw new IllegalStateException("The content database is empty. Fill it first, see docs/content-database.md");
+        try {
+            content.startIsOver();
+        } catch (IllegalStateException e) { // also a database from before an update that brought tables
+            throw new IllegalStateException("The content database cannot be read. " + FILL_IT + "\n" + e.getMessage(), e);
         }
-        log.info("loaded {} loot entries from the content database", loot.rows());
-        return loot;
+        if (own.loot.rows() == 0 || own.items.kinds().isEmpty()) {
+            throw new IllegalStateException("The content database has no " + (own.loot.rows() == 0 ? "loot" : "items")
+                    + ". " + FILL_IT);
+        }
+        log.info("loaded {} loot entries from the content database", own.loot.rows());
+        log.info("loaded {} items from the content database", own.items.kinds().size());
+        return own;
     }
 
     /** {@link #NONE} for null. */
@@ -74,26 +89,30 @@ public record GameData(SpellTemplates spells, SpellTables tables, CreatureTables
         }
     }
 
-    /** Only the loot, for rules that bring the rest themselves. */
-    public static GameData onlyLoot(DbPool world) {
+    /** Only the loot and the items, for rules that bring the rest themselves. */
+    public static GameData withoutSpells(DbPool world) {
         if (world == null) {
             return NONE;
         }
         try (Connection c = world.get()) {
-            return new GameData(NONE.spells, NONE.tables, NONE.creatures, CmangosLootReader.read(c));
+            return new GameData(NONE.spells, NONE.tables, NONE.creatures, CmangosLootReader.read(c),
+                    CmangosItemReader.read(c));
         } catch (SQLException e) {
-            log.warn("the world database cannot be reached, there is no loot: {}", e.getMessage());
+            log.warn("the world database cannot be reached, there are no items: {}", e.getMessage());
             return NONE;
         }
     }
 
     public static GameData read(Connection c) {
-        return read(c, CmangosLootReader.read(c));
+        SpellTemplates spells = SpellTemplateReader.read(c);
+        return new GameData(spells, SpellTablesReader.read(c), CreatureTablesReader.read(c, called(spells)),
+                CmangosLootReader.read(c), CmangosItemReader.read(c));
     }
 
-    private static GameData read(Connection c, Loot loot) {
+    private static GameData read(Connection c, Own own) {
         SpellTemplates spells = SpellTemplateReader.read(c);
-        return new GameData(spells, SpellTablesReader.read(c), CreatureTablesReader.read(c, called(spells)), loot);
+        return new GameData(spells, SpellTablesReader.read(c),
+                CreatureTablesReader.read(c, called(spells)).withFood(own.items.food()), own.loot, own.items);
     }
 
     /** The creatures that some spell summons. */
