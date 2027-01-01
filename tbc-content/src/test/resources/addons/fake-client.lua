@@ -21,6 +21,7 @@ function widget:GetFrameLevel() return 1 end
 function widget:Show() self.shown = true end
 function widget:Hide() self.shown = false end
 function widget:IsShown() return self.shown end
+function widget:SetAlpha(alpha) self.alpha = alpha end
 function widget:SetAttribute(name, value) self.attributes[name] = value end
 function widget:GetAttribute(name) return self.attributes[name] end
 -- Of a frame with one anchor, from that anchor.
@@ -43,10 +44,27 @@ chat = {}
 function DEFAULT_CHAT_FRAME:AddMessage(text) table.insert(chat, text) end
 SlashCmdList = {}
 table.getn = table.getn or function(t) return #t end
+-- The functions of the client itself, also when an add-on hooked them. What the client does after it read another one counts as
+-- done by the add-on, until the next click that it then refuses.
+secure, stockRuns, tainted, blocked = {}, false, false, {}
+function callStock(name)
+    stockRuns = secure[_G[name]] or false
+    tainted = tainted or not stockRuns
+    _G[name]()
+    stockRuns = false
+end
 function getglobal(name) return _G[name] end
 function hooksecurefunc(name, func)
     local old = _G[name]
-    _G[name] = function(...) old(...) func(...) end
+    local hooked = function(...)
+        old(...)
+        local stock = stockRuns
+        stockRuns = false
+        func(...)
+        stockRuns = stock
+    end
+    secure[hooked] = secure[old]
+    _G[name] = hooked
 end
 for _, name in ipairs({ "UnitFrame_Update", "UnitFrame_OnEvent", "QuestLog_UpdateQuestDetails", "DropItemOnUnit" }) do
     _G[name] = any
@@ -94,10 +112,15 @@ end
 -- What /click does: no press. When code of an add-on comes before the macro, the client may refuse it.
 function slashClick(button, mouse)
     if button.scripts.PreClick then
-        if refused then table.insert(refused, "RunMacroText()") end
+        table.insert(blocked, "RunMacroText()")
         fire(button, "PreClick", mouse)
     end
     local n = mouse == "LeftButton" and 1 or 2
+    if tainted then
+        tainted = false
+        table.insert(blocked, "RunMacroText()")
+        return
+    end
     if button:GetAttribute("type" .. n) == "macro" then
         table.insert(sent, (string.gsub(button:GetAttribute("macrotext" .. n), "^/targetexact ", "target ")))
     end

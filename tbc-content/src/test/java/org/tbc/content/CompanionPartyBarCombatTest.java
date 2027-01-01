@@ -26,14 +26,13 @@ class CompanionPartyBarCombatTest {
         }
         lua.eval("""
                 fight = nil
-                blocked = {}
                 function InCombatLockdown() return fight end
                 function UnitIsVisible(unit) return UnitExists(unit) end
                 local function guard(frame, name)
                     for _, call in ipairs({ "Show", "Hide", "SetPoint", "ClearAllPoints", "SetAttribute" }) do
                         local free = frame[call]
                         frame[call] = function(self, ...)
-                            if fight then
+                            if fight and not stockRuns then
                                 table.insert(blocked, name .. ":" .. call .. "()")
                             else
                                 free(self, ...)
@@ -70,10 +69,12 @@ class CompanionPartyBarCombatTest {
                         this:Hide()
                     end
                 end
+                secure[PetFrame_Update] = true
+                function seen() return PetFrame:IsShown() and PetFrame.alpha ~= 0 end
                 function unitPet(name)
                     units.pet = name and { name = name } or nil
                     this = PetFrame
-                    PetFrame_Update()
+                    callStock("PetFrame_Update")
                     this = nil
                     fire(frames.CompanionPartyBarEvents, "OnEvent", "UNIT_PET", "player")
                 end
@@ -110,6 +111,7 @@ class CompanionPartyBarCombatTest {
         lua.eval("fight = 1 unitPet('Alt') companion(1, 'Alt') receive('OwnPet;0') wait(1)");
 
         assertNothingRefused();
+        assertLua("false", "seen()");
         assertLua("true", "CompanionPartyBarFrame:IsShown() and CompanionPartyBarPortrait1:IsShown()");
         // An order from the menu goes out as outside a fight.
         lua.eval("""
@@ -140,22 +142,38 @@ class CompanionPartyBarCombatTest {
     }
 
     @Test
-    void theFrameOfAnOwnPetCalledInAFightComesAfterIt() {
-        lua.eval("fight = 1 unitPet('Imp') receive('OwnPet;1')");
+    void theFrameOfAnOwnPetCalledInAFightIsThereAtOnceAndItsBarAfterIt() {
+        lua.eval("companion(1, 'Alt') fight = 1 unitPet('Imp') receive('OwnPet;1')");
         assertNothingRefused();
+        assertLua("true", "seen()");
         lua.eval("endFight()");
-        assertLua("true", "PetFrame:IsShown() and PetActionBarFrame:IsShown()");
+        assertLua("true", "seen() and PetActionBarFrame:IsShown()");
     }
 
     @Test
-    void theFrameOfAnOwnPetThatWasOutStaysUpToDateAndGoesAfterTheFight() {
+    void theFrameOfAnOwnPetThatWasOutStaysUpToDateAndGoesWithIt() {
         lua.eval("unitPet('Imp') receive('OwnPet;1') companion(1, 'Alt') drawn = 0 fight = 1 unitPet('Imp')");
         assertLua("1", "drawn");
         assertLua("true", "PetFrame:IsShown()");
         lua.eval("unitPet(nil)");
         assertNothingRefused();
+        assertLua("false", "PetFrame:IsShown()");
         lua.eval("receive('OwnPet;0') endFight()");
         assertLua("false", "PetFrame:IsShown()");
+    }
+
+    @Test
+    void theFirstClickAfterTheClientBroughtThePetFrameUpToDateSelects() {
+        lua.eval("unitPet('Alt') companion(1, 'Alt') unitPet('Alt') sent = {} slashClick(CompanionPartyBarTarget1, 'LeftButton')");
+        assertLua("target Alt", "table.concat(sent, ' ')");
+        assertNothingRefused();
+        assertLua("false", "seen()");
+    }
+
+    @Test
+    void theFrameOfAnOwnPetIsThereWithoutACompanion() {
+        lua.eval("unitPet('Alt') companion(1, 'Alt') unitPet(nil) companion(1) unitPet('Imp') receive('OwnPet;1')");
+        assertLua("true", "seen()");
     }
 
     @Test

@@ -355,7 +355,6 @@ local function portraitPath(race, gender)
     return "Interface\\CharacterFrame\\TemporaryPortrait-" .. sex .. "-" .. raceFile
 end
 
-local stockPetFrameUpdate
 -- The own beast or demon is out: the stock pet bar and pet frame are for it. The server says so ("OwnPet;1"),
 -- because the client also calls a companion "pet" when there is no own pet.
 local ownPetOut = false
@@ -370,40 +369,31 @@ local function fighting()
     return InCombatLockdown and InCombatLockdown()
 end
 
-local function keepStockPetFrameHidden()
-    -- 8606 lays PetFrame out again on a window resize and crashes if the companion
-    -- pet has no happiness object. Keep the stock portrait hidden while companions are out.
-    if PetFrame_Update and not stockPetFrameUpdate then
-        stockPetFrameUpdate = PetFrame_Update
-        function PetFrame_Update()
-            if fighting() then
-                -- The client calls this too (UNIT_PET), and by then it counts as ours, so the stock function may not show or
-                -- hide the frame either. A pet that was there already is still brought up to date.
-                if PetFrame:IsShown() and UnitIsVisible("pet") and not companionHasPetPlace() then
-                    stockPetFrameUpdate()
-                else
-                    stockUpdatePending = true
-                end
-            elseif companionHasPetPlace() then
-                PetFrame:Hide()
-            else
-                stockPetFrameUpdate()
-            end
-        end
-    end
-    if not PetFrame or not companionHasPetPlace() then
+-- The client shows its pet frame for a companion too. Hooked, never replaced: PetFrame_OnEvent reads PetFrame_Update, and what
+-- the client does after it read a function of an add-on counts as ours. It then refused the first click on a portrait (D-121)
+-- and the change of this frame in a fight (D-119). In a fight the frame can only be made invisible; it goes after it.
+local function keepStockPetFrameAway()
+    if not PetFrame then
         return
     end
-    PetFrame:Hide()
+    local away = companionHasPetPlace()
+    if away and not fighting() then
+        PetFrame:Hide()
+    end
+    PetFrame:SetAlpha(away and 0 or 1)
+end
+
+if PetFrame_Update then
+    hooksecurefunc("PetFrame_Update", keepStockPetFrameAway)
 end
 
 local function applyStockPetBar()
+    keepStockPetFrameAway()
     if fighting() then
         stockUpdatePending = true
         return
     end
     stockUpdatePending = false
-    keepStockPetFrameHidden()
     if ownPetOut and UnitExists("pet") and PetFrame and not PetFrame:IsShown() then
         PetFrame:Show()
     end
@@ -415,17 +405,6 @@ local function applyStockPetBar()
     elseif UnitExists("pet") then
         PetActionBarFrame:Show()
     end
-end
-
--- What the client asked of the pet frame during the fight.
-local function catchUpPetFrame()
-    if not PetFrame or not PetFrame_Update then
-        return
-    end
-    local previous = this
-    this = PetFrame
-    PetFrame_Update()
-    this = previous
 end
 
 local function defaultPosition()
@@ -1662,7 +1641,6 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
         placeTargetButtons()
         if stockUpdatePending then
             applyStockPetBar()
-            catchUpPetFrame()
         end
         if actionBarsPending then
             refreshActionBars()

@@ -239,7 +239,7 @@ class CompanionPartyBarLuaTest {
         String lua = Files.readString(addonLua());
 
         assertTrue(lua.contains("PetFrame:Hide()"));
-        assertTrue(lua.contains("PetFrame_Update"));
+        assertTrue(lua.contains("hooksecurefunc(\"PetFrame_Update\""));
     }
 
     @Test
