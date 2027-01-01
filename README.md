@@ -76,10 +76,10 @@ Run it from this directory. Module boundaries and where new code goes: [docs/arc
 
 The server was built with AI from the first commit on 2 September 2026, in two periods.
 
-- **Cursor, September to 20 December.** First breadth: nearly every slice of the spec was set up within two days, many as stubs, and then filled one packet or effect per commit. Then the aura catalog, the Hero class and companions in October, two days of pure refactoring after the owner had inspected the code, and repairs to what turned up while playing.
+- **Cursor, September to 20 December.** First breadth: nearly every slice of the spec was set up within two days, many as stubs, and then filled one packet or effect per commit. Then the aura catalog, the Hero class and companions in October, a refactoring that the owner began after inspecting the code and that Fable 5.1, a Claude model, planned and partly did, and repairs to what turned up while playing.
 - **Claude, from 21 December.** First depth: spells and scripts that passed the suite but did nothing in the game were found and repaired. Then dungeons, companions as a full party, Docker, and a data model of our own.
 
-The approach kept its core: the spec as gate, CMaNGOS for the control flow, a failing test first. The proof changed. A green suite was enough at first; now scripted tests in the real 8606 client show what the player sees.
+The rebuild began from the spec alone. When Composer, the first model in Cursor, kept choosing inefficient solutions, the owner made CMaNGOS the baseline, with a better method where possible. Since then the core is the same: the spec as gate, CMaNGOS for the control flow, a failing test first. The proof changed too. A green suite was enough at first; now scripted tests in the real 8606 client show what the player sees.
 
 The owner decided to continue with Claude because of the higher quality of its work: it goes about the work more like a developer and seems to reason from a broader perspective, where Cursor often repeated the same mistakes and left messy code. The commit history fits that judgement but does not prove it, since the two periods differ in starting point and method.
 

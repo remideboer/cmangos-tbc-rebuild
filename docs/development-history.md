@@ -2,8 +2,9 @@
 
 How this server was built, from the first commit on 2 September 2026 up to 1 January 2027 (`53f312dd`).
 
-The phases, counts and examples come from the commit history. The choice to continue with Claude, and the reason for it, are
-the owner's. Where this page interprets the history, it says so.
+The phases, counts and examples come from the commit history. Which language model did what, why the method changed, and the
+reason to continue with Claude come from the owner; the commits do not record them. Where this page interprets the history, it
+says so.
 
 ## In short
 
@@ -11,14 +12,16 @@ the owner's. Where this page interprets the history, it says so.
 |---|---|---:|---|---|
 | 1. Breadth | 2 – 12 Sep | 489 | Cursor | Every slice of the spec, one packet or effect at a time |
 | 2. First play | 23 – 30 Sep | 137 | Cursor | Repairs to what a player sees |
-| 3. Catalog and own features | 1 – 13 Oct | 393 | Cursor | Auras, the Hero class, companions, the quest editor |
-| 4. Structure | 29 – 30 Oct | 113 | Cursor | Splitting large classes without changing behavior |
+| 3. Catalog and own features | 1 – 13 Oct | 393 | Cursor (1) | Auras, the Hero class, companions, the quest editor |
+| 4. Structure | 29 – 30 Oct | 113 | Cursor (1) | Splitting large classes without changing behavior |
 | 5. Play and repair | 1 Nov – 20 Dec | 115 | Cursor | Movement, bags, gathering, cooking, companions |
 | 6. Handover | 21 – 22 Dec | 14 | Claude | Companion faults, spawns, speed of the world step |
 | 7. Depth, proven in the client | 23 Dec – 1 Jan | 470 | Claude | Spells, dungeons, companions, client tests, own data model |
 
-Nearly three quarters of all commits date from the Cursor period (1,247 of 1,731). A commit count says how the work was cut up, not how
-much was built: in phases 1 and 3 a single aura or opcode was often a commit of its own.
+(1) The refactoring in these phases was scanned, planned and partly done by Fable 5.1, a Claude model.
+
+Nearly three quarters of all commits date from the Cursor period (1,247 of 1,731). A commit count says how the work was cut
+up, not how much was built: in phases 1 and 3 a single aura or opcode was often a commit of its own.
 
 | Measured at | Main Java files | Test Java files | `@Test` methods | Gherkin scenarios |
 |---|---:|---:|---:|---:|
@@ -33,9 +36,14 @@ others run with a simulated one.
 
 ## The approach
 
-The method stayed the same in outline: the spec says what has to be built, CMaNGOS says when and in which order the server
-decides, a failing test comes first, and the full suite is green before a commit
-([rebuild method](../spec/07-rebuild/rebuild-method.md)). What changed is the definition of proof.
+The rebuild began from the written spec alone. At some point the owner noticed that Composer, the model Cursor used then, kept
+choosing inefficient solutions. The owner stepped in: look at how CMaNGOS handles it, take that as the baseline, and use a
+better method where possible. The commits fit an early change: the first that names CMaNGOS as its example is a repair of the
+speed of the world step on 5 September (`897a3424`), and 38 commits of the next day name it.
+
+Since then the method has stayed the same in outline: the spec says what has to be built, CMaNGOS says when and in which order
+the server decides, a failing test comes first, and the full suite is green before a commit
+([rebuild method](../spec/07-rebuild/rebuild-method.md)). What changed later is the definition of proof.
 
 | Period | Proof that something works | What it missed |
 |---|---|---|
@@ -44,8 +52,7 @@ decides, a failing test comes first, and the full suite is green before a commit
 | November – 20 December | The same, plus faults the owner found while playing | Everything that nobody happened to play |
 | From 23 December | The same, plus scripted tests in the real 8606 client with a recorded result | What has no script yet, and what only a person can judge |
 
-Reading the CMaNGOS source is part of the method. The project therefore does not measure how well AI builds from a written
-spec alone.
+Only the first days therefore say something about how AI builds from a written spec alone.
 
 ## Phase by phase
 
@@ -68,14 +75,18 @@ graveyard, buying and selling that did not complete (`da229318`, `69568441`). Fi
 
 Two lines ran side by side. One was the catalog of aura types, one per commit. The other was the first work that goes beyond a
 TBC server: the classless Hero (`ffcef00e`), the quest editor with its map (`a3229ff0`), and companions, which are offline
-alts that fight along (`b0826e77`). On 7 October the package boundaries were written down and guarded by tests (`3380016f`).
+alts that fight along (`b0826e77`).
+
+On 7 October the refactoring began, on the owner's initiative. After inspecting the code, the owner had Fable 5.1 scan it,
+write a plan, and carry out as much of it as the available tokens allowed. The [plan](maintainability-refactoring-plan.md)
+landed that day (`abdeecf2`), and by the evening the package boundaries were written down and guarded by tests (`3380016f`).
+That these commits are the work of Fable 5.1 is an inference from their date.
 
 ### 4. Structure (29 – 30 October)
 
-The owner started the refactoring, after inspecting the code. It became two days of nothing else: 107 of 113 commits move
-code out of `SpellEngine`, `ObjectMgr`, `World` and `WorldSession` without changing behavior. `SpellEngine` went from 3,414
-to 2,642 lines. Decision records started here
-([ADR](adr/README.md), [EDR](edr/README.md)).
+The rest of the refactoring, in two days of nothing else: 107 of 113 commits move code out of `SpellEngine`, `ObjectMgr`,
+`World` and `WorldSession` without changing behavior. `SpellEngine` went from 3,414 to 2,642 lines. Decision records started
+here ([ADR](adr/README.md), [EDR](edr/README.md)).
 
 ### 5. Play and repair (1 November – 20 December)
 
@@ -126,7 +137,7 @@ The history fits that judgement on these points:
   back in fixes from 30 October to 4 December (`f39d3339`, `11ea2aa1`, `97649b5f`, `2f6e5876`). That shows repeated work on
   one subject, not that each fix had the same cause.
 - **Code piled up in a few classes.** The [refactoring plan](maintainability-refactoring-plan.md) of 7 October measured 5,768
-  lines in `ObjectMgr` and 4,152 in `SpellEngine`. The Cursor period also made a start with splitting them.
+  lines in `ObjectMgr` and 4,152 in `SpellEngine`. Splitting them began in the same period, with a plan by a Claude model.
 - **Hollow features were found and filled.** Spells that were green in the suite and did nothing in the game were named and
   repaired.
 - **Proof moved to what the player sees.** Until then, the real client was checked by hand.
@@ -139,9 +150,10 @@ The history does not prove the judgement, for these reasons:
 - The method changed along with the tool. Client tests would have exposed hollow features in the earlier period too.
 - Claude makes mistakes as well. The defect list covers faults from before and after the handover and does not say which is
   which.
-- Tool and language model changed together. According to the owner, Cursor ran most of the time on its own model, and on
-  Grok 4.6 and later Grok 4.7, which came with the takeover of Cursor by SpaceX. The commits do not record which model wrote
-  what, so this compares two ways of working, not two models.
+- Several language models were at work before the handover. Cursor ran on its own model Composer first, and on Grok 4.6 and
+  then 4.7 once those became available after the takeover of Cursor by SpaceX. Fable 5.1, a Claude model, planned the
+  refactoring and did part of it. The commits do not record which model wrote what, so this compares two ways of working, not
+  two models, and the line between Cursor and Claude is less sharp than the table suggests.
 
 ## How to read the commits
 
