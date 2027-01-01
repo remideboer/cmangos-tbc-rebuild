@@ -1,18 +1,18 @@
 # Who loots with a companion out: docs/features/companion-looting.md. Login tester41, same password as tester.
 account: tester41
 characters:
-  # Among the Kobold Vermin of Northshire. Summons Hauler.
+  # In the kobold camp of Northshire, north of the abbey. Summons Hauler.
   - name: Gleaner
     tests: "6.532"
     race: human
     class: warrior
     level: 20
-    near: {npc: 6, distance: 4}                           # Kobold Vermin
+    at: {map: 0, x: -8770.0, y: -119.0, z: 83.7, o: 1.6}  # up to eight kobolds within 15 yards
     zone: 12
     bar: [6603]                                           # Attack
 
   - name: Hauler
-    tests: "companion of 6.532, 6.536, 6.540 and 6.541"
+    tests: "companion of 6.532 and 6.536"
     race: human
     class: paladin
     level: 20
@@ -22,7 +22,7 @@ characters:
 
   # Among the Mangy Wolves in the west of Elwynn. A Young Wolf has no skin in this database. Summons Hauler.
   - name: Flenser
-    tests: "6.536, 6.540, 6.541"
+    tests: "6.536"
     race: human
     class: warrior
     level: 20
@@ -32,3 +32,23 @@ characters:
     items:
       - 7005                                              # Skinning Knife
     bar: [8613, 6603]                                     # Skinning, Attack
+
+  # Among the Defias Thugs east of Northshire Abbey, who carry bandanas for the quest. Summons Bagman.
+  - name: Tollman
+    tests: "6.542"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -9078.0, y: -330.0, z: 73.5, o: 4.7}
+    zone: 12
+    questsActive: [18]                                    # Brotherhood of Thieves
+    bar: [6603]                                           # Attack
+
+  - name: Bagman
+    tests: "companion of 6.542"
+    race: human
+    class: paladin
+    level: 20
+    at: {map: 0, x: -9078.0, y: -330.0, z: 73.5, o: 4.7}
+    zone: 12
+    bar: [6603]                                           # Attack

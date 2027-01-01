@@ -1,8 +1,8 @@
 # 6.540 A companion that is called in a fight stands on the bar at once and takes an order, and the client refuses the add-on nothing (D-119).
 . (Join-Path $PSScriptRoot '..\talk.ps1')
-$enemy = 'Mangy Wolf'; $friend = 'Hauler'
+$enemy = 'Mangy Wolf'; $friend = 'Rescuer'
 @{
-    Account = 'tester41'; Character = 'Flenser'; NeedsCommit = 'be1d28bd'
+    Account = 'tester45'; Character = 'Alarmist'; NeedsCommit = 'be1d28bd'
     Seconds = 150
     Patience = 30
     Casts = $false
@@ -12,7 +12,7 @@ $enemy = 'Mangy Wolf'; $friend = 'Hauler'
     Watch = @{ chat = $true; combat = $true; portrait = $true; menu = $true; deaths = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
-        # The wolves come by themselves. Flenser does not strike back yet, or the fight is over too soon.
+        # The wolves come by themselves. Alarmist does not strike back yet, or the fight is over too soon.
         @{ Keys = @('F9'); Every = 3000; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 40; setup = 'no wolf attacked' } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
         PressOnce 'F3' 'open' 1.2

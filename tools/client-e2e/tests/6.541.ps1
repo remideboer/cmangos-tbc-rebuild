@@ -1,7 +1,7 @@
 # 6.541 A left click on the portrait of a companion selects it, outside a fight and in one (D-120).
-$enemy = 'Mangy Wolf'; $friend = 'Hauler'
+$enemy = 'Mangy Wolf'; $friend = 'Sitter'
 @{
-    Account = 'tester41'; Character = 'Flenser'; NeedsCommit = 'be1d28bd'
+    Account = 'tester45'; Character = 'Clicker'; NeedsCommit = 'be1d28bd'
     Seconds = 270
     Patience = 30
     Casts = $false

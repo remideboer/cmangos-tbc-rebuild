@@ -3295,7 +3295,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.531 @auto @companion
     Scenario: Een companion eet niet in het water
-      Gegeven personage "Bather" op tester40 staat ten westen van Crystal Lake in Elwynn
+      Gegeven personage "Bather" op tester40 staat aan de gracht van Stormwind, naast de brug naar de poort
       Als ik naar diep water zwem, daar companion "Picnicker" oproep en veertien seconden stil lig
       Dan drinkt Picnicker zijn elixer wel, maar gaat hij niet zitten eten
       Als ik terugzwem naar de oever
@@ -3449,20 +3449,20 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
     @TC-6.540 @auto @companion
     Scenario: Een companion komt tijdens een gevecht meteen in de balk
-      Gegeven personage "Flenser" op tester41 vecht met een Mangy Wolf in Elwynn
-      Als ik companion "Hauler" oproep
-      Dan staat Hauler meteen in de balk en opent een rechtsklik zijn menu
-      En volgt Hauler het bevel Stay op
+      Gegeven personage "Alarmist" op tester45 vecht met een Mangy Wolf in Elwynn
+      Als ik companion "Rescuer" oproep
+      Dan staat Rescuer meteen in de balk en opent een rechtsklik zijn menu
+      En volgt Rescuer het bevel Stay op
       En verschijnt nergens "Interface action failed because of an AddOn"
       En zijn na het gevecht de balk en het portret voor een eigen pet weg
 
     @TC-6.541 @auto @companion
     Scenario: Een klik op het portret selecteert de companion, ook in een gevecht
-      Gegeven "Flenser" op tester41 heeft companion "Hauler" bij zich en vecht niet
-      Als ik links op het portret van Hauler klik
-      Dan is Hauler mijn doelwit
+      Gegeven "Clicker" op tester45 heeft companion "Sitter" bij zich en vecht niet
+      Als ik links op het portret van Sitter klik
+      Dan is Sitter mijn doelwit
       Als ik daarna met een Mangy Wolf vecht en weer links op het portret klik
-      Dan is Hauler opnieuw mijn doelwit
+      Dan is Sitter opnieuw mijn doelwit
 
   Regel: Na een logout is alles er nog
 
@@ -3480,10 +3480,21 @@ Functionaliteit: Overig werk zonder eigen testpersonage
 
   Regel: Een companion helpt en is op te roepen tijdens een gevecht
 
-    @TC-6.539 @handmatig @companion
+    @TC-6.539 @auto @companion
     Scenario: Een companion helpt ook tegen de tweede vijand
-      Gegeven personage "Bather" op tester40 staat ten westen van Crystal Lake in Elwynn en slaat zelf niet
-      En twee murlocs vallen Bather aan
-      Als ik companion "Picnicker" oproep
-      Dan doodt Picnicker de eerste murloc
+      Gegeven personage "Paddler" op tester40 zwemt voor de kust van Tirisfal en slaat zelf niet
+      En minstens twee murlocs vallen Paddler tegelijk aan
+      Als ik companion "Lifeguard" oproep
+      Dan doodt Lifeguard de eerste murloc
       En valt hij meteen daarna de tweede aan, zonder dat ik iets doe
+      En is het gevecht voorbij als er geen murloc meer over is
+
+  Regel: Vijanden dragen wat een quest vraagt
+
+    @TC-6.542 @auto @companion
+    Scenario: Een voorwerp dat alleen voor een quest valt
+      Gegeven personage "Tollman" op tester41 heeft de quest Brotherhood of Thieves en staat tussen de Defias Thugs
+      Als ik companion "Bagman" oproep en samen vier Defias Thugs versla
+      Dan komen er Red Burlap Bandanas in mijn tas
+      En telt het questlog ze mee
+      En krijgt Bagman er geen

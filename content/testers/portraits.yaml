@@ -1,0 +1,40 @@
+# The portrait of a companion in a fight: content/addons/CompanionPartyBar. Login tester45, same password as tester.
+# All among the Mangy Wolves in the west of Elwynn, where Flenser of 6.536 stands too. Each test has its own two, because a companion
+# keeps the order that it got and a player stays where it walked.
+account: tester45
+characters:
+  - name: Alarmist
+    tests: "6.540"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -9607.0, y: 530.0, z: 45.05, o: 3.14}
+    zone: 12
+    bar: [6603]                                           # Attack
+
+  - name: Rescuer
+    tests: "companion of 6.540"
+    race: human
+    class: paladin
+    level: 20
+    at: {map: 0, x: -9607.0, y: 530.0, z: 45.05, o: 3.14}
+    zone: 12
+    bar: [6603]                                           # Attack
+
+  - name: Clicker
+    tests: "6.541"
+    race: human
+    class: warrior
+    level: 20
+    at: {map: 0, x: -9607.0, y: 530.0, z: 45.05, o: 3.14}
+    zone: 12
+    bar: [6603]                                           # Attack
+
+  - name: Sitter
+    tests: "companion of 6.541"
+    race: human
+    class: paladin
+    level: 20
+    at: {map: 0, x: -9607.0, y: 530.0, z: 45.05, o: 3.14}
+    zone: 12
+    bar: [6603]                                           # Attack

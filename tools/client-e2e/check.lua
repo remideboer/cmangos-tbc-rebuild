@@ -561,6 +561,11 @@ assert(has("combat|on=1") and has("who|name=Defias Dockmaster"))
 strike("A", "Defias Bodyguard", "P"); strike("A", "Defias Bodyguard", "P"); strike("B", "Defias Bodyguard", "Q"); strike("C", "Defias Dockmaster", "P"); tick(2)
 assert(has("foe|n=1;guid=A") and not has("foe|n=2") and not has("met|come")); strike("B", "Defias Bodyguard", "P"); tick(2); assert(has("foe|n=2;guid=B") and has("met|come"))
 
+-- 6.532: every kind of kobold counts, and nothing else.
+run(plan({ { name = "kobolds", cond = "death", family = "Kobold", count = 2, seconds = 9 } }, { deaths = true }))
+for _, who in ipairs({ "Kobold Vermin", "Timber Wolf" }) do onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", who, 0) end
+tick(2); assert(not has("met|kobolds"))
+onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", "Kobold Worker", 0); tick(2); assert(has("met|kobolds"))
 run(plan({ { name = "workers", cond = "death", unit = "Defias Dockworker", count = 2, seconds = 9 } }, { deaths = true }))
 local function dies(name) onEvent(nil, "COMBAT_LOG_EVENT_UNFILTERED", 0, "UNIT_DIED", nil, nil, 0, "E", name, 0); tick(2) end
 dies("Defias Dockworker"); dies("Rabbit"); assert(not has("met|workers")); dies("Defias Dockworker"); assert(has("met|workers"))

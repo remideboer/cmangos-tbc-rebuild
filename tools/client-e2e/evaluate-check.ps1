@@ -4242,11 +4242,43 @@ ExpectFail 'does not eat' (Verdict ($good + '27.00|petbuffs|names=Strength/Food'
 ExpectFail 'does not eat' (Verdict ($good + '37.00|petbuffs|names=Strength/Well Fed')) 'it has eaten in the water'
 ExpectFail 'drinks its elixir' (Verdict ($good -replace 'names=Strength$', 'names=Devotion Aura')) 'it forgets the elixir too'
 ExpectFail 'On land it eats' (Verdict ((Without (Without (Without $good '50.*') '5?.*') '*|meal') + (Late 'meal' 47.8 67.8) + '67.90|done|hits=0')) 'it stays hungry'
-ExpectSetup 'a murloc attacked' (Verdict ($good + '5.00|combat|on=1')) 'a fight all the time'
+ExpectSetup 'something attacked' (Verdict ($good + '5.00|combat|on=1')) 'a fight all the time'
 Expect 'PASS' (Verdict ($good + '5.00|combat|on=1' + '12.00|combat|on=0')) 'a fight that was over in time'
 ExpectSetup 'did not swim' (Verdict (Without $good '*swims=1*')) 'the lake was not reached'
 ExpectSetup 'stay in deep water' (Verdict ($good + '30.00|place|inside=0;swims=0;rides=0')) 'stood up halfway'
 ExpectSetup 'back on land' (Verdict (Without $good '45.00*')) 'still in the lake'
+
+$test = '6.539'
+$hit = { param([double] $at) "$($at.ToString('0.00', [cultureinfo]::InvariantCulture))|log|SWING_DAMAGE;spell=Attack;by=Vile Fin Puddlejumper;to=Paddler;amount=6;crit=0" }
+$blow = { param([double] $at, [string] $who = 'Vile Fin Puddlejumper') "$($at.ToString('0.00', [cultureinfo]::InvariantCulture))|ally|SWING_DAMAGE;spell=Attack;by=Lifeguard;to=$who;amount=106;crit=0" }
+$begin = @('0.00|ready|Paddler', '0.10|combat|on=0', '5.20|combat|on=1') + (Met 'load' 0.1 14.1) + '15.50|place|inside=0;swims=1;rides=0' + (Met 'attacked' 19.3 19.4) + (& $hit 18) + '20.30|chat|Companion summoned.' + (Met 'summon' 19.5 20.3)
+$end = (Met 'help' 20.4 60.4) + '60.50|done|hits=0'
+$one = @((& $hit 21), (& $blow 22 'Vile Fin Minor Oracle'), (& $hit 23), (& $blow 25 'Vile Fin Minor Oracle'), '25.00|death|Vile Fin Minor Oracle')
+$two = @((& $hit 27), (& $hit 29), (& $blow 30), (& $hit 31), (& $blow 33), '33.00|death|Vile Fin Puddlejumper')
+$good = $begin + $one + $two + '33.40|combat|on=0' + $end
+Expect 'PASS' (Verdict $good) 'good record'
+Expect 'INCONCLUSIVE' (Verdict ($begin + $one + '25.30|combat|on=0' + $end)) 'only one murloc came'
+$more = @(27..59 | Where-Object { $_ % 2 } | ForEach-Object { & $hit $_ })
+ExpectFail 'the second murloc too' (Verdict ($begin + $one + $more + $end)) 'it looks on, as in round 33 (D-118)'
+ExpectFail 'the second murloc too' (Verdict ($begin + (& $hit 21) + (& $hit 23) + (& $hit 25) + $more + $end)) 'it never strikes'
+ExpectFail 'out of the fight' (Verdict ($begin + $one + $two + $end)) 'a dead enemy keeps the fight going'
+ExpectFail 'out of the fight' (Verdict ($begin + $one + $end)) 'and so it does with one murloc'
+Expect 'INCONCLUSIVE' (Verdict ($begin + $one + $two + (& $blow 45) + (& $hit 46) + (& $blow 52) + (& $hit 54) + (& $blow 55) + $end)) 'blows until the end'
+ExpectSetup 'did not swim' (Verdict (Without $good '*swims=1*')) 'the lake was not reached'
+ExpectSetup 'no murloc struck' (Verdict (Without $good '*to=Paddler*')) 'nobody came near'
+ExpectSetup 'no murloc attacked' (Verdict ('0.00|ready|Paddler', '40.00|setup|no murloc attacked', '40.00|done|hits=0')) 'a quiet lake'
+
+$test = '6.542'
+$good = @('0.00|ready|Tollman', '0.10|bag|i752=0', '0.10|quests|log=Brotherhood of Thieves [open] Red Burlap Bandana: 0/12') + (Met 'load' 0.1 14.1) + '15.00|chat|Companion summoned.' + (Met 'summon' 14.2 15) +
+    '20.00|death|Defias Thug' + '22.00|chat|Tollman loots 7 copper.' + '22.00|chat|Tollman loots Red Burlap Bandana.' + '22.10|bag|i752=1' + '22.10|quests|log=Brotherhood of Thieves [open] Red Burlap Bandana: 1/12' +
+    '26.00|death|Defias Thug' + '27.00|chat|Tollman loots 5 copper.' + '30.00|death|Defias Thug' + '32.00|chat|Tollman loots 6 copper.' + '32.00|chat|Tollman loots Red Burlap Bandana.' + '32.10|bag|i752=2' +
+    '32.10|quests|log=Brotherhood of Thieves [open] Red Burlap Bandana: 2/12' + '35.00|death|Defias Thug' + (Met 'kills' 15.1 35) + (Met 'looted' 35.1 41.7) + (Met 'log' 41.8 44.8) + '44.90|done|hits=0'
+Expect 'PASS' (Verdict $good) 'good record'
+ExpectFail 'carry bandanas' (Verdict (Without (Without $good '*|bag|i752=[12]') '*Bandana: [12]/12')) 'the thugs carry none'
+Expect 'INCONCLUSIVE' (Verdict (Without (Without (Without $good '*|bag|i752=[12]') '*Bandana: [12]/12') '*loots [56] copper*')) 'too few corpses to say so'
+ExpectFail 'log counts them' (Verdict (Without $good '*Bandana: 2/12')) 'the quest log is behind'
+ExpectFail 'without the quest' (Verdict ($good + '32.20|chat|Bagman loots Red Burlap Bandana.')) 'the companion takes one'
+ExpectSetup 'fewer than four' (Verdict ('0.00|ready|Tollman', '90.00|setup|fewer than four thugs died', '90.00|done|hits=0')) 'nobody there'
 
 $test = '6.532'
 $kill = { param([int] $n, [int] $at, [string] $who = 'Gleaner', [int] $copper = 3, [int] $purse = 0)
@@ -4291,8 +4323,8 @@ Expect 'INCONCLUSIVE' (Verdict $good) 'the world was not asked'
 ExpectSetup 'begin at 5/8' (Verdict ($good -replace '5/8', '0/8') -packets (& $say)) 'handed in before'
 
 $test = '6.540'
-$good = @('0.00|ready|Flenser', '0.05|combat|on=0', '0.05|portrait|shown=0;name=none;drawn=0;bar=0', '0.05|menu|closed', '1.30|combat|on=1') + (Met 'load' 0.1 14.1) + (Met 'fight' 14.2 14.3) + '14.60|chat|Companion summoned.' + '14.60|portrait|shown=0;name=Hauler;drawn=0;bar=1' +
-    (Met 'summon' 14.4 14.7) + '15.20|menu|on=Follow/Defensive/DPS' + (Met 'open' 14.8 16.8) + '17.00|menu|closed' + (Met 'stay' 16.9 18.9) + '19.20|menu|on=Stay/Defensive/DPS' + (Met 'again' 19 21) + '26.00|combat|on=0' + '26.30|portrait|shown=0;name=Hauler;drawn=0;bar=0' + (Met 'over' 21.1 27.6) + (Met 'end' 27.7 29.7) + '29.80|done|hits=0'
+$good = @('0.00|ready|Alarmist', '0.05|combat|on=0', '0.05|portrait|shown=0;name=none;drawn=0;bar=0', '0.05|menu|closed', '1.30|combat|on=1') + (Met 'load' 0.1 14.1) + (Met 'fight' 14.2 14.3) + '14.60|chat|Companion summoned.' + '14.60|portrait|shown=0;name=Rescuer;drawn=0;bar=1' +
+    (Met 'summon' 14.4 14.7) + '15.20|menu|on=Follow/Defensive/DPS' + (Met 'open' 14.8 16.8) + '17.00|menu|closed' + (Met 'stay' 16.9 18.9) + '19.20|menu|on=Stay/Defensive/DPS' + (Met 'again' 19 21) + '26.00|combat|on=0' + '26.30|portrait|shown=0;name=Rescuer;drawn=0;bar=0' + (Met 'over' 21.1 27.6) + (Met 'end' 27.7 29.7) + '29.80|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict ($good + '27.60|blocked|by=ClientE2E;call=RunMacro()')) 'the client refuses another add-on'
 ExpectFail 'refuses the add-on nothing' (Verdict ($good + '14.61|blocked|by=CompanionPartyBar;call=PetFrame:Hide()')) 'the message of D-119'
@@ -4305,8 +4337,8 @@ Expect 'INCONCLUSIVE' (Verdict ((Without $good '26.00*') + '19.05|combat|on=0' -
 
 $test = '6.541'
 $walk = foreach ($s in @('select', 25), @('closer', 27), @('rest', 29), @('turn', 31), @('near', 33), @('face', 35)) { Met $s[0] $s[1] ($s[1] + 1.5) }
-$good = @('0.00|ready|Flenser', '0.05|combat|on=0', '0.05|who|name=none') + (Met 'load' 0.1 14.1) + (Met 'calm' 14.2 16) + '18.00|chat|Companion summoned.' + (Met 'summon' 16.1 18) + (Met 'drop' 18.1 20) + '21.00|who|name=Hauler' + (Met 'click' 20.1 21) + '25.50|who|name=Mangy Wolf' + $walk +
-    '38.00|combat|on=1' + (Met 'fight' 37 38.1) + '39.00|who|name=Hauler' + (Met 'click in the fight' 38.2 39.1) + (Met 'end' 39.2 40.8) + '40.90|done|hits=0'
+$good = @('0.00|ready|Clicker', '0.05|combat|on=0', '0.05|who|name=none') + (Met 'load' 0.1 14.1) + (Met 'calm' 14.2 16) + '18.00|chat|Companion summoned.' + (Met 'summon' 16.1 18) + (Met 'drop' 18.1 20) + '21.00|who|name=Sitter' + (Met 'click' 20.1 21) + '25.50|who|name=Mangy Wolf' + $walk +
+    '38.00|combat|on=1' + (Met 'fight' 37 38.1) + '39.00|who|name=Sitter' + (Met 'click in the fight' 38.2 39.1) + (Met 'end' 39.2 40.8) + '40.90|done|hits=0'
 $late = @($good | Where-Object { $_ -notlike '39.00|who*' -and $_ -notlike '39.1|met*' -and $_ -notlike '*|end' -and $_ -notlike '*|done|*' })
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'portrait selects' (Verdict (($good -replace '^21\|met\|click$', '21|timeout|click') -replace '^21.00\|who.*', '21.00|who|name=none')) 'the list to summon opens (D-120)'

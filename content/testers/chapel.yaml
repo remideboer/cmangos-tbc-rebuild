@@ -56,7 +56,7 @@ characters:
     at: {map: 0, x: 2917.0, y: -803.5, z: 160.33, o: 0.35}
     zone: 85
     spells: [199]
-    items: [13045, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
+    items: [32332, 30974, 30980, 30976, 34547, 30978, 34568, 34442, 30970]
     bar: [6603, 30330, 1680]                             # Attack, Mortal Strike, Whirlwind
 
   # Fade and two heals: it takes its enemy to the tank.

@@ -548,9 +548,17 @@ and the client patch with Travel Pony. The results are below.
 | `6.531` | A companion called in deep water takes its elixir and eats only on land |
 | `6.430`, `6.452` | The pony under the player and under a companion (row 6.527 by the pictures) |
 
-New after round thirty-three: `6.540`. Flenser calls Hauler while wolves attack. Hauler is in the row at once and takes an order from its menu, and the client
-refuses the add-on nothing. The new watch `menu` gives what has a check mark in the open menu. Before `6.536` in one round: that moves Flenser.
-`6.541`: a click on the portrait of Hauler selects him, outside a fight and in one. It moves Flenser as well, so not in one round with `6.536`.
+New for round thirty-four, which also brings the loot tables of our own:
+
+| Test | What is new |
+|---|---|
+| `6.540` | Alarmist calls Rescuer while wolves attack. Rescuer is in the row at once and takes an order from its menu, and the client refuses the add-on nothing. The new watch `menu` gives what has a check mark in the open menu |
+| `6.541` | A click on the portrait of Sitter selects him, outside a fight and in one |
+| `6.539` | Three murlocs attack Paddler in the water, and Lifeguard strikes them all |
+| `6.542` | What an enemy only carries for a quest lands in the bags and in the quest log |
+| `6.139`, `6.135`, `6.136`, `6.140`, `6.532`, `6.536` | Loot of every kind that needs no click in the world: pockets, a lock box, a clam, dust and gems, a corpse, a skin |
+
+`6.540`, `6.536` and `6.541` use the same wolves, so there are some minutes between them. A chest and a catch while fishing need the mouse: by hand.
 
 The new watches: `place` is what the client itself says of indoors, swimming and riding; `gains` are the lines of the chat about a skill; `quests` is
 the quest log as the player reads it, also what `CompanionPartyBar` makes of it; `news` are the yellow words in the middle of the screen. The record keeps
@@ -573,9 +581,9 @@ The first round on the database `tbcgame`. No save failed, and the log of the wo
 | `6.537` | The client wants a choice between two rewards first | `ClientE2E_Quest` takes the first one. `6.537-reward` hands in after a run that stopped there |
 | `6.536` | The client lets go of an enemy that dies, so Skinning had no target | `/targetlasttarget` before Skinning. The second run found D-117: the window shuts at once |
 | `6.523` (row 6.524) | "You can't mount here." is what the client says for a mount | Both texts count |
-| `6.531` | A murloc attacked, and in a fight nobody eats | That is a setup problem now. It needs a shore without murlocs, and the companion did not help against the murloc (D-118) |
-| `6.532` | Three runs without enough corpses beside the player | Not solved: it needs a place where four kobolds come to the player |
-| `9.7` (row 9.10) | Whitemane heals herself faster than the group strikes | Not solved: it needs a stronger group, or somebody who interrupts her |
+| `6.531` | A murloc attacked, and in a fight nobody eats | That is a setup problem now. For round 34 the test stands in the moat of Stormwind beside the gate, without an enemy within eighty yards; the companion did not help against the murloc (D-118) |
+| `6.532` | Three runs without enough corpses beside the player: it walked on, away from them | For round 34 it stands still in the kobold camp, and the companion fetches them. By turns, as before, every second corpse would be the companion's |
+| `9.7` (row 9.10) | Whitemane heals herself faster than the group strikes | For round 34 the warrior has a hammer of level 70. In twelve rehearsals she fell within a minute and a half of joining the fight, with the old one it took up to three minutes |
 | `6.531`, `6.536` | "Interface action failed because of an AddOn" when a companion is summoned in a fight: `PetFrame:Hide()` by `CompanionPartyBar` | D-119. `6.206` had it on 30 December too |
 
 ### After round thirty-two, 31 December on 53aa4af5

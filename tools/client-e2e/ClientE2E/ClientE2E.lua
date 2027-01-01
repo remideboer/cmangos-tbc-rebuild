@@ -488,11 +488,11 @@ local conditions = {
     missing = function(s) return UnitHealth("player") > 0 and UnitHealthMax("player") - UnitHealth("player") >= s.health end,
     stacks = function(s) return stacks(s.who or "player", s.spell) >= s.count end,
     poisoned = function() return select(4, GetWeaponEnchantInfo()) ~= nil end,
-    -- One death, or as many as the step asks for.
+    -- One death, or as many as the step asks for. family: a word in the name, for several kinds of one enemy.
     death = function(s)
         local dead = 0
         for _, entry in ipairs(seen) do
-            if entry.kind == "death" and entry.text == s.unit then dead = dead + 1 end
+            if entry.kind == "death" and (entry.text == s.unit or s.family and string.find(entry.text, s.family, 1, true)) then dead = dead + 1 end
         end
         -- The own companion is always in sight as a unit, whatever the combat log says.
         return dead >= (s.count or 1) or s.pet and UnitIsDead("pet")

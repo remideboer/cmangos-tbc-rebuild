@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 438 | 302 | 0 | 2 | 4 | 130 |
+| Overig werk zonder eigen testpersonage | 439 | 302 | 0 | 2 | 4 | 131 |
 | Scarlet Monastery als eigen dungeon | 16 | 12 | 0 | 0 | 1 | 3 |
-| **Totaal** | 637 | 438 | 0 | 2 | 7 | 190 |
+| **Totaal** | 638 | 438 | 0 | 2 | 7 | 191 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1383,7 +1383,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.539 | Een companion helpt ook tegen de tweede vijand | handmatig | ❔ onbeslist | 1a99e98b | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig. D-118: hersteld in `9da6754c` |
+| TC-6.539 | Een companion helpt ook tegen de tweede vijand | automatisch | ❔ onbeslist | 1a99e98b | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig. D-118: hersteld in `9da6754c` |
+
+**Vijanden dragen wat een quest vraagt**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.542 | Een voorwerp dat alleen voor een quest valt | automatisch | ⬜ niet uitgevoerd |  |  |  |
 
 ### Scarlet Monastery als eigen dungeon
 

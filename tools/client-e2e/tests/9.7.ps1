@@ -38,8 +38,7 @@ $enemy = 'Scarlet Commander Mograine'; $she = 'High Inquisitor Whitemane'
         @{ Keys = @('F10', '2'); Every = 1500; Observe = @{ name = 'mind'; cond = 'debuff'; who = 'player'; spell = 'Dominate Mind'; seconds = 90 } }
         @{ Keys = @(); Observe = @{ name = 'taken'; cond = 'control'; on = $false; seconds = 4 } }
         @{ Keys = @(); Observe = @{ name = 'free'; cond = 'control'; on = $true; seconds = 20 } }
-        # In round 30 only the warrior struck her, and she healed herself faster than that. In round 32 the paladin struck too, until the second
-        # Dominate Mind (D-110). She takes the paladin about every half minute, so this lasts.
+        # She heals about 40 damage a second. In rounds 30 to 33 the group did no more than that, so the warrior has a hammer of level 70 now.
         @{ Toward = @($she, 'Verger'); Keys = @('F5', 'F8', '2'); Every = 900; Observe = @{ name = 'her end'; cond = 'death'; unit = $she; seconds = 240; setup = 'Whitemane lived on' } }
         @{ Toward = @($enemy, 'Verger'); Keys = @('F6', 'F8', '2'); Every = 900; Observe = @{ name = 'his end'; cond = 'death'; unit = $enemy; seconds = 150; setup = 'Mograine lived on' } }
         @{ Keys = @('2'); Every = 1500; Observe = @{ name = 'stay'; cond = 'wait'; wait = 10; seconds = 12 } }

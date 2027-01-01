@@ -1,24 +1,45 @@
 # A companion with food at the waterside: docs/features/companion-consumables-and-upgrades.md. Login tester40, same password as tester.
 account: tester40
 characters:
-  # West of Crystal Lake in Elwynn, which is deep from eight yards on. Summons Picnicker. Near Southshore, where Angler fishes, the water is less than a yard deep.
+  # The moat of Stormwind beside the bridge to the gate, which is deep from eight yards on; nothing hostile within eighty yards. Summons Picnicker. Near Southshore, where Angler fishes, the water is less than a yard deep.
   - name: Bather
-    tests: "6.531, 6.539"
+    tests: "6.531"
     race: human
     class: warrior
     level: 70
-    at: {map: 0, x: -9530.0, y: -262.0, z: 59.2, o: 0.0}
+    at: {map: 0, x: -9032.0, y: 556.0, z: 74.1, o: 0.0}
     zone: 12
     bar: [6603]                                           # Attack
 
   - name: Picnicker
-    tests: "companion of 6.531 and 6.539"
+    tests: "companion of 6.531"
     race: human
     class: paladin
     level: 60
-    at: {map: 0, x: -9530.0, y: -262.0, z: 59.2, o: 0.0}
+    at: {map: 0, x: -9032.0, y: 556.0, z: 74.1, o: 0.0}
     zone: 12
     items:
       - {id: 3391, count: 3}                              # Elixir of Ogre's Strength
       - {id: 2683, count: 5}                              # Crab Cake, stamina and spirit after ten seconds
+    bar: [6603]                                           # Attack
+
+  # In the sea off Tirisfal, more than two yards deep, between three Vile Fin murlocs of level 7 and 8. Of a much higher
+  # level they leave it alone. Deeb, a rare murloc of level 12, can be there too. Summons Lifeguard.
+  - name: Paddler
+    tests: "6.539"
+    race: human
+    class: warrior
+    level: 18
+    at: {map: 0, x: 2999.5, y: 172.5, z: -0.5, o: 0.0}
+    zone: 85
+    items: [4800, 6459, 12994]                           # mail: it only gets struck
+    bar: [6603]                                           # Attack
+
+  - name: Lifeguard
+    tests: "companion of 6.539"
+    race: human
+    class: paladin
+    level: 60
+    at: {map: 0, x: 2999.5, y: 172.5, z: -0.5, o: 0.0}
+    zone: 85
     bar: [6603]                                           # Attack
