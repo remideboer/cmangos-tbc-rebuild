@@ -836,8 +836,8 @@ local function sample(now)
     if watch.petAuto then fact("petauto", "names=" .. petAuto()) end
     if watch.petRank then fact("petrank", string.format("spell=%s;rank=%s", watch.petRank, petRank(watch.petRank) or "none")) end
     if watch.portrait then
-        fact("portrait", string.format("shown=%d;name=%s;drawn=%d;bar=%d", flag(PetFrame:IsVisible()), UnitName("pet") or "none", ClientE2EDrawn or 0,
-            flag(PetActionBarFrame:IsVisible())))
+        fact("portrait", string.format("shown=%d;name=%s;drawn=%d;bar=%d;alpha=%d", flag(PetFrame:IsVisible()), UnitName("pet") or "none", ClientE2EDrawn or 0,
+            flag(PetActionBarFrame:IsVisible()), PetFrame:GetAlpha() * 100))
     end
     -- What has a check mark in the open menu, such as that of a companion: "Follow/Defensive/DPS".
     if watch.menu then

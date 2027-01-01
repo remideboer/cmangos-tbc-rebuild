@@ -90,13 +90,13 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 7.11;;Cursed;33 -71 2154;Archmage Arugal;8;12;meet;40;160;;;;;yes;The check has no companion
 6.189;;Aegis;0 -8993.8 -990.1;Defias Rogue Wizard;28;40;meet 20;120;185;642*1/1022*1/635*8;;635;;yes;
 6.135;;Locksmith;0 -4861 743.5;;;;none;60;95;1804*2;16884*1/4638*1/5060*1;;;;
-6.136;10;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
+6.136;5;Locksmith;0 -4861 743.5;;;;none;60;75;;7973*1;;;;
 6.140;;Artisan;;;;;none;60;135;;25110*1/7005*1/23424*12/23425*5;;;;
 6.139;;Cutpurse;0 -11012 178;Defias Night Blade;10;12;none;60;100;;;;;yes;;;;-11011 179/-11009.5 180.5/-11010 183/-11012.8 183.6
 6.184;;Skulker;1 -3693.1 -4506;Theramore Combat Dummy;14;12;none;60;125;1787*1/11305*1/26862*1;18776*1;;;yes;
 6.170;;Shifter;1 -3689.1 -4506.1;;;;none;60;100;9634*2/768*1/9846*1;;;;;
 6.174;;Stances;1 -3688.1 -4506.1;;;;none;50;95;2687*1/71*1/2458*1;;;;;
-6.125;8;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
+6.125;;Gladiator;;;;;none;50;110;;24027*2/24048*1/25896*1/24033*3;;;;
 5.1;;Wolves;0 -9462.5 -551.6;Gray Forest Wolf;10;12;leave;60;90;;;;yes;;
 6.48;;Bulwark;;;;;none;1;70;;;;;;
 6.91;;Spellpower;;Theramore Combat Dummy;25;12;none;60;110;;24358*1/19147*1;;;;
@@ -110,7 +110,7 @@ test;round;character;start;enemies;within;by;contact;alive;seconds;casts;carries
 6.123;;Embraced;;;;;none;1;50;;;;;;
 6.124;;Embraced;;;;;none;1;50;;;;;;
 6.127;;Gladiator;;Theramore Combat Dummy;25;12;none;60;110;;;;;;
-6.132;9;Prospector;;;;;none;1;55;;;;;;
+6.132;;Prospector;;;;;none;1;55;;;;;;
 6.147;;Angler;;;;;none;1;65;;6529*1;;;;
 6.191;;Plummet;1 -6118 -3248;;;;none;40;60;;;;;yes;
 6.191-slow;;Drifter;1 -6118 -3248;;;;none;50;70;130*1;17056*1;;;yes;
@@ -153,7 +153,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.152;;Mangler;;;;;none;1;120;;;;;;The talents stay learned
 6.1b;;Overpower;1 -3689.5 -4506;Theramore Combat Dummy;8;12;none;60;790;;;;;;500 blows take 13 minutes, so after the round
 6.94;;Spellhaste;;Theramore Combat Dummy;25;12;none;60;170;133*70;;;;;
-6.297;;Readiness;;;;;none;60;110;;;;;;With Execute as companion
+6.297;8;Readiness;;;;;none;60;110;;;;;;With Execute as companion
 6.300;;Readiness;;Theramore Combat Dummy;8;12;none;60;1930;;;;;;With Execute as companion. Half an hour, after the round
 6.217;;Demonist;any;;;;none;1;145;697*1;6265*1;;;;
 6.218;;Demonist;any;;;;none;1;80;688*1;16317*1/6265*1;;;;The book is used up
@@ -305,7 +305,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.348;;Medic;;Theramore Combat Dummy;8;12;none;60;150;19752*1;17033*1;;;;With Captain as companion. Dies: only after a new start of the world
 9.3;;Challenger;189 1953 -431.6;Herod/Scarlet Trainee;14;12;strike;60;330;;;;yes;yes;Twenty trainees come after his death
 9.5;;Bookworm;189 132 -429.5;Arcanist Doan;25;30;leave;40;340;;;;yes;;The check has no companion
-9.7;5;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;520;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer passive/Chaplain healer passive/Sexton healer passive;;;2-60
+9.7;9;Penitent;189 1165.5 1409.5;Scarlet Commander Mograine/High Inquisitor Whitemane/Scarlet Abbot/Scarlet Centurion/Scarlet Champion/Scarlet Chaplain/Scarlet Monk/Scarlet Wizard/Scarlet Defender/Scarlet Sorcerer/Scarlet Myrmidon;22;12;strike;300;520;;;20922 always;yes;yes;Rows 9.7 to 9.11. More than forty Scarlets;Verger/Almoner healer passive/Chaplain healer passive/Sexton healer passive;;;2-60
 9.13;;Ashbearer;189 864.6 1321.6;Scarlet Myrmidon/Scarlet Commander Mograine/Scarlet Centurion/Scarlet Defender/Scarlet Sorcerer/Scarlet Wizard;40;12;leave;40;400;;;;;yes;The area trigger at the entrance makes them all friendly;;;874.7 1344/874 1385/874 1400/900 1401/949.6 1404.8/967.2 1415.5/983.2 1421.6/990.5 1428/1064 1399/1140 1399
 6.451;;Donkeyrider;;;;;none;60;310;60002*1;;;;;
 6.452;;Wayfarer;;;;;none;60;140;60002*1;;;;;With Outrider as companion
@@ -366,7 +366,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.178-preparation;;Haggler;;;;;none;1;130;;;;;;Before 6.181 and 6.178. Once per start of the world;;Auctioneer Chilton MSG_AUCTION_HELLO
 6.181;;Bidder;;;;;none;1;100;;;;;;After 6.178-preparation and before 6.178;;Auctioneer Chilton MSG_AUCTION_HELLO
 6.178;;Bidder;;;;;none;1;90;;;;;;After 6.181. Once per start of the world;;Auctioneer Chilton MSG_AUCTION_HELLO
-6.325;7;Spearman;;;;;none;1;130;;;;;yes;;;;;
+6.325;;Spearman;;;;;none;1;130;;;;;yes;;;;;
 6.471;;Witness;;Theramore Combat Dummy;34;12;none;60;130;;;;;;;Payback
 6.379;;Dealbreaker;;Calvin Montague;;;none;1;140;;;;;;Once per start of the world;;Calvin Montague SMSG_GOSSIP_MESSAGE
 6.478;;Tamer;any;;;;none;1;120;;;;;;After 6.420 and 6.421
@@ -397,17 +397,17 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.510;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;Before 6.511 and 6.509. Needs the new add-on CompanionPartyBar;Packmule
 6.511;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;130;;;;;;After 6.510. Needs the new add-on CompanionPartyBar;Packmule/Haversack
 6.509;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;After 6.511. Needs the new add-on CompanionPartyBar;Haversack
-6.539;2;Paddler;0 2999.5 172.5;Vile Fin Puddlejumper/Vile Fin Minor Oracle/Deeb;30;2;none;60;120;;;;yes;yes;Three murlocs in the water. Once after a start of the world;Lifeguard
+6.539;3;Paddler;0 2999.5 172.5;Vile Fin Puddlejumper/Vile Fin Minor Oracle/Deeb;30;2;none;60;120;;;;yes;yes;Three murlocs in the water. Once after a start of the world;Lifeguard
 6.542;;Tollman;0 -9078 -330;Defias Thug;12;12;none;60;180;;;;yes;;The companion fetches them and they fall beside the player;Bagman
-6.532;1;Gleaner;0 -8770 -119;Kobold Vermin/Kobold Worker;12;12;none;60;250;;;;yes;yes;The companion fetches the first ones, then the character walks up to more;Hauler
+6.532;;Gleaner;0 -8770 -119;Kobold Vermin/Kobold Worker;12;12;none;60;250;;;;yes;yes;The companion fetches the first ones, then the character walks up to more;Hauler
 6.533;;Chandler;;;;;none;1;170;;;;;;Also judges 6.535 and 6.534. Once after a start of the world. Needs the new add-on CompanionPartyBar;Candlemaid/Waxwright;William Pestle SMSG_GOSSIP_MESSAGE
-6.516;6;Appraiser;0 -4861 743.5;;;;none;1;90;;28773*1/30972*1/30350*1/2154*1/22824*2;;;;Also judges 6.545. Once after a start of the world
-6.544;3;Drover;0 -8890 -272;Young Wolf;30;12;none;60;330;;;;yes;yes;Twice the same wolf: it dies 82 yards away and is back after three minutes;;;-8940 -270/-8985 -268/-8940 -270/-8895 -272/-8850 -272/-8890 -272
+6.516;4;Appraiser;0 -4861 743.5;;;;none;1;90;;28773*1/30972*1/30350*1/2154*1/22824*2;;;;Also judges 6.545. Once after a start of the world
+6.544;;Drover;0 -8890 -272;Young Wolf;30;12;none;60;330;;;;yes;yes;Twice the same wolf: it dies 82 yards away and is back after three minutes;;;-8940 -270/-8985 -268/-8940 -270/-8895 -272/-8850 -272/-8890 -272
 6.536;;Flenser;0 -9607 530;Mangy Wolf;25;12;none;60;210;;;;;yes;;Hauler
-6.541;4;Clicker;0 -9607 530;Mangy Wolf;25;12;none;60;270;;;;yes;;The wolves of 6.536 and 6.540: some minutes between them. Needs the new add-on CompanionPartyBar;Sitter
-6.540;;Alarmist;0 -9607 530;Mangy Wolf;25;12;none;60;150;;;;;;The wolves of 6.536 and 6.541: some minutes between them. Needs the new add-on CompanionPartyBar;Rescuer
+6.541;2;Clicker;0 -9607 530;Mangy Wolf;25;12;none;60;270;;;;yes;;The wolves of 6.536 and 6.540: some minutes between them. Needs the new add-on CompanionPartyBar;Sitter
+6.540;1;Alarmist;0 -9607 530;Mangy Wolf;25;12;none;60;150;;;;;;The wolves of 6.536 and 6.541: some minutes between them. Needs the new add-on CompanionPartyBar;Rescuer
 6.537;;Roaster;;;;;none;1;150;;;;;;Once after a start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
 6.537-reward;;Roaster;;;;;none;1;60;;;;;;After a 6.537 that stopped before the reward, in the same start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
-6.538;11;Hoarder;;;;;none;1;150;;;;;;Before 6.538-relog. Once after a start of the world;Satchel;Auctioneer Chilton MSG_AUCTION_HELLO
-6.538-relog;12;Hoarder;;;;;none;1;75;;;;;;Right after 6.538;Satchel
+6.538;6;Hoarder;;;;;none;1;150;;;;;;Before 6.538-relog. Once after a start of the world;Satchel;Auctioneer Chilton MSG_AUCTION_HELLO
+6.538-relog;7;Hoarder;;;;;none;1;75;;;;;;Right after 6.538;Satchel
 6.538-companion;;Satchel;;;;;none;1;50;;;;;;Right after 6.538-relog

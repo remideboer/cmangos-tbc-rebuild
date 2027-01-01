@@ -4,7 +4,7 @@
 # with every start of the world.
 $friend = 'Lifeguard'
 @{
-    Account = 'tester40'; Character = 'Paddler'; NeedsCommit = '5f7a5966'
+    Account = 'tester40'; Character = 'Paddler'; NeedsCommit = 'cf99279b'
     Place = @{ map = 0; x = 2999.5; y = 172.5; radius = 4; fix = 'Only a new start of the world puts the character back.' }
     Seconds = 120
     Patience = 30

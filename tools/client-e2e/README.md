@@ -577,6 +577,24 @@ A new start of the world makes the test characters anew, so no script can show t
 The observer had one fault since round 32: a variable took the name `place` of a function, so a helper with `item:` broke it (`6.135`, `6.140`, `6.218`,
 `6.219`, `6.250` and `6.261`). None of these ran in round 32. `check.lua` found it.
 
+### For round thirty-six
+
+Three repairs: the pages of a book (D-124), the click on a portrait (D-121) and the companion that looks on (D-125). `CompanionPartyBar` has to be
+installed again; `tbccontent` needs no filling, because nothing about its tables changed. Start with `start-auth.ps1` and `start-world.ps1`. In this order:
+
+| Test | For what |
+|---|---|
+| `6.540` | The add-on follows the pet frame of the client instead of replacing it. New: in the fight that frame does not show the companion (`alpha` in the watch `portrait`) |
+| `6.541` | D-121, with `taint.log` |
+| `6.539` | D-125. Early, and only once per start of the world |
+| `6.516` | D-124, there and back, with the page cache of the test client put aside; also row 6.545 with the axe |
+| `6.136`, `6.538`, `6.538-relog` | A short look at loot, and at what a new login brings back |
+| `6.297` | The portrait of a companion in the pet frame, which the add-on touches in another way now |
+| `9.7` | Whether the client stops with an error again when the runner closes it. At the end, because it takes longest |
+
+The five seconds of the Hammer of Justice stay a matter of luck in `9.7`: in round 35 every one that was recorded missed Verger. They are only measured
+when he turns to the paladin.
+
 ### For round thirty-five
 
 The first round with the item tables of our own. Fill `tbccontent` again before this build starts, see `docs/content-database.md`.

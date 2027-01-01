@@ -2,7 +2,7 @@
 . (Join-Path $PSScriptRoot '..\talk.ps1')
 $enemy = 'Mangy Wolf'; $friend = 'Rescuer'
 @{
-    Account = 'tester45'; Character = 'Alarmist'; NeedsCommit = 'be1d28bd'
+    Account = 'tester45'; Character = 'Alarmist'; NeedsCommit = '373f9df7'
     Seconds = 150
     Patience = 30
     Casts = $false
@@ -34,6 +34,9 @@ $enemy = 'Mangy Wolf'; $friend = 'Rescuer'
         # A key reaches the client up to two seconds after its step began: in round 34 the menu came just after the step. Only what is seen in the fight counts.
         $inFight = { param($at) (Held 'combat' $at).F.on -eq 1 }
         $menu = { param($from, $to) First @(Lines 'menu' 'on=' | Where-Object { $_.At -ge $from -and $_.At -le $to -and (& $inFight $_.At) }) }
+        # In a fight the add-on may not hide the frame of the client, only make it invisible.
+        $seen = First @(Lines 'portrait' 'shown=1' | Where-Object { $_.At -gt $summon.From -and $_.F.name -eq 'Rescuer' -and $_.F.alpha -ne 0 })
+        Check 'The pet frame of the client does not show the companion' (!$seen) $(if ($seen) { $seen.Text } else { 'not seen' })
         if (!$open) { return }
         $until = if ($again) { [math]::Min($open.To + 3, $again.From) } else { $open.To }
         $first = & $menu $open.From $until

@@ -40,7 +40,7 @@ function GetPlayerMapPosition() if mapped ~= GetRealZoneText() then return 0, 0 
 function SetMapToCurrentZone() mapped = GetRealZoneText() end
 local swords
 PlayerAttackIcon = { IsVisible = function() return swords end }
-PetFrame = PlayerAttackIcon
+PetFrame = { IsVisible = PlayerAttackIcon.IsVisible, GetAlpha = function() return 0.5 end }
 PetActionBarFrame = PlayerAttackIcon
 local dungeon, clock
 function IsInInstance() if dungeon then return 1, "party" end end
@@ -283,7 +283,7 @@ do
     local kept = unit.pet
     run(plan({ { name = "tame", cond = "petother", unit = "Outfitter", seconds = 9 } }, { portrait = true })); unit.pet = nil; tick(1); assert(not has("met|tame"))
     unit.pet = blank(); unit.pet.name = "Outfitter"; tick(1); assert(not has("met|tame"))
-    unit.pet.name = "Cat"; tick(2); assert(has("met|tame") and has("name=Cat;drawn=0;bar="))
+    unit.pet.name = "Cat"; tick(2); assert(has("met|tame") and has("name=Cat;drawn=0;bar=") and has("alpha=50"))
     unit.pet = kept
 end
 

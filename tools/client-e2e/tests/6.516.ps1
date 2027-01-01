@@ -4,7 +4,7 @@
 # In round 35 the weapon was Lionheart Champion, which only a Master Swordsmith may wear.
 # 6.545 The weapon is put on and an elixir is drunk. Every number is that of the lab database.
 @{
-    Account = 'tester45'; Character = 'Appraiser'; NeedsCommit = 'b1bdd88a'
+    Account = 'tester45'; Character = 'Appraiser'; NeedsCommit = 'ded21a39'
     Seconds = 140
     Forget = @('pagetextcache.wdb')
     Patience = 30
