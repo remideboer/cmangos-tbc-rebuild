@@ -75,9 +75,15 @@ def judge(runs, defects):
 NO_DEFECT = "geen defect"
 
 
+def unproven(defect):
+    """Aangepast zonder dat de oorzaak vaststaat: dat is nog geen herstel."""
+    return "Oorzaak niet bewezen" in defect["omschrijving"]
+
+
 def outcome(defect):
     fix = defect["hersteld_in"]
-    return "open" if not fix else "geen defect, bewuste afwijking" if fix == NO_DEFECT else f"hersteld in `{fix}`"
+    return "open" if not fix else "geen defect, bewuste afwijking" if fix == NO_DEFECT else \
+        f"{'aangepast, oorzaak niet bewezen,' if unproven(defect) else 'hersteld'} in `{fix}`"
 
 
 def cell(text):
@@ -133,12 +139,16 @@ def main():
                 notes += [NO_CLICK] * cases[i]["no_click"]
                 notes += [f"{d['defect']}: {outcome(d)}"
                           for d in bugs[i] if status in ("fail", "retest", "skip", "inconclusive")]
-                out.append(f"| {i} | {cell(cases[i]['name'])} | {cases[i]['mode']} | {LABEL[status]} | "
+                label = LABEL[status]
+                if status == "retest" and any(unproven(d) for d in bugs[i]):
+                    label = label.replace("hersteld", "aangepast")
+                out.append(f"| {i} | {cell(cases[i]['name'])} | {cases[i]['mode']} | {label} | "
                            f"{run.get('build', '')} | {cell(run.get('gemeten'))} | {cell('. '.join(n for n in notes if n))} |")
     out += ["", "## Defecten", "", "| Defect | Testcase | Omschrijving | Gevonden in | Hersteld in | Status |", "|---|---|---|---|---|---|"]
     for d in defects:
         status = (outcome(d) if d["hersteld_in"] in ("", NO_DEFECT) else
-                  "bevestigd in de client" if state[d["testcase"]][0] == "pass" else "hersteld, nog niet bevestigd")
+                  "bevestigd in de client" if state[d["testcase"]][0] == "pass" else
+                  "aangepast, oorzaak niet bewezen, hertest nodig" if unproven(d) else "hersteld, nog niet bevestigd")
         out.append(f"| {d['defect']} | {d['testcase'] or 'nog geen'} | {cell(d['omschrijving'])} | {d['gevonden_in']} | {d['hersteld_in']} | {status} |")
     out += ["", "## Uitvoeringen", "", "| Testcase | Datum | Build | Methode | Runs | Uitslag | Gemeten | Opmerking | Bewijs |",
             "|---|---|---|---|---|---|---|---|---|"]
