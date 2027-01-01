@@ -2736,18 +2736,18 @@ Functionaliteit: Overig werk zonder eigen testpersonage
     @TC-6.516 @auto
     Scenario: Voorwerpen uit de eigen tabellen zien er nog hetzelfde uit
       Gegeven een wereld die in world.log "items from the content database" meldt
-      En personage "Appraiser" op tester45 met Lionheart Champion, Onslaught Battle-Helm, Medallion of the Alliance en The Story of Morgan Ladimore in zijn tassen
-      Als ik de tooltips van het zwaard, de helm en het medaillon bekijk
+      En personage "Appraiser" op tester45 met Gorehowl, Onslaught Battle-Helm, Medallion of the Alliance en The Story of Morgan Ladimore in zijn tassen
+      Als ik de tooltips van de bijl, de helm en het medaillon bekijk
       Dan staan schade, pantser, stats en duurzaamheid er zoals in de database
       En noemt de helm "Classes: Warrior" en een meta en een red socket, en het medaillon "Races: Human" en de andere vier
-      En staat bij het zwaard, dat voor iedereen is, geen regel "Classes:" of "Races:"
-      En lees ik in het boek alle negen bladzijden
+      En staat bij de bijl, die voor iedereen is, geen regel "Classes:" of "Races:"
+      En lees ik in het boek alle negen bladzijden en blader ik terug naar de eerste
 
     @TC-6.545 @auto
     Scenario: Een wapen uit de eigen tabellen aantrekken en een elixer drinken
-      Gegeven personage "Appraiser" op tester45 met Lionheart Champion en twee keer Elixir of Major Strength
-      Als ik het zwaard aantrek
-      Dan heb ik het in de hand en 49 strength meer
+      Gegeven personage "Appraiser" op tester45 met Gorehowl en twee keer Elixir of Major Strength
+      Als ik de bijl aantrek
+      Dan heb ik hem in de hand en 49 strength meer
       Als ik een elixer drink
       Dan heb ik nog 35 strength meer en is er één elixer over
 

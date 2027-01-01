@@ -23,6 +23,8 @@ world with it and checks that. Do not start the world from Git Bash yourself: it
 | `ClientE2E/` | Observer add-on: records facts, takes the pictures. Presses nothing, judges nothing |
 | `evaluate.ps1` | Compares the record with the test: `PASS`, `FAIL` or `INCONCLUSIVE` |
 | `start-world.ps1` | Starts the world with the path library and checks that it is loaded |
+| `start-auth.ps1` | Starts auth; like the world, it stays when the Claude app ends or updates |
+| `detached.ps1` | Starts a program outside the Windows job of the Claude app, used by both |
 | `walk-up.ps1`, `cooldown-reset.ps1`, `kill-xp.ps1`, `dummies.ps1` | Parts that several tests share |
 | `pace.ps1` | How long the runner holds `W`, `Q` and `E`: `W:1400` is the distance of 1.4 seconds at 7 yards a second, whatever `runSpeed` of `inspect_player` is |
 | `company.ps1` | For a test with `Company = $true`: what the world says of the companions twice a second (yards away, mount, in a fight), behind the packets |
@@ -582,9 +584,25 @@ The first round with the item tables of our own. Fill `tbccontent` again before 
 | Test | What it does |
 |---|---|
 | `6.544` | Lures the one Young Wolf south of Northshire Abbey 82 yards away, kills it there, and waits on the other side of its place (D-123). It is back after three minutes: the lab database has 180 seconds for it |
-| `6.516` | Reads the tooltips of a sword, a helmet and a medallion, and nine pages of a book. The sword and the elixir count for row 6.545. Once per start of the world: the sword is in the hand afterwards |
+| `6.516` | Reads the tooltips of an axe, a helmet and a medallion, and nine pages of a book, there and back. `Forget` in the script puts `pagetextcache.wdb` of the test client aside first (`*.before-<run>`): a page that the client has kept would hide a server that sends it no more (D-124). The axe and the elixir count for row 6.545. Once per start of the world: the axe is in the hand afterwards |
 
 The observer has `texts` in `Watch` for the tooltips of items in the bags, and the window `book`.
+
+### After round thirty-five, 1 January 2027 on a73a4217
+
+The first round with the item tables of our own. Of twelve scripts seven passed at once. The log of the world has no error.
+
+| Test | What happened | What was done |
+|---|---|---|
+| `6.541` | The client refuses the first click again | D-121, now with its cause: the add-on replaces the global `PetFrame_Update`, and `taint.log` names the line |
+| `6.516` | The book closes at its second page | D-124. The script pages back too, and begins without the pages that the client kept |
+| `6.516` (row 6.545) | The client refused the sword: it is for a Master Swordsmith | The axe Gorehowl, that everybody may wear. A refused weapon decides nothing now |
+| `6.539` | The character waded, so there is no verdict; but the companion looked on for 38 seconds while a murloc struck the player | D-125. It goes further out to sea. Its rehearsal picks the murloc in the third second, before the companion kills it. The character died afterwards, so only a new start of the world gives a second try |
+| `6.544` | `/target Young Wolf` did not find the wolf that had come back. The server had sent it after 180 seconds, and the picture shows it alive | Once the client has seen an enemy die, `/target` with its whole name does not find it again on that login. `/target Young` and `/targetenemy` do. The script uses half the name after the first death |
+| `9.7` | Every check but one passes; then the client stopped with ERROR #132 at 0043DDEF while the runner closed it | Seen once, cause unknown. The run counts as failed. His Hammer of Justice hit only a companion again |
+
+At 16:25 that day auth and world had ended: the Claude app updated itself when nobody used it, and everything it had started went with it.
+`start-world.ps1` and the new `start-auth.ps1` start them outside the job of that app. Tried with a ping only; the next start of the world is the first real one.
 
 ### After round thirty-four, 1 January 2027 on 53f312dd
 

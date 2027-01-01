@@ -397,11 +397,11 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.510;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;Before 6.511 and 6.509. Needs the new add-on CompanionPartyBar;Packmule
 6.511;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;130;;;;;;After 6.510. Needs the new add-on CompanionPartyBar;Packmule/Haversack
 6.509;;Almsgiver;;Theramore Combat Dummy;8;12;none;60;90;;;;;;After 6.511. Needs the new add-on CompanionPartyBar;Haversack
-6.539;2;Paddler;0 2999.5 172.5;Vile Fin Puddlejumper/Vile Fin Minor Oracle/Deeb;12;12;none;60;120;;;;yes;yes;Three murlocs in the water. Once after a start of the world;Lifeguard
+6.539;2;Paddler;0 2999.5 172.5;Vile Fin Puddlejumper/Vile Fin Minor Oracle/Deeb;30;2;none;60;120;;;;yes;yes;Three murlocs in the water. Once after a start of the world;Lifeguard
 6.542;;Tollman;0 -9078 -330;Defias Thug;12;12;none;60;180;;;;yes;;The companion fetches them and they fall beside the player;Bagman
 6.532;1;Gleaner;0 -8770 -119;Kobold Vermin/Kobold Worker;12;12;none;60;250;;;;yes;yes;The companion fetches the first ones, then the character walks up to more;Hauler
 6.533;;Chandler;;;;;none;1;170;;;;;;Also judges 6.535 and 6.534. Once after a start of the world. Needs the new add-on CompanionPartyBar;Candlemaid/Waxwright;William Pestle SMSG_GOSSIP_MESSAGE
-6.516;6;Appraiser;0 -4861 743.5;;;;none;1;90;;28429*1/30972*1/30350*1/2154*1/22824*2;;;;Also judges 6.545. Once after a start of the world
+6.516;6;Appraiser;0 -4861 743.5;;;;none;1;90;;28773*1/30972*1/30350*1/2154*1/22824*2;;;;Also judges 6.545. Once after a start of the world
 6.544;3;Drover;0 -8890 -272;Young Wolf;30;12;none;60;330;;;;yes;yes;Twice the same wolf: it dies 82 yards away and is back after three minutes;;;-8940 -270/-8985 -268/-8940 -270/-8895 -272/-8850 -272/-8890 -272
 6.536;;Flenser;0 -9607 530;Mangy Wolf;25;12;none;60;210;;;;;yes;;Hauler
 6.541;4;Clicker;0 -9607 530;Mangy Wolf;25;12;none;60;270;;;;yes;;The wolves of 6.536 and 6.540: some minutes between them. Needs the new add-on CompanionPartyBar;Sitter

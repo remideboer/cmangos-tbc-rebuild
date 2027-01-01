@@ -315,6 +315,11 @@ function OneRun([string] $id, [string] $dir) {
         if (!(WaitUntil 90 { LoginFree })) { $setup = "login $Account is in use by somebody else"; throw 'setup' }
         $wide = @(ForEverybody @($definition.Helpers.Values)); $there = @(Others @(WhoIsOnline) @(Mine) | ForEach-Object name)
         if ($wide.Count -and $there.Count) { $setup = "it changes the world for everybody ($($wide -join ', ')), and $($there -join ', ') is there"; throw 'setup' }
+        # What the client keeps from an earlier run it does not ask the server again. Only in the folder of the tests.
+        foreach ($name in $definition.Forget) {
+            $kept = Join-Path $Client "Cache\WDB\enUS\$name"
+            if (Test-Path -LiteralPath $kept) { Move-Item -LiteralPath $kept -Destination "$kept.before-$id" }
+        }
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ClientE2E') -Destination $addon -Recurse
         [IO.File]::WriteAllText((Join-Path $addon 'Plan.lua'), (& (Join-Path $PSScriptRoot 'write-plan.ps1') -Test $Test -RunId $id))
         $text = [Text.Encoding]::UTF8.GetString($savedConfig) -replace '(?m)^SET lastCharacterIndex .*?(\r?)$', "SET lastCharacterIndex `"$SLOT`"`$1"

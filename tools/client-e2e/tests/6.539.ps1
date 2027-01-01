@@ -9,13 +9,15 @@ $friend = 'Lifeguard'
     Seconds = 120
     Patience = 30
     Casts = $false
+    # The character starts with its face to the sea; turning to a murloc would spoil that.
+    Facing = $false
     Helpers = @{ F2 = "/say .companion summon $friend" }
     Watch = @{ chat = $true; log = $true; ally = $friend; deaths = $true; combat = $true; place = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 8; seconds = 11 } }
         @{ Keys = @(); Observe = @{ name = 'attacked'; cond = 'fight'; seconds = 20; setup = 'no murloc attacked' } }
-        # Eight yards on it is deep enough to swim; where the character stands it wades.
-        @{ Keys = @('W:1500'); Every = 60000; Observe = @{ name = 'swim'; cond = 'wait'; wait = 3; seconds = 5 } }
+        # Straight out to sea. In round 35 ten yards were not enough: it still waded.
+        @{ Keys = @('W:3500'); Every = 60000; Observe = @{ name = 'swim'; cond = 'wait'; wait = 5; seconds = 7 } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
         @{ Keys = @(); Observe = @{ name = 'help'; cond = 'wait'; wait = 40; seconds = 43 } }
     )

@@ -3047,6 +3047,16 @@ if ("$(ForEverybody @("/say .holiday start Brewfest", '/say .holiday list', '/sa
 $runner = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'run-client-test.ps1')
 if ($runner -match 'Stop-Process|"online":0' -or $runner -notmatch 'ClientsIn' -or [regex]::Matches($runner, '\.Kill\(|CloseMainWindow').Count -ne 2) { throw 'the runner touches a client of somebody else' }
 $cases += 4
+# What is started outside the job of the Claude app stays when that app ends; tried with a ping.
+. (Join-Path $PSScriptRoot 'detached.ps1')
+$ping = StartDetached 'cmd.exe /c ping -n 6 127.0.0.1 >nul' $env:SystemRoot 0
+if (InJob $ping) { throw 'a detached program inside the job' }
+if (!(Refused { StartDetached 'there-is-no-such-program.exe' $env:SystemRoot 0 })) { throw 'a program that does not exist' }
+foreach ($name in 'start-world.ps1', 'start-auth.ps1') {
+    $text = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot $name)
+    if ($text -match 'Start-Process' -or $text -notmatch 'StartDetached') { throw "$name starts inside the job" }
+}
+$cases += 4
 
 # --- 6.309 gas in Naxxramas
 $test = '6.309'
@@ -4381,23 +4391,25 @@ Expect 'INCONCLUSIVE' (Verdict ($begin + (Met 'away' 45.1 68) + '68.20|done|hits
 
 $test = '6.516'
 $sheet = { param([double] $at, [int] $strength) ('{0}|sheet|armor=100;strength={1};stamina=100' -f $at.ToString([cultureinfo]::InvariantCulture), $strength) }
-$good = @('0.00|ready|Appraiser', (& $sheet 0.5 145), '0.50|hand|item=none', '0.50|bag|i22824=2;i28429=1;i2154=1',
-    '1.00|text28429|text=Lionheart Champion/Soulbound/Two-Hand/341 - 513 Damage/(118.6 damage per second)/+49 Strength/+44 Agility/Durability 120 / 120',
+$good = @('0.00|ready|Appraiser', (& $sheet 0.5 145), '0.50|hand|item=none', '0.50|bag|i22824=2;i28773=1;i2154=1',
+    '1.00|text28773|text=Gorehowl/Soulbound/Two-Hand/345 - 518 Damage/(119.9 damage per second)/+49 Strength/+43 Agility/+51 Stamina/Durability 120 / 120',
     '1.00|text30972|text=Onslaught Battle-Helm/Soulbound/Head/1483 Armor/+54 Strength/+41 Agility/+54 Stamina/Meta Socket/Red Socket/Socket Bonus: +8 Strength/Durability 100 / 100/Classes: Warrior',
     '1.00|text30350|text=Medallion of the Alliance/Soulbound/Trinket/Races: Human, Dwarf, Night Elf, Gnome, Draenei/Classes: Warrior') + (Met 'load' 0.1 14.1) +
-    '15.00|hand|item=28429' + (& $sheet 15 194) + '15.00|bag|i22824=2;i28429=1;i2154=1' + (Met 'armed' 14.2 17.2) + (& $sheet 18 229) + '18.00|bag|i22824=1;i28429=1;i2154=1' + (Met 'drunk' 17.3 20.3) +
+    '15.00|hand|item=28773' + (& $sheet 15 194) + '15.00|bag|i22824=2;i28773=1;i2154=1' + (Met 'armed' 14.2 17.2) + (& $sheet 18 229) + '18.00|bag|i22824=1;i28773=1;i2154=1' + (Met 'drunk' 17.3 20.3) +
     '21.00|window|name=book;by=none;text=page 1 of The Story of Morgan Ladimore: Morgan Ladimore was a great and noble knight who fought' + (Met 'book' 20.4 21) +
     '22.00|window|name=book;by=none;text=page 2 of The Story of Morgan Ladimore: Lordaeron. Morgan was called to the side of the legendary paladin Uther the Lightbringer to fight' +
-    (3..9 | ForEach-Object { "$($_ + 20).50|window|name=book;by=none;text=page $_ of The Story of Morgan Ladimore: More of it" }) + (Met 'pages' 21.1 29.5) + '30.00|windowgone|name=book' + (Met 'shut' 29.6 30) + '30.10|done|hits=0'
+    (3..9 | ForEach-Object { "$($_ + 20).50|window|name=book;by=none;text=page $_ of The Story of Morgan Ladimore: More of it" }) + (Met 'pages' 21.1 29.5) +
+    '40.00|window|name=book;by=none;text=page 1 of The Story of Morgan Ladimore: Morgan Ladimore was a great and noble knight who fought' + (Met 'back' 29.6 40) + '41.00|windowgone|name=book' + (Met 'shut' 40.1 41) + '41.10|done|hits=0'
 Expect 'PASS' (Verdict $good) 'good record'
-ExpectFail 'the weapon' (Verdict ($good -replace '341 - 513', '1 - 3')) 'another damage'
-ExpectFail 'the weapon' (Verdict (Without $good '*|text28429|*')) 'the client does not know the weapon'
+ExpectFail 'the weapon' (Verdict ($good -replace '345 - 518', '1 - 3')) 'another damage'
+ExpectFail 'the weapon' (Verdict (Without $good '*|text28773|*')) 'the client does not know the weapon'
 ExpectFail 'the helmet' (Verdict ($good -replace '1483 Armor/', '')) 'no armor'
 ExpectFail 'its class' (Verdict ($good -replace '100/Classes: Warrior', '100')) 'a helmet for everybody'
 ExpectFail 'the races' (Verdict ($good -replace '/Races: [^/]*', '')) 'a medallion for every race'
 ExpectFail 'weapon is for everybody' (Verdict ($good -replace 'Durability 120 / 120', 'Durability 120 / 120/Classes: Warrior, Paladin')) 'a class line on a weapon for everybody'
 ExpectFail 'its sockets' (Verdict ($good -replace '/Meta Socket/Red Socket', '')) 'no sockets'
 ExpectFail 'goes to the hand' (Verdict (Without $good '15.00|hand|*')) 'the weapon stays in the bag'
+Expect 'INCONCLUSIVE' (Verdict (@((Without $good '15.00|hand|*') -replace 'strength=194', 'strength=145' -replace 'strength=229', 'strength=180') + '14.60|error|You do not have the required proficiency for that item.')) 'a weapon for somebody else'
 ExpectFail '49 strength' (Verdict ($good -replace 'strength=194', 'strength=145')) 'worn and not counted'
 ExpectFail '35 strength' (Verdict ($good -replace 'strength=229', 'strength=194')) 'an elixir without effect'
 ExpectFail 'one of two' (Verdict (Without $good '18.00|bag|*')) 'the elixir stays'
@@ -4405,6 +4417,7 @@ ExpectFail 'opens on its first page' (Verdict (@($good | Where-Object { [double]
 ExpectFail 'all nine pages' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 21.1 }) + (Late 'pages' 21.1 47.2) + '47.30|done|hits=0')) 'the book has one page'
 ExpectFail 'all nine pages' (Verdict ($good -replace 'page 5 of ([^:]*): More of it', 'page 5 of $1: ')) 'an empty page'
 ExpectFail 'the right one' (Verdict ($good -replace 'Uther the Lightbringer', 'Somebody')) 'another page'
+ExpectFail 'back to the first page' (Verdict (@($good | Where-Object { [double] ($_ -split '\|')[0] -lt 29.6 }) + (Late 'back' 29.6 55.7) + '55.80|done|hits=0')) 'no way back'
 
 $test = '6.537'
 $log = { param([double] $at, [int] $n) $done = if ($n -ge 4) { 'done' } else { 'open' }; ('{0:0.00}|quests|log=The Boar Hunter [{1}] Ruined Leather Scraps: 4/4, Roasted Boar Meat: {2}/4' -f $at, $done, $n).Replace(',', '.').Replace('4/4. R', '4/4, R') }
