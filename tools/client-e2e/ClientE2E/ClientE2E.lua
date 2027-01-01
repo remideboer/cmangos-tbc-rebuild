@@ -48,7 +48,10 @@ for key, macro in pairs(plan.helpers or {}) do
     button:SetAttribute("macrotext", macro)
     helpers[key] = button
     -- Now, because an enemy can attack during the login and in combat the client refuses it.
-    SetOverrideBindingClick(button, true, key, "ClientE2E" .. key)
+    -- "click:<button> <mouse button>" ties the key to a button of somebody else, without a macro. The client refuses the first
+    -- /click on a button that an add-on made, whoever made it (round 36); with a key or the mouse no macro is running.
+    local _, _, name, mouse = string.find(macro, "^click:(%S+) (%S+)$")
+    SetOverrideBindingClick(button, true, key, name or "ClientE2E" .. key, mouse or "LeftButton")
 end
 
 local function lit(button)

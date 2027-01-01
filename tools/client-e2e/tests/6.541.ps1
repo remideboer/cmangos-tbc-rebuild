@@ -5,9 +5,10 @@ $enemy = 'Mangy Wolf'; $friend = 'Sitter'
     Seconds = 300
     Patience = 30
     Casts = $false
-    # The add-on puts this button over the portrait. /click runs the same scripts as the mouse, apart from the press. It comes from a macro,
-    # so it is not known whether the message of D-121 also came with the mouse. Logs\taint.log tells what the client found.
-    Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = "/startattack`n/petattack"; F5 = '/cleartarget'; F3 = '/click CompanionPartyBarTarget1 LeftButton' }
+    # The add-on puts this button over the portrait. The key is tied to it and runs the same scripts as the mouse, apart from the press.
+    # Until round 36 this was /click. The client refuses the first /click on a button of any add-on: it did so with one of the observer
+    # too, without CompanionPartyBar in it. That was the message of D-121. Logs\taint.log tells what the client found.
+    Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = "/startattack`n/petattack"; F5 = '/cleartarget'; F3 = 'click:CompanionPartyBarTarget1 LeftButton' }
     Watch = @{ chat = $true; combat = $true; who = $true; deaths = $true; plates = $true; taint = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
@@ -21,7 +22,7 @@ $enemy = 'Mangy Wolf'; $friend = 'Sitter'
         @{ Keys = @('F3'); Every = 1000; Observe = @{ name = 'click in the fight'; cond = 'unit'; who = 'target'; unit = $friend; seconds = 6 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1.5; seconds = 4 } }
     )
-    NotProven = 'A left click with the mouse, and dropping an item on the portrait (6.508): the script uses /click', 'A companion that was called in the fight: it can be selected after it (CompanionPartyBarCombatTest)'
+    NotProven = 'A left click with the mouse, and dropping an item on the portrait (6.508): the script uses a key that is tied to the button', 'A companion that was called in the fight: it can be selected after it (CompanionPartyBarCombatTest)'
     Problem = {
         $click = Step 'click in the fight'
         if ($click -and (Held 'combat' $click.From).F.on -ne 1) { 'the fight was over before the click' }

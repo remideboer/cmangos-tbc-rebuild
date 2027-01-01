@@ -58,7 +58,8 @@ function SpellIsTargeting() return choosing end
 function SetCVar(name, value) assert(name == "screenshotFormat"); format = value end
 function Screenshot() if format == "tga" then final = final + 1 else shots = shots + 1 end end
 function Logout() logouts = logouts + 1 end
-function SetOverrideBindingClick(_, _, key, button) assert(not started, "too late for a binding"); bound[key] = button end
+local pressed = {}
+function SetOverrideBindingClick(_, _, key, button, mouse) assert(not started, "too late for a binding"); bound[key], pressed[key] = button, mouse end
 CastingBarFrame = { IsVisible = function() return bartext ~= nil end }
 function getglobal(frame)
     if frame == "CastingBarFrameText" then return { GetText = function() return bartext end } end
@@ -285,6 +286,14 @@ do
     unit.pet = blank(); unit.pet.name = "Outfitter"; tick(1); assert(not has("met|tame"))
     unit.pet.name = "Cat"; tick(2); assert(has("met|tame") and has("name=Cat;drawn=0;bar=") and has("alpha=50"))
     unit.pet = kept
+end
+
+-- 6.541: a key that is tied to the button of an add-on, without a macro.
+do
+    local p = plan({ { name = "load", cond = "wait", wait = 1, seconds = 3 } })
+    p.helpers = { F3 = "click:CompanionPartyBarTarget1 RightButton", F7 = "/startattack" }
+    run(p); assert(bound.F3 == "CompanionPartyBarTarget1" and pressed.F3 == "RightButton")
+    assert(bound.F7 == "ClientE2EF7" and pressed.F7 == "LeftButton")
 end
 
 -- 6.540: the open menu of a companion.

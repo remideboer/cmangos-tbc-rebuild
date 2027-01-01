@@ -73,6 +73,8 @@ def judge(runs, defects):
 
 # In de kolom hersteld_in van wat bij nader inzien een bewuste afwijking is.
 NO_DEFECT = "geen defect"
+# En van een melding die alleen door de manier van testen kwam.
+TEST_FAULT = "fout in de test"
 
 
 def unproven(defect):
@@ -83,6 +85,7 @@ def unproven(defect):
 def outcome(defect):
     fix = defect["hersteld_in"]
     return "open" if not fix else "geen defect, bewuste afwijking" if fix == NO_DEFECT else \
+        "geen defect, fout in de test" if fix == TEST_FAULT else \
         f"{'aangepast, oorzaak niet bewezen,' if unproven(defect) else 'hersteld'} in `{fix}`"
 
 
@@ -146,7 +149,7 @@ def main():
                            f"{run.get('build', '')} | {cell(run.get('gemeten'))} | {cell('. '.join(n for n in notes if n))} |")
     out += ["", "## Defecten", "", "| Defect | Testcase | Omschrijving | Gevonden in | Hersteld in | Status |", "|---|---|---|---|---|---|"]
     for d in defects:
-        status = (outcome(d) if d["hersteld_in"] in ("", NO_DEFECT) else
+        status = (outcome(d) if d["hersteld_in"] in ("", NO_DEFECT, TEST_FAULT) else
                   "bevestigd in de client" if state[d["testcase"]][0] == "pass" else
                   "aangepast, oorzaak niet bewezen, hertest nodig" if unproven(d) else "hersteld, nog niet bevestigd")
         out.append(f"| {d['defect']} | {d['testcase'] or 'nog geen'} | {cell(d['omschrijving'])} | {d['gevonden_in']} | {d['hersteld_in']} | {status} |")

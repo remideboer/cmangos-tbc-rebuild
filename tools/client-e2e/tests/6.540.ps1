@@ -3,17 +3,18 @@
 $enemy = 'Mangy Wolf'; $friend = 'Rescuer'
 @{
     Account = 'tester45'; Character = 'Alarmist'; NeedsCommit = '373f9df7'
-    Seconds = 150
+    Seconds = 330
     Patience = 30
     Casts = $false
     # The menu as the player opens it. Only the add-on answers a click on the portrait, and an empty place opens the list to summon instead.
     Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = '/startattack'; F3 = '/click CompanionPartyBarPortrait1 RightButton'
         F4 = '/run for i=1,32 do local b=getglobal("DropDownList1Button"..i) if b and b:IsVisible() and b:GetText()=="Stay" then b:Click() end end' }
-    Watch = @{ chat = $true; combat = $true; portrait = $true; menu = $true; deaths = $true }
+    Watch = @{ chat = $true; combat = $true; portrait = $true; menu = $true; deaths = $true; plates = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
-        # The wolves come by themselves. Alarmist does not strike back yet, or the fight is over too soon.
-        @{ Keys = @('F9'); Every = 3000; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 40; setup = 'no wolf attacked' } }
+        # In round 36 no wolf came by itself in a hundred seconds, so the character walks into one. It does not strike, or the fight is over too soon.
+        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Wide -Fine
+        @{ Keys = @('W:200'); Every = 700; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 20; setup = 'no wolf attacked' } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
         PressOnce 'F3' 'open' 2
         PressOnce 'F4' 'stay' 2

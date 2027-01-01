@@ -577,6 +577,19 @@ A new start of the world makes the test characters anew, so no script can show t
 The observer had one fault since round 32: a variable took the name `place` of a function, so a helper with `item:` broke it (`6.135`, `6.140`, `6.218`,
 `6.219`, `6.250` and `6.261`). None of these ran in round 32. `check.lua` found it.
 
+### After round thirty-six, 1 January 2027 on 89c160b7
+
+The first start of the world outside the job of the Claude app: `IsProcessInJob` says no for both. The log of the world has no error.
+
+| Test | What happened | What was done |
+|---|---|---|
+| `6.541` | The client refused the first click again, with no taint before it in `taint.log` | The client refuses the first `/click` on a button of any add-on; it did so with one of the observer, without `CompanionPartyBar` in it. A helper `click:<button> <mouse button>` ties the key to the button, without a macro. Nothing is refused then |
+| `6.540` | No wolf came by itself, not even in a hundred seconds | The character walks to one, in a wide circle |
+| `6.539` | The character swam and died after 31 seconds; the companion struck nobody in 15 | D-125 is open again: the companion went 50 yards along the bottom of the sea to an enemy that stood at eight yards from the player |
+| `6.538` | Every check passes; then the client stopped with ERROR #132 at 0043DDCF while the runner closed it | D-126, the second time after `9.7` in round 35. The first login of `6.538-relog` failed after it; the second worked |
+| `9.7` | The paladin died after the resurrection of Mograine | Damage and healing were as in round 35. Not tried again: the chapel needs a new start of the world |
+| `6.516`, `6.136`, `6.538-relog`, `6.297` | Passed | D-124 is confirmed, and so is row 6.545 |
+
 ### For round thirty-six
 
 Three repairs: the pages of a book (D-124), the click on a portrait (D-121) and the companion that looks on (D-125). `CompanionPartyBar` has to be

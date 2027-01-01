@@ -405,7 +405,7 @@ O.7;;Respec;;;;;none;30;95;;;;;;With Shifter as companion. Right after O.7-prepa
 6.544;;Drover;0 -8890 -272;Young Wolf;30;12;none;60;330;;;;yes;yes;Twice the same wolf: it dies 82 yards away and is back after three minutes;;;-8940 -270/-8985 -268/-8940 -270/-8895 -272/-8850 -272/-8890 -272
 6.536;;Flenser;0 -9607 530;Mangy Wolf;25;12;none;60;210;;;;;yes;;Hauler
 6.541;2;Clicker;0 -9607 530;Mangy Wolf;25;12;none;60;270;;;;yes;;The wolves of 6.536 and 6.540: some minutes between them. Needs the new add-on CompanionPartyBar;Sitter
-6.540;1;Alarmist;0 -9607 530;Mangy Wolf;25;12;none;60;150;;;;;;The wolves of 6.536 and 6.541: some minutes between them. Needs the new add-on CompanionPartyBar;Rescuer
+6.540;1;Alarmist;0 -9607 530;Mangy Wolf;25;12;none;60;330;;;;;yes;The wolves of 6.536 and 6.541: some minutes between them. Needs the new add-on CompanionPartyBar;Rescuer
 6.537;;Roaster;;;;;none;1;150;;;;;;Once after a start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
 6.537-reward;;Roaster;;;;;none;1;60;;;;;;After a 6.537 that stopped before the reward, in the same start of the world;;Talin Keeneye SMSG_GOSSIP_MESSAGE
 6.538;6;Hoarder;;;;;none;1;150;;;;;;Before 6.538-relog. Once after a start of the world;Satchel;Auctioneer Chilton MSG_AUCTION_HELLO
