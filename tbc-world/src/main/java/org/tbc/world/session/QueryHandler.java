@@ -25,6 +25,8 @@ import org.tbc.world.world.World;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * The client asks what something is called or looks like, by number: a creature, object, item, quest, page or guild.
@@ -171,19 +173,23 @@ public final class QueryHandler {
                 t == null ? fail(id) : QuestQuery.encode(world.objectMgr, t, session.player()));
     }
 
+    /**
+     * CMaNGOS HandlePageTextQueryOpcode: the client asks for the first page and gets every page after it too, each in its
+     * own answer. A page that comes back in its own chain is sent once.
+     */
     public static void pageText(WorldSession session, World world, WowBuffer in) {
+        Set<Integer> sent = new HashSet<>();
         int pageId = readU32(in);
-        PageText page = world.objectMgr.pageTexts.get(pageId);
-        WowBuffer out = new WowBuffer(64);
-        out.putU32(pageId);
-        if (page == null) {
-            out.putCString("Item page missing.");
-            out.putU32(0);
-        } else {
-            out.putCString(nz(page.text()));
-            out.putU32(page.nextPage());
+        while (pageId != 0 && sent.add(pageId)) {
+            PageText page = world.objectMgr.pageTexts.get(pageId);
+            int next = page == null ? 0 : page.nextPage();
+            WowBuffer out = new WowBuffer(64);
+            out.putU32(pageId);
+            out.putCString(page == null ? "Item page missing." : nz(page.text()));
+            out.putU32(next);
+            session.send(Opcodes.SMSG_PAGE_TEXT_QUERY_RESPONSE, out.array());
+            pageId = next;
         }
-        session.send(Opcodes.SMSG_PAGE_TEXT_QUERY_RESPONSE, out.array());
     }
 
     /** CMaNGOS MailHandler HandleItemTextQuery. Layout: spec/03-protocol/packets/misc-player.md */

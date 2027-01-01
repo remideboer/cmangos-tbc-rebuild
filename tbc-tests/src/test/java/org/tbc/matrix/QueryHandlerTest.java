@@ -4,6 +4,7 @@ import org.tbc.common.WowBuffer;
 import org.tbc.world.content.Content;
 import org.tbc.world.content.NpcText;
 import org.tbc.world.content.NpcTextSlot;
+import org.tbc.world.content.PageText;
 import org.tbc.world.entity.Pet;
 import org.tbc.world.entity.Player;
 import org.tbc.world.net.wow8606.Opcodes;
@@ -122,6 +123,52 @@ class QueryHandlerTest {
         assertEquals(org.tbc.world.spell.SpellEngine.HEARTHSTONE, b.getU32());
         assertEquals(0, b.getU32());
         assertEquals(0, b.getU32());
+    }
+
+    /** TP-SL34-1380 (D-124): the client turns to page two of what it got for page one; it does not ask again. */
+    @Test
+    void everyPageOfABookShouldComeWithTheFirst() {
+        assertEquals(List.of("5 Once > 6", "6 upon a time > 7", "7  > 0"), pagesAfterAsking(5,
+                new PageText(5, "Once", 6), new PageText(6, "upon a time", 7), new PageText(7, null, 0),
+                new PageText(8, "Another book", 0)));
+    }
+
+    /** TP-SL34-1381. */
+    @Test
+    void pageThatLeadsBackShouldEndTheBook() {
+        assertEquals(List.of("5 Once > 6", "6 upon a time > 5"), pagesAfterAsking(5,
+                new PageText(5, "Once", 6), new PageText(6, "upon a time", 5)));
+        assertEquals(List.of("9 Again > 9"), pagesAfterAsking(9, new PageText(9, "Again", 9)));
+    }
+
+    /** TP-SL34-1382. */
+    @Test
+    void missingPageShouldEndTheBookWithAMessage() {
+        assertEquals(List.of("5 Once > 6", "6 Item page missing. > 0"), pagesAfterAsking(5, new PageText(5, "Once", 6)));
+        assertEquals(List.of(), pagesAfterAsking(0, new PageText(5, "Once", 6)));
+    }
+
+    private static List<String> pagesAfterAsking(int page, PageText... book) {
+        World w = World.inMemory();
+        for (PageText p : book) {
+            w.objectMgr.pageTexts.put(p.id(), p);
+        }
+        List<String> pages = new ArrayList<>();
+        WorldSession s = loggedIn(w, new PacketSink() {
+            @Override
+            public void send(int opcode, byte[] payload) {
+                if (opcode == Opcodes.SMSG_PAGE_TEXT_QUERY_RESPONSE) {
+                    String text = cstring(payload, 4);
+                    pages.add(u32(payload, 0) + " " + text + " > " + u32(payload, 4 + text.length() + 1));
+                }
+            }
+
+            @Override
+            public void close() {
+            }
+        }, "Reader", 3);
+        s.handle(w, Opcodes.CMSG_PAGE_TEXT_QUERY, u32buf(page));
+        return pages;
     }
 
     @Test
@@ -379,7 +426,7 @@ class QueryHandlerTest {
         return new String(p, off, end - off, StandardCharsets.UTF_8);
     }
 
-    private static WorldSession loggedIn(World w, Capture sink, String name, int gmlevel) {
+    private static WorldSession loggedIn(World w, PacketSink sink, String name, int gmlevel) {
         WorldSession s = new WorldSession(sink, 0x11111111);
         s.injectAccount(new Account(1, "PLAYER", new byte[40], gmlevel, 1, "Win", "x86"));
         Player p = w.characters.create(1, name, 1, 1, 0, 1, 1, 1, 1, 0, w.objectMgr);

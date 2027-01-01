@@ -31,6 +31,7 @@ Player-facing GM tickets, Refer-a-Friend, page/item text, mail-next-time, binder
 ### `CMSG_PAGE_TEXT_QUERY` (`0x05A`)
 
 pageID uint32. `SMSG_PAGE_TEXT_QUERY_RESPONSE` (`0x05B`): pageID, text, nextPage (0 end). Missing: `"Item page missing."`
+One question gets an answer for that page and for every page after it (CMaNGOS `HandlePageTextQueryOpcode`).
 
 ### `CMSG_ITEM_NAME_QUERY` (`0x2C4`)
 

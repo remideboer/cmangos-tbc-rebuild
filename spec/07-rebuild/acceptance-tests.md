@@ -2674,3 +2674,6 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1361` — D-123: an enemy that died 40, 150 or 400 yards from its spawn stands there again, and the client sees it, when the player waited beside the corpse until it was gone. (**p0_junit** `DeadFarFromHomeTest`, as all to 1363; also replayed on the real map of Northshire; not client-tested)
 - [x] `TP-SL34-1362` — D-123: the same when the player left the corpse at once, stood on the other side of the spawn, or was on another map; it is back in time and not earlier, and appears once.
 - [x] `TP-SL34-1363` — D-123: it can be fought and come back again; a living enemy far from every player stands still as before.
+- [x] `TP-SL34-1380` — D-124: asking for the first page of a book brings every page, in order. (**p0_junit** `QueryHandlerTest`; not client-tested)
+- [x] `TP-SL34-1381` — D-124: a page that leads back to an earlier one, or to itself, is sent once. (**p0_junit** `QueryHandlerTest`; not client-tested)
+- [x] `TP-SL34-1382` — D-124: a book whose next page is missing ends with "Item page missing." (**p0_junit** `QueryHandlerTest`; not client-tested)
