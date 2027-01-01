@@ -49,8 +49,12 @@ class CompanionPartyBarDropTest {
 
     @Test
     void draggedOntoTheButtonOverThePortrait() {
+        // The press is in the bag and the release above the portrait, so the button hears no press of its own.
         lua.eval("PickupContainerItem(0, 1) fire(CompanionPartyBarTarget2, 'OnReceiveDrag')");
         assertSent("Give;2;0;23;0");
+        assertEquals("nil", lua.eval("return tostring(CursorHasItem())").toLuaString());
+        lua.eval("clickSecure(CompanionPartyBarTarget2, 'LeftButton')");
+        assertEquals("target Bruin", lua.eval("return sent[#sent]").toLuaString());
     }
 
     @Test
