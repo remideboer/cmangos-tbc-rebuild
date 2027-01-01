@@ -76,7 +76,7 @@ Run it from this directory. Module boundaries and where new code goes: [docs/arc
 
 The server was built with AI from the first commit on 2 September 2026, in two periods.
 
-- **Cursor, September to 20 December.** First breadth: nearly every slice of the spec was set up within two days, many as stubs, and then filled one packet or effect per commit. Then the aura catalog, the Hero class and companions in October, two days of pure refactoring, and repairs to what turned up while playing.
+- **Cursor, September to 20 December.** First breadth: nearly every slice of the spec was set up within two days, many as stubs, and then filled one packet or effect per commit. Then the aura catalog, the Hero class and companions in October, two days of pure refactoring after the owner had inspected the code, and repairs to what turned up while playing.
 - **Claude, from 21 December.** First depth: spells and scripts that passed the suite but did nothing in the game were found and repaired. Then dungeons, companions as a full party, Docker, and a data model of our own.
 
 The approach kept its core: the spec as gate, CMaNGOS for the control flow, a failing test first. The proof changed. A green suite was enough at first; now scripted tests in the real 8606 client show what the player sees.

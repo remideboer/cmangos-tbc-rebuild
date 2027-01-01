@@ -72,8 +72,9 @@ alts that fight along (`b0826e77`). On 7 October the package boundaries were wri
 
 ### 4. Structure (29 – 30 October)
 
-Two days of refactoring only: 107 of 113 commits move code out of `SpellEngine`, `ObjectMgr`, `World` and `WorldSession`
-without changing behavior. `SpellEngine` went from 3,414 to 2,642 lines. Decision records started here
+The owner started the refactoring, after inspecting the code. It became two days of nothing else: 107 of 113 commits move
+code out of `SpellEngine`, `ObjectMgr`, `World` and `WorldSession` without changing behavior. `SpellEngine` went from 3,414
+to 2,642 lines. Decision records started here
 ([ADR](adr/README.md), [EDR](edr/README.md)).
 
 ### 5. Play and repair (1 November – 20 December)
@@ -138,7 +139,9 @@ The history does not prove the judgement, for these reasons:
 - The method changed along with the tool. Client tests would have exposed hollow features in the earlier period too.
 - Claude makes mistakes as well. The defect list covers faults from before and after the handover and does not say which is
   which.
-- The commits do not record which language model Cursor used. This compares two ways of working, not two models.
+- Tool and language model changed together. According to the owner, Cursor ran most of the time on its own model, and on
+  Grok 4.6 and later Grok 4.7, which came with the takeover of Cursor by SpaceX. The commits do not record which model wrote
+  what, so this compares two ways of working, not two models.
 
 ## How to read the commits
 
