@@ -2,11 +2,11 @@
 $enemy = 'Mangy Wolf'; $friend = 'Sitter'
 @{
     Account = 'tester45'; Character = 'Clicker'; NeedsCommit = 'be1d28bd'
-    Seconds = 270
+    Seconds = 300
     Patience = 30
     Casts = $false
     # The add-on puts this button over the portrait. /click does what the mouse does on it.
-    Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = '/startattack'; F5 = '/cleartarget'; F3 = '/click CompanionPartyBarTarget1 LeftButton' }
+    Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = "/startattack`n/petattack"; F5 = '/cleartarget'; F3 = '/click CompanionPartyBarTarget1 LeftButton' }
     Watch = @{ chat = $true; combat = $true; who = $true; deaths = $true; plates = $true }
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
@@ -15,8 +15,8 @@ $enemy = 'Mangy Wolf'; $friend = 'Sitter'
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
         @{ Keys = @('F5'); Every = 1500; Observe = @{ name = 'drop'; cond = 'gone'; seconds = 8; setup = 'the target could not be let go' } }
         @{ Keys = @('F3'); Every = 1500; Observe = @{ name = 'click'; cond = 'unit'; who = 'target'; unit = $friend; seconds = 8 } }
-        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy
-        @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 30; setup = 'no fight began' } }
+        # The player does not walk: in round 34 a wolf came by itself and the companion had killed it before the script was near. The companion fetches one.
+        @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 60; setup = 'no fight began' } }
         @{ Keys = @('F3'); Every = 1000; Observe = @{ name = 'click in the fight'; cond = 'unit'; who = 'target'; unit = $friend; seconds = 6 } }
         @{ Keys = @(); Observe = @{ name = 'end'; cond = 'wait'; wait = 1.5; seconds = 4 } }
     )
@@ -28,9 +28,10 @@ $enemy = 'Mangy Wolf'; $friend = 'Sitter'
     }
     Judge = {
         $click = Step 'click'; $fight = Step 'click in the fight'
+        # Judged as soon as there was a click: the window of the client came at the first one (round 34).
+        $refused = @(Lines 'blocked' 'by=CompanionPartyBar;')
+        if ($click -and $refused.Count -or $fight) { Check 'The client refuses the add-on nothing' (!$refused.Count) $(if ($refused.Count) { $refused[0].Text } else { 'none' }) }
         if ($click) { Check 'A left click on the portrait selects the companion' $click.Met "target: $((Held 'who' $click.To).F.name)" }
         if ($fight) { Check 'also in a fight' $fight.Met "target: $((Held 'who' $fight.To).F.name)" }
-        $refused = @(Lines 'blocked' 'by=CompanionPartyBar;')
-        if ($fight) { Check 'The client refuses the add-on nothing' (!$refused.Count) $(if ($refused.Count) { $refused[0].Text } else { 'none' }) }
     }
 }

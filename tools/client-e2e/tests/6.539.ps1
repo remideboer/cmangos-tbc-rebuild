@@ -14,6 +14,8 @@ $friend = 'Lifeguard'
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 8; seconds = 11 } }
         @{ Keys = @(); Observe = @{ name = 'attacked'; cond = 'fight'; seconds = 20; setup = 'no murloc attacked' } }
+        # Eight yards on it is deep enough to swim; where the character stands it wades.
+        @{ Keys = @('W:1500'); Every = 60000; Observe = @{ name = 'swim'; cond = 'wait'; wait = 3; seconds = 5 } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
         @{ Keys = @(); Observe = @{ name = 'help'; cond = 'wait'; wait = 40; seconds = 43 } }
     )

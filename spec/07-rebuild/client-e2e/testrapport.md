@@ -1,7 +1,7 @@
 # Testrapport clienttests
 
 Gemaakt door `maak_testrapport.py`; wijzig dit bestand niet met de hand.
-Laatste resultaat: 2026-12-31.
+Laatste resultaat: 2027-01-01.
 
 ## Samenvatting
 
@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 439 | 302 | 0 | 2 | 4 | 131 |
+| Overig werk zonder eigen testpersonage | 440 | 306 | 1 | 0 | 3 | 130 |
 | Scarlet Monastery als eigen dungeon | 16 | 12 | 0 | 0 | 1 | 3 |
-| **Totaal** | 638 | 438 | 0 | 2 | 7 | 191 |
+| **Totaal** | 639 | 442 | 1 | 0 | 6 | 190 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -728,8 +728,8 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.134 | Een deur op slot openen met de sleutel en met Pick Lock | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.135 | Een kistje in de tas openbreken | automatisch | ✅ pass | 9523c11 | Item is locked., daarna opent Pick Lock het kistje: 2 zilver 8 koper en een Essence of Agony. Het Reinforced Steel Lockbox weigert: Skill not high enough | D-44 bevestigd in de client |
-| TC-6.136 | Een schelp openen | automatisch | ✅ pass | fc811cd | Een Zesty Clam Meat, de clam is weg |  |
+| TC-6.135 | Een kistje in de tas openbreken | automatisch | ✅ pass | 53f312dd | 284 koper en Dust of Deterioration uit de kist | Met de eigen loottabellen |
+| TC-6.136 | Een schelp openen | automatisch | ✅ pass | 53f312dd | Er zat één Zesty Clam Meat in en de schelp is weg | Met de eigen loottabellen |
 | TC-6.137 | Erts vraagt om genoeg mining | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.138 | Weglopen breekt het mijnen af | handmatig | ⬜ niet uitgevoerd |  |  |  |
 
@@ -737,9 +737,9 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | ✅ pass | c8fed60 | 4 silver 20 copper en een Battered Junkbox, Stealth blijft; de tweede keer zijn de zakken leeg |  |
-| TC-6.140 | Een voorwerp disenchanten | automatisch | ✅ pass | dfefc3c | Disenchant geeft 2 Greater Planar Essence en het mes is weg; de Skinning Knife wordt geweigerd | De eerste run faalde door een fout in het script |
-| TC-6.141 | Erts prospecten | automatisch | ✅ pass | dfefc3c | 12, 7, 2 ertsen; te weinig erts en Adamantite worden geweigerd | De eerste run faalde door een fout in het script |
+| TC-6.139 | Zakkenrollen zonder opgemerkt te worden | automatisch | ✅ pass | 53f312dd | 270 koper uit de zakken | Met de eigen loottabellen |
+| TC-6.140 | Een voorwerp disenchanten | automatisch | ✅ pass | 53f312dd | Disenchant geeft een Greater Planar Essence en het mes is weg; een gewoon mes weigert | Met de eigen loottabellen |
+| TC-6.141 | Erts prospecten | automatisch | ✅ pass | 53f312dd | Prospecting geeft Azure Moonstone en Fel Iron Powder en kost vijf erts per keer; twee erts en Adamantite weigeren | Met de eigen loottabellen. In de opname van 6.140 |
 | TC-6.142 | Villen vraagt om genoeg skinning | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.144 | Vissen vanaf de kant | handmatig | ⬜ niet uitgevoerd |  |  |  |
 | TC-6.145 | Te vroeg of te laat klikken | handmatig | ⬜ niet uitgevoerd |  |  |  |
@@ -1321,14 +1321,14 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 |---|---|---|---|---|---|---|
 | TC-6.501 | Een companion drinkt een potion in nood | automatisch | ✅ pass | 0229c98 | Swiller drinkt een Healing Potion voor 323 health bij 35 procent van zijn health | De eerste keer onbeslist: het script las zijn health niet |
 | TC-6.502 | Een companion neemt voor het gevecht een elixer en stat food | automatisch | ✅ pass | 0229c98 | Rucksack drinkt Elixir of Ogre's Strength, eet als de speler stilstaat en is 10,1 s later Well Fed |  |
-| TC-6.531 | Een companion eet niet in het water | automatisch | ❔ onbeslist | 1a99e98b | De companion at en dronk niets, in het water en op het land | Een murloc viel aan, en in een gevecht mag dat niet. De companion hielp niet tegen die murloc: nog uit te zoeken. D-113: hersteld in `770499c5` |
+| TC-6.531 | Een companion eet niet in het water | automatisch | ✅ pass | 53f312dd | In het water werkt het elixer (Strength) en eet de companion 14 s niet; 2,1 s na de weg terug naar de oever eet hij | In de gracht van Stormwind |
 | TC-6.503 | Een companion trekt betere gear aan en laat die zien | automatisch | ✅ pass | 53aa4af | Rucksack trekt de Polished Scale Vest aan, vraagt toestemming voor het Shining Silver Breastplate en trekt dat daarna aan |  |
 | TC-6.504 | Gear die soulbound wordt, wacht op mijn toestemming | automatisch | ✅ pass | 0229c98 | Rucksack zegt dat het Shining Silver Breastplate soulbound wordt, wacht, en trekt het aan na mijn toestemming | In de opname van 6.503, met dezelfde herstelde controle. Op de beelden is het harnas te zien |
 | TC-6.505 | Companions verkopen hun grijze spullen als ik een vendor open | automatisch | ✅ pass | 53aa4af | Rucksack verkoopt twaalf grijze voorwerpen voor 26 silver en 47 copper; mijn geld blijft gelijk |  |
 | TC-6.514 | Een companion houdt zijn geld en zijn gear na opnieuw inloggen | automatisch | ✅ pass | 53aa4af | Na opnieuw inloggen 646 health tegen 586 voor het borststuk, en nog 26 silver en 47 copper |  |
 | TC-6.506 | Soulbound buit gaat naar wie er het meest aan heeft | handmatig | ⬜ niet uitgevoerd |  |  |  |
-| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | automatisch | ❔ onbeslist | 1a99e98b | Er stierven te weinig kobolds naast de speler om te kunnen oordelen | Fout in mijn script: de kobolds sterven te ver weg of zijn al dood. In geen van de drie opnames loot de companion iets |
-| TC-6.536 | Ik vil een beest dat vanzelf is geloot | automatisch | 🔁 fail, hersteld, hertest nodig | 1a99e98b | De wolf is te villen en het venster met Ruined Leather Scraps opent, maar het sluit meteen weer; het leer komt niet in de tas | D-117. Dat een geloot beest te villen is (D-115) klopt nu wel. De eerste keer was er niets geselecteerd: de client laat een dode vijand los. D-115: hersteld in `be1d28bd`. D-117: hersteld in `6b6b1b45` |
+| TC-6.532 | Ik loot elk lijk zelf, niet om de beurt met mijn companion | automatisch | ❔ onbeslist | 53f312dd | Twee lijken met geld, samen 7 koper, beide voor de speler; het script wil er minstens drie | De companion doodde de andere kobolds te ver weg; het script loopt er nu naartoe. De tweede keer (20270101-131324-6.532-1) was het kamp leeg: gedode kobolds komen na 36 minuten terug (D-122) |
+| TC-6.536 | Ik vil een beest dat vanzelf is geloot | automatisch | ✅ pass | 53f312dd | De wolf is te villen en het leer (Ruined Leather Scraps) komt in de tas | D-117 bevestigd in de client. De eerste keer (20270101-124505-6.536-1) draaide mijn script zich niet naar de wolf |
 | TC-6.507 | Ik word zelf Well Fed | automatisch | ✅ pass | 0229c98 | Well Fed na 10,1 s, met 30 stamina en 22 spirit: 20, en een tiende meer voor een mens | De eerste keer onbeslist: het script vroeg niet naar de buffs |
 
 **Binnen een gebouw rijdt niemand**
@@ -1370,26 +1370,32 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.540 | Een companion komt tijdens een gevecht meteen in de balk | automatisch | 🔁 fail, hersteld, hertest nodig | 1a99e98b | Drie keer opgeroepen in een gevecht, drie keer de melding dat een actie door een add-on is mislukt | D-119. Afgelezen uit de opnames van andere tests. D-119: hersteld in `75ea63cd` |
-| TC-6.541 | Een klik op het portret selecteert de companion, ook in een gevecht | automatisch | ⬜ niet uitgevoerd |  |  | D-120: hersteld in `4b8d2db1` |
+| TC-6.540 | Een companion komt tijdens een gevecht meteen in de balk | automatisch | ✅ pass | 53f312dd | Rescuer staat meteen in de balk, het menu opent en hij volgt Stay op; de client weigert de add-on niets | D-119 bevestigd in de client. Eerst fail: mijn controle keek te kort naar het menu. Dezelfde opname opnieuw beoordeeld met een controle die eigen cases heeft |
+| TC-6.541 | Een klik op het portret selecteert de companion, ook in een gevecht | automatisch | ❌ fail | 53f312dd | De eerste klik na het oproepen wordt geweigerd: RunMacroText() door CompanionPartyBar. Latere klikken selecteren Sitter, buiten en in een gevecht | D-121. Drie van de drie keer, met /click en niet met de muis. D-120: hersteld in `4b8d2db1`. D-121: open |
 
 **Na een logout is alles er nog**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.538 | Speler en companion houden na opnieuw inloggen wat ze hadden | automatisch | ✅ pass | 1a99e98b | Na opnieuw inloggen zijn geld (54201 koper), uitrusting, tassen, knoppen, questlog, plaats en de brief dezelfde. De companion heeft het borstharnas aan en eigen geld, tassen, knoppen en questlog | Op de nieuwe database tbcgame. Drie scripts na elkaar; een eerste keer inloggen lukte niet en is herhaald |
+| TC-6.538 | Speler en companion houden na opnieuw inloggen wat ze hadden | automatisch | ✅ pass | 53f312dd | Na opnieuw inloggen heeft de speler hetzelfde als ervoor, en de companion ook | Drie scripts na elkaar; een eerste keer inloggen lukte niet en is herhaald |
 
 **Een companion helpt en is op te roepen tijdens een gevecht**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.539 | Een companion helpt ook tegen de tweede vijand | automatisch | ❔ onbeslist | 1a99e98b | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig. D-118: hersteld in `9da6754c` |
+| TC-6.539 | Een companion helpt ook tegen de tweede vijand | automatisch | ❔ onbeslist | 53f312dd | De speler stond te ondiep en zwom niet; de companion sloeg de andere murlocs wel, 3 dood | Fout in mijn script: het loopt nu eerst naar dieper water. De tweede keer (20270101-131135-6.539-1) viel geen murloc aan: de gedode komen pas na een uur terug (D-122). D-118: hersteld in `9da6754c` |
+
+**Gedode vijanden komen terug, twaalf keer zo laat als in 2.4.3**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.543 | Een leeg kamp is na de terugkeertijd weer vol | handmatig | ⬜ niet uitgevoerd |  |  | D-122: geen defect, bewuste afwijking |
 
 **Vijanden dragen wat een quest vraagt**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
-| TC-6.542 | Een voorwerp dat alleen voor een quest valt | automatisch | ⬜ niet uitgevoerd |  |  |  |
+| TC-6.542 | Een voorwerp dat alleen voor een quest valt | automatisch | ✅ pass | 53f312dd | Drie Red Burlap Bandanas in de tas, het questlog telt 3/12 en Bagman krijgt er geen | Met de eigen loottabellen |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1422,7 +1428,7 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-9.7 | Mograine roept de kapel op | automatisch | ✅ pass | 53aa4af | De companion slaat eerst, zes soorten Scarlets helpen Mograine; Crusader Strike na 7,9 s en Hammer of Justice duurt 5,0 s |  |
-| TC-9.8 | Mograine valt | automatisch | ✅ pass | 53aa4af | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,7 s | In de opname van 9.7 |
+| TC-9.8 | Mograine valt | automatisch | ✅ pass | 53f312dd | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,6 s | In de opname van 9.7, die daarna stopte |
 | TC-9.9 | Whitemane brengt Mograine terug | automatisch | ✅ pass | 53aa4af | Bij 40 procent slaapt iedereen 10,1 s, Mograine staat met alle health op, Lay on Hands geneest Whitemane en beiden vechten door | In de opname van 9.7 |
 | TC-9.10 | Beiden verslaan | automatisch | ❔ onbeslist | 1a99e98b | Whitemane had na 240 seconden nog 72% health | De groep van de test is te zwak: zij geneest zich sneller dan de companions slaan. De rest van het gevecht (9.7 tot 9.9 en 9.11) slaagde weer |
 | TC-9.11 | Dominate Mind | automatisch | ✅ pass | 53aa4af | Dominate Mind neemt de speler over, de toetsen doen niets en na 15,0 s is de besturing terug | In de opname van 9.7 |
@@ -1549,14 +1555,16 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-110 | TC-6.528 | Na Dominate Mind slaat het personage niet meer, ook niet na /startattack. Gezien in de opname van 9.7. Oorzaak: de server stopte de aanval zonder SMSG_ATTACKSTOP te sturen. De client denkt dan dat hij nog aanvalt en doet niets met /startattack (gelezen in Wow.exe, 004a3e00 en 0062fe10). Nu stuurt de server SMSG_CANCEL_COMBAT en SMSG_ATTACKSTOP, zoals CMaNGOS in Unit::TakeCharmOf. Een priester die met Mind Control zijn eigen doel overneemt had hetzelfde | 53aa4af5 | ca59f428 | bevestigd in de client |
 | D-111 | TC-6.529 | Met FreeEquipment.Enable = 1 weigert de client elk gebruik van een trinket: "You do not have the required proficiency for that item." Er gaat geen CMSG_USE_ITEM naar de server. Gevonden met TC-6.320. Oorzaak: FreeEquipment.ALL_ARMOR noemt in SMSG_SET_PROFICIENCY soort 0 niet (trinkets, ringen en halskettingen), terwijl elk personage die normaal krijgt van de spell Generic (9125). Zonder de instelling lukte TC-6.320 op 27 december. De client gaat dit na in Wow.exe 0x5e49b0, bij elk gebruik en voor elke soort; een Hero had hetzelfde gebrek, ook zonder de instelling | 53aa4af5 | 2bef85ab | bevestigd in de client |
 | D-112 | TC-6.530 | Een punt in een beroep is niet te zien: na drie oranje gerechten toont de client nog Cooking 1/75, zonder melding. Gezien en gemeld door Rémi. De server telde de punten wel, maar stuurde ze pas bij de volgende slag, spell met een wapen of schot. Vissen, villen, kruiden, erts, disenchanten en prospecten hadden dezelfde fout. De client schrijft de melding zelf (ERR_SKILL_UP_SI) zodra PLAYER_SKILL_INFO verandert | 53aa4af5 | a6e0f61d | bevestigd in de client |
-| D-113 | TC-6.531 | Companions gingen onder water zitten eten en drinken. Gezien en gemeld door Rémi. Oorzaak: CompanionEatDrink en CompanionConsumables keken nergens naar water. Nu begint een companion niet waar hij zwemt of op de bodem loopt, en stopt hij als hij daar tijdens een maaltijd terechtkomt; in ondiep water mag het nog | 53aa4af5 | 770499c5 | hersteld, nog niet bevestigd |
+| D-113 | TC-6.531 | Companions gingen onder water zitten eten en drinken. Gezien en gemeld door Rémi. Oorzaak: CompanionEatDrink en CompanionConsumables keken nergens naar water. Nu begint een companion niet waar hij zwemt of op de bodem loopt, en stopt hij als hij daar tijdens een maaltijd terechtkomt; in ondiep water mag het nog | 53aa4af5 | 770499c5 | bevestigd in de client |
 | D-116 | TC-6.537 | Een quest die om zelfgemaakte voorwerpen vraagt is niet in te leveren: vraagteken en Continue blijven grijs, hoewel het questlog 4/4 toont. De popup toont na elk gerecht 1/4. Gezien en gemeld door Rémi. Oorzaak: alleen looten en kopen meldden zich bij het questlog van de server; maken, post, ruilen, terugkopen, de guild bank en questbeloningen niet. De popup kreeg in SMSG_ITEM_PUSH_RESULT het gemaakte aantal in plaats van het totaal. De server vergelijkt nu elke stap de tassen met het questlog (QuestItemWatch), dus een vastgelopen quest komt vanzelf goed | 53aa4af5 | bee2beaa | bevestigd in de client |
 | D-114 | TC-6.534 | De groep heeft samen genoeg voorwerpen voor een quest, maar inleveren kan niet: Continue blijft grijs en het questlog toont alleen de eigen voorwerpen. Gemeld door Rémi. De server telde de groep wel mee. Oorzaak, gelezen in Wow.exe (0x4dd020, 0x51f5f0, 0x520b30): de client telt alleen de eigen tassen. De NPC opent nu meteen het venster met de beloning, en CompanionPartyBar toont het totaal van de groep. Ook ging een voltooide quest niet meer open als de voorwerpen of een companion weg waren | 53aa4af5 | bc540b17 | bevestigd in de client |
-| D-115 | TC-6.536 | Een beest dat met een companion erbij vanzelf wordt geloot, is daarna niet te villen. Gemeld door Rémi. Oorzaak: AreaLoot leegde het lijk zonder het vilbaar te maken, en liet het snel verdwijnen. Nu is een geloot beest door iedereen te villen | 593d99f5 | be1d28bd | hersteld, nog niet bevestigd |
-| D-117 | TC-6.536 | Skinning opent het venster met het leer en sluit het meteen weer, zodat het leer op het lijk blijft. In opname 20261231-233737-6.536-1 vallen het venster, het einde van de cast en het sluiten samen op 44,05 s. Oorzaak: de server stuurde SMSG_LOOT_RESPONSE vóór SMSG_SPELL_GO. Met SMSG_SPELL_GO eindigt de cast in de client, en die sluit dan een open lootvenster (gelezen in Wow.exe, 00617a30). CMaNGOS stuurt eerst SMSG_SPELL_GO. Kruiden, erts, Disenchant en Prospecting hadden de goede volgorde al; bij vissen is geen aanroep gevonden die het venster sluit | 1a99e98b | 6b6b1b45 | hersteld, nog niet bevestigd |
+| D-115 | TC-6.536 | Een beest dat met een companion erbij vanzelf wordt geloot, is daarna niet te villen. Gemeld door Rémi. Oorzaak: AreaLoot leegde het lijk zonder het vilbaar te maken, en liet het snel verdwijnen. Nu is een geloot beest door iedereen te villen | 593d99f5 | be1d28bd | bevestigd in de client |
+| D-117 | TC-6.536 | Skinning opent het venster met het leer en sluit het meteen weer, zodat het leer op het lijk blijft. In opname 20261231-233737-6.536-1 vallen het venster, het einde van de cast en het sluiten samen op 44,05 s. Oorzaak: de server stuurde SMSG_LOOT_RESPONSE vóór SMSG_SPELL_GO. Met SMSG_SPELL_GO eindigt de cast in de client, en die sluit dan een open lootvenster (gelezen in Wow.exe, 00617a30). CMaNGOS stuurt eerst SMSG_SPELL_GO. Kruiden, erts, Disenchant en Prospecting hadden de goede volgorde al; bij vissen is geen aanroep gevonden die het venster sluit | 1a99e98b | 6b6b1b45 | bevestigd in de client |
 | D-118 | TC-6.539 | Een companion in het water helpt niet tegen een murloc die zijn speler slaat. Gezien op de foto's van 20261231-232850-6.531-1: om 23:29:56 slaat Picnicker (paladin, level 60) een Murloc Streamrunner voor 106, en de speler loot die; om 23:30:08 drijft hij twee yards van Bather, terwijl een andere Murloc (level 6, vol leven, doelwit Bather) Bather voor 6 slaat. In de laatste 64 pakketten staan alleen maar paren SMSG_ATTACKSTOP en SMSG_UPDATE_OBJECT: hij verlaat het gevecht steeds opnieuw. Exacte plaatsen en het doelwit van de companion zijn niet opgenomen. De speler zwom ongeveer 20 yards oostelijk van map 0 (-9530, -262); de murlocs komen van (-9533.9, -247.1), (-9547.1, -250.4), (-9492.4, -240.3) en (-9511.8, -302.9). Oorzaak, nagespeeld op de echte kaart van Crystal Lake: de companion had de eerste murloc gedood, en Player.engagedGuid bleef naar dat lijk wijzen omdat Combat.creatureDied het alleen wist als de speler zelf doodt. De companion hield dat dode doel vast en stuurde bij elke stap SMSG_ATTACKSTOP; het water speelde geen rol. Ook hersteld: een vijand die naar huis ging, en een onbereikbare vijand die een tweede in de weg stond | 1a99e98b | 9da6754c | hersteld, nog niet bevestigd |
-| D-119 | TC-6.540 | Een companion oproepen in een gevecht geeft in de chat "Interface action failed because of an AddOn". De client meldt ADDON_ACTION_BLOCKED voor CompanionPartyBar met PetFrame:Hide(), twee keer: 14,31 s in 20261231-230059-6.536-1, 22,83 s in 20261231-232850-6.531-1 en 14,40 s in 20261231-233944-6.532-1, telkens vlak vóór "Companion summoned.". In 20261231-174400-6.206-1 en 20261230-184749-6.206-1 ook PetFrame:Show(). Waarschijnlijke plek, gelezen in de code: content/addons/CompanionPartyBar/CompanionPartyBar.lua regel 379. De eigen aanroepen van Hide (regels 375, 389 en 1556) wachten het gevecht af, maar de vervangen PetFrame_Update roept op regel 379 de gewone aan zolang de add-on nog niet weet dat er een companion is, en die verbergt of toont PetFrame dan namens de add-on. Bevestigd met een test. Tonen en verbergen wacht nu tot het gevecht voorbij is, net als bij de knoppen van de action bar | 53aa4af5 en eerder | 75ea63cd | hersteld, nog niet bevestigd |
+| D-119 | TC-6.540 | Een companion oproepen in een gevecht geeft in de chat "Interface action failed because of an AddOn". De client meldt ADDON_ACTION_BLOCKED voor CompanionPartyBar met PetFrame:Hide(), twee keer: 14,31 s in 20261231-230059-6.536-1, 22,83 s in 20261231-232850-6.531-1 en 14,40 s in 20261231-233944-6.532-1, telkens vlak vóór "Companion summoned.". In 20261231-174400-6.206-1 en 20261230-184749-6.206-1 ook PetFrame:Show(). Waarschijnlijke plek, gelezen in de code: content/addons/CompanionPartyBar/CompanionPartyBar.lua regel 379. De eigen aanroepen van Hide (regels 375, 389 en 1556) wachten het gevecht af, maar de vervangen PetFrame_Update roept op regel 379 de gewone aan zolang de add-on nog niet weet dat er een companion is, en die verbergt of toont PetFrame dan namens de add-on. Bevestigd met een test. Tonen en verbergen wacht nu tot het gevecht voorbij is, net als bij de knoppen van de action bar | 53aa4af5 en eerder | 75ea63cd | bevestigd in de client |
 | D-120 | TC-6.541 | Links klikken op het portret van een companion selecteert hem niet, maar opent de lijst om op te roepen. Gelezen in de code, niet gemeld uit het spel. Oorzaak: CompanionPartyBar gebruikte TargetByName, en die functie bestaat niet in Wow.exe 8606. Nu ligt er een beveiligde knop over het portret, die ook in een gevecht mag selecteren | 1a99e98b | 4b8d2db1 | hersteld, nog niet bevestigd |
+| D-121 | TC-6.541 | De eerste linkerklik op het portret van een companion na het oproepen wordt door de client geweigerd, met een venster dat aanbiedt om CompanionPartyBar uit te zetten. De client meldt ADDON_ACTION_FORBIDDEN met RunMacroText(), op 19,58 s in 20270101-130823-6.541-1 en op 19,32 s in 20270101-132003-6.541-1. Latere klikken selecteren wel. De knop komt uit createTargetButton in content/addons/CompanionPartyBar/CompanionPartyBar.lua (regel 625); placeTargetButtons zet de macrotekst op regel 680. Waardoor alleen de eerste klik wordt geweigerd, is nog niet vastgesteld. Geklikt met /click, niet met de muis | 53f312dd |  | open |
+| D-122 | TC-6.543 | Gedode vijanden blijven langer weg dan in 2.4.3. Dit is geen fout in de server: de terugkeertijden staan zo in de database van het lab. In de dumps van 13 oktober en 4 november zijn 102.132 van de 109.196 rijen precies 12 keer zo lang als in tbc-db: kobolds in Northshire 36 minuten in plaats van 3, murlocs bij Tirisfal een uur in plaats van 5 minuten. De draaiende database is niet gelezen; de tijden in ronde 33 en 34 passen erbij. De eigen loottabellen spelen geen rol. Rémi besloot op 1 januari 2027 om het zo te laten: een bewuste afwijking | 53f312dd en eerder | geen defect | geen defect, bewuste afwijking |
 
 ## Uitvoeringen
 
@@ -2439,3 +2447,18 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | TC-6.452 | 2026-12-31 | 1a99e98b | automatisch | 1 | ✅ pass | De companion zit op dezelfde pony en blijft binnen 8,1 yards bij 9,3 yards per seconde | Met de nieuwe clientpatch | 20261231-233313-6.452-1 |
 | TC-6.539 | 2026-12-31 | 1a99e98b | handmatig | 1 | ❔ onbeslist | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig | 20261231-232850-6.531-1 |
 | TC-6.540 | 2026-12-31 | 1a99e98b | handmatig | 3 | ❌ fail | Drie keer opgeroepen in een gevecht, drie keer de melding dat een actie door een add-on is mislukt | D-119. Afgelezen uit de opnames van andere tests | 20261231-233944-6.532-1 |
+| TC-6.540 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | Rescuer staat meteen in de balk, het menu opent en hij volgt Stay op; de client weigert de add-on niets | D-119 bevestigd in de client. Eerst fail: mijn controle keek te kort naar het menu. Dezelfde opname opnieuw beoordeeld met een controle die eigen cases heeft | 20270101-123204-6.540-1 |
+| TC-6.531 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | In het water werkt het elixer (Strength) en eet de companion 14 s niet; 2,1 s na de weg terug naar de oever eet hij | In de gracht van Stormwind | 20270101-123407-6.531-1 |
+| TC-6.539 | 2027-01-01 | 53f312dd | automatisch | 2 | ❔ onbeslist | De speler stond te ondiep en zwom niet; de companion sloeg de andere murlocs wel, 3 dood | Fout in mijn script: het loopt nu eerst naar dieper water. De tweede keer (20270101-131135-6.539-1) viel geen murloc aan: de gedode komen pas na een uur terug (D-122) | 20270101-123624-6.539-1 |
+| TC-6.532 | 2027-01-01 | 53f312dd | automatisch | 2 | ❔ onbeslist | Twee lijken met geld, samen 7 koper, beide voor de speler; het script wil er minstens drie | De companion doodde de andere kobolds te ver weg; het script loopt er nu naartoe. De tweede keer (20270101-131324-6.532-1) was het kamp leeg: gedode kobolds komen na 36 minuten terug (D-122) | 20270101-123851-6.532-1 |
+| TC-6.542 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | Drie Red Burlap Bandanas in de tas, het questlog telt 3/12 en Bagman krijgt er geen | Met de eigen loottabellen | 20270101-124104-6.542-1 |
+| TC-6.139 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | 270 koper uit de zakken | Met de eigen loottabellen | 20270101-124314-6.139-1 |
+| TC-6.536 | 2027-01-01 | 53f312dd | automatisch | 2 | ✅ pass | De wolf is te villen en het leer (Ruined Leather Scraps) komt in de tas | D-117 bevestigd in de client. De eerste keer (20270101-124505-6.536-1) draaide mijn script zich niet naar de wolf | 20270101-131558-6.536-1 |
+| TC-6.135 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | 284 koper en Dust of Deterioration uit de kist | Met de eigen loottabellen | 20270101-124727-6.135-1 |
+| TC-6.136 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | Er zat één Zesty Clam Meat in en de schelp is weg | Met de eigen loottabellen | 20270101-124914-6.136-1 |
+| TC-6.140 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | Disenchant geeft een Greater Planar Essence en het mes is weg; een gewoon mes weigert | Met de eigen loottabellen | 20270101-125056-6.140-1 |
+| TC-6.141 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | Prospecting geeft Azure Moonstone en Fel Iron Powder en kost vijf erts per keer; twee erts en Adamantite weigeren | Met de eigen loottabellen. In de opname van 6.140 | 20270101-125056-6.140-1 |
+| TC-6.538 | 2027-01-01 | 53f312dd | automatisch | 3 | ✅ pass | Na opnieuw inloggen heeft de speler hetzelfde als ervoor, en de companion ook | Drie scripts na elkaar; een eerste keer inloggen lukte niet en is herhaald | 20270101-125932-6.538-companion-1 |
+| TC-6.541 | 2027-01-01 | 53f312dd | automatisch | 3 | ❌ fail | De eerste klik na het oproepen wordt geweigerd: RunMacroText() door CompanionPartyBar. Latere klikken selecteren Sitter, buiten en in een gevecht | D-121. Drie van de drie keer, met /click en niet met de muis | 20270101-132003-6.541-1 |
+| TC-9.7 | 2027-01-01 | 53f312dd | automatisch | 1 | ❔ onbeslist | Verger slaat eerst en Crusader Strike komt na 8,0 s; Mograine viel na 44,75 s, en zijn Hammer of Justice trof alleen een companion, waar de duur niet te zien is | Fout in mijn opzet: de nieuwe hamer van Verger was te sterk. Hij heeft nu een minder sterke | 20270101-130547-9.7-1 |
+| TC-9.8 | 2027-01-01 | 53f312dd | automatisch | 1 | ✅ pass | Niemand slaat hem terwijl hij ligt en Whitemane komt door haar deur, met Holy Smite na 7,6 s | In de opname van 9.7, die daarna stopte | 20270101-130547-9.7-1 |

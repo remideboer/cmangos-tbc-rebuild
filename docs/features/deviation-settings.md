@@ -61,4 +61,5 @@ had one.
 | Blessings and seals of 30 minutes, free Basic Campfire | in the client patch as well: with only the server changed the tooltip would be wrong |
 | Extra starting spells of some races | only in the world database, and Rémi chose to keep them |
 | One formula for Seal of Righteousness, Judgement 20271 at the trainer | too small, and a repair of what the client shows |
+| A killed enemy stays away 12 times as long: kobolds in Northshire 36 minutes, not 3 | not code but data: `spawntimesecs` in the lab database. Rémi chose to keep it on 2027-01-01 (D-122) |
 | The Hero class, companions | a character or a click decides, not the server |

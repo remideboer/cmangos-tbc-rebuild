@@ -653,6 +653,7 @@ assert(has("frame|shown=1;unit=Dockworker;name=Dockworker;bar=40;dead=0"))
 unit.target = nil; tick(2); assert(has("frame|shown=1;unit=none;name=Dockworker;bar=40;dead=0"))
 target("Dockworker", 0); frames.window.bar, frames.window.dead = 0, 1; tick(2); assert(has("frame|shown=1;unit=Dockworker;name=Dockworker;bar=0;dead=1"))
 onEvent(nil, "ADDON_ACTION_BLOCKED", "CompanionPartyBar", "TargetFrame:Hide()"); assert(has("blocked|by=CompanionPartyBar;call=TargetFrame:Hide()"))
+onEvent(nil, "ADDON_ACTION_FORBIDDEN", "CompanionPartyBar", "TargetUnit()"); assert(has("blocked|by=CompanionPartyBar;call=TargetUnit()"))
 
 -- 6.76: the tooltip of a worn weapon, and the question of the client that comes when it is not bound.
 run(plan({ { name = "wait", cond = "wait", wait = 9, seconds = 19 } }, { bound = 17 }))

@@ -37,5 +37,5 @@ Een testcase zonder uitvoering staat in het rapport als "niet uitgevoerd". Een `
 
 1. Nieuw gedrag: voeg een scenario toe met een nieuw nummer.
 2. Na een run: voeg een regel toe aan `testresultaten.csv`. Wijzig oude regels niet.
-3. Serverfout: voeg een regel toe aan `defecten.csv` en vul later de herstelcommit in. De testcase mag leeg blijven zolang het defect open is.
+3. Serverfout: voeg een regel toe aan `defecten.csv` en vul later de herstelcommit in. De testcase mag leeg blijven zolang het defect open is. Blijkt het een bewuste afwijking, zet dan `geen defect` in die kolom.
 4. Draai `py maak_testrapport.py`. `--check` controleert of het rapport bij de invoer past.

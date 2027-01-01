@@ -15,9 +15,9 @@ $enemy = 'Mangy Wolf'; $friend = 'Rescuer'
         # The wolves come by themselves. Alarmist does not strike back yet, or the fight is over too soon.
         @{ Keys = @('F9'); Every = 3000; Observe = @{ name = 'fight'; cond = 'fight'; seconds = 40; setup = 'no wolf attacked' } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
-        PressOnce 'F3' 'open' 1.2
-        PressOnce 'F4' 'stay' 1.2
-        PressOnce 'F3' 'again' 1.2
+        PressOnce 'F3' 'open' 2
+        PressOnce 'F4' 'stay' 2
+        PressOnce 'F3' 'again' 2
         @{ Keys = @('F9', 'F7'); Every = 1500; Observe = @{ name = 'over'; cond = 'quiet'; seconds = 45; setup = 'the fight did not end' } }
         LookFor 'end' 2
     )
@@ -31,15 +31,18 @@ $enemy = 'Mangy Wolf'; $friend = 'Rescuer'
         if (!$summon -or !$summon.Met) { return }
         $refused = @(Lines 'blocked' 'by=CompanionPartyBar;')
         Check 'The client refuses the add-on nothing' (!$refused.Count) $(if ($refused.Count) { $refused[0].Text } else { 'none' })
-        $menu = { param($step) First @(Lines 'menu' 'on=' | Where-Object { $_.At -ge $step.From -and $_.At -le $step.To }) }
-        $inFight = { param($step) (Held 'combat' $step.To).F.on -eq 1 }
+        # A key reaches the client up to two seconds after its step began: in round 34 the menu came just after the step. Only what is seen in the fight counts.
+        $inFight = { param($at) (Held 'combat' $at).F.on -eq 1 }
+        $menu = { param($from, $to) First @(Lines 'menu' 'on=' | Where-Object { $_.At -ge $from -and $_.At -le $to -and (& $inFight $_.At) }) }
         if (!$open) { return }
-        $first = & $menu $open
-        Check 'The companion is on the bar at once: its portrait opens its menu' $(if ($first) { $true } elseif (& $inFight $open) { $false }) $(if ($first) { $first.Text } else { 'no menu' })
+        $until = if ($again) { [math]::Min($open.To + 3, $again.From) } else { $open.To }
+        $first = & $menu $open.From $until
+        Check 'The companion is on the bar at once: its portrait opens its menu' $(if ($first) { $true } elseif (& $inFight $until) { $false }) $(if ($first) { $first.Text } else { 'no menu' })
         if (!$again) { return }
-        $second = & $menu $again
+        $until = $again.To + 3
+        $second = & $menu $again.From $until
         $stays = $second -and "$($second.F.on)" -match '(^|/)Stay(/|$)'
-        Check 'It takes an order in the fight' $(if ($stays) { $true } elseif (& $inFight $again) { $false }) $(if ($second) { $second.Text } else { 'no menu' })
+        Check 'It takes an order in the fight' $(if ($stays) { $true } elseif (& $inFight $until) { $false }) $(if ($second) { $second.Text } else { 'no menu' })
         if (!$end) { return }
         $after = (Held 'portrait' $end.To).F
         Check 'The frame and the bar of a pet are gone after the fight' ($after.shown -eq 0 -and $after.bar -eq 0) "shown=$($after.shown);bar=$($after.bar)"

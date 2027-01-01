@@ -3489,6 +3489,15 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       En valt hij meteen daarna de tweede aan, zonder dat ik iets doe
       En is het gevecht voorbij als er geen murloc meer over is
 
+  Regel: Gedode vijanden komen terug, twaalf keer zo laat als in 2.4.3
+
+    @TC-6.543 @handmatig
+    Scenario: Een leeg kamp is na de terugkeertijd weer vol
+      Gegeven ik sta in het kobold-kamp van Northshire, waar een Kobold Vermin na 36 minuten terugkomt
+      Als ik de kobolds dood en wegga
+      Dan is het kamp na tien minuten nog leeg
+      En staan de kobolds er na 37 minuten weer
+
   Regel: Vijanden dragen wat een quest vraagt
 
     @TC-6.542 @auto @companion

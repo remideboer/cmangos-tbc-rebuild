@@ -1140,6 +1140,8 @@ events:RegisterEvent("CHAT_MSG_SKILL")
 events:RegisterEvent("UI_INFO_MESSAGE")
 events:RegisterEvent("CHAT_MSG_COMBAT_FACTION_CHANGE")
 events:RegisterEvent("ADDON_ACTION_BLOCKED")
+-- The same, with a window that offers to switch the add-on off.
+events:RegisterEvent("ADDON_ACTION_FORBIDDEN")
 events:RegisterEvent("TUTORIAL_TRIGGER")
 events:RegisterEvent("BIND_ENCHANT")
 events:RegisterEvent("REPLACE_ENCHANT")
@@ -1190,7 +1192,7 @@ events:SetScript("OnEvent", function(_, name, ...)
         return
     elseif name == "UI_ERROR_MESSAGE" or name == "SYSMSG" then
         event("error", tostring((...)))
-    elseif name == "ADDON_ACTION_BLOCKED" then
+    elseif name == "ADDON_ACTION_BLOCKED" or name == "ADDON_ACTION_FORBIDDEN" then
         event("blocked", string.format("by=%s;call=%s", tostring((...)), tostring(select(2, ...))))
     elseif name == "TUTORIAL_TRIGGER" then
         event("tutorial", "id=" .. tostring((...)))

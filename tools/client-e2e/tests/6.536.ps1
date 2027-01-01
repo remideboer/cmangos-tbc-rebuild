@@ -2,7 +2,7 @@
 $enemy = 'Mangy Wolf'; $friend = 'Hauler'
 @{
     Account = 'tester41'; Character = 'Flenser'; NeedsCommit = 'be1d28bd'
-    Seconds = 210
+    Seconds = 240
     Patience = 30
     Helpers = @{ F2 = "/say .companion summon $friend"; F9 = "/target $enemy"; F7 = '/startattack'; F4 = '/targetlasttarget'; F5 = '/script for i = 1, GetNumLootItems() do LootSlot(i) end' }
     # Light Leather and Ruined Leather Scraps.
@@ -10,7 +10,7 @@ $enemy = 'Mangy Wolf'; $friend = 'Hauler'
     Steps = @(
         @{ Keys = @(); Observe = @{ name = 'load'; cond = 'wait'; wait = 14; seconds = 17 } }
         @{ Keys = @('F2'); Every = 5000; Observe = @{ name = 'summon'; cond = 'chat'; text = 'Companion summoned'; seconds = 20; setup = 'the companion was not summoned' } }
-        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy
+        & (Join-Path $PSScriptRoot '..\walk-up.ps1') -Enemy $enemy -Fine
         @{ Keys = @('F7', 'W:200'); Every = 700; Observe = @{ name = 'kill'; cond = 'death'; unit = $enemy; seconds = 30; setup = 'the wolf did not die' } }
         # The server picks up within five seconds.
         @{ Keys = @(); Observe = @{ name = 'looted'; cond = 'wait'; wait = 7; seconds = 9 } }

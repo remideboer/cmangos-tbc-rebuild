@@ -572,6 +572,21 @@ A new start of the world makes the test characters anew, so no script can show t
 The observer had one fault since round 32: a variable took the name `place` of a function, so a helper with `item:` broke it (`6.135`, `6.140`, `6.218`,
 `6.219`, `6.250` and `6.261`). None of these ran in round 32. `check.lua` found it.
 
+### After round thirty-four, 1 January 2027 on 53f312dd
+
+The first round with the loot tables of our own (`tbccontent`). Eleven of fifteen scripts passed. The log of the world has no error.
+
+| Test | What happened | What was done |
+|---|---|---|
+| `6.541` | The client refused the first click on the portrait after the summon, with a window about switching the add-on off | D-121. The observer did not listen to `ADDON_ACTION_FORBIDDEN`; it does now. The player stands still and the companion fetches the wolf |
+| `6.540` | The menu was open, but after the time that the check allowed | The check looks up to three seconds after the click, with cases. Judged again on the same record: pass |
+| `6.539` | The character waded where it stood, and did not swim | It goes into deeper water first. Only once per start of the world: the murlocs need an hour |
+| `6.532` | Two corpses with money within reach, the rest lay too far away | After the first three the character walks up to more. Nobody else uses this camp; a second try has to wait 36 minutes |
+| `6.536` | One turn went past the wolf | `walk-up.ps1 -Fine` takes smaller turns. The second run passed |
+| `9.7` | The hammer of level 70 felled Mograine before the paladin struck him; his Hammer of Justice only hit a companion, where the client does not show how long it lasts | Verger has Hammer of the Titans now. In twelve rehearsals with him striking for 15 seconds Mograine lived longer than 25 seconds, and Whitemane fell each time |
+
+`6.532`, `6.539`, `6.541` and `9.7` have to run again. Start `6.532` and `6.539` early in the round, so that a second try fits at its end.
+
 ### After round thirty-three, 31 December on 1a99e98b
 
 The first round on the database `tbcgame`. No save failed, and the log of the world has no error.
@@ -1195,7 +1210,9 @@ does not spoil the test.
 
 - A practice dummy that nobody hits for 10 seconds starts over, with an empty threat list.
 - A test with `previous` reads the record of the last login on that account, so it must come right after its first part.
-- Many enemies come back only after an hour (the wizards after 72 minutes, by the snapshot of November), so a round can kill them once.
+- A killed enemy stays away for a long time: nearly every `spawntimesecs` in the lab database is 12 times that of 2.4.3, and stays so (D-122).
+  Take a respawn time from `database_backup/tbcmangos_lowlevel_snapshot.sql`, never from `tbc-db`: the kobolds of Northshire need 36 minutes,
+  the murlocs of Tirisfal and many others an hour, the wizards 72 minutes. A round can kill them once, and a second try has to wait as long.
 - Enemies wander: the bear up to 5 yards, the wizard 7. When it is not found, the run is `INCONCLUSIVE`.
 - Two enemies with the same name look the same in the record. Another enemy with another name makes the run `INCONCLUSIVE`.
 

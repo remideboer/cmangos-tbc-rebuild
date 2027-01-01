@@ -4284,7 +4284,7 @@ $test = '6.532'
 $kill = { param([int] $n, [int] $at, [string] $who = 'Gleaner', [int] $copper = 3, [int] $purse = 0)
     "$($at + 5)|death|Kobold Vermin"; "$($at + 7)|chat|$who loots $copper copper."; if ($purse) { "$($at + 7)|money|copper=$purse" } }
 $begin = @('0.00|ready|Gleaner', '0.10|money|copper=100') + (Met 'load' 0.1 14.1) + '15.00|chat|Companion summoned: Hauler (level 20).' + (Met 'summon' 14.2 15)
-$end = (Met 'kills' 15.1 85) + (Met 'looted' 85.1 91.9) + '92.00|done|hits=0'
+$end = (Met 'kills' 15.1 65) + (Met 'first' 65.1 71.7) + (Met 'more' 72 85) + (Met 'looted' 85.1 91.9) + '92.00|done|hits=0'
 $good = $begin + (& $kill 1 20 'Gleaner' 3 103) + '27.10|chat|Gleaner loots Red Apple.' + (& $kill 2 40 'Gleaner' 2 105) + (& $kill 3 60 'Gleaner' 1 106) + (& $kill 4 80 'Gleaner' 4 110) + $end
 Expect 'PASS' (Verdict $good) 'good record'
 Expect 'PASS' (Verdict (Without (Without $good '87|chat*') '87|money*')) 'one corpse lay too far away'
@@ -4293,7 +4293,7 @@ ExpectFail 'money of every corpse' (Verdict ($begin + (& $kill 1 20 'Gleaner' 3 
 ExpectFail 'companion loots nothing' (Verdict ($good + '47.20|chat|Hauler loots Red Apple.')) 'an item for the companion'
 ExpectFail 'in the purse' (Verdict (Without $good '87|money*')) 'told, and not there'
 Expect 'INCONCLUSIVE' (Verdict (Without (Without (Without $good '*|chat|Gleaner*') '?7|money*') '??|money*')) 'every corpse too far away'
-ExpectSetup 'fewer than four' (Verdict ($begin + (& $kill 1 20) + '90.00|setup|fewer than four kobolds died' + '90.00|done|hits=0')) 'no second one'
+ExpectSetup 'fewer than three' (Verdict ($begin + (& $kill 1 20) + '90.00|setup|fewer than three kobolds died' + '90.00|done|hits=0')) 'no second one'
 
 $test = '6.533'
 $five = '0.10|quests|log=Kobold Candles [open] Large Candle: 5/8'; $seven = '32.00|quests|log=Kobold Candles [open] Large Candle: 7/8'; $eight = '26.50|quests|log=Kobold Candles [done] Large Candle: 8/8'
@@ -4330,20 +4330,23 @@ Expect 'PASS' (Verdict ($good + '27.60|blocked|by=ClientE2E;call=RunMacro()')) '
 ExpectFail 'refuses the add-on nothing' (Verdict ($good + '14.61|blocked|by=CompanionPartyBar;call=PetFrame:Hide()')) 'the message of D-119'
 ExpectFail 'on the bar at once' (Verdict (Without (Without $good '15.20*') '19.20*')) 'the place of the companion is still empty'
 ExpectFail 'takes an order' (Verdict ($good -replace 'on=Stay', 'on=Follow')) 'the order is lost'
+Expect 'PASS' (Verdict ($good -replace '^15.20', '16.85' -replace '^19.20', '22.50')) 'the keys come late, as in round 34'
+ExpectFail 'takes an order' (Verdict (Without $good '19.20*')) 'the menu does not open again'
+Expect 'INCONCLUSIVE' (Verdict ((Without $good '26.00*') + '19.05|combat|on=0')) 'the order is only seen after the fight'
 ExpectFail 'after the fight' (Verdict (Without $good '26.30*')) 'the bar of the pet stays'
 ExpectSetup 'no wolf attacked' (Verdict ($good[0..3] + (Met 'load' 0.1 14.1) + '54.00|setup|no wolf attacked' + '54.00|done|hits=0')) 'no fight'
 ExpectSetup 'over before' (Verdict ((Without $good '26.00*') + '14.40|combat|on=0')) 'the fight ended as the companion came'
 Expect 'INCONCLUSIVE' (Verdict ((Without $good '26.00*') + '19.05|combat|on=0' -replace '19.20\|menu\|on=Stay', '19.20|menu|on=Follow')) 'the second look came after the fight'
 
 $test = '6.541'
-$walk = foreach ($s in @('select', 25), @('closer', 27), @('rest', 29), @('turn', 31), @('near', 33), @('face', 35)) { Met $s[0] $s[1] ($s[1] + 1.5) }
-$good = @('0.00|ready|Clicker', '0.05|combat|on=0', '0.05|who|name=none') + (Met 'load' 0.1 14.1) + (Met 'calm' 14.2 16) + '18.00|chat|Companion summoned.' + (Met 'summon' 16.1 18) + (Met 'drop' 18.1 20) + '21.00|who|name=Sitter' + (Met 'click' 20.1 21) + '25.50|who|name=Mangy Wolf' + $walk +
-    '38.00|combat|on=1' + (Met 'fight' 37 38.1) + '39.00|who|name=Sitter' + (Met 'click in the fight' 38.2 39.1) + (Met 'end' 39.2 40.8) + '40.90|done|hits=0'
+$good = @('0.00|ready|Clicker', '0.05|combat|on=0', '0.05|who|name=none') + (Met 'load' 0.1 14.1) + (Met 'calm' 14.2 16) + '18.00|chat|Companion summoned.' + (Met 'summon' 16.1 18) + (Met 'drop' 18.1 20) + '21.00|who|name=Sitter' + (Met 'click' 20.1 21) + '25.50|who|name=Mangy Wolf' +
+    '38.00|combat|on=1' + (Met 'fight' 21.1 38.1) + '39.00|who|name=Sitter' + (Met 'click in the fight' 38.2 39.1) + (Met 'end' 39.2 40.8) + '40.90|done|hits=0'
 $late = @($good | Where-Object { $_ -notlike '39.00|who*' -and $_ -notlike '39.1|met*' -and $_ -notlike '*|end' -and $_ -notlike '*|done|*' })
 Expect 'PASS' (Verdict $good) 'good record'
 ExpectFail 'portrait selects' (Verdict (($good -replace '^21\|met\|click$', '21|timeout|click') -replace '^21.00\|who.*', '21.00|who|name=none')) 'the list to summon opens (D-120)'
 ExpectFail 'also in a fight' (Verdict ($late + '44.20|timeout|click in the fight' + '44.30|done|hits=0')) 'the client refuses it in the fight'
 ExpectFail 'refuses the add-on nothing' (Verdict ($good + '38.50|blocked|by=CompanionPartyBar;call=CompanionPartyBarTarget1:Show()')) 'a protected call'
+ExpectFail 'refuses the add-on nothing' (Verdict ($good + '19.58|blocked|by=CompanionPartyBar;call=RunMacroText()')) 'the window at the first click, as in round 34'
 ExpectSetup 'ended during' (Verdict ($late + '39.50|combat|on=0' + '44.20|timeout|click in the fight' + '44.30|done|hits=0')) 'the wolf died at once'
 ExpectSetup 'over before' (Verdict ($good + '38.15|combat|on=0')) 'no fight any more'
 

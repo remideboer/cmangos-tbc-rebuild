@@ -71,6 +71,15 @@ def judge(runs, defects):
     return "skip", None
 
 
+# In de kolom hersteld_in van wat bij nader inzien een bewuste afwijking is.
+NO_DEFECT = "geen defect"
+
+
+def outcome(defect):
+    fix = defect["hersteld_in"]
+    return "open" if not fix else "geen defect, bewuste afwijking" if fix == NO_DEFECT else f"hersteld in `{fix}`"
+
+
 def cell(text):
     return (text or "").replace("|", "\\|")
 
@@ -122,13 +131,13 @@ def main():
                 run = run or {}
                 notes = [run.get("opmerking", "")]
                 notes += [NO_CLICK] * cases[i]["no_click"]
-                notes += [f"{d['defect']}: {'hersteld in `' + d['hersteld_in'] + '`' if d['hersteld_in'] else 'open'}"
+                notes += [f"{d['defect']}: {outcome(d)}"
                           for d in bugs[i] if status in ("fail", "retest", "skip", "inconclusive")]
                 out.append(f"| {i} | {cell(cases[i]['name'])} | {cases[i]['mode']} | {LABEL[status]} | "
                            f"{run.get('build', '')} | {cell(run.get('gemeten'))} | {cell('. '.join(n for n in notes if n))} |")
     out += ["", "## Defecten", "", "| Defect | Testcase | Omschrijving | Gevonden in | Hersteld in | Status |", "|---|---|---|---|---|---|"]
     for d in defects:
-        status = ("open" if not d["hersteld_in"] else
+        status = (outcome(d) if d["hersteld_in"] in ("", NO_DEFECT) else
                   "bevestigd in de client" if state[d["testcase"]][0] == "pass" else "hersteld, nog niet bevestigd")
         out.append(f"| {d['defect']} | {d['testcase'] or 'nog geen'} | {cell(d['omschrijving'])} | {d['gevonden_in']} | {d['hersteld_in']} | {status} |")
     out += ["", "## Uitvoeringen", "", "| Testcase | Datum | Build | Methode | Runs | Uitslag | Gemeten | Opmerking | Bewijs |",
