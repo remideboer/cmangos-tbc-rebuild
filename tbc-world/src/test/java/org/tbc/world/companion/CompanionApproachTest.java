@@ -59,7 +59,7 @@ class CompanionApproachTest {
 
     @BeforeEach
     void aWallBetween() throws IOException {
-        writeWmo();
+        writeWmo(VMapFixture.HAS_BOUND);
         Path conf = dataDir.resolve("test.conf");
         Files.writeString(conf, "DataDir = \"" + dataDir.toString().replace('\\', '/') + "\"\n");
         world = new World(Conf.load(conf, null), null, null, null);
@@ -104,6 +104,28 @@ class CompanionApproachTest {
         way(List.of(new Waypoint(X, Y + 7f, 0f)));
         think(20);
         assertStays();
+    }
+
+    @Test
+    @DisplayName("TP-SL34-1370: behind a rock without a way around, while the owner stands beside the enemy: it is there after three seconds")
+    void besideTheOwnerBehindTheRock() throws IOException {
+        // A rock is a doodad: it blocks a step and not the sight of the owner.
+        writeWmo(VMapFixture.HAS_BOUND | 1);
+        world = new World(Conf.load(dataDir.resolve("test.conf"), null), null, null, null);
+        sink = login();
+        owner = sink.session.player();
+        owner.relocate(X, Y, 0f, 0f);
+        summon(Player.CLASS_WARRIOR, 0);
+        way(List.of());
+        owner.relocate(WALL + 0.8f, Y, 0f, 0f);
+        mob.victim = owner.guid;
+        owner.inCombat = true;
+        think(40);
+        assertTrue(body.x < WALL, "not yet: " + body.x);
+        assertEquals(mob.maxHealth(), mob.health());
+        think(60);
+        assertTrue(body.x > WALL, "it stands at: " + body.x);
+        assertTrue(mob.health() < mob.maxHealth(), "and it hits");
     }
 
     @Test
@@ -214,7 +236,7 @@ class CompanionApproachTest {
         }
     }
 
-    private void writeWmo() throws IOException {
+    private void writeWmo(int flags) throws IOException {
         float[] a = VMapFixture.internal(WALL, Y - 5f, -2f);
         float[] b = VMapFixture.internal(WALL, Y + 5f, -2f);
         float[] c = VMapFixture.internal(WALL, Y, 8f);
@@ -222,7 +244,7 @@ class CompanionApproachTest {
         Files.write(dir.resolve("wall.wmo.vmo"), VMapFixture.model(
                 new float[]{a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]}, new int[]{0, 1, 2}));
         VMapFixture.tree(false, 1)
-                .spawn(VMapFixture.HAS_BOUND, 1, new float[3], 1f, LO, HI, "wall.wmo").u32(0)
+                .spawn(flags, 1, new float[3], 1f, LO, HI, "wall.wmo").u32(0)
                 .write(dir.resolve("000.vmtree"));
     }
 

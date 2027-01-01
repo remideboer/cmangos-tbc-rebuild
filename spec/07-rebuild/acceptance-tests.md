@@ -2678,3 +2678,6 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1380` — D-124: asking for the first page of a book brings every page, in order. (**p0_junit** `QueryHandlerTest`; not client-tested)
 - [x] `TP-SL34-1381` — D-124: a page that leads back to an earlier one, or to itself, is sent once. (**p0_junit** `QueryHandlerTest`; not client-tested)
 - [x] `TP-SL34-1382` — D-124: a book whose next page is missing ends with "Item page missing." (**p0_junit** `QueryHandlerTest`; not client-tested)
+- [x] `TP-SL34-1370` — D-125: a companion in a hole of the mesh, or behind a rock beside the player, without a way to the last attacker stands beside the player after three seconds and strikes; the client sees it there. With five attackers it kills the fifth too. (**p0_junit** `CompanionHeldUpTest`, `CompanionApproachTest`; also replayed on the real coast of Tirisfal; not client-tested)
+- [x] `TP-SL34-1371` — D-125: it stays where it is when no way leads to the enemy from the player either, and on Stay. (**p0_junit** `CompanionHeldUpTest`)
+- [x] `TP-SL34-1372` — D-125: an enemy that shoots from thirty yards is next once those nearby are dead, not on Stay; one that still runs to the player is not fetched. (**p0_junit** `CompanionHeldUpTest`)

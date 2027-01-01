@@ -170,6 +170,8 @@ As a player, a companion is pushed back while casting (`docs/features/companion-
 | First | an order of the player, then the enemy that the player fights, then whoever attacks the party |
 | Dead, or gone home | does not count any more: the next attacker is its enemy at once, also when the companion made the kill itself (D-118) |
 | No way to it | passed over while another enemy attacks; the companion looks for a way again every three seconds, and finishes the fight it is in first. Without another enemy it keeps trying |
+| No way to it for three seconds, and no other enemy | it is put beside the player, as when it gets stuck in peace, if there is a way to the enemy from there. Not on Stay (D-125) |
+| Shoots or casts from up to 45 yards | is its enemy too, after those within 20 yards; an enemy still on its way is awaited. Not on Stay (D-125) |
 | Stay, Passive | go first: on Stay it only answers attackers, passive it fights nobody |
 
 ## What a companion casts (custom)

@@ -50,18 +50,18 @@ final class CompanionApproach {
     }
 
     /** Along the mesh, or in a straight line where there is none, and ending {@code within} yards. */
-    static boolean leadsTo(World world, Creature body, float toX, float toY, float toZ, float within, float longest) {
-        PathFinder.Result path = world.pathFinder().calculate(body.mapId, body.x, body.y, body.z,
+    static boolean leadsTo(World world, Unit from, float toX, float toY, float toZ, float within, float longest) {
+        PathFinder.Result path = world.pathFinder().calculate(from.mapId, from.x, from.y, from.z,
                 toX, toY, toZ, false, false);
         boolean straight = (path.type() & PathType.NOT_USING_PATH) != 0
-                && world.surfaces().lineOfSight().clearMove(body.mapId, body.x, body.y, body.z, toX, toY, toZ);
+                && world.surfaces().lineOfSight().clearMove(from.mapId, from.x, from.y, from.z, toX, toY, toZ);
         if ((path.type() & PathType.NORMAL) == 0 && !straight || path.points().isEmpty()) {
             return false;
         }
         double length = 0;
-        float x = body.x;
-        float y = body.y;
-        float z = body.z;
+        float x = from.x;
+        float y = from.y;
+        float z = from.z;
         for (Waypoint p : path.points()) {
             length += Math.hypot(p.x() - x, p.y() - y);
             x = p.x();

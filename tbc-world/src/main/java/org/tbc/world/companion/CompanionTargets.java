@@ -22,12 +22,15 @@ import java.util.function.Predicate;
  * {@link CompanionBehavior} (asks whom to fight).
  */
 public final class CompanionTargets {
+    /** An archer or a caster strikes from farther off than {@link CompanionHealPolicy#HOSTILE_SCAN_YARDS}. */
+    private static final float SHOOTER_YARDS = 45f;
+
     /**
      * Default prey is whoever the played character is attacking. A victim that was not copied from
      * that character is an attack or spell order and stays until Follow, Stay, or Passive.
      * Stay does not chase the owner victim. Defensive and aggressive answer a nearby creature
      * that is hitting the owner, a party member, or a companion body (PetAI AttackedBy). An enemy without a way to it
-     * is passed over while another one attacks (D-118).
+     * is passed over while another one attacks (D-118). Whoever shoots from far off comes after those nearby (D-125).
      */
     static long assistTarget(World world, Player owner) {
         Pet pet = owner.pet;
@@ -65,13 +68,27 @@ public final class CompanionTargets {
         if (other != 0) {
             return other;
         }
+        other = pet.commandState == PetHandlerBar.COMMAND_STAY ? 0
+                : attackerOfParty(world, owner, SHOOTER_YARDS, c -> shoots(c) && !far.holds(world, body, c));
+        if (other != 0) {
+            return other;
+        }
         return assisted != null ? assisted.guid : attackerOfParty(world, owner, c -> true);
+    }
+
+    /** It does not come nearer by itself. */
+    private static boolean shoots(Creature c) {
+        return !c.chases() || c.motion.target() != null && c.motion.shootsFrom(c, c.motion.target());
     }
 
     /** First nearby hostile whose current swing target is the owner, a group member, or a companion. */
     private static long attackerOfParty(World world, Player owner, Predicate<Creature> which) {
+        return attackerOfParty(world, owner, CompanionHealPolicy.HOSTILE_SCAN_YARDS, which);
+    }
+
+    private static long attackerOfParty(World world, Player owner, float within, Predicate<Creature> which) {
         GameMap map = world.map(owner.mapId, owner.instanceId);
-        long hit = attackerNear(map, owner, owner, which);
+        long hit = attackerNear(map, owner, owner, within, which);
         if (hit != 0) {
             return hit;
         }
@@ -82,17 +99,17 @@ public final class CompanionTargets {
             if (companion == null || companion.worldBody() == null || !companion.worldBody().alive()) {
                 continue;
             }
-            hit = attackerNear(map, companion.worldBody(), owner, which);
+            hit = attackerNear(map, companion.worldBody(), owner, within, which);
             if (hit != 0) {
                 return hit;
             }
         }
         Creature pet = PetSpells.bodyOf(owner);
-        return pet == null || !pet.alive() ? 0 : attackerNear(map, pet, owner, which);
+        return pet == null || !pet.alive() ? 0 : attackerNear(map, pet, owner, within, which);
     }
 
-    private static long attackerNear(GameMap map, Unit around, Player owner, Predicate<Creature> which) {
-        for (Creature creature : map.nearbyCreatures(around, CompanionHealPolicy.HOSTILE_SCAN_YARDS)) {
+    private static long attackerNear(GameMap map, Unit around, Player owner, float within, Predicate<Creature> which) {
+        for (Creature creature : map.nearbyCreatures(around, within)) {
             if (creature != null && attacks(owner, creature) && which.test(creature)) {
                 return creature.guid;
             }

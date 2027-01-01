@@ -174,6 +174,7 @@ public final class CompanionBehavior {
             return;
         }
         long target = TankRescue.foe(world, owner, companion, body, CompanionTargets.assistTarget(world, owner));
+        CompanionRegroup.whenHeldUp(world, owner, companion, body, target);
         boolean detour = false;
         Unit hidden = target == 0 ? null : HealerPlace.wounded(world, owner, body, target);
         boolean back = target != 0 && HealerPlace.staysBack(world, owner, target);
@@ -185,7 +186,7 @@ public final class CompanionBehavior {
                     && !CompanionSpellChoice.sameFloorIgnoreLosCast(los, world, owner, body, sight)) {
                 detour = CompanionApproach.walksTo(world, companion, body, sight, los);
                 if (!detour) {
-                    companion.outOfReach.add(target, world.nowMs());
+                    companion.outOfReach.tried(target, world.nowMs());
                     owner.pet.victim = 0;
                     if (body.motion.type() == MotionMaster.CHASE && body.motion.target() == sight) {
                         body.chaseUnreachable = true;

@@ -265,6 +265,11 @@ public final class CompanionFollow {
                 && world.surfaces().lineOfSight().clear(body, owner)) {
             return false;
         }
+        placeAtOwner(world, owner, body, companion);
+        return true;
+    }
+
+    static void placeAtOwner(World world, Player owner, Creature body, Companion companion) {
         float oldX = body.x;
         float oldY = body.y;
         body.relocate(owner.x, owner.y, owner.z, owner.o);
@@ -272,7 +277,6 @@ public final class CompanionFollow {
         companion.followBlocked = false;
         companion.hasBroadcastPos = false;
         CompanionViewers.broadcastMove(world, owner, body, MotionMaster.monsterMoveStop(body, CompanionCasting.FACING_SPLINE_ID));
-        return true;
     }
 
     /** At the pace of the owner, a little faster when behind; a short walk to its place when the owner stands. */

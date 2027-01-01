@@ -3505,6 +3505,7 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik companion "Lifeguard" oproep
       Dan doodt Lifeguard de eerste murloc
       En valt hij meteen daarna de tweede aan, zonder dat ik iets doe
+      En blijft hij helpen tot de laatste, ook vanuit een kuil onder water of achter een rots
       En is het gevecht voorbij als er geen murloc meer over is
 
   Regel: Gedode vijanden komen terug, twaalf keer zo laat als in 2.4.3
