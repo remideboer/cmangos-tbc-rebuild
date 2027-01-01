@@ -1,6 +1,6 @@
 # TBC 8606 Java server
 
-A Java rebuild of the CMaNGOS TBC server (client build 8606). Two goals: see how far Cursor can carry a complete rebuild from written specs, and keep a Java single-player server for personal play and tweaking.
+A Java rebuild of the CMaNGOS TBC server (client build 8606). Two goals: see how far AI can carry a complete rebuild from written specs, and keep a Java single-player server for personal play and tweaking. The work began with Cursor and continues with Claude: see [Development history](#development-history).
 
 Auth (`tbc-auth`) listens on TCP **3724**. World (`tbc-world`) listens on TCP **8085**. The two processes share one MySQL handoff, `account.sessionkey`.
 
@@ -45,6 +45,8 @@ Login through enter world, and the Hero class, are the live clicks. Combat, spel
 
 Slices 1–4 have been seen on a real 8606 client: SRP6 login, the character screen, and entering the world. The rest of the playable loop is `p0_junit`. `WowClientDouble` and Gherkin decode the same server-to-client bytes the 8606 client uses. A second live client is the lab step that moves a later slice to `p0_client`. [progress.md](progress.md) is the ledger for every slice. From slice 4, a row is `done` only after that live click.
 
+The bands above follow that ledger. Since 23 December 2026, scripted tests in the real client also cover combat, spells, quests, companions and three dungeons, per test case instead of per slice. Their results are in the [client test report](spec/07-rebuild/client-e2e/testrapport.md) (in Dutch).
+
 Warden, playerbots, and SOAP/RA are vision-out for v1.
 
 ## How it is built
@@ -69,6 +71,19 @@ mvn -f pom.xml test
 ```
 
 Run it from this directory. Module boundaries and where new code goes: [docs/architecture.md](docs/architecture.md). The method write-up: [spec/07-rebuild/rebuild-method.md](spec/07-rebuild/rebuild-method.md).
+
+## Development history
+
+The server was built with AI from the first commit on 2 September 2026, in two periods.
+
+- **Cursor, September to 20 December.** First breadth: nearly every slice of the spec was set up within two days, many as stubs, and then filled one packet or effect per commit. Then the aura catalog, the Hero class and companions in October, two days of pure refactoring, and repairs to what turned up while playing.
+- **Claude, from 21 December.** First depth: spells and scripts that passed the suite but did nothing in the game were found and repaired. Then dungeons, companions as a full party, Docker, and a data model of our own.
+
+The approach kept its core: the spec as gate, CMaNGOS for the control flow, a failing test first. The proof changed. A green suite was enough at first; now scripted tests in the real 8606 client show what the player sees.
+
+The owner decided to continue with Claude because of the higher quality of its work: it goes about the work more like a developer and seems to reason from a broader perspective, where Cursor often repeated the same mistakes and left messy code. The commit history fits that judgement but does not prove it, since the two periods differ in starting point and method.
+
+Phases, figures and the reasoning: [docs/development-history.md](docs/development-history.md).
 
 ## Standard play (8606)
 
@@ -223,6 +238,7 @@ That run is the wire and domain proof. It does not launch the official client. F
 
 - [progress.md](progress.md) — slice status
 - [docs/architecture.md](docs/architecture.md) — modules and packages
+- [docs/development-history.md](docs/development-history.md) — how the server was built, and with which tools
 - [docs/test-account.md](docs/test-account.md) — login `tester` with ready-made characters for client tests
 - [spec/](spec/) — the spec that gates the rebuild
 - [spec/07-rebuild/test-plan.md](spec/07-rebuild/test-plan.md) — what `p0_junit` and `p0_client` mean
