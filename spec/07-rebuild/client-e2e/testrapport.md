@@ -20,9 +20,9 @@ Laatste resultaat: 2026-12-31.
 | Shadowfang Keep als eigen dungeon | 15 | 7 | 0 | 0 | 0 | 8 |
 | XP-progressie en de Hero-trainer | 16 | 16 | 0 | 0 | 0 | 0 |
 | WorldSim, een levend wolvengebied en een wachtwissel | 13 | 2 | 0 | 0 | 0 | 11 |
-| Overig werk zonder eigen testpersonage | 437 | 302 | 1 | 1 | 4 | 129 |
+| Overig werk zonder eigen testpersonage | 438 | 302 | 0 | 2 | 4 | 130 |
 | Scarlet Monastery als eigen dungeon | 16 | 12 | 0 | 0 | 1 | 3 |
-| **Totaal** | 636 | 438 | 1 | 1 | 7 | 189 |
+| **Totaal** | 637 | 438 | 0 | 2 | 7 | 190 |
 
 Een onbesliste run telt nooit als pass. De status volgt de laatste run met een oordeel, ook als een latere run onbeslist was.
 
@@ -1366,6 +1366,13 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | TC-6.534 | De groep levert de voorwerpen samen in | automatisch | ✅ pass | 1a99e98b | Het venster met de beloning opent meteen; de quest is weg, ik heb geen kaars meer, en beide companions leveren ook in | D-114 bevestigd in de client |
 | TC-6.535 | Een weggestuurde companion neemt zijn deel mee | automatisch | ✅ pass | 1a99e98b | Zonder Waxwright 7/8 en weer open; Continue bij William Pestle is grijs |  |
 
+**Een companion oproepen kan ook midden in een gevecht**
+
+| Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
+|---|---|---|---|---|---|---|
+| TC-6.540 | Een companion komt tijdens een gevecht meteen in de balk | automatisch | 🔁 fail, hersteld, hertest nodig | 1a99e98b | Drie keer opgeroepen in een gevecht, drie keer de melding dat een actie door een add-on is mislukt | D-119. Afgelezen uit de opnames van andere tests. D-119: hersteld in `75ea63cd` |
+| TC-6.541 | Een klik op het portret selecteert de companion, ook in een gevecht | automatisch | ⬜ niet uitgevoerd |  |  | D-120: hersteld in `4b8d2db1` |
+
 **Na een logout is alles er nog**
 
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
@@ -1377,7 +1384,6 @@ Scenario's: [`14-overig.feature`](features/14-overig.feature)
 | Testcase | Naam | Methode | Status | Build | Gemeten | Opmerking |
 |---|---|---|---|---|---|---|
 | TC-6.539 | Een companion helpt ook tegen de tweede vijand | handmatig | ❔ onbeslist | 1a99e98b | Op een foto drijft de companion naast de speler terwijl een murloc de speler slaat; de vorige murloc sloeg hij wel | D-118. Bijvangst van TC-6.531, afgelezen van foto's; een eigen test is nodig. D-118: hersteld in `9da6754c` |
-| TC-6.540 | Een companion oproepen in een gevecht geeft geen foutmelding | handmatig | ❌ fail | 1a99e98b | Drie keer opgeroepen in een gevecht, drie keer de melding dat een actie door een add-on is mislukt | D-119. Afgelezen uit de opnames van andere tests. D-119: open |
 
 ### Scarlet Monastery als eigen dungeon
 
@@ -1543,7 +1549,8 @@ Scenario's: [`15-scarlet-monastery.feature`](features/15-scarlet-monastery.featu
 | D-115 | TC-6.536 | Een beest dat met een companion erbij vanzelf wordt geloot, is daarna niet te villen. Gemeld door Rémi. Oorzaak: AreaLoot leegde het lijk zonder het vilbaar te maken, en liet het snel verdwijnen. Nu is een geloot beest door iedereen te villen | 593d99f5 | be1d28bd | hersteld, nog niet bevestigd |
 | D-117 | TC-6.536 | Skinning opent het venster met het leer en sluit het meteen weer, zodat het leer op het lijk blijft. In opname 20261231-233737-6.536-1 vallen het venster, het einde van de cast en het sluiten samen op 44,05 s. Oorzaak: de server stuurde SMSG_LOOT_RESPONSE vóór SMSG_SPELL_GO. Met SMSG_SPELL_GO eindigt de cast in de client, en die sluit dan een open lootvenster (gelezen in Wow.exe, 00617a30). CMaNGOS stuurt eerst SMSG_SPELL_GO. Kruiden, erts, Disenchant en Prospecting hadden de goede volgorde al; bij vissen is geen aanroep gevonden die het venster sluit | 1a99e98b | 6b6b1b45 | hersteld, nog niet bevestigd |
 | D-118 | TC-6.539 | Een companion in het water helpt niet tegen een murloc die zijn speler slaat. Gezien op de foto's van 20261231-232850-6.531-1: om 23:29:56 slaat Picnicker (paladin, level 60) een Murloc Streamrunner voor 106, en de speler loot die; om 23:30:08 drijft hij twee yards van Bather, terwijl een andere Murloc (level 6, vol leven, doelwit Bather) Bather voor 6 slaat. In de laatste 64 pakketten staan alleen maar paren SMSG_ATTACKSTOP en SMSG_UPDATE_OBJECT: hij verlaat het gevecht steeds opnieuw. Exacte plaatsen en het doelwit van de companion zijn niet opgenomen. De speler zwom ongeveer 20 yards oostelijk van map 0 (-9530, -262); de murlocs komen van (-9533.9, -247.1), (-9547.1, -250.4), (-9492.4, -240.3) en (-9511.8, -302.9). Oorzaak, nagespeeld op de echte kaart van Crystal Lake: de companion had de eerste murloc gedood, en Player.engagedGuid bleef naar dat lijk wijzen omdat Combat.creatureDied het alleen wist als de speler zelf doodt. De companion hield dat dode doel vast en stuurde bij elke stap SMSG_ATTACKSTOP; het water speelde geen rol. Ook hersteld: een vijand die naar huis ging, en een onbereikbare vijand die een tweede in de weg stond | 1a99e98b | 9da6754c | hersteld, nog niet bevestigd |
-| D-119 | TC-6.540 | Een companion oproepen in een gevecht geeft in de chat "Interface action failed because of an AddOn". De client meldt ADDON_ACTION_BLOCKED voor CompanionPartyBar met PetFrame:Hide(), twee keer: 14,31 s in 20261231-230059-6.536-1, 22,83 s in 20261231-232850-6.531-1 en 14,40 s in 20261231-233944-6.532-1, telkens vlak vóór "Companion summoned.". In 20261231-174400-6.206-1 en 20261230-184749-6.206-1 ook PetFrame:Show(). Waarschijnlijke plek, gelezen in de code: content/addons/CompanionPartyBar/CompanionPartyBar.lua regel 379. De eigen aanroepen van Hide (regels 375, 389 en 1556) wachten het gevecht af, maar de vervangen PetFrame_Update roept op regel 379 de gewone aan zolang de add-on nog niet weet dat er een companion is, en die verbergt of toont PetFrame dan namens de add-on | 53aa4af5 en eerder |  | open |
+| D-119 | TC-6.540 | Een companion oproepen in een gevecht geeft in de chat "Interface action failed because of an AddOn". De client meldt ADDON_ACTION_BLOCKED voor CompanionPartyBar met PetFrame:Hide(), twee keer: 14,31 s in 20261231-230059-6.536-1, 22,83 s in 20261231-232850-6.531-1 en 14,40 s in 20261231-233944-6.532-1, telkens vlak vóór "Companion summoned.". In 20261231-174400-6.206-1 en 20261230-184749-6.206-1 ook PetFrame:Show(). Waarschijnlijke plek, gelezen in de code: content/addons/CompanionPartyBar/CompanionPartyBar.lua regel 379. De eigen aanroepen van Hide (regels 375, 389 en 1556) wachten het gevecht af, maar de vervangen PetFrame_Update roept op regel 379 de gewone aan zolang de add-on nog niet weet dat er een companion is, en die verbergt of toont PetFrame dan namens de add-on. Bevestigd met een test. Tonen en verbergen wacht nu tot het gevecht voorbij is, net als bij de knoppen van de action bar | 53aa4af5 en eerder | 75ea63cd | hersteld, nog niet bevestigd |
+| D-120 | TC-6.541 | Links klikken op het portret van een companion selecteert hem niet, maar opent de lijst om op te roepen. Gelezen in de code, niet gemeld uit het spel. Oorzaak: CompanionPartyBar gebruikte TargetByName, en die functie bestaat niet in Wow.exe 8606. Nu ligt er een beveiligde knop over het portret, die ook in een gevecht mag selecteren | 1a99e98b | 4b8d2db1 | hersteld, nog niet bevestigd |
 
 ## Uitvoeringen
 

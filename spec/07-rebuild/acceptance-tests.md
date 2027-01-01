@@ -2658,3 +2658,8 @@ If no GUI client in CI: record a binary session (or use a small 8606 packet fuzz
 - [x] `TP-SL34-1352` — D-118: a companion that killed the first of two attackers goes for the second at once, and one that went home is forgotten; the client gets no row of attack stops. (**p0_junit** `CompanionSecondAttackerTest`, as all to 1354; also replayed on the real map of Crystal Lake; not client-tested)
 - [x] `TP-SL34-1353` — custom, D-118: an enemy without a way to it is passed over while another one attacks, also by a tank; no going to and fro, and once there is a way it is next.
 - [x] `TP-SL34-1354` — D-118: Stay and Passive hold with two attackers, and a healer goes on healing.
+- [x] `TP-SL34-1355` — a companion that is called in a fight is on the bar at once and its menu gives orders; the add-on shows or hides no protected frame until the fight is over, also when the companion leaves in it (D-119). (**p0_junit** `CompanionPartyBarCombatTest`, as all to 1359; not client-tested)
+- [x] `TP-SL34-1356` — the portrait of an own pet that comes or goes in a fight follows after it; one that was out already stays up to date.
+- [x] `TP-SL34-1357` — action bars that are redrawn in a fight get their pictures at once, and their buttons come or go after it.
+- [x] `TP-SL34-1358` — a left click on a portrait selects the companion, also in a fight; one that was called in the fight can be selected after it (D-120).
+- [x] `TP-SL34-1359` — the menu, the list to summon and an item that is dropped stay as they were, also when the portraits shift in a fight. (**p0_junit** also `CompanionPartyBarDropTest`)

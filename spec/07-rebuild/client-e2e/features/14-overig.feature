@@ -3445,6 +3445,25 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Dan staat in het questlog "Large Candle: 7/8" en niet meer "(Complete)"
       En William Pestle neemt de quest niet aan
 
+  Regel: Een companion oproepen kan ook midden in een gevecht
+
+    @TC-6.540 @auto @companion
+    Scenario: Een companion komt tijdens een gevecht meteen in de balk
+      Gegeven personage "Flenser" op tester41 vecht met een Mangy Wolf in Elwynn
+      Als ik companion "Hauler" oproep
+      Dan staat Hauler meteen in de balk en opent een rechtsklik zijn menu
+      En volgt Hauler het bevel Stay op
+      En verschijnt nergens "Interface action failed because of an AddOn"
+      En zijn na het gevecht de balk en het portret voor een eigen pet weg
+
+    @TC-6.541 @auto @companion
+    Scenario: Een klik op het portret selecteert de companion, ook in een gevecht
+      Gegeven "Flenser" op tester41 heeft companion "Hauler" bij zich en vecht niet
+      Als ik links op het portret van Hauler klik
+      Dan is Hauler mijn doelwit
+      Als ik daarna met een Mangy Wolf vecht en weer links op het portret klik
+      Dan is Hauler opnieuw mijn doelwit
+
   Regel: Na een logout is alles er nog
 
     @TC-6.538 @auto @companion
@@ -3468,10 +3487,3 @@ Functionaliteit: Overig werk zonder eigen testpersonage
       Als ik companion "Picnicker" oproep
       Dan doodt Picnicker de eerste murloc
       En valt hij meteen daarna de tweede aan, zonder dat ik iets doe
-
-    @TC-6.540 @handmatig @companion
-    Scenario: Een companion oproepen in een gevecht geeft geen foutmelding
-      Gegeven ik vecht en er is geen companion opgeroepen
-      Als ik een companion oproep
-      Dan staat "Interface action failed because of an AddOn" niet in de chat
-      En is na het gevecht het gewone venster van een pet verborgen
